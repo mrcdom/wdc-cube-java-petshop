@@ -4,9 +4,11 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
 
+import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 
+import br.com.wdc.framework.auth.AuthTables;
 import br.com.wdc.framework.commons.log.Log;
 import br.com.wdc.framework.migration.Migration;
 import br.com.wdc.framework.migration.MigrationLog;
@@ -16,6 +18,11 @@ import br.com.wdc.framework.migration.MigrationRunner;
  * Brings the pet shop's database to the schema this build expects: the migration log first
  * ({@link MigrationLog#DEFAULT}, {@code EN_MIGRATION_LOG}), then each step of {@link #migrations()} the log does not
  * hold yet, once, recorded in the same transaction as its work (framework ADR 0062, 0100). PostgreSQL only.
+ * The framework's sign-in tables follow the baseline ({@link AuthTables}, framework ADR 0105).
+ *
+ * <p>
+ * An empty database (no user) then gets the demonstration's data ({@link Seed}), unless {@link #withoutSeed()}.
+ * </p>
  *
  * <p>
  * A migration released is never changed: a change to the schema is a new {@code MigrationNNNNWhatItDoes} at the end
@@ -28,15 +35,28 @@ public final class DBCreate {
 
     private Connection connection;
 
+    private boolean seed = true;
+
     /** The connection the schema is made over: the caller opens and closes it. */
     public DBCreate withConnection(Connection connection) {
         this.connection = connection;
         return this;
     }
 
+    /** The schema alone, without the demonstration's data even on an empty database (the jOOQ generator). */
+    public DBCreate withoutSeed() {
+        this.seed = false;
+        return this;
+    }
+
+    /** What the sign-in keeps, the framework's: {@code EN_*}, with foreign keys to {@code EN_USER(ID)}. */
+    public static final AuthTables AUTH_TABLES = AuthTables.DEFAULT;
+
     /** The pet shop's migrations, in the order they run. */
-    public static List<Migration> migrations() {
-        return List.of();
+    public static List<Migration> migrations(DSLContext dsl) {
+        return List.of(
+                new Migration0001Baseline(dsl),
+                AUTH_TABLES.migration(dsl));
     }
 
     public void run() throws SQLException {
@@ -45,7 +65,22 @@ public final class DBCreate {
         }
         var dsl = DSL.using(this.connection, SQLDialect.POSTGRES);
         MigrationLog.DEFAULT.create(dsl);
-        new MigrationRunner(this.connection, dsl).run(migrations());
-        LOG.info("The schema is up to date: {} migrations", migrations().size());
+        var migrations = migrations(dsl);
+        new MigrationRunner(this.connection, dsl).run(migrations);
+        LOG.info("The schema is up to date: {} migrations", migrations.size());
+        if (this.seed && dsl.fetchCount(DSL.table(DSL.name("en_user"))) == 0) {
+            // an empty database gets the demonstration's data, in one transaction
+            var autoCommit = this.connection.getAutoCommit();
+            this.connection.setAutoCommit(false);
+            try {
+                Seed.run(this.connection);
+                this.connection.commit();
+            } catch (RuntimeException | Error failed) {
+                this.connection.rollback();
+                throw failed;
+            } finally {
+                this.connection.setAutoCommit(autoCommit);
+            }
+        }
     }
 }

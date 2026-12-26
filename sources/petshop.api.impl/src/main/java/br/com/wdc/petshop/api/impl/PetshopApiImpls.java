@@ -1,0 +1,77 @@
+package br.com.wdc.petshop.api.impl;
+
+import java.util.Objects;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.IntSupplier;
+import java.util.function.Supplier;
+
+import br.com.wdc.framework.api.ActionRunner;
+import br.com.wdc.framework.api.ApiAction;
+import br.com.wdc.framework.api.ApiSession;
+import br.com.wdc.framework.api.server.ApiAuthenticator;
+import br.com.wdc.framework.api.server.ApiLocales;
+import br.com.wdc.framework.api.server.ApiRegistry;
+import br.com.wdc.framework.api.server.LocalActionRunner;
+import br.com.wdc.framework.auth.api.SessionApiImpls;
+import br.com.wdc.framework.commons.locale.ClientLocale;
+import br.com.wdc.framework.commons.util.Defer;
+import br.com.wdc.framework.domain.security.AuthenticationService;
+import br.com.wdc.petshop.api.PetshopApi;
+import br.com.wdc.petshop.api.impl.profile.ProfileApiImpls;
+import br.com.wdc.petshop.domain.PetshopTransactions;
+import br.com.wdc.petshop.i18n.PetshopMessages;
+
+/**
+ * The pet shop's actions on the server: each one's implementation, registered with the session's (framework ADR
+ * 0105). The web server publishes them; a presentation running in this process runs them through {@link #actions},
+ * with no network between.
+ */
+public final class PetshopApiImpls {
+
+    /** The registry of the running server, once {@link #start} ran. */
+    public static final AtomicReference<ApiRegistry> REGISTRY = new AtomicReference<>();
+
+    private PetshopApiImpls() {
+    }
+
+    /**
+     * Starts the actions in this process; {@code cleanUp} undoes it. {@code signInsPerMinute} limits the sign-in's
+     * requests per client address ({@code <= 0}: no limit).
+     */
+    public static ApiRegistry start(IntSupplier signInsPerMinute, Defer cleanUp) {
+        var registry = registry(token -> {
+            var service = AuthenticationService.BEAN.get();
+            return service == null ? null : service.resolveToken(token);
+        }, signInsPerMinute);
+        REGISTRY.set(registry);
+        cleanUp.push(() -> REGISTRY.compareAndSet(registry, null));
+        return registry;
+    }
+
+    /** A registry with every action, started: exactly {@link PetshopApi#ALL}. */
+    public static ApiRegistry registry(ApiAuthenticator authenticator, IntSupplier signInsPerMinute) {
+        var registry = new ApiRegistry(PetshopTransactions.BEAN::get, authenticator);
+        ProfileApiImpls.register(registry);
+        SessionApiImpls.register(registry, signInsPerMinute);
+        registry.requireExactly(PetshopApi.ALL);
+        // an action reads the client's language among the catalog's, and its time zone, or the server's
+        registry.invoker()
+                .setLocales(ApiLocales.of(PetshopMessages.DEFAULT_LANGUAGE, PetshopMessages.LANGUAGES));
+        return registry;
+    }
+
+    /**
+     * The actions of a presentation in this process for the user of {@code session}: counted per
+     * {@code clientAddress} (the sign-in's limit) and read in {@code locale}, both asked at each call.
+     */
+    public static ActionRunner actions(ApiSession session, Supplier<String> clientAddress,
+            Supplier<ClientLocale> locale) {
+        return new ActionRunner() {
+            @Override
+            public <O> O run(ApiAction<O> action) {
+                var registry = Objects.requireNonNull(REGISTRY.get(), "The pet shop's actions have not started");
+                return new LocalActionRunner(registry.invoker(), session, false, clientAddress, locale).run(action);
+            }
+        };
+    }
+}

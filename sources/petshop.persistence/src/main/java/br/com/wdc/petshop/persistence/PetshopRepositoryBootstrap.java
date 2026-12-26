@@ -1,0 +1,92 @@
+package br.com.wdc.petshop.persistence;
+
+import java.sql.Connection;
+import java.time.Duration;
+import java.util.function.Function;
+
+import javax.sql.DataSource;
+
+import org.jooq.ConnectionProvider;
+import org.jooq.DSLContext;
+import org.jooq.SQLDialect;
+import org.jooq.conf.Settings;
+import org.jooq.impl.DSL;
+import org.jooq.impl.DefaultConfiguration;
+import org.jooq.impl.DefaultConnectionProvider;
+
+import br.com.wdc.framework.auth.AuthSettings;
+import br.com.wdc.framework.auth.AuthTables;
+import br.com.wdc.framework.auth.AuthenticationServiceImpl;
+import br.com.wdc.framework.commons.util.Defer;
+import br.com.wdc.framework.domain.security.AuthenticationService;
+import br.com.wdc.framework.jooq.DataGuardListener;
+import br.com.wdc.framework.jooq.TransactionAwareConnectionProvider;
+import br.com.wdc.framework.persistence.transaction.TransactionServiceImpl;
+import br.com.wdc.petshop.domain.PetshopTransactions;
+import br.com.wdc.petshop.domain.unit.UnitRepository;
+import br.com.wdc.petshop.domain.user.UserRepository;
+import br.com.wdc.petshop.persistence.repository.UnitRepositoryImpl;
+import br.com.wdc.petshop.persistence.repository.UserRepositoryImpl;
+import br.com.wdc.petshop.persistence.security.PetshopAuthUsers;
+
+/**
+ * Binds the pet shop's data to its database: the jOOQ context over the pool (aware of the transaction in progress),
+ * each repository's {@code BEAN}, the module's transactions, and the sign-in (framework ADR 0105). Called by the host,
+ * the composition root; {@code cleanUp} takes it all back.
+ */
+public final class PetshopRepositoryBootstrap {
+
+    private PetshopRepositoryBootstrap() {
+    }
+
+    /** The repositories and the transactions over {@code dataSource}. */
+    public static void initialize(DataSource dataSource, Defer cleanUp) {
+        PetshopDSLContext.BEAN.set(dslOver(new TransactionAwareConnectionProvider(dataSource)));
+        UnitRepository.BEAN.set(new UnitRepositoryImpl());
+        UserRepository.BEAN.set(new UserRepositoryImpl());
+        PetshopTransactions.BEAN.set(new TransactionServiceImpl(() -> dataSource));
+        cleanUp.push(() -> {
+            PetshopTransactions.BEAN.set(null);
+            UserRepository.BEAN.set(null);
+            UnitRepository.BEAN.set(null);
+            PetshopDSLContext.BEAN.set(null);
+        });
+    }
+
+    /**
+     * The sign-in over the pet shop's staff: sessions, challenges, failures and persistent sign-ins in the framework's
+     * tables ({@code tables}), tokens signed with {@code jwtSecret}. After {@link #initialize}.
+     */
+    public static void initializeSecurity(String jwtSecret, AuthTables tables, Duration refreshTokenTtl,
+            Defer cleanUp) {
+        AuthenticationService.BEAN.set(new AuthenticationServiceImpl(new AuthSettings(new PetshopAuthUsers(), jwtSecret,
+                PetshopDSLContext::current)
+                .withTables(tables)
+                .withRefreshTokenTtl(refreshTokenTtl)));
+        cleanUp.push(() -> AuthenticationService.BEAN.set(null));
+    }
+
+    /**
+     * Runs {@code work} with the repositories writing over {@code connection} alone (the seed): the context is the
+     * work's own thread's ({@link PetshopDSLContext#over}). The connection is the caller's: neither committed nor
+     * closed here.
+     */
+    public static <T> T overConnection(Connection connection, Function<SeedRepositories, T> work) {
+        var dsl = dslOver(new DefaultConnectionProvider(connection));
+        return PetshopDSLContext.over(dsl, () -> work.apply(new SeedRepositories(new UnitRepositoryImpl(),
+                new UserRepositoryImpl(), dsl)));
+    }
+
+    /** The repositories {@link #overConnection} hands its work, and the context they write with. */
+    public record SeedRepositories(UnitRepository units, UserRepository users, DSLContext dsl) {
+    }
+
+    /** Every statement through the data guard: a value no column can hold is the request's fault. */
+    private static DSLContext dslOver(ConnectionProvider provider) {
+        return DSL.using(new DefaultConfiguration()
+                .set(provider)
+                .set(SQLDialect.POSTGRES)
+                .set(new Settings().withExecuteLogging(false))
+                .set(new DataGuardListener()));
+    }
+}

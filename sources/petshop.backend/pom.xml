@@ -28,6 +28,14 @@
             <artifactId>petshop.scripts</artifactId>
         </dependency>
         <dependency>
+            <groupId>br.com.wdc.petshop</groupId>
+            <artifactId>petshop.persistence</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>br.com.wdc.petshop</groupId>
+            <artifactId>petshop.api.impl</artifactId>
+        </dependency>
+        <dependency>
             <groupId>io.github.mrcdom.wdc.java</groupId>
             <artifactId>framework-commons</artifactId>
         </dependency>

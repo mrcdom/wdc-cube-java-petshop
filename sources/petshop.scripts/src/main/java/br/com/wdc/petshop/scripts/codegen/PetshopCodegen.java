@@ -4,8 +4,15 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
+import io.swagger.v3.oas.models.info.Info;
+
 import br.com.wdc.framework.codegen.GenerateDesignTokens;
+import br.com.wdc.framework.codegen.GenerateJooqSchema;
 import br.com.wdc.framework.codegen.GenerateMessages;
+import br.com.wdc.framework.codegen.GenerateOpenApi;
+import br.com.wdc.petshop.api.PetshopApi;
+import br.com.wdc.petshop.scripts.database.DBCreate;
+import br.com.wdc.petshop.scripts.database.ScratchDatabase;
 
 /**
  * The pet shop's configuration of the framework's generators ({@code framework-codegen}), every path from
@@ -15,7 +22,11 @@ import br.com.wdc.framework.codegen.GenerateMessages;
  * <li>{@link #messages()}: the UI texts of {@code petshop.i18n/src/main/catalog} (pt-BR, en-US, it-IT), for Java and
  * for the web client ({@code petshop.web/src/generated/messages.ts});</li>
  * <li>{@link #tokens()}: the design tokens of {@code petshop.design/src/main/tokens}, the dark theme and the compact
- * density as modes, for Java and the web client's CSS ({@code petshop.web/src/styles/generated/tokens.css}).</li>
+ * density as modes, for Java and the web client's CSS ({@code petshop.web/src/styles/generated/tokens.css});</li>
+ * <li>{@link #openApi()}: {@code docs/openapi.json}, from the actions' contracts, as the server serves them at
+ * {@code /api};</li>
+ * <li>{@link #jooqSchema}: the jOOQ classes of {@code petshop.persistence}, from the schema {@link DBCreate} makes in a
+ * database of its own ({@link ScratchDatabase}), dropped afterwards.</li>
  * </ul>
  * <p>
  * The generated files are committed; the guard tests of {@code petshop.tests} fail while one is stale. Run from
@@ -34,7 +45,7 @@ public final class PetshopCodegen {
     private PetshopCodegen() {
     }
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws Exception {
         var all = args.length == 0;
         var asked = List.of(args);
         if (all || asked.contains("messages")) {
@@ -45,6 +56,70 @@ public final class PetshopCodegen {
             System.out.println("Design tokens: " + GenerateDesignTokens.render(tokens())
                     .write());
         }
+        if (all || asked.contains("openapi")) {
+            System.out.println("OpenAPI: " + GenerateOpenApi.render(openApi())
+                    .write());
+        }
+        if (asked.contains("jooq")) {
+            try (var scratch = new ScratchDatabase("petshop_codegen")) {
+                GenerateJooqSchema.run(jooqSchema(scratch));
+            }
+            System.out.println("jOOQ: petshop.persistence/src/main/java/" + SCHEME.replace('.', '/'));
+        }
+    }
+
+    /** {@code docs/openapi.json}: the actions as the server serves them, at {@code /api}. */
+    public static GenerateOpenApi.Config openApi() {
+        return openApi(sources()).withTarget(Path.of("../docs/openapi.json"));
+    }
+
+    /** The document the server serves at {@code /openapi.json}. */
+    public static String openApiJson() {
+        return GenerateOpenApi.toJson(openApi(Path.of("")));
+    }
+
+    private static GenerateOpenApi.Config openApi(Path base) {
+        return new GenerateOpenApi.Config(base)
+                .withContracts(PetshopApi.ALL)
+                .withInfo(new Info()
+                        .title("Patas & Cia API")
+                        .version("1.0.0")
+                        .description("""
+                                The pet shop's actions: each one a use case at a route of its own under `/api`, for \
+                                the user the token names. Every client calls them: the remote views' presentation \
+                                inside the server, and anyone else over HTTP.
+
+                                **Errors.** Every failure answers its status with `{"code", "message", "params"}` \
+                                (`ApiErrorBody`); `code` is `subject.NAME` or one of the common ones (`api.*`). Each \
+                                operation lists the ones it may answer.
+
+                                **Security.** Every action requires `Authorization: Bearer <accessToken>`, but the \
+                                session's, which give it (`POST /api/auth/challenge`, then `POST /api/auth/login`).
+
+                                **Language and time zone.** Send `Accept-Language` and `X-Time-Zone`: texts and days \
+                                follow them (`en-US`, `pt-BR`, `it-IT`).
+                                """))
+                .withTag("profile", "Who is signed in: the profile, the avatar, the units.")
+                .withTag("session", "Signing in (SCRAM-SHA-256), resuming, renewing and ending a session.");
+    }
+
+    /** The package of the jOOQ classes. */
+    public static final String SCHEME = "br.com.wdc.petshop.persistence.scheme";
+
+    /**
+     * The jOOQ classes, from the schema {@link DBCreate} makes in {@code scratch}. The migration log and the sign-in's
+     * tables are the framework's, reached by name: they get none.
+     */
+    public static GenerateJooqSchema.Config jooqSchema(ScratchDatabase scratch) {
+        return new GenerateJooqSchema.Config(sources())
+                .withJdbc(scratch.url(), scratch.user(), scratch.password())
+                .withInputSchema("public")
+                .withExcludes("en_migration_log|sq_migration_log|en_user_session|en_auth_nonce|en_login_failure"
+                        + "|en_persistent_login|sq_.*session.*|sq_auth.*|sq_login.*|sq_persistent.*")
+                .withPrepare(connection -> new DBCreate().withConnection(connection)
+                        .withoutSeed()
+                        .run())
+                .withTarget(Path.of("petshop.persistence/src/main/java"), SCHEME);
     }
 
     /** {@code sources/}, found from the working directory: the build's, or a module's under it. */

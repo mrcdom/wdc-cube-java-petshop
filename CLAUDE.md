@@ -31,15 +31,22 @@ only what is the pet shop's own.
   |---|---|
   | `petshop.design` | `src/main/tokens/tokens.json` (+ `tokens.dark.json`, `tokens.compact.json`) and the generated `PetshopTokens` |
   | `petshop.i18n` | `src/main/catalog/<language>/<subject>.json`, `Message`, and the generated `PetshopMessages` and `Messages` |
-  | `petshop.domain` | `PetshopConfig` (the work directory); later, the entities and the business rules |
-  | `petshop.scripts` | `PetshopCodegen` (the generators' configuration), `DBCreate` (the schema by recorded migrations) |
-  | `petshop.backend` | the server: Javalin, the connection pool, the health checks (fat JAR) |
+  | `petshop.domain` | `PetshopConfig` (the work directory), `PetshopTransactions`, `Profile`, and one package per entity (`unit`, `user`: `Xxx`, `XxxCriteria`, `XxxRepository`) |
+  | `petshop.persistence` | the repositories over jOOQ (`*RepositoryImpl`, the generated `scheme`), `PetshopDSLContext`, `PetshopRepositoryBootstrap`, the users the sign-in reads (`PetshopAuthUsers`) |
+  | `petshop.api` | the actions' contract, a package per subject (`profile.ProfileQuery`), and `PetshopApi.ALL` (with the framework's session actions) |
+  | `petshop.api.impl` | one implementation per action, `XxxApiImpls` per subject, `PetshopApiImpls` (the registry, the local runner) |
+  | `petshop.scripts` | `PetshopCodegen` (the generators' configuration, jOOQ from a scratch PostgreSQL), `DBCreate` (the schema by recorded migrations: `Migration0001Baseline`, then the framework's `AuthTables`), `Seed` |
+  | `petshop.backend` | the server: Javalin, the connection pool, the sign-in, the actions at `/api` and `/openapi.json`, the health checks (fat JAR) |
   | `petshop.tests` | the guards of the generated files, the backend's tests |
   | `petshop.web/` | the web client (Solid); for now only its generated files (`src/generated/messages.ts`, `src/styles/generated/tokens.css`) |
 
   The rule `no-server-code` (enforcer) keeps the server's code out of a module that sets
   `petshop.serverCodeAllowed` to `false` (`petshop.design`, `petshop.i18n`; later the actions' contract and the
   presentation).
+- **Entities have no `XxxCodec`** while framework request FR-12 is open (the codecs are used by nothing since framework
+  ADR 0041).
+- **Demonstration users:** the 24 of the TypeScript pet shop (`ana` manager of every unit, `bruno` front desk,
+  `carla` veterinarian, `davi` groomer, `elisa` cashier, …), password `petshop`, seeded into an empty database.
 - `work/`: the runtime folder. It holds `config/` (`application.toml`, `logback.xml`; `application.local.toml` and
   `jwt.secret` are never committed), `bin/start-server.sh`, and `data/`, `log/`, `temp/`, `frontend/`.
 - `compose.yaml`: the development database, PostgreSQL 19 on `127.0.0.1:5433`.
@@ -66,7 +73,8 @@ curl localhost:8080/health/ready
   never skipped.
 - **Generated files** are committed. `GeneratedFilesTest` fails while one is stale. To write them again:
   `cd sources && mvn -q install -DskipTests && mvn -q -pl petshop.scripts exec:java` (or `-Dexec.args="messages"`,
-  `"tokens"`).
+  `"tokens"`, `"openapi"`). The jOOQ classes, after a schema change: `-Dexec.args="jooq"` (a scratch database on the
+  development server, `PETSHOP_PG_URL` to point elsewhere).
 - **The framework.** The jars come from `~/.m2`, installed by the framework's own sessions. The framework stays at
   2.0.0 while it is not published. This repository never edits the framework's: a need becomes a request in
   `.opencode/requests/`.

@@ -18,8 +18,24 @@
             <artifactId>petshop.i18n</artifactId>
         </dependency>
         <dependency>
+            <groupId>br.com.wdc.petshop</groupId>
+            <artifactId>petshop.persistence</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>br.com.wdc.petshop</groupId>
+            <artifactId>petshop.api</artifactId>
+        </dependency>
+        <dependency>
             <groupId>io.github.mrcdom.wdc.java</groupId>
             <artifactId>framework-migration</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.github.mrcdom.wdc.java</groupId>
+            <artifactId>framework-auth</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.github.mrcdom.wdc.java</groupId>
+            <artifactId>framework-domain</artifactId>
         </dependency>
         <dependency>
             <groupId>io.github.mrcdom.wdc.java</groupId>

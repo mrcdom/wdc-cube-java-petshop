@@ -70,6 +70,21 @@
             </dependency>
             <dependency>
                 <groupId>${project.groupId}</groupId>
+                <artifactId>petshop.persistence</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>${project.groupId}</groupId>
+                <artifactId>petshop.api</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>${project.groupId}</groupId>
+                <artifactId>petshop.api.impl</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>${project.groupId}</groupId>
                 <artifactId>petshop.scripts</artifactId>
                 <version>${project.version}</version>
             </dependency>
@@ -85,6 +100,9 @@
         <module>petshop.design</module>
         <module>petshop.i18n</module>
         <module>petshop.domain</module>
+        <module>petshop.persistence</module>
+        <module>petshop.api</module>
+        <module>petshop.api.impl</module>
         <module>petshop.scripts</module>
         <module>petshop.backend</module>
         <module>petshop.tests</module>

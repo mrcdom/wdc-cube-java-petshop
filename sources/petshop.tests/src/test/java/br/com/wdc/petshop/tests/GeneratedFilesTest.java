@@ -4,6 +4,7 @@ import org.junit.Test;
 
 import br.com.wdc.framework.codegen.GenerateDesignTokens;
 import br.com.wdc.framework.codegen.GenerateMessages;
+import br.com.wdc.framework.codegen.GenerateOpenApi;
 import br.com.wdc.petshop.scripts.codegen.PetshopCodegen;
 
 /**
@@ -19,6 +20,13 @@ public class GeneratedFilesTest {
     @Test
     public void theTextsAreFresh() {
         GenerateMessages.render(PetshopCodegen.messages())
+                .assertFresh();
+    }
+
+    /** {@code docs/openapi.json}: the actions as the server serves them. */
+    @Test
+    public void theApiDocumentIsFresh() {
+        GenerateOpenApi.render(PetshopCodegen.openApi())
                 .assertFresh();
     }
 

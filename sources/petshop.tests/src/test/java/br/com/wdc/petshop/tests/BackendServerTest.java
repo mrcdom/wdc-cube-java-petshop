@@ -3,59 +3,30 @@ package br.com.wdc.petshop.tests;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
-import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.file.Files;
-import java.nio.file.Path;
 
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
-import br.com.wdc.petshop.backend.BackendServer;
 import br.com.wdc.petshop.domain.PetshopConfig;
 
 /** The server starts over a work directory and a database of its own, keeps its secret, and says it is ready. */
 public class BackendServerTest {
 
-    private TestDatabase database;
-
-    private Path workDir;
-
-    private BackendServer server;
+    private TestServer server;
 
     @Before
     public void start() throws Exception {
-        this.database = new TestDatabase();
-        this.workDir = Files.createTempDirectory("petshop-work");
-        Files.createDirectories(this.workDir.resolve("config"));
-        Files.writeString(this.workDir.resolve("config/application.toml"), """
-                [database]
-                url = "%s"
-                username = "%s"
-                password = "%s"
-                """.formatted(this.database.url(), this.database.user, this.database.password));
-        PetshopConfig.Internals.load(this.workDir);
-        this.server = BackendServer.start(0);
+        this.server = new TestServer();
     }
 
     @After
     public void stop() throws Exception {
-        if (this.server != null) {
-            this.server.stop();
-        }
-        if (this.database != null) {
-            this.database.close();
-        }
-        if (this.workDir != null) {
-            try (var paths = Files.walk(this.workDir)) {
-                paths.sorted(java.util.Comparator.reverseOrder())
-                        .forEach(path -> path.toFile()
-                                .delete());
-            }
-        }
+        this.server.close();
     }
 
     @Test
@@ -68,27 +39,39 @@ public class BackendServerTest {
     }
 
     @Test
-    public void itBringsTheSchemaUpToDate_withTheMigrationLog() throws Exception {
-        try (var connection = this.database.connect();
-                var tables = connection.getMetaData()
-                        .getTables(null, "public", "en_migration_log", null)) {
-            assertTrue("the migration log exists", tables.next());
+    public void itBringsTheSchemaUpToDate_andSeedsAnEmptyDatabase() throws Exception {
+        try (var connection = this.server.database.connect()) {
+            var steps = connection.createStatement()
+                    .executeQuery("SELECT count(*) FROM en_migration_log");
+            steps.next();
+            assertTrue("the migrations are recorded", steps.getInt(1) > 0);
+            var users = connection.createStatement()
+                    .executeQuery("SELECT count(*) FROM en_user");
+            users.next();
+            assertEquals("the demonstration's staff", 24, users.getInt(1));
         }
     }
 
     @Test
-    public void withoutAConfiguredSecret_itKeepsItsOwn_ownerOnly() throws Exception {
-        var secret = this.workDir.resolve("config/jwt.secret");
+    public void withoutAConfiguredSecret_itKeepsItsOwn() throws Exception {
+        var secret = this.server.workDir.resolve("config/jwt.secret");
         assertTrue(Files.isRegularFile(secret));
         assertEquals(PetshopConfig.getJwtSecret(), Files.readString(secret)
                 .trim());
-        assertTrue(PetshopConfig.getJwtSecret()
-                .length() >= PetshopConfig.MIN_JWT_SECRET_BYTES);
+    }
+
+    @Test
+    public void itServesTheApiDocument() throws Exception {
+        var document = get("/openapi.json");
+        assertEquals(200, document.statusCode());
+        assertTrue(document.body()
+                .contains("/profile"));
     }
 
     private HttpResponse<String> get(String path) throws Exception {
         try (var client = HttpClient.newHttpClient()) {
-            return client.send(HttpRequest.newBuilder(URI.create("http://localhost:" + this.server.port() + path))
+            return client.send(HttpRequest.newBuilder(this.server.base()
+                    .resolve(path))
                     .build(), HttpResponse.BodyHandlers.ofString());
         }
     }

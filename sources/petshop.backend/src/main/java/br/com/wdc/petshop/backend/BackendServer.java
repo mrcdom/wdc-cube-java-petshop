@@ -1,15 +1,23 @@
 package br.com.wdc.petshop.backend;
 
 import java.nio.file.Path;
+import java.time.Duration;
 
 import javax.sql.DataSource;
 
+import br.com.wdc.framework.api.security.CryptoProvider;
+import br.com.wdc.framework.api.security.JceCryptoProvider;
+import br.com.wdc.framework.api.server.ApiDispatcher;
+import br.com.wdc.framework.api.server.javalin.JavalinApiRoutes;
 import br.com.wdc.framework.commons.log.Log;
 import br.com.wdc.framework.commons.log.Slf4jLogFactory;
 import br.com.wdc.framework.commons.util.Defer;
+import br.com.wdc.petshop.api.impl.PetshopApiImpls;
 import br.com.wdc.petshop.backend.supports.DataSourceSupport;
 import br.com.wdc.petshop.backend.supports.JwtSecretSupport;
 import br.com.wdc.petshop.domain.PetshopConfig;
+import br.com.wdc.petshop.persistence.PetshopRepositoryBootstrap;
+import br.com.wdc.petshop.scripts.codegen.PetshopCodegen;
 import br.com.wdc.petshop.scripts.database.DBCreate;
 
 import io.javalin.Javalin;
@@ -21,9 +29,9 @@ import io.javalin.Javalin;
  *
  * <p>
  * At the start it reads the configuration, makes sure of the JWT secret (the configured one, or the work directory's
- * own, {@code config/jwt.secret}), opens the connection pool, brings the schema up to date ({@link DBCreate}) and
- * serves the health checks ({@link Health}). A database out of reach at the start stops it: an orchestrator starts it
- * again.
+ * own, {@code config/jwt.secret}), opens the connection pool, brings the schema up to date ({@link DBCreate}), binds
+ * the repositories and the sign-in, and serves the actions at {@code /api} (described at {@code /openapi.json}) and the
+ * health checks ({@link Health}). A database out of reach at the start stops it: an orchestrator starts it again.
  * </p>
  */
 public final class BackendServer {
@@ -57,6 +65,8 @@ public final class BackendServer {
 
     private void run(int port) throws Exception {
         var config = PetshopConfig.getConfig();
+        // SCRAM and the tokens run on the platform's cryptography
+        CryptoProvider.BEAN.compareAndSet(null, new JceCryptoProvider());
         PetshopConfig.Internals.setJwtSecret(JwtSecretSupport.ensure(config));
 
         DataSource dataSource = DataSourceSupport.open(config, this.cleanUp);
@@ -65,11 +75,21 @@ public final class BackendServer {
                     .run();
         }
 
+        PetshopRepositoryBootstrap.initialize(dataSource, this.cleanUp);
+        PetshopRepositoryBootstrap.initializeSecurity(PetshopConfig.getJwtSecret(), DBCreate.AUTH_TABLES,
+                Duration.ofDays(config.getInt("security.refresh.token.ttl.days", 7)), this.cleanUp);
+        var signInsPerMinute = config.getInt("security.auth.requestsPerMinute", 60);
+        var registry = PetshopApiImpls.start(() -> signInsPerMinute, this.cleanUp);
+        var dispatcher = new ApiDispatcher(registry);
+        var openApi = PetshopCodegen.openApiJson();
+
         var health = new Health(dataSource);
         this.app = Javalin.create(javalin -> {
             javalin.concurrency.useVirtualThreads = true;
             javalin.startup.showJavalinBanner = false;
             health.configure(javalin);
+            JavalinApiRoutes.configure(javalin, "", registry, dispatcher);
+            JavalinApiRoutes.document(javalin, "/openapi.json", openApi);
         });
         this.cleanUp.push(this.app::stop);
         this.app.start(port);

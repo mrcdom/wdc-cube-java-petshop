@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>br.com.wdc.petshop</groupId>
+        <artifactId>petshop</artifactId>
+        <version>1.0.0</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>petshop.api</artifactId>
+    <description>The actions' contract: what the presentation asks the server, a package per subject</description>
+
+    <properties>
+        <petshop.serverCodeAllowed>false</petshop.serverCodeAllowed>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>io.github.mrcdom.wdc.java</groupId>
+            <artifactId>framework-api</artifactId>
+        </dependency>
+    </dependencies>
+</project>

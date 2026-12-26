@@ -1,0 +1,791 @@
+{
+  "openapi" : "3.0.3",
+  "info" : {
+    "title" : "Patas & Cia API",
+    "description" : "The pet shop's actions: each one a use case at a route of its own under `/api`, for the user the token names. Every client calls them: the remote views' presentation inside the server, and anyone else over HTTP.\n\n**Errors.** Every failure answers its status with `{\"code\", \"message\", \"params\"}` (`ApiErrorBody`); `code` is `subject.NAME` or one of the common ones (`api.*`). Each operation lists the ones it may answer.\n\n**Security.** Every action requires `Authorization: Bearer <accessToken>`, but the session's, which give it (`POST /api/auth/challenge`, then `POST /api/auth/login`).\n\n**Language and time zone.** Send `Accept-Language` and `X-Time-Zone`: texts and days follow them (`en-US`, `pt-BR`, `it-IT`).\n",
+    "version" : "1.0.0"
+  },
+  "servers" : [ {
+    "url" : "/api"
+  } ],
+  "tags" : [ {
+    "name" : "profile",
+    "description" : "Who is signed in: the profile, the avatar, the units."
+  }, {
+    "name" : "session",
+    "description" : "Signing in (SCRAM-SHA-256), resuming, renewing and ending a session."
+  } ],
+  "paths" : {
+    "/auth/challenge" : {
+      "post" : {
+        "tags" : [ "session" ],
+        "summary" : "The challenge of a sign-in: a nonce, and the salt and iterations of the user's verifier",
+        "description" : "SCRAM-SHA-256 (RFC 5802, RFC 7677). The nonce is single use, for this user only. An unknown user gets made-up parameters, the same every time. Limited per client address and minute (429, with `Retry-After`).",
+        "operationId" : "SignInChallenge",
+        "requestBody" : {
+          "description" : "Who signs in",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UserName"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Challenge"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "`api.IN_PROGRESS`: A copy of this request is still being carried out. Send it again later.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "`api.TOO_MANY_REQUESTS`: Too many requests. Wait and try again.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/login" : {
+      "post" : {
+        "tags" : [ "session" ],
+        "summary" : "Signs in with the proof of a challenge, and opens a session",
+        "description" : "The password never travels: the client sends its SCRAM proof over `n=<userName>,r=<nonce>`, and the answer carries the server's signature, for the client to check, and a persistent token, to resume after a restart. A wrong password, an unknown user, or a nonce that is not this user's, was used or expired: `session.INVALID_CREDENTIALS`. After five failures in a row on a user, each attempt waits, from 30 seconds up to 15 minutes, whatever the password (429).",
+        "operationId" : "SignIn",
+        "requestBody" : {
+          "description" : "The answer to the challenge: the proof that the client knows the password",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Credentials"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SignedIn"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`session.INVALID_CREDENTIALS`: The user name or the password is wrong.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "`api.TOO_MANY_REQUESTS`: Too many requests. Wait and try again.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/logout" : {
+      "post" : {
+        "tags" : [ "session" ],
+        "summary" : "Ends a session and the persistent sign-in it came from",
+        "description" : "Answers the same whether or not the tokens named anything. A persistent token signed out no longer resumes a session, even if a copy of it was kept.",
+        "operationId" : "SignOut",
+        "requestBody" : {
+          "description" : "The tokens to end",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Tokens"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Done; no answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "`api.IN_PROGRESS`: A copy of this request is still being carried out. Send it again later.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/refresh" : {
+      "post" : {
+        "tags" : [ "session" ],
+        "summary" : "Renews a session whose access token expired; the refresh token is replaced",
+        "description" : "Answers a new access token and a new refresh token: the one sent stops being accepted. The new session carries the user's roles and login as they are now.",
+        "operationId" : "SessionRenew",
+        "requestBody" : {
+          "description" : "The refresh token",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SessionToken"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SignedIn"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`session.INVALID_CREDENTIALS`: The user name or the password is wrong.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "`api.TOO_MANY_REQUESTS`: Too many requests. Wait and try again.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/resume" : {
+      "post" : {
+        "tags" : [ "session" ],
+        "summary" : "Opens a new session with the persistent token of an earlier sign-in",
+        "description" : "The persistent token lasts 30 days, and stops being accepted when the user's password, login or roles change.",
+        "operationId" : "SessionResume",
+        "requestBody" : {
+          "description" : "The persistent token",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SessionToken"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SignedIn"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`session.INVALID_CREDENTIALS`: The user name or the password is wrong.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "`api.TOO_MANY_REQUESTS`: Too many requests. Wait and try again.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/profile" : {
+      "get" : {
+        "tags" : [ "profile" ],
+        "summary" : "Who is signed in: the profile, the avatar and the units",
+        "operationId" : "ProfileQuery",
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Profile"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/session" : {
+      "get" : {
+        "tags" : [ "session" ],
+        "summary" : "Who the caller's session is for",
+        "operationId" : "SessionQuery",
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SessionUser"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "ApiErrorBody" : {
+        "required" : [ "code" ],
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string",
+            "description" : "The failure: its subject and its name, `subject.NAME` (`purchase.INVALID_ITEM`)"
+          },
+          "message" : {
+            "type" : "string",
+            "description" : "What went wrong: the failure's own text, or the detail of a refused request"
+          },
+          "params" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            },
+            "description" : "The values the message speaks of, by name (`seconds` to wait, on a 429)"
+          }
+        },
+        "description" : "A failure: its code (`subject.NAME`), a message, and the values the message speaks of"
+      },
+      "Challenge" : {
+        "type" : "object",
+        "properties" : {
+          "nonce" : {
+            "type" : "string",
+            "description" : "The nonce of this attempt, good once and for a minute"
+          },
+          "salt" : {
+            "type" : "string",
+            "description" : "The salt of the user's verifier (Base64)"
+          },
+          "iterations" : {
+            "type" : "integer",
+            "description" : "The PBKDF2 iterations of the user's verifier",
+            "format" : "int32"
+          },
+          "expiresAt" : {
+            "type" : "string",
+            "description" : "When the nonce expires (ISO-8601, UTC)"
+          }
+        },
+        "description" : "The server's challenge for a user's SCRAM-SHA-256 sign-in: a single-use nonce and the parameters of the user's verifier, so the client derives the same key. An unknown user gets made-up parameters, the same every time"
+      },
+      "Credentials" : {
+        "type" : "object",
+        "properties" : {
+          "userName" : {
+            "type" : "string",
+            "description" : "Who signs in: the login, as sent to the challenge"
+          },
+          "proof" : {
+            "type" : "string",
+            "description" : "The SCRAM client proof (Base64)"
+          },
+          "nonce" : {
+            "type" : "string",
+            "description" : "The nonce of the challenge made for `userName`"
+          }
+        },
+        "description" : "A user's answer to the challenge: the proof that they know the password, which itself never leaves the client"
+      },
+      "Profile" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "description" : "The user's key",
+            "format" : "int64"
+          },
+          "login" : {
+            "type" : "string",
+            "description" : "What the user signs in with"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "The user's name"
+          },
+          "profile" : {
+            "type" : "string",
+            "description" : "What the user does: MANAGER, RECEPTIONIST, VETERINARIAN, GROOMER or CASHIER"
+          },
+          "initials" : {
+            "type" : "string",
+            "description" : "The initials of the avatar"
+          },
+          "hue" : {
+            "type" : "integer",
+            "description" : "The hue of the avatar, 0 to 359",
+            "format" : "int32"
+          },
+          "units" : {
+            "type" : "array",
+            "description" : "The units the user works in, by key",
+            "items" : {
+              "$ref" : "#/components/schemas/UnitSummary"
+            }
+          }
+        }
+      },
+      "SessionToken" : {
+        "type" : "object",
+        "properties" : {
+          "token" : {
+            "type" : "string",
+            "description" : "The token"
+          }
+        },
+        "description" : "A token of a session, in a request body: the refresh token or the persistent one"
+      },
+      "SessionUser" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "description" : "The user's id",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "The name the user goes by"
+          },
+          "roles" : {
+            "type" : "array",
+            "description" : "The names of the user's roles, in alphabetical order: what the screens offer depends on them; an action that asks for a role checks it again on the server",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "description" : "The signed-in user, as the server knows it now"
+      },
+      "SignedIn" : {
+        "type" : "object",
+        "properties" : {
+          "user" : {
+            "description" : "Who the session is for",
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/SessionUser"
+            } ]
+          },
+          "accessToken" : {
+            "type" : "string",
+            "description" : "The token each action carries, as `Authorization: Bearer`, until it expires"
+          },
+          "refreshToken" : {
+            "type" : "string",
+            "description" : "The token that renews the session; replaced at each renewal"
+          },
+          "expiresAt" : {
+            "type" : "string",
+            "description" : "When the access token expires (ISO-8601, UTC)"
+          },
+          "serverSignature" : {
+            "type" : "string",
+            "description" : "The server's SCRAM signature (Base64): proof that it holds the user's verifier; only on a sign-in with the password"
+          },
+          "persistentToken" : {
+            "type" : "string",
+            "description" : "The token that opens a new session later, without the password; only on a sign-in with the password"
+          }
+        },
+        "description" : "A session opened or renewed: who it is for, and its tokens"
+      },
+      "Tokens" : {
+        "type" : "object",
+        "properties" : {
+          "refreshToken" : {
+            "type" : "string",
+            "description" : "The refresh token of the session"
+          },
+          "persistentToken" : {
+            "type" : "string",
+            "description" : "The persistent token of the sign-in, when the client kept one"
+          }
+        },
+        "description" : "What a sign-out ends: the session of the refresh token, and the persistent sign-in of the persistent token"
+      },
+      "UnitSummary" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "description" : "The unit's key",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "The unit's name"
+          },
+          "city" : {
+            "type" : "string",
+            "description" : "The unit's city"
+          },
+          "state" : {
+            "type" : "string",
+            "description" : "The unit's state, two letters"
+          }
+        }
+      },
+      "UserName" : {
+        "type" : "object",
+        "properties" : {
+          "userName" : {
+            "type" : "string",
+            "description" : "The user's login"
+          }
+        },
+        "description" : "Who a sign-in is for, in a request body"
+      }
+    },
+    "securitySchemes" : {
+      "bearer" : {
+        "type" : "http",
+        "description" : "The access token of a sign-in",
+        "scheme" : "bearer",
+        "bearerFormat" : "JWT"
+      }
+    }
+  }
+}
