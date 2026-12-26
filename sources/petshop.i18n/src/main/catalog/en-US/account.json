@@ -1,0 +1,14 @@
+{
+  "account.back": "Back to sign in",
+  "account.demoHint": "Demo — password for everyone: <b>{password}</b>. Users: {users}.",
+  "account.forgot": "Forgot my password",
+  "account.forgotSubtitle": "Enter your username to receive the instructions.",
+  "account.password": "Password",
+  "account.send": "Send instructions",
+  "account.sending": "Sending…",
+  "account.sent": "If {login} exists, the instructions were sent to the registered e-mail (simulated).",
+  "account.signIn": "Sign in",
+  "account.signInSubtitle": "Store system. Sign in to continue.",
+  "account.signingIn": "Signing in…",
+  "account.user": "Username"
+}

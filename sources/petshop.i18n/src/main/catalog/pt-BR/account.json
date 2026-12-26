@@ -1,0 +1,14 @@
+{
+  "account.back": "Voltar para entrar",
+  "account.demoHint": "Demonstração — senha de todos: <b>{password}</b>. Usuários: {users}.",
+  "account.forgot": "Esqueci a senha",
+  "account.forgotSubtitle": "Informe o usuário para receber as instruções.",
+  "account.password": "Senha",
+  "account.send": "Enviar instruções",
+  "account.sending": "Enviando…",
+  "account.sent": "Se {login} existir, as instruções foram enviadas ao e-mail cadastrado (simulado).",
+  "account.signIn": "Entrar",
+  "account.signInSubtitle": "Sistema das lojas. Entre para continuar.",
+  "account.signingIn": "Entrando…",
+  "account.user": "Usuário"
+}

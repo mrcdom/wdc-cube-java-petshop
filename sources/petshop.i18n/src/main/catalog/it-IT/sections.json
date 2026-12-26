@@ -1,0 +1,17 @@
+{
+  "sections.breeds": "Razze",
+  "sections.campaigns": "Campagne",
+  "sections.cash": "Cassa",
+  "sections.customers": "Proprietari",
+  "sections.dashboard": "Cruscotto",
+  "sections.pets": "Animali",
+  "sections.pos": "Punto vendita",
+  "sections.products": "Prodotti",
+  "sections.reports": "Report",
+  "sections.sales": "Vendite",
+  "sections.schedule": "Agenda",
+  "sections.services": "Servizi",
+  "sections.settings": "Impostazioni",
+  "sections.stock": "Magazzino",
+  "sections.suppliers": "Fornitori"
+}

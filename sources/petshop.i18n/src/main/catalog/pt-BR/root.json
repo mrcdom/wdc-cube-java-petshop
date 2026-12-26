@@ -1,0 +1,6 @@
+{
+  "root.sessionEnded": "Sua sessão terminou. Entre de novo para continuar.",
+  "root.sessionEndedTitle": "Sessão encerrada",
+  "root.sessionLost": "Não foi possível recuperar a sessão.",
+  "root.unexpectedTitle": "Algo deu errado"
+}

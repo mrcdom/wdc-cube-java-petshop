@@ -1,0 +1,15 @@
+# Architecture decision records
+
+Why the pet shop is the way it is. They cover only what is the pet shop's own; for the rest, the framework's ADRs
+(`wdc-cube-java/docs/adr`) apply. A record is not edited once accepted, except to fix a mistake or a link. A
+decision that changes one supersedes it with a new record.
+
+| ADR | Decision | Status |
+|---|---|---|
+| [0001](0001-the-presentation-runs-on-the-server-and-the-views-stay-in-solid.md) | The presentation runs on the server, and the views stay in Solid | Accepted |
+| [0002](0002-a-gap-of-the-framework-is-closed-in-the-framework.md) | A gap of the framework is closed in the framework | Accepted |
+| [0003](0003-postgresql-only.md) | PostgreSQL only | Accepted |
+| [0004](0004-the-catalog-is-ported-from-the-typescript-pet-shop.md) | The catalog is ported from the TypeScript pet shop | Accepted |
+
+New record: copy the shape of an existing one (`# NNNN. <decision as a sentence>`, Date, Status, Context, Decision,
+Consequences, and Alternatives considered when there were real ones), take the next number, and add it here.

@@ -1,0 +1,85 @@
+# CLAUDE.md
+
+Guide for working in this repository.
+
+## What it is
+
+**Patas & Cia**, the pet shop of a chain of four branches. It is the **reference application of wdc-cube-java**
+(`/Users/mrcdom/Works/WeDoCode/wdc-cube-java`), ported from the TypeScript pet shop
+(`/Users/mrcdom/Works/WeDoCode/wdc-cube-typescript-petshop`):
+
+- the presentation (places, presenters, scopes) runs **on the server, in Java**;
+- the views are **Solid 2 + Kobalte** in the browser;
+- the two talk over the framework's **bridge/skeleton protocol** (WebSocket).
+
+The project has two aims: **evolving the framework** (a gap is solved in the framework, with an ADR, never worked
+around here) and **being its reference implementation** (the framework's conventions, without exceptions).
+
+Language of the repository: **English** (code, identifiers, comments, docs, commits). On-screen text lives in the
+catalog, in **pt-BR, en-US and it-IT**; money is always BRL.
+
+**Follow the framework's `CLAUDE.md` and ADRs** for everything they cover: presenters, scopes, events, keys, actions,
+entities, criteria, repositories, transactions, security, and the generated contract, texts and tokens. This file adds
+only what is the pet shop's own.
+
+## Layout
+
+- `sources/`: the Maven build (`br.com.wdc.petshop:*`, Java 25, framework `io.github.mrcdom.wdc.java:framework-*:2.0.0`
+  from `~/.m2`). **Build from here.** The modules:
+
+  | Module | Holds |
+  |---|---|
+  | `petshop.design` | `src/main/tokens/tokens.json` (+ `tokens.dark.json`, `tokens.compact.json`) and the generated `PetshopTokens` |
+  | `petshop.i18n` | `src/main/catalog/<language>/<subject>.json`, `Message`, and the generated `PetshopMessages` and `Messages` |
+  | `petshop.domain` | `PetshopConfig` (the work directory); later, the entities and the business rules |
+  | `petshop.scripts` | `PetshopCodegen` (the generators' configuration), `DBCreate` (the schema by recorded migrations) |
+  | `petshop.backend` | the server: Javalin, the connection pool, the health checks (fat JAR) |
+  | `petshop.tests` | the guards of the generated files, the backend's tests |
+  | `petshop.web/` | the web client (Solid); for now only its generated files (`src/generated/messages.ts`, `src/styles/generated/tokens.css`) |
+
+  The rule `no-server-code` (enforcer) keeps the server's code out of a module that sets
+  `petshop.serverCodeAllowed` to `false` (`petshop.design`, `petshop.i18n`; later the actions' contract and the
+  presentation).
+- `work/`: the runtime folder. It holds `config/` (`application.toml`, `logback.xml`; `application.local.toml` and
+  `jwt.secret` are never committed), `bin/start-server.sh`, and `data/`, `log/`, `temp/`, `frontend/`.
+- `compose.yaml`: the development database, PostgreSQL 19 on `127.0.0.1:5433`.
+- `docs/`: the pet shop's architecture notes and ADRs.
+- `.opencode/`: the working notes of the AI sessions:
+  - `plan/`: the plan, in Portuguese;
+  - `requests/`: the requests made to the framework, and its reports;
+  - `tools/`: scripts used once, such as the port of the catalog;
+  - `vendor/`: a read-only clone of the framework, from which the web build takes the bridges' TypeScript sources.
+
+## Build & run
+
+```bash
+export JAVA_HOME=$JAVA25_HOME
+docker compose up -d db                       # the database (the tests need it too)
+cd sources && mvn clean install               # build and tests; fat JAR in petshop.backend/target/
+./work/bin/start-server.sh [port]             # from the repository root; 8080 by default
+curl localhost:8080/health/ready
+```
+
+- **Tests and the database.** The tests that need a database make one of their own on that server
+  (`petshop_test_<random>`) and drop it at the end. `PETSHOP_TEST_PG_URL`, `PETSHOP_TEST_PG_USER` and
+  `PETSHOP_TEST_PG_PASSWORD` point them elsewhere. Without a server they fail, and say how to start one; they are
+  never skipped.
+- **Generated files** are committed. `GeneratedFilesTest` fails while one is stale. To write them again:
+  `cd sources && mvn -q install -DskipTests && mvn -q -pl petshop.scripts exec:java` (or `-Dexec.args="messages"`,
+  `"tokens"`).
+- **The framework.** The jars come from `~/.m2`, installed by the framework's own sessions. The framework stays at
+  2.0.0 while it is not published. This repository never edits the framework's: a need becomes a request in
+  `.opencode/requests/`.
+
+## Conventions of the pet shop
+
+- **Catalog keys are dotted camelCase.** A segment named after a code of the domain becomes camelCase:
+  - snake_case is joined: `top_up` → `topUp`, `in_progress` → `inProgress`;
+  - all capitals are lowered: `XL` → `xl`, `F` → `f`;
+  - the period codes get names: `7d` → `days7`, `30d` → `days30`, `90d` → `days90`, `6m` → `months6`.
+
+  The view or presenter that builds a key from a code applies the same rule.
+- **Plural.** pt-BR writes one as `=1 {…}`, because CLDR puts 0 in Portuguese's `one`. Inside a plural, the number is
+  `#`.
+- **Design tokens.** Only what the generator knows (`#rrggbb` colors, pixel dimensions, font family) is a token. The
+  shadows, the focus ring and the dialog backdrop stay in the views' CSS.

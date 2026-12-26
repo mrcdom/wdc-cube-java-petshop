@@ -1,0 +1,21 @@
+{
+  "breeds.chartLabel": "Albero radiale centrato su {name}",
+  "breeds.focus": "Razza in evidenza",
+  "breeds.group": "Gruppo",
+  "breeds.hint": "Clicca su un nodo per portarlo al centro; il percorso sopra torna indietro.",
+  "breeds.inGroup": "Nel gruppo",
+  "breeds.inGroupValue": "{pets} animali",
+  "breeds.inSpecies": "Nella specie",
+  "breeds.inSpeciesValue": "{share}% degli animali",
+  "breeds.loading": "Caricamento delle razze…",
+  "breeds.path": "Percorso",
+  "breeds.pets": "Animali registrati",
+  "breeds.pick": "Scegli una razza nell’albero o nel grafico.",
+  "breeds.retry": "Riprova",
+  "breeds.root": "Specie",
+  "breeds.species": "Specie",
+  "breeds.summary": "{species} specie, {breeds} razze e {pets} animali registrati",
+  "breeds.title": "Razze",
+  "breeds.tooltip": "{name}: {pets} animali",
+  "breeds.tree": "Specie e razze"
+}

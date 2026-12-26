@@ -1,0 +1,11 @@
+{
+  "shell.collapseMenu": "Recolher o menu",
+  "shell.expandMenu": "Abrir o menu",
+  "shell.previousUnit": "anterior",
+  "shell.sections": "Seções",
+  "shell.signOut": "Sair",
+  "shell.tour": "Tour",
+  "shell.unit": "Unidade",
+  "shell.unitChanged": "Você não trabalha mais na unidade {unit}; a casca passou para a sua unidade padrão.",
+  "shell.unitChangedTitle": "Unidade alterada"
+}

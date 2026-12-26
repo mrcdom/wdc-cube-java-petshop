@@ -1,0 +1,11 @@
+{
+  "shell.collapseMenu": "Collapse the menu",
+  "shell.expandMenu": "Expand the menu",
+  "shell.previousUnit": "previous",
+  "shell.sections": "Sections",
+  "shell.signOut": "Sign out",
+  "shell.tour": "Tour",
+  "shell.unit": "Store",
+  "shell.unitChanged": "You no longer work at the {unit} store; the app switched to your default store.",
+  "shell.unitChangedTitle": "Store changed"
+}

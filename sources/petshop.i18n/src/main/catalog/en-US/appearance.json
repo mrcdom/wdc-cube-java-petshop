@@ -1,0 +1,10 @@
+{
+  "appearance.density.comfortable": "Comfortable (default)",
+  "appearance.density.compact": "Compact",
+  "appearance.px": "{size} px",
+  "appearance.theme.dark": "Dark",
+  "appearance.theme.light": "Light (default)",
+  "appearance.theme.system": "System",
+  "appearance.themeFamily": "Theme default",
+  "appearance.themeFont": "Theme default"
+}

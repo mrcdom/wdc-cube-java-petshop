@@ -1,0 +1,11 @@
+{
+  "shell.collapseMenu": "Comprimi il menu",
+  "shell.expandMenu": "Espandi il menu",
+  "shell.previousUnit": "precedente",
+  "shell.sections": "Sezioni",
+  "shell.signOut": "Esci",
+  "shell.tour": "Tour",
+  "shell.unit": "Negozio",
+  "shell.unitChanged": "Non lavori più nel negozio {unit}; l’app è passata al tuo negozio predefinito.",
+  "shell.unitChangedTitle": "Negozio cambiato"
+}

@@ -1,0 +1,7 @@
+{
+  "profiles.cashier": "Cassa",
+  "profiles.groomer": "Toelettatura",
+  "profiles.manager": "Responsabile",
+  "profiles.receptionist": "Reception",
+  "profiles.veterinarian": "Veterinario"
+}

@@ -1,0 +1,17 @@
+{
+  "sections.breeds": "Breeds",
+  "sections.campaigns": "Campaigns",
+  "sections.cash": "Cash register",
+  "sections.customers": "Owners",
+  "sections.dashboard": "Dashboard",
+  "sections.pets": "Pets",
+  "sections.pos": "POS",
+  "sections.products": "Products",
+  "sections.reports": "Reports",
+  "sections.sales": "Sales",
+  "sections.schedule": "Schedule",
+  "sections.services": "Services",
+  "sections.settings": "Settings",
+  "sections.stock": "Stock",
+  "sections.suppliers": "Suppliers"
+}

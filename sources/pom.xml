@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <name>Pet shop :: root</name>
+    <description>Patas &amp; Cia: the reference application of wdc-cube-java, with its views in Solid 2 + Kobalte</description>
+    <inceptionYear>2026</inceptionYear>
+
+    <groupId>br.com.wdc.petshop</groupId>
+    <artifactId>petshop</artifactId>
+    <version>1.0.0</version>
+    <packaging>pom</packaging>
+
+    <licenses>
+        <license>
+            <name>MIT License</name>
+            <url>https://opensource.org/licenses/MIT</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
+
+    <organization>
+        <name>WeDoCode Consultoria LTDA</name>
+        <url>https://wedocode.com.br</url>
+    </organization>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <maven.compiler.release>25</maven.compiler.release>
+
+        <!-- The framework: io.github.mrcdom.wdc.java:framework-* (its BOM manages the versions of what it uses) -->
+        <framework.version>2.0.0</framework.version>
+        <javalin.version>7.3.0</javalin.version>
+
+        <!-- A module that runs presenters away from the server, or holds what they call, sets it to false: its
+             classpath then holds no server code (the enforcer rule below; framework ADR 0046) -->
+        <petshop.serverCodeAllowed>true</petshop.serverCodeAllowed>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>io.github.mrcdom.wdc.java</groupId>
+                <artifactId>framework-dependencies</artifactId>
+                <version>${framework.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>io.javalin</groupId>
+                <artifactId>javalin</artifactId>
+                <version>${javalin.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>${project.groupId}</groupId>
+                <artifactId>petshop.design</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>${project.groupId}</groupId>
+                <artifactId>petshop.i18n</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>${project.groupId}</groupId>
+                <artifactId>petshop.domain</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>${project.groupId}</groupId>
+                <artifactId>petshop.scripts</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>${project.groupId}</groupId>
+                <artifactId>petshop.backend</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <modules>
+        <module>petshop.design</module>
+        <module>petshop.i18n</module>
+        <module>petshop.domain</module>
+        <module>petshop.scripts</module>
+        <module>petshop.backend</module>
+        <module>petshop.tests</module>
+    </modules>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-enforcer-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>no-server-code</id>
+                        <goals>
+                            <goal>enforce</goal>
+                        </goals>
+                        <configuration>
+                            <skip>${petshop.serverCodeAllowed}</skip>
+                            <rules>
+                                <bannedDependencies>
+                                    <message>This module reaches the server only through the actions (petshop.api): the entities, the repositories, the actions' implementations and the server's framework stay out of its classpath.</message>
+                                    <excludes>
+                                        <exclude>br.com.wdc.petshop:petshop.domain</exclude>
+                                        <exclude>br.com.wdc.petshop:petshop.persistence</exclude>
+                                        <exclude>br.com.wdc.petshop:petshop.api.impl</exclude>
+                                        <exclude>br.com.wdc.petshop:petshop.scripts</exclude>
+                                        <exclude>br.com.wdc.petshop:petshop.backend</exclude>
+                                        <exclude>io.github.mrcdom.wdc.java:framework-domain</exclude>
+                                        <exclude>io.github.mrcdom.wdc.java:framework-persistence</exclude>
+                                        <exclude>io.github.mrcdom.wdc.java:framework-jooq</exclude>
+                                        <exclude>io.github.mrcdom.wdc.java:framework-migration</exclude>
+                                        <exclude>io.github.mrcdom.wdc.java:framework-codegen</exclude>
+                                        <exclude>io.github.mrcdom.wdc.java:framework-api-server</exclude>
+                                        <exclude>io.github.mrcdom.wdc.java:framework-cube-remote-backend</exclude>
+                                        <exclude>io.github.mrcdom.wdc.java:framework-cube-remote-backend-javalin</exclude>
+                                    </excludes>
+                                </bannedDependencies>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <version>3.16.0</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-enforcer-plugin</artifactId>
+                    <version>3.7.0</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-surefire-plugin</artifactId>
+                    <version>3.7.0</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.codehaus.mojo</groupId>
+                    <artifactId>exec-maven-plugin</artifactId>
+                    <version>3.8.0</version>
+                </plugin>
+                <!-- The executable (fat) JAR: the module adds only its Main-Class -->
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-shade-plugin</artifactId>
+                    <version>3.6.2</version>
+                    <configuration>
+                        <createDependencyReducedPom>false</createDependencyReducedPom>
+                        <transformers>
+                            <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer" />
+                            <transformer implementation="org.apache.maven.plugins.shade.resource.ApacheLicenseResourceTransformer" />
+                            <transformer implementation="org.apache.maven.plugins.shade.resource.ApacheNoticeResourceTransformer" />
+                        </transformers>
+                        <filters>
+                            <filter>
+                                <artifact>*:*</artifact>
+                                <excludes>
+                                    <exclude>module-info.class</exclude>
+                                    <exclude>META-INF/versions/*/module-info.class</exclude>
+                                    <exclude>META-INF/*.SF</exclude>
+                                    <exclude>META-INF/*.DSA</exclude>
+                                    <exclude>META-INF/*.RSA</exclude>
+                                    <exclude>META-INF/MANIFEST.MF</exclude>
+                                    <exclude>META-INF/versions/*/OSGI-INF/MANIFEST.MF</exclude>
+                                    <exclude>META-INF/maven/**</exclude>
+                                    <exclude>META-INF/proguard/**</exclude>
+                                    <exclude>META-INF/jandex.idx</exclude>
+                                    <exclude>META-INF/README*</exclude>
+                                    <exclude>META-INF/licenses.xml</exclude>
+                                    <exclude>about.html</exclude>
+                                    <exclude>about_files/**</exclude>
+                                </excludes>
+                            </filter>
+                        </filters>
+                    </configuration>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+
+    <profiles>
+        <profile>
+            <!-- The IDE (m2e) builds into target/ide: the command line never packages class files the IDE compiled -->
+            <id>ide</id>
+            <activation>
+                <property>
+                    <name>m2e.version</name>
+                </property>
+            </activation>
+            <build>
+                <directory>${project.basedir}/target/ide</directory>
+            </build>
+        </profile>
+    </profiles>
+</project>

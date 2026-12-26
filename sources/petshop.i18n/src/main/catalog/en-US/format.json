@@ -1,0 +1,10 @@
+{
+  "format.date": "MM/dd/yyyy",
+  "format.dateTime": "MM/dd/yyyy h:mm a",
+  "format.days": "{count, plural, one {# day} other {# days}}",
+  "format.decimalSeparator": ".",
+  "format.groupSeparator": ",",
+  "format.months": "{count, plural, one {# month} other {# months}}",
+  "format.range": "{min} to {max}",
+  "format.years": "{count, plural, one {# year} other {# years}}"
+}

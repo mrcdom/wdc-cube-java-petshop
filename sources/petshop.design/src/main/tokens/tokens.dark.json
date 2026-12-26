@@ -1,0 +1,83 @@
+{
+  "$description": "What the dark theme changes (selector [data-theme=\"dark\"]). The semantic colors as text are light enough for 4.5:1 on every dark surface and on their own tints (WCAG 1.4.3).",
+  "color": {
+    "$type": "color",
+    "brand": {
+      "900": {
+        "$value": "#9fe0d8"
+      },
+      "800": {
+        "$value": "#7fd3c9"
+      },
+      "700": {
+        "$value": "#2fa79c"
+      },
+      "600": {
+        "$value": "#3bbfb3"
+      },
+      "100": {
+        "$value": "#16302d"
+      },
+      "50": {
+        "$value": "#12211f"
+      }
+    },
+    "ink": {
+      "$value": "#e6eeec"
+    },
+    "inkSoft": {
+      "$value": "#b5c3c0"
+    },
+    "inkMute": {
+      "$value": "#8a9996"
+    },
+    "line": {
+      "$value": "#2c3b39"
+    },
+    "lineSoft": {
+      "$value": "#233230"
+    },
+    "surface": {
+      "$value": "#172321"
+    },
+    "surface2": {
+      "$value": "#101917"
+    },
+    "surface3": {
+      "$value": "#1e2c2a"
+    },
+    "ok": {
+      "$value": "#4cc38a"
+    },
+    "okBg": {
+      "$value": "#12301f"
+    },
+    "warn": {
+      "$value": "#f0a34a"
+    },
+    "warnBg": {
+      "$value": "#352512"
+    },
+    "danger": {
+      "$value": "#f2777b"
+    },
+    "dangerBg": {
+      "$value": "#3a1618"
+    },
+    "info": {
+      "$value": "#7fb0f5"
+    },
+    "infoBg": {
+      "$value": "#142640"
+    },
+    "onFill": {
+      "$value": "#0b1a18",
+      "$description": "The brand's fills are light in the dark theme: the text over them is dark (6:1 on brand 700)"
+    },
+    "svc": {
+      "boardingInk": {
+        "$value": "#9ccc5c"
+      }
+    }
+  }
+}

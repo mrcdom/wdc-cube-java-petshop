@@ -1,0 +1,14 @@
+{
+  "account.back": "Torna all’accesso",
+  "account.demoHint": "Demo — password per tutti: <b>{password}</b>. Utenti: {users}.",
+  "account.forgot": "Ho dimenticato la password",
+  "account.forgotSubtitle": "Inserisci l’utente per ricevere le istruzioni.",
+  "account.password": "Password",
+  "account.send": "Invia istruzioni",
+  "account.sending": "Invio in corso…",
+  "account.sent": "Se {login} esiste, le istruzioni sono state inviate all’e-mail registrata (simulato).",
+  "account.signIn": "Accedi",
+  "account.signInSubtitle": "Gestionale dei negozi. Accedi per continuare.",
+  "account.signingIn": "Accesso in corso…",
+  "account.user": "Utente"
+}

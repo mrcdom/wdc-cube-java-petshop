@@ -1,0 +1,134 @@
+package br.com.wdc.petshop.backend;
+
+import java.nio.file.Path;
+
+import javax.sql.DataSource;
+
+import br.com.wdc.framework.commons.log.Log;
+import br.com.wdc.framework.commons.log.Slf4jLogFactory;
+import br.com.wdc.framework.commons.util.Defer;
+import br.com.wdc.petshop.backend.supports.DataSourceSupport;
+import br.com.wdc.petshop.backend.supports.JwtSecretSupport;
+import br.com.wdc.petshop.domain.PetshopConfig;
+import br.com.wdc.petshop.scripts.database.DBCreate;
+
+import io.javalin.Javalin;
+
+/**
+ * The pet shop's server: {@code [--workdir=<folder>] [port]}. The work directory comes from the argument or
+ * {@value PetshopConfig#WORKDIR_ENV} ({@link PetshopConfig}); the port from {@code SERVER_PORT}, the argument or
+ * {@code server.port}, in that order (8080 by default; 0 takes a free one).
+ *
+ * <p>
+ * At the start it reads the configuration, makes sure of the JWT secret (the configured one, or the work directory's
+ * own, {@code config/jwt.secret}), opens the connection pool, brings the schema up to date ({@link DBCreate}) and
+ * serves the health checks ({@link Health}). A database out of reach at the start stops it: an orchestrator starts it
+ * again.
+ * </p>
+ */
+public final class BackendServer {
+
+    /** The port when neither the environment, the arguments nor the configuration give one. */
+    public static final int DEFAULT_PORT = 8080;
+
+    private static Log log = Log.getLogger(BackendServer.class);
+
+    private final Defer cleanUp = new Defer();
+
+    private Javalin app;
+
+    private BackendServer() {
+    }
+
+    /**
+     * Starts a server on {@code port}, over the work directory already loaded into {@link PetshopConfig}
+     * ({@link PetshopConfig.Internals#load}). What it opened is closed again when the start fails.
+     */
+    public static BackendServer start(int port) throws Exception {
+        var server = new BackendServer();
+        try {
+            server.run(port);
+            return server;
+        } catch (Exception | Error failed) {
+            server.stop();
+            throw failed;
+        }
+    }
+
+    private void run(int port) throws Exception {
+        var config = PetshopConfig.getConfig();
+        PetshopConfig.Internals.setJwtSecret(JwtSecretSupport.ensure(config));
+
+        DataSource dataSource = DataSourceSupport.open(config, this.cleanUp);
+        try (var connection = dataSource.getConnection()) {
+            new DBCreate().withConnection(connection)
+                    .run();
+        }
+
+        var health = new Health(dataSource);
+        this.app = Javalin.create(javalin -> {
+            javalin.concurrency.useVirtualThreads = true;
+            javalin.startup.showJavalinBanner = false;
+            health.configure(javalin);
+        });
+        this.cleanUp.push(this.app::stop);
+        this.app.start(port);
+        log.info("The pet shop server listens on port {}", this.app.port());
+    }
+
+    /** The port the server listens on: the one asked for, or the one taken for 0. */
+    public int port() {
+        return this.app.port();
+    }
+
+    /** Stops the server and closes what it opened, last opened first. */
+    public void stop() {
+        this.cleanUp.run();
+    }
+
+    public static void main(String[] args) {
+        Path workDir;
+        try {
+            workDir = PetshopConfig.resolveWorkDir(args, System.getenv());
+        } catch (IllegalStateException e) {
+            System.err.println(e.getMessage());
+            System.exit(2);
+            return;
+        }
+        LogBootstrap.initialize(workDir);
+        Log.setFactory(new Slf4jLogFactory());
+        log = Log.getLogger(BackendServer.class);
+
+        var config = PetshopConfig.Internals.load(workDir);
+        log.info("Work directory: {}", workDir);
+        var port = config.getInt("server.port", DEFAULT_PORT);
+        var rest = PetshopConfig.withoutWorkDir(args);
+        if (rest.length > 0) {
+            port = parsePort(rest[0], port);
+        }
+        var portEnv = System.getenv("SERVER_PORT");
+        if (portEnv != null && !portEnv.isBlank()) {
+            port = parsePort(portEnv, port);
+        }
+
+        BackendServer server;
+        try {
+            server = start(port);
+        } catch (Exception | Error failed) {
+            log.error("The server did not start", failed);
+            System.exit(1);
+            return;
+        }
+        Runtime.getRuntime()
+                .addShutdownHook(new Thread(server::stop, "petshop-shutdown"));
+    }
+
+    private static int parsePort(String text, int fallback) {
+        try {
+            return Integer.parseInt(text.trim());
+        } catch (NumberFormatException e) {
+            log.warn("Not a port: {}; using {}", text, fallback);
+            return fallback;
+        }
+    }
+}

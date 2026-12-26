@@ -1,0 +1,10 @@
+# Runtime data and build outputs
+data/
+log/
+temp/
+frontend/
+
+# Local overrides with secrets, and the secret the server makes for itself: never committed
+config/application.local.toml
+config/jwt.secret
+config/jwt.secret.*.tmp

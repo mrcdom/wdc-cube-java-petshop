@@ -1,0 +1,21 @@
+{
+  "breeds.chartLabel": "Radial tree centered on {name}",
+  "breeds.focus": "Breed in focus",
+  "breeds.group": "Group",
+  "breeds.hint": "Click a node to bring it to the center; the path above goes back.",
+  "breeds.inGroup": "In the group",
+  "breeds.inGroupValue": "{pets} pets",
+  "breeds.inSpecies": "In the species",
+  "breeds.inSpeciesValue": "{share}% of pets",
+  "breeds.loading": "Loading breeds…",
+  "breeds.path": "Path",
+  "breeds.pets": "Registered pets",
+  "breeds.pick": "Choose a breed in the tree or in the chart.",
+  "breeds.retry": "Try again",
+  "breeds.root": "Species",
+  "breeds.species": "Species",
+  "breeds.summary": "{species} species, {breeds} breeds and {pets} registered pets",
+  "breeds.title": "Breeds",
+  "breeds.tooltip": "{name}: {pets} pets",
+  "breeds.tree": "Species and breeds"
+}

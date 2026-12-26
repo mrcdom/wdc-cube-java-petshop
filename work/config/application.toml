@@ -1,0 +1,22 @@
+# The pet shop's configuration: <work directory>/config/application.toml, with application.local.toml (never
+# committed) over it. The server takes the work directory from --workdir=<folder> or PETSHOP_WORKDIR;
+# work/bin/start-server.sh passes the repository's work/.
+
+[database]
+# PostgreSQL only. The development database: `docker compose up -d db` (compose.yaml, 127.0.0.1:5433)
+url = "jdbc:postgresql://127.0.0.1:5433/petshop"
+username = "postgres"
+password = "petshop"
+
+# Connection pool (Agroal)
+# pool.maxSize = 20
+# pool.minIdle = 2
+# pool.connectionTimeoutSeconds = 30
+# pool.maxLifetimeMinutes = 30
+# pool.leakTimeoutSeconds = 300
+
+[server]
+# port = 8080          # also the first argument, or SERVER_PORT
+
+[security]
+# jwt.secret = "..."   # at least 32 bytes; unset, the server makes its own and keeps it in config/jwt.secret

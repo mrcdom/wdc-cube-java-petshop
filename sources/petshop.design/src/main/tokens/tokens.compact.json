@@ -1,0 +1,9 @@
+{
+  "$description": "What the compact density changes (selector [data-density=\"compact\"]).",
+  "control": {
+    "$type": "dimension",
+    "height": {
+      "$value": "30px"
+    }
+  }
+}
