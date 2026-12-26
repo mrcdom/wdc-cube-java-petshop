@@ -1,0 +1,10 @@
+{
+  "error.connection": "Não foi possível falar com o servidor. Verifique a sua conexão.",
+  "error.databaseOffline": "O banco de dados está fora do ar. Aguarde um instante e tente de novo.",
+  "error.signin.sessionEnded": "A sua sessão terminou. Entre de novo para continuar.",
+  "error.signin.tooMany": "Tentativas demais de entrar. Tente mais tarde.",
+  "error.signin.tooManySeconds": "Tentativas demais de entrar. Tente de novo em {seconds,number} s.",
+  "error.signin.unrecognized": "Usuário ou senha não reconhecidos.",
+  "error.unexpected": "Ocorreu um erro inesperado.",
+  "error.unexpectedWithCause": "Ocorreu um erro inesperado: {cause}"
+}

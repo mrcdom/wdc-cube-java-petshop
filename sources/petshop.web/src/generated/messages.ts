@@ -21,6 +21,16 @@ export type MessageKey =
   | "account.signInSubtitle"
   | "account.signingIn"
   | "account.user"
+  | "apiError.api.forbidden"
+  | "apiError.api.inProgress"
+  | "apiError.api.internal"
+  | "apiError.api.invalidInput"
+  | "apiError.api.methodNotAllowed"
+  | "apiError.api.notFound"
+  | "apiError.api.sessionExpired"
+  | "apiError.api.tooManyRequests"
+  | "apiError.api.unavailable"
+  | "apiError.session.invalidCredentials"
   | "appearance.density.comfortable"
   | "appearance.density.compact"
   | "appearance.px"
@@ -447,6 +457,14 @@ export type MessageKey =
   | "dashboard.schedule.total"
   | "dashboard.subtitle"
   | "dashboard.title"
+  | "error.connection"
+  | "error.databaseOffline"
+  | "error.signin.sessionEnded"
+  | "error.signin.tooMany"
+  | "error.signin.tooManySeconds"
+  | "error.signin.unrecognized"
+  | "error.unexpected"
+  | "error.unexpectedWithCause"
   | "format.date"
   | "format.dateTime"
   | "format.days"
@@ -1504,6 +1522,16 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "account.signInSubtitle": "Store system. Sign in to continue.",
     "account.signingIn": "Signing in…",
     "account.user": "Username",
+    "apiError.api.forbidden": "You may not do this.",
+    "apiError.api.inProgress": "This request is still being carried out. Try again in a moment.",
+    "apiError.api.internal": "Something went wrong on the server.",
+    "apiError.api.invalidInput": "The request has an invalid value.",
+    "apiError.api.methodNotAllowed": "The server does not take this request this way.",
+    "apiError.api.notFound": "The server does not know this request.",
+    "apiError.api.sessionExpired": "Your session ended. Sign in again to continue.",
+    "apiError.api.tooManyRequests": "Too many requests. Wait a moment and try again.",
+    "apiError.api.unavailable": "The service is unavailable now. Try again in a moment.",
+    "apiError.session.invalidCredentials": "The username or the password is wrong.",
     "appearance.density.comfortable": "Comfortable (default)",
     "appearance.density.compact": "Compact",
     "appearance.px": "{size} px",
@@ -1930,6 +1958,14 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "dashboard.schedule.total": "{count} appointments",
     "dashboard.subtitle": "Indicators for {date}",
     "dashboard.title": "Dashboard",
+    "error.connection": "Could not reach the server. Check your connection.",
+    "error.databaseOffline": "The database is offline. Wait a moment and try again.",
+    "error.signin.sessionEnded": "Your session ended. Sign in again to continue.",
+    "error.signin.tooMany": "Too many failed sign-ins. Try again later.",
+    "error.signin.tooManySeconds": "Too many failed sign-ins. Try again in {seconds,number} s.",
+    "error.signin.unrecognized": "Username or password not recognized.",
+    "error.unexpected": "An unexpected error occurred.",
+    "error.unexpectedWithCause": "An unexpected error occurred: {cause}",
     "format.date": "MM/dd/yyyy",
     "format.dateTime": "MM/dd/yyyy h:mm a",
     "format.days": "{count, plural, one {# day} other {# days}}",
@@ -2977,6 +3013,16 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "account.signInSubtitle": "Gestionale dei negozi. Accedi per continuare.",
     "account.signingIn": "Accesso in corso…",
     "account.user": "Utente",
+    "apiError.api.forbidden": "Non puoi farlo.",
+    "apiError.api.inProgress": "La richiesta è ancora in corso. Riprova tra un momento.",
+    "apiError.api.internal": "Qualcosa è andato storto sul server.",
+    "apiError.api.invalidInput": "La richiesta contiene un valore non valido.",
+    "apiError.api.methodNotAllowed": "Il server non accetta questa richiesta in questo modo.",
+    "apiError.api.notFound": "Il server non conosce questa richiesta.",
+    "apiError.api.sessionExpired": "La sessione è terminata. Accedi di nuovo per continuare.",
+    "apiError.api.tooManyRequests": "Troppe richieste. Attendi un momento e riprova.",
+    "apiError.api.unavailable": "Il servizio non è disponibile ora. Riprova tra un momento.",
+    "apiError.session.invalidCredentials": "Utente o password errati.",
     "appearance.density.comfortable": "Comoda (predefinita)",
     "appearance.density.compact": "Compatta",
     "appearance.px": "{size} px",
@@ -3403,6 +3449,14 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "dashboard.schedule.total": "{count} appuntamenti",
     "dashboard.subtitle": "Indicatori del {date}",
     "dashboard.title": "Cruscotto",
+    "error.connection": "Impossibile raggiungere il server. Controlla la connessione.",
+    "error.databaseOffline": "Il database non è disponibile. Attendi un momento e riprova.",
+    "error.signin.sessionEnded": "La sessione è terminata. Accedi di nuovo per continuare.",
+    "error.signin.tooMany": "Troppi accessi falliti. Riprova più tardi.",
+    "error.signin.tooManySeconds": "Troppi accessi falliti. Riprova tra {seconds,number} s.",
+    "error.signin.unrecognized": "Utente o password non riconosciuti.",
+    "error.unexpected": "Si è verificato un errore imprevisto.",
+    "error.unexpectedWithCause": "Si è verificato un errore imprevisto: {cause}",
     "format.date": "dd/MM/yyyy",
     "format.dateTime": "dd/MM/yyyy HH:mm",
     "format.days": "{count, plural, one {# giorno} other {# giorni}}",
@@ -4450,6 +4504,16 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "account.signInSubtitle": "Sistema das lojas. Entre para continuar.",
     "account.signingIn": "Entrando…",
     "account.user": "Usuário",
+    "apiError.api.forbidden": "Você não pode fazer isso.",
+    "apiError.api.inProgress": "Este pedido ainda está sendo atendido. Tente de novo em instantes.",
+    "apiError.api.internal": "Algo deu errado no servidor.",
+    "apiError.api.invalidInput": "O pedido tem um valor inválido.",
+    "apiError.api.methodNotAllowed": "O servidor não aceita este pedido desta forma.",
+    "apiError.api.notFound": "O servidor não conhece este pedido.",
+    "apiError.api.sessionExpired": "A sua sessão terminou. Entre de novo para continuar.",
+    "apiError.api.tooManyRequests": "Pedidos demais. Aguarde um instante e tente de novo.",
+    "apiError.api.unavailable": "O serviço está indisponível agora. Tente de novo em instantes.",
+    "apiError.session.invalidCredentials": "O usuário ou a senha estão errados.",
     "appearance.density.comfortable": "Confortável (padrão)",
     "appearance.density.compact": "Compacta",
     "appearance.px": "{size} px",
@@ -4876,6 +4940,14 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "dashboard.schedule.total": "{count} atendimentos",
     "dashboard.subtitle": "Indicadores de {date}",
     "dashboard.title": "Painel",
+    "error.connection": "Não foi possível falar com o servidor. Verifique a sua conexão.",
+    "error.databaseOffline": "O banco de dados está fora do ar. Aguarde um instante e tente de novo.",
+    "error.signin.sessionEnded": "A sua sessão terminou. Entre de novo para continuar.",
+    "error.signin.tooMany": "Tentativas demais de entrar. Tente mais tarde.",
+    "error.signin.tooManySeconds": "Tentativas demais de entrar. Tente de novo em {seconds,number} s.",
+    "error.signin.unrecognized": "Usuário ou senha não reconhecidos.",
+    "error.unexpected": "Ocorreu um erro inesperado.",
+    "error.unexpectedWithCause": "Ocorreu um erro inesperado: {cause}",
     "format.date": "dd/MM/yyyy",
     "format.dateTime": "dd/MM/yyyy HH:mm",
     "format.days": "{count, plural, =1 {# dia} other {# dias}}",

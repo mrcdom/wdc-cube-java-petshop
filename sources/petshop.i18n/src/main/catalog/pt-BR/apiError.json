@@ -1,0 +1,12 @@
+{
+  "apiError.api.forbidden": "Você não pode fazer isso.",
+  "apiError.api.inProgress": "Este pedido ainda está sendo atendido. Tente de novo em instantes.",
+  "apiError.api.internal": "Algo deu errado no servidor.",
+  "apiError.api.invalidInput": "O pedido tem um valor inválido.",
+  "apiError.api.methodNotAllowed": "O servidor não aceita este pedido desta forma.",
+  "apiError.api.notFound": "O servidor não conhece este pedido.",
+  "apiError.api.sessionExpired": "A sua sessão terminou. Entre de novo para continuar.",
+  "apiError.api.tooManyRequests": "Pedidos demais. Aguarde um instante e tente de novo.",
+  "apiError.api.unavailable": "O serviço está indisponível agora. Tente de novo em instantes.",
+  "apiError.session.invalidCredentials": "O usuário ou a senha estão errados."
+}

@@ -73,6 +73,56 @@ public final class Messages {
         return Message.of(PetshopMessages.ACCOUNT_USER);
     }
 
+    /** You may not do this. */
+    public static Message apiErrorApiForbidden() {
+        return Message.of(PetshopMessages.API_ERROR_API_FORBIDDEN);
+    }
+
+    /** This request is still being carried out. Try again in a moment. */
+    public static Message apiErrorApiInProgress() {
+        return Message.of(PetshopMessages.API_ERROR_API_IN_PROGRESS);
+    }
+
+    /** Something went wrong on the server. */
+    public static Message apiErrorApiInternal() {
+        return Message.of(PetshopMessages.API_ERROR_API_INTERNAL);
+    }
+
+    /** The request has an invalid value. */
+    public static Message apiErrorApiInvalidInput() {
+        return Message.of(PetshopMessages.API_ERROR_API_INVALID_INPUT);
+    }
+
+    /** The server does not take this request this way. */
+    public static Message apiErrorApiMethodNotAllowed() {
+        return Message.of(PetshopMessages.API_ERROR_API_METHOD_NOT_ALLOWED);
+    }
+
+    /** The server does not know this request. */
+    public static Message apiErrorApiNotFound() {
+        return Message.of(PetshopMessages.API_ERROR_API_NOT_FOUND);
+    }
+
+    /** Your session ended. Sign in again to continue. */
+    public static Message apiErrorApiSessionExpired() {
+        return Message.of(PetshopMessages.API_ERROR_API_SESSION_EXPIRED);
+    }
+
+    /** Too many requests. Wait a moment and try again. */
+    public static Message apiErrorApiTooManyRequests() {
+        return Message.of(PetshopMessages.API_ERROR_API_TOO_MANY_REQUESTS);
+    }
+
+    /** The service is unavailable now. Try again in a moment. */
+    public static Message apiErrorApiUnavailable() {
+        return Message.of(PetshopMessages.API_ERROR_API_UNAVAILABLE);
+    }
+
+    /** The username or the password is wrong. */
+    public static Message apiErrorSessionInvalidCredentials() {
+        return Message.of(PetshopMessages.API_ERROR_SESSION_INVALID_CREDENTIALS);
+    }
+
     /** Comfortable (default) */
     public static Message appearanceDensityComfortable() {
         return Message.of(PetshopMessages.APPEARANCE_DENSITY_COMFORTABLE);
@@ -2201,6 +2251,46 @@ public final class Messages {
     /** Dashboard */
     public static Message dashboardTitle() {
         return Message.of(PetshopMessages.DASHBOARD_TITLE);
+    }
+
+    /** Could not reach the server. Check your connection. */
+    public static Message errorConnection() {
+        return Message.of(PetshopMessages.ERROR_CONNECTION);
+    }
+
+    /** The database is offline. Wait a moment and try again. */
+    public static Message errorDatabaseOffline() {
+        return Message.of(PetshopMessages.ERROR_DATABASE_OFFLINE);
+    }
+
+    /** Your session ended. Sign in again to continue. */
+    public static Message errorSigninSessionEnded() {
+        return Message.of(PetshopMessages.ERROR_SIGNIN_SESSION_ENDED);
+    }
+
+    /** Too many failed sign-ins. Try again later. */
+    public static Message errorSigninTooMany() {
+        return Message.of(PetshopMessages.ERROR_SIGNIN_TOO_MANY);
+    }
+
+    /** Too many failed sign-ins. Try again in &#123;seconds,number&#125; s. */
+    public static Message errorSigninTooManySeconds(Number seconds) {
+        return Message.of(PetshopMessages.ERROR_SIGNIN_TOO_MANY_SECONDS, "seconds", Message.number(seconds));
+    }
+
+    /** Username or password not recognized. */
+    public static Message errorSigninUnrecognized() {
+        return Message.of(PetshopMessages.ERROR_SIGNIN_UNRECOGNIZED);
+    }
+
+    /** An unexpected error occurred. */
+    public static Message errorUnexpected() {
+        return Message.of(PetshopMessages.ERROR_UNEXPECTED);
+    }
+
+    /** An unexpected error occurred: &#123;cause&#125; */
+    public static Message errorUnexpectedWithCause(Object cause) {
+        return Message.of(PetshopMessages.ERROR_UNEXPECTED_WITH_CAUSE, "cause", cause);
     }
 
     /** MM/dd/yyyy */

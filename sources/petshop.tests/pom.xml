@@ -25,6 +25,16 @@
             <scope>test</scope>
         </dependency>
         <dependency>
+            <groupId>br.com.wdc.petshop</groupId>
+            <artifactId>petshop.presentation</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.github.mrcdom.wdc.java</groupId>
+            <artifactId>framework-cube-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
             <groupId>junit</groupId>
             <artifactId>junit</artifactId>
             <scope>test</scope>

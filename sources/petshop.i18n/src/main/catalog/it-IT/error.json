@@ -1,0 +1,10 @@
+{
+  "error.connection": "Impossibile raggiungere il server. Controlla la connessione.",
+  "error.databaseOffline": "Il database non è disponibile. Attendi un momento e riprova.",
+  "error.signin.sessionEnded": "La sessione è terminata. Accedi di nuovo per continuare.",
+  "error.signin.tooMany": "Troppi accessi falliti. Riprova più tardi.",
+  "error.signin.tooManySeconds": "Troppi accessi falliti. Riprova tra {seconds,number} s.",
+  "error.signin.unrecognized": "Utente o password non riconosciuti.",
+  "error.unexpected": "Si è verificato un errore imprevisto.",
+  "error.unexpectedWithCause": "Si è verificato un errore imprevisto: {cause}"
+}

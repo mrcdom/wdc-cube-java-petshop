@@ -9,6 +9,8 @@
     "url" : "/api"
   } ],
   "tags" : [ {
+    "name" : "account"
+  }, {
     "name" : "profile",
     "description" : "Who is signed in: the profile, the avatar, the units."
   }, {
@@ -563,6 +565,78 @@
           "bearer" : [ ]
         } ]
       }
+    },
+    "/session/recover" : {
+      "post" : {
+        "tags" : [ "account" ],
+        "summary" : "Asks for the instructions to recover a password (simulated)",
+        "description" : "Answers the same whether or not the login names anyone; a missing login is an invalid input.",
+        "operationId" : "PasswordRecover",
+        "requestBody" : {
+          "description" : "Whose password to recover",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Request"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Done; no answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "`api.IN_PROGRESS`: A copy of this request is still being carried out. Send it again later.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components" : {
@@ -667,6 +741,16 @@
             }
           }
         }
+      },
+      "Request" : {
+        "type" : "object",
+        "properties" : {
+          "login" : {
+            "type" : "string",
+            "description" : "What the user signs in with"
+          }
+        },
+        "description" : "Whose password to recover"
       },
       "SessionToken" : {
         "type" : "object",

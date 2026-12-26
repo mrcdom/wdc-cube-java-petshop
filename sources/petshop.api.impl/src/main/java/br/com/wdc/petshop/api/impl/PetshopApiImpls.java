@@ -17,6 +17,7 @@ import br.com.wdc.framework.commons.locale.ClientLocale;
 import br.com.wdc.framework.commons.util.Defer;
 import br.com.wdc.framework.domain.security.AuthenticationService;
 import br.com.wdc.petshop.api.PetshopApi;
+import br.com.wdc.petshop.api.impl.account.AccountApiImpls;
 import br.com.wdc.petshop.api.impl.profile.ProfileApiImpls;
 import br.com.wdc.petshop.domain.PetshopTransactions;
 import br.com.wdc.petshop.i18n.PetshopMessages;
@@ -51,6 +52,7 @@ public final class PetshopApiImpls {
     /** A registry with every action, started: exactly {@link PetshopApi#ALL}. */
     public static ApiRegistry registry(ApiAuthenticator authenticator, IntSupplier signInsPerMinute) {
         var registry = new ApiRegistry(PetshopTransactions.BEAN::get, authenticator);
+        AccountApiImpls.register(registry);
         ProfileApiImpls.register(registry);
         SessionApiImpls.register(registry, signInsPerMinute);
         registry.requireExactly(PetshopApi.ALL);

@@ -1,0 +1,10 @@
+{
+  "error.connection": "Could not reach the server. Check your connection.",
+  "error.databaseOffline": "The database is offline. Wait a moment and try again.",
+  "error.signin.sessionEnded": "Your session ended. Sign in again to continue.",
+  "error.signin.tooMany": "Too many failed sign-ins. Try again later.",
+  "error.signin.tooManySeconds": "Too many failed sign-ins. Try again in {seconds,number} s.",
+  "error.signin.unrecognized": "Username or password not recognized.",
+  "error.unexpected": "An unexpected error occurred.",
+  "error.unexpectedWithCause": "An unexpected error occurred: {cause}"
+}

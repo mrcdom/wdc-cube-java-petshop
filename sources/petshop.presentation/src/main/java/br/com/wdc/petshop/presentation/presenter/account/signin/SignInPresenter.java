@@ -1,0 +1,141 @@
+package br.com.wdc.petshop.presentation.presenter.account.signin;
+
+import java.util.List;
+
+import br.com.wdc.framework.api.Api;
+import br.com.wdc.framework.api.ApiException;
+import br.com.wdc.framework.api.session.SessionStructs;
+import br.com.wdc.framework.api.session.SessionStructs.SignedIn;
+import br.com.wdc.framework.commons.lang.Spaces;
+import br.com.wdc.framework.commons.log.Log;
+import br.com.wdc.framework.cube.AbstractCubePresenter;
+import br.com.wdc.framework.cube.CubeIntent;
+import br.com.wdc.petshop.i18n.Messages;
+import br.com.wdc.petshop.presentation.PetshopApplication;
+import br.com.wdc.petshop.presentation.presenter.account.forgot.ForgotPasswordKeys;
+import br.com.wdc.petshop.presentation.presenter.account.signin.SignInScope.DemoUser;
+import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
+
+/**
+ * The sign-in: SCRAM through the application's session (framework ADR 0105), then the address the store's guard
+ * refused ({@code next}), or the store's first screen. The credentials are right but that screen does not open: the
+ * sign-in is undone, and the sign-in says so.
+ */
+public class SignInPresenter extends AbstractCubePresenter<PetshopApplication, SignInScope> {
+
+    private static final Log LOG = Log.getLogger(SignInPresenter.class);
+
+    /** One user of each profile, as the TypeScript pet shop's sign-in lists them. */
+    static final List<DemoUser> DEMO_USERS = List.of(
+            new DemoUser("ana", "MANAGER"),
+            new DemoUser("bruno", "RECEPTIONIST"),
+            new DemoUser("carla", "VETERINARIAN"),
+            new DemoUser("davi", "GROOMER"),
+            new DemoUser("elisa", "CASHIER"));
+
+    /** The demonstration's password, everyone's (the seed's). */
+    static final String DEMO_PASSWORD = "petshop";
+
+    public SignInPresenter(PetshopApplication app) {
+        super(app, new SignInScope());
+        this.scope.demoPassword.set(DEMO_PASSWORD);
+        this.scope.demoUsers.set(DEMO_USERS);
+        this.scope.onSignIn.bind(this::onSignIn);
+        this.scope.onForgot.bind(this::onForgot);
+    }
+
+    @Override
+    public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
+        var keys = new SignInKeys(this.app, intent);
+        this.scope.next.set(keys.next());
+        keys.showInParent(this.scope);
+        if (keys.sessionExpired()) {
+            this.scope.error.set(9, Messages.errorSigninSessionEnded());
+        }
+        return true;
+    }
+
+    @Override
+    public void publishParameters(CubeIntent intent) {
+        new SignInKeys(this.app, intent).withNext(this.scope.next.get());
+    }
+
+    private void onSignIn(String login, String password) {
+        this.scope.login.set(login == null ? "" : login.trim());
+        this.scope.error.clear();
+        if (Spaces.isBlank(login) || password == null || password.isEmpty()) {
+            // no login is no user: refused here, as one not recognized, without asking the server
+            this.scope.error.set(1, Messages.errorSigninUnrecognized());
+            return;
+        }
+        this.scope.busy.set(true);
+        SignedIn signedIn;
+        try {
+            signedIn = this.app.getSession()
+                    .signIn(login.trim(), password);
+        } catch (ApiException refused) {
+            this.scope.busy.set(false);
+            if (refused.is(SessionStructs.Error.INVALID_CREDENTIALS)) {
+                this.scope.error.set(1, Messages.errorSigninUnrecognized());
+            } else if (refused.is(Api.Error.TOO_MANY_REQUESTS)) {
+                var seconds = secondsOf(refused);
+                this.scope.error.set(7, seconds != null ? Messages.errorSigninTooManySeconds(seconds)
+                        : Messages.errorSigninTooMany());
+            } else if (refused.is(Api.Error.UNAVAILABLE)) {
+                this.scope.error.set(4, Messages.errorDatabaseOffline());
+            } else {
+                this.scope.error.set(5, Messages.errorConnection());
+                LOG.error("The sign-in did not reach the server", refused);
+            }
+            return;
+        } catch (RuntimeException unreachable) {
+            this.scope.busy.set(false);
+            if (this.app.getSession()
+                    .isClosed()) {
+                return; // the application ended while the sign-in was on its way
+            }
+            this.scope.error.set(5, Messages.errorConnection());
+            LOG.error("The sign-in did not reach the server", unreachable);
+            return;
+        }
+
+        this.app.startSession(signedIn.user(), signedIn.persistentToken());
+        try {
+            // the fields wait (busy) until the first screen opened, or the sign-in was undone; the sign-in leaves no
+            // entry in the history: Back from the store does not come back to it
+            var next = this.scope.next.get();
+            if (next != null) {
+                this.app.replaceHistoryEntry();
+            }
+            if (next == null || !this.app.flip(next)) {
+                new RestrictedKeys(this.app).flipReplacing();
+            }
+        } catch (RuntimeException failed) {
+            try {
+                this.app.undoSignIn();
+            } catch (RuntimeException undoFailed) {
+                failed.addSuppressed(undoFailed);
+            }
+            this.scope.error.set(8, PetshopApplication.unexpectedError(failed));
+            LOG.error("The first screen did not open after the sign-in", failed);
+        } finally {
+            this.scope.busy.set(false);
+        }
+    }
+
+    private void onForgot(String login) {
+        new ForgotPasswordKeys(this.app).withLogin(login)
+                .flip();
+    }
+
+    /** The seconds to wait the server asked for; {@code null} when it did not say. */
+    private static Long secondsOf(ApiException refused) {
+        try {
+            var seconds = refused.params()
+                    .get("seconds");
+            return seconds == null ? null : Long.valueOf(seconds);
+        } catch (NumberFormatException notANumber) {
+            return null;
+        }
+    }
+}
