@@ -1,0 +1,208 @@
+/*
+ * Patas & Cia theme (ported from the TypeScript pet shop's styles/index.css). The values are the design tokens
+ * (generated/tokens.css, from petshop.design's tokens.json, with the dark theme and the compact density); here they get
+ * the short names the components use. What the generator does not know (shadows, the focus ring, the backdrop) stays
+ * here.
+ */
+@import './generated/tokens.css';
+
+:root {
+  --brand-900: var(--petshop-color-brand-900);
+  --brand-800: var(--petshop-color-brand-800);
+  --brand-700: var(--petshop-color-brand-700);
+  --brand-600: var(--petshop-color-brand-600);
+  --brand-100: var(--petshop-color-brand-100);
+  --brand-50: var(--petshop-color-brand-50);
+  --ink: var(--petshop-color-ink);
+  --ink-soft: var(--petshop-color-ink-soft);
+  --ink-mute: var(--petshop-color-ink-mute);
+  --line: var(--petshop-color-line);
+  --line-soft: var(--petshop-color-line-soft);
+  --surface: var(--petshop-color-surface);
+  --surface-2: var(--petshop-color-surface2);
+  --surface-3: var(--petshop-color-surface3);
+  --ok: var(--petshop-color-ok);
+  --ok-bg: var(--petshop-color-ok-bg);
+  --warn: var(--petshop-color-warn);
+  --warn-bg: var(--petshop-color-warn-bg);
+  --danger: var(--petshop-color-danger);
+  --danger-bg: var(--petshop-color-danger-bg);
+  --info: var(--petshop-color-info);
+  --info-bg: var(--petshop-color-info-bg);
+  --on-fill: var(--petshop-color-on-fill);
+  --radius-sm: var(--petshop-radius-sm);
+  --radius: var(--petshop-radius-md);
+  --radius-lg: var(--petshop-radius-lg);
+  --font: var(--petshop-font-family);
+  --font-size: var(--petshop-font-size);
+  --control-h: var(--petshop-control-height);
+
+  --backdrop: rgb(10 30 28 / 0.42);
+  --shadow-1: 0 1px 2px rgb(16 40 38 / 0.06), 0 1px 3px rgb(16 40 38 / 0.08);
+  --shadow-2: 0 8px 28px rgb(16 40 38 / 0.18);
+  --focus: 0 0 0 3px rgb(23 138 130 / 0.35);
+
+  color-scheme: light;
+  font-family: var(--font);
+  font-size: var(--font-size);
+  color: var(--ink);
+  background: var(--surface-2);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: var(--brand-700);
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+.root {
+  height: 100%;
+}
+
+/* small utilities */
+.muted {
+  color: var(--ink-mute);
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.spacer {
+  flex: 1;
+}
+/* read by screen readers, not shown (separators in an accessible name, for instance) */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.missing-view {
+  margin: 16px;
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.tone-ok {
+  color: var(--ok);
+}
+.tone-warn {
+  color: var(--warn);
+}
+.tone-danger {
+  color: var(--danger);
+}
+.tone-info {
+  color: var(--info);
+}
+
+/* the page's own: the progress bar of a request on its way, the connection's notice, the page's alert */
+.page {
+  height: 100%;
+}
+.page-busy {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 3px;
+  z-index: 100;
+  background: linear-gradient(90deg, transparent, var(--brand-600), transparent);
+  background-size: 50% 100%;
+  animation: page-busy 1s linear infinite;
+}
+@keyframes page-busy {
+  from {
+    background-position: -50% 0;
+  }
+  to {
+    background-position: 150% 0;
+  }
+}
+.page-connection {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 99;
+  display: flex;
+  justify-content: center;
+}
+.page-connection > div {
+  display: flex;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 0 0 var(--radius) var(--radius);
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+.page-starting {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: var(--ink-mute);
+}
+.toast {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 98;
+  max-width: 420px;
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  background: var(--danger-bg);
+  color: var(--danger);
+  box-shadow: var(--shadow-2);
+}
+.section-placeholder {
+  padding: 24px;
+}

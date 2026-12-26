@@ -5,6 +5,7 @@ import org.junit.Test;
 import br.com.wdc.framework.codegen.GenerateDesignTokens;
 import br.com.wdc.framework.codegen.GenerateMessages;
 import br.com.wdc.framework.codegen.GenerateOpenApi;
+import br.com.wdc.framework.codegen.GenerateViewContract;
 import br.com.wdc.petshop.scripts.codegen.PetshopCodegen;
 
 /**
@@ -20,6 +21,13 @@ public class GeneratedFilesTest {
     @Test
     public void theTextsAreFresh() {
         GenerateMessages.render(PetshopCodegen.messages())
+                .assertFresh();
+    }
+
+    /** The remote views' contract: a state type and an emitter per scope of the presentation, for the web client. */
+    @Test
+    public void theViewContractIsFresh() {
+        GenerateViewContract.render(PetshopCodegen.viewContract())
                 .assertFresh();
     }
 

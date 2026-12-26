@@ -1,0 +1,29 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "jsx": "preserve",
+    "jsxImportSource": "@solidjs/web",
+    "types": ["vite/client"],
+    // the same aliases as Vite's (vite.config.mts): the bridges from their sources, with this shell's Solid
+    "paths": {
+      "@root/*": ["./src/*"],
+      "wdc-cube-java-remote-bridge": [
+        "../../.opencode/vendor/wdc-cube-java/fontes/br.com.wdc.framework/br.com.wdc.framework.cube.remote/remote.bridge.typescript/src/index.ts"
+      ],
+      "wdc-cube-java-remote-bridge-solid": [
+        "../../.opencode/vendor/wdc-cube-java/fontes/br.com.wdc.framework/br.com.wdc.framework.cube.remote/remote.bridge.solid/src/index.ts"
+      ],
+      "solid-js": ["./node_modules/solid-js"]
+    }
+  },
+  "include": ["src"]
+}

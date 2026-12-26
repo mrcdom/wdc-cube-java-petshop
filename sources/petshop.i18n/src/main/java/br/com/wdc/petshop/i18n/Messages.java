@@ -1523,6 +1523,51 @@ public final class Messages {
         return Message.of(PetshopMessages.COMPONENTS_UI_TOTAL, "count", count);
     }
 
+    /** This page needs a secure connection (HTTPS) to work. */
+    public static Message connectionInsecurePage() {
+        return Message.of(PetshopMessages.CONNECTION_INSECURE_PAGE);
+    }
+
+    /** Not connected. */
+    public static Message connectionNotConnected() {
+        return Message.of(PetshopMessages.CONNECTION_NOT_CONNECTED);
+    }
+
+    /** This page is out of date. Reload it to continue. */
+    public static Message connectionOutdatedPage() {
+        return Message.of(PetshopMessages.CONNECTION_OUTDATED_PAGE);
+    }
+
+    /** Reconnecting in &#123;minutes,number&#125; min &#123;seconds,number&#125; s… */
+    public static Message connectionReconnectingInMinutes(Number minutes, Number seconds) {
+        return Message.of(PetshopMessages.CONNECTION_RECONNECTING_IN_MINUTES, "minutes", Message.number(minutes), "seconds", Message.number(seconds));
+    }
+
+    /** Reconnecting in &#123;seconds,number&#125; s… */
+    public static Message connectionReconnectingInSeconds(Number seconds) {
+        return Message.of(PetshopMessages.CONNECTION_RECONNECTING_IN_SECONDS, "seconds", Message.number(seconds));
+    }
+
+    /** Reconnecting now… */
+    public static Message connectionReconnectingNow() {
+        return Message.of(PetshopMessages.CONNECTION_RECONNECTING_NOW);
+    }
+
+    /** This page was opened in another tab or window. Reload it to continue here. */
+    public static Message connectionReplacedPage() {
+        return Message.of(PetshopMessages.CONNECTION_REPLACED_PAGE);
+    }
+
+    /** Retry now */
+    public static Message connectionRetryNow() {
+        return Message.of(PetshopMessages.CONNECTION_RETRY_NOW);
+    }
+
+    /** Opening the store… */
+    public static Message connectionStarting() {
+        return Message.of(PetshopMessages.CONNECTION_STARTING);
+    }
+
     /** Balance */
     public static Message customersColumnsBalance() {
         return Message.of(PetshopMessages.CUSTOMERS_COLUMNS_BALANCE);

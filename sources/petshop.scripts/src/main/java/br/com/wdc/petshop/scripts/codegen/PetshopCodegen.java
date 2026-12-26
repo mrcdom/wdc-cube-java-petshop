@@ -10,6 +10,9 @@ import br.com.wdc.framework.codegen.GenerateDesignTokens;
 import br.com.wdc.framework.codegen.GenerateJooqSchema;
 import br.com.wdc.framework.codegen.GenerateMessages;
 import br.com.wdc.framework.codegen.GenerateOpenApi;
+import br.com.wdc.framework.codegen.GenerateViewContract;
+import br.com.wdc.petshop.i18n.Message;
+import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.api.PetshopApi;
 import br.com.wdc.petshop.scripts.database.DBCreate;
 import br.com.wdc.petshop.scripts.database.ScratchDatabase;
@@ -42,12 +45,19 @@ public final class PetshopCodegen {
     /** The web client: its generated files live under {@code src/}. */
     private static final String WEB = "petshop.web/";
 
+    /** The framework's sources, in the read-only clone the web build takes the bridges from. */
+    private static final String FRAMEWORK = "../.opencode/vendor/wdc-cube-java/fontes/br.com.wdc.framework/";
+
     private PetshopCodegen() {
     }
 
     public static void main(String[] args) throws Exception {
         var all = args.length == 0;
         var asked = List.of(args);
+        if (all || asked.contains("contract")) {
+            System.out.println("View contract: " + GenerateViewContract.render(viewContract())
+                    .write());
+        }
         if (all || asked.contains("messages")) {
             System.out.println("Messages: " + GenerateMessages.render(messages())
                     .write());
@@ -133,6 +143,22 @@ public final class PetshopCodegen {
             }
         }
         throw new IllegalStateException("sources/ is not above " + here);
+    }
+
+    /**
+     * The remote views' contract of the presentation's scopes, in TypeScript for the web client: a state type and an
+     * emitter per scope, importing the bridge as {@code @root/bridge}. The framework's scopes (the confirmation, the
+     * alert) are read from the framework's sources in the vendor clone, which the web build also uses.
+     */
+    public static GenerateViewContract.Config viewContract() {
+        return new GenerateViewContract.Config(sources())
+                .withPresentation(PetshopApplication.class.getPackageName())
+                .withClassLoader(PetshopApplication.class.getClassLoader())
+                .withDialogMessage(Message.class)
+                .withSources(Path.of("petshop.presentation/src/main/java"), Path.of("petshop.i18n/src/main/java"),
+                        Path.of(FRAMEWORK + "br.com.wdc.framework.cube/src/main/java"))
+                .withTypeScript(Path.of(WEB + "src/generated/contract"))
+                .withBridgeImport("@root/bridge");
     }
 
     /** The UI texts. */

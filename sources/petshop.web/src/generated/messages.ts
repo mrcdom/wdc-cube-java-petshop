@@ -311,6 +311,15 @@ export type MessageKey =
   | "components.ui.retry"
   | "components.ui.tooBig"
   | "components.ui.total"
+  | "connection.insecurePage"
+  | "connection.notConnected"
+  | "connection.outdatedPage"
+  | "connection.reconnectingInMinutes"
+  | "connection.reconnectingInSeconds"
+  | "connection.reconnectingNow"
+  | "connection.replacedPage"
+  | "connection.retryNow"
+  | "connection.starting"
   | "customers.columns.balance"
   | "customers.columns.cpf"
   | "customers.columns.email"
@@ -1812,6 +1821,15 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "components.ui.retry": "Try again",
     "components.ui.tooBig": "Too large: {files}.",
     "components.ui.total": "Total ({count})",
+    "connection.insecurePage": "This page needs a secure connection (HTTPS) to work.",
+    "connection.notConnected": "Not connected.",
+    "connection.outdatedPage": "This page is out of date. Reload it to continue.",
+    "connection.reconnectingInMinutes": "Reconnecting in {minutes,number} min {seconds,number} s…",
+    "connection.reconnectingInSeconds": "Reconnecting in {seconds,number} s…",
+    "connection.reconnectingNow": "Reconnecting now…",
+    "connection.replacedPage": "This page was opened in another tab or window. Reload it to continue here.",
+    "connection.retryNow": "Retry now",
+    "connection.starting": "Opening the store…",
     "customers.columns.balance": "Balance",
     "customers.columns.cpf": "CPF",
     "customers.columns.email": "Email",
@@ -3303,6 +3321,15 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "components.ui.retry": "Riprova",
     "components.ui.tooBig": "Troppo grande: {files}.",
     "components.ui.total": "Totale ({count})",
+    "connection.insecurePage": "Questa pagina richiede una connessione sicura (HTTPS) per funzionare.",
+    "connection.notConnected": "Non connesso.",
+    "connection.outdatedPage": "Questa pagina non è aggiornata. Ricaricala per continuare.",
+    "connection.reconnectingInMinutes": "Riconnessione tra {minutes,number} min {seconds,number} s…",
+    "connection.reconnectingInSeconds": "Riconnessione tra {seconds,number} s…",
+    "connection.reconnectingNow": "Riconnessione in corso…",
+    "connection.replacedPage": "Questa pagina è stata aperta in un'altra scheda o finestra. Ricaricala per continuare qui.",
+    "connection.retryNow": "Riprova ora",
+    "connection.starting": "Apertura del negozio…",
     "customers.columns.balance": "Saldo",
     "customers.columns.cpf": "CPF",
     "customers.columns.email": "E-mail",
@@ -4794,6 +4821,15 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "components.ui.retry": "Tentar de novo",
     "components.ui.tooBig": "Grande demais: {files}.",
     "components.ui.total": "Total ({count})",
+    "connection.insecurePage": "Esta página precisa de uma conexão segura (HTTPS) para funcionar.",
+    "connection.notConnected": "Sem conexão.",
+    "connection.outdatedPage": "Esta página está desatualizada. Recarregue-a para continuar.",
+    "connection.reconnectingInMinutes": "Reconectando em {minutes,number} min {seconds,number} s…",
+    "connection.reconnectingInSeconds": "Reconectando em {seconds,number} s…",
+    "connection.reconnectingNow": "Reconectando agora…",
+    "connection.replacedPage": "Esta página foi aberta em outra aba ou janela. Recarregue-a para continuar aqui.",
+    "connection.retryNow": "Tentar agora",
+    "connection.starting": "Abrindo a loja…",
     "customers.columns.balance": "Saldo",
     "customers.columns.cpf": "CPF",
     "customers.columns.email": "E-mail",

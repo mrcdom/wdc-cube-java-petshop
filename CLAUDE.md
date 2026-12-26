@@ -40,7 +40,7 @@ only what is the pet shop's own.
   | `petshop.scripts` | `PetshopCodegen` (the generators' configuration, jOOQ from a scratch PostgreSQL), `DBCreate` (the schema by recorded migrations: `Migration0001Baseline`, then the framework's `AuthTables`), `Seed` |
   | `petshop.backend` | the server: Javalin, the connection pool, the sign-in, the remote host, the web builds of `work/frontend/<folder>` at `/<folder>/` (`/` goes to `remote.web`), the actions at `/api` and `/openapi.json`, the health checks (fat JAR) |
   | `petshop.tests` | the guards of the generated files, the backend's tests |
-  | `petshop.web/` | the web client (Solid); for now only its generated files (`src/generated/messages.ts`, `src/styles/generated/tokens.css`) |
+  | `petshop.web/` | the web client: Solid 2 + Kobalte views of the remote presentation (`src/views`, the UI kit in `src/components/ui`), the bridges from the vendor clone's sources (Vite aliases), the generated contract (`src/generated/contract`), texts and tokens; built into `work/frontend/remote.web` |
 
   The rule `no-server-code` (enforcer) keeps the server's code out of a module that sets
   `petshop.serverCodeAllowed` to `false` (`petshop.design`, `petshop.i18n`; later the actions' contract and the
@@ -72,9 +72,13 @@ curl localhost:8080/health/ready
   (`petshop_test_<random>`) and drop it at the end. `PETSHOP_TEST_PG_URL`, `PETSHOP_TEST_PG_USER` and
   `PETSHOP_TEST_PG_PASSWORD` point them elsewhere. Without a server they fail, and say how to start one; they are
   never skipped.
+- **The web client:** `cd sources/petshop.web && pnpm install && pnpm build` (into `work/frontend/remote.web`, served
+  at `/remote.web/`); `pnpm typecheck`; `pnpm dev` (port 5183, proxying `/api` and `/dispatcher` to
+  `PETSHOP_SERVER`, `http://127.0.0.1:8080` by default). The bridges need the vendor clone's install:
+  `pnpm install --frozen-lockfile --filter "wdc-cube-java-remote-bridge-solid..."` in its `fontes/`.
 - **Generated files** are committed. `GeneratedFilesTest` fails while one is stale. To write them again:
   `cd sources && mvn -q install -DskipTests && mvn -q -pl petshop.scripts exec:java` (or `-Dexec.args="messages"`,
-  `"tokens"`, `"openapi"`). The jOOQ classes, after a schema change: `-Dexec.args="jooq"` (a scratch database on the
+  `"tokens"`, `"openapi"`, `"contract"`). The jOOQ classes, after a schema change: `-Dexec.args="jooq"` (a scratch database on the
   development server, `PETSHOP_PG_URL` to point elsewhere).
 - **The framework.** The jars come from `~/.m2`, installed by the framework's own sessions. The framework stays at
   2.0.0 while it is not published. This repository never edits the framework's: a need becomes a request in

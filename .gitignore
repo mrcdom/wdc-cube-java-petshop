@@ -18,3 +18,6 @@ dist/
 
 # The session's tools keep a clone of the framework here (see .opencode/vendor/README.md)
 .opencode/vendor/wdc-cube-java/
+
+# The browser checks of the AI sessions (screenshots)
+.playwright-mcp/

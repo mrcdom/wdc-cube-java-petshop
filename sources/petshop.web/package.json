@@ -1,0 +1,24 @@
+{
+  "name": "petshop-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Patas & Cia in the browser: Solid 2 + Kobalte views of the presentation that runs on the server, reached through the remote bridge.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@kobalte/core": "2.1.0",
+    "@solidjs/web": "2.0.5",
+    "lucide": "1.89.0",
+    "solid-js": "2.0.5"
+  },
+  "devDependencies": {
+    "@solidjs/vite-plugin": "3.0.1",
+    "typescript": "7.0.2",
+    "vite": "8.4.2"
+  }
+}

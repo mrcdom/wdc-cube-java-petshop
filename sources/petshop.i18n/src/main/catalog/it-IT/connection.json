@@ -1,0 +1,11 @@
+{
+  "connection.insecurePage": "Questa pagina richiede una connessione sicura (HTTPS) per funzionare.",
+  "connection.notConnected": "Non connesso.",
+  "connection.outdatedPage": "Questa pagina non è aggiornata. Ricaricala per continuare.",
+  "connection.reconnectingInMinutes": "Riconnessione tra {minutes,number} min {seconds,number} s…",
+  "connection.reconnectingInSeconds": "Riconnessione tra {seconds,number} s…",
+  "connection.reconnectingNow": "Riconnessione in corso…",
+  "connection.replacedPage": "Questa pagina è stata aperta in un'altra scheda o finestra. Ricaricala per continuare qui.",
+  "connection.retryNow": "Riprova ora",
+  "connection.starting": "Apertura del negozio…"
+}
