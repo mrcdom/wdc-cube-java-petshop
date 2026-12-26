@@ -28,12 +28,6 @@ public class SignInScope extends Scope {
     /** Why the last try failed, or why the user is back here. */
     public final ErrorProp<Message> error = errorProp();
 
-    /**
-     * Where to go once signed in, from the address: control state of the presenter, kept in a prop so a failed
-     * navigation brings it back (framework ADR 0037); {@code transient}, so it does not go to the view.
-     */
-    public final transient Prop<String> next = prop();
-
     /** The demonstration's password, everyone's. */
     public final Prop<String> demoPassword = prop("");
 

@@ -43,8 +43,7 @@ only what is the pet shop's own.
   The rule `no-server-code` (enforcer) keeps the server's code out of a module that sets
   `petshop.serverCodeAllowed` to `false` (`petshop.design`, `petshop.i18n`; later the actions' contract and the
   presentation).
-- **Entities have no `XxxCodec`** while framework request FR-12 is open (the codecs are used by nothing since framework
-  ADR 0041).
+- **Entities have no codec** (framework ADR 0109): an entity package holds `Xxx`, `XxxCriteria` and `XxxRepository`.
 - **Demonstration users:** the 24 of the TypeScript pet shop (`ana` manager of every unit, `bruno` front desk,
   `carla` veterinarian, `davi` groomer, `elisa` cashier, …), password `petshop`, seeded into an empty database.
 - `work/`: the runtime folder. It holds `config/` (`application.toml`, `logback.xml`; `application.local.toml` and

@@ -51,9 +51,10 @@ public class RestrictedPresenter extends AbstractCubePresenter<PetshopApplicatio
     public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
         var profile = this.app.getProfile();
         if (profile == null) {
-            // TODO FR-13: carry where the user was going (the navigation's target, which a guard cannot read yet) as
-            // the sign-in's next
-            new SignInKeys(this.app, intent).flip();
+            // where the user was going, whole, for the sign-in to bring them back to it (framework ADR 0108); the
+            // refused address leaves no entry in the history
+            new SignInKeys(this.app).withNext(intent.toString())
+                    .flipReplacing();
             return false;
         }
 

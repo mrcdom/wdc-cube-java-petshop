@@ -36,6 +36,12 @@ public class SignInPresenter extends AbstractCubePresenter<PetshopApplication, S
     /** The demonstration's password, everyone's (the seed's). */
     static final String DEMO_PASSWORD = "petshop";
 
+    /**
+     * Where to go once signed in: read from the address on every navigation (a reused presenter never keeps an
+     * earlier attempt's), and published back, so a reload keeps it.
+     */
+    private String next;
+
     public SignInPresenter(PetshopApplication app) {
         super(app, new SignInScope());
         this.scope.demoPassword.set(DEMO_PASSWORD);
@@ -47,7 +53,7 @@ public class SignInPresenter extends AbstractCubePresenter<PetshopApplication, S
     @Override
     public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
         var keys = new SignInKeys(this.app, intent);
-        this.scope.next.set(keys.next());
+        this.next = keys.next();
         keys.showInParent(this.scope);
         if (keys.sessionExpired()) {
             this.scope.error.set(9, Messages.errorSigninSessionEnded());
@@ -57,7 +63,7 @@ public class SignInPresenter extends AbstractCubePresenter<PetshopApplication, S
 
     @Override
     public void publishParameters(CubeIntent intent) {
-        new SignInKeys(this.app, intent).withNext(this.scope.next.get());
+        new SignInKeys(this.app, intent).withNext(this.next);
     }
 
     private void onSignIn(String login, String password) {
@@ -103,7 +109,7 @@ public class SignInPresenter extends AbstractCubePresenter<PetshopApplication, S
         try {
             // the fields wait (busy) until the first screen opened, or the sign-in was undone; the sign-in leaves no
             // entry in the history: Back from the store does not come back to it
-            var next = this.scope.next.get();
+            var next = this.next;
             if (next != null) {
                 this.app.replaceHistoryEntry();
             }

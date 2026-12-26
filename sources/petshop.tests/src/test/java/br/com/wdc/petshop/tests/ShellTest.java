@@ -66,9 +66,36 @@ public class ShellTest {
     public void withoutASession_theStoreSendsToTheSignIn() {
         this.app.host.startAt("");
         assertSame(SignInKeys.PLACE, this.app.lastPlace());
-        assertEquals("sign-in", this.app.host.history()
+        assertEquals("the store itself is where the user was going", "sign-in?en-next=store", this.app.host.history()
                 .current());
         assertTrue(this.app.content() instanceof SignInScope);
+    }
+
+    @Test
+    public void theSignInBringsBackWhereTheUserWasGoing() {
+        this.app.host.startAt("pets?lj-unit=2");
+        assertSame(SignInKeys.PLACE, this.app.lastPlace());
+        assertEquals("pets?lj-unit=2", new SignInKeys(this.app, CubeIntent.parse(this.app.host.history()
+                .current())).next());
+        assertEquals("the refused address left no entry", 1, this.app.host.history()
+                .entries()
+                .size());
+
+        signIn("carla");
+        assertSame(PetsKeys.PLACE, this.app.lastPlace());
+        assertEquals("pets?lj-unit=2", this.app.host.history()
+                .current());
+        assertEquals(Long.valueOf(2), shell().unitId.get());
+    }
+
+    @Test
+    public void aReusedSignIn_forgetsAnEarlierDestination() {
+        new SignInKeys(this.app).withNext("pets")
+                .flip();
+        // the same presenter, reached by an address without next
+        this.app.flip("sign-in");
+        signIn("ana");
+        assertSame(DashboardKeys.PLACE, this.app.lastPlace());
     }
 
     @Test
