@@ -90,6 +90,11 @@
             </dependency>
             <dependency>
                 <groupId>${project.groupId}</groupId>
+                <artifactId>petshop.remote</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>${project.groupId}</groupId>
                 <artifactId>petshop.scripts</artifactId>
                 <version>${project.version}</version>
             </dependency>
@@ -109,6 +114,7 @@
         <module>petshop.api</module>
         <module>petshop.api.impl</module>
         <module>petshop.presentation</module>
+        <module>petshop.remote</module>
         <module>petshop.scripts</module>
         <module>petshop.backend</module>
         <module>petshop.tests</module>

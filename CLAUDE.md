@@ -35,8 +35,10 @@ only what is the pet shop's own.
   | `petshop.persistence` | the repositories over jOOQ (`*RepositoryImpl`, the generated `scheme`), `PetshopDSLContext`, `PetshopRepositoryBootstrap`, the users the sign-in reads (`PetshopAuthUsers`) |
   | `petshop.api` | the actions' contract, a package per subject (`profile.ProfileQuery`), and `PetshopApi.ALL` (with the framework's session actions) |
   | `petshop.api.impl` | one implementation per action, `XxxApiImpls` per subject, `PetshopApiImpls` (the registry, the local runner) |
+  | `petshop.presentation` | `PetshopApplication` (places, the page's scope, dialogs, the session), the presenters, keys and scopes under `presenter/` (`account`, `restricted` with one package per section) |
+  | `petshop.remote` | the remote host: `PetshopRemoteApplication` (one per page in the browser), `PetshopRemoteHost` (the WebSocket, `/api/session/init`, following the users' sessions) |
   | `petshop.scripts` | `PetshopCodegen` (the generators' configuration, jOOQ from a scratch PostgreSQL), `DBCreate` (the schema by recorded migrations: `Migration0001Baseline`, then the framework's `AuthTables`), `Seed` |
-  | `petshop.backend` | the server: Javalin, the connection pool, the sign-in, the actions at `/api` and `/openapi.json`, the health checks (fat JAR) |
+  | `petshop.backend` | the server: Javalin, the connection pool, the sign-in, the remote host, the web builds of `work/frontend/<folder>` at `/<folder>/` (`/` goes to `remote.web`), the actions at `/api` and `/openapi.json`, the health checks (fat JAR) |
   | `petshop.tests` | the guards of the generated files, the backend's tests |
   | `petshop.web/` | the web client (Solid); for now only its generated files (`src/generated/messages.ts`, `src/styles/generated/tokens.css`) |
 

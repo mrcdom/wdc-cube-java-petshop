@@ -17,6 +17,9 @@ password = "petshop"
 
 [server]
 # port = 8080          # also the first argument, or SERVER_PORT
+# trustedProxies = ["127.0.0.1"]   # the proxies in front whose X-Real-IP names the client
+# maxSessions = -1                 # the remote views' sessions at once (negative: the framework's default)
+# sessionTtlSeconds = -1           # how long a signed-in view waits for its page to come back
 
 [security]
 # jwt.secret = "..."   # at least 32 bytes; unset, the server makes its own and keeps it in config/jwt.secret

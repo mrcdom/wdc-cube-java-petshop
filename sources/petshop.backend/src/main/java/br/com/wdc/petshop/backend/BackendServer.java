@@ -10,13 +10,16 @@ import br.com.wdc.framework.api.security.JceCryptoProvider;
 import br.com.wdc.framework.api.server.ApiDispatcher;
 import br.com.wdc.framework.api.server.javalin.JavalinApiRoutes;
 import br.com.wdc.framework.commons.log.Log;
+import br.com.wdc.framework.commons.net.TrustedProxies;
 import br.com.wdc.framework.commons.log.Slf4jLogFactory;
 import br.com.wdc.framework.commons.util.Defer;
 import br.com.wdc.petshop.api.impl.PetshopApiImpls;
 import br.com.wdc.petshop.backend.supports.DataSourceSupport;
+import br.com.wdc.petshop.backend.web.Frontends;
 import br.com.wdc.petshop.backend.supports.JwtSecretSupport;
 import br.com.wdc.petshop.domain.PetshopConfig;
 import br.com.wdc.petshop.persistence.PetshopRepositoryBootstrap;
+import br.com.wdc.petshop.remote.PetshopRemoteHost;
 import br.com.wdc.petshop.scripts.codegen.PetshopCodegen;
 import br.com.wdc.petshop.scripts.database.DBCreate;
 
@@ -30,7 +33,8 @@ import io.javalin.Javalin;
  * <p>
  * At the start it reads the configuration, makes sure of the JWT secret (the configured one, or the work directory's
  * own, {@code config/jwt.secret}), opens the connection pool, brings the schema up to date ({@link DBCreate}), binds
- * the repositories and the sign-in, and serves the actions at {@code /api} (described at {@code /openapi.json}) and the
+ * the repositories and the sign-in, hosts the remote views (the WebSocket and {@code /api/session/init}), and serves the
+ * web builds of {@code frontend/}, the actions at {@code /api} (described at {@code /openapi.json}) and the
  * health checks ({@link Health}). A database out of reach at the start stops it: an orchestrator starts it again.
  * </p>
  */
@@ -82,15 +86,23 @@ public final class BackendServer {
         var registry = PetshopApiImpls.start(() -> signInsPerMinute, this.cleanUp);
         var dispatcher = new ApiDispatcher(registry);
         var openApi = PetshopCodegen.openApiJson();
+        var proxies = new TrustedProxies(config.getList("server.trustedProxies"));
+        var remoteHost = PetshopRemoteHost.create(config, PetshopConfig.getJwtSecret(), PetshopConfig.getFrontendDir(),
+                proxies);
+        var frontends = new Frontends(PetshopConfig.getFrontendDir());
 
         var health = new Health(dataSource);
         this.app = Javalin.create(javalin -> {
             javalin.concurrency.useVirtualThreads = true;
             javalin.startup.showJavalinBanner = false;
             health.configure(javalin);
+            // before the API: its session's start is under /api, and the API answers every path there
+            remoteHost.configure(javalin);
             JavalinApiRoutes.configure(javalin, "", registry, dispatcher);
             JavalinApiRoutes.document(javalin, "/openapi.json", openApi);
+            frontends.configure(javalin);
         });
+        remoteHost.start(this.cleanUp);
         this.cleanUp.push(this.app::stop);
         this.app.start(port);
         log.info("The pet shop server listens on port {}", this.app.port());
