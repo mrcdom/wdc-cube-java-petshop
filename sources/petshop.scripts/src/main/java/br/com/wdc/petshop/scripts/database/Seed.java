@@ -112,16 +112,19 @@ public final class Seed {
             dsl.execute("SELECT setval('sq_unit', (SELECT max(id) FROM en_unit))");
             dsl.execute("SELECT setval('sq_user', (SELECT max(id) FROM en_user))");
             var taxonomy = SeedTaxonomy.load(dsl);
-            var people = SeedPeople.load(dsl, SeedPeople.generate(ctx));
+            var generated = SeedPeople.generate(ctx);
+            var people = SeedPeople.load(dsl, generated);
+            var schedule = SeedSchedule.load(dsl, SeedSchedule.generate(ctx, SeedSchedule.staff(), generated));
             var meta = br.com.wdc.petshop.persistence.scheme.Tables.EN_DEMO_META;
             dsl.insertInto(meta, meta.ID, meta.ANCHOR, meta.SEED_VERSION, meta.SEED_MS)
                     .values(1, anchor, SeedContext.SEED_VERSION, (int) (System.currentTimeMillis() - started))
                     .execute();
-            return new int[] { taxonomy[0], taxonomy[1], people[0], people[1], people[2] };
+            return new int[] { taxonomy[0], taxonomy[1], people[0], people[1], people[2], schedule[0], schedule[1],
+                    schedule[2] };
         });
-        LOG.info("Seeded for {} in {} ms: {} units, {} users, {} species, {} breeds, {} customers, {} pets, {} vaccines",
-                anchor, System.currentTimeMillis() - started, UNITS.size(), STAFF.size(), counts[0], counts[1],
-                counts[2], counts[3], counts[4]);
+        LOG.info("Seeded for {} in {} ms: {} units, {} users, {} species, {} breeds, {} customers, {} pets, {} vaccines, "
+                + "{} services, {} visits, {} medical notes", anchor, System.currentTimeMillis() - started, UNITS.size(),
+                STAFF.size(), counts[0], counts[1], counts[2], counts[3], counts[4], counts[5], counts[6], counts[7]);
     }
 
     private static Unit unit(long id, String name, String city, String state, double latitude, double longitude,

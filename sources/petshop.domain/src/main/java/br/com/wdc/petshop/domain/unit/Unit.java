@@ -84,6 +84,30 @@ public class Unit implements KeyedEntity {
         return this;
     }
 
+    /** The hours it is open on each weekday (owned: written with the unit); a closed weekday has none. */
+    private java.util.List<UnitHours> hours;
+
+    public java.util.List<UnitHours> hours() {
+        return hours;
+    }
+
+    public Unit withHours(java.util.List<UnitHours> hours) {
+        this.hours = hours;
+        return this;
+    }
+
+    /** The days it is closed (owned: written with the unit). */
+    private java.util.List<UnitHoliday> holidays;
+
+    public java.util.List<UnitHoliday> holidays() {
+        return holidays;
+    }
+
+    public Unit withHolidays(java.util.List<UnitHoliday> holidays) {
+        this.holidays = holidays;
+        return this;
+    }
+
     @Override
     public Long key() {
         return id;

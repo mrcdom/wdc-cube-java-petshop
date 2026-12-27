@@ -13,11 +13,18 @@ import br.com.wdc.petshop.persistence.scheme.tables.EnMedicalNote;
 import br.com.wdc.petshop.persistence.scheme.tables.EnPet;
 import br.com.wdc.petshop.persistence.scheme.tables.EnPetPhoto;
 import br.com.wdc.petshop.persistence.scheme.tables.EnPetWeight;
+import br.com.wdc.petshop.persistence.scheme.tables.EnService;
+import br.com.wdc.petshop.persistence.scheme.tables.EnServicePrice;
 import br.com.wdc.petshop.persistence.scheme.tables.EnSpecies;
 import br.com.wdc.petshop.persistence.scheme.tables.EnUnit;
+import br.com.wdc.petshop.persistence.scheme.tables.EnUnitHoliday;
+import br.com.wdc.petshop.persistence.scheme.tables.EnUnitHours;
 import br.com.wdc.petshop.persistence.scheme.tables.EnUser;
 import br.com.wdc.petshop.persistence.scheme.tables.EnUserUnit;
 import br.com.wdc.petshop.persistence.scheme.tables.EnVaccine;
+import br.com.wdc.petshop.persistence.scheme.tables.EnVisit;
+import br.com.wdc.petshop.persistence.scheme.tables.EnVisitEvent;
+import br.com.wdc.petshop.persistence.scheme.tables.EnVisitService;
 
 
 @SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
@@ -39,13 +46,27 @@ public class Tables {
 
     public static final EnPetWeight EN_PET_WEIGHT = EnPetWeight.EN_PET_WEIGHT;
 
+    public static final EnService EN_SERVICE = EnService.EN_SERVICE;
+
+    public static final EnServicePrice EN_SERVICE_PRICE = EnServicePrice.EN_SERVICE_PRICE;
+
     public static final EnSpecies EN_SPECIES = EnSpecies.EN_SPECIES;
 
     public static final EnUnit EN_UNIT = EnUnit.EN_UNIT;
+
+    public static final EnUnitHoliday EN_UNIT_HOLIDAY = EnUnitHoliday.EN_UNIT_HOLIDAY;
+
+    public static final EnUnitHours EN_UNIT_HOURS = EnUnitHours.EN_UNIT_HOURS;
 
     public static final EnUser EN_USER = EnUser.EN_USER;
 
     public static final EnUserUnit EN_USER_UNIT = EnUserUnit.EN_USER_UNIT;
 
     public static final EnVaccine EN_VACCINE = EnVaccine.EN_VACCINE;
+
+    public static final EnVisit EN_VISIT = EnVisit.EN_VISIT;
+
+    public static final EnVisitEvent EN_VISIT_EVENT = EnVisitEvent.EN_VISIT_EVENT;
+
+    public static final EnVisitService EN_VISIT_SERVICE = EnVisitService.EN_VISIT_SERVICE;
 }

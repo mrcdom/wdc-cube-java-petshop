@@ -61,7 +61,8 @@ public final class DBCreate {
                 new Migration0002Taxonomy(dsl),
                 // the folded texts' functions, before the indexes of the next migrations
                 FoldedText.migration(dsl),
-                new Migration0003People(dsl));
+                new Migration0003People(dsl),
+                new Migration0004Schedule(dsl));
     }
 
     public void run() throws SQLException {

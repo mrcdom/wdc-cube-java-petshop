@@ -25,6 +25,11 @@ final class OwnedChildren<R extends Record> {
 
     private final TableField<R, Integer> position;
 
+    /** A list with no position column (its key is its own, as a holiday's day): the items are rows of the parent. */
+    OwnedChildren(Table<R> table, TableField<R, Long> parent) {
+        this(table, parent, null);
+    }
+
     OwnedChildren(Table<R> table, TableField<R, Long> parent, TableField<R, Integer> position) {
         this.table = table;
         this.parent = parent;
@@ -42,10 +47,12 @@ final class OwnedChildren<R extends Record> {
         var position = 0;
         for (var item : items) {
             position++;
-            dsl.insertInto(this.table)
-                    .set(this.parent, parentId)
-                    .set(this.position, position)
-                    .set(row.apply(item, position))
+            var step = dsl.insertInto(this.table)
+                    .set(this.parent, parentId);
+            if (this.position != null) {
+                step = step.set(this.position, position);
+            }
+            step.set(row.apply(item, position))
                     .execute();
         }
     }

@@ -30,14 +30,18 @@ public class SeedGoldenTest {
 
     private static SeedPeople.People people;
 
+    private static SeedSchedule.Schedule schedule;
+
     @BeforeClass
     public static void generate() throws Exception {
         try (var in = SeedGoldenTest.class.getResourceAsStream("/br/com/wdc/petshop/tests/seed-golden.json")) {
             golden = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8))
                     .getAsJsonObject();
         }
-        people = SeedPeople.generate(SeedContext.of(LocalDate.parse(golden.get("anchor")
-                .getAsString())));
+        var ctx = SeedContext.of(LocalDate.parse(golden.get("anchor")
+                .getAsString()));
+        people = SeedPeople.generate(ctx);
+        schedule = SeedSchedule.generate(ctx, SeedSchedule.staff(), people);
     }
 
     @Test
@@ -84,6 +88,66 @@ public class SeedGoldenTest {
                         .toString(),
                 v.batch(), v.next()
                         .toString()));
+    }
+
+    @Test
+    public void theUnitsHolidaysAreTheTypeScriptSeeds() throws Exception {
+        assertSame("holidays", schedule.units(), u -> u.id() + "|" + String.join(",", u.holidays()
+                .stream()
+                .map(LocalDate::toString)
+                .toList()));
+    }
+
+    @Test
+    public void theServicesAreTheTypeScriptSeeds() throws Exception {
+        assertSame("services", schedule.services(), s -> String.join("|", String.valueOf(s.id()), s.category(), s
+                .name()
+                .en(),
+                s.name()
+                        .pt(),
+                s.name()
+                        .it(),
+                String.valueOf(s.minutes()), java.util.Arrays.stream(s.prices())
+                        .mapToObj(String::valueOf)
+                        .collect(java.util.stream.Collectors.joining(",")),
+                s.color()));
+    }
+
+    @Test
+    public void theVisitsAreTheTypeScriptSeeds() throws Exception {
+        assertSame("visits", schedule.visits(), v -> String.join("|", String.valueOf(v.id()), String.valueOf(v
+                .unitId()), String.valueOf(v.petId()), String.join(",", v.serviceIds()
+                        .stream()
+                        .map(String::valueOf)
+                        .toList()),
+                String.valueOf(v.professionalId()), MINUTE.format(v.start()), MINUTE.format(v.end()), v.status(), v
+                        .notes()
+                        .en(),
+                v.notes()
+                        .pt(),
+                v.notes()
+                        .it(),
+                String.join(";", v.events()
+                        .stream()
+                        .map(e -> String.join("~", MINUTE.format(e.at()), e.status(), String.valueOf(e.userId()), e
+                                .note()
+                                .en(),
+                                e.note()
+                                        .pt(),
+                                e.note()
+                                        .it()))
+                        .toList())));
+    }
+
+    @Test
+    public void theMedicalNotesAreTheTypeScriptSeeds() throws Exception {
+        assertSame("notes", schedule.notes(), n -> String.join("|", String.valueOf(n.id()), String.valueOf(n.petId()),
+                MINUTE.format(n.date()), String.valueOf(n.vetId()), n.html()
+                        .en(),
+                n.html()
+                        .pt(),
+                n.html()
+                        .it()));
     }
 
     private static <T> void assertSame(String table, List<T> rows, Function<T, String> line) throws Exception {

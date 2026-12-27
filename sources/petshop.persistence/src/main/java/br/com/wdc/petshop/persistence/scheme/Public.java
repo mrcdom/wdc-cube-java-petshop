@@ -13,11 +13,18 @@ import br.com.wdc.petshop.persistence.scheme.tables.EnMedicalNote;
 import br.com.wdc.petshop.persistence.scheme.tables.EnPet;
 import br.com.wdc.petshop.persistence.scheme.tables.EnPetPhoto;
 import br.com.wdc.petshop.persistence.scheme.tables.EnPetWeight;
+import br.com.wdc.petshop.persistence.scheme.tables.EnService;
+import br.com.wdc.petshop.persistence.scheme.tables.EnServicePrice;
 import br.com.wdc.petshop.persistence.scheme.tables.EnSpecies;
 import br.com.wdc.petshop.persistence.scheme.tables.EnUnit;
+import br.com.wdc.petshop.persistence.scheme.tables.EnUnitHoliday;
+import br.com.wdc.petshop.persistence.scheme.tables.EnUnitHours;
 import br.com.wdc.petshop.persistence.scheme.tables.EnUser;
 import br.com.wdc.petshop.persistence.scheme.tables.EnUserUnit;
 import br.com.wdc.petshop.persistence.scheme.tables.EnVaccine;
+import br.com.wdc.petshop.persistence.scheme.tables.EnVisit;
+import br.com.wdc.petshop.persistence.scheme.tables.EnVisitEvent;
+import br.com.wdc.petshop.persistence.scheme.tables.EnVisitService;
 
 import java.util.Arrays;
 import java.util.List;
@@ -52,15 +59,29 @@ public class Public extends SchemaImpl {
 
     public final EnPetWeight EN_PET_WEIGHT = EnPetWeight.EN_PET_WEIGHT;
 
+    public final EnService EN_SERVICE = EnService.EN_SERVICE;
+
+    public final EnServicePrice EN_SERVICE_PRICE = EnServicePrice.EN_SERVICE_PRICE;
+
     public final EnSpecies EN_SPECIES = EnSpecies.EN_SPECIES;
 
     public final EnUnit EN_UNIT = EnUnit.EN_UNIT;
+
+    public final EnUnitHoliday EN_UNIT_HOLIDAY = EnUnitHoliday.EN_UNIT_HOLIDAY;
+
+    public final EnUnitHours EN_UNIT_HOURS = EnUnitHours.EN_UNIT_HOURS;
 
     public final EnUser EN_USER = EnUser.EN_USER;
 
     public final EnUserUnit EN_USER_UNIT = EnUserUnit.EN_USER_UNIT;
 
     public final EnVaccine EN_VACCINE = EnVaccine.EN_VACCINE;
+
+    public final EnVisit EN_VISIT = EnVisit.EN_VISIT;
+
+    public final EnVisitEvent EN_VISIT_EVENT = EnVisitEvent.EN_VISIT_EVENT;
+
+    public final EnVisitService EN_VISIT_SERVICE = EnVisitService.EN_VISIT_SERVICE;
 
     private Public() {
         super(DSL.name("public"), null, DSL.comment(""));
@@ -79,9 +100,11 @@ public class Public extends SchemaImpl {
             Sequences.SQ_CUSTOMER,
             Sequences.SQ_MEDICAL_NOTE,
             Sequences.SQ_PET,
+            Sequences.SQ_SERVICE,
             Sequences.SQ_UNIT,
             Sequences.SQ_USER,
-            Sequences.SQ_VACCINE
+            Sequences.SQ_VACCINE,
+            Sequences.SQ_VISIT
         );
     }
 
@@ -96,11 +119,18 @@ public class Public extends SchemaImpl {
             EnPet.EN_PET,
             EnPetPhoto.EN_PET_PHOTO,
             EnPetWeight.EN_PET_WEIGHT,
+            EnService.EN_SERVICE,
+            EnServicePrice.EN_SERVICE_PRICE,
             EnSpecies.EN_SPECIES,
             EnUnit.EN_UNIT,
+            EnUnitHoliday.EN_UNIT_HOLIDAY,
+            EnUnitHours.EN_UNIT_HOURS,
             EnUser.EN_USER,
             EnUserUnit.EN_USER_UNIT,
-            EnVaccine.EN_VACCINE
+            EnVaccine.EN_VACCINE,
+            EnVisit.EN_VISIT,
+            EnVisitEvent.EN_VISIT_EVENT,
+            EnVisitService.EN_VISIT_SERVICE
         );
     }
 }
