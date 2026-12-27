@@ -20,6 +20,7 @@ import br.com.wdc.framework.codegen.PlaceKeysCheck;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
+import br.com.wdc.petshop.presentation.StorageKeys;
 import br.com.wdc.petshop.presentation.presenter.RootKeys;
 import br.com.wdc.petshop.presentation.presenter.account.forgot.ForgotPasswordKeys;
 import br.com.wdc.petshop.presentation.presenter.account.forgot.ForgotPasswordScope;
@@ -30,6 +31,7 @@ import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.SectionScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.dashboard.DashboardKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.pets.PetsKeys;
+import br.com.wdc.petshop.presentation.presenter.restricted.pos.PosKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.schedule.ScheduleKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.tour.TourScope;
 
@@ -279,6 +281,53 @@ public class ShellTest {
 
         new RestrictedKeys(this.app).flip();
         assertSame(SignInKeys.PLACE, this.app.lastPlace());
+    }
+
+    // :: The session kept by the client
+
+    @Test
+    public void theSessionKeptByTheClient_opensTheStoreAgain_andSigningOutForgetsIt() {
+        new SignInKeys(this.app).flip();
+        signIn("elisa");
+        var token = keptToken(this.app);
+        assertNotNull("the sign-in is kept by the client", token);
+
+        // another start of the page, its client keeping the token: the store again, without the sign-in
+        var again = startedWith(token);
+        try {
+            assertSame("the cashier's first section", PosKeys.PLACE, again.lastPlace());
+            assertEquals("Elisa Prado", ((RestrictedScope) again.content()).userName.get());
+
+            ((RestrictedScope) again.content()).onSignOut.run();
+            assertSame(SignInKeys.PLACE, again.lastPlace());
+            assertNull("signing out forgets it", keptToken(again));
+        } finally {
+            again.release();
+        }
+
+        var afterSignOut = startedWith(token);
+        try {
+            assertSame("a token signed out opens nothing", SignInKeys.PLACE, afterSignOut.lastPlace());
+        } finally {
+            afterSignOut.release();
+        }
+    }
+
+    /** The token the client of {@code app} keeps across starts. */
+    private static String keptToken(PetshopTestApplication app) {
+        return app.clientPersistentStore()
+                .secure()
+                .get(StorageKeys.AUTH_TOKEN);
+    }
+
+    /** A new start of the page, its client keeping {@code token}. */
+    private static PetshopTestApplication startedWith(String token) {
+        var app = new PetshopTestApplication();
+        app.clientPersistentStore()
+                .secure()
+                .set(StorageKeys.AUTH_TOKEN, token);
+        app.host.startAt("");
+        return app;
     }
 
     // :: Keys

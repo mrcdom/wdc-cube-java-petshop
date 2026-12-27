@@ -24,7 +24,12 @@ import br.com.wdc.framework.commons.security.ChannelCrypto;
 import br.com.wdc.petshop.presentation.presenter.account.signin.SignInScope;
 import br.com.wdc.petshop.remote.PetshopRemoteApplication;
 
-/** A page in the browser reaches the presentation on the server: a session, the WebSocket, the first screen. */
+/**
+ * The server's composition, the one test over the WebSocket: a page reaches the presentation (the remote host is
+ * configured before the API, started on its scheduler, signs and follows addresses). What the transport does is the
+ * framework's, tested by its conformance fixtures; the rules are the presenters', tested on the test host
+ * ({@link ShellTest}); what a view draws of a scope is the views' own tests'.
+ */
 public class RemoteHostTest {
 
     /** The browser's own view (framework {@code RemoteBrowserPresenter}). */

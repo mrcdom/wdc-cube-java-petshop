@@ -39,7 +39,7 @@ only what is the pet shop's own.
   | `petshop.remote` | the remote host: `PetshopRemoteApplication` (one per page in the browser), `PetshopRemoteHost` (the WebSocket, `/api/session/init`, following the users' sessions) |
   | `petshop.scripts` | `PetshopCodegen` (the generators' configuration, jOOQ from a scratch PostgreSQL), `DBCreate` (the schema by recorded migrations: `Migration0001Baseline`, then the framework's `AuthTables`), `Seed` |
   | `petshop.backend` | the server: Javalin, the connection pool, the sign-in, the remote host, the web builds of `work/frontend/<folder>` at `/<folder>/` (`/` goes to `remote.web`), the actions at `/api` and `/openapi.json`, the health checks (fat JAR) |
-  | `petshop.tests` | the guards of the generated files, the backend's tests |
+  | `petshop.tests` | the guards of the generated files, the presenters on the test host, the REST actions, the server's composition |
   | `petshop.web/` | the web client: Solid 2 + Kobalte views of the remote presentation (`src/views`, the UI kit in `src/components/ui`), the bridges from the vendor clone's sources (Vite aliases), the generated contract (`src/generated/contract`), texts and tokens; built into `work/frontend/remote.web` |
 
   The rule `no-server-code` (enforcer) keeps the server's code out of a module that sets
@@ -68,6 +68,9 @@ cd sources && mvn clean install               # build and tests; fat JAR in pets
 curl localhost:8080/health/ready
 ```
 
+- **How it is tested** (ADR 0005): the presenters on the framework's test host (`ShellTest`), each view over scopes its
+  test writes (Vitest, once framework request FR-16 lands), one test of the server's composition over the WebSocket
+  (`RemoteHostTest`). Nothing else runs over the transport, which the framework tests.
 - **Tests and the database.** The tests that need a database make one of their own on that server
   (`petshop_test_<random>`) and drop it at the end. `PETSHOP_TEST_PG_URL`, `PETSHOP_TEST_PG_USER` and
   `PETSHOP_TEST_PG_PASSWORD` point them elsewhere. Without a server they fail, and say how to start one; they are

@@ -21,7 +21,7 @@ final class TestServer implements AutoCloseable {
 
     final Path workDir;
 
-    BackendServer server;
+    final BackendServer server;
 
     TestServer() throws Exception {
         this.database = new TestDatabase();
@@ -45,16 +45,6 @@ final class TestServer implements AutoCloseable {
         }
         this.workDir = dir;
         this.server = started;
-    }
-
-    /**
-     * Stops the server and starts it again on the same port, over the same work directory and database: what a page
-     * sees when the server restarts (its connection drops, its session in memory is gone, what it kept stays).
-     */
-    void restart() throws Exception {
-        var port = this.server.port();
-        this.server.stop();
-        this.server = BackendServer.start(port);
     }
 
     /** {@code http://localhost:<port>}. */

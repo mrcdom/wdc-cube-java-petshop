@@ -13,3 +13,4 @@ decision that changes one supersedes it with a new record.
 
 New record: copy the shape of an existing one (`# NNNN. <decision as a sentence>`, Date, Status, Context, Decision,
 Consequences, and Alternatives considered when there were real ones), take the next number, and add it here.
+| [0005](0005-the-application-is-tested-in-its-layers-not-over-the-transport.md) | The application is tested in its layers, not over the transport |
