@@ -17,6 +17,7 @@ import org.jooq.impl.DefaultConnectionProvider;
 import br.com.wdc.framework.auth.AuthSettings;
 import br.com.wdc.framework.auth.AuthTables;
 import br.com.wdc.framework.auth.AuthenticationServiceImpl;
+import br.com.wdc.framework.commons.concurrent.ScheduledExecutor;
 import br.com.wdc.framework.commons.util.Defer;
 import br.com.wdc.framework.domain.security.AuthenticationService;
 import br.com.wdc.framework.jooq.DataGuardListener;
@@ -58,12 +59,15 @@ public final class PetshopRepositoryBootstrap {
      * tables ({@code tables}), tokens signed with {@code jwtSecret}. After {@link #initialize}.
      */
     public static void initializeSecurity(String jwtSecret, AuthTables tables, Duration refreshTokenTtl,
-            Defer cleanUp) {
-        AuthenticationService.BEAN.set(new AuthenticationServiceImpl(new AuthSettings(new PetshopAuthUsers(), jwtSecret,
-                PetshopDSLContext::current)
+            ScheduledExecutor scheduler, Defer cleanUp) {
+        var auth = new AuthenticationServiceImpl(new AuthSettings(new PetshopAuthUsers(), jwtSecret,
+                PetshopDSLContext::current, scheduler)
                 .withTables(tables)
-                .withRefreshTokenTtl(refreshTokenTtl)));
+                .withRefreshTokenTtl(refreshTokenTtl));
+        AuthenticationService.BEAN.set(auth);
         cleanUp.push(() -> AuthenticationService.BEAN.set(null));
+        // cancels the hourly eviction of expired sessions, nonces and forgotten sign-in failures
+        cleanUp.push(auth::close);
     }
 
     /**

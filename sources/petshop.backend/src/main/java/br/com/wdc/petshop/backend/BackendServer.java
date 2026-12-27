@@ -9,6 +9,8 @@ import br.com.wdc.framework.api.security.CryptoProvider;
 import br.com.wdc.framework.api.security.JceCryptoProvider;
 import br.com.wdc.framework.api.server.ApiDispatcher;
 import br.com.wdc.framework.api.server.javalin.JavalinApiRoutes;
+import br.com.wdc.framework.commons.concurrent.ScheduledExecutor;
+import br.com.wdc.framework.commons.concurrent.ThreadScheduledExecutor;
 import br.com.wdc.framework.commons.log.Log;
 import br.com.wdc.framework.commons.net.TrustedProxies;
 import br.com.wdc.framework.commons.log.Slf4jLogFactory;
@@ -73,6 +75,13 @@ public final class BackendServer {
         CryptoProvider.BEAN.compareAndSet(null, new JceCryptoProvider());
         PetshopConfig.Internals.setJwtSecret(JwtSecretSupport.ensure(config));
 
+        // the background work: the sign-in's eviction, the remote sessions' flush and expiry (framework ADR 0110); the
+        // bean only for the presenters' timers
+        var scheduler = ThreadScheduledExecutor.ofVirtualThreads("background");
+        this.cleanUp.push(scheduler::close);
+        ScheduledExecutor.BEAN.set(scheduler);
+        this.cleanUp.push(() -> ScheduledExecutor.BEAN.compareAndSet(scheduler, null));
+
         DataSource dataSource = DataSourceSupport.open(config, this.cleanUp);
         try (var connection = dataSource.getConnection()) {
             new DBCreate().withConnection(connection)
@@ -81,7 +90,7 @@ public final class BackendServer {
 
         PetshopRepositoryBootstrap.initialize(dataSource, this.cleanUp);
         PetshopRepositoryBootstrap.initializeSecurity(PetshopConfig.getJwtSecret(), DBCreate.AUTH_TABLES,
-                Duration.ofDays(config.getInt("security.refresh.token.ttl.days", 7)), this.cleanUp);
+                Duration.ofDays(config.getInt("security.refresh.token.ttl.days", 7)), scheduler, this.cleanUp);
         var signInsPerMinute = config.getInt("security.auth.requestsPerMinute", 60);
         var registry = PetshopApiImpls.start(() -> signInsPerMinute, this.cleanUp);
         var dispatcher = new ApiDispatcher(registry);
@@ -102,7 +111,7 @@ public final class BackendServer {
             JavalinApiRoutes.document(javalin, "/openapi.json", openApi);
             frontends.configure(javalin);
         });
-        remoteHost.start(this.cleanUp);
+        remoteHost.start(scheduler, this.cleanUp);
         this.cleanUp.push(this.app::stop);
         this.app.start(port);
         log.info("The pet shop server listens on port {}", this.app.port());

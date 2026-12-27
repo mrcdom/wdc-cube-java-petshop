@@ -4,6 +4,7 @@ import java.nio.file.Path;
 
 import br.com.wdc.framework.auth.AuthenticationServiceImpl;
 import br.com.wdc.framework.domain.config.AppConfig;
+import br.com.wdc.framework.commons.concurrent.ScheduledExecutor;
 import br.com.wdc.framework.commons.net.TrustedProxies;
 import br.com.wdc.framework.commons.util.Defer;
 import br.com.wdc.framework.cube.remote.RemoteAppSecurity;
@@ -48,12 +49,12 @@ public final class PetshopRemoteHost {
     }
 
     /**
-     * Starts the sessions' registry, and makes the remote views follow their user: when a user's sessions end, the
+     * Starts the sessions' registry on {@code scheduler} (its flush, its expiry, the notices to every view), and makes the remote views follow their user: when a user's sessions end, the
      * views signed in as them are signed out if the user changed; when notices may have been missed, every view
      * checks its user.
      */
-    public void start(Defer cleanUp) {
-        this.module.start(cleanUp);
+    public void start(ScheduledExecutor scheduler, Defer cleanUp) {
+        this.module.start(scheduler, cleanUp);
         if (AuthenticationService.BEAN.get() instanceof AuthenticationServiceImpl auth) {
             var ended = auth.onUserSessionsEnded(PetshopRemoteHost::signOutUser);
             var missed = auth.onNoticesMissed(PetshopRemoteHost::signOutChangedUsers);
