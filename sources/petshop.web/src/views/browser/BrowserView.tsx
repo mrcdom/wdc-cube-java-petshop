@@ -1,5 +1,5 @@
 // The page: the root of every screen (the bridge's browser view), the request on its way, the connection, the alert.
-import { Show, createSignal, onCleanup, onSettled, type Element } from "solid-js"
+import { Show, onCleanup, onSettled, type Element } from "solid-js"
 import bridge, { BrowserEmitter, type ViewProps } from "@root/bridge"
 import { t } from "@root/i18n"
 import { Button, DialogFrame } from "@root/components/ui"
@@ -50,13 +50,9 @@ export function BrowserView(props: ViewProps): Element {
   )
 }
 
-/** The connection dropped: when the bridge tries again, and a way to try now. */
+/** The connection dropped: when the bridge tries again (`delay`, the milliseconds left), and a way to try now. */
 function ConnectionNotice(props: { delay: number }): Element {
-  const [now, setNow] = createSignal(Date.now())
-  const start = Date.now()
-  const timer = setInterval(() => setNow(Date.now()), 1000)
-  onCleanup(() => clearInterval(timer))
-  const left = () => Math.max(0, Math.ceil((props.delay - (now() - start)) / 1000))
+  const left = () => Math.max(0, Math.ceil(props.delay / 1000))
   const when = () => {
     const seconds = left()
     if (seconds <= 0) return t("connection.reconnectingNow")
