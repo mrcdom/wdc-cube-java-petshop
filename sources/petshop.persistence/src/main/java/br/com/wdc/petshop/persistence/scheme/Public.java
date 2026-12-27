@@ -17,7 +17,9 @@ import br.com.wdc.petshop.persistence.scheme.tables.EnCustomer;
 import br.com.wdc.petshop.persistence.scheme.tables.EnCustomerPhone;
 import br.com.wdc.petshop.persistence.scheme.tables.EnDemoMeta;
 import br.com.wdc.petshop.persistence.scheme.tables.EnFile;
+import br.com.wdc.petshop.persistence.scheme.tables.EnFileContent;
 import br.com.wdc.petshop.persistence.scheme.tables.EnMedicalNote;
+import br.com.wdc.petshop.persistence.scheme.tables.EnMedicalNoteAttachment;
 import br.com.wdc.petshop.persistence.scheme.tables.EnPet;
 import br.com.wdc.petshop.persistence.scheme.tables.EnPetPhoto;
 import br.com.wdc.petshop.persistence.scheme.tables.EnPetWeight;
@@ -86,7 +88,11 @@ public class Public extends SchemaImpl {
 
     public final EnFile EN_FILE = EnFile.EN_FILE;
 
+    public final EnFileContent EN_FILE_CONTENT = EnFileContent.EN_FILE_CONTENT;
+
     public final EnMedicalNote EN_MEDICAL_NOTE = EnMedicalNote.EN_MEDICAL_NOTE;
+
+    public final EnMedicalNoteAttachment EN_MEDICAL_NOTE_ATTACHMENT = EnMedicalNoteAttachment.EN_MEDICAL_NOTE_ATTACHMENT;
 
     public final EnPet EN_PET = EnPet.EN_PET;
 
@@ -189,7 +195,9 @@ public class Public extends SchemaImpl {
             EnCustomerPhone.EN_CUSTOMER_PHONE,
             EnDemoMeta.EN_DEMO_META,
             EnFile.EN_FILE,
+            EnFileContent.EN_FILE_CONTENT,
             EnMedicalNote.EN_MEDICAL_NOTE,
+            EnMedicalNoteAttachment.EN_MEDICAL_NOTE_ATTACHMENT,
             EnPet.EN_PET,
             EnPetPhoto.EN_PET_PHOTO,
             EnPetWeight.EN_PET_WEIGHT,

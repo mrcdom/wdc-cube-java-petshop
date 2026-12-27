@@ -11,16 +11,16 @@ The application is ported from the
 [TypeScript pet shop](https://github.com/mrcdom/wdc-cube-typescript-petshop), which runs the same screens with the
 presentation in the browser.
 
-> **Status: the database is being ported (phase 2).** Already in place:
+> **Status: the database is ported (phase 2 done); the screens come next.** Already in place:
 > - the foundation: the Maven build over the framework, the text catalog in pt-BR, en-US and it-IT, the design tokens
 >   (with the dark theme and the compact density), the server with its health checks and schema migrations;
 > - the shell: the presentation on the server and the Solid views in the browser, with sign-in, the menu of each
 >   profile, the unit switch, the tour, and the session surviving a reload, the Back button and a reconnection;
 > - the database: species and breeds; customers, pets, vaccines and medical notes; services and the schedule; the
->   catalog (categories, suppliers, products) and the stock, with the TypeScript pet shop's demonstration data
->   generated again, record for record.
+>   catalog (categories, suppliers, products) and the stock; purchase orders; sales and the cash registers;
+>   campaigns; stored files. The TypeScript pet shop's demonstration data is generated again, record for record.
 >
-> Next: purchase orders, sales and the cash register, campaigns and files; then the screens, section by section.
+> Next: the screens, section by section.
 
 ## Prerequisites
 

@@ -2,11 +2,15 @@ package br.com.wdc.petshop.persistence.repository;
 
 import static br.com.wdc.petshop.persistence.scheme.Sequences.SQ_MEDICAL_NOTE;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_MEDICAL_NOTE;
+import static br.com.wdc.petshop.persistence.scheme.Tables.EN_MEDICAL_NOTE_ATTACHMENT;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
 import org.jooq.Condition;
+import org.jooq.Field;
 import org.jooq.SortField;
 import org.jooq.impl.DSL;
 
@@ -19,11 +23,13 @@ import br.com.wdc.framework.jooq.JsonQuery;
 import br.com.wdc.framework.jooq.JsonQueryBuilder;
 import br.com.wdc.framework.jooq.QueryContext;
 import br.com.wdc.petshop.domain.PetshopAmbient;
-import br.com.wdc.petshop.domain.pet.Pet;
 import br.com.wdc.petshop.domain.medicalnote.MedicalNote;
+import br.com.wdc.petshop.domain.medicalnote.MedicalNoteAttachment;
 import br.com.wdc.petshop.domain.medicalnote.MedicalNoteCriteria;
 import br.com.wdc.petshop.domain.medicalnote.MedicalNoteRepository;
+import br.com.wdc.petshop.domain.pet.Pet;
 import br.com.wdc.petshop.persistence.scheme.tables.EnMedicalNote;
+import br.com.wdc.petshop.persistence.scheme.tables.EnMedicalNoteAttachment;
 
 /** The notes over jOOQ: the name translated; by key, or the most recent first. */
 public class MedicalNoteRepositoryImpl extends AmbientRepositoryImpl implements MedicalNoteRepository {
@@ -33,6 +39,22 @@ public class MedicalNoteRepositoryImpl extends AmbientRepositoryImpl implements 
     }
 
     // @formatter:off
+    /** A note's attachments, in order. */
+    static final JsonQuery<MedicalNoteAttachment, EnMedicalNoteAttachment> ATTACHMENTS = new JsonQueryBuilder<MedicalNoteAttachment, EnMedicalNoteAttachment>()
+            .setAlias("mna")
+            .setBeanFactory(MedicalNoteAttachment::new)
+            .setTableFactory(EN_MEDICAL_NOTE_ATTACHMENT::as)
+            .setDSLContextSupplier(MedicalNoteRepositoryImpl::dsl)
+            .setOrdering((t, criteria) -> List.of(t.POSITION.asc()))
+            .addI32("position", a -> a.position(), (a, v) -> a.withPosition(v), t -> t.POSITION)
+            .lazy(qb -> qb
+                    .addBeanField("file", a -> a.file(), (a, v) -> a.withFile(v), FileRecordRepositoryImpl.QUERY,
+                            cq -> cq.where()
+                                    .and(cq.getChildTable().ID.eq(cq.getSuperTable().FILE_ID))
+                                    .and(FileRecordRepositoryImpl.applyConditions(cq)),
+                            key -> key.addI64("id", t -> t.FILE_ID)))
+            .build();
+
     public static final JsonQuery<MedicalNote, EnMedicalNote> QUERY = new JsonQueryBuilder<MedicalNote, EnMedicalNote>()
             .setAlias("mn")
             .setBeanFactory(MedicalNote::new)
@@ -52,9 +74,28 @@ public class MedicalNoteRepositoryImpl extends AmbientRepositoryImpl implements 
                             cq -> cq.where()
                                     .and(cq.getChildTable().ID.eq(cq.getSuperTable().PET_ID))
                                     .and(PetRepositoryImpl.applyConditions(cq)),
-                            key -> key.addI64("id", t -> t.PET_ID)))
+                            key -> key.addI64("id", t -> t.PET_ID))
+                    .addBeanListField("attachments", v -> v.attachments(), (v, x) -> v.withAttachments(x), ATTACHMENTS,
+                            cq -> cq.where()
+                                    .and(cq.getChildTable().NOTE_ID.eq(cq.getSuperTable().ID))))
             .build();
     // @formatter:on
+
+    private static final OwnedChildren<org.jooq.Record> OWNED_ATTACHMENTS = new OwnedChildren<>(
+            EN_MEDICAL_NOTE_ATTACHMENT, EN_MEDICAL_NOTE_ATTACHMENT.NOTE_ID, EN_MEDICAL_NOTE_ATTACHMENT.POSITION);
+
+    private static Map<Field<?>, Object> attachmentRow(MedicalNoteAttachment attachment, Integer position) {
+        return Map.of(EN_MEDICAL_NOTE_ATTACHMENT.FILE_ID, attachment.file()
+                .id());
+    }
+
+    private static List<Long> attachmentIdsOf(MedicalNote note) {
+        return note.attachments() == null ? null : note.attachments()
+                .stream()
+                .map(a -> a.file() == null ? null : a.file()
+                        .id())
+                .toList();
+    }
 
     public static List<SortField<?>> orderingOf(EnMedicalNote t, Object criteria) {
         if (criteria instanceof MedicalNoteCriteria noteCriteria
@@ -114,7 +155,7 @@ public class MedicalNoteRepositoryImpl extends AmbientRepositoryImpl implements 
         if (note.id() == null) {
             note.withId(dsl.nextval(SQ_MEDICAL_NOTE));
         }
-        return dsl.insertInto(EN_MEDICAL_NOTE)
+        var inserted = dsl.insertInto(EN_MEDICAL_NOTE)
                 .set(EN_MEDICAL_NOTE.ID, note.id())
                 .set(EN_MEDICAL_NOTE.PET_ID, petIdOf(note))
                 .set(EN_MEDICAL_NOTE.WRITTEN_AT, note.date())
@@ -122,6 +163,10 @@ public class MedicalNoteRepositoryImpl extends AmbientRepositoryImpl implements 
                         .id())
                 .set(htmlOf(EN_MEDICAL_NOTE).write(note.html(), true, ambient()))
                 .execute() > 0;
+        if (inserted) {
+            OWNED_ATTACHMENTS.insert(dsl, note.id(), note.attachments(), MedicalNoteRepositoryImpl::attachmentRow);
+        }
+        return inserted;
     }
 
     @Override
@@ -136,7 +181,8 @@ public class MedicalNoteRepositoryImpl extends AmbientRepositoryImpl implements 
                 oldBean = new MedicalNote();
             }
         }
-        var step = dsl().update(EN_MEDICAL_NOTE)
+        var dsl = dsl();
+        var step = dsl.update(EN_MEDICAL_NOTE)
                 .set(EN_MEDICAL_NOTE.ID, id);
         var changes = false;
         if (Repository.changed(newBean, oldBean, projection, MedicalNoteRepositoryImpl::petIdOf)) {
@@ -155,15 +201,26 @@ public class MedicalNoteRepositoryImpl extends AmbientRepositoryImpl implements 
             step.set(htmlOf(EN_MEDICAL_NOTE).write(newBean.html(), false, ambient()));
             changes = true;
         }
-        return changes && step.where(EN_MEDICAL_NOTE.ID.eq(id))
+        var updated = changes && step.where(EN_MEDICAL_NOTE.ID.eq(id))
                 .execute() > 0;
+        if (projection.attachments() != null && !Objects.equals(attachmentIdsOf(newBean), attachmentIdsOf(
+                oldBean))) {
+            OWNED_ATTACHMENTS.replace(dsl, id, newBean.attachments(), MedicalNoteRepositoryImpl::attachmentRow);
+            updated = true;
+        }
+        return updated;
     }
 
     @Override
     public int delete(MedicalNoteCriteria criteria) {
         requireFilter("MedicalNote", criteria);
-        return dsl().deleteFrom(EN_MEDICAL_NOTE)
-                .where(new ApplyConditions(EN_MEDICAL_NOTE, queryContext()).apply(criteria))
+        var dsl = dsl();
+        var where = new ApplyConditions(EN_MEDICAL_NOTE, queryContext(dsl)).apply(criteria);
+        OWNED_ATTACHMENTS.deleteOf(dsl, DSL.select(EN_MEDICAL_NOTE.ID)
+                .from(EN_MEDICAL_NOTE)
+                .where(where));
+        return dsl.deleteFrom(EN_MEDICAL_NOTE)
+                .where(where)
                 .execute();
     }
 

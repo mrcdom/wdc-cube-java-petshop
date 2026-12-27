@@ -4,6 +4,7 @@ import static br.com.wdc.petshop.persistence.scheme.Sequences.SQ_PET;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_BREED;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_CUSTOMER;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_PET;
+import static br.com.wdc.petshop.persistence.scheme.Tables.EN_PET_PHOTO;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_PET_WEIGHT;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_SPECIES;
 
@@ -29,10 +30,12 @@ import br.com.wdc.petshop.domain.AnimalSize;
 import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.pet.Pet;
 import br.com.wdc.petshop.domain.pet.PetCriteria;
+import br.com.wdc.petshop.domain.pet.PetPhoto;
 import br.com.wdc.petshop.domain.pet.PetRepository;
 import br.com.wdc.petshop.domain.pet.PetSex;
 import br.com.wdc.petshop.domain.pet.PetWeight;
 import br.com.wdc.petshop.persistence.scheme.tables.EnPet;
+import br.com.wdc.petshop.persistence.scheme.tables.EnPetPhoto;
 import br.com.wdc.petshop.persistence.scheme.tables.EnPetWeight;
 
 /**
@@ -60,6 +63,22 @@ public class PetRepositoryImpl extends AmbientRepositoryImpl implements PetRepos
             .addI32("position", w -> w.position(), (w, v) -> w.withPosition(v), t -> t.POSITION)
             .addDay("date",     w -> w.date(),     (w, v) -> w.withDate(v),     t -> t.WEIGHED_ON)
             .addI32("grams",    w -> w.grams(),    (w, v) -> w.withGrams(v),    t -> t.GRAMS)
+            .build();
+
+    /** A pet's photos, in order. */
+    static final JsonQuery<PetPhoto, EnPetPhoto> PHOTOS = new JsonQueryBuilder<PetPhoto, EnPetPhoto>()
+            .setAlias("pph")
+            .setBeanFactory(PetPhoto::new)
+            .setTableFactory(EN_PET_PHOTO::as)
+            .setDSLContextSupplier(PetRepositoryImpl::dsl)
+            .setOrdering((t, criteria) -> List.of(t.POSITION.asc()))
+            .addI32("position", f -> f.position(), (f, v) -> f.withPosition(v), t -> t.POSITION)
+            .lazy(qb -> qb
+                    .addBeanField("file", f -> f.file(), (f, v) -> f.withFile(v), FileRecordRepositoryImpl.QUERY,
+                            cq -> cq.where()
+                                    .and(cq.getChildTable().ID.eq(cq.getSuperTable().FILE_ID))
+                                    .and(FileRecordRepositoryImpl.applyConditions(cq)),
+                            key -> key.addI64("id", t -> t.FILE_ID)))
             .build();
 
     public static final JsonQuery<Pet, EnPet> QUERY = new JsonQueryBuilder<Pet, EnPet>()
@@ -105,6 +124,14 @@ public class PetRepositoryImpl extends AmbientRepositoryImpl implements PetRepos
                     .addBeanListField("weights", p -> p.weights(), (p, v) -> p.withWeights(v), WEIGHTS,
                             cq -> cq.where()
                                     .and(cq.getChildTable().PET_ID.eq(cq.getSuperTable().ID)))
+                    .addBeanListField("photos", p -> p.photos(), (p, v) -> p.withPhotos(v), PHOTOS,
+                            cq -> cq.where()
+                                    .and(cq.getChildTable().PET_ID.eq(cq.getSuperTable().ID)))
+                    .addBeanField("mainPhoto", p -> p.mainPhoto(), (p, v) -> p.withMainPhoto(v), FileRecordRepositoryImpl.QUERY,
+                            cq -> cq.where()
+                                    .and(cq.getChildTable().ID.eq(cq.getSuperTable().MAIN_PHOTO_ID))
+                                    .and(FileRecordRepositoryImpl.applyConditions(cq)),
+                            key -> key.addI64("id", t -> t.MAIN_PHOTO_ID))
                     .addBeanListField("vaccines", p -> p.vaccines(), (p, v) -> p.withVaccines(v), VaccineRepositoryImpl.QUERY,
                             cq -> cq.where()
                                     .and(cq.getChildTable().PET_ID.eq(cq.getSuperTable().ID))
@@ -115,6 +142,23 @@ public class PetRepositoryImpl extends AmbientRepositoryImpl implements PetRepos
                                     .and(MedicalNoteRepositoryImpl.applyConditions(cq))))
             .build();
     // @formatter:on
+
+    /** The photos a pet owns. */
+    private static final OwnedChildren<org.jooq.Record> OWNED_PHOTOS = new OwnedChildren<>(EN_PET_PHOTO,
+            EN_PET_PHOTO.PET_ID, EN_PET_PHOTO.POSITION);
+
+    private static Map<Field<?>, Object> photoRow(PetPhoto photo, Integer position) {
+        return Map.of(EN_PET_PHOTO.FILE_ID, photo.file()
+                .id());
+    }
+
+    private static List<Long> photoIdsOf(Pet pet) {
+        return pet.photos() == null ? null : pet.photos()
+                .stream()
+                .map(f -> f.file() == null ? null : f.file()
+                        .id())
+                .toList();
+    }
 
     /** The weighings a pet owns. */
     private static final OwnedChildren<org.jooq.Record> OWNED_WEIGHTS = new OwnedChildren<>(EN_PET_WEIGHT,
@@ -193,10 +237,13 @@ public class PetRepositoryImpl extends AmbientRepositoryImpl implements PetRepos
                 .set(EN_PET.NEUTERED, Boolean.TRUE.equals(pet.neutered()))
                 .set(EN_PET.FATHER_ID, keyOf(pet.father()))
                 .set(EN_PET.MOTHER_ID, keyOf(pet.mother()))
+                .set(EN_PET.MAIN_PHOTO_ID, pet.mainPhoto() == null ? null : pet.mainPhoto()
+                        .id())
                 .set(allergiesOf(EN_PET).write(pet.allergies() == null ? "" : pet.allergies(), true, ambient()))
                 .execute() > 0;
         if (inserted) {
             OWNED_WEIGHTS.insert(dsl, pet.id(), pet.weights(), PetRepositoryImpl::weightRow);
+            OWNED_PHOTOS.insert(dsl, pet.id(), pet.photos(), PetRepositoryImpl::photoRow);
         }
         return inserted;
     }
@@ -267,6 +314,12 @@ public class PetRepositoryImpl extends AmbientRepositoryImpl implements PetRepos
             step.set(EN_PET.MOTHER_ID, keyOf(newBean.mother()));
             changes = true;
         }
+        if (Repository.changed(newBean, oldBean, projection, p -> p.mainPhoto() == null ? null : p.mainPhoto()
+                .id())) {
+            step.set(EN_PET.MAIN_PHOTO_ID, newBean.mainPhoto() == null ? null : newBean.mainPhoto()
+                    .id());
+            changes = true;
+        }
         if (Repository.changed(newBean, oldBean, projection, Pet::allergies)) {
             step.set(allergiesOf(EN_PET).write(newBean.allergies() == null ? "" : newBean.allergies(), false,
                     ambient()));
@@ -279,6 +332,10 @@ public class PetRepositoryImpl extends AmbientRepositoryImpl implements PetRepos
             OWNED_WEIGHTS.replace(dsl, id, newBean.weights(), PetRepositoryImpl::weightRow);
             updated = true;
         }
+        if (projection.photos() != null && !Objects.equals(photoIdsOf(newBean), photoIdsOf(oldBean))) {
+            OWNED_PHOTOS.replace(dsl, id, newBean.photos(), PetRepositoryImpl::photoRow);
+            updated = true;
+        }
         return updated;
     }
 
@@ -288,9 +345,11 @@ public class PetRepositoryImpl extends AmbientRepositoryImpl implements PetRepos
         requireFilter("Pet", criteria);
         var dsl = dsl();
         var where = new ApplyConditions(EN_PET, queryContext(dsl)).apply(criteria);
-        OWNED_WEIGHTS.deleteOf(dsl, DSL.select(EN_PET.ID)
+        var ids = DSL.select(EN_PET.ID)
                 .from(EN_PET)
-                .where(where));
+                .where(where);
+        OWNED_WEIGHTS.deleteOf(dsl, ids);
+        OWNED_PHOTOS.deleteOf(dsl, ids);
         return dsl.deleteFrom(EN_PET)
                 .where(where)
                 .execute();

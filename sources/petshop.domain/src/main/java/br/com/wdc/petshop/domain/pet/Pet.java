@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 import br.com.wdc.framework.commons.serialization.KeyedEntity;
+import br.com.wdc.petshop.domain.filerecord.FileRecord;
 import br.com.wdc.petshop.domain.AnimalSize;
 import br.com.wdc.petshop.domain.breed.Breed;
 import br.com.wdc.petshop.domain.customer.Customer;
@@ -138,6 +139,30 @@ public class Pet implements KeyedEntity {
 
     public Pet withWeights(List<PetWeight> weights) {
         this.weights = weights;
+        return this;
+    }
+
+    /** Its photos, in order (owned: written with the pet). */
+    private List<PetPhoto> photos;
+
+    public List<PetPhoto> photos() {
+        return photos;
+    }
+
+    public Pet withPhotos(List<PetPhoto> photos) {
+        this.photos = photos;
+        return this;
+    }
+
+    /** By key; {@code null} when none. */
+    private FileRecord mainPhoto;
+
+    public FileRecord mainPhoto() {
+        return mainPhoto;
+    }
+
+    public Pet withMainPhoto(FileRecord mainPhoto) {
+        this.mainPhoto = mainPhoto;
         return this;
     }
 

@@ -6,15 +6,17 @@ import java.util.concurrent.atomic.AtomicReference;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.framework.domain.repository.Repository;
 import br.com.wdc.petshop.domain.AmbientRepository;
+import br.com.wdc.petshop.domain.filerecord.FileRecord;
 import br.com.wdc.petshop.domain.AnimalSize;
 import br.com.wdc.petshop.domain.breed.Breed;
 import br.com.wdc.petshop.domain.customer.Customer;
 import br.com.wdc.petshop.domain.species.Species;
 
 /**
- * The pets. The coat and the allergies are translated. The weighings are owned: an insert writes them, an update
- * rewrites them when projected and changed, a delete takes them along. A delete needs a criterion; the caller deletes
- * the vaccines and the medical notes, and unlinks the offspring, first.
+ * The pets. The coat and the allergies are translated. The weighings and the photos are owned: an insert writes them,
+ * an update rewrites them when projected and changed, a delete takes them along (the photos' files stay: the caller
+ * removes them). The main photo is a file, by key. A delete needs a criterion; the caller deletes the vaccines and the
+ * medical notes, and unlinks the offspring, first.
  */
 public interface PetRepository extends Repository<Pet, PetCriteria, Long>, AmbientRepository<PetRepository> {
 
@@ -38,6 +40,7 @@ public interface PetRepository extends Repository<Pet, PetCriteria, Long>, Ambie
                 .withNeutered(pv.bool)
                 .withFather(new Pet().withId(pv.i64))
                 .withMother(new Pet().withId(pv.i64))
+                .withMainPhoto(new FileRecord().withId(pv.i64))
                 .withAllergies(pv.str);
     }
 

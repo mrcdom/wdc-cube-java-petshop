@@ -17,7 +17,9 @@ import br.com.wdc.petshop.persistence.scheme.tables.EnCustomer;
 import br.com.wdc.petshop.persistence.scheme.tables.EnCustomerPhone;
 import br.com.wdc.petshop.persistence.scheme.tables.EnDemoMeta;
 import br.com.wdc.petshop.persistence.scheme.tables.EnFile;
+import br.com.wdc.petshop.persistence.scheme.tables.EnFileContent;
 import br.com.wdc.petshop.persistence.scheme.tables.EnMedicalNote;
+import br.com.wdc.petshop.persistence.scheme.tables.EnMedicalNoteAttachment;
 import br.com.wdc.petshop.persistence.scheme.tables.EnPet;
 import br.com.wdc.petshop.persistence.scheme.tables.EnPetPhoto;
 import br.com.wdc.petshop.persistence.scheme.tables.EnPetWeight;
@@ -73,7 +75,11 @@ public class Tables {
 
     public static final EnFile EN_FILE = EnFile.EN_FILE;
 
+    public static final EnFileContent EN_FILE_CONTENT = EnFileContent.EN_FILE_CONTENT;
+
     public static final EnMedicalNote EN_MEDICAL_NOTE = EnMedicalNote.EN_MEDICAL_NOTE;
+
+    public static final EnMedicalNoteAttachment EN_MEDICAL_NOTE_ATTACHMENT = EnMedicalNoteAttachment.EN_MEDICAL_NOTE_ATTACHMENT;
 
     public static final EnPet EN_PET = EnPet.EN_PET;
 

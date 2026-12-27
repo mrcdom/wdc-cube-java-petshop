@@ -9,7 +9,11 @@ import br.com.wdc.petshop.domain.AmbientRepository;
 import br.com.wdc.petshop.domain.pet.Pet;
 import br.com.wdc.petshop.domain.user.User;
 
-/** The medical notes. The text is translated. Without ordering, by key. A delete needs a criterion. */
+/**
+ * The medical notes. The text is translated. The attachments are owned: an insert writes them, an update rewrites them
+ * when projected and changed, a delete takes them along (their files stay: the caller removes them). Without ordering,
+ * by key. A delete needs a criterion.
+ */
 public interface MedicalNoteRepository
         extends Repository<MedicalNote, MedicalNoteCriteria, Long>, AmbientRepository<MedicalNoteRepository> {
 

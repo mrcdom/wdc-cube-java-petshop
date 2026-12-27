@@ -1,6 +1,7 @@
 package br.com.wdc.petshop.domain.medicalnote;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import br.com.wdc.framework.commons.serialization.KeyedEntity;
 import br.com.wdc.petshop.domain.pet.Pet;
@@ -65,6 +66,18 @@ public class MedicalNote implements KeyedEntity {
 
     public MedicalNote withHtml(String html) {
         this.html = html;
+        return this;
+    }
+
+    /** Its attached files, in order (owned: written with the note). */
+    private List<MedicalNoteAttachment> attachments;
+
+    public List<MedicalNoteAttachment> attachments() {
+        return attachments;
+    }
+
+    public MedicalNote withAttachments(List<MedicalNoteAttachment> attachments) {
+        this.attachments = attachments;
         return this;
     }
 
