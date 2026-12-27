@@ -34,6 +34,12 @@
             <artifactId>framework-cube-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- the end-to-end tests drive the real host as a page does, with the framework's Java client -->
+        <dependency>
+            <groupId>io.github.mrcdom.wdc.java</groupId>
+            <artifactId>framework-cube-remote-bridge-java</artifactId>
+            <scope>test</scope>
+        </dependency>
         <dependency>
             <groupId>junit</groupId>
             <artifactId>junit</artifactId>
