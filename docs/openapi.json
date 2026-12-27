@@ -24,8 +24,14 @@
     "name" : "profile",
     "description" : "Who is signed in: the profile, the avatar, the units."
   }, {
+    "name" : "sale"
+  }, {
     "name" : "session",
     "description" : "Signing in (SCRAM-SHA-256), resuming, renewing and ending a session."
+  }, {
+    "name" : "supplier"
+  }, {
+    "name" : "user"
   } ],
   "paths" : {
     "/auth/challenge" : {
@@ -3088,6 +3094,645 @@
         } ]
       }
     },
+    "/sales" : {
+      "get" : {
+        "tags" : [ "sale" ],
+        "summary" : "A page of sales, with the filters and the paid ones' sum",
+        "operationId" : "SaleQuery",
+        "parameters" : [ {
+          "name" : "unit",
+          "in" : "query",
+          "description" : "Only the unit's; every one of the user's when absent",
+          "schema" : {
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "period",
+          "in" : "query",
+          "description" : "A period ending today: today, 7d, 30d, month, 90d or 6m",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "from",
+          "in" : "query",
+          "description" : "The first day, YYYY-MM-DD; prevails over the period",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "description" : "The last day, YYYY-MM-DD",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "seller",
+          "in" : "query",
+          "description" : "Only the seller's",
+          "schema" : {
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "method",
+          "in" : "query",
+          "description" : "Only those paid with the method",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "status",
+          "in" : "query",
+          "description" : "Only those of the status; every one but drafts when absent",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "customer",
+          "in" : "query",
+          "description" : "Only the customer's",
+          "schema" : {
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "q",
+          "in" : "query",
+          "description" : "The words to find, each in the number, the customer's or the seller's name",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "sort",
+          "in" : "query",
+          "description" : "The order, each term field:asc or field:desc of SORT_FIELDS; newest first when none",
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "description" : "The page, from 0; past the last, the last; 0 when absent",
+          "schema" : {
+            "minimum" : 0,
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "description" : "How many rows a page has, 1 to 100; 25 when absent",
+          "schema" : {
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SalesPage"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`sale.UNIT_NOT_YOURS`: The unit is not one of the user's.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/sales/export" : {
+      "get" : {
+        "tags" : [ "sale" ],
+        "summary" : "Every sale of a query, for an export",
+        "operationId" : "SaleExport",
+        "parameters" : [ {
+          "name" : "unit",
+          "in" : "query",
+          "description" : "Only the unit's; every one of the user's when absent",
+          "schema" : {
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "period",
+          "in" : "query",
+          "description" : "A period ending today: today, 7d, 30d, month, 90d or 6m",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "from",
+          "in" : "query",
+          "description" : "The first day, YYYY-MM-DD; prevails over the period",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "description" : "The last day, YYYY-MM-DD",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "seller",
+          "in" : "query",
+          "description" : "Only the seller's",
+          "schema" : {
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "method",
+          "in" : "query",
+          "description" : "Only those paid with the method",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "status",
+          "in" : "query",
+          "description" : "Only those of the status; every one but drafts when absent",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "customer",
+          "in" : "query",
+          "description" : "Only the customer's",
+          "schema" : {
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "q",
+          "in" : "query",
+          "description" : "The words to find, each in the number, the customer's or the seller's name",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "sort",
+          "in" : "query",
+          "description" : "The order, each term field:asc or field:desc of SORT_FIELDS; newest first when none",
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SalesExport"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`sale.UNIT_NOT_YOURS`: The unit is not one of the user's.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/sales/{saleId}" : {
+      "get" : {
+        "tags" : [ "sale" ],
+        "summary" : "A sale",
+        "operationId" : "SaleGet",
+        "parameters" : [ {
+          "name" : "saleId",
+          "in" : "path",
+          "description" : "The sale",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SaleDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "`sale.SALE_NOT_FOUND`: No such sale.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      },
+      "patch" : {
+        "tags" : [ "sale" ],
+        "summary" : "Changes a sale (profiles MANAGER, RECEPTIONIST or CASHIER)",
+        "operationId" : "SaleUpdate",
+        "parameters" : [ {
+          "name" : "saleId",
+          "in" : "path",
+          "description" : "The sale",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "description" : "The changes",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaleChanges"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SaleDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`api.FORBIDDEN`: You may not do this.\n\n`sale.CANCEL_MANAGER_ONLY`: Only a manager refunds a paid sale.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "`sale.SALE_NOT_FOUND`: No such sale.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "`sale.ALREADY_CANCELLED`: The sale is already cancelled.\n\n`api.IN_PROGRESS`: A copy of this request is still being carried out. Send it again later.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/sales/{saleId}/receipt" : {
+      "get" : {
+        "tags" : [ "sale" ],
+        "summary" : "A sale's receipt (HTML)",
+        "operationId" : "SaleReceiptGet",
+        "parameters" : [ {
+          "name" : "saleId",
+          "in" : "path",
+          "description" : "The sale",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The bytes",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/octet-stream" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "`sale.SALE_NOT_FOUND`: No such sale.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
     "/session" : {
       "get" : {
         "tags" : [ "session" ],
@@ -3282,6 +3927,927 @@
           "bearer" : [ ]
         } ]
       }
+    },
+    "/suppliers" : {
+      "get" : {
+        "tags" : [ "supplier" ],
+        "summary" : "A page of suppliers, with the search",
+        "operationId" : "SupplierQuery",
+        "parameters" : [ {
+          "name" : "q",
+          "in" : "query",
+          "description" : "The words to find, each in the name, the CNPJ or a contact, accents aside",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "sort",
+          "in" : "query",
+          "description" : "The order, each term field:asc or field:desc, the fields of SORT_FIELDS",
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "description" : "The page, from 0; past the last, the last; 0 when absent",
+          "schema" : {
+            "minimum" : 0,
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "description" : "How many rows a page has, 1 to 100; 25 when absent",
+          "schema" : {
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SupplierPage"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      },
+      "post" : {
+        "tags" : [ "supplier" ],
+        "summary" : "Registers a supplier (profile MANAGER)",
+        "operationId" : "SupplierCreate",
+        "requestBody" : {
+          "description" : "What the registration writes",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SupplierFields"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SupplierRow"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`supplier.INVALID_NAME`: The name has 1 to 80 letters.\n\n`supplier.CNPJ_INVALID`: Invalid CNPJ.\n\n`supplier.INVALID_CONTACT`: A contact has a name of 1 to 60 letters.\n\n`supplier.INVALID_LEAD_DAYS`: The lead time is 0 to 120 days.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`api.FORBIDDEN`: You may not do this.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "`supplier.CNPJ_TAKEN`: Another supplier has this CNPJ.\n\n`api.IN_PROGRESS`: A copy of this request is still being carried out. Send it again later.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/suppliers/{supplierId}" : {
+      "get" : {
+        "tags" : [ "supplier" ],
+        "summary" : "A supplier",
+        "operationId" : "SupplierGet",
+        "parameters" : [ {
+          "name" : "supplierId",
+          "in" : "path",
+          "description" : "The supplier",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SupplierRow"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "`supplier.SUPPLIER_NOT_FOUND`: No such supplier.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      },
+      "put" : {
+        "tags" : [ "supplier" ],
+        "summary" : "Changes a supplier (profile MANAGER)",
+        "operationId" : "SupplierUpdate",
+        "parameters" : [ {
+          "name" : "supplierId",
+          "in" : "path",
+          "description" : "The supplier",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "description" : "What the registration writes",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SupplierFields"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SupplierRow"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`supplier.INVALID_NAME`: The name has 1 to 80 letters.\n\n`supplier.CNPJ_INVALID`: Invalid CNPJ.\n\n`supplier.INVALID_CONTACT`: A contact has a name of 1 to 60 letters.\n\n`supplier.INVALID_LEAD_DAYS`: The lead time is 0 to 120 days.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`api.FORBIDDEN`: You may not do this.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "`supplier.SUPPLIER_NOT_FOUND`: No such supplier.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "`supplier.CNPJ_TAKEN`: Another supplier has this CNPJ.\n\n`api.IN_PROGRESS`: A copy of this request is still being carried out. Send it again later.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      },
+      "delete" : {
+        "tags" : [ "supplier" ],
+        "summary" : "Deletes a supplier (profile MANAGER)",
+        "operationId" : "SupplierDelete",
+        "parameters" : [ {
+          "name" : "supplierId",
+          "in" : "path",
+          "description" : "The supplier",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Done; no answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`api.FORBIDDEN`: You may not do this.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "`supplier.SUPPLIER_NOT_FOUND`: No such supplier.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "`supplier.SUPPLIER_IN_USE`: The supplier has products or purchase orders.\n\n`api.IN_PROGRESS`: A copy of this request is still being carried out. Send it again later.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/suppliers/{supplierId}/purchase-orders" : {
+      "get" : {
+        "tags" : [ "supplier" ],
+        "summary" : "A supplier's purchase orders",
+        "operationId" : "PurchaseOrderQuery",
+        "parameters" : [ {
+          "name" : "supplierId",
+          "in" : "path",
+          "description" : "The supplier",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/OrderRow"
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "`supplier.SUPPLIER_NOT_FOUND`: No such supplier.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      },
+      "post" : {
+        "tags" : [ "supplier" ],
+        "summary" : "Drafts a purchase order (profile MANAGER)",
+        "operationId" : "PurchaseOrderCreate",
+        "parameters" : [ {
+          "name" : "supplierId",
+          "in" : "path",
+          "description" : "The supplier",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "description" : "The order",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NewOrder"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderRow"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`supplier.UNIT_MISSING`: The unit is not one of the user's.\n\n`supplier.PRODUCT_MISSING`: The product does not exist.\n\n`supplier.PRODUCT_NOT_OF_SUPPLIER`: The product is another supplier's.\n\n`supplier.INVALID_QUANTITY`: A quantity is 1 to 100,000 and a cost is not negative.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`api.FORBIDDEN`: You may not do this.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "`supplier.SUPPLIER_NOT_FOUND`: No such supplier.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "`api.IN_PROGRESS`: A copy of this request is still being carried out. Send it again later.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/suppliers/{supplierId}/purchase-orders/{orderId}" : {
+      "put" : {
+        "tags" : [ "supplier" ],
+        "summary" : "Changes a purchase order (profile MANAGER)",
+        "operationId" : "PurchaseOrderUpdate",
+        "parameters" : [ {
+          "name" : "supplierId",
+          "in" : "path",
+          "description" : "The supplier",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "orderId",
+          "in" : "path",
+          "description" : "The order",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "description" : "The changes",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OrderChanges"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderRow"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`supplier.PRODUCT_MISSING`: The product does not exist.\n\n`supplier.PRODUCT_NOT_OF_SUPPLIER`: The product is another supplier's.\n\n`supplier.INVALID_QUANTITY`: A quantity is 1 to 100,000 and a cost is not negative.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`api.FORBIDDEN`: You may not do this.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "`supplier.SUPPLIER_NOT_FOUND`: No such supplier.\n\n`supplier.ORDER_NOT_FOUND`: No such purchase order.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "`supplier.ORDER_BACK`: A purchase order's status only moves forward.\n\n`supplier.ORDER_ITEMS`: Only a draft's items change.\n\n`api.IN_PROGRESS`: A copy of this request is still being carried out. Send it again later.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/users" : {
+      "get" : {
+        "tags" : [ "user" ],
+        "summary" : "The users",
+        "operationId" : "UserQuery",
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/UserRow"
+                  }
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
     }
   },
   "components" : {
@@ -3393,6 +4959,24 @@
           }
         },
         "description" : "The server's challenge for a user's SCRAM-SHA-256 sign-in: a single-use nonce and the parameters of the user's verifier, so the client derives the same key. An unknown user gets made-up parameters, the same every time"
+      },
+      "Contact" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "description" : "The name, 1 to 60 letters"
+          },
+          "phone" : {
+            "type" : "string",
+            "description" : "The phone, digits only; empty when none"
+          },
+          "email" : {
+            "type" : "string",
+            "description" : "The e-mail; empty when none"
+          }
+        },
+        "description" : "A contact at a supplier"
       },
       "Credentials" : {
         "type" : "object",
@@ -3781,6 +5365,152 @@
           }
         },
         "description" : "What a note writes"
+      },
+      "NewOrder" : {
+        "type" : "object",
+        "properties" : {
+          "unitId" : {
+            "type" : "integer",
+            "description" : "The unit it is for: one of the user's",
+            "format" : "int64"
+          },
+          "items" : {
+            "type" : "array",
+            "description" : "Its items",
+            "items" : {
+              "$ref" : "#/components/schemas/OrderItemFields"
+            }
+          }
+        },
+        "description" : "What a new purchase order writes"
+      },
+      "OrderChanges" : {
+        "type" : "object",
+        "properties" : {
+          "status" : {
+            "type" : "string",
+            "description" : "The new status (DRAFT, SENT or RECEIVED), not before the order's; null: the same"
+          },
+          "items" : {
+            "type" : "array",
+            "description" : "The items, a draft's only; null: the same",
+            "items" : {
+              "$ref" : "#/components/schemas/OrderItemFields"
+            }
+          }
+        },
+        "description" : "What a purchase order's change writes"
+      },
+      "OrderItemFields" : {
+        "type" : "object",
+        "properties" : {
+          "productId" : {
+            "type" : "integer",
+            "description" : "The product: one of the supplier's",
+            "format" : "int64"
+          },
+          "quantity" : {
+            "type" : "integer",
+            "description" : "How many, 1 to 100,000",
+            "format" : "int32"
+          },
+          "cost" : {
+            "type" : "integer",
+            "description" : "Its unit cost, in cents; null: the product's",
+            "format" : "int32"
+          }
+        },
+        "description" : "An item an order writes"
+      },
+      "OrderItemRow" : {
+        "type" : "object",
+        "properties" : {
+          "productId" : {
+            "type" : "integer",
+            "description" : "The product",
+            "format" : "int64"
+          },
+          "productName" : {
+            "type" : "string",
+            "description" : "Its name, in the request's language"
+          },
+          "sku" : {
+            "type" : "string",
+            "description" : "Its SKU"
+          },
+          "quantity" : {
+            "type" : "integer",
+            "description" : "How many",
+            "format" : "int32"
+          },
+          "cost" : {
+            "type" : "integer",
+            "description" : "Its unit cost, in cents",
+            "format" : "int32"
+          }
+        },
+        "description" : "An item of a purchase order"
+      },
+      "OrderRow" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "description" : "The order's key",
+            "format" : "int64"
+          },
+          "supplierId" : {
+            "type" : "integer",
+            "description" : "Its supplier",
+            "format" : "int64"
+          },
+          "unitId" : {
+            "type" : "integer",
+            "description" : "The unit it is for",
+            "format" : "int64"
+          },
+          "status" : {
+            "type" : "string",
+            "description" : "DRAFT, SENT or RECEIVED"
+          },
+          "items" : {
+            "type" : "array",
+            "description" : "Its items, in their order",
+            "items" : {
+              "$ref" : "#/components/schemas/OrderItemRow"
+            }
+          },
+          "total" : {
+            "type" : "integer",
+            "description" : "The items' cost, in cents",
+            "format" : "int32"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "description" : "When it was made, YYYY-MM-DDTHH:MM"
+          }
+        },
+        "description" : "A purchase order, with its items and total"
+      },
+      "Payment" : {
+        "type" : "object",
+        "properties" : {
+          "method" : {
+            "type" : "string",
+            "description" : "CASH, PIX, DEBIT, CREDIT or ON_ACCOUNT"
+          },
+          "amount" : {
+            "type" : "integer",
+            "description" : "The amount, in cents",
+            "format" : "int32"
+          },
+          "installments" : {
+            "type" : "integer",
+            "description" : "In how many installments",
+            "format" : "int32"
+          }
+        },
+        "description" : "A payment of a sale"
       },
       "Pedigree" : {
         "type" : "object",
@@ -4220,6 +5950,200 @@
         },
         "description" : "Whose password to recover"
       },
+      "SaleChanges" : {
+        "type" : "object",
+        "properties" : {
+          "status" : {
+            "type" : "string",
+            "description" : "CANCELLED: a draft discarded, or a paid sale refunded"
+          }
+        },
+        "description" : "What a change of a sale writes"
+      },
+      "SaleDetail" : {
+        "type" : "object",
+        "properties" : {
+          "sale" : {
+            "description" : "The sale",
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/SaleSummary"
+            } ]
+          },
+          "items" : {
+            "type" : "array",
+            "description" : "Its items, in their order",
+            "items" : {
+              "$ref" : "#/components/schemas/SaleItemDetail"
+            }
+          }
+        },
+        "description" : "A sale and its items"
+      },
+      "SaleItemDetail" : {
+        "type" : "object",
+        "properties" : {
+          "kind" : {
+            "type" : "string",
+            "description" : "PRODUCT or SERVICE"
+          },
+          "refId" : {
+            "type" : "integer",
+            "description" : "The product or the service",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "Its name, in the request's language"
+          },
+          "quantity" : {
+            "type" : "integer",
+            "description" : "How many",
+            "format" : "int32"
+          },
+          "price" : {
+            "type" : "integer",
+            "description" : "The unit price, in cents",
+            "format" : "int32"
+          },
+          "discount" : {
+            "type" : "integer",
+            "description" : "The discount, in cents",
+            "format" : "int32"
+          },
+          "subtotal" : {
+            "type" : "integer",
+            "description" : "Price times quantity less the discount, in cents",
+            "format" : "int32"
+          }
+        },
+        "description" : "An item of a sale"
+      },
+      "SaleSummary" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "description" : "The sale's key",
+            "format" : "int64"
+          },
+          "unitId" : {
+            "type" : "integer",
+            "description" : "Its unit",
+            "format" : "int64"
+          },
+          "unitName" : {
+            "type" : "string",
+            "description" : "Its unit's name"
+          },
+          "sellerId" : {
+            "type" : "integer",
+            "description" : "Its seller",
+            "format" : "int64"
+          },
+          "sellerName" : {
+            "type" : "string",
+            "description" : "Its seller's name"
+          },
+          "customerId" : {
+            "type" : "integer",
+            "description" : "Its customer; null for none",
+            "format" : "int64"
+          },
+          "customerName" : {
+            "type" : "string",
+            "description" : "Its customer's name; empty for none"
+          },
+          "status" : {
+            "type" : "string",
+            "description" : "DRAFT, PAID or CANCELLED"
+          },
+          "total" : {
+            "type" : "integer",
+            "description" : "The total, in cents",
+            "format" : "int32"
+          },
+          "at" : {
+            "type" : "string",
+            "description" : "When it was made, YYYY-MM-DDTHH:MM"
+          },
+          "itemCount" : {
+            "type" : "integer",
+            "description" : "The sum of its items' quantities",
+            "format" : "int32"
+          },
+          "payments" : {
+            "type" : "array",
+            "description" : "Its payments, in their order",
+            "items" : {
+              "$ref" : "#/components/schemas/Payment"
+            }
+          },
+          "methods" : {
+            "type" : "array",
+            "description" : "The methods used, each once",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "description" : "A sale, with its seller's, customer's and unit's names"
+      },
+      "SalesExport" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "description" : "The sales, in the order asked",
+            "items" : {
+              "$ref" : "#/components/schemas/SaleSummary"
+            }
+          },
+          "total" : {
+            "type" : "integer",
+            "description" : "How many the query has",
+            "format" : "int32"
+          },
+          "sum" : {
+            "type" : "integer",
+            "description" : "The paid ones' total, before the search, in cents",
+            "format" : "int32"
+          }
+        },
+        "description" : "Every sale of a query, up to the most an export brings"
+      },
+      "SalesPage" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "description" : "The sales of the page",
+            "items" : {
+              "$ref" : "#/components/schemas/SaleSummary"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "description" : "The page, from 0",
+            "format" : "int32"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "description" : "How many pages there are",
+            "format" : "int32"
+          },
+          "totalItems" : {
+            "type" : "integer",
+            "description" : "How many sales there are",
+            "format" : "int32"
+          },
+          "sum" : {
+            "type" : "integer",
+            "description" : "The paid ones' total, every page's, before the search, in cents",
+            "format" : "int32"
+          }
+        },
+        "description" : "A page of sales, with the paid ones' sum"
+      },
       "SessionToken" : {
         "type" : "object",
         "properties" : {
@@ -4357,6 +6281,101 @@
         },
         "description" : "A species, with its breed and pet counts"
       },
+      "SupplierFields" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "description" : "The name, 1 to 80 letters"
+          },
+          "cnpj" : {
+            "type" : "string",
+            "description" : "The CNPJ, with or without its punctuation"
+          },
+          "contacts" : {
+            "type" : "array",
+            "description" : "Its contacts",
+            "items" : {
+              "$ref" : "#/components/schemas/Contact"
+            }
+          },
+          "leadDays" : {
+            "type" : "integer",
+            "description" : "Its lead time, 0 to 120 days",
+            "format" : "int32"
+          }
+        },
+        "description" : "What a supplier's registration writes: every field"
+      },
+      "SupplierPage" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "description" : "The suppliers of the page",
+            "items" : {
+              "$ref" : "#/components/schemas/SupplierRow"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "description" : "The page, from 0",
+            "format" : "int32"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "description" : "How many pages there are",
+            "format" : "int32"
+          },
+          "totalItems" : {
+            "type" : "integer",
+            "description" : "How many suppliers there are",
+            "format" : "int32"
+          }
+        },
+        "description" : "A page of suppliers"
+      },
+      "SupplierRow" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "description" : "The supplier's key",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "The name"
+          },
+          "cnpj" : {
+            "type" : "string",
+            "description" : "The CNPJ, digits only"
+          },
+          "contacts" : {
+            "type" : "array",
+            "description" : "Its contacts, in their order",
+            "items" : {
+              "$ref" : "#/components/schemas/Contact"
+            }
+          },
+          "leadDays" : {
+            "type" : "integer",
+            "description" : "Its lead time, in days",
+            "format" : "int32"
+          },
+          "productCount" : {
+            "type" : "integer",
+            "description" : "How many products it supplies",
+            "format" : "int32"
+          },
+          "openOrders" : {
+            "type" : "integer",
+            "description" : "How many of its purchase orders are not received",
+            "format" : "int32"
+          }
+        },
+        "description" : "A supplier, with its product and open order counts"
+      },
       "Tokens" : {
         "type" : "object",
         "properties" : {
@@ -4435,6 +6454,37 @@
           }
         },
         "description" : "Who a sign-in is for, in a request body"
+      },
+      "UserRow" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "description" : "The user's key",
+            "format" : "int64"
+          },
+          "login" : {
+            "type" : "string",
+            "description" : "What they sign in with"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "Their name"
+          },
+          "profile" : {
+            "type" : "string",
+            "description" : "MANAGER, RECEPTIONIST, VETERINARIAN, GROOMER or CASHIER"
+          },
+          "unitIds" : {
+            "type" : "array",
+            "description" : "The units they work in",
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          }
+        },
+        "description" : "A user of the staff"
       },
       "VaccineFields" : {
         "type" : "object",

@@ -1,0 +1,19 @@
+{
+  "receipt.cancelled": "VENDA CANCELADA",
+  "receipt.customer": "Cliente: {name}",
+  "receipt.discount": "Desc.",
+  "receipt.item": "Item",
+  "receipt.methods.cash": "Dinheiro",
+  "receipt.methods.credit": "Cartão de crédito",
+  "receipt.methods.debit": "Cartão de débito",
+  "receipt.methods.onAccount": "Fiado (conta do cliente)",
+  "receipt.methods.pix": "Pix",
+  "receipt.noFiscal": "Documento sem valor fiscal (demonstração).",
+  "receipt.number": "Recibo nº {id}",
+  "receipt.price": "Preço",
+  "receipt.quantity": "Qtd.",
+  "receipt.seller": "Vendedor: {name}",
+  "receipt.subtotal": "Subtotal",
+  "receipt.title": "Recibo {id}",
+  "receipt.total": "Total: {total}"
+}

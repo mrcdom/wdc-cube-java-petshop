@@ -1,0 +1,19 @@
+{
+  "receipt.cancelled": "VENDITA ANNULLATA",
+  "receipt.customer": "Cliente: {name}",
+  "receipt.discount": "Sconto",
+  "receipt.item": "Articolo",
+  "receipt.methods.cash": "Contanti",
+  "receipt.methods.credit": "Carta di credito",
+  "receipt.methods.debit": "Carta di debito",
+  "receipt.methods.onAccount": "A credito (conto del cliente)",
+  "receipt.methods.pix": "Pix",
+  "receipt.noFiscal": "Documento senza valore fiscale (demo).",
+  "receipt.number": "Ricevuta n. {id}",
+  "receipt.price": "Prezzo",
+  "receipt.quantity": "Qtà",
+  "receipt.seller": "Venditore: {name}",
+  "receipt.subtotal": "Subtotale",
+  "receipt.title": "Ricevuta {id}",
+  "receipt.total": "Totale: {total}"
+}

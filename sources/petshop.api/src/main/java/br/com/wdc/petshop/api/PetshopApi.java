@@ -33,6 +33,20 @@ import br.com.wdc.petshop.api.pet.SpeciesQuery;
 import br.com.wdc.petshop.api.pet.VaccineQuery;
 import br.com.wdc.petshop.api.pet.VaccineReplace;
 import br.com.wdc.petshop.api.profile.ProfileQuery;
+import br.com.wdc.petshop.api.sale.SaleExport;
+import br.com.wdc.petshop.api.sale.SaleGet;
+import br.com.wdc.petshop.api.sale.SaleQuery;
+import br.com.wdc.petshop.api.sale.SaleReceiptGet;
+import br.com.wdc.petshop.api.sale.SaleUpdate;
+import br.com.wdc.petshop.api.supplier.PurchaseOrderCreate;
+import br.com.wdc.petshop.api.supplier.PurchaseOrderQuery;
+import br.com.wdc.petshop.api.supplier.PurchaseOrderUpdate;
+import br.com.wdc.petshop.api.supplier.SupplierCreate;
+import br.com.wdc.petshop.api.supplier.SupplierDelete;
+import br.com.wdc.petshop.api.supplier.SupplierGet;
+import br.com.wdc.petshop.api.supplier.SupplierQuery;
+import br.com.wdc.petshop.api.supplier.SupplierUpdate;
+import br.com.wdc.petshop.api.user.UserQuery;
 
 /** Every action of the pet shop, then the session's (framework ADR 0105): what the server serves, exactly. */
 public final class PetshopApi {
@@ -65,7 +79,21 @@ public final class PetshopApi {
             MedicalNoteCreate.CONTRACT,
             PedigreeGet.CONTRACT,
             FileCreate.CONTRACT,
-            FileGet.CONTRACT), SessionApi.ALL.stream())
+            FileGet.CONTRACT,
+            SupplierQuery.CONTRACT,
+            SupplierGet.CONTRACT,
+            SupplierCreate.CONTRACT,
+            SupplierUpdate.CONTRACT,
+            SupplierDelete.CONTRACT,
+            PurchaseOrderQuery.CONTRACT,
+            PurchaseOrderCreate.CONTRACT,
+            PurchaseOrderUpdate.CONTRACT,
+            SaleQuery.CONTRACT,
+            SaleExport.CONTRACT,
+            SaleGet.CONTRACT,
+            SaleUpdate.CONTRACT,
+            SaleReceiptGet.CONTRACT,
+            UserQuery.CONTRACT), SessionApi.ALL.stream())
             .<ActionContract<?, ?, ?>>map(contract -> contract)
             .toList();
 

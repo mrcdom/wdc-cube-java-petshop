@@ -5,6 +5,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+import br.com.wdc.petshop.domain.SortTerm;
 import br.com.wdc.framework.domain.criteria.ComparableCriterion;
 import br.com.wdc.framework.domain.criteria.Criteria;
 import br.com.wdc.framework.domain.criteria.Criterion;
@@ -117,5 +118,38 @@ public class SupplierCriteria implements Criteria {
     /** The alternative groups (see {@link Criteria#anyOf()}); replaces the previous ones. */
     public SupplierCriteria withAnyOf(SupplierCriteria... groups) {
         return withAnyOf(Arrays.asList(groups));
+    }
+
+    // :: Sort
+
+    /** What the suppliers order by. */
+    public enum Field {
+        ID,
+        /** The name, in the ambient language's order. */
+        NAME,
+        CNPJ,
+        LEAD_DAYS,
+        /** How many products it supplies. */
+        PRODUCT_COUNT,
+        /** How many of its orders are not received. */
+        OPEN_ORDERS
+    }
+
+    private List<SortTerm<Field>> orderBy = List.of();
+
+    /** The terms the rows come in, the tie broken by the key; none: by key. */
+    public List<SortTerm<Field>> orderBy() {
+        return orderBy;
+    }
+
+    @SafeVarargs
+    public final SupplierCriteria withOrderBy(SortTerm<Field>... terms) {
+        this.orderBy = List.of(terms);
+        return this;
+    }
+
+    public SupplierCriteria withOrderBy(List<SortTerm<Field>> terms) {
+        this.orderBy = terms == null ? List.of() : List.copyOf(terms);
+        return this;
     }
 }

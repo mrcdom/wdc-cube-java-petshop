@@ -6,6 +6,7 @@ import static br.com.wdc.petshop.persistence.scheme.Tables.EN_PURCHASE_ORDER;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_SUPPLIER;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_SUPPLIER_CONTACT;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -16,6 +17,7 @@ import org.jooq.Field;
 import org.jooq.SortField;
 import org.jooq.impl.DSL;
 
+import br.com.wdc.framework.jooq.QueryContext;
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
 import br.com.wdc.framework.domain.repository.Repository;
 import br.com.wdc.framework.domain.repository.RowCap;
@@ -96,8 +98,25 @@ public class SupplierRepositoryImpl extends AmbientRepositoryImpl implements Sup
                 .where(o.SUPPLIER_ID.eq(t.ID), o.STATUS.ne(PurchaseOrderStatus.RECEIVED.name())));
     }
 
-    public static List<SortField<?>> orderingOf(EnSupplier t, Object criteria) {
-        return List.of(t.ID.asc());
+    /** The terms asked for, the tie broken by the key; by key when none is. */
+    public static List<SortField<?>> orderingOf(EnSupplier t, Object criteria, QueryContext ctx) {
+        var fields = new ArrayList<SortField<?>>();
+        if (criteria instanceof SupplierCriteria supplierCriteria) {
+            var ambient = ctx.ambient(PetshopAmbient.class);
+            for (var term : supplierCriteria.orderBy()) {
+                var descending = term.descending();
+                fields.addAll(switch (term.field()) {
+                case ID -> TextOrder.plain(t.ID, descending);
+                case NAME -> TextOrder.of(t.NAME, ambient, descending);
+                case CNPJ -> TextOrder.plain(t.CNPJ, descending);
+                case LEAD_DAYS -> TextOrder.plain(t.LEAD_DAYS, descending);
+                case PRODUCT_COUNT -> TextOrder.plain(productCountOf(t), descending);
+                case OPEN_ORDERS -> TextOrder.plain(openOrderCountOf(t), descending);
+                });
+            }
+        }
+        fields.add(t.ID.asc());
+        return fields;
     }
 
     public static Condition applyConditions(JsonChildQueryBuilder<?, EnSupplier> cq) {
@@ -136,7 +155,7 @@ public class SupplierRepositoryImpl extends AmbientRepositoryImpl implements Sup
         return RowCap.fetched(limit, QUERY.withAmbient(ambient())
                 .fetchToList(projection, (t, q, ctx) -> {
                     var step = q.where(new ApplyConditions(t).apply(criteria));
-                    step.orderBy(orderingOf(t, criteria));
+                    step.orderBy(orderingOf(t, criteria, ctx));
                     step.limit(queryLimit);
                     if (offset > 0) {
                         step.offset(offset);

@@ -65,7 +65,25 @@ export type MessageKey =
   | "apiError.pet.vaccineNextBefore"
   | "apiError.pet.vaccineNotOfPet"
   | "apiError.pet.vetOnly"
+  | "apiError.sale.alreadyCancelled"
+  | "apiError.sale.cancelManagerOnly"
+  | "apiError.sale.saleNotFound"
+  | "apiError.sale.unitNotYours"
   | "apiError.session.invalidCredentials"
+  | "apiError.supplier.cnpjInvalid"
+  | "apiError.supplier.cnpjTaken"
+  | "apiError.supplier.invalidContact"
+  | "apiError.supplier.invalidLeadDays"
+  | "apiError.supplier.invalidName"
+  | "apiError.supplier.invalidQuantity"
+  | "apiError.supplier.orderBack"
+  | "apiError.supplier.orderItems"
+  | "apiError.supplier.orderNotFound"
+  | "apiError.supplier.productMissing"
+  | "apiError.supplier.productNotOfSupplier"
+  | "apiError.supplier.supplierInUse"
+  | "apiError.supplier.supplierNotFound"
+  | "apiError.supplier.unitMissing"
   | "appearance.density.comfortable"
   | "appearance.density.compact"
   | "appearance.px"
@@ -947,6 +965,23 @@ export type MessageKey =
   | "profiles.manager"
   | "profiles.receptionist"
   | "profiles.veterinarian"
+  | "receipt.cancelled"
+  | "receipt.customer"
+  | "receipt.discount"
+  | "receipt.item"
+  | "receipt.methods.cash"
+  | "receipt.methods.credit"
+  | "receipt.methods.debit"
+  | "receipt.methods.onAccount"
+  | "receipt.methods.pix"
+  | "receipt.noFiscal"
+  | "receipt.number"
+  | "receipt.price"
+  | "receipt.quantity"
+  | "receipt.seller"
+  | "receipt.subtotal"
+  | "receipt.title"
+  | "receipt.total"
   | "reports.basket.aria"
   | "reports.basket.hint"
   | "reports.basket.together"
@@ -1610,7 +1645,25 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "apiError.pet.vaccineNextBefore": "The next dose cannot be before the vaccination.",
     "apiError.pet.vaccineNotOfPet": "Vaccine {id} does not belong to this pet.",
     "apiError.pet.vetOnly": "Only veterinarians write in the medical record.",
+    "apiError.sale.alreadyCancelled": "The sale is already cancelled.",
+    "apiError.sale.cancelManagerOnly": "Only the manager can cancel a paid sale.",
+    "apiError.sale.saleNotFound": "Sale does not exist.",
+    "apiError.sale.unitNotYours": "The store is not one of yours.",
     "apiError.session.invalidCredentials": "The username or the password is wrong.",
+    "apiError.supplier.cnpjInvalid": "Invalid CNPJ.",
+    "apiError.supplier.cnpjTaken": "A supplier with this CNPJ already exists.",
+    "apiError.supplier.invalidContact": "A contact has a name of 1 to 60 letters.",
+    "apiError.supplier.invalidLeadDays": "The lead time is 0 to 120 days.",
+    "apiError.supplier.invalidName": "The name has 1 to 80 letters.",
+    "apiError.supplier.invalidQuantity": "A quantity is 1 to 100,000 and a cost is not negative.",
+    "apiError.supplier.orderBack": "The order cannot go back to a previous status.",
+    "apiError.supplier.orderItems": "Only a draft can have its items changed.",
+    "apiError.supplier.orderNotFound": "Purchase order does not exist.",
+    "apiError.supplier.productMissing": "Product does not exist.",
+    "apiError.supplier.productNotOfSupplier": "\"{name}\" is not from this supplier.",
+    "apiError.supplier.supplierInUse": "The supplier has products or orders and cannot be deleted.",
+    "apiError.supplier.supplierNotFound": "Supplier does not exist.",
+    "apiError.supplier.unitMissing": "The store is not one of yours.",
     "appearance.density.comfortable": "Comfortable (default)",
     "appearance.density.compact": "Compact",
     "appearance.px": "{size} px",
@@ -2492,6 +2545,23 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "profiles.manager": "Manager",
     "profiles.receptionist": "Front desk",
     "profiles.veterinarian": "Veterinarian",
+    "receipt.cancelled": "SALE CANCELLED",
+    "receipt.customer": "Customer: {name}",
+    "receipt.discount": "Disc.",
+    "receipt.item": "Item",
+    "receipt.methods.cash": "Cash",
+    "receipt.methods.credit": "Credit card",
+    "receipt.methods.debit": "Debit card",
+    "receipt.methods.onAccount": "Store credit (customer account)",
+    "receipt.methods.pix": "Pix",
+    "receipt.noFiscal": "Not a tax document (demo).",
+    "receipt.number": "Receipt no. {id}",
+    "receipt.price": "Price",
+    "receipt.quantity": "Qty.",
+    "receipt.seller": "Seller: {name}",
+    "receipt.subtotal": "Subtotal",
+    "receipt.title": "Receipt {id}",
+    "receipt.total": "Total: {total}",
     "reports.basket.aria": "Products bought together with {name}",
     "reports.basket.hint": "Click a product to put it in the center.",
     "reports.basket.together": "{name}: {count} sales together",
@@ -3145,7 +3215,25 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "apiError.pet.vaccineNextBefore": "La prossima dose non può essere prima della somministrazione.",
     "apiError.pet.vaccineNotOfPet": "Il vaccino {id} non è di questo animale.",
     "apiError.pet.vetOnly": "Solo i veterinari scrivono nella cartella clinica.",
+    "apiError.sale.alreadyCancelled": "La vendita è già annullata.",
+    "apiError.sale.cancelManagerOnly": "Solo il responsabile annulla una vendita pagata.",
+    "apiError.sale.saleNotFound": "Vendita inesistente.",
+    "apiError.sale.unitNotYours": "Il negozio non è uno dei tuoi.",
     "apiError.session.invalidCredentials": "Utente o password errati.",
+    "apiError.supplier.cnpjInvalid": "CNPJ non valido.",
+    "apiError.supplier.cnpjTaken": "Esiste già un fornitore con questo CNPJ.",
+    "apiError.supplier.invalidContact": "Un contatto ha un nome da 1 a 60 lettere.",
+    "apiError.supplier.invalidLeadDays": "Il tempo di consegna va da 0 a 120 giorni.",
+    "apiError.supplier.invalidName": "Il nome ha da 1 a 80 lettere.",
+    "apiError.supplier.invalidQuantity": "La quantità va da 1 a 100.000 e il costo non è negativo.",
+    "apiError.supplier.orderBack": "L’ordine non può tornare a uno stato precedente.",
+    "apiError.supplier.orderItems": "Solo la bozza può avere gli articoli modificati.",
+    "apiError.supplier.orderNotFound": "Ordine di acquisto inesistente.",
+    "apiError.supplier.productMissing": "Prodotto inesistente.",
+    "apiError.supplier.productNotOfSupplier": "\"{name}\" non è di questo fornitore.",
+    "apiError.supplier.supplierInUse": "Il fornitore ha prodotti o ordini e non può essere eliminato.",
+    "apiError.supplier.supplierNotFound": "Fornitore inesistente.",
+    "apiError.supplier.unitMissing": "Il negozio non è uno dei tuoi.",
     "appearance.density.comfortable": "Comoda (predefinita)",
     "appearance.density.compact": "Compatta",
     "appearance.px": "{size} px",
@@ -4027,6 +4115,23 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "profiles.manager": "Responsabile",
     "profiles.receptionist": "Reception",
     "profiles.veterinarian": "Veterinario",
+    "receipt.cancelled": "VENDITA ANNULLATA",
+    "receipt.customer": "Cliente: {name}",
+    "receipt.discount": "Sconto",
+    "receipt.item": "Articolo",
+    "receipt.methods.cash": "Contanti",
+    "receipt.methods.credit": "Carta di credito",
+    "receipt.methods.debit": "Carta di debito",
+    "receipt.methods.onAccount": "A credito (conto del cliente)",
+    "receipt.methods.pix": "Pix",
+    "receipt.noFiscal": "Documento senza valore fiscale (demo).",
+    "receipt.number": "Ricevuta n. {id}",
+    "receipt.price": "Prezzo",
+    "receipt.quantity": "Qtà",
+    "receipt.seller": "Venditore: {name}",
+    "receipt.subtotal": "Subtotale",
+    "receipt.title": "Ricevuta {id}",
+    "receipt.total": "Totale: {total}",
     "reports.basket.aria": "Prodotti acquistati insieme a {name}",
     "reports.basket.hint": "Clicca un prodotto per metterlo al centro.",
     "reports.basket.together": "{name}: {count} vendite insieme",
@@ -4680,7 +4785,25 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "apiError.pet.vaccineNextBefore": "A próxima dose não pode ser antes da aplicação.",
     "apiError.pet.vaccineNotOfPet": "Vacina {id} não é deste pet.",
     "apiError.pet.vetOnly": "Só veterinários escrevem no prontuário.",
+    "apiError.sale.alreadyCancelled": "A venda já está cancelada.",
+    "apiError.sale.cancelManagerOnly": "Só o gerente cancela uma venda paga.",
+    "apiError.sale.saleNotFound": "Venda inexistente.",
+    "apiError.sale.unitNotYours": "A unidade não é uma das suas.",
     "apiError.session.invalidCredentials": "O usuário ou a senha estão errados.",
+    "apiError.supplier.cnpjInvalid": "CNPJ inválido.",
+    "apiError.supplier.cnpjTaken": "Já existe um fornecedor com este CNPJ.",
+    "apiError.supplier.invalidContact": "Um contato tem nome de 1 a 60 letras.",
+    "apiError.supplier.invalidLeadDays": "O prazo de entrega vai de 0 a 120 dias.",
+    "apiError.supplier.invalidName": "O nome tem de 1 a 80 letras.",
+    "apiError.supplier.invalidQuantity": "A quantidade vai de 1 a 100.000 e o custo não é negativo.",
+    "apiError.supplier.orderBack": "O pedido não pode voltar de situação.",
+    "apiError.supplier.orderItems": "Só o rascunho pode ter os itens alterados.",
+    "apiError.supplier.orderNotFound": "Pedido de compra inexistente.",
+    "apiError.supplier.productMissing": "Produto inexistente.",
+    "apiError.supplier.productNotOfSupplier": "\"{name}\" não é deste fornecedor.",
+    "apiError.supplier.supplierInUse": "O fornecedor tem produtos ou pedidos e não pode ser excluído.",
+    "apiError.supplier.supplierNotFound": "Fornecedor inexistente.",
+    "apiError.supplier.unitMissing": "A unidade não é uma das suas.",
     "appearance.density.comfortable": "Confortável (padrão)",
     "appearance.density.compact": "Compacta",
     "appearance.px": "{size} px",
@@ -5562,6 +5685,23 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "profiles.manager": "Gerente",
     "profiles.receptionist": "Recepção",
     "profiles.veterinarian": "Veterinário",
+    "receipt.cancelled": "VENDA CANCELADA",
+    "receipt.customer": "Cliente: {name}",
+    "receipt.discount": "Desc.",
+    "receipt.item": "Item",
+    "receipt.methods.cash": "Dinheiro",
+    "receipt.methods.credit": "Cartão de crédito",
+    "receipt.methods.debit": "Cartão de débito",
+    "receipt.methods.onAccount": "Fiado (conta do cliente)",
+    "receipt.methods.pix": "Pix",
+    "receipt.noFiscal": "Documento sem valor fiscal (demonstração).",
+    "receipt.number": "Recibo nº {id}",
+    "receipt.price": "Preço",
+    "receipt.quantity": "Qtd.",
+    "receipt.seller": "Vendedor: {name}",
+    "receipt.subtotal": "Subtotal",
+    "receipt.title": "Recibo {id}",
+    "receipt.total": "Total: {total}",
     "reports.basket.aria": "Produtos comprados junto com {name}",
     "reports.basket.hint": "Clique num produto para pô-lo no centro.",
     "reports.basket.together": "{name}: {count} vendas juntas",

@@ -20,6 +20,7 @@ import org.jooq.SortField;
 import org.jooq.impl.DSL;
 import org.jooq.impl.SQLDataType;
 
+import br.com.wdc.framework.jooq.QueryContext;
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
 import br.com.wdc.framework.domain.repository.Repository;
 import br.com.wdc.framework.domain.repository.RowCap;
@@ -152,13 +153,57 @@ public class SaleRepositoryImpl extends AmbientRepositoryImpl implements SaleRep
                 .where(i.SALE_ID.eq(t.ID)));
     }
 
-    /** By key; {@code MOST_RECENT_FIRST}: by moment, descending, then by key. */
-    public static List<SortField<?>> orderingOf(EnSale t, Object criteria) {
-        if (criteria instanceof SaleCriteria saleCriteria
-                && saleCriteria.orderBy() == SaleCriteria.OrderBy.MOST_RECENT_FIRST) {
-            return List.of(t.HAPPENED_AT.desc(), t.ID.asc());
+    /**
+     * The terms asked for ({@code sortBy}), the tie broken by the key; {@code MOST_RECENT_FIRST}: by moment, descending,
+     * then by key; by key otherwise.
+     */
+    public static List<SortField<?>> orderingOf(EnSale t, Object criteria, QueryContext ctx) {
+        if (!(criteria instanceof SaleCriteria saleCriteria)) {
+            return List.of(t.ID.asc());
         }
-        return List.of(t.ID.asc());
+        var fields = new ArrayList<SortField<?>>();
+        var ambient = ctx.ambient(PetshopAmbient.class);
+        for (var term : saleCriteria.sortBy()) {
+            var descending = term.descending();
+            fields.addAll(switch (term.field()) {
+            case ID -> TextOrder.plain(t.ID, descending);
+            case AT -> TextOrder.plain(t.HAPPENED_AT, descending);
+            case TOTAL -> TextOrder.plain(t.TOTAL, descending);
+            case SELLER_NAME -> TextOrder.of(nameOf(EN_USER.as(ctx.alias("osu")), t.SELLER_ID), ambient, descending);
+            case CUSTOMER_NAME -> TextOrder.of(customerNameOf(t, ctx), ambient, descending);
+            case UNIT_NAME -> TextOrder.of(unitNameOf(t, ctx), ambient, descending);
+            case ITEM_COUNT -> TextOrder.plain(itemCountOf(t), descending);
+            case STATUS -> TextOrder.plain(t.STATUS, descending);
+            });
+        }
+        if (fields.isEmpty() && saleCriteria.orderBy() == SaleCriteria.OrderBy.MOST_RECENT_FIRST) {
+            fields.add(t.HAPPENED_AT.desc());
+        }
+        fields.add(t.ID.asc());
+        return fields;
+    }
+
+    /** The seller's name of the sale whose seller is {@code sellerId}. */
+    private static Field<String> nameOf(br.com.wdc.petshop.persistence.scheme.tables.EnUser u, Field<Long> sellerId) {
+        return DSL.field(DSL.select(u.NAME)
+                .from(u)
+                .where(u.ID.eq(sellerId)));
+    }
+
+    /** The customer's name of the sale in row {@code t}; {@code null} for none. */
+    private static Field<String> customerNameOf(EnSale t, QueryContext ctx) {
+        var c = EN_CUSTOMER.as(ctx.alias("osc"));
+        return DSL.field(DSL.select(c.NAME)
+                .from(c)
+                .where(c.ID.eq(t.CUSTOMER_ID)));
+    }
+
+    /** The unit's name of the sale in row {@code t}. */
+    private static Field<String> unitNameOf(EnSale t, QueryContext ctx) {
+        var u = br.com.wdc.petshop.persistence.scheme.Tables.EN_UNIT.as(ctx.alias("osn"));
+        return DSL.field(DSL.select(u.NAME)
+                .from(u)
+                .where(u.ID.eq(t.UNIT_ID)));
     }
 
     public static Condition applyConditions(JsonChildQueryBuilder<?, EnSale> cq) {
@@ -197,7 +242,7 @@ public class SaleRepositoryImpl extends AmbientRepositoryImpl implements SaleRep
         return RowCap.fetched(limit, QUERY.withAmbient(ambient())
                 .fetchToList(projection, (t, q, ctx) -> {
                     var step = q.where(new ApplyConditions(t).apply(criteria));
-                    step.orderBy(orderingOf(t, criteria));
+                    step.orderBy(orderingOf(t, criteria, ctx));
                     step.limit(queryLimit);
                     if (offset > 0) {
                         step.offset(offset);

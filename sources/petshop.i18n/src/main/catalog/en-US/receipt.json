@@ -1,0 +1,19 @@
+{
+  "receipt.cancelled": "SALE CANCELLED",
+  "receipt.customer": "Customer: {name}",
+  "receipt.discount": "Disc.",
+  "receipt.item": "Item",
+  "receipt.methods.cash": "Cash",
+  "receipt.methods.credit": "Credit card",
+  "receipt.methods.debit": "Debit card",
+  "receipt.methods.onAccount": "Store credit (customer account)",
+  "receipt.methods.pix": "Pix",
+  "receipt.noFiscal": "Not a tax document (demo).",
+  "receipt.number": "Receipt no. {id}",
+  "receipt.price": "Price",
+  "receipt.quantity": "Qty.",
+  "receipt.seller": "Seller: {name}",
+  "receipt.subtotal": "Subtotal",
+  "receipt.title": "Receipt {id}",
+  "receipt.total": "Total: {total}"
+}

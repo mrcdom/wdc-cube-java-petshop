@@ -6,6 +6,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+import br.com.wdc.petshop.domain.SortTerm;
 import br.com.wdc.framework.domain.criteria.ComparableCriterion;
 import br.com.wdc.framework.domain.criteria.Criteria;
 import br.com.wdc.framework.domain.criteria.Criterion;
@@ -228,5 +229,43 @@ public class SaleCriteria implements Criteria {
     public enum OrderBy {
         /** The most recent first (a customer's history). */
         MOST_RECENT_FIRST,
+    }
+
+    // :: Sort
+
+    /** What the sales order by. */
+    public enum Field {
+        ID,
+        /** When it was made. */
+        AT,
+        TOTAL,
+        /** The seller's name, in the ambient language's order. */
+        SELLER_NAME,
+        /** The customer's name, in the ambient language's order; none last. */
+        CUSTOMER_NAME,
+        /** The unit's name, in the ambient language's order. */
+        UNIT_NAME,
+        /** The sum of the items' quantities. */
+        ITEM_COUNT,
+        /** The status, by its name. */
+        STATUS
+    }
+
+    private List<SortTerm<Field>> sortBy = List.of();
+
+    /** The terms the rows come in, the tie broken by the key; none: by key. */
+    public List<SortTerm<Field>> sortBy() {
+        return sortBy;
+    }
+
+    @SafeVarargs
+    public final SaleCriteria withSortBy(SortTerm<Field>... terms) {
+        this.sortBy = List.of(terms);
+        return this;
+    }
+
+    public SaleCriteria withSortBy(List<SortTerm<Field>> terms) {
+        this.sortBy = terms == null ? List.of() : List.copyOf(terms);
+        return this;
     }
 }

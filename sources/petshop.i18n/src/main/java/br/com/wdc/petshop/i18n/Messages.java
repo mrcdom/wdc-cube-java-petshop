@@ -293,9 +293,99 @@ public final class Messages {
         return Message.of(PetshopMessages.API_ERROR_PET_VET_ONLY);
     }
 
+    /** The sale is already cancelled. */
+    public static Message apiErrorSaleAlreadyCancelled() {
+        return Message.of(PetshopMessages.API_ERROR_SALE_ALREADY_CANCELLED);
+    }
+
+    /** Only the manager can cancel a paid sale. */
+    public static Message apiErrorSaleCancelManagerOnly() {
+        return Message.of(PetshopMessages.API_ERROR_SALE_CANCEL_MANAGER_ONLY);
+    }
+
+    /** Sale does not exist. */
+    public static Message apiErrorSaleSaleNotFound() {
+        return Message.of(PetshopMessages.API_ERROR_SALE_SALE_NOT_FOUND);
+    }
+
+    /** The store is not one of yours. */
+    public static Message apiErrorSaleUnitNotYours() {
+        return Message.of(PetshopMessages.API_ERROR_SALE_UNIT_NOT_YOURS);
+    }
+
     /** The username or the password is wrong. */
     public static Message apiErrorSessionInvalidCredentials() {
         return Message.of(PetshopMessages.API_ERROR_SESSION_INVALID_CREDENTIALS);
+    }
+
+    /** Invalid CNPJ. */
+    public static Message apiErrorSupplierCnpjInvalid() {
+        return Message.of(PetshopMessages.API_ERROR_SUPPLIER_CNPJ_INVALID);
+    }
+
+    /** A supplier with this CNPJ already exists. */
+    public static Message apiErrorSupplierCnpjTaken() {
+        return Message.of(PetshopMessages.API_ERROR_SUPPLIER_CNPJ_TAKEN);
+    }
+
+    /** A contact has a name of 1 to 60 letters. */
+    public static Message apiErrorSupplierInvalidContact() {
+        return Message.of(PetshopMessages.API_ERROR_SUPPLIER_INVALID_CONTACT);
+    }
+
+    /** The lead time is 0 to 120 days. */
+    public static Message apiErrorSupplierInvalidLeadDays() {
+        return Message.of(PetshopMessages.API_ERROR_SUPPLIER_INVALID_LEAD_DAYS);
+    }
+
+    /** The name has 1 to 80 letters. */
+    public static Message apiErrorSupplierInvalidName() {
+        return Message.of(PetshopMessages.API_ERROR_SUPPLIER_INVALID_NAME);
+    }
+
+    /** A quantity is 1 to 100,000 and a cost is not negative. */
+    public static Message apiErrorSupplierInvalidQuantity() {
+        return Message.of(PetshopMessages.API_ERROR_SUPPLIER_INVALID_QUANTITY);
+    }
+
+    /** The order cannot go back to a previous status. */
+    public static Message apiErrorSupplierOrderBack() {
+        return Message.of(PetshopMessages.API_ERROR_SUPPLIER_ORDER_BACK);
+    }
+
+    /** Only a draft can have its items changed. */
+    public static Message apiErrorSupplierOrderItems() {
+        return Message.of(PetshopMessages.API_ERROR_SUPPLIER_ORDER_ITEMS);
+    }
+
+    /** Purchase order does not exist. */
+    public static Message apiErrorSupplierOrderNotFound() {
+        return Message.of(PetshopMessages.API_ERROR_SUPPLIER_ORDER_NOT_FOUND);
+    }
+
+    /** Product does not exist. */
+    public static Message apiErrorSupplierProductMissing() {
+        return Message.of(PetshopMessages.API_ERROR_SUPPLIER_PRODUCT_MISSING);
+    }
+
+    /** "&#123;name&#125;" is not from this supplier. */
+    public static Message apiErrorSupplierProductNotOfSupplier(Object name) {
+        return Message.of(PetshopMessages.API_ERROR_SUPPLIER_PRODUCT_NOT_OF_SUPPLIER, "name", name);
+    }
+
+    /** The supplier has products or orders and cannot be deleted. */
+    public static Message apiErrorSupplierSupplierInUse() {
+        return Message.of(PetshopMessages.API_ERROR_SUPPLIER_SUPPLIER_IN_USE);
+    }
+
+    /** Supplier does not exist. */
+    public static Message apiErrorSupplierSupplierNotFound() {
+        return Message.of(PetshopMessages.API_ERROR_SUPPLIER_SUPPLIER_NOT_FOUND);
+    }
+
+    /** The store is not one of yours. */
+    public static Message apiErrorSupplierUnitMissing() {
+        return Message.of(PetshopMessages.API_ERROR_SUPPLIER_UNIT_MISSING);
     }
 
     /** Comfortable (default) */
@@ -4701,6 +4791,91 @@ public final class Messages {
     /** Veterinarian */
     public static Message profilesVeterinarian() {
         return Message.of(PetshopMessages.PROFILES_VETERINARIAN);
+    }
+
+    /** SALE CANCELLED */
+    public static Message receiptCancelled() {
+        return Message.of(PetshopMessages.RECEIPT_CANCELLED);
+    }
+
+    /** Customer: &#123;name&#125; */
+    public static Message receiptCustomer(Object name) {
+        return Message.of(PetshopMessages.RECEIPT_CUSTOMER, "name", name);
+    }
+
+    /** Disc. */
+    public static Message receiptDiscount() {
+        return Message.of(PetshopMessages.RECEIPT_DISCOUNT);
+    }
+
+    /** Item */
+    public static Message receiptItem() {
+        return Message.of(PetshopMessages.RECEIPT_ITEM);
+    }
+
+    /** Cash */
+    public static Message receiptMethodsCash() {
+        return Message.of(PetshopMessages.RECEIPT_METHODS_CASH);
+    }
+
+    /** Credit card */
+    public static Message receiptMethodsCredit() {
+        return Message.of(PetshopMessages.RECEIPT_METHODS_CREDIT);
+    }
+
+    /** Debit card */
+    public static Message receiptMethodsDebit() {
+        return Message.of(PetshopMessages.RECEIPT_METHODS_DEBIT);
+    }
+
+    /** Store credit (customer account) */
+    public static Message receiptMethodsOnAccount() {
+        return Message.of(PetshopMessages.RECEIPT_METHODS_ON_ACCOUNT);
+    }
+
+    /** Pix */
+    public static Message receiptMethodsPix() {
+        return Message.of(PetshopMessages.RECEIPT_METHODS_PIX);
+    }
+
+    /** Not a tax document (demo). */
+    public static Message receiptNoFiscal() {
+        return Message.of(PetshopMessages.RECEIPT_NO_FISCAL);
+    }
+
+    /** Receipt no. &#123;id&#125; */
+    public static Message receiptNumber(Object id) {
+        return Message.of(PetshopMessages.RECEIPT_NUMBER, "id", id);
+    }
+
+    /** Price */
+    public static Message receiptPrice() {
+        return Message.of(PetshopMessages.RECEIPT_PRICE);
+    }
+
+    /** Qty. */
+    public static Message receiptQuantity() {
+        return Message.of(PetshopMessages.RECEIPT_QUANTITY);
+    }
+
+    /** Seller: &#123;name&#125; */
+    public static Message receiptSeller(Object name) {
+        return Message.of(PetshopMessages.RECEIPT_SELLER, "name", name);
+    }
+
+    /** Subtotal */
+    public static Message receiptSubtotal() {
+        return Message.of(PetshopMessages.RECEIPT_SUBTOTAL);
+    }
+
+    /** Receipt &#123;id&#125; */
+    public static Message receiptTitle(Object id) {
+        return Message.of(PetshopMessages.RECEIPT_TITLE, "id", id);
+    }
+
+    /** Total: &#123;total&#125; */
+    public static Message receiptTotal(Object total) {
+        return Message.of(PetshopMessages.RECEIPT_TOTAL, "total", total);
     }
 
     /** Products bought together with &#123;name&#125; */
