@@ -1,0 +1,400 @@
+package br.com.wdc.petshop.persistence.repository;
+
+import static br.com.wdc.petshop.persistence.scheme.Sequences.SQ_PRODUCT;
+import static br.com.wdc.petshop.persistence.scheme.Tables.EN_CATEGORY;
+import static br.com.wdc.petshop.persistence.scheme.Tables.EN_PRODUCT;
+import static br.com.wdc.petshop.persistence.scheme.Tables.EN_PRODUCT_TAG;
+import static br.com.wdc.petshop.persistence.scheme.Tables.EN_STOCK_LEVEL;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+
+import org.jooq.Condition;
+import org.jooq.Field;
+import org.jooq.SortField;
+import org.jooq.impl.DSL;
+
+import br.com.wdc.framework.domain.exception.InvalidRequestException;
+import br.com.wdc.framework.domain.repository.Repository;
+import br.com.wdc.framework.domain.repository.RowCap;
+import br.com.wdc.framework.jooq.CriterionTranslator;
+import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
+import br.com.wdc.framework.jooq.JsonQuery;
+import br.com.wdc.framework.jooq.JsonQueryBuilder;
+import br.com.wdc.framework.jooq.QueryContext;
+import br.com.wdc.petshop.domain.PetshopAmbient;
+import br.com.wdc.petshop.domain.product.Product;
+import br.com.wdc.petshop.domain.product.ProductCriteria;
+import br.com.wdc.petshop.domain.product.ProductRepository;
+import br.com.wdc.petshop.domain.product.ProductTag;
+import br.com.wdc.petshop.domain.stocklevel.StockStatus;
+import br.com.wdc.petshop.persistence.scheme.tables.EnProduct;
+import br.com.wdc.petshop.persistence.scheme.tables.EnProductTag;
+
+/**
+ * The products over jOOQ: the name and the line translated; the tags an owned child list; the derived stock of the
+ * ambient's stock unit (its level, by key: none counts as 0) or of every unit (the sums the levels' writes keep on the
+ * product).
+ */
+public class ProductRepositoryImpl extends AmbientRepositoryImpl implements ProductRepository {
+
+    static TranslatedColumns nameOf(EnProduct t) {
+        return new TranslatedColumns(t.NAME, t.NAME_PT, t.NAME_IT);
+    }
+
+    static TranslatedColumns lineOf(EnProduct t) {
+        return new TranslatedColumns(t.LINE, t.LINE_PT, t.LINE_IT);
+    }
+
+    // @formatter:off
+    /** A product's tags, in order. */
+    static final JsonQuery<ProductTag, EnProductTag> TAGS = new JsonQueryBuilder<ProductTag, EnProductTag>()
+            .setAlias("ptg")
+            .setBeanFactory(ProductTag::new)
+            .setTableFactory(EN_PRODUCT_TAG::as)
+            .setDSLContextSupplier(ProductRepositoryImpl::dsl)
+            .setOrdering((t, criteria) -> List.of(t.POSITION.asc()))
+            .addI32("position", g -> g.position(), (g, v) -> g.withPosition(v), t -> t.POSITION)
+            .addStr("tag",      g -> g.tag(),      (g, v) -> g.withTag(v),      t -> t.TAG)
+            .build();
+
+    public static final JsonQuery<Product, EnProduct> QUERY = new JsonQueryBuilder<Product, EnProduct>()
+            .setAlias("pr")
+            .setBeanFactory(Product::new)
+            .setTableFactory(EN_PRODUCT::as)
+            .setDSLContextSupplier(ProductRepositoryImpl::dsl)
+            .setOrdering(ProductRepositoryImpl::orderingOf)
+            .addI64("id",      p -> p.id(),      (p, v) -> p.withId(v),      t -> t.ID)
+            .addStr("sku",     p -> p.sku(),     (p, v) -> p.withSku(v),     t -> t.SKU)
+            .addStr("ean",     p -> p.ean(),     (p, v) -> p.withEan(v),     t -> t.EAN)
+            .addStr("name",    p -> p.name(),    (p, v) -> p.withName(v),    (t, ctx) -> nameOf(t).read(ctx))
+            .addStr("line",    p -> p.line(),    (p, v) -> p.withLine(v),    (t, ctx) -> lineOf(t).read(ctx))
+            .addI32("price",   p -> p.price(),   (p, v) -> p.withPrice(v),   t -> t.PRICE)
+            .addI32("cost",    p -> p.cost(),    (p, v) -> p.withCost(v),    t -> t.COST)
+            .addBit("active",  p -> p.active(),  (p, v) -> p.withActive(v),  t -> t.ACTIVE)
+            // derived, read-only: of the ambient's stock unit, or of every unit
+            .addI32("stock",   p -> p.stock(),   (p, v) -> p.withStock(v),   (t, ctx) -> stockOf(t, ctx))
+            .addI32("minimum", p -> p.minimum(), (p, v) -> p.withMinimum(v), (t, ctx) -> minimumOf(t, ctx))
+            .lazy(qb -> qb
+                    .addBeanField("category", p -> p.category(), (p, v) -> p.withCategory(v), CategoryRepositoryImpl.QUERY,
+                            cq -> cq.where()
+                                    .and(cq.getChildTable().ID.eq(cq.getSuperTable().CATEGORY_ID))
+                                    .and(CategoryRepositoryImpl.applyConditions(cq)),
+                            key -> key.addI64("id", t -> t.CATEGORY_ID))
+                    .addBeanField("supplier", p -> p.supplier(), (p, v) -> p.withSupplier(v), SupplierRepositoryImpl.QUERY,
+                            cq -> cq.where()
+                                    .and(cq.getChildTable().ID.eq(cq.getSuperTable().SUPPLIER_ID))
+                                    .and(SupplierRepositoryImpl.applyConditions(cq)),
+                            key -> key.addI64("id", t -> t.SUPPLIER_ID))
+                    .addBeanListField("tags", p -> p.tags(), (p, v) -> p.withTags(v), TAGS,
+                            cq -> cq.where()
+                                    .and(cq.getChildTable().PRODUCT_ID.eq(cq.getSuperTable().ID)))
+                    .addBeanListField("stockLevels", p -> p.stockLevels(), (p, v) -> p.withStockLevels(v), StockLevelRepositoryImpl.QUERY,
+                            cq -> cq.where()
+                                    .and(cq.getChildTable().PRODUCT_ID.eq(cq.getSuperTable().ID))
+                                    .and(StockLevelRepositoryImpl.applyConditions(cq))))
+            .build();
+    // @formatter:on
+
+    private static final OwnedChildren<org.jooq.Record> OWNED_TAGS = new OwnedChildren<>(EN_PRODUCT_TAG,
+            EN_PRODUCT_TAG.PRODUCT_ID, EN_PRODUCT_TAG.POSITION);
+
+    // :: The derived stock
+
+    private static Long stockUnitOf(QueryContext ctx) {
+        return ctx.ambient(PetshopAmbient.class)
+                .stockUnitId();
+    }
+
+    /** The level's column in {@code unitId}, by key; 0 without one. */
+    private static Field<Integer> levelOf(EnProduct t, Long unitId, boolean minimum) {
+        var l = EN_STOCK_LEVEL.as("unit_level");
+        return DSL.coalesce(DSL.field(DSL.select(minimum ? l.MINIMUM : l.QUANTITY)
+                .from(l)
+                .where(l.PRODUCT_ID.eq(t.ID), l.UNIT_ID.eq(unitId))), DSL.inline(0));
+    }
+
+    /** The product's stock: of the ambient's stock unit, or the sum of every unit's. */
+    static Field<Integer> stockOf(EnProduct t, QueryContext ctx) {
+        var unitId = stockUnitOf(ctx);
+        return unitId == null ? t.STOCK_TOTAL : levelOf(t, unitId, false);
+    }
+
+    /** The product's minimum: likewise. */
+    static Field<Integer> minimumOf(EnProduct t, QueryContext ctx) {
+        var unitId = stockUnitOf(ctx);
+        return unitId == null ? t.MINIMUM_TOTAL : levelOf(t, unitId, true);
+    }
+
+    /** The stock's status ({@link StockStatus#of}, in SQL). */
+    static Field<String> stockStatusOf(EnProduct t, QueryContext ctx) {
+        var quantity = stockOf(t, ctx);
+        return DSL.when(quantity.le(0), DSL.inline(StockStatus.OUT_OF_STOCK.name()))
+                .when(quantity.lt(minimumOf(t, ctx)), DSL.inline(StockStatus.LOW.name()))
+                .otherwise(DSL.inline(StockStatus.OK.name()));
+    }
+
+    /** The terms asked for, the tie broken by the key; by key when none is. */
+    public static List<SortField<?>> orderingOf(EnProduct t, Object criteria, QueryContext ctx) {
+        var fields = new ArrayList<SortField<?>>();
+        if (criteria instanceof ProductCriteria productCriteria) {
+            for (var term : productCriteria.orderBy()) {
+                Field<?> field = switch (term.field()) {
+                case ID -> t.ID;
+                case PRICE -> t.PRICE;
+                case COST -> t.COST;
+                case STOCK -> stockOf(t, ctx);
+                case ACTIVE -> t.ACTIVE;
+                };
+                fields.add(term.descending() ? field.desc() : field.asc());
+            }
+        }
+        fields.add(t.ID.asc());
+        return fields;
+    }
+
+    public static Condition applyConditions(JsonChildQueryBuilder<?, EnProduct> cq) {
+        if (cq.getCriteria() instanceof ProductCriteria criteria) {
+            return new ApplyConditions(cq.getChildTable(), cq.getCtx()).apply(criteria);
+        }
+        return DSL.noCondition();
+    }
+
+    public ProductRepositoryImpl() {
+        this(null);
+    }
+
+    private ProductRepositoryImpl(PetshopAmbient ambient) {
+        super(ambient);
+    }
+
+    @Override
+    public ProductRepository with(PetshopAmbient ambient) {
+        return new ProductRepositoryImpl(ambient);
+    }
+
+    @Override
+    public int count(ProductCriteria criteria) {
+        return dsl().selectCount()
+                .from(EN_PRODUCT)
+                .where(new ApplyConditions(EN_PRODUCT, queryContext()).apply(criteria))
+                .fetchOne()
+                .value1();
+    }
+
+    @Override
+    public List<Product> fetch(ProductCriteria criteria, int offset, int limit) {
+        var queryLimit = RowCap.queryLimit(offset, limit);
+        var projection = criteria != null && criteria.projection() != null ? criteria.projection() : newProjection();
+        return RowCap.fetched(limit, QUERY.withAmbient(ambient())
+                .fetchToList(projection, (t, q, ctx) -> {
+                    var step = q.where(new ApplyConditions(t, ctx).apply(criteria));
+                    step.orderBy(orderingOf(t, criteria, ctx));
+                    step.limit(queryLimit);
+                    if (offset > 0) {
+                        step.offset(offset);
+                    }
+                }));
+    }
+
+    @Override
+    public boolean insert(Product product) {
+        var dsl = dsl();
+        if (product.id() == null) {
+            product.withId(dsl.nextval(SQ_PRODUCT));
+        }
+        var inserted = dsl.insertInto(EN_PRODUCT)
+                .set(EN_PRODUCT.ID, product.id())
+                .set(EN_PRODUCT.SKU, product.sku())
+                .set(EN_PRODUCT.EAN, product.ean())
+                .set(nameOf(EN_PRODUCT).write(product.name(), true, ambient()))
+                .set(lineOf(EN_PRODUCT).write(product.line(), true, ambient()))
+                .set(EN_PRODUCT.CATEGORY_ID, categoryIdOf(product))
+                .set(EN_PRODUCT.PRICE, product.price())
+                .set(EN_PRODUCT.COST, product.cost())
+                .set(EN_PRODUCT.SUPPLIER_ID, supplierIdOf(product))
+                .set(EN_PRODUCT.ACTIVE, product.active() == null ? Boolean.TRUE : product.active())
+                .execute() > 0;
+        if (inserted) {
+            OWNED_TAGS.insert(dsl, product.id(), product.tags(), ProductRepositoryImpl::tagRow);
+        }
+        return inserted;
+    }
+
+    @Override
+    public boolean update(Product newBean, Product oldBean, Product projection) {
+        if (newBean == null) {
+            throw new InvalidRequestException("update of Product without the new state");
+        }
+        var id = requireKey(newBean.id(), "update of Product");
+        if (projection == null) {
+            projection = newProjection();
+            if (oldBean == null) {
+                oldBean = new Product();
+            }
+        }
+        var dsl = dsl();
+        var step = dsl.update(EN_PRODUCT)
+                .set(EN_PRODUCT.ID, id);
+        var changes = false;
+        if (Repository.changed(newBean, oldBean, projection, Product::sku)) {
+            step.set(EN_PRODUCT.SKU, newBean.sku());
+            changes = true;
+        }
+        if (Repository.changed(newBean, oldBean, projection, Product::ean)) {
+            step.set(EN_PRODUCT.EAN, newBean.ean());
+            changes = true;
+        }
+        if (Repository.changed(newBean, oldBean, projection, Product::name)) {
+            step.set(nameOf(EN_PRODUCT).write(newBean.name(), false, ambient()));
+            changes = true;
+        }
+        if (Repository.changed(newBean, oldBean, projection, Product::line)) {
+            step.set(lineOf(EN_PRODUCT).write(newBean.line(), false, ambient()));
+            changes = true;
+        }
+        if (Repository.changed(newBean, oldBean, projection, ProductRepositoryImpl::categoryIdOf)) {
+            step.set(EN_PRODUCT.CATEGORY_ID, categoryIdOf(newBean));
+            changes = true;
+        }
+        if (Repository.changed(newBean, oldBean, projection, Product::price)) {
+            step.set(EN_PRODUCT.PRICE, newBean.price());
+            changes = true;
+        }
+        if (Repository.changed(newBean, oldBean, projection, Product::cost)) {
+            step.set(EN_PRODUCT.COST, newBean.cost());
+            changes = true;
+        }
+        if (Repository.changed(newBean, oldBean, projection, ProductRepositoryImpl::supplierIdOf)) {
+            step.set(EN_PRODUCT.SUPPLIER_ID, supplierIdOf(newBean));
+            changes = true;
+        }
+        if (Repository.changed(newBean, oldBean, projection, Product::active)) {
+            step.set(EN_PRODUCT.ACTIVE, newBean.active());
+            changes = true;
+        }
+        var updated = changes && step.where(EN_PRODUCT.ID.eq(id))
+                .execute() > 0;
+        if (projection.tags() != null && !Objects.equals(tagsOf(newBean), tagsOf(oldBean))) {
+            OWNED_TAGS.replace(dsl, id, newBean.tags(), ProductRepositoryImpl::tagRow);
+            updated = true;
+        }
+        return updated;
+    }
+
+    /** Needs a criterion; keeps a product that still has stock levels. Takes the tags along. */
+    @Override
+    public int delete(ProductCriteria criteria) {
+        requireFilter("Product", criteria);
+        var dsl = dsl();
+        var where = new ApplyConditions(EN_PRODUCT, queryContext(dsl)).apply(criteria);
+        var l = EN_STOCK_LEVEL.as("used_l");
+        if (dsl.fetchExists(DSL.selectOne()
+                .from(EN_PRODUCT)
+                .where(where, DSL.exists(DSL.selectOne()
+                        .from(l)
+                        .where(l.PRODUCT_ID.eq(EN_PRODUCT.ID)))))) {
+            throw new InvalidRequestException("delete of Product with stock levels");
+        }
+        OWNED_TAGS.deleteOf(dsl, DSL.select(EN_PRODUCT.ID)
+                .from(EN_PRODUCT)
+                .where(where));
+        return dsl.deleteFrom(EN_PRODUCT)
+                .where(where)
+                .execute();
+    }
+
+    private static Map<Field<?>, Object> tagRow(ProductTag tag, Integer position) {
+        return Map.of(EN_PRODUCT_TAG.TAG, tag.tag());
+    }
+
+    private static List<String> tagsOf(Product product) {
+        return product.tags() == null ? null : product.tags()
+                .stream()
+                .map(ProductTag::tag)
+                .toList();
+    }
+
+    private static Long categoryIdOf(Product product) {
+        return product.category() == null ? null : product.category()
+                .id();
+    }
+
+    private static Long supplierIdOf(Product product) {
+        return product.supplier() == null ? null : product.supplier()
+                .id();
+    }
+
+    static final class ApplyConditions {
+
+        private final EnProduct t;
+
+        private final QueryContext ctx;
+
+        ApplyConditions(EnProduct t, QueryContext ctx) {
+            this.t = t;
+            this.ctx = ctx;
+        }
+
+        Condition apply(ProductCriteria criteria) {
+            if (criteria == null) {
+                return DSL.noCondition();
+            }
+            return CriterionTranslator.and(Arrays.asList(
+                    CriterionTranslator.translate(this.t.ID, criteria.productId()),
+                    CriterionTranslator.translate(this.t.CATEGORY_ID, criteria.categoryId()),
+                    CriterionTranslator.translate(this.t.SUPPLIER_ID, criteria.supplierId()),
+                    CriterionTranslator.translate(this.t.SKU, criteria.sku()),
+                    CriterionTranslator.translate(this.t.EAN, criteria.ean()),
+                    criteria.hasName() ? CriterionTranslator.translate(nameOf(this.t).read(this.ctx), criteria.name())
+                            : DSL.noCondition(),
+                    CriterionTranslator.translate(this.t.ACTIVE, criteria.active()),
+                    CriterionTranslator.translate(this.t.PRICE, criteria.price()),
+                    tags(criteria),
+                    search(criteria),
+                    criteria.hasStockStatus() ? CriterionTranslator.translate(stockStatusOf(this.t, this.ctx), criteria
+                            .stockStatus(), StockStatus::name) : DSL.noCondition(),
+                    criteria.hasAlert() ? CriterionTranslator.translate(DSL.field(stockStatusOf(this.t, this.ctx).ne(
+                            StockStatus.OK.name())), criteria.alert()) : DSL.noCondition(),
+                    CriterionTranslator.anyOf(criteria.anyOf(), this::apply)));
+        }
+
+        /** Each tag asked for in the product's list. */
+        private Condition tags(ProductCriteria criteria) {
+            if (!criteria.hasTags()) {
+                return DSL.noCondition();
+            }
+            var each = criteria.tags()
+                    .values()
+                    .stream()
+                    .map(tag -> {
+                        var g = EN_PRODUCT_TAG.as("criteria_tag");
+                        return DSL.exists(DSL.selectOne()
+                                .from(g)
+                                .where(g.PRODUCT_ID.eq(this.t.ID), g.TAG.eq(tag)));
+                    })
+                    .toList();
+            return criteria.tags()
+                    .disjunctive() ? DSL.or(each) : DSL.and(each);
+        }
+
+        private Condition search(ProductCriteria criteria) {
+            return FoldedWords.of(criteria.search(), word -> {
+                var c = EN_CATEGORY.as("search_c");
+                return List.of(
+                        FoldedWords.containsFolded(nameOf(this.t).read(this.ctx), word),
+                        FoldedWords.containsFolded(this.t.SKU, word),
+                        FoldedWords.containsFolded(this.t.EAN, word),
+                        DSL.exists(DSL.selectOne()
+                                .from(c)
+                                .where(c.ID.eq(this.t.CATEGORY_ID), FoldedWords.containsFolded(
+                                        CategoryRepositoryImpl.nameOf(c)
+                                                .read(this.ctx),
+                                        word))));
+            });
+        }
+    }
+}

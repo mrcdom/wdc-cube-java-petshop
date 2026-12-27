@@ -29,6 +29,14 @@ final class SeedNames {
 
     final List<String> streets;
 
+    /** The products' brands. */
+    final List<String> brands;
+
+    /** The suppliers' names: a prefix, a core and a company type. */
+    final List<String> supplierPrefixes;
+
+    final List<String> supplierCores;
+
     /** By unit id. */
     final Map<Integer, List<String>> districts = new TreeMap<>();
 
@@ -51,6 +59,9 @@ final class SeedNames {
         this.petNamesM = strings(json.getAsJsonArray("PET_NAMES_M"));
         this.petNamesF = strings(json.getAsJsonArray("PET_NAMES_F"));
         this.streets = strings(json.getAsJsonArray("STREETS"));
+        this.brands = strings(json.getAsJsonArray("BRANDS"));
+        this.supplierPrefixes = strings(json.getAsJsonArray("SUPPLIER_PREFIXES"));
+        this.supplierCores = strings(json.getAsJsonArray("SUPPLIER_CORES"));
         for (var entry : json.getAsJsonObject("DISTRICTS")
                 .entrySet()) {
             this.districts.put(Integer.valueOf(entry.getKey()), strings(entry.getValue()

@@ -1,9 +1,10 @@
 package br.com.wdc.petshop.domain.medicalnote;
 
+import java.time.LocalDateTime;
+
 import br.com.wdc.framework.commons.serialization.KeyedEntity;
 import br.com.wdc.petshop.domain.pet.Pet;
 import br.com.wdc.petshop.domain.user.User;
-import java.time.LocalDateTime;
 
 /** A medical note of a pet, written by a veterinarian. */
 public class MedicalNote implements KeyedEntity {

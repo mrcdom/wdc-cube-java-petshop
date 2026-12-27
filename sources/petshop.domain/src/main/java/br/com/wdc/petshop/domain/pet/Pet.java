@@ -1,5 +1,8 @@
 package br.com.wdc.petshop.domain.pet;
 
+import java.time.LocalDate;
+import java.util.List;
+
 import br.com.wdc.framework.commons.serialization.KeyedEntity;
 import br.com.wdc.petshop.domain.AnimalSize;
 import br.com.wdc.petshop.domain.breed.Breed;
@@ -7,8 +10,6 @@ import br.com.wdc.petshop.domain.customer.Customer;
 import br.com.wdc.petshop.domain.medicalnote.MedicalNote;
 import br.com.wdc.petshop.domain.species.Species;
 import br.com.wdc.petshop.domain.vaccine.Vaccine;
-import java.time.LocalDate;
-import java.util.List;
 
 /** A pet of a customer. */
 public class Pet implements KeyedEntity {

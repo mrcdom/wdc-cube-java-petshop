@@ -1,10 +1,11 @@
 package br.com.wdc.petshop.domain.customer;
 
+import java.time.LocalDateTime;
+import java.util.List;
+
 import br.com.wdc.framework.commons.serialization.KeyedEntity;
 import br.com.wdc.petshop.domain.pet.Pet;
 import br.com.wdc.petshop.domain.unit.Unit;
-import java.time.LocalDateTime;
-import java.util.List;
 
 /** A customer: a pet's owner, registered at a unit. */
 public class Customer implements KeyedEntity {

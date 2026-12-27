@@ -32,6 +32,8 @@ public class SeedGoldenTest {
 
     private static SeedSchedule.Schedule schedule;
 
+    private static SeedCatalog.Catalog catalog;
+
     @BeforeClass
     public static void generate() throws Exception {
         try (var in = SeedGoldenTest.class.getResourceAsStream("/br/com/wdc/petshop/tests/seed-golden.json")) {
@@ -42,6 +44,7 @@ public class SeedGoldenTest {
                 .getAsString()));
         people = SeedPeople.generate(ctx);
         schedule = SeedSchedule.generate(ctx, SeedSchedule.staff(), people);
+        catalog = SeedCatalog.generate(ctx);
     }
 
     @Test
@@ -148,6 +151,66 @@ public class SeedGoldenTest {
                         .pt(),
                 n.html()
                         .it()));
+    }
+
+    private static String texts(List<SeedData.Text> texts, Function<SeedData.Text, String> language) {
+        return String.join(",", texts.stream()
+                .map(language)
+                .toList());
+    }
+
+    @Test
+    public void theCategoriesAreTheTypeScriptSeeds() throws Exception {
+        assertSame("categories", catalog.categories(), c -> String.join("|", String.valueOf(c.id()), c.parentId() == null
+                ? ""
+                : String.valueOf(c.parentId()), c.name()
+                        .en(),
+                c.name()
+                        .pt(),
+                c.name()
+                        .it(),
+                texts(c.attributes(), SeedData.Text::en), texts(c.attributes(), SeedData.Text::pt), texts(c
+                        .attributes(), SeedData.Text::it),
+                String.join(",", c.relations()
+                        .stream()
+                        .map(r -> r.kind() + ":" + r.targetId())
+                        .toList())));
+    }
+
+    @Test
+    public void theSuppliersAreTheTypeScriptSeeds() throws Exception {
+        assertSame("suppliers", catalog.suppliers(), s -> String.join("|", String.valueOf(s.id()), s.name(), s.cnpj(),
+                String.valueOf(s.leadDays()), String.join(";", s.contacts()
+                        .stream()
+                        .map(c -> String.join("~", c.name(), c.phone(), c.email()))
+                        .toList())));
+    }
+
+    @Test
+    public void theProductsAreTheTypeScriptSeeds() throws Exception {
+        assertSame("products", catalog.products(), p -> String.join("|", String.valueOf(p.id()), p.sku(), p.ean(), p
+                .name()
+                .en(),
+                p.name()
+                        .pt(),
+                p.name()
+                        .it(),
+                p.line()
+                        .en(),
+                p.line()
+                        .pt(),
+                p.line()
+                        .it(),
+                String.valueOf(p.categoryId()), String.join(",", p.tags()), String.valueOf(p.price()), String.valueOf(p
+                        .cost()), String.valueOf(p.supplierId()), String.valueOf(p.active())));
+    }
+
+    @Test
+    public void theStockIsTheTypeScriptSeeds() throws Exception {
+        assertSame("stock", catalog.stock(), l -> String.join("|", String.valueOf(l.productId()), String.valueOf(l
+                .unitId()), String.valueOf(l.quantity()), String.valueOf(l.minimum()), l.batch(), l.expires() == null ? ""
+                        : l.expires()
+                                .toString()));
     }
 
     private static <T> void assertSame(String table, List<T> rows, Function<T, String> line) throws Exception {

@@ -1,11 +1,12 @@
 package br.com.wdc.petshop.domain.visit;
 
+import java.time.LocalDateTime;
+import java.util.List;
+
 import br.com.wdc.framework.commons.serialization.KeyedEntity;
 import br.com.wdc.petshop.domain.pet.Pet;
 import br.com.wdc.petshop.domain.unit.Unit;
 import br.com.wdc.petshop.domain.user.User;
-import java.time.LocalDateTime;
-import java.util.List;
 
 /** A visit of the schedule: a pet, at a unit, with a professional, for one or more services. */
 public class Visit implements KeyedEntity {

@@ -45,4 +45,37 @@ final class SeedText {
             }
         }
     }
+
+    /** The CNPJ with its two check digits, from the first 12 digits. */
+    static String cnpjCheck(String base) {
+        var digits = new StringBuilder(base);
+        for (var weights : new int[][] { { 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2 }, { 6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2 } }) {
+            var sum = 0;
+            for (var i = 0; i < weights.length; i++) {
+                sum += (digits.charAt(i) - '0') * weights[i];
+            }
+            var rest = sum % 11;
+            digits.append(rest < 2 ? 0 : 11 - rest);
+        }
+        return digits.toString();
+    }
+
+    /** The EAN-13 with its check digit, from the first 12 digits. */
+    static String eanCheck(String base) {
+        var sum = 0;
+        for (var i = 0; i < 12; i++) {
+            sum += (base.charAt(i) - '0') * (i % 2 == 0 ? 1 : 3);
+        }
+        return base + ((10 - sum % 10) % 10);
+    }
+
+    /** A valid CNPJ of a head office ({@code 0001}) drawn from {@code rng}. */
+    static String randomCnpj(SeedRng rng) {
+        return cnpjCheck(rng.digits(8) + "0001");
+    }
+
+    /** A valid EAN-13 with Brazil's prefix (789) drawn from {@code rng}. */
+    static String randomEan(SeedRng rng) {
+        return eanCheck("789" + rng.digits(9));
+    }
 }

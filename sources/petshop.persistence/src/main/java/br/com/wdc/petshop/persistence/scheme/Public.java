@@ -6,6 +6,9 @@ package br.com.wdc.petshop.persistence.scheme;
 
 
 import br.com.wdc.petshop.persistence.scheme.tables.EnBreed;
+import br.com.wdc.petshop.persistence.scheme.tables.EnCategory;
+import br.com.wdc.petshop.persistence.scheme.tables.EnCategoryAttribute;
+import br.com.wdc.petshop.persistence.scheme.tables.EnCategoryRelation;
 import br.com.wdc.petshop.persistence.scheme.tables.EnCustomer;
 import br.com.wdc.petshop.persistence.scheme.tables.EnCustomerPhone;
 import br.com.wdc.petshop.persistence.scheme.tables.EnDemoMeta;
@@ -13,9 +16,14 @@ import br.com.wdc.petshop.persistence.scheme.tables.EnMedicalNote;
 import br.com.wdc.petshop.persistence.scheme.tables.EnPet;
 import br.com.wdc.petshop.persistence.scheme.tables.EnPetPhoto;
 import br.com.wdc.petshop.persistence.scheme.tables.EnPetWeight;
+import br.com.wdc.petshop.persistence.scheme.tables.EnProduct;
+import br.com.wdc.petshop.persistence.scheme.tables.EnProductTag;
 import br.com.wdc.petshop.persistence.scheme.tables.EnService;
 import br.com.wdc.petshop.persistence.scheme.tables.EnServicePrice;
 import br.com.wdc.petshop.persistence.scheme.tables.EnSpecies;
+import br.com.wdc.petshop.persistence.scheme.tables.EnStockLevel;
+import br.com.wdc.petshop.persistence.scheme.tables.EnSupplier;
+import br.com.wdc.petshop.persistence.scheme.tables.EnSupplierContact;
 import br.com.wdc.petshop.persistence.scheme.tables.EnUnit;
 import br.com.wdc.petshop.persistence.scheme.tables.EnUnitHoliday;
 import br.com.wdc.petshop.persistence.scheme.tables.EnUnitHours;
@@ -45,6 +53,12 @@ public class Public extends SchemaImpl {
 
     public final EnBreed EN_BREED = EnBreed.EN_BREED;
 
+    public final EnCategory EN_CATEGORY = EnCategory.EN_CATEGORY;
+
+    public final EnCategoryAttribute EN_CATEGORY_ATTRIBUTE = EnCategoryAttribute.EN_CATEGORY_ATTRIBUTE;
+
+    public final EnCategoryRelation EN_CATEGORY_RELATION = EnCategoryRelation.EN_CATEGORY_RELATION;
+
     public final EnCustomer EN_CUSTOMER = EnCustomer.EN_CUSTOMER;
 
     public final EnCustomerPhone EN_CUSTOMER_PHONE = EnCustomerPhone.EN_CUSTOMER_PHONE;
@@ -59,11 +73,21 @@ public class Public extends SchemaImpl {
 
     public final EnPetWeight EN_PET_WEIGHT = EnPetWeight.EN_PET_WEIGHT;
 
+    public final EnProduct EN_PRODUCT = EnProduct.EN_PRODUCT;
+
+    public final EnProductTag EN_PRODUCT_TAG = EnProductTag.EN_PRODUCT_TAG;
+
     public final EnService EN_SERVICE = EnService.EN_SERVICE;
 
     public final EnServicePrice EN_SERVICE_PRICE = EnServicePrice.EN_SERVICE_PRICE;
 
     public final EnSpecies EN_SPECIES = EnSpecies.EN_SPECIES;
+
+    public final EnStockLevel EN_STOCK_LEVEL = EnStockLevel.EN_STOCK_LEVEL;
+
+    public final EnSupplier EN_SUPPLIER = EnSupplier.EN_SUPPLIER;
+
+    public final EnSupplierContact EN_SUPPLIER_CONTACT = EnSupplierContact.EN_SUPPLIER_CONTACT;
 
     public final EnUnit EN_UNIT = EnUnit.EN_UNIT;
 
@@ -97,10 +121,13 @@ public class Public extends SchemaImpl {
     public final List<Sequence<?>> getSequences() {
         return Arrays.asList(
             Sequences.SQ_BREED,
+            Sequences.SQ_CATEGORY,
             Sequences.SQ_CUSTOMER,
             Sequences.SQ_MEDICAL_NOTE,
             Sequences.SQ_PET,
+            Sequences.SQ_PRODUCT,
             Sequences.SQ_SERVICE,
+            Sequences.SQ_SUPPLIER,
             Sequences.SQ_UNIT,
             Sequences.SQ_USER,
             Sequences.SQ_VACCINE,
@@ -112,6 +139,9 @@ public class Public extends SchemaImpl {
     public final List<Table<?>> getTables() {
         return Arrays.asList(
             EnBreed.EN_BREED,
+            EnCategory.EN_CATEGORY,
+            EnCategoryAttribute.EN_CATEGORY_ATTRIBUTE,
+            EnCategoryRelation.EN_CATEGORY_RELATION,
             EnCustomer.EN_CUSTOMER,
             EnCustomerPhone.EN_CUSTOMER_PHONE,
             EnDemoMeta.EN_DEMO_META,
@@ -119,9 +149,14 @@ public class Public extends SchemaImpl {
             EnPet.EN_PET,
             EnPetPhoto.EN_PET_PHOTO,
             EnPetWeight.EN_PET_WEIGHT,
+            EnProduct.EN_PRODUCT,
+            EnProductTag.EN_PRODUCT_TAG,
             EnService.EN_SERVICE,
             EnServicePrice.EN_SERVICE_PRICE,
             EnSpecies.EN_SPECIES,
+            EnStockLevel.EN_STOCK_LEVEL,
+            EnSupplier.EN_SUPPLIER,
+            EnSupplierContact.EN_SUPPLIER_CONTACT,
             EnUnit.EN_UNIT,
             EnUnitHoliday.EN_UNIT_HOLIDAY,
             EnUnitHours.EN_UNIT_HOURS,

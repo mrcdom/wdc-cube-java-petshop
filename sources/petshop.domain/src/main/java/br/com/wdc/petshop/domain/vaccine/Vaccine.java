@@ -1,8 +1,9 @@
 package br.com.wdc.petshop.domain.vaccine;
 
+import java.time.LocalDate;
+
 import br.com.wdc.framework.commons.serialization.KeyedEntity;
 import br.com.wdc.petshop.domain.pet.Pet;
-import java.time.LocalDate;
 
 /** A vaccine applied to a pet. */
 public class Vaccine implements KeyedEntity {

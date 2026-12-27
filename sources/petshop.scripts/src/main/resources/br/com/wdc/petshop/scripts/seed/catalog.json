@@ -1,0 +1,4491 @@
+{
+ "categories": [
+  {
+   "id": 1,
+   "parentId": null,
+   "name": {
+    "en": "Food",
+    "pt": "Alimentação",
+    "it": "Alimentazione"
+   },
+   "attributes": [
+    {
+     "en": "Species",
+     "pt": "Espécie",
+     "it": "Specie"
+    },
+    {
+     "en": "Life Stage",
+     "pt": "Fase da vida",
+     "it": "Fase di vita"
+    },
+    {
+     "en": "Net Weight",
+     "pt": "Peso líquido",
+     "it": "Peso netto"
+    },
+    {
+     "en": "Flavor",
+     "pt": "Sabor",
+     "it": "Gusto"
+    }
+   ],
+   "relations": []
+  },
+  {
+   "id": 2,
+   "parentId": 1,
+   "name": {
+    "en": "Dog Food",
+    "pt": "Ração para cães",
+    "it": "Crocchette per cani"
+   },
+   "attributes": [
+    {
+     "en": "Breed Size",
+     "pt": "Porte",
+     "it": "Taglia"
+    }
+   ],
+   "relations": []
+  },
+  {
+   "id": 3,
+   "parentId": 2,
+   "name": {
+    "en": "Puppy Food",
+    "pt": "Ração para cães filhotes",
+    "it": "Crocchette per cuccioli"
+   },
+   "attributes": [],
+   "relations": [
+    {
+     "kind": "compatible_with",
+     "targetId": 34
+    }
+   ],
+   "leaf": {
+    "nouns": [
+     {
+      "en": "Puppy Food",
+      "pt": "Ração Filhotes",
+      "it": "Crocchette Cuccioli"
+     },
+     {
+      "en": "Puppy Formula",
+      "pt": "Ração Puppy",
+      "it": "Crocchette Puppy"
+     }
+    ],
+    "variants": [
+     {
+      "en": "Chicken",
+      "pt": "Frango",
+      "it": "Pollo"
+     },
+     {
+      "en": "Beef",
+      "pt": "Carne",
+      "it": "Manzo"
+     },
+     {
+      "en": "Salmon",
+      "pt": "Salmão",
+      "it": "Salmone"
+     },
+     {
+      "en": "Lamb",
+      "pt": "Cordeiro",
+      "it": "Agnello"
+     },
+     {
+      "en": "Chicken & Rice",
+      "pt": "Frango e arroz",
+      "it": "Pollo e riso"
+     },
+     {
+      "en": "Fish",
+      "pt": "Peixe",
+      "it": "Pesce"
+     },
+     {
+      "en": "Vegetables",
+      "pt": "Vegetais",
+      "it": "Verdure"
+     },
+     {
+      "en": "Turkey",
+      "pt": "Peru",
+      "it": "Tacchino"
+     }
+    ],
+    "sizes": [
+     {
+      "en": "1 kg",
+      "pt": "1 kg",
+      "it": "1 kg"
+     },
+     {
+      "en": "2.5 kg",
+      "pt": "2,5 kg",
+      "it": "2,5 kg"
+     },
+     {
+      "en": "3 kg",
+      "pt": "3 kg",
+      "it": "3 kg"
+     },
+     {
+      "en": "7.5 kg",
+      "pt": "7,5 kg",
+      "it": "7,5 kg"
+     },
+     {
+      "en": "10.1 kg",
+      "pt": "10,1 kg",
+      "it": "10,1 kg"
+     },
+     {
+      "en": "15 kg",
+      "pt": "15 kg",
+      "it": "15 kg"
+     },
+     {
+      "en": "20 kg",
+      "pt": "20 kg",
+      "it": "20 kg"
+     }
+    ],
+    "price": [
+     3500,
+     42000
+    ],
+    "tags": [
+     "caes",
+     "filhote"
+    ],
+    "perishable": true,
+    "weight": 3
+   }
+  },
+  {
+   "id": 4,
+   "parentId": 2,
+   "name": {
+    "en": "Adult Dog Food",
+    "pt": "Ração para cães adultos",
+    "it": "Crocchette per cani adulti"
+   },
+   "attributes": [],
+   "relations": [],
+   "leaf": {
+    "nouns": [
+     {
+      "en": "Adult Formula",
+      "pt": "Ração Adultos",
+      "it": "Crocchette Adult"
+     },
+     {
+      "en": "Small Breed Formula",
+      "pt": "Ração Raças Pequenas",
+      "it": "Crocchette Taglia Piccola"
+     },
+     {
+      "en": "Large Breed Formula",
+      "pt": "Ração Raças Grandes",
+      "it": "Crocchette Taglia Grande"
+     }
+    ],
+    "variants": [
+     {
+      "en": "Chicken",
+      "pt": "Frango",
+      "it": "Pollo"
+     },
+     {
+      "en": "Beef",
+      "pt": "Carne",
+      "it": "Manzo"
+     },
+     {
+      "en": "Salmon",
+      "pt": "Salmão",
+      "it": "Salmone"
+     },
+     {
+      "en": "Lamb",
+      "pt": "Cordeiro",
+      "it": "Agnello"
+     },
+     {
+      "en": "Chicken & Rice",
+      "pt": "Frango e arroz",
+      "it": "Pollo e riso"
+     },
+     {
+      "en": "Fish",
+      "pt": "Peixe",
+      "it": "Pesce"
+     },
+     {
+      "en": "Vegetables",
+      "pt": "Vegetais",
+      "it": "Verdure"
+     },
+     {
+      "en": "Turkey",
+      "pt": "Peru",
+      "it": "Tacchino"
+     }
+    ],
+    "sizes": [
+     {
+      "en": "1 kg",
+      "pt": "1 kg",
+      "it": "1 kg"
+     },
+     {
+      "en": "2.5 kg",
+      "pt": "2,5 kg",
+      "it": "2,5 kg"
+     },
+     {
+      "en": "3 kg",
+      "pt": "3 kg",
+      "it": "3 kg"
+     },
+     {
+      "en": "7.5 kg",
+      "pt": "7,5 kg",
+      "it": "7,5 kg"
+     },
+     {
+      "en": "10.1 kg",
+      "pt": "10,1 kg",
+      "it": "10,1 kg"
+     },
+     {
+      "en": "15 kg",
+      "pt": "15 kg",
+      "it": "15 kg"
+     },
+     {
+      "en": "20 kg",
+      "pt": "20 kg",
+      "it": "20 kg"
+     }
+    ],
+    "price": [
+     3500,
+     42000
+    ],
+    "tags": [
+     "caes",
+     "adulto"
+    ],
+    "perishable": true,
+    "weight": 5
+   }
+  },
+  {
+   "id": 5,
+   "parentId": 2,
+   "name": {
+    "en": "Senior Dog Food",
+    "pt": "Ração para cães sênior",
+    "it": "Crocchette per cani anziani"
+   },
+   "attributes": [],
+   "relations": [],
+   "leaf": {
+    "nouns": [
+     {
+      "en": "Senior 7+ Formula",
+      "pt": "Ração Sênior 7+",
+      "it": "Crocchette Senior 7+"
+     },
+     {
+      "en": "Mature Formula",
+      "pt": "Ração Maturidade",
+      "it": "Crocchette Mature"
+     }
+    ],
+    "variants": [
+     {
+      "en": "Chicken",
+      "pt": "Frango",
+      "it": "Pollo"
+     },
+     {
+      "en": "Beef",
+      "pt": "Carne",
+      "it": "Manzo"
+     },
+     {
+      "en": "Salmon",
+      "pt": "Salmão",
+      "it": "Salmone"
+     },
+     {
+      "en": "Lamb",
+      "pt": "Cordeiro",
+      "it": "Agnello"
+     },
+     {
+      "en": "Chicken & Rice",
+      "pt": "Frango e arroz",
+      "it": "Pollo e riso"
+     },
+     {
+      "en": "Fish",
+      "pt": "Peixe",
+      "it": "Pesce"
+     },
+     {
+      "en": "Vegetables",
+      "pt": "Vegetais",
+      "it": "Verdure"
+     },
+     {
+      "en": "Turkey",
+      "pt": "Peru",
+      "it": "Tacchino"
+     }
+    ],
+    "sizes": [
+     {
+      "en": "1 kg",
+      "pt": "1 kg",
+      "it": "1 kg"
+     },
+     {
+      "en": "2.5 kg",
+      "pt": "2,5 kg",
+      "it": "2,5 kg"
+     },
+     {
+      "en": "3 kg",
+      "pt": "3 kg",
+      "it": "3 kg"
+     },
+     {
+      "en": "7.5 kg",
+      "pt": "7,5 kg",
+      "it": "7,5 kg"
+     },
+     {
+      "en": "10.1 kg",
+      "pt": "10,1 kg",
+      "it": "10,1 kg"
+     },
+     {
+      "en": "15 kg",
+      "pt": "15 kg",
+      "it": "15 kg"
+     },
+     {
+      "en": "20 kg",
+      "pt": "20 kg",
+      "it": "20 kg"
+     }
+    ],
+    "price": [
+     3500,
+     42000
+    ],
+    "tags": [
+     "caes",
+     "senior"
+    ],
+    "perishable": true,
+    "weight": 3
+   }
+  },
+  {
+   "id": 6,
+   "parentId": 2,
+   "name": {
+    "en": "Light Dog Food",
+    "pt": "Ração light para cães",
+    "it": "Crocchette light per cani"
+   },
+   "attributes": [],
+   "relations": [],
+   "leaf": {
+    "nouns": [
+     {
+      "en": "Light Formula",
+      "pt": "Ração Light",
+      "it": "Crocchette Light"
+     },
+     {
+      "en": "Weight Control Formula",
+      "pt": "Ração Controle de Peso",
+      "it": "Crocchette Controllo Peso"
+     }
+    ],
+    "variants": [
+     {
+      "en": "Chicken",
+      "pt": "Frango",
+      "it": "Pollo"
+     },
+     {
+      "en": "Beef",
+      "pt": "Carne",
+      "it": "Manzo"
+     },
+     {
+      "en": "Salmon",
+      "pt": "Salmão",
+      "it": "Salmone"
+     },
+     {
+      "en": "Lamb",
+      "pt": "Cordeiro",
+      "it": "Agnello"
+     },
+     {
+      "en": "Chicken & Rice",
+      "pt": "Frango e arroz",
+      "it": "Pollo e riso"
+     },
+     {
+      "en": "Fish",
+      "pt": "Peixe",
+      "it": "Pesce"
+     },
+     {
+      "en": "Vegetables",
+      "pt": "Vegetais",
+      "it": "Verdure"
+     },
+     {
+      "en": "Turkey",
+      "pt": "Peru",
+      "it": "Tacchino"
+     }
+    ],
+    "sizes": [
+     {
+      "en": "1 kg",
+      "pt": "1 kg",
+      "it": "1 kg"
+     },
+     {
+      "en": "2.5 kg",
+      "pt": "2,5 kg",
+      "it": "2,5 kg"
+     },
+     {
+      "en": "3 kg",
+      "pt": "3 kg",
+      "it": "3 kg"
+     },
+     {
+      "en": "7.5 kg",
+      "pt": "7,5 kg",
+      "it": "7,5 kg"
+     },
+     {
+      "en": "10.1 kg",
+      "pt": "10,1 kg",
+      "it": "10,1 kg"
+     },
+     {
+      "en": "15 kg",
+      "pt": "15 kg",
+      "it": "15 kg"
+     },
+     {
+      "en": "20 kg",
+      "pt": "20 kg",
+      "it": "20 kg"
+     }
+    ],
+    "price": [
+     3500,
+     42000
+    ],
+    "tags": [
+     "caes",
+     "adulto"
+    ],
+    "perishable": true,
+    "weight": 3
+   }
+  },
+  {
+   "id": 7,
+   "parentId": 2,
+   "name": {
+    "en": "Wet Dog Food",
+    "pt": "Alimento úmido para cães",
+    "it": "Umido per cani"
+   },
+   "attributes": [],
+   "relations": [
+    {
+     "kind": "compatible_with",
+     "targetId": 45
+    }
+   ],
+   "leaf": {
+    "nouns": [
+     {
+      "en": "Pouch",
+      "pt": "Sachê",
+      "it": "Bustina"
+     },
+     {
+      "en": "Pâté",
+      "pt": "Patê",
+      "it": "Paté"
+     },
+     {
+      "en": "Can",
+      "pt": "Lata",
+      "it": "Lattina"
+     },
+     {
+      "en": "Wet Food",
+      "pt": "Ração úmida",
+      "it": "Umido"
+     }
+    ],
+    "variants": [
+     {
+      "en": "Chicken",
+      "pt": "Frango",
+      "it": "Pollo"
+     },
+     {
+      "en": "Beef",
+      "pt": "Carne",
+      "it": "Manzo"
+     },
+     {
+      "en": "Salmon",
+      "pt": "Salmão",
+      "it": "Salmone"
+     },
+     {
+      "en": "Lamb",
+      "pt": "Cordeiro",
+      "it": "Agnello"
+     },
+     {
+      "en": "Chicken & Rice",
+      "pt": "Frango e arroz",
+      "it": "Pollo e riso"
+     },
+     {
+      "en": "Fish",
+      "pt": "Peixe",
+      "it": "Pesce"
+     },
+     {
+      "en": "Vegetables",
+      "pt": "Vegetais",
+      "it": "Verdure"
+     },
+     {
+      "en": "Turkey",
+      "pt": "Peru",
+      "it": "Tacchino"
+     }
+    ],
+    "sizes": [
+     {
+      "en": "85 g",
+      "pt": "85 g",
+      "it": "85 g"
+     },
+     {
+      "en": "100 g",
+      "pt": "100 g",
+      "it": "100 g"
+     },
+     {
+      "en": "280 g",
+      "pt": "280 g",
+      "it": "280 g"
+     },
+     {
+      "en": "400 g",
+      "pt": "400 g",
+      "it": "400 g"
+     }
+    ],
+    "price": [
+     350,
+     1800
+    ],
+    "tags": [
+     "caes"
+    ],
+    "perishable": true,
+    "weight": 3
+   }
+  },
+  {
+   "id": 8,
+   "parentId": 1,
+   "name": {
+    "en": "Cat Food",
+    "pt": "Ração para gatos",
+    "it": "Crocchette per gatti"
+   },
+   "attributes": [],
+   "relations": []
+  },
+  {
+   "id": 9,
+   "parentId": 8,
+   "name": {
+    "en": "Kitten Food",
+    "pt": "Ração para gatos filhotes",
+    "it": "Crocchette per gattini"
+   },
+   "attributes": [],
+   "relations": [],
+   "leaf": {
+    "nouns": [
+     {
+      "en": "Kitten Formula",
+      "pt": "Ração Kitten",
+      "it": "Crocchette Kitten"
+     },
+     {
+      "en": "Kitten Food",
+      "pt": "Ração Filhotes",
+      "it": "Crocchette Gattini"
+     }
+    ],
+    "variants": [
+     {
+      "en": "Chicken",
+      "pt": "Frango",
+      "it": "Pollo"
+     },
+     {
+      "en": "Beef",
+      "pt": "Carne",
+      "it": "Manzo"
+     },
+     {
+      "en": "Salmon",
+      "pt": "Salmão",
+      "it": "Salmone"
+     },
+     {
+      "en": "Lamb",
+      "pt": "Cordeiro",
+      "it": "Agnello"
+     },
+     {
+      "en": "Chicken & Rice",
+      "pt": "Frango e arroz",
+      "it": "Pollo e riso"
+     },
+     {
+      "en": "Fish",
+      "pt": "Peixe",
+      "it": "Pesce"
+     },
+     {
+      "en": "Vegetables",
+      "pt": "Vegetais",
+      "it": "Verdure"
+     },
+     {
+      "en": "Turkey",
+      "pt": "Peru",
+      "it": "Tacchino"
+     }
+    ],
+    "sizes": [
+     {
+      "en": "1 kg",
+      "pt": "1 kg",
+      "it": "1 kg"
+     },
+     {
+      "en": "2.5 kg",
+      "pt": "2,5 kg",
+      "it": "2,5 kg"
+     },
+     {
+      "en": "3 kg",
+      "pt": "3 kg",
+      "it": "3 kg"
+     },
+     {
+      "en": "7.5 kg",
+      "pt": "7,5 kg",
+      "it": "7,5 kg"
+     },
+     {
+      "en": "10.1 kg",
+      "pt": "10,1 kg",
+      "it": "10,1 kg"
+     },
+     {
+      "en": "15 kg",
+      "pt": "15 kg",
+      "it": "15 kg"
+     },
+     {
+      "en": "20 kg",
+      "pt": "20 kg",
+      "it": "20 kg"
+     }
+    ],
+    "price": [
+     3500,
+     42000
+    ],
+    "tags": [
+     "gatos",
+     "filhote"
+    ],
+    "perishable": true,
+    "weight": 3
+   }
+  },
+  {
+   "id": 10,
+   "parentId": 8,
+   "name": {
+    "en": "Adult Cat Food",
+    "pt": "Ração para gatos adultos",
+    "it": "Crocchette per gatti adulti"
+   },
+   "attributes": [],
+   "relations": [],
+   "leaf": {
+    "nouns": [
+     {
+      "en": "Adult Formula",
+      "pt": "Ração Adultos",
+      "it": "Crocchette Adult"
+     },
+     {
+      "en": "Indoor Formula",
+      "pt": "Ração Indoor",
+      "it": "Crocchette Indoor"
+     }
+    ],
+    "variants": [
+     {
+      "en": "Chicken",
+      "pt": "Frango",
+      "it": "Pollo"
+     },
+     {
+      "en": "Beef",
+      "pt": "Carne",
+      "it": "Manzo"
+     },
+     {
+      "en": "Salmon",
+      "pt": "Salmão",
+      "it": "Salmone"
+     },
+     {
+      "en": "Lamb",
+      "pt": "Cordeiro",
+      "it": "Agnello"
+     },
+     {
+      "en": "Chicken & Rice",
+      "pt": "Frango e arroz",
+      "it": "Pollo e riso"
+     },
+     {
+      "en": "Fish",
+      "pt": "Peixe",
+      "it": "Pesce"
+     },
+     {
+      "en": "Vegetables",
+      "pt": "Vegetais",
+      "it": "Verdure"
+     },
+     {
+      "en": "Turkey",
+      "pt": "Peru",
+      "it": "Tacchino"
+     }
+    ],
+    "sizes": [
+     {
+      "en": "1 kg",
+      "pt": "1 kg",
+      "it": "1 kg"
+     },
+     {
+      "en": "2.5 kg",
+      "pt": "2,5 kg",
+      "it": "2,5 kg"
+     },
+     {
+      "en": "3 kg",
+      "pt": "3 kg",
+      "it": "3 kg"
+     },
+     {
+      "en": "7.5 kg",
+      "pt": "7,5 kg",
+      "it": "7,5 kg"
+     },
+     {
+      "en": "10.1 kg",
+      "pt": "10,1 kg",
+      "it": "10,1 kg"
+     },
+     {
+      "en": "15 kg",
+      "pt": "15 kg",
+      "it": "15 kg"
+     },
+     {
+      "en": "20 kg",
+      "pt": "20 kg",
+      "it": "20 kg"
+     }
+    ],
+    "price": [
+     3500,
+     42000
+    ],
+    "tags": [
+     "gatos",
+     "adulto"
+    ],
+    "perishable": true,
+    "weight": 4
+   }
+  },
+  {
+   "id": 11,
+   "parentId": 8,
+   "name": {
+    "en": "Neutered Cat Food",
+    "pt": "Ração para gatos castrados",
+    "it": "Crocchette per gatti sterilizzati"
+   },
+   "attributes": [],
+   "relations": [],
+   "leaf": {
+    "nouns": [
+     {
+      "en": "Neutered Formula",
+      "pt": "Ração Castrados",
+      "it": "Crocchette Sterilizzati"
+     },
+     {
+      "en": "Sterilized Formula",
+      "pt": "Ração Sterilized",
+      "it": "Crocchette Sterilized"
+     }
+    ],
+    "variants": [
+     {
+      "en": "Chicken",
+      "pt": "Frango",
+      "it": "Pollo"
+     },
+     {
+      "en": "Beef",
+      "pt": "Carne",
+      "it": "Manzo"
+     },
+     {
+      "en": "Salmon",
+      "pt": "Salmão",
+      "it": "Salmone"
+     },
+     {
+      "en": "Lamb",
+      "pt": "Cordeiro",
+      "it": "Agnello"
+     },
+     {
+      "en": "Chicken & Rice",
+      "pt": "Frango e arroz",
+      "it": "Pollo e riso"
+     },
+     {
+      "en": "Fish",
+      "pt": "Peixe",
+      "it": "Pesce"
+     },
+     {
+      "en": "Vegetables",
+      "pt": "Vegetais",
+      "it": "Verdure"
+     },
+     {
+      "en": "Turkey",
+      "pt": "Peru",
+      "it": "Tacchino"
+     }
+    ],
+    "sizes": [
+     {
+      "en": "1 kg",
+      "pt": "1 kg",
+      "it": "1 kg"
+     },
+     {
+      "en": "2.5 kg",
+      "pt": "2,5 kg",
+      "it": "2,5 kg"
+     },
+     {
+      "en": "3 kg",
+      "pt": "3 kg",
+      "it": "3 kg"
+     },
+     {
+      "en": "7.5 kg",
+      "pt": "7,5 kg",
+      "it": "7,5 kg"
+     },
+     {
+      "en": "10.1 kg",
+      "pt": "10,1 kg",
+      "it": "10,1 kg"
+     },
+     {
+      "en": "15 kg",
+      "pt": "15 kg",
+      "it": "15 kg"
+     },
+     {
+      "en": "20 kg",
+      "pt": "20 kg",
+      "it": "20 kg"
+     }
+    ],
+    "price": [
+     3500,
+     42000
+    ],
+    "tags": [
+     "gatos",
+     "castrados"
+    ],
+    "perishable": true,
+    "weight": 3
+   }
+  },
+  {
+   "id": 12,
+   "parentId": 8,
+   "name": {
+    "en": "Wet Cat Food",
+    "pt": "Alimento úmido para gatos",
+    "it": "Umido per gatti"
+   },
+   "attributes": [],
+   "relations": [],
+   "leaf": {
+    "nouns": [
+     {
+      "en": "Pouch",
+      "pt": "Sachê",
+      "it": "Bustina"
+     },
+     {
+      "en": "Pâté",
+      "pt": "Patê",
+      "it": "Paté"
+     },
+     {
+      "en": "Can",
+      "pt": "Lata",
+      "it": "Lattina"
+     },
+     {
+      "en": "Wet Food",
+      "pt": "Ração úmida",
+      "it": "Umido"
+     }
+    ],
+    "variants": [
+     {
+      "en": "Chicken",
+      "pt": "Frango",
+      "it": "Pollo"
+     },
+     {
+      "en": "Beef",
+      "pt": "Carne",
+      "it": "Manzo"
+     },
+     {
+      "en": "Salmon",
+      "pt": "Salmão",
+      "it": "Salmone"
+     },
+     {
+      "en": "Lamb",
+      "pt": "Cordeiro",
+      "it": "Agnello"
+     },
+     {
+      "en": "Chicken & Rice",
+      "pt": "Frango e arroz",
+      "it": "Pollo e riso"
+     },
+     {
+      "en": "Fish",
+      "pt": "Peixe",
+      "it": "Pesce"
+     },
+     {
+      "en": "Vegetables",
+      "pt": "Vegetais",
+      "it": "Verdure"
+     },
+     {
+      "en": "Turkey",
+      "pt": "Peru",
+      "it": "Tacchino"
+     }
+    ],
+    "sizes": [
+     {
+      "en": "85 g",
+      "pt": "85 g",
+      "it": "85 g"
+     },
+     {
+      "en": "100 g",
+      "pt": "100 g",
+      "it": "100 g"
+     },
+     {
+      "en": "280 g",
+      "pt": "280 g",
+      "it": "280 g"
+     },
+     {
+      "en": "400 g",
+      "pt": "400 g",
+      "it": "400 g"
+     }
+    ],
+    "price": [
+     350,
+     1800
+    ],
+    "tags": [
+     "gatos"
+    ],
+    "perishable": true,
+    "weight": 3
+   }
+  },
+  {
+   "id": 13,
+   "parentId": 1,
+   "name": {
+    "en": "Treats",
+    "pt": "Petiscos",
+    "it": "Snack"
+   },
+   "attributes": [],
+   "relations": []
+  },
+  {
+   "id": 14,
+   "parentId": 13,
+   "name": {
+    "en": "Jerky Treats",
+    "pt": "Bifinhos",
+    "it": "Bocconcini"
+   },
+   "attributes": [],
+   "relations": [],
+   "leaf": {
+    "nouns": [
+     {
+      "en": "Jerky Bites",
+      "pt": "Bifinho",
+      "it": "Bocconcino"
+     },
+     {
+      "en": "Jerky Sticks",
+      "pt": "Palito",
+      "it": "Stick"
+     },
+     {
+      "en": "Jerky Strips",
+      "pt": "Tirinhas",
+      "it": "Striscioline"
+     }
+    ],
+    "variants": [
+     {
+      "en": "Chicken",
+      "pt": "Frango",
+      "it": "Pollo"
+     },
+     {
+      "en": "Beef",
+      "pt": "Carne",
+      "it": "Manzo"
+     },
+     {
+      "en": "Salmon",
+      "pt": "Salmão",
+      "it": "Salmone"
+     },
+     {
+      "en": "Lamb",
+      "pt": "Cordeiro",
+      "it": "Agnello"
+     },
+     {
+      "en": "Chicken & Rice",
+      "pt": "Frango e arroz",
+      "it": "Pollo e riso"
+     },
+     {
+      "en": "Fish",
+      "pt": "Peixe",
+      "it": "Pesce"
+     },
+     {
+      "en": "Vegetables",
+      "pt": "Vegetais",
+      "it": "Verdure"
+     },
+     {
+      "en": "Turkey",
+      "pt": "Peru",
+      "it": "Tacchino"
+     }
+    ],
+    "sizes": [
+     {
+      "en": "60 g",
+      "pt": "60 g",
+      "it": "60 g"
+     },
+     {
+      "en": "250 g",
+      "pt": "250 g",
+      "it": "250 g"
+     },
+     {
+      "en": "500 g",
+      "pt": "500 g",
+      "it": "500 g"
+     }
+    ],
+    "price": [
+     690,
+     3990
+    ],
+    "tags": [
+     "caes"
+    ],
+    "perishable": true,
+    "weight": 2
+   }
+  },
+  {
+   "id": 15,
+   "parentId": 13,
+   "name": {
+    "en": "Bones & Chews",
+    "pt": "Ossos e mastigáveis",
+    "it": "Ossi e masticativi"
+   },
+   "attributes": [],
+   "relations": [],
+   "leaf": {
+    "nouns": [
+     {
+      "en": "Knotted Bone",
+      "pt": "Osso Nó",
+      "it": "Osso Annodato"
+     },
+     {
+      "en": "Pressed Bone",
+      "pt": "Osso Prensado",
+      "it": "Osso Pressato"
+     },
+     {
+      "en": "Dental Chew",
+      "pt": "Mastigável Dental",
+      "it": "Masticativo Dentale"
+     },
+     {
+      "en": "Beef Hoof",
+      "pt": "Casco Bovino",
+      "it": "Zoccolo Bovino"
+     }
+    ],
+    "variants": [
+     {
+      "en": "Natural",
+      "pt": "Natural",
+      "it": "Naturale"
+     },
+     {
+      "en": "Smoked",
+      "pt": "Defumado",
+      "it": "Affumicato"
+     },
+     {
+      "en": "Mint",
+      "pt": "Menta",
+      "it": "Menta"
+     }
+    ],
+    "sizes": [
+     {
+      "en": "S",
+      "pt": "P",
+      "it": "S"
+     },
+     {
+      "en": "M",
+      "pt": "M",
+      "it": "M"
+     },
+     {
+      "en": "L",
+      "pt": "G",
+      "it": "L"
+     },
+     {
+      "en": "3-Pack",
+      "pt": "Kit 3",
+      "it": "Confezione da 3"
+     }
+    ],
+    "price": [
+     490,
+     4990
+    ],
+    "tags": [
+     "caes"
+    ],
+    "perishable": true,
+    "weight": 2
+   }
+  },
+  {
+   "id": 16,
+   "parentId": 13,
+   "name": {
+    "en": "Cat Treats",
+    "pt": "Petiscos para gatos",
+    "it": "Snack per gatti"
+   },
+   "attributes": [],
+   "relations": [
+    {
+     "kind": "is_a",
+     "targetId": 13
+    }
+   ],
+   "leaf": {
+    "nouns": [
+     {
+      "en": "Crunchy Treat",
+      "pt": "Petisco Crocante",
+      "it": "Snack Croccante"
+     },
+     {
+      "en": "Lickable Cream",
+      "pt": "Creme Lambível",
+      "it": "Crema da Leccare"
+     },
+     {
+      "en": "Dental Snack",
+      "pt": "Snack Dental",
+      "it": "Snack Dentale"
+     }
+    ],
+    "variants": [
+     {
+      "en": "Chicken",
+      "pt": "Frango",
+      "it": "Pollo"
+     },
+     {
+      "en": "Beef",
+      "pt": "Carne",
+      "it": "Manzo"
+     },
+     {
+      "en": "Salmon",
+      "pt": "Salmão",
+      "it": "Salmone"
+     },
+     {
+      "en": "Lamb",
+      "pt": "Cordeiro",
+      "it": "Agnello"
+     },
+     {
+      "en": "Chicken & Rice",
+      "pt": "Frango e arroz",
+      "it": "Pollo e riso"
+     },
+     {
+      "en": "Fish",
+      "pt": "Peixe",
+      "it": "Pesce"
+     },
+     {
+      "en": "Vegetables",
+      "pt": "Vegetais",
+      "it": "Verdure"
+     },
+     {
+      "en": "Turkey",
+      "pt": "Peru",
+      "it": "Tacchino"
+     }
+    ],
+    "sizes": [
+     {
+      "en": "40 g",
+      "pt": "40 g",
+      "it": "40 g"
+     },
+     {
+      "en": "60 g",
+      "pt": "60 g",
+      "it": "60 g"
+     },
+     {
+      "en": "4 x 15 g",
+      "pt": "4 x 15 g",
+      "it": "4 x 15 g"
+     }
+    ],
+    "price": [
+     590,
+     2490
+    ],
+    "tags": [
+     "gatos"
+    ],
+    "perishable": true,
+    "weight": 2
+   }
+  },
+  {
+   "id": 17,
+   "parentId": 1,
+   "name": {
+    "en": "Food for Other Pets",
+    "pt": "Alimentação de outras espécies",
+    "it": "Alimentazione per altri animali"
+   },
+   "attributes": [],
+   "relations": []
+  },
+  {
+   "id": 18,
+   "parentId": 17,
+   "name": {
+    "en": "Bird Food",
+    "pt": "Alimento para aves",
+    "it": "Mangime per uccelli"
+   },
+   "attributes": [],
+   "relations": [
+    {
+     "kind": "compatible_with",
+     "targetId": 60
+    }
+   ],
+   "leaf": {
+    "nouns": [
+     {
+      "en": "Seed Mix",
+      "pt": "Mistura de Sementes",
+      "it": "Miscela di Semi"
+     },
+     {
+      "en": "Egg Food",
+      "pt": "Farinhada",
+      "it": "Pastoncino"
+     },
+     {
+      "en": "Pellets",
+      "pt": "Ração Extrusada",
+      "it": "Estruso"
+     },
+     {
+      "en": "Seed Stick",
+      "pt": "Bastão de Sementes",
+      "it": "Stick di Semi"
+     }
+    ],
+    "variants": [
+     {
+      "en": "Cockatiel",
+      "pt": "Calopsita",
+      "it": "Calopsite"
+     },
+     {
+      "en": "Parakeet",
+      "pt": "Periquito",
+      "it": "Pappagallino"
+     },
+     {
+      "en": "Canary",
+      "pt": "Canário",
+      "it": "Canarino"
+     },
+     {
+      "en": "Parrot",
+      "pt": "Papagaio",
+      "it": "Pappagallo"
+     }
+    ],
+    "sizes": [
+     {
+      "en": "500 g",
+      "pt": "500 g",
+      "it": "500 g"
+     },
+     {
+      "en": "1 kg",
+      "pt": "1 kg",
+      "it": "1 kg"
+     },
+     {
+      "en": "5 kg",
+      "pt": "5 kg",
+      "it": "5 kg"
+     }
+    ],
+    "price": [
+     890,
+     8990
+    ],
+    "tags": [
+     "aves"
+    ],
+    "perishable": true,
+    "weight": 1
+   }
+  },
+  {
+   "id": 19,
+   "parentId": 17,
+   "name": {
+    "en": "Small Animal Food",
+    "pt": "Alimento para roedores",
+    "it": "Alimento per roditori"
+   },
+   "attributes": [],
+   "relations": [],
+   "leaf": {
+    "nouns": [
+     {
+      "en": "Pellets",
+      "pt": "Ração",
+      "it": "Pellet"
+     },
+     {
+      "en": "Hay",
+      "pt": "Feno",
+      "it": "Fieno"
+     },
+     {
+      "en": "Veggie Mix",
+      "pt": "Mix de Vegetais",
+      "it": "Mix di Verdure"
+     },
+     {
+      "en": "Treat",
+      "pt": "Petisco",
+      "it": "Snack"
+     }
+    ],
+    "variants": [
+     {
+      "en": "Hamster",
+      "pt": "Hamster",
+      "it": "Criceto"
+     },
+     {
+      "en": "Rabbit",
+      "pt": "Coelho",
+      "it": "Coniglio"
+     },
+     {
+      "en": "Guinea Pig",
+      "pt": "Porquinho-da-índia",
+      "it": "Porcellino d’India"
+     },
+     {
+      "en": "Chinchilla",
+      "pt": "Chinchila",
+      "it": "Cincillà"
+     }
+    ],
+    "sizes": [
+     {
+      "en": "500 g",
+      "pt": "500 g",
+      "it": "500 g"
+     },
+     {
+      "en": "1.5 kg",
+      "pt": "1,5 kg",
+      "it": "1,5 kg"
+     },
+     {
+      "en": "3 kg",
+      "pt": "3 kg",
+      "it": "3 kg"
+     }
+    ],
+    "price": [
+     990,
+     7990
+    ],
+    "tags": [
+     "roedores"
+    ],
+    "perishable": true,
+    "weight": 1
+   }
+  },
+  {
+   "id": 20,
+   "parentId": 17,
+   "name": {
+    "en": "Fish Food",
+    "pt": "Alimento para peixes",
+    "it": "Mangime per pesci"
+   },
+   "attributes": [],
+   "relations": [
+    {
+     "kind": "compatible_with",
+     "targetId": 57
+    }
+   ],
+   "leaf": {
+    "nouns": [
+     {
+      "en": "Flake Food",
+      "pt": "Ração em Flocos",
+      "it": "Mangime in Scaglie"
+     },
+     {
+      "en": "Granules",
+      "pt": "Ração Granulada",
+      "it": "Mangime Granulare"
+     },
+     {
+      "en": "Bottom Tablets",
+      "pt": "Pastilha de Fundo",
+      "it": "Pastiglie da Fondo"
+     }
+    ],
+    "variants": [
+     {
+      "en": "Tropical",
+      "pt": "Tropicais",
+      "it": "Tropicali"
+     },
+     {
+      "en": "Goldfish",
+      "pt": "Kinguio",
+      "it": "Pesci Rossi"
+     },
+     {
+      "en": "Betta",
+      "pt": "Betta",
+      "it": "Betta"
+     },
+     {
+      "en": "Marine",
+      "pt": "Marinhos",
+      "it": "Marini"
+     }
+    ],
+    "sizes": [
+     {
+      "en": "20 g",
+      "pt": "20 g",
+      "it": "20 g"
+     },
+     {
+      "en": "50 g",
+      "pt": "50 g",
+      "it": "50 g"
+     },
+     {
+      "en": "120 g",
+      "pt": "120 g",
+      "it": "120 g"
+     }
+    ],
+    "price": [
+     790,
+     5990
+    ],
+    "tags": [
+     "peixes"
+    ],
+    "perishable": true,
+    "weight": 1
+   }
+  },
+  {
+   "id": 21,
+   "parentId": 17,
+   "name": {
+    "en": "Reptile Food",
+    "pt": "Alimento para répteis",
+    "it": "Alimento per rettili"
+   },
+   "attributes": [],
+   "relations": [
+    {
+     "kind": "compatible_with",
+     "targetId": 59
+    }
+   ],
+   "leaf": {
+    "nouns": [
+     {
+      "en": "Pellets",
+      "pt": "Ração",
+      "it": "Pellet"
+     },
+     {
+      "en": "Dried Crickets",
+      "pt": "Grilo Desidratado",
+      "it": "Grilli Essiccati"
+     },
+     {
+      "en": "Mealworms",
+      "pt": "Tenébrio",
+      "it": "Tarme della Farina"
+     }
+    ],
+    "variants": [
+     {
+      "en": "Turtles",
+      "pt": "Tartarugas",
+      "it": "Tartarughe acquatiche"
+     },
+     {
+      "en": "Lizards",
+      "pt": "Lagartos",
+      "it": "Lucertole"
+     },
+     {
+      "en": "Tortoises",
+      "pt": "Jabutis",
+      "it": "Testuggini"
+     }
+    ],
+    "sizes": [
+     {
+      "en": "50 g",
+      "pt": "50 g",
+      "it": "50 g"
+     },
+     {
+      "en": "150 g",
+      "pt": "150 g",
+      "it": "150 g"
+     },
+     {
+      "en": "300 g",
+      "pt": "300 g",
+      "it": "300 g"
+     }
+    ],
+    "price": [
+     1490,
+     6990
+    ],
+    "tags": [
+     "repteis"
+    ],
+    "perishable": true,
+    "weight": 1
+   }
+  },
+  {
+   "id": 22,
+   "parentId": null,
+   "name": {
+    "en": "Grooming & Hygiene",
+    "pt": "Higiene e beleza",
+    "it": "Igiene e bellezza"
+   },
+   "attributes": [
+    {
+     "en": "Species",
+     "pt": "Espécie",
+     "it": "Specie"
+    },
+    {
+     "en": "Volume",
+     "pt": "Volume",
+     "it": "Volume"
+    }
+   ],
+   "relations": []
+  },
+  {
+   "id": 23,
+   "parentId": 22,
+   "name": {
+    "en": "Bath",
+    "pt": "Banho",
+    "it": "Bagno"
+   },
+   "attributes": [],
+   "relations": [],
+   "leaf": {
+    "nouns": [
+     {
+      "en": "Shampoo",
+      "pt": "Shampoo",
+      "it": "Shampoo"
+     },
+     {
+      "en": "Conditioner",
+      "pt": "Condicionador",
+      "it": "Balsamo"
+     },
+     {
+      "en": "2-in-1 Shampoo",
+      "pt": "Shampoo 2 em 1",
+      "it": "Shampoo 2 in 1"
+     },
+     {
+      "en": "Dry Shampoo",
+      "pt": "Shampoo a Seco",
+      "it": "Shampoo Secco"
+     }
+    ],
+    "variants": [
+     {
+      "en": "Neutral",
+      "pt": "Neutro",
+      "it": "Neutro"
+     },
+     {
+      "en": "Light Coats",
+      "pt": "Pelos Claros",
+      "it": "Manto Chiaro"
+     },
+     {
+      "en": "Dark Coats",
+      "pt": "Pelos Escuros",
+      "it": "Manto Scuro"
+     },
+     {
+      "en": "Flea Control",
+      "pt": "Antipulgas",
+      "it": "Antipulci"
+     },
+     {
+      "en": "Hypoallergenic",
+      "pt": "Hipoalergênico",
+      "it": "Ipoallergenico"
+     },
+     {
+      "en": "Puppy & Kitten",
+      "pt": "Filhotes",
+      "it": "Cuccioli"
+     }
+    ],
+    "sizes": [
+     {
+      "en": "250 ml",
+      "pt": "250 ml",
+      "it": "250 ml"
+     },
+     {
+      "en": "500 ml",
+      "pt": "500 ml",
+      "it": "500 ml"
+     },
+     {
+      "en": "5 L",
+      "pt": "5 L",
+      "it": "5 L"
+     }
+    ],
+    "price": [
+     1290,
+     12990
+    ],
+    "tags": [
+     "caes",
+     "gatos"
+    ],
+    "perishable": false,
+    "weight": 3
+   }
+  },
+  {
+   "id": 24,
+   "parentId": 22,
+   "name": {
+    "en": "Pads & Litter",
+    "pt": "Tapetes e areias",
+    "it": "Tappetini e lettiere"
+   },
+   "attributes": [],
+   "relations": []
+  },
+  {
+   "id": 25,
+   "parentId": 24,
+   "name": {
+    "en": "Potty Pads",
+    "pt": "Tapetes higiênicos",
+    "it": "Tappetini igienici"
+   },
+   "attributes": [],
+   "relations": [],
+   "leaf": {
+    "nouns": [
+     {
+      "en": "Potty Pad",
+      "pt": "Tapete Higiênico",
+      "it": "Tappetino Igienico"
+     },
+     {
+      "en": "Washable Pad",
+      "pt": "Tapete Lavável",
+      "it": "Tappetino Lavabile"
+     }
+    ],
+    "variants": [
+     {
+      "en": "Lavender",
+      "pt": "Lavanda",
+      "it": "Lavanda"
+     },
+     {
+      "en": "Unscented",
+      "pt": "Neutro",
+      "it": "Neutro"
+     },
+     {
+      "en": "Activated Charcoal",
+      "pt": "Carvão Ativado",
+      "it": "Carbone Attivo"
+     }
+    ],
+    "sizes": [
+     {
+      "en": "7 ct",
+      "pt": "7 un.",
+      "it": "7 pz"
+     },
+     {
+      "en": "30 ct",
+      "pt": "30 un.",
+      "it": "30 pz"
+     },
+     {
+      "en": "50 ct",
+      "pt": "50 un.",
+      "it": "50 pz"
+     },
+     {
+      "en": "80 ct",
+      "pt": "80 un.",
+      "it": "80 pz"
+     }
+    ],
+    "price": [
+     1990,
+     15990
+    ],
+    "tags": [
+     "caes"
+    ],
+    "perishable": false,
+    "weight": 2
+   }
+  },
+  {
+   "id": 26,
+   "parentId": 24,
+   "name": {
+    "en": "Cat Litter",
+    "pt": "Areia sanitária",
+    "it": "Lettiera"
+   },
+   "attributes": [],
+   "relations": [
+    {
+     "kind": "compatible_with",
+     "targetId": 10
+    }
+   ],
+   "leaf": {
+    "nouns": [
+     {
+      "en": "Clumping Litter",
+      "pt": "Areia Higiênica",
+      "it": "Lettiera Agglomerante"
+     },
+     {
+      "en": "Litter Pellets",
+      "pt": "Granulado Sanitário",
+      "it": "Lettiera in Pellet"
+     },
+     {
+      "en": "Silica Litter",
+      "pt": "Sílica",
+      "it": "Lettiera al Silicio"
+     }
+    ],
+    "variants": [
+     {
+      "en": "Fine Grain",
+      "pt": "Grãos Finos",
+      "it": "Grana Fine"
+     },
+     {
+      "en": "Coarse Grain",
+      "pt": "Grãos Grossos",
+      "it": "Grana Grossa"
+     },
+     {
+      "en": "Scented",
+      "pt": "Perfumada",
+      "it": "Profumata"
+     },
+     {
+      "en": "Biodegradable",
+      "pt": "Biodegradável",
+      "it": "Biodegradabile"
+     }
+    ],
+    "sizes": [
+     {
+      "en": "2 kg",
+      "pt": "2 kg",
+      "it": "2 kg"
+     },
+     {
+      "en": "4 kg",
+      "pt": "4 kg",
+      "it": "4 kg"
+     },
+     {
+      "en": "12 kg",
+      "pt": "12 kg",
+      "it": "12 kg"
+     }
+    ],
+    "price": [
+     1290,
+     8990
+    ],
+    "tags": [
+     "gatos"
+    ],
+    "perishable": false,
+    "weight": 2
+   }
+  },
+  {
+   "id": 27,
+   "parentId": 22,
+   "name": {
+    "en": "Care",
+    "pt": "Cuidados",
+    "it": "Cura"
+   },
+   "attributes": [],
+   "relations": []
+  },
+  {
+   "id": 28,
+   "parentId": 27,
+   "name": {
+    "en": "Brushes & Combs",
+    "pt": "Escovas e pentes",
+    "it": "Spazzole e pettini"
+   },
+   "attributes": [],
+   "relations": [],
+   "leaf": {
+    "nouns": [
+     {
+      "en": "Slicker Brush",
+      "pt": "Escova Rasqueadeira",
+      "it": "Cardatore"
+     },
+     {
+      "en": "Fine Comb",
+      "pt": "Pente Fino",
+      "it": "Pettine a Denti Fitti"
+     },
+     {
+      "en": "Grooming Glove",
+      "pt": "Luva Tira-pelos",
+      "it": "Guanto Togli-pelo"
+     },
+     {
+      "en": "Double-Sided Brush",
+      "pt": "Escova Dupla",
+      "it": "Spazzola Doppia"
+     }
+    ],
+    "variants": [
+     {
+      "en": "Blue",
+      "pt": "Azul",
+      "it": "Blu"
+     },
+     {
+      "en": "Red",
+      "pt": "Vermelho",
+      "it": "Rosso"
+     },
+     {
+      "en": "Black",
+      "pt": "Preto",
+      "it": "Nero"
+     },
+     {
+      "en": "Pink",
+      "pt": "Rosa",
+      "it": "Rosa"
+     },
+     {
+      "en": "Green",
+      "pt": "Verde",
+      "it": "Verde"
+     },
+     {
+      "en": "Yellow",
+      "pt": "Amarelo",
+      "it": "Giallo"
+     },
+     {
+      "en": "Orange",
+      "pt": "Laranja",
+      "it": "Arancione"
+     },
+     {
+      "en": "Purple",
+      "pt": "Roxo",
+      "it": "Viola"
+     },
+     {
+      "en": "Patterned",
+      "pt": "Estampado",
+      "it": "Fantasia"
+     }
+    ],
+    "sizes": [
+     {
+      "en": "S",
+      "pt": "P",
+      "it": "S"
+     },
+     {
+      "en": "M",
+      "pt": "M",
+      "it": "M"
+     },
+     {
+      "en": "L",
+      "pt": "G",
+      "it": "L"
+     }
+    ],
+    "price": [
+     1490,
+     8990
+    ],
+    "tags": [
+     "caes",
+     "gatos"
+    ],
+    "perishable": false,
+    "weight": 1
+   }
+  },
+  {
+   "id": 29,
+   "parentId": 27,
+   "name": {
+    "en": "Nail Clippers",
+    "pt": "Cortadores de unha",
+    "it": "Tagliaunghie"
+   },
+   "attributes": [],
+   "relations": [],
+   "leaf": {
+    "nouns": [
+     {
+      "en": "Nail Clipper",
+      "pt": "Cortador de Unhas",
+      "it": "Tagliaunghie"
+     },
+     {
+      "en": "Nail Grinder",
+      "pt": "Lixa Elétrica",
+      "it": "Lima Elettrica"
+     },
+     {
+      "en": "Nail Pliers",
+      "pt": "Alicate",
+      "it": "Tronchesino"
+     }
+    ],
+    "variants": [
+     {
+      "en": "Stainless Steel",
+      "pt": "Inox",
+      "it": "Inox"
+     },
+     {
+      "en": "With Lock",
+      "pt": "Com Trava",
+      "it": "con Blocco"
+     },
+     {
+      "en": "Professional",
+      "pt": "Profissional",
+      "it": "Professionale"
+     }
+    ],
+    "sizes": [
+     {
+      "en": "S",
+      "pt": "P",
+      "it": "S"
+     },
+     {
+      "en": "M",
+      "pt": "M",
+      "it": "M"
+     },
+     {
+      "en": "L",
+      "pt": "G",
+      "it": "L"
+     }
+    ],
+    "price": [
+     1990,
+     11990
+    ],
+    "tags": [
+     "caes",
+     "gatos"
+    ],
+    "perishable": false,
+    "weight": 1
+   }
+  },
+  {
+   "id": 30,
+   "parentId": 27,
+   "name": {
+    "en": "Dental Care",
+    "pt": "Higiene bucal",
+    "it": "Igiene orale"
+   },
+   "attributes": [],
+   "relations": [],
+   "leaf": {
+    "nouns": [
+     {
+      "en": "Toothpaste",
+      "pt": "Creme Dental",
+      "it": "Dentifricio"
+     },
+     {
+      "en": "Toothbrush Kit",
+      "pt": "Kit Escova Dental",
+      "it": "Kit Spazzolino"
+     },
+     {
+      "en": "Breath Spray",
+      "pt": "Spray Bucal",
+      "it": "Spray Orale"
+     },
+     {
+      "en": "Water Additive",
+      "pt": "Solução para Água",
+      "it": "Additivo per Acqua"
+     }
+    ],
+    "variants": [
+     {
+      "en": "Mint",
+      "pt": "Menta",
+      "it": "Menta"
+     },
+     {
+      "en": "Beef",
+      "pt": "Carne",
+      "it": "Manzo"
+     },
+     {
+      "en": "Chicken",
+      "pt": "Frango",
+      "it": "Pollo"
+     },
+     {
+      "en": "Unflavored",
+      "pt": "Neutro",
+      "it": "Neutro"
+     }
+    ],
+    "sizes": [
+     {
+      "en": "60 g",
+      "pt": "60 g",
+      "it": "60 g"
+     },
+     {
+      "en": "120 ml",
+      "pt": "120 ml",
+      "it": "120 ml"
+     },
+     {
+      "en": "Kit",
+      "pt": "Kit",
+      "it": "Kit"
+     }
+    ],
+    "price": [
+     990,
+     4990
+    ],
+    "tags": [
+     "caes",
+     "gatos"
+    ],
+    "perishable": false,
+    "weight": 1
+   }
+  },
+  {
+   "id": 31,
+   "parentId": 27,
+   "name": {
+    "en": "Colognes & Fragrances",
+    "pt": "Perfumes e colônias",
+    "it": "Profumi e colonie"
+   },
+   "attributes": [],
+   "relations": [],
+   "leaf": {
+    "nouns": [
+     {
+      "en": "Cologne",
+      "pt": "Colônia",
+      "it": "Colonia"
+     },
+     {
+      "en": "Fragrance",
+      "pt": "Perfume",
+      "it": "Profumo"
+     },
+     {
+      "en": "Detangling Spray",
+      "pt": "Spray Desembaraçante",
+      "it": "Spray Districante"
+     }
+    ],
+    "variants": [
+     {
+      "en": "Baby Powder",
+      "pt": "Talco",
+      "it": "Talco"
+     },
+     {
+      "en": "Berries",
+      "pt": "Frutas Vermelhas",
+      "it": "Frutti Rossi"
+     },
+     {
+      "en": "Vanilla",
+      "pt": "Baunilha",
+      "it": "Vaniglia"
+     },
+     {
+      "en": "Lavender",
+      "pt": "Lavanda",
+      "it": "Lavanda"
+     }
+    ],
+    "sizes": [
+     {
+      "en": "60 ml",
+      "pt": "60 ml",
+      "it": "60 ml"
+     },
+     {
+      "en": "120 ml",
+      "pt": "120 ml",
+      "it": "120 ml"
+     },
+     {
+      "en": "500 ml",
+      "pt": "500 ml",
+      "it": "500 ml"
+     }
+    ],
+    "price": [
+     1490,
+     6990
+    ],
+    "tags": [
+     "caes",
+     "gatos"
+    ],
+    "perishable": false,
+    "weight": 1
+   }
+  },
+  {
+   "id": 32,
+   "parentId": null,
+   "name": {
+    "en": "Health",
+    "pt": "Saúde",
+    "it": "Salute"
+   },
+   "attributes": [
+    {
+     "en": "Species",
+     "pt": "Espécie",
+     "it": "Specie"
+    },
+    {
+     "en": "Active Ingredient",
+     "pt": "Princípio ativo",
+     "it": "Principio attivo"
+    },
+    {
+     "en": "Pet Weight",
+     "pt": "Peso do animal",
+     "it": "Peso dell’animale"
+    }
+   ],
+   "relations": []
+  },
+  {
+   "id": 33,
+   "parentId": 32,
+   "name": {
+    "en": "Flea & Tick",
+    "pt": "Antipulgas e carrapatos",
+    "it": "Antiparassitari pulci e zecche"
+   },
+   "attributes": [],
+   "relations": [
+    {
+     "kind": "compatible_with",
+     "targetId": 23
+    }
+   ],
+   "leaf": {
+    "nouns": [
+     {
+      "en": "Flea Chewable",
+      "pt": "Comprimido Antipulgas",
+      "it": "Compressa Antipulci"
+     },
+     {
+      "en": "Spot-On",
+      "pt": "Pipeta",
+      "it": "Pipetta"
+     },
+     {
+      "en": "Flea Collar",
+      "pt": "Coleira Antipulgas",
+      "it": "Collare Antipulci"
+     },
+     {
+      "en": "Antiparasitic Spray",
+      "pt": "Spray Antiparasitário",
+      "it": "Spray Antiparassitario"
+     }
+    ],
+    "variants": [
+     {
+      "en": "Up to 10 kg",
+      "pt": "Até 10 kg",
+      "it": "Fino a 10 kg"
+     },
+     {
+      "en": "10 to 25 kg",
+      "pt": "10 a 25 kg",
+      "it": "Da 10 a 25 kg"
+     },
+     {
+      "en": "25 to 40 kg",
+      "pt": "25 a 40 kg",
+      "it": "Da 25 a 40 kg"
+     },
+     {
+      "en": "Cats",
+      "pt": "Gatos",
+      "it": "Gatti"
+     }
+    ],
+    "sizes": [
+     {
+      "en": "1 ct",
+      "pt": "1 un.",
+      "it": "1 pz"
+     },
+     {
+      "en": "3 ct",
+      "pt": "3 un.",
+      "it": "3 pz"
+     }
+    ],
+    "price": [
+     3990,
+     29990
+    ],
+    "tags": [
+     "caes",
+     "gatos"
+    ],
+    "perishable": true,
+    "weight": 3
+   }
+  },
+  {
+   "id": 34,
+   "parentId": 32,
+   "name": {
+    "en": "Dewormers",
+    "pt": "Vermífugos",
+    "it": "Vermifughi"
+   },
+   "attributes": [],
+   "relations": [],
+   "leaf": {
+    "nouns": [
+     {
+      "en": "Dewormer",
+      "pt": "Vermífugo",
+      "it": "Vermifugo"
+     },
+     {
+      "en": "Dewormer Suspension",
+      "pt": "Suspensão Vermífuga",
+      "it": "Vermifugo in Sospensione"
+     },
+     {
+      "en": "Dewormer Paste",
+      "pt": "Pasta Vermífuga",
+      "it": "Vermifugo in Pasta"
+     }
+    ],
+    "variants": [
+     {
+      "en": "Dogs",
+      "pt": "Cães",
+      "it": "Cani"
+     },
+     {
+      "en": "Cats",
+      "pt": "Gatos",
+      "it": "Gatti"
+     },
+     {
+      "en": "Puppies & Kittens",
+      "pt": "Filhotes",
+      "it": "Cuccioli"
+     }
+    ],
+    "sizes": [
+     {
+      "en": "1 tablet",
+      "pt": "1 comprimido",
+      "it": "1 compressa"
+     },
+     {
+      "en": "4 tablets",
+      "pt": "4 comprimidos",
+      "it": "4 compresse"
+     },
+     {
+      "en": "20 ml",
+      "pt": "20 ml",
+      "it": "20 ml"
+     }
+    ],
+    "price": [
+     1490,
+     8990
+    ],
+    "tags": [
+     "caes",
+     "gatos"
+    ],
+    "perishable": true,
+    "weight": 2
+   }
+  },
+  {
+   "id": 35,
+   "parentId": 32,
+   "name": {
+    "en": "Supplements",
+    "pt": "Suplementos",
+    "it": "Integratori"
+   },
+   "attributes": [],
+   "relations": [],
+   "leaf": {
+    "nouns": [
+     {
+      "en": "Multivitamin",
+      "pt": "Suplemento Vitamínico",
+      "it": "Integratore Vitaminico"
+     },
+     {
+      "en": "Omega-3",
+      "pt": "Ômega 3",
+      "it": "Omega 3"
+     },
+     {
+      "en": "Joint Support",
+      "pt": "Condroprotetor",
+      "it": "Condroprotettore"
+     },
+     {
+      "en": "Probiotic",
+      "pt": "Probiótico",
+      "it": "Probiotico"
+     }
+    ],
+    "variants": [
+     {
+      "en": "Skin & Coat",
+      "pt": "Pelagem",
+      "it": "Pelo"
+     },
+     {
+      "en": "Joints",
+      "pt": "Articulações",
+      "it": "Articolazioni"
+     },
+     {
+      "en": "Immunity",
+      "pt": "Imunidade",
+      "it": "Immunità"
+     },
+     {
+      "en": "Digestion",
+      "pt": "Digestão",
+      "it": "Digestione"
+     }
+    ],
+    "sizes": [
+     {
+      "en": "30 capsules",
+      "pt": "30 cápsulas",
+      "it": "30 capsule"
+     },
+     {
+      "en": "60 capsules",
+      "pt": "60 cápsulas",
+      "it": "60 capsule"
+     },
+     {
+      "en": "120 ml",
+      "pt": "120 ml",
+      "it": "120 ml"
+     }
+    ],
+    "price": [
+     3990,
+     18990
+    ],
+    "tags": [
+     "caes",
+     "gatos"
+    ],
+    "perishable": true,
+    "weight": 2
+   }
+  },
+  {
+   "id": 36,
+   "parentId": 32,
+   "name": {
+    "en": "Medications",
+    "pt": "Medicamentos",
+    "it": "Farmaci"
+   },
+   "attributes": [],
+   "relations": [],
+   "leaf": {
+    "nouns": [
+     {
+      "en": "Anti-inflammatory",
+      "pt": "Anti-inflamatório",
+      "it": "Antinfiammatorio"
+     },
+     {
+      "en": "Antibiotic",
+      "pt": "Antibiótico",
+      "it": "Antibiotico"
+     },
+     {
+      "en": "Healing Ointment",
+      "pt": "Pomada Cicatrizante",
+      "it": "Pomata Cicatrizzante"
+     },
+     {
+      "en": "Eye Drops",
+      "pt": "Colírio",
+      "it": "Collirio"
+     },
+     {
+      "en": "Ear Cleaner",
+      "pt": "Solução Otológica",
+      "it": "Soluzione Auricolare"
+     }
+    ],
+    "variants": [
+     {
+      "en": "Veterinary",
+      "pt": "Veterinário",
+      "it": "Veterinario"
+     },
+     {
+      "en": "Topical",
+      "pt": "Uso Tópico",
+      "it": "Uso Topico"
+     },
+     {
+      "en": "Oral",
+      "pt": "Uso Oral",
+      "it": "Uso Orale"
+     }
+    ],
+    "sizes": [
+     {
+      "en": "10 ml",
+      "pt": "10 ml",
+      "it": "10 ml"
+     },
+     {
+      "en": "20 g",
+      "pt": "20 g",
+      "it": "20 g"
+     },
+     {
+      "en": "14 tablets",
+      "pt": "14 comprimidos",
+      "it": "14 compresse"
+     }
+    ],
+    "price": [
+     1990,
+     15990
+    ],
+    "tags": [
+     "caes",
+     "gatos"
+    ],
+    "perishable": true,
+    "weight": 2
+   }
+  },
+  {
+   "id": 37,
+   "parentId": null,
+   "name": {
+    "en": "Accessories",
+    "pt": "Acessórios",
+    "it": "Accessori"
+   },
+   "attributes": [
+    {
+     "en": "Material",
+     "pt": "Material",
+     "it": "Materiale"
+    },
+    {
+     "en": "Color",
+     "pt": "Cor",
+     "it": "Colore"
+    },
+    {
+     "en": "Size",
+     "pt": "Tamanho",
+     "it": "Taglia"
+    }
+   ],
+   "relations": []
+  },
+  {
+   "id": 38,
+   "parentId": 37,
+   "name": {
+    "en": "Walking",
+    "pt": "Passeio",
+    "it": "Passeggio"
+   },
+   "attributes": [],
+   "relations": []
+  },
+  {
+   "id": 39,
+   "parentId": 38,
+   "name": {
+    "en": "Collars",
+    "pt": "Coleiras",
+    "it": "Collari"
+   },
+   "attributes": [],
+   "relations": [
+    {
+     "kind": "compatible_with",
+     "targetId": 40
+    }
+   ],
+   "leaf": {
+    "nouns": [
+     {
+      "en": "Nylon Collar",
+      "pt": "Coleira de Nylon",
+      "it": "Collare in Nylon"
+     },
+     {
+      "en": "Leather Collar",
+      "pt": "Coleira de Couro",
+      "it": "Collare in Pelle"
+     },
+     {
+      "en": "Reflective Collar",
+      "pt": "Coleira Refletiva",
+      "it": "Collare Riflettente"
+     },
+     {
+      "en": "Collar with ID Tag",
+      "pt": "Coleira com Plaquinha",
+      "it": "Collare con Medaglietta"
+     }
+    ],
+    "variants": [
+     {
+      "en": "Blue",
+      "pt": "Azul",
+      "it": "Blu"
+     },
+     {
+      "en": "Red",
+      "pt": "Vermelho",
+      "it": "Rosso"
+     },
+     {
+      "en": "Black",
+      "pt": "Preto",
+      "it": "Nero"
+     },
+     {
+      "en": "Pink",
+      "pt": "Rosa",
+      "it": "Rosa"
+     },
+     {
+      "en": "Green",
+      "pt": "Verde",
+      "it": "Verde"
+     },
+     {
+      "en": "Yellow",
+      "pt": "Amarelo",
+      "it": "Giallo"
+     },
+     {
+      "en": "Orange",
+      "pt": "Laranja",
+      "it": "Arancione"
+     },
+     {
+      "en": "Purple",
+      "pt": "Roxo",
+      "it": "Viola"
+     },
+     {
+      "en": "Patterned",
+      "pt": "Estampado",
+      "it": "Fantasia"
+     }
+    ],
+    "sizes": [
+     {
+      "en": "XS",
+      "pt": "PP",
+      "it": "XS"
+     },
+     {
+      "en": "S",
+      "pt": "P",
+      "it": "S"
+     },
+     {
+      "en": "M",
+      "pt": "M",
+      "it": "M"
+     },
+     {
+      "en": "L",
+      "pt": "G",
+      "it": "L"
+     },
+     {
+      "en": "XL",
+      "pt": "GG",
+      "it": "XL"
+     }
+    ],
+    "price": [
+     1990,
+     8990
+    ],
+    "tags": [
+     "caes"
+    ],
+    "perishable": false,
+    "weight": 2
+   }
+  },
+  {
+   "id": 40,
+   "parentId": 38,
+   "name": {
+    "en": "Leashes",
+    "pt": "Guias",
+    "it": "Guinzagli"
+   },
+   "attributes": [],
+   "relations": [],
+   "leaf": {
+    "nouns": [
+     {
+      "en": "Nylon Leash",
+      "pt": "Guia de Nylon",
+      "it": "Guinzaglio in Nylon"
+     },
+     {
+      "en": "Retractable Leash",
+      "pt": "Guia Retrátil",
+      "it": "Guinzaglio Allungabile"
+     },
+     {
+      "en": "Double Leash",
+      "pt": "Guia Dupla",
+      "it": "Guinzaglio Doppio"
+     },
+     {
+      "en": "Rope Leash",
+      "pt": "Guia de Corda",
+      "it": "Guinzaglio in Corda"
+     }
+    ],
+    "variants": [
+     {
+      "en": "Blue",
+      "pt": "Azul",
+      "it": "Blu"
+     },
+     {
+      "en": "Red",
+      "pt": "Vermelho",
+      "it": "Rosso"
+     },
+     {
+      "en": "Black",
+      "pt": "Preto",
+      "it": "Nero"
+     },
+     {
+      "en": "Pink",
+      "pt": "Rosa",
+      "it": "Rosa"
+     },
+     {
+      "en": "Green",
+      "pt": "Verde",
+      "it": "Verde"
+     },
+     {
+      "en": "Yellow",
+      "pt": "Amarelo",
+      "it": "Giallo"
+     },
+     {
+      "en": "Orange",
+      "pt": "Laranja",
+      "it": "Arancione"
+     },
+     {
+      "en": "Purple",
+      "pt": "Roxo",
+      "it": "Viola"
+     },
+     {
+      "en": "Patterned",
+      "pt": "Estampado",
+      "it": "Fantasia"
+     }
+    ],
+    "sizes": [
+     {
+      "en": "1.2 m",
+      "pt": "1,2 m",
+      "it": "1,2 m"
+     },
+     {
+      "en": "3 m",
+      "pt": "3 m",
+      "it": "3 m"
+     },
+     {
+      "en": "5 m",
+      "pt": "5 m",
+      "it": "5 m"
+     }
+    ],
+    "price": [
+     2490,
+     14990
+    ],
+    "tags": [
+     "caes"
+    ],
+    "perishable": false,
+    "weight": 2
+   }
+  },
+  {
+   "id": 41,
+   "parentId": 38,
+   "name": {
+    "en": "Harnesses",
+    "pt": "Peitorais",
+    "it": "Pettorine"
+   },
+   "attributes": [],
+   "relations": [
+    {
+     "kind": "compatible_with",
+     "targetId": 40
+    }
+   ],
+   "leaf": {
+    "nouns": [
+     {
+      "en": "No-Pull Harness",
+      "pt": "Peitoral Anti-puxão",
+      "it": "Pettorina Antitiro"
+     },
+     {
+      "en": "Padded Harness",
+      "pt": "Peitoral Acolchoado",
+      "it": "Pettorina Imbottita"
+     },
+     {
+      "en": "H-Harness",
+      "pt": "Peitoral H",
+      "it": "Pettorina ad H"
+     }
+    ],
+    "variants": [
+     {
+      "en": "Blue",
+      "pt": "Azul",
+      "it": "Blu"
+     },
+     {
+      "en": "Red",
+      "pt": "Vermelho",
+      "it": "Rosso"
+     },
+     {
+      "en": "Black",
+      "pt": "Preto",
+      "it": "Nero"
+     },
+     {
+      "en": "Pink",
+      "pt": "Rosa",
+      "it": "Rosa"
+     },
+     {
+      "en": "Green",
+      "pt": "Verde",
+      "it": "Verde"
+     },
+     {
+      "en": "Yellow",
+      "pt": "Amarelo",
+      "it": "Giallo"
+     },
+     {
+      "en": "Orange",
+      "pt": "Laranja",
+      "it": "Arancione"
+     },
+     {
+      "en": "Purple",
+      "pt": "Roxo",
+      "it": "Viola"
+     },
+     {
+      "en": "Patterned",
+      "pt": "Estampado",
+      "it": "Fantasia"
+     }
+    ],
+    "sizes": [
+     {
+      "en": "XS",
+      "pt": "PP",
+      "it": "XS"
+     },
+     {
+      "en": "S",
+      "pt": "P",
+      "it": "S"
+     },
+     {
+      "en": "M",
+      "pt": "M",
+      "it": "M"
+     },
+     {
+      "en": "L",
+      "pt": "G",
+      "it": "L"
+     },
+     {
+      "en": "XL",
+      "pt": "GG",
+      "it": "XL"
+     }
+    ],
+    "price": [
+     3990,
+     15990
+    ],
+    "tags": [
+     "caes",
+     "gatos"
+    ],
+    "perishable": false,
+    "weight": 2
+   }
+  },
+  {
+   "id": 42,
+   "parentId": 37,
+   "name": {
+    "en": "Comfort",
+    "pt": "Conforto",
+    "it": "Comfort"
+   },
+   "attributes": [],
+   "relations": []
+  },
+  {
+   "id": 43,
+   "parentId": 42,
+   "name": {
+    "en": "Beds",
+    "pt": "Camas",
+    "it": "Cucce"
+   },
+   "attributes": [],
+   "relations": [],
+   "leaf": {
+    "nouns": [
+     {
+      "en": "Round Bed",
+      "pt": "Cama Redonda",
+      "it": "Cuccia Rotonda"
+     },
+     {
+      "en": "Rectangular Bed",
+      "pt": "Cama Retangular",
+      "it": "Cuccia Rettangolare"
+     },
+     {
+      "en": "Cushion",
+      "pt": "Almofada",
+      "it": "Cuscino"
+     },
+     {
+      "en": "Orthopedic Bed",
+      "pt": "Cama Ortopédica",
+      "it": "Cuccia Ortopedica"
+     },
+     {
+      "en": "Cave Bed",
+      "pt": "Toca",
+      "it": "Cuccia Igloo"
+     }
+    ],
+    "variants": [
+     {
+      "en": "Gray",
+      "pt": "Cinza",
+      "it": "Grigio"
+     },
+     {
+      "en": "Beige",
+      "pt": "Bege",
+      "it": "Beige"
+     },
+     {
+      "en": "Blue",
+      "pt": "Azul",
+      "it": "Blu"
+     },
+     {
+      "en": "Pink",
+      "pt": "Rosa",
+      "it": "Rosa"
+     },
+     {
+      "en": "Patterned",
+      "pt": "Estampada",
+      "it": "Fantasia"
+     }
+    ],
+    "sizes": [
+     {
+      "en": "S",
+      "pt": "P",
+      "it": "S"
+     },
+     {
+      "en": "M",
+      "pt": "M",
+      "it": "M"
+     },
+     {
+      "en": "L",
+      "pt": "G",
+      "it": "L"
+     },
+     {
+      "en": "XL",
+      "pt": "GG",
+      "it": "XL"
+     }
+    ],
+    "price": [
+     5990,
+     39990
+    ],
+    "tags": [
+     "caes",
+     "gatos"
+    ],
+    "perishable": false,
+    "weight": 2
+   }
+  },
+  {
+   "id": 44,
+   "parentId": 42,
+   "name": {
+    "en": "Dog Houses",
+    "pt": "Casinhas",
+    "it": "Casette"
+   },
+   "attributes": [],
+   "relations": [],
+   "leaf": {
+    "nouns": [
+     {
+      "en": "Plastic Dog House",
+      "pt": "Casinha Plástica",
+      "it": "Casetta in Plastica"
+     },
+     {
+      "en": "Wooden Dog House",
+      "pt": "Casinha de Madeira",
+      "it": "Casetta in Legno"
+     },
+     {
+      "en": "Igloo Dog House",
+      "pt": "Casinha Iglu",
+      "it": "Casetta Igloo"
+     }
+    ],
+    "variants": [
+     {
+      "en": "Blue",
+      "pt": "Azul",
+      "it": "Blu"
+     },
+     {
+      "en": "Green",
+      "pt": "Verde",
+      "it": "Verde"
+     },
+     {
+      "en": "Natural",
+      "pt": "Natural",
+      "it": "Naturale"
+     },
+     {
+      "en": "Beige",
+      "pt": "Bege",
+      "it": "Beige"
+     }
+    ],
+    "sizes": [
+     {
+      "en": "No. 1",
+      "pt": "nº 1",
+      "it": "n. 1"
+     },
+     {
+      "en": "No. 2",
+      "pt": "nº 2",
+      "it": "n. 2"
+     },
+     {
+      "en": "No. 3",
+      "pt": "nº 3",
+      "it": "n. 3"
+     },
+     {
+      "en": "No. 4",
+      "pt": "nº 4",
+      "it": "n. 4"
+     }
+    ],
+    "price": [
+     8990,
+     59990
+    ],
+    "tags": [
+     "caes"
+    ],
+    "perishable": false,
+    "weight": 1
+   }
+  },
+  {
+   "id": 45,
+   "parentId": 37,
+   "name": {
+    "en": "Bowls & Fountains",
+    "pt": "Comedouros e bebedouros",
+    "it": "Ciotole e fontanelle"
+   },
+   "attributes": [],
+   "relations": [],
+   "leaf": {
+    "nouns": [
+     {
+      "en": "Stainless Steel Bowl",
+      "pt": "Comedouro Inox",
+      "it": "Ciotola Inox"
+     },
+     {
+      "en": "Slow Feeder",
+      "pt": "Comedouro Lento",
+      "it": "Ciotola Antingozzo"
+     },
+     {
+      "en": "Water Fountain",
+      "pt": "Bebedouro Fonte",
+      "it": "Fontanella"
+     },
+     {
+      "en": "Elevated Bowl",
+      "pt": "Comedouro Elevado",
+      "it": "Ciotola Rialzata"
+     },
+     {
+      "en": "Automatic Feeder",
+      "pt": "Comedouro Automático",
+      "it": "Distributore Automatico"
+     }
+    ],
+    "variants": [
+     {
+      "en": "Blue",
+      "pt": "Azul",
+      "it": "Blu"
+     },
+     {
+      "en": "Red",
+      "pt": "Vermelho",
+      "it": "Rosso"
+     },
+     {
+      "en": "Black",
+      "pt": "Preto",
+      "it": "Nero"
+     },
+     {
+      "en": "Pink",
+      "pt": "Rosa",
+      "it": "Rosa"
+     },
+     {
+      "en": "Green",
+      "pt": "Verde",
+      "it": "Verde"
+     },
+     {
+      "en": "Yellow",
+      "pt": "Amarelo",
+      "it": "Giallo"
+     },
+     {
+      "en": "Orange",
+      "pt": "Laranja",
+      "it": "Arancione"
+     },
+     {
+      "en": "Purple",
+      "pt": "Roxo",
+      "it": "Viola"
+     },
+     {
+      "en": "Patterned",
+      "pt": "Estampado",
+      "it": "Fantasia"
+     }
+    ],
+    "sizes": [
+     {
+      "en": "300 ml",
+      "pt": "300 ml",
+      "it": "300 ml"
+     },
+     {
+      "en": "700 ml",
+      "pt": "700 ml",
+      "it": "700 ml"
+     },
+     {
+      "en": "1.9 L",
+      "pt": "1,9 L",
+      "it": "1,9 L"
+     }
+    ],
+    "price": [
+     1490,
+     29990
+    ],
+    "tags": [
+     "caes",
+     "gatos"
+    ],
+    "perishable": false,
+    "weight": 2
+   }
+  },
+  {
+   "id": 46,
+   "parentId": 37,
+   "name": {
+    "en": "Travel",
+    "pt": "Transporte",
+    "it": "Trasporto"
+   },
+   "attributes": [],
+   "relations": [],
+   "leaf": {
+    "nouns": [
+     {
+      "en": "Pet Carrier",
+      "pt": "Caixa de Transporte",
+      "it": "Trasportino"
+     },
+     {
+      "en": "Carrier Bag",
+      "pt": "Bolsa de Transporte",
+      "it": "Borsa da Trasporto"
+     },
+     {
+      "en": "Pet Backpack",
+      "pt": "Mochila Pet",
+      "it": "Zaino per Animali"
+     },
+     {
+      "en": "Car Seat Belt",
+      "pt": "Cinto de Segurança",
+      "it": "Cintura di Sicurezza"
+     }
+    ],
+    "variants": [
+     {
+      "en": "Gray",
+      "pt": "Cinza",
+      "it": "Grigio"
+     },
+     {
+      "en": "Blue",
+      "pt": "Azul",
+      "it": "Blu"
+     },
+     {
+      "en": "Pink",
+      "pt": "Rosa",
+      "it": "Rosa"
+     },
+     {
+      "en": "Black",
+      "pt": "Preto",
+      "it": "Nero"
+     }
+    ],
+    "sizes": [
+     {
+      "en": "No. 1",
+      "pt": "nº 1",
+      "it": "n. 1"
+     },
+     {
+      "en": "No. 2",
+      "pt": "nº 2",
+      "it": "n. 2"
+     },
+     {
+      "en": "No. 3",
+      "pt": "nº 3",
+      "it": "n. 3"
+     },
+     {
+      "en": "No. 4",
+      "pt": "nº 4",
+      "it": "n. 4"
+     }
+    ],
+    "price": [
+     4990,
+     34990
+    ],
+    "tags": [
+     "caes",
+     "gatos"
+    ],
+    "perishable": false,
+    "weight": 2
+   }
+  },
+  {
+   "id": 47,
+   "parentId": 37,
+   "name": {
+    "en": "Apparel",
+    "pt": "Roupas",
+    "it": "Abbigliamento"
+   },
+   "attributes": [],
+   "relations": [],
+   "leaf": {
+    "nouns": [
+     {
+      "en": "T-Shirt",
+      "pt": "Camiseta",
+      "it": "Maglietta"
+     },
+     {
+      "en": "Hoodie",
+      "pt": "Moletom",
+      "it": "Felpa"
+     },
+     {
+      "en": "Raincoat",
+      "pt": "Capa de Chuva",
+      "it": "Impermeabile"
+     },
+     {
+      "en": "Recovery Suit",
+      "pt": "Roupa Cirúrgica",
+      "it": "Body Post-operatorio"
+     },
+     {
+      "en": "Bandana",
+      "pt": "Bandana",
+      "it": "Bandana"
+     }
+    ],
+    "variants": [
+     {
+      "en": "Blue",
+      "pt": "Azul",
+      "it": "Blu"
+     },
+     {
+      "en": "Red",
+      "pt": "Vermelho",
+      "it": "Rosso"
+     },
+     {
+      "en": "Black",
+      "pt": "Preto",
+      "it": "Nero"
+     },
+     {
+      "en": "Pink",
+      "pt": "Rosa",
+      "it": "Rosa"
+     },
+     {
+      "en": "Green",
+      "pt": "Verde",
+      "it": "Verde"
+     },
+     {
+      "en": "Yellow",
+      "pt": "Amarelo",
+      "it": "Giallo"
+     },
+     {
+      "en": "Orange",
+      "pt": "Laranja",
+      "it": "Arancione"
+     },
+     {
+      "en": "Purple",
+      "pt": "Roxo",
+      "it": "Viola"
+     },
+     {
+      "en": "Patterned",
+      "pt": "Estampado",
+      "it": "Fantasia"
+     }
+    ],
+    "sizes": [
+     {
+      "en": "XS",
+      "pt": "PP",
+      "it": "XS"
+     },
+     {
+      "en": "S",
+      "pt": "P",
+      "it": "S"
+     },
+     {
+      "en": "M",
+      "pt": "M",
+      "it": "M"
+     },
+     {
+      "en": "L",
+      "pt": "G",
+      "it": "L"
+     },
+     {
+      "en": "XL",
+      "pt": "GG",
+      "it": "XL"
+     }
+    ],
+    "price": [
+     2490,
+     9990
+    ],
+    "tags": [
+     "caes",
+     "gatos"
+    ],
+    "perishable": false,
+    "weight": 2
+   }
+  },
+  {
+   "id": 48,
+   "parentId": null,
+   "name": {
+    "en": "Toys",
+    "pt": "Brinquedos",
+    "it": "Giochi"
+   },
+   "attributes": [
+    {
+     "en": "Material",
+     "pt": "Material",
+     "it": "Materiale"
+    },
+    {
+     "en": "Species",
+     "pt": "Espécie",
+     "it": "Specie"
+    }
+   ],
+   "relations": []
+  },
+  {
+   "id": 49,
+   "parentId": 48,
+   "name": {
+    "en": "Dog Toys",
+    "pt": "Brinquedos para cães",
+    "it": "Giochi per cani"
+   },
+   "attributes": [],
+   "relations": []
+  },
+  {
+   "id": 50,
+   "parentId": 49,
+   "name": {
+    "en": "Chew Toys",
+    "pt": "Mordedores",
+    "it": "Giochi da masticare"
+   },
+   "attributes": [],
+   "relations": [],
+   "leaf": {
+    "nouns": [
+     {
+      "en": "Rubber Chew Toy",
+      "pt": "Mordedor de Borracha",
+      "it": "Masticabile in Gomma"
+     },
+     {
+      "en": "Rope Toy",
+      "pt": "Mordedor de Corda",
+      "it": "Corda da Masticare"
+     },
+     {
+      "en": "Treat-Dispensing Toy",
+      "pt": "Mordedor Recheável",
+      "it": "Gioco Porta-premietti"
+     }
+    ],
+    "variants": [
+     {
+      "en": "Blue",
+      "pt": "Azul",
+      "it": "Blu"
+     },
+     {
+      "en": "Red",
+      "pt": "Vermelho",
+      "it": "Rosso"
+     },
+     {
+      "en": "Black",
+      "pt": "Preto",
+      "it": "Nero"
+     },
+     {
+      "en": "Pink",
+      "pt": "Rosa",
+      "it": "Rosa"
+     },
+     {
+      "en": "Green",
+      "pt": "Verde",
+      "it": "Verde"
+     },
+     {
+      "en": "Yellow",
+      "pt": "Amarelo",
+      "it": "Giallo"
+     },
+     {
+      "en": "Orange",
+      "pt": "Laranja",
+      "it": "Arancione"
+     },
+     {
+      "en": "Purple",
+      "pt": "Roxo",
+      "it": "Viola"
+     },
+     {
+      "en": "Patterned",
+      "pt": "Estampado",
+      "it": "Fantasia"
+     }
+    ],
+    "sizes": [
+     {
+      "en": "S",
+      "pt": "P",
+      "it": "S"
+     },
+     {
+      "en": "M",
+      "pt": "M",
+      "it": "M"
+     },
+     {
+      "en": "L",
+      "pt": "G",
+      "it": "L"
+     }
+    ],
+    "price": [
+     1290,
+     7990
+    ],
+    "tags": [
+     "caes"
+    ],
+    "perishable": false,
+    "weight": 2
+   }
+  },
+  {
+   "id": 51,
+   "parentId": 49,
+   "name": {
+    "en": "Balls",
+    "pt": "Bolinhas",
+    "it": "Palline"
+   },
+   "attributes": [],
+   "relations": [],
+   "leaf": {
+    "nouns": [
+     {
+      "en": "Tennis Ball",
+      "pt": "Bolinha de Tênis",
+      "it": "Pallina da Tennis"
+     },
+     {
+      "en": "Solid Ball",
+      "pt": "Bola Maciça",
+      "it": "Palla Piena"
+     },
+     {
+      "en": "Bell Ball",
+      "pt": "Bola com Guizo",
+      "it": "Palla con Sonaglio"
+     },
+     {
+      "en": "Interactive Ball",
+      "pt": "Bola Interativa",
+      "it": "Palla Interattiva"
+     }
+    ],
+    "variants": [
+     {
+      "en": "Blue",
+      "pt": "Azul",
+      "it": "Blu"
+     },
+     {
+      "en": "Red",
+      "pt": "Vermelho",
+      "it": "Rosso"
+     },
+     {
+      "en": "Black",
+      "pt": "Preto",
+      "it": "Nero"
+     },
+     {
+      "en": "Pink",
+      "pt": "Rosa",
+      "it": "Rosa"
+     },
+     {
+      "en": "Green",
+      "pt": "Verde",
+      "it": "Verde"
+     },
+     {
+      "en": "Yellow",
+      "pt": "Amarelo",
+      "it": "Giallo"
+     },
+     {
+      "en": "Orange",
+      "pt": "Laranja",
+      "it": "Arancione"
+     },
+     {
+      "en": "Purple",
+      "pt": "Roxo",
+      "it": "Viola"
+     },
+     {
+      "en": "Patterned",
+      "pt": "Estampado",
+      "it": "Fantasia"
+     }
+    ],
+    "sizes": [
+     {
+      "en": "Single",
+      "pt": "Unidade",
+      "it": "Singolo"
+     },
+     {
+      "en": "3-Pack",
+      "pt": "Kit 3",
+      "it": "Confezione da 3"
+     }
+    ],
+    "price": [
+     790,
+     5990
+    ],
+    "tags": [
+     "caes"
+    ],
+    "perishable": false,
+    "weight": 2
+   }
+  },
+  {
+   "id": 52,
+   "parentId": 49,
+   "name": {
+    "en": "Plush Toys",
+    "pt": "Pelúcias",
+    "it": "Peluche"
+   },
+   "attributes": [],
+   "relations": [],
+   "leaf": {
+    "nouns": [
+     {
+      "en": "Plush Bone",
+      "pt": "Pelúcia Osso",
+      "it": "Peluche Osso"
+     },
+     {
+      "en": "Plush Duck",
+      "pt": "Pelúcia Patinho",
+      "it": "Peluche Paperella"
+     },
+     {
+      "en": "Plush Pig",
+      "pt": "Pelúcia Porquinho",
+      "it": "Peluche Maialino"
+     },
+     {
+      "en": "Plush Fox",
+      "pt": "Pelúcia Raposa",
+      "it": "Peluche Volpe"
+     }
+    ],
+    "variants": [
+     {
+      "en": "Squeaky",
+      "pt": "Com Apito",
+      "it": "con Squittio"
+     },
+     {
+      "en": "No Squeaker",
+      "pt": "Sem Apito",
+      "it": "senza Squittio"
+     }
+    ],
+    "sizes": [
+     {
+      "en": "S",
+      "pt": "P",
+      "it": "S"
+     },
+     {
+      "en": "M",
+      "pt": "M",
+      "it": "M"
+     },
+     {
+      "en": "L",
+      "pt": "G",
+      "it": "L"
+     }
+    ],
+    "price": [
+     1990,
+     6990
+    ],
+    "tags": [
+     "caes"
+    ],
+    "perishable": false,
+    "weight": 1
+   }
+  },
+  {
+   "id": 53,
+   "parentId": 48,
+   "name": {
+    "en": "Cat Toys",
+    "pt": "Brinquedos para gatos",
+    "it": "Giochi per gatti"
+   },
+   "attributes": [],
+   "relations": []
+  },
+  {
+   "id": 54,
+   "parentId": 53,
+   "name": {
+    "en": "Scratchers",
+    "pt": "Arranhadores",
+    "it": "Tiragraffi"
+   },
+   "attributes": [],
+   "relations": [
+    {
+     "kind": "compatible_with",
+     "targetId": 55
+    }
+   ],
+   "leaf": {
+    "nouns": [
+     {
+      "en": "Scratching Post",
+      "pt": "Arranhador Poste",
+      "it": "Tiragraffi a Colonna"
+     },
+     {
+      "en": "Cardboard Scratcher",
+      "pt": "Arranhador de Papelão",
+      "it": "Tiragraffi in Cartone"
+     },
+     {
+      "en": "Cat Tree",
+      "pt": "Torre para Gatos",
+      "it": "Albero per Gatti"
+     },
+     {
+      "en": "Scratcher Bed",
+      "pt": "Arranhador Cama",
+      "it": "Tiragraffi Cuccia"
+     }
+    ],
+    "variants": [
+     {
+      "en": "Beige",
+      "pt": "Bege",
+      "it": "Beige"
+     },
+     {
+      "en": "Gray",
+      "pt": "Cinza",
+      "it": "Grigio"
+     },
+     {
+      "en": "Natural",
+      "pt": "Natural",
+      "it": "Naturale"
+     }
+    ],
+    "sizes": [
+     {
+      "en": "S",
+      "pt": "P",
+      "it": "S"
+     },
+     {
+      "en": "M",
+      "pt": "M",
+      "it": "M"
+     },
+     {
+      "en": "L",
+      "pt": "G",
+      "it": "L"
+     }
+    ],
+    "price": [
+     2990,
+     49990
+    ],
+    "tags": [
+     "gatos"
+    ],
+    "perishable": false,
+    "weight": 2
+   }
+  },
+  {
+   "id": 55,
+   "parentId": 53,
+   "name": {
+    "en": "Wands & Mice",
+    "pt": "Varinhas e ratinhos",
+    "it": "Canne e topini"
+   },
+   "attributes": [],
+   "relations": [],
+   "leaf": {
+    "nouns": [
+     {
+      "en": "Feather Wand",
+      "pt": "Varinha com Penas",
+      "it": "Canna con Piume"
+     },
+     {
+      "en": "Plush Mouse",
+      "pt": "Ratinho de Pelúcia",
+      "it": "Topino di Peluche"
+     },
+     {
+      "en": "Catnip Ball",
+      "pt": "Bolinha de Catnip",
+      "it": "Pallina all’Erba Gatta"
+     },
+     {
+      "en": "Cat Tunnel",
+      "pt": "Túnel",
+      "it": "Tunnel"
+     }
+    ],
+    "variants": [
+     {
+      "en": "Blue",
+      "pt": "Azul",
+      "it": "Blu"
+     },
+     {
+      "en": "Red",
+      "pt": "Vermelho",
+      "it": "Rosso"
+     },
+     {
+      "en": "Black",
+      "pt": "Preto",
+      "it": "Nero"
+     },
+     {
+      "en": "Pink",
+      "pt": "Rosa",
+      "it": "Rosa"
+     },
+     {
+      "en": "Green",
+      "pt": "Verde",
+      "it": "Verde"
+     },
+     {
+      "en": "Yellow",
+      "pt": "Amarelo",
+      "it": "Giallo"
+     },
+     {
+      "en": "Orange",
+      "pt": "Laranja",
+      "it": "Arancione"
+     },
+     {
+      "en": "Purple",
+      "pt": "Roxo",
+      "it": "Viola"
+     },
+     {
+      "en": "Patterned",
+      "pt": "Estampado",
+      "it": "Fantasia"
+     }
+    ],
+    "sizes": [
+     {
+      "en": "Single",
+      "pt": "Unidade",
+      "it": "Singolo"
+     },
+     {
+      "en": "3-Pack",
+      "pt": "Kit 3",
+      "it": "Confezione da 3"
+     }
+    ],
+    "price": [
+     690,
+     5990
+    ],
+    "tags": [
+     "gatos"
+    ],
+    "perishable": false,
+    "weight": 2
+   }
+  },
+  {
+   "id": 56,
+   "parentId": null,
+   "name": {
+    "en": "Aquarium & Terrarium",
+    "pt": "Aquarismo e terrarismo",
+    "it": "Acquari e terrari"
+   },
+   "attributes": [
+    {
+     "en": "Volume",
+     "pt": "Volume",
+     "it": "Volume"
+    },
+    {
+     "en": "Voltage",
+     "pt": "Voltagem",
+     "it": "Tensione"
+    }
+   ],
+   "relations": []
+  },
+  {
+   "id": 57,
+   "parentId": 56,
+   "name": {
+    "en": "Aquariums",
+    "pt": "Aquários",
+    "it": "Acquari"
+   },
+   "attributes": [],
+   "relations": [],
+   "leaf": {
+    "nouns": [
+     {
+      "en": "Aquarium",
+      "pt": "Aquário",
+      "it": "Acquario"
+     },
+     {
+      "en": "Curved Aquarium",
+      "pt": "Aquário Curvo",
+      "it": "Acquario Curvo"
+     },
+     {
+      "en": "Betta Tank",
+      "pt": "Beteira",
+      "it": "Vasca per Betta"
+     },
+     {
+      "en": "Aquarium Kit",
+      "pt": "Kit Aquário",
+      "it": "Kit Acquario"
+     }
+    ],
+    "variants": [
+     {
+      "en": "Glass",
+      "pt": "Vidro",
+      "it": "Vetro"
+     },
+     {
+      "en": "Acrylic",
+      "pt": "Acrílico",
+      "it": "Acrilico"
+     },
+     {
+      "en": "With Lid",
+      "pt": "Com Tampa",
+      "it": "con Coperchio"
+     }
+    ],
+    "sizes": [
+     {
+      "en": "5 L",
+      "pt": "5 L",
+      "it": "5 L"
+     },
+     {
+      "en": "20 L",
+      "pt": "20 L",
+      "it": "20 L"
+     },
+     {
+      "en": "60 L",
+      "pt": "60 L",
+      "it": "60 L"
+     },
+     {
+      "en": "120 L",
+      "pt": "120 L",
+      "it": "120 L"
+     }
+    ],
+    "price": [
+     3990,
+     89990
+    ],
+    "tags": [
+     "peixes"
+    ],
+    "perishable": false,
+    "weight": 1
+   }
+  },
+  {
+   "id": 58,
+   "parentId": 56,
+   "name": {
+    "en": "Filters & Pumps",
+    "pt": "Filtros e bombas",
+    "it": "Filtri e pompe"
+   },
+   "attributes": [],
+   "relations": [
+    {
+     "kind": "compatible_with",
+     "targetId": 57
+    }
+   ],
+   "leaf": {
+    "nouns": [
+     {
+      "en": "Canister Filter",
+      "pt": "Filtro Externo",
+      "it": "Filtro Esterno"
+     },
+     {
+      "en": "Internal Filter",
+      "pt": "Filtro Interno",
+      "it": "Filtro Interno"
+     },
+     {
+      "en": "Air Pump",
+      "pt": "Bomba de Ar",
+      "it": "Pompa d’Aria"
+     },
+     {
+      "en": "Heater",
+      "pt": "Termostato",
+      "it": "Termoriscaldatore"
+     }
+    ],
+    "variants": [
+     {
+      "en": "110 V",
+      "pt": "110 V",
+      "it": "110 V"
+     },
+     {
+      "en": "220 V",
+      "pt": "220 V",
+      "it": "220 V"
+     },
+     {
+      "en": "Dual Voltage",
+      "pt": "Bivolt",
+      "it": "Doppia Tensione"
+     }
+    ],
+    "sizes": [
+     {
+      "en": "up to 50 L",
+      "pt": "até 50 L",
+      "it": "fino a 50 L"
+     },
+     {
+      "en": "up to 150 L",
+      "pt": "até 150 L",
+      "it": "fino a 150 L"
+     },
+     {
+      "en": "up to 300 L",
+      "pt": "até 300 L",
+      "it": "fino a 300 L"
+     }
+    ],
+    "price": [
+     2990,
+     39990
+    ],
+    "tags": [
+     "peixes"
+    ],
+    "perishable": false,
+    "weight": 1
+   }
+  },
+  {
+   "id": 59,
+   "parentId": 56,
+   "name": {
+    "en": "Terrariums",
+    "pt": "Terrários",
+    "it": "Terrari"
+   },
+   "attributes": [],
+   "relations": [],
+   "leaf": {
+    "nouns": [
+     {
+      "en": "Terrarium",
+      "pt": "Terrário",
+      "it": "Terrario"
+     },
+     {
+      "en": "UVB Bulb",
+      "pt": "Lâmpada UVB",
+      "it": "Lampada UVB"
+     },
+     {
+      "en": "Heat Mat",
+      "pt": "Placa Aquecedora",
+      "it": "Tappetino Riscaldante"
+     },
+     {
+      "en": "Substrate",
+      "pt": "Substrato",
+      "it": "Substrato"
+     }
+    ],
+    "variants": [
+     {
+      "en": "Glass",
+      "pt": "Vidro",
+      "it": "Vetro"
+     },
+     {
+      "en": "Desert",
+      "pt": "Deserto",
+      "it": "Desertico"
+     },
+     {
+      "en": "Tropical",
+      "pt": "Tropical",
+      "it": "Tropicale"
+     }
+    ],
+    "sizes": [
+     {
+      "en": "S",
+      "pt": "P",
+      "it": "S"
+     },
+     {
+      "en": "M",
+      "pt": "M",
+      "it": "M"
+     },
+     {
+      "en": "L",
+      "pt": "G",
+      "it": "L"
+     }
+    ],
+    "price": [
+     2990,
+     69990
+    ],
+    "tags": [
+     "repteis"
+    ],
+    "perishable": false,
+    "weight": 1
+   }
+  },
+  {
+   "id": 60,
+   "parentId": 56,
+   "name": {
+    "en": "Cages & Aviaries",
+    "pt": "Gaiolas e viveiros",
+    "it": "Gabbie e voliere"
+   },
+   "attributes": [],
+   "relations": [],
+   "leaf": {
+    "nouns": [
+     {
+      "en": "Cage",
+      "pt": "Gaiola",
+      "it": "Gabbia"
+     },
+     {
+      "en": "Aviary",
+      "pt": "Viveiro",
+      "it": "Voliera"
+     },
+     {
+      "en": "Perch",
+      "pt": "Poleiro",
+      "it": "Posatoio"
+     },
+     {
+      "en": "Bird Waterer",
+      "pt": "Bebedouro para Aves",
+      "it": "Abbeveratoio per Uccelli"
+     },
+     {
+      "en": "Small Animal Hideout",
+      "pt": "Casinha para Roedor",
+      "it": "Casetta per Roditori"
+     }
+    ],
+    "variants": [
+     {
+      "en": "Painted",
+      "pt": "Pintada",
+      "it": "Verniciata"
+     },
+     {
+      "en": "Galvanized",
+      "pt": "Galvanizada",
+      "it": "Zincata"
+     },
+     {
+      "en": "Stainless Steel",
+      "pt": "Inox",
+      "it": "Inox"
+     }
+    ],
+    "sizes": [
+     {
+      "en": "S",
+      "pt": "P",
+      "it": "S"
+     },
+     {
+      "en": "M",
+      "pt": "M",
+      "it": "M"
+     },
+     {
+      "en": "L",
+      "pt": "G",
+      "it": "L"
+     }
+    ],
+    "price": [
+     1990,
+     49990
+    ],
+    "tags": [
+     "aves",
+     "roedores"
+    ],
+    "perishable": false,
+    "weight": 1
+   }
+  }
+ ]
+}

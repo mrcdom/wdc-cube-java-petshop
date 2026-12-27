@@ -1,8 +1,9 @@
 package br.com.wdc.petshop.domain.visit;
 
+import java.time.LocalDateTime;
+
 import br.com.wdc.petshop.domain.TranslatedText;
 import br.com.wdc.petshop.domain.user.User;
-import java.time.LocalDateTime;
 
 /** A change of a visit's status: a child of the visit, written with it. */
 public class VisitEvent {

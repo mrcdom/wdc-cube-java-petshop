@@ -1,0 +1,244 @@
+package br.com.wdc.petshop.persistence.repository;
+
+import static br.com.wdc.petshop.persistence.scheme.Tables.EN_PRODUCT;
+import static br.com.wdc.petshop.persistence.scheme.Tables.EN_STOCK_LEVEL;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+import org.jooq.Condition;
+import org.jooq.DSLContext;
+import org.jooq.Record1;
+import org.jooq.Select;
+import org.jooq.SortField;
+import org.jooq.impl.DSL;
+
+import br.com.wdc.framework.domain.exception.InvalidRequestException;
+import br.com.wdc.framework.domain.repository.Repository;
+import br.com.wdc.framework.domain.repository.RowCap;
+import br.com.wdc.framework.jooq.CriterionTranslator;
+import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
+import br.com.wdc.framework.jooq.JsonQuery;
+import br.com.wdc.framework.jooq.JsonQueryBuilder;
+import br.com.wdc.petshop.domain.stocklevel.StockLevel;
+import br.com.wdc.petshop.domain.stocklevel.StockLevelCriteria;
+import br.com.wdc.petshop.domain.stocklevel.StockLevelRepository;
+import br.com.wdc.petshop.domain.stocklevel.StockTotals;
+import br.com.wdc.petshop.persistence.scheme.tables.EnStockLevel;
+
+/**
+ * The stock levels over jOOQ, by product then unit. Every write keeps the sums of the product's levels on the product
+ * ({@code STOCK_TOTAL}, {@code MINIMUM_TOTAL}) in the same transaction.
+ */
+public class StockLevelRepositoryImpl extends BaseRepositoryImpl implements StockLevelRepository {
+
+    // @formatter:off
+    public static final JsonQuery<StockLevel, EnStockLevel> QUERY = new JsonQueryBuilder<StockLevel, EnStockLevel>()
+            .setAlias("sl")
+            .setBeanFactory(StockLevel::new)
+            .setTableFactory(EN_STOCK_LEVEL::as)
+            .setDSLContextSupplier(StockLevelRepositoryImpl::dsl)
+            .setOrdering(StockLevelRepositoryImpl::orderingOf)
+            .addI32("quantity", l -> l.quantity(), (l, v) -> l.withQuantity(v), t -> t.QUANTITY)
+            .addI32("minimum",  l -> l.minimum(),  (l, v) -> l.withMinimum(v),  t -> t.MINIMUM)
+            .addStr("batch",    l -> l.batch(),    (l, v) -> l.withBatch(v),    t -> t.BATCH)
+            .addDay("expires",  l -> l.expires(),  (l, v) -> l.withExpires(v),  t -> t.EXPIRES)
+            .lazy(qb -> qb
+                    .addBeanField("product", l -> l.product(), (l, v) -> l.withProduct(v), ProductRepositoryImpl.QUERY,
+                            cq -> cq.where()
+                                    .and(cq.getChildTable().ID.eq(cq.getSuperTable().PRODUCT_ID))
+                                    .and(ProductRepositoryImpl.applyConditions(cq)),
+                            key -> key.addI64("id", t -> t.PRODUCT_ID))
+                    .addBeanField("unit", l -> l.unit(), (l, v) -> l.withUnit(v), UnitRepositoryImpl.QUERY,
+                            cq -> cq.where()
+                                    .and(cq.getChildTable().ID.eq(cq.getSuperTable().UNIT_ID))
+                                    .and(UnitRepositoryImpl.applyConditions(cq)),
+                            key -> key.addI64("id", t -> t.UNIT_ID)))
+            .build();
+    // @formatter:on
+
+    public static List<SortField<?>> orderingOf(EnStockLevel t, Object criteria) {
+        return List.of(t.PRODUCT_ID.asc(), t.UNIT_ID.asc());
+    }
+
+    public static Condition applyConditions(JsonChildQueryBuilder<?, EnStockLevel> cq) {
+        if (cq.getCriteria() instanceof StockLevelCriteria criteria) {
+            return new ApplyConditions(cq.getChildTable()).apply(criteria);
+        }
+        return DSL.noCondition();
+    }
+
+    @Override
+    public int count(StockLevelCriteria criteria) {
+        return dsl().selectCount()
+                .from(EN_STOCK_LEVEL)
+                .where(new ApplyConditions(EN_STOCK_LEVEL).apply(criteria))
+                .fetchOne()
+                .value1();
+    }
+
+    @Override
+    public List<StockLevel> fetch(StockLevelCriteria criteria, int offset, int limit) {
+        var queryLimit = RowCap.queryLimit(offset, limit);
+        var projection = criteria != null && criteria.projection() != null ? criteria.projection() : newProjection();
+        return RowCap.fetched(limit, QUERY.fetchToList(projection, (t, q, ctx) -> {
+            var step = q.where(new ApplyConditions(t).apply(criteria));
+            step.orderBy(orderingOf(t, criteria));
+            step.limit(queryLimit);
+            if (offset > 0) {
+                step.offset(offset);
+            }
+        }));
+    }
+
+    @Override
+    public boolean insert(StockLevel level) {
+        var key = requireKey(level.key(), "insert of StockLevel");
+        var dsl = dsl();
+        var inserted = dsl.insertInto(EN_STOCK_LEVEL)
+                .set(EN_STOCK_LEVEL.PRODUCT_ID, key.productId())
+                .set(EN_STOCK_LEVEL.UNIT_ID, key.unitId())
+                .set(EN_STOCK_LEVEL.QUANTITY, level.quantity() == null ? 0 : level.quantity())
+                .set(EN_STOCK_LEVEL.MINIMUM, level.minimum() == null ? 0 : level.minimum())
+                .set(EN_STOCK_LEVEL.BATCH, level.batch() == null ? "" : level.batch())
+                .set(EN_STOCK_LEVEL.EXPIRES, level.expires())
+                .execute() > 0;
+        if (inserted) {
+            refreshTotals(dsl, DSL.select(DSL.val(key.productId())));
+        }
+        return inserted;
+    }
+
+    @Override
+    public boolean update(StockLevel newBean, StockLevel oldBean, StockLevel projection) {
+        if (newBean == null) {
+            throw new InvalidRequestException("update of StockLevel without the new state");
+        }
+        var key = requireKey(newBean.key(), "update of StockLevel");
+        if (projection == null) {
+            projection = newProjection();
+            if (oldBean == null) {
+                oldBean = new StockLevel();
+            }
+        }
+        var dsl = dsl();
+        var step = dsl.update(EN_STOCK_LEVEL)
+                .set(EN_STOCK_LEVEL.PRODUCT_ID, key.productId());
+        var changes = false;
+        var totals = false;
+        if (Repository.changed(newBean, oldBean, projection, StockLevel::quantity)) {
+            step.set(EN_STOCK_LEVEL.QUANTITY, newBean.quantity());
+            changes = totals = true;
+        }
+        if (Repository.changed(newBean, oldBean, projection, StockLevel::minimum)) {
+            step.set(EN_STOCK_LEVEL.MINIMUM, newBean.minimum());
+            changes = totals = true;
+        }
+        if (Repository.changed(newBean, oldBean, projection, StockLevel::batch)) {
+            step.set(EN_STOCK_LEVEL.BATCH, newBean.batch() == null ? "" : newBean.batch());
+            changes = true;
+        }
+        if (Repository.changed(newBean, oldBean, projection, StockLevel::expires)) {
+            step.set(EN_STOCK_LEVEL.EXPIRES, newBean.expires());
+            changes = true;
+        }
+        var updated = changes && step.where(EN_STOCK_LEVEL.PRODUCT_ID.eq(key.productId()), EN_STOCK_LEVEL.UNIT_ID.eq(
+                key.unitId()))
+                .execute() > 0;
+        if (updated && totals) {
+            refreshTotals(dsl, DSL.select(DSL.val(key.productId())));
+        }
+        return updated;
+    }
+
+    /** Needs a criterion. */
+    @Override
+    public int delete(StockLevelCriteria criteria) {
+        requireFilter("StockLevel", criteria);
+        var dsl = dsl();
+        var where = new ApplyConditions(EN_STOCK_LEVEL).apply(criteria);
+        var products = dsl.selectDistinct(EN_STOCK_LEVEL.PRODUCT_ID)
+                .from(EN_STOCK_LEVEL)
+                .where(where)
+                .fetch(EN_STOCK_LEVEL.PRODUCT_ID);
+        var deleted = dsl.deleteFrom(EN_STOCK_LEVEL)
+                .where(where)
+                .execute();
+        if (deleted > 0) {
+            dsl.update(EN_PRODUCT)
+                    .set(EN_PRODUCT.STOCK_TOTAL, totalOf(false))
+                    .set(EN_PRODUCT.MINIMUM_TOTAL, totalOf(true))
+                    .where(EN_PRODUCT.ID.in(products))
+                    .execute();
+        }
+        return deleted;
+    }
+
+    @Override
+    public List<StockTotals> totalsByProduct(StockLevelCriteria criteria) {
+        var t = EN_STOCK_LEVEL.as("totals_l");
+        var rows = dsl().select(t.PRODUCT_ID, DSL.sum(t.QUANTITY), DSL.sum(t.MINIMUM), DSL.sum(DSL.greatest(t.QUANTITY,
+                DSL.inline(0))))
+                .from(t)
+                .where(new ApplyConditions(t).apply(criteria))
+                .groupBy(t.PRODUCT_ID)
+                .orderBy(t.PRODUCT_ID.asc())
+                .fetch();
+        var out = new ArrayList<StockTotals>(rows.size());
+        for (var row : rows) {
+            out.add(new StockTotals(row.value1(), row.value2()
+                    .longValue(),
+                    row.value3()
+                            .longValue(),
+                    row.value4()
+                            .longValue()));
+        }
+        return out;
+    }
+
+    // :: The product's sums
+
+    /** The sum of the levels' quantities (or minimums) of {@code EN_PRODUCT}'s row; 0 without levels. */
+    private static org.jooq.Field<Integer> totalOf(boolean minimum) {
+        var l = EN_STOCK_LEVEL.as("total_l");
+        return DSL.field(DSL.select(DSL.coalesce(DSL.sum(minimum ? l.MINIMUM : l.QUANTITY), DSL.inline(
+                java.math.BigDecimal.ZERO))
+                .cast(Integer.class))
+                .from(l)
+                .where(l.PRODUCT_ID.eq(EN_PRODUCT.ID)));
+    }
+
+    /** Writes again the sums of the products {@code productIds} selects. */
+    static void refreshTotals(DSLContext dsl, Select<? extends Record1<Long>> productIds) {
+        dsl.update(EN_PRODUCT)
+                .set(EN_PRODUCT.STOCK_TOTAL, totalOf(false))
+                .set(EN_PRODUCT.MINIMUM_TOTAL, totalOf(true))
+                .where(EN_PRODUCT.ID.in(productIds))
+                .execute();
+    }
+
+    static final class ApplyConditions {
+
+        private final EnStockLevel t;
+
+        ApplyConditions(EnStockLevel t) {
+            this.t = t;
+        }
+
+        Condition apply(StockLevelCriteria criteria) {
+            if (criteria == null) {
+                return DSL.noCondition();
+            }
+            var alert = DSL.field(this.t.QUANTITY.le(0)
+                    .or(this.t.QUANTITY.lt(this.t.MINIMUM)));
+            return CriterionTranslator.and(Arrays.asList(
+                    CriterionTranslator.translate(this.t.PRODUCT_ID, criteria.productId()),
+                    CriterionTranslator.translate(this.t.UNIT_ID, criteria.unitId()),
+                    CriterionTranslator.translate(this.t.QUANTITY, criteria.quantity()),
+                    CriterionTranslator.translate(this.t.EXPIRES, criteria.expires()),
+                    criteria.hasAlert() ? CriterionTranslator.translate(alert, criteria.alert()) : DSL.noCondition(),
+                    CriterionTranslator.anyOf(criteria.anyOf(), this::apply)));
+        }
+    }
+}

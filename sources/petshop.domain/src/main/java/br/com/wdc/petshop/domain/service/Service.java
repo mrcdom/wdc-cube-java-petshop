@@ -1,7 +1,8 @@
 package br.com.wdc.petshop.domain.service;
 
-import br.com.wdc.framework.commons.serialization.KeyedEntity;
 import java.util.List;
+
+import br.com.wdc.framework.commons.serialization.KeyedEntity;
 
 /** A service of the schedule: a bath, a grooming, a consultation, ... */
 public class Service implements KeyedEntity {

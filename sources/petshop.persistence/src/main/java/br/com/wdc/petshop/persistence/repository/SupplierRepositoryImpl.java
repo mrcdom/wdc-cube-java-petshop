@@ -1,0 +1,230 @@
+package br.com.wdc.petshop.persistence.repository;
+
+import static br.com.wdc.petshop.persistence.scheme.Sequences.SQ_SUPPLIER;
+import static br.com.wdc.petshop.persistence.scheme.Tables.EN_PRODUCT;
+import static br.com.wdc.petshop.persistence.scheme.Tables.EN_SUPPLIER;
+import static br.com.wdc.petshop.persistence.scheme.Tables.EN_SUPPLIER_CONTACT;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+
+import org.jooq.Condition;
+import org.jooq.Field;
+import org.jooq.SortField;
+import org.jooq.impl.DSL;
+
+import br.com.wdc.framework.domain.exception.InvalidRequestException;
+import br.com.wdc.framework.domain.repository.Repository;
+import br.com.wdc.framework.domain.repository.RowCap;
+import br.com.wdc.framework.jooq.CriterionTranslator;
+import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
+import br.com.wdc.framework.jooq.JsonQuery;
+import br.com.wdc.framework.jooq.JsonQueryBuilder;
+import br.com.wdc.petshop.domain.supplier.Supplier;
+import br.com.wdc.petshop.domain.supplier.SupplierContact;
+import br.com.wdc.petshop.domain.supplier.SupplierCriteria;
+import br.com.wdc.petshop.domain.supplier.SupplierRepository;
+import br.com.wdc.petshop.persistence.scheme.tables.EnSupplier;
+import br.com.wdc.petshop.persistence.scheme.tables.EnSupplierContact;
+
+/** The suppliers over jOOQ: the contacts an owned child list; by key; the search folded. */
+public class SupplierRepositoryImpl extends BaseRepositoryImpl implements SupplierRepository {
+
+    // @formatter:off
+    /** A supplier's contacts, in order. */
+    static final JsonQuery<SupplierContact, EnSupplierContact> CONTACTS = new JsonQueryBuilder<SupplierContact, EnSupplierContact>()
+            .setAlias("sct")
+            .setBeanFactory(SupplierContact::new)
+            .setTableFactory(EN_SUPPLIER_CONTACT::as)
+            .setDSLContextSupplier(SupplierRepositoryImpl::dsl)
+            .setOrdering((t, criteria) -> List.of(t.POSITION.asc()))
+            .addI32("position", c -> c.position(), (c, v) -> c.withPosition(v), t -> t.POSITION)
+            .addStr("name",     c -> c.name(),     (c, v) -> c.withName(v),     t -> t.NAME)
+            .addStr("phone",    c -> c.phone(),    (c, v) -> c.withPhone(v),    t -> t.PHONE)
+            .addStr("email",    c -> c.email(),    (c, v) -> c.withEmail(v),    t -> t.EMAIL)
+            .build();
+
+    public static final JsonQuery<Supplier, EnSupplier> QUERY = new JsonQueryBuilder<Supplier, EnSupplier>()
+            .setAlias("su")
+            .setBeanFactory(Supplier::new)
+            .setTableFactory(EN_SUPPLIER::as)
+            .setDSLContextSupplier(SupplierRepositoryImpl::dsl)
+            .setOrdering(SupplierRepositoryImpl::orderingOf)
+            .addI64("id",           s -> s.id(),           (s, v) -> s.withId(v),           t -> t.ID)
+            .addStr("name",         s -> s.name(),         (s, v) -> s.withName(v),         t -> t.NAME)
+            .addStr("cnpj",         s -> s.cnpj(),         (s, v) -> s.withCnpj(v),         t -> t.CNPJ)
+            .addI32("leadDays",     s -> s.leadDays(),     (s, v) -> s.withLeadDays(v),     t -> t.LEAD_DAYS)
+            // derived, read-only
+            .addI32("productCount", s -> s.productCount(), (s, v) -> s.withProductCount(v), t -> productCountOf(t))
+            .lazy(qb -> qb
+                    .addBeanListField("contacts", s -> s.contacts(), (s, v) -> s.withContacts(v), CONTACTS,
+                            cq -> cq.where()
+                                    .and(cq.getChildTable().SUPPLIER_ID.eq(cq.getSuperTable().ID)))
+                    .addBeanListField("products", s -> s.products(), (s, v) -> s.withProducts(v), ProductRepositoryImpl.QUERY,
+                            cq -> cq.where()
+                                    .and(cq.getChildTable().SUPPLIER_ID.eq(cq.getSuperTable().ID))
+                                    .and(ProductRepositoryImpl.applyConditions(cq))))
+            .build();
+    // @formatter:on
+
+    private static final OwnedChildren<org.jooq.Record> OWNED_CONTACTS = new OwnedChildren<>(EN_SUPPLIER_CONTACT,
+            EN_SUPPLIER_CONTACT.SUPPLIER_ID, EN_SUPPLIER_CONTACT.POSITION);
+
+    /** How many products the supplier in row {@code t} supplies. */
+    static Field<Integer> productCountOf(EnSupplier t) {
+        var p = EN_PRODUCT.as("supplier_count_p");
+        return DSL.field(DSL.selectCount()
+                .from(p)
+                .where(p.SUPPLIER_ID.eq(t.ID)));
+    }
+
+    public static List<SortField<?>> orderingOf(EnSupplier t, Object criteria) {
+        return List.of(t.ID.asc());
+    }
+
+    public static Condition applyConditions(JsonChildQueryBuilder<?, EnSupplier> cq) {
+        if (cq.getCriteria() instanceof SupplierCriteria criteria) {
+            return new ApplyConditions(cq.getChildTable()).apply(criteria);
+        }
+        return DSL.noCondition();
+    }
+
+    @Override
+    public int count(SupplierCriteria criteria) {
+        return dsl().selectCount()
+                .from(EN_SUPPLIER)
+                .where(new ApplyConditions(EN_SUPPLIER).apply(criteria))
+                .fetchOne()
+                .value1();
+    }
+
+    @Override
+    public List<Supplier> fetch(SupplierCriteria criteria, int offset, int limit) {
+        var queryLimit = RowCap.queryLimit(offset, limit);
+        var projection = criteria != null && criteria.projection() != null ? criteria.projection() : newProjection();
+        return RowCap.fetched(limit, QUERY.fetchToList(projection, (t, q, ctx) -> {
+            var step = q.where(new ApplyConditions(t).apply(criteria));
+            step.orderBy(orderingOf(t, criteria));
+            step.limit(queryLimit);
+            if (offset > 0) {
+                step.offset(offset);
+            }
+        }));
+    }
+
+    @Override
+    public boolean insert(Supplier supplier) {
+        var dsl = dsl();
+        if (supplier.id() == null) {
+            supplier.withId(dsl.nextval(SQ_SUPPLIER));
+        }
+        var inserted = dsl.insertInto(EN_SUPPLIER)
+                .set(EN_SUPPLIER.ID, supplier.id())
+                .set(EN_SUPPLIER.NAME, supplier.name())
+                .set(EN_SUPPLIER.CNPJ, supplier.cnpj())
+                .set(EN_SUPPLIER.LEAD_DAYS, supplier.leadDays())
+                .execute() > 0;
+        if (inserted) {
+            OWNED_CONTACTS.insert(dsl, supplier.id(), supplier.contacts(), SupplierRepositoryImpl::contactRow);
+        }
+        return inserted;
+    }
+
+    @Override
+    public boolean update(Supplier newBean, Supplier oldBean, Supplier projection) {
+        if (newBean == null) {
+            throw new InvalidRequestException("update of Supplier without the new state");
+        }
+        var id = requireKey(newBean.id(), "update of Supplier");
+        if (projection == null) {
+            projection = newProjection();
+            if (oldBean == null) {
+                oldBean = new Supplier();
+            }
+        }
+        var dsl = dsl();
+        var step = dsl.update(EN_SUPPLIER)
+                .set(EN_SUPPLIER.ID, id);
+        var changes = false;
+        if (Repository.changed(newBean, oldBean, projection, Supplier::name)) {
+            step.set(EN_SUPPLIER.NAME, newBean.name());
+            changes = true;
+        }
+        if (Repository.changed(newBean, oldBean, projection, Supplier::cnpj)) {
+            step.set(EN_SUPPLIER.CNPJ, newBean.cnpj());
+            changes = true;
+        }
+        if (Repository.changed(newBean, oldBean, projection, Supplier::leadDays)) {
+            step.set(EN_SUPPLIER.LEAD_DAYS, newBean.leadDays());
+            changes = true;
+        }
+        var updated = changes && step.where(EN_SUPPLIER.ID.eq(id))
+                .execute() > 0;
+        if (projection.contacts() != null && !Objects.equals(contactsOf(newBean), contactsOf(oldBean))) {
+            OWNED_CONTACTS.replace(dsl, id, newBean.contacts(), SupplierRepositoryImpl::contactRow);
+            updated = true;
+        }
+        return updated;
+    }
+
+    /** Needs a criterion; takes the contacts along. The caller checks the products and the orders first. */
+    @Override
+    public int delete(SupplierCriteria criteria) {
+        requireFilter("Supplier", criteria);
+        var dsl = dsl();
+        var where = new ApplyConditions(EN_SUPPLIER).apply(criteria);
+        OWNED_CONTACTS.deleteOf(dsl, DSL.select(EN_SUPPLIER.ID)
+                .from(EN_SUPPLIER)
+                .where(where));
+        return dsl.deleteFrom(EN_SUPPLIER)
+                .where(where)
+                .execute();
+    }
+
+    private static Map<Field<?>, Object> contactRow(SupplierContact contact, Integer position) {
+        return Map.of(EN_SUPPLIER_CONTACT.NAME, contact.name(), EN_SUPPLIER_CONTACT.PHONE, contact.phone() == null ? ""
+                : contact.phone(), EN_SUPPLIER_CONTACT.EMAIL, contact.email() == null ? "" : contact.email());
+    }
+
+    private static List<String> contactsOf(Supplier supplier) {
+        return supplier.contacts() == null ? null : supplier.contacts()
+                .stream()
+                .map(c -> c.name() + "~" + c.phone() + "~" + c.email())
+                .toList();
+    }
+
+    static final class ApplyConditions {
+
+        private final EnSupplier t;
+
+        ApplyConditions(EnSupplier t) {
+            this.t = t;
+        }
+
+        Condition apply(SupplierCriteria criteria) {
+            if (criteria == null) {
+                return DSL.noCondition();
+            }
+            return CriterionTranslator.and(Arrays.asList(
+                    CriterionTranslator.translate(this.t.ID, criteria.supplierId()),
+                    CriterionTranslator.translate(this.t.NAME, criteria.name()),
+                    CriterionTranslator.translate(this.t.CNPJ, criteria.cnpj()),
+                    search(criteria),
+                    CriterionTranslator.anyOf(criteria.anyOf(), this::apply)));
+        }
+
+        private Condition search(SupplierCriteria criteria) {
+            return FoldedWords.of(criteria.search(), word -> {
+                var c = EN_SUPPLIER_CONTACT.as("search_sc");
+                return List.of(
+                        FoldedWords.containsFolded(this.t.NAME, word),
+                        FoldedWords.containsFolded(this.t.CNPJ, word),
+                        DSL.exists(DSL.selectOne()
+                                .from(c)
+                                .where(c.SUPPLIER_ID.eq(this.t.ID), FoldedWords.containsFolded(c.NAME, word))));
+            });
+        }
+    }
+}

@@ -6,6 +6,9 @@ package br.com.wdc.petshop.persistence.scheme;
 
 
 import br.com.wdc.petshop.persistence.scheme.tables.EnBreed;
+import br.com.wdc.petshop.persistence.scheme.tables.EnCategory;
+import br.com.wdc.petshop.persistence.scheme.tables.EnCategoryAttribute;
+import br.com.wdc.petshop.persistence.scheme.tables.EnCategoryRelation;
 import br.com.wdc.petshop.persistence.scheme.tables.EnCustomer;
 import br.com.wdc.petshop.persistence.scheme.tables.EnCustomerPhone;
 import br.com.wdc.petshop.persistence.scheme.tables.EnDemoMeta;
@@ -13,9 +16,14 @@ import br.com.wdc.petshop.persistence.scheme.tables.EnMedicalNote;
 import br.com.wdc.petshop.persistence.scheme.tables.EnPet;
 import br.com.wdc.petshop.persistence.scheme.tables.EnPetPhoto;
 import br.com.wdc.petshop.persistence.scheme.tables.EnPetWeight;
+import br.com.wdc.petshop.persistence.scheme.tables.EnProduct;
+import br.com.wdc.petshop.persistence.scheme.tables.EnProductTag;
 import br.com.wdc.petshop.persistence.scheme.tables.EnService;
 import br.com.wdc.petshop.persistence.scheme.tables.EnServicePrice;
 import br.com.wdc.petshop.persistence.scheme.tables.EnSpecies;
+import br.com.wdc.petshop.persistence.scheme.tables.EnStockLevel;
+import br.com.wdc.petshop.persistence.scheme.tables.EnSupplier;
+import br.com.wdc.petshop.persistence.scheme.tables.EnSupplierContact;
 import br.com.wdc.petshop.persistence.scheme.tables.EnUnit;
 import br.com.wdc.petshop.persistence.scheme.tables.EnUnitHoliday;
 import br.com.wdc.petshop.persistence.scheme.tables.EnUnitHours;
@@ -32,6 +40,12 @@ public class Tables {
 
     public static final EnBreed EN_BREED = EnBreed.EN_BREED;
 
+    public static final EnCategory EN_CATEGORY = EnCategory.EN_CATEGORY;
+
+    public static final EnCategoryAttribute EN_CATEGORY_ATTRIBUTE = EnCategoryAttribute.EN_CATEGORY_ATTRIBUTE;
+
+    public static final EnCategoryRelation EN_CATEGORY_RELATION = EnCategoryRelation.EN_CATEGORY_RELATION;
+
     public static final EnCustomer EN_CUSTOMER = EnCustomer.EN_CUSTOMER;
 
     public static final EnCustomerPhone EN_CUSTOMER_PHONE = EnCustomerPhone.EN_CUSTOMER_PHONE;
@@ -46,11 +60,21 @@ public class Tables {
 
     public static final EnPetWeight EN_PET_WEIGHT = EnPetWeight.EN_PET_WEIGHT;
 
+    public static final EnProduct EN_PRODUCT = EnProduct.EN_PRODUCT;
+
+    public static final EnProductTag EN_PRODUCT_TAG = EnProductTag.EN_PRODUCT_TAG;
+
     public static final EnService EN_SERVICE = EnService.EN_SERVICE;
 
     public static final EnServicePrice EN_SERVICE_PRICE = EnServicePrice.EN_SERVICE_PRICE;
 
     public static final EnSpecies EN_SPECIES = EnSpecies.EN_SPECIES;
+
+    public static final EnStockLevel EN_STOCK_LEVEL = EnStockLevel.EN_STOCK_LEVEL;
+
+    public static final EnSupplier EN_SUPPLIER = EnSupplier.EN_SUPPLIER;
+
+    public static final EnSupplierContact EN_SUPPLIER_CONTACT = EnSupplierContact.EN_SUPPLIER_CONTACT;
 
     public static final EnUnit EN_UNIT = EnUnit.EN_UNIT;
 
