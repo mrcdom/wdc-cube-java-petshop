@@ -58,7 +58,7 @@ public class PetRepositoryImpl extends AmbientRepositoryImpl implements PetRepos
             .setDSLContextSupplier(PetRepositoryImpl::dsl)
             .setOrdering((t, criteria) -> List.of(t.POSITION.asc()))
             .addI32("position", w -> w.position(), (w, v) -> w.withPosition(v), t -> t.POSITION)
-            .addLd ("date",     w -> w.date(),     (w, v) -> w.withDate(v),     t -> t.WEIGHED_ON)
+            .addDay("date",     w -> w.date(),     (w, v) -> w.withDate(v),     t -> t.WEIGHED_ON)
             .addI32("grams",    w -> w.grams(),    (w, v) -> w.withGrams(v),    t -> t.GRAMS)
             .build();
 
@@ -73,7 +73,7 @@ public class PetRepositoryImpl extends AmbientRepositoryImpl implements PetRepos
             .addEnm("size",      p -> p.size(),      (p, v) -> p.withSize(v),      AnimalSize.class, AnimalSize::valueOf, t -> t.SIZE)
             .addEnm("sex",       p -> p.sex(),       (p, v) -> p.withSex(v),       PetSex.class, PetSex::valueOf, t -> t.SEX)
             .addStr("coat",      p -> p.coat(),      (p, v) -> p.withCoat(v),      (t, ctx) -> coatOf(t).read(ctx))
-            .addLd ("birth",     p -> p.birth(),     (p, v) -> p.withBirth(v),     t -> t.BIRTH)
+            .addDay("birth",     p -> p.birth(),     (p, v) -> p.withBirth(v),     t -> t.BIRTH)
             .addBit("neutered",  p -> p.neutered(),  (p, v) -> p.withNeutered(v),  t -> t.NEUTERED)
             .addStr("allergies", p -> p.allergies(), (p, v) -> p.withAllergies(v), (t, ctx) -> allergiesOf(t).read(ctx))
             .lazy(qb -> qb

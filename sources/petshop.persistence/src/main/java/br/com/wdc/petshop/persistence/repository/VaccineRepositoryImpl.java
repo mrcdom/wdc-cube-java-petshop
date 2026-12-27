@@ -41,9 +41,9 @@ public class VaccineRepositoryImpl extends AmbientRepositoryImpl implements Vacc
             .setOrdering(VaccineRepositoryImpl::orderingOf)
             .addI64("id",    v -> v.id(),    (v, x) -> v.withId(x),    t -> t.ID)
             .addStr("name",  v -> v.name(),  (v, x) -> v.withName(x),  (t, ctx) -> nameOf(t).read(ctx))
-            .addLd ("date",  v -> v.date(),  (v, x) -> v.withDate(x),  t -> t.APPLIED_ON)
+            .addDay("date",  v -> v.date(),  (v, x) -> v.withDate(x),  t -> t.APPLIED_ON)
             .addStr("batch", v -> v.batch(), (v, x) -> v.withBatch(x), t -> t.BATCH)
-            .addLd ("next",  v -> v.next(),  (v, x) -> v.withNext(x),  t -> t.NEXT_DOSE)
+            .addDay("next",  v -> v.next(),  (v, x) -> v.withNext(x),  t -> t.NEXT_DOSE)
             .lazy(qb -> qb
                     .addBeanField("pet", v -> v.pet(), (v, x) -> v.withPet(x), PetRepositoryImpl.QUERY,
                             cq -> cq.where()
