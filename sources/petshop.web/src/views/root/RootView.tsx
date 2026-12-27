@@ -2,24 +2,25 @@
 // over everything; and the last unexpected error, as a passing notice.
 import { Show, createEffect, createSignal, onCleanup, type Element } from "solid-js"
 import bridge, { type ViewProps } from "@root/bridge"
-import { RootEmitter } from "@root/generated/contract/presenter/RootScope"
+import { RootEmitter, type RootState } from "@root/generated/contract/presenter/RootScope"
 import { tm } from "@root/i18n"
+import { type Draw, drawView } from "../draw"
 
 /** How long a notice of an unexpected error stays. */
-const TOAST_MS = 6000
+export const TOAST_MS = 6000
 
-export function RootView(props: ViewProps): Element {
-  const { scope } = bridge.bindView(props, RootEmitter)
+export function RootScreen(props: { scope: RootState; draw: Draw }): Element {
+  const s = props.scope
   const [toast, setToast] = createSignal<string>()
-  let shown = scope.errorSeq ?? 0
+  let shown = s.errorSeq ?? 0
   let timer: ReturnType<typeof setTimeout> | undefined
   // each new count is a new error, even with the same text: shown once
   createEffect(
-    () => scope.errorSeq ?? 0,
+    () => s.errorSeq ?? 0,
     (seq) => {
       if (seq === shown) return
       shown = seq
-      setToast(tm(scope.errorMessage))
+      setToast(tm(s.errorMessage))
       clearTimeout(timer)
       timer = setTimeout(() => setToast(undefined), TOAST_MS)
     },
@@ -27,9 +28,9 @@ export function RootView(props: ViewProps): Element {
   onCleanup(() => clearTimeout(timer))
   return (
     <div class="root">
-      {bridge.createView(scope.contentViewId)}
-      {bridge.createView(scope.modalViewId)}
-      {bridge.createView(scope.dialogViewId)}
+      {props.draw(s.contentViewId)}
+      {props.draw(s.modalViewId)}
+      {props.draw(s.dialogViewId)}
       <Show when={toast()}>
         <div class="toast" role="alert">
           {toast()}
@@ -37,4 +38,9 @@ export function RootView(props: ViewProps): Element {
       </Show>
     </div>
   )
+}
+
+export function RootView(props: ViewProps): Element {
+  const { scope } = bridge.bindView(props, RootEmitter)
+  return <RootScreen scope={scope} draw={drawView} />
 }

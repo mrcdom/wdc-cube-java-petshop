@@ -69,8 +69,12 @@ curl localhost:8080/health/ready
 ```
 
 - **How it is tested** (ADR 0005): the presenters on the framework's test host (`ShellTest`), each view over scopes its
-  test writes (Vitest, once framework request FR-16 lands), one test of the server's composition over the WebSocket
+  test writes (`cd sources/petshop.web && pnpm test`), one test of the server's composition over the WebSocket
   (`RemoteHostTest`). Nothing else runs over the transport, which the framework tests.
+- **A view** (ADR 0006): the pure component `XxxScreen` (props `scope: XxxState`, `send: XxxEvents`, a `Pick` of the
+  generated emitter; `draw` when it draws child views), the one-line binding `XxxView`
+  (`<XxxScreen {...bridge.bindView(props, XxxEmitter)} />`), a row in `views/registry.ts`, and its test over a literal
+  state with a recording `send` (`test/support.tsx`).
 - **Tests and the database.** The tests that need a database make one of their own on that server
   (`petshop_test_<random>`) and drop it at the end. `PETSHOP_TEST_PG_URL`, `PETSHOP_TEST_PG_USER` and
   `PETSHOP_TEST_PG_PASSWORD` point them elsewhere. Without a server they fail, and say how to start one; they are

@@ -2,12 +2,21 @@
 // menu and the section's screen.
 import { For, type Element } from "solid-js"
 import bridge, { type ViewProps } from "@root/bridge"
-import { NavItemEmitter, RestrictedEmitter } from "@root/generated/contract/presenter/restricted/RestrictedScope"
+import {
+  NavItemEmitter,
+  type NavItemState,
+  RestrictedEmitter,
+  type RestrictedState,
+} from "@root/generated/contract/presenter/restricted/RestrictedScope"
 import { Button, Icon, Select } from "@root/components/ui"
 import { t, tm } from "@root/i18n"
+import { type Draw, drawView } from "../draw"
 
-export function RestrictedView(props: ViewProps): Element {
-  const { scope: s, send } = bridge.bindView(props, RestrictedEmitter)
+export type RestrictedEvents = Pick<RestrictedEmitter, "onSelectUnit" | "onSignOut" | "onOpenTour" | "onToggleMenu">
+export type NavItemEvents = Pick<NavItemEmitter, "onSelect">
+
+export function RestrictedScreen(props: { scope: RestrictedState; send: RestrictedEvents; draw: Draw }): Element {
+  const s = props.scope
   const units = () => (s.units ?? []).map((unit) => ({ value: String(unit.id), label: unit.label ?? "" }))
   return (
     <div class={["shell", !s.menuExpanded && "shell-collapsed"]}>
@@ -17,7 +26,7 @@ export function RestrictedView(props: ViewProps): Element {
           class="topbar-menu"
           aria-label={s.menuExpanded ? t("shell.collapseMenu") : t("shell.expandMenu")}
           aria-pressed={s.menuExpanded ? "true" : "false"}
-          onClick={() => send.onToggleMenu()}
+          onClick={() => props.send.onToggleMenu()}
         >
           <Icon name="menu" size={20} />
         </button>
@@ -30,11 +39,11 @@ export function RestrictedView(props: ViewProps): Element {
           ariaLabel={t("shell.unit")}
           options={units()}
           value={s.unitId == null ? undefined : String(s.unitId)}
-          onChange={(value) => send.onSelectUnit(Number(value))}
+          onChange={(value) => props.send.onSelectUnit(Number(value))}
           disabled={(s.units ?? []).length < 2}
         />
         <div class="spacer" />
-        <Button variant="on-brand" size="sm" onClick={() => send.onOpenTour()}>
+        <Button variant="on-brand" size="sm" onClick={() => props.send.onOpenTour()}>
           {t("shell.tour")}
         </Button>
         <div class="topbar-user">
@@ -46,34 +55,42 @@ export function RestrictedView(props: ViewProps): Element {
             {s.userName} · {tm(s.profileLabel)}
           </span>
         </div>
-        <Button variant="on-brand" size="sm" icon="logout" onClick={() => send.onSignOut()}>
+        <Button variant="on-brand" size="sm" icon="logout" onClick={() => props.send.onSignOut()}>
           {t("shell.signOut")}
         </Button>
       </header>
       <nav class="sidebar" aria-label={t("shell.sections")}>
-        <For each={s.menuViewIds ?? []}>{(vsid) => bridge.createView(vsid, { collapsed: !s.menuExpanded })}</For>
+        <For each={s.menuViewIds ?? []}>{(vsid) => props.draw(vsid, { collapsed: !s.menuExpanded })}</For>
       </nav>
-      <main class="shell-body">{bridge.createView(s.contentViewId)}</main>
+      <main class="shell-body">{props.draw(s.contentViewId)}</main>
     </div>
   )
 }
 
 /** An item of the menu: not a link of its own, the section is where the shell's action goes. */
-export function NavItemView(props: ViewProps & { collapsed?: boolean }): Element {
-  const { scope, send } = bridge.bindView(props, NavItemEmitter)
+export function NavItemScreen(props: { scope: NavItemState; send: NavItemEvents; collapsed?: boolean }): Element {
+  const s = props.scope
   return (
     <a
       href="#"
-      class={["nav-item", scope.current && "nav-item-current"]}
-      aria-current={scope.current ? "page" : undefined}
-      title={props.collapsed ? tm(scope.label) : undefined}
+      class={["nav-item", s.current && "nav-item-current"]}
+      aria-current={s.current ? "page" : undefined}
+      title={props.collapsed ? tm(s.label) : undefined}
       onClick={(event) => {
         event.preventDefault()
-        send.onSelect()
+        props.send.onSelect()
       }}
     >
-      <Icon name={scope.icon ?? ""} size={19} />
-      <span class="nav-label">{tm(scope.label)}</span>
+      <Icon name={s.icon ?? ""} size={19} />
+      <span class="nav-label">{tm(s.label)}</span>
     </a>
   )
+}
+
+export function RestrictedView(props: ViewProps): Element {
+  return <RestrictedScreen {...bridge.bindView(props, RestrictedEmitter)} draw={drawView} />
+}
+
+export function NavItemView(props: ViewProps & { collapsed?: boolean }): Element {
+  return <NavItemScreen {...bridge.bindView(props, NavItemEmitter)} collapsed={props.collapsed} />
 }

@@ -25,5 +25,5 @@
       "solid-js": ["./node_modules/solid-js"]
     }
   },
-  "include": ["src"]
+  "include": ["src", "test"]
 }

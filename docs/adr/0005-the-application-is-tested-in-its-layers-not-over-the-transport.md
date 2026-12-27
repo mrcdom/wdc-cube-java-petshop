@@ -27,7 +27,7 @@ The pet shop is tested in its layers:
   (`ShellTest`).
 - **Each view, over scopes the test writes** (Vitest, no server). It covers the variations of state the view can
   receive, and the events it sends. The scopes have the shape of the generated contract, which `GeneratedFilesTest`
-  keeps fresh. This waits for framework request FR-16.
+  keeps fresh. How the views are written for this: ADR 0006.
 - **The server's composition, with one test over the WebSocket** (`RemoteHostTest`). The composition is application
   code: the remote host configured before the API, started on its scheduler, the signing key, the web builds. The
   test checks that a page reaches the first screen.
@@ -39,7 +39,7 @@ Nothing else runs over the transport. What the transport does is the framework's
 
 - The application's tests are fast and need no browser.
 - Together, the presenter tests and the view tests are the end-to-end tests. Without the view tests, what a view
-  draws of a scope is unchecked, so FR-16 is priority 1.
+  draws of a scope is unchecked (ADR 0006).
 - Converting the scopes to the wire (a `Long` becoming a number, a `Message` becoming `{key, args}`, `transient`
   props left out) is the framework's job. The contract's types bind the views' test scopes to it.
 - A failure that only shows with the real pieces together belongs to the framework. Examples: FR-14, the missing

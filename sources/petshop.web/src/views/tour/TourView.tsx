@@ -2,7 +2,7 @@
 // the catalog's (tour.p<n>.*).
 import { For, type Element } from "solid-js"
 import bridge, { type ViewProps } from "@root/bridge"
-import { TourEmitter } from "@root/generated/contract/presenter/restricted/tour/TourScope"
+import { TourEmitter, type TourState } from "@root/generated/contract/presenter/restricted/tour/TourScope"
 import { Button, DialogFrame } from "@root/components/ui"
 import { t, type MessageKey } from "@root/i18n"
 import "./tour.css"
@@ -17,8 +17,11 @@ const PAGES = [
   { icon: "⚙️", color: "#5f9e57", paragraphs: 2 },
 ] as const
 
-export function TourView(props: ViewProps): Element {
-  const { scope: s, send } = bridge.bindView(props, TourEmitter)
+export type TourEvents = Pick<TourEmitter, "onPage" | "onClose">
+
+export function TourScreen(props: { scope: TourState; send: TourEvents }): Element {
+  const s = props.scope
+  const send = props.send
   const page = () => s.page ?? 1
   const count = () => s.pageCount ?? PAGES.length
   const current = () => PAGES[page() - 1] ?? PAGES[0]
@@ -69,4 +72,8 @@ export function TourView(props: ViewProps): Element {
       </article>
     </DialogFrame>
   )
+}
+
+export function TourView(props: ViewProps): Element {
+  return <TourScreen {...bridge.bindView(props, TourEmitter)} />
 }

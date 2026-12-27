@@ -1,52 +1,63 @@
 // The framework's confirmation and alert (framework Dialogs), drawn over the screen.
 import { type Element } from "solid-js"
 import bridge, { type ViewProps } from "@root/bridge"
-import { AlertEmitter } from "@root/generated/contract/br/com/wdc/framework/cube/AlertScope"
-import { ConfirmEmitter } from "@root/generated/contract/br/com/wdc/framework/cube/ConfirmScope"
+import { AlertEmitter, type AlertState } from "@root/generated/contract/br/com/wdc/framework/cube/AlertScope"
+import { ConfirmEmitter, type ConfirmState } from "@root/generated/contract/br/com/wdc/framework/cube/ConfirmScope"
 import { Button, DialogFrame } from "@root/components/ui"
 import { t, tm } from "@root/i18n"
 
-export function ConfirmView(props: ViewProps): Element {
-  const { scope, send } = bridge.bindView(props, ConfirmEmitter)
+export type ConfirmEvents = Pick<ConfirmEmitter, "onYes" | "onNo">
+export type AlertEvents = Pick<AlertEmitter, "onClose">
+
+export function ConfirmScreen(props: { scope: ConfirmState; send: ConfirmEvents }): Element {
   return (
     <DialogFrame
-      title={tm(scope.title) || t("common.notice")}
+      title={tm(props.scope.title) || t("common.notice")}
       size="sm"
       role="alertdialog"
-      onClose={() => send.onNo()}
+      onClose={() => props.send.onNo()}
       footer={
         <>
-          <Button onClick={() => send.onNo()}>{t("common.cancel")}</Button>
-          <Button variant="primary" onClick={() => send.onYes()}>
+          <Button onClick={() => props.send.onNo()}>{t("common.cancel")}</Button>
+          <Button variant="primary" onClick={() => props.send.onYes()}>
             {t("components.ui.ok")}
           </Button>
         </>
       }
     >
-      <p>{tm(scope.message)}</p>
+      <p>{tm(props.scope.message)}</p>
     </DialogFrame>
   )
 }
 
-export function AlertView(props: ViewProps): Element {
-  const { scope, send } = bridge.bindView(props, AlertEmitter)
-  const tone = () => {
-    const severity = (scope.severity ?? "").toLowerCase()
-    return severity === "error" ? "danger" : severity === "warning" ? "warn" : severity === "success" ? "ok" : "info"
-  }
+/** The tone of an alert, by its severity. */
+export function toneOf(severity: string | undefined): "danger" | "warn" | "ok" | "info" {
+  const value = (severity ?? "").toLowerCase()
+  return value === "error" ? "danger" : value === "warning" ? "warn" : value === "success" ? "ok" : "info"
+}
+
+export function AlertScreen(props: { scope: AlertState; send: AlertEvents }): Element {
   return (
     <DialogFrame
-      title={tm(scope.title) || t("common.notice")}
+      title={tm(props.scope.title) || t("common.notice")}
       size="sm"
       role="alertdialog"
-      onClose={() => send.onClose()}
+      onClose={() => props.send.onClose()}
       footer={
-        <Button variant="primary" onClick={() => send.onClose()}>
+        <Button variant="primary" onClick={() => props.send.onClose()}>
           {t("components.ui.ok")}
         </Button>
       }
     >
-      <p class={["alert-message", `tone-${tone()}`]}>{tm(scope.message)}</p>
+      <p class={["alert-message", `tone-${toneOf(props.scope.severity)}`]}>{tm(props.scope.message)}</p>
     </DialogFrame>
   )
+}
+
+export function ConfirmView(props: ViewProps): Element {
+  return <ConfirmScreen {...bridge.bindView(props, ConfirmEmitter)} />
+}
+
+export function AlertView(props: ViewProps): Element {
+  return <AlertScreen {...bridge.bindView(props, AlertEmitter)} />
 }

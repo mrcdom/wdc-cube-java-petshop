@@ -1,0 +1,136 @@
+import { createStore, flush } from "solid-js"
+import { describe, expect, test, vi } from "vitest"
+import type { BrowserScope } from "@root/bridge"
+import type { RootState } from "@root/generated/contract/presenter/RootScope"
+import { type BrowserEvents, BrowserScreen, type Connection } from "@root/views/browser/BrowserView"
+import { RootScreen, TOAST_MS } from "@root/views/root/RootView"
+import { type AlertEvents, AlertScreen, type ConfirmEvents, ConfirmScreen } from "@root/views/dialog/DialogViews"
+import { t } from "@root/i18n"
+import { button, childViews, click, draw, recorder } from "./support"
+
+function connection(stopped = false): Connection & { tries: number } {
+  return {
+    tries: 0,
+    connect() {
+      this.tries++
+    },
+    isStopped: () => stopped,
+  }
+}
+
+describe("the page", () => {
+  test("says it is opening until the first screen comes, then draws it", () => {
+    const [scope, setScope] = createStore<BrowserScope>({})
+    const { send } = recorder<BrowserEvents>()
+    const children = childViews()
+    const host = draw(() => <BrowserScreen scope={scope} send={send} connection={connection()} draw={children.draw} />)
+    expect(host.textContent).toBe(t("connection.starting"))
+    setScope((s) => {
+      s.contentViewId = "7a1c90e4b2d3:1"
+    })
+    flush()
+    expect(host.querySelector("[data-vsid]")?.getAttribute("data-vsid")).toBe("7a1c90e4b2d3:1")
+  })
+
+  test("while the connection is down, says when it tries again, and tries now when asked", () => {
+    const { send } = recorder<BrowserEvents>()
+    const link = connection()
+    const scope: BrowserScope = { contentViewId: "7a1c90e4b2d3:1", error: { numAttempt: 2, delay: 3400 } as never }
+    const host = draw(() => <BrowserScreen scope={scope} send={send} connection={link} draw={childViews().draw} />)
+    const notice = host.querySelector("[role=status]")!
+    expect(notice.textContent).toContain(t("connection.notConnected"))
+    expect(notice.textContent).toContain(t("connection.reconnectingInSeconds", { seconds: "4" }))
+    click(button(host, t("connection.retryNow")))
+    expect(link.tries).toBe(1)
+  })
+
+  test("a wait of minutes is said in minutes; none left is now", () => {
+    const { send } = recorder<BrowserEvents>()
+    const [scope, setScope] = createStore<BrowserScope>({ error: { numAttempt: 60, delay: 120_000 } as never })
+    const host = draw(() => <BrowserScreen scope={scope} send={send} connection={connection()} draw={childViews().draw} />)
+    expect(host.textContent).toContain(t("connection.reconnectingInMinutes", { minutes: "2", seconds: "0" }))
+    setScope((s) => {
+      s.error = { numAttempt: 61, delay: 0 } as never
+    })
+    flush()
+    expect(host.textContent).toContain(t("connection.reconnectingNow"))
+  })
+
+  test("the host's unexpected error, with its cause; its OK goes back", () => {
+    const { send, sent } = recorder<BrowserEvents>()
+    const scope: BrowserScope = { alertMessage: { id: -1, args: ["boom"] } }
+    draw(() => <BrowserScreen scope={scope} send={send} connection={connection()} draw={childViews().draw} />)
+    expect(document.querySelector(".alert-message")?.textContent).toBe(t("error.unexpectedWithCause", { cause: "boom" }))
+    click(button(document, t("components.ui.ok")))
+    expect(sent).toEqual([{ event: "onAlertOk", args: [] }])
+  })
+
+  test("a page the bridge stopped shows the bridge's own text", () => {
+    const { send } = recorder<BrowserEvents>()
+    const scope: BrowserScope = { alertMessage: { id: -1, args: ["This page is out of date."] } }
+    draw(() => <BrowserScreen scope={scope} send={send} connection={connection(true)} draw={childViews().draw} />)
+    expect(document.querySelector(".alert-message")?.textContent).toBe("This page is out of date.")
+  })
+})
+
+describe("the page's body", () => {
+  test("draws the content, the dialog place and the dialogs, each where its scope names it", () => {
+    const children = childViews()
+    const scope: RootState = { contentViewId: "e93a0b7c4d58:2", modalViewId: "a8c35f02e7d1:5", dialogViewId: undefined }
+    draw(() => <RootScreen scope={scope} draw={children.draw} />)
+    expect(children.drawn.map((child) => child.vsid)).toEqual(["e93a0b7c4d58:2", "a8c35f02e7d1:5"])
+  })
+
+  test("shows each new unexpected error once, the same text again included, and lets it go", () => {
+    vi.useFakeTimers()
+    try {
+      const [scope, setScope] = createStore<RootState>({ errorSeq: 0 })
+      const host = draw(() => <RootScreen scope={scope} draw={childViews().draw} />)
+      expect(host.querySelector("[role=alert]")).toBeNull()
+
+      setScope((s) => {
+        s.errorMessage = { key: "apiError.api.internal" }
+        s.errorSeq = 1
+      })
+      flush()
+      expect(host.querySelector("[role=alert]")?.textContent).toBe(t("apiError.api.internal"))
+
+      vi.advanceTimersByTime(TOAST_MS)
+      flush()
+      expect(host.querySelector("[role=alert]")).toBeNull()
+
+      setScope((s) => {
+        s.errorSeq = 2
+      })
+      flush()
+      expect(host.querySelector("[role=alert]")?.textContent).toBe(t("apiError.api.internal"))
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+})
+
+describe("the application's dialogs", () => {
+  test("a confirmation says yes or no", () => {
+    const { send, sent } = recorder<ConfirmEvents>()
+    draw(() => <ConfirmScreen scope={{ message: { key: "shell.unitChanged", args: { unit: "Campinas" } } }} send={send} />)
+    expect(document.body.textContent).toContain(t("shell.unitChanged", { unit: "Campinas" }))
+    click(button(document, t("components.ui.ok")))
+    click(button(document, t("common.cancel")))
+    expect(sent.map((one) => one.event)).toEqual(["onYes", "onNo"])
+  })
+
+  test("an alert takes its title and its tone from the scope", () => {
+    const { send, sent } = recorder<AlertEvents>()
+    draw(() => (
+      <AlertScreen
+        scope={{ severity: "WARNING", title: { key: "shell.unitChangedTitle" }, message: { key: "root.sessionLost" } }}
+        send={send}
+      />
+    ))
+    expect(document.querySelector("[role=alertdialog]")?.textContent).toContain(t("shell.unitChangedTitle"))
+    expect(document.querySelector(".alert-message")?.classList.contains("tone-warn")).toBe(true)
+    click(button(document, t("components.ui.ok")))
+    expect(sent).toEqual([{ event: "onClose", args: [] }])
+  })
+})
