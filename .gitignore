@@ -6,8 +6,7 @@ dist/
 
 # The IDE
 .idea/
-.vscode/*
-!.vscode/settings.json
+.vscode/
 .project
 .classpath
 .settings/
@@ -16,8 +15,8 @@ dist/
 # The OS
 .DS_Store
 
-# The session's tools keep a clone of the framework here (see .opencode/vendor/README.md)
-.opencode/vendor/wdc-cube-java/
+# The working environment of the AI sessions: plan, framework requests, tools, the framework's clone
+.opencode/
 
 # The browser checks of the AI sessions (screenshots)
 .playwright-mcp/
