@@ -10,7 +10,7 @@ decision that changes one supersedes it with a new record.
 | [0002](0002-a-gap-of-the-framework-is-closed-in-the-framework.md) | A gap of the framework is closed in the framework | Accepted |
 | [0003](0003-postgresql-only.md) | PostgreSQL only | Accepted |
 | [0004](0004-the-catalog-is-ported-from-the-typescript-pet-shop.md) | The catalog is ported from the TypeScript pet shop | Accepted |
+| [0005](0005-the-application-is-tested-in-its-layers-not-over-the-transport.md) | The application is tested in its layers, not over the transport | Accepted |
 
 New record: copy the shape of an existing one (`# NNNN. <decision as a sentence>`, Date, Status, Context, Decision,
 Consequences, and Alternatives considered when there were real ones), take the next number, and add it here.
-| [0005](0005-the-application-is-tested-in-its-layers-not-over-the-transport.md) | The application is tested in its layers, not over the transport |

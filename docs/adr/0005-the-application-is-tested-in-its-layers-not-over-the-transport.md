@@ -44,3 +44,13 @@ Nothing else runs over the transport. What the transport does is the framework's
   props left out) is the framework's job. The contract's types bind the views' test scopes to it.
 - A failure that only shows with the real pieces together belongs to the framework. Examples: FR-14, the missing
   scheduler; FR-15, a Solid page that never reconnected. It becomes a request, with a test there.
+
+## Alternatives considered
+
+- **The TypeScript pet shop's end-to-end tests, ported to Playwright over the real server.** They test the same rules
+  as the presenter tests, through a browser, a built client, a server and a database. What they add is the transport
+  and the bridge, which are the framework's.
+- **Driving the real host over the WebSocket with the framework's `HostClient`, with no browser.** This is faster,
+  but it is still the transport. It was written in phase 1 and removed. Its one case that was the application's, the
+  session kept by the client, moved to the test host.
+
