@@ -5,6 +5,8 @@
 package br.com.wdc.petshop.persistence.scheme;
 
 
+import br.com.wdc.petshop.persistence.scheme.tables.EnBreed;
+import br.com.wdc.petshop.persistence.scheme.tables.EnSpecies;
 import br.com.wdc.petshop.persistence.scheme.tables.EnUnit;
 import br.com.wdc.petshop.persistence.scheme.tables.EnUser;
 import br.com.wdc.petshop.persistence.scheme.tables.EnUserUnit;
@@ -12,6 +14,10 @@ import br.com.wdc.petshop.persistence.scheme.tables.EnUserUnit;
 
 @SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class Tables {
+
+    public static final EnBreed EN_BREED = EnBreed.EN_BREED;
+
+    public static final EnSpecies EN_SPECIES = EnSpecies.EN_SPECIES;
 
     public static final EnUnit EN_UNIT = EnUnit.EN_UNIT;
 

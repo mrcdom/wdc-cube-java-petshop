@@ -85,7 +85,7 @@ public final class Seed {
 
     /** Writes the data over {@code connection}, which the caller commits; the sequences go on after the seed's keys. */
     public static void run(Connection connection) {
-        PetshopRepositoryBootstrap.overConnection(connection, repositories -> {
+        var counts = PetshopRepositoryBootstrap.overConnection(connection, repositories -> {
             UNITS.forEach(repositories.units()::insert);
             var id = 0L;
             for (var member : STAFF) {
@@ -104,9 +104,9 @@ public final class Seed {
             var dsl = repositories.dsl();
             dsl.execute("SELECT setval('sq_unit', (SELECT max(id) FROM en_unit))");
             dsl.execute("SELECT setval('sq_user', (SELECT max(id) FROM en_user))");
-            return null;
+            return SeedTaxonomy.load(dsl);
         });
-        LOG.info("Seeded: {} units, {} users", UNITS.size(), STAFF.size());
+        LOG.info("Seeded: {} units, {} users, {} species, {} breeds", UNITS.size(), STAFF.size(), counts[0], counts[1]);
     }
 
     private static Unit unit(long id, String name, String city, String state, double latitude, double longitude,

@@ -56,7 +56,8 @@ public final class DBCreate {
     public static List<Migration> migrations(DSLContext dsl) {
         return List.of(
                 new Migration0001Baseline(dsl),
-                AUTH_TABLES.migration(dsl));
+                AUTH_TABLES.migration(dsl),
+                new Migration0002Taxonomy(dsl));
     }
 
     public void run() throws SQLException {

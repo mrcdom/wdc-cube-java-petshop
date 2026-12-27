@@ -5,6 +5,8 @@
 package br.com.wdc.petshop.persistence.scheme;
 
 
+import br.com.wdc.petshop.persistence.scheme.tables.EnBreed;
+import br.com.wdc.petshop.persistence.scheme.tables.EnSpecies;
 import br.com.wdc.petshop.persistence.scheme.tables.EnUnit;
 import br.com.wdc.petshop.persistence.scheme.tables.EnUser;
 import br.com.wdc.petshop.persistence.scheme.tables.EnUserUnit;
@@ -26,6 +28,10 @@ public class Public extends SchemaImpl {
 
     public static final Public PUBLIC = new Public();
 
+    public final EnBreed EN_BREED = EnBreed.EN_BREED;
+
+    public final EnSpecies EN_SPECIES = EnSpecies.EN_SPECIES;
+
     public final EnUnit EN_UNIT = EnUnit.EN_UNIT;
 
     public final EnUser EN_USER = EnUser.EN_USER;
@@ -45,6 +51,7 @@ public class Public extends SchemaImpl {
     @Override
     public final List<Sequence<?>> getSequences() {
         return Arrays.asList(
+            Sequences.SQ_BREED,
             Sequences.SQ_UNIT,
             Sequences.SQ_USER
         );
@@ -53,6 +60,8 @@ public class Public extends SchemaImpl {
     @Override
     public final List<Table<?>> getTables() {
         return Arrays.asList(
+            EnBreed.EN_BREED,
+            EnSpecies.EN_SPECIES,
             EnUnit.EN_UNIT,
             EnUser.EN_USER,
             EnUserUnit.EN_USER_UNIT

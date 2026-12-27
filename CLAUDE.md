@@ -46,6 +46,17 @@ only what is the pet shop's own.
   `petshop.serverCodeAllowed` to `false` (`petshop.design`, `petshop.i18n`; later the actions' contract and the
   presentation).
 - **Entities have no codec** (framework ADR 0109): an entity package holds `Xxx`, `XxxCriteria` and `XxxRepository`.
+- **The request's ambient** (`PetshopAmbient`: language, reference day, the stock's unit; framework ADR 0111, pet shop
+  D25): a repository that reads or writes what depends on it is an `AmbientRepository`. Its `BEAN` answers in the
+  defaults, and `XxxRepository.BEAN.get().with(ambient)` is a copy bound to a request's. The impl extends
+  `AmbientRepositoryImpl` and asks `QUERY.withAmbient(ambient())`.
+- **Translated texts** (`TranslatedColumns`): three columns, `NAME` (English, the default), `NAME_PT` and `NAME_IT`.
+  A read and a criterion take the ambient's language, falling back to the default. A write goes to the language's
+  column, and a new record also fills the default.
+- **The seed** is a faithful port of the TypeScript pet shop's (D12), loaded into an empty database. Its data tables
+  (the vocabulary it draws from) are written once by `.opencode/tools/port-seed-data.mjs` into
+  `petshop.scripts/src/main/resources/.../seed/*.json`. The generation is ported by hand, and loads in batches through
+  jOOQ (`SeedTaxonomy`, ...).
 - **Demonstration users:** the 24 of the TypeScript pet shop (`ana` manager of every unit, `bruno` front desk,
   `carla` veterinarian, `davi` groomer, `elisa` cashier, …), password `petshop`, seeded into an empty database.
 - `work/`: the runtime folder. It holds `config/` (`application.toml`, `logback.xml`; `application.local.toml` and

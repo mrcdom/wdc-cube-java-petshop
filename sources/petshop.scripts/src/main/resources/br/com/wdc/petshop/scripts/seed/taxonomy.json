@@ -1,0 +1,2274 @@
+{
+ "species": [
+  {
+   "id": "dog",
+   "name": {
+    "en": "Dog",
+    "pt": "Cão",
+    "it": "Cane"
+   },
+   "share": 60,
+   "coats": [
+    {
+     "en": "Fawn",
+     "pt": "Caramelo",
+     "it": "Fulvo",
+     "color": "#c98b4a"
+    },
+    {
+     "en": "Black",
+     "pt": "Preto",
+     "it": "Nero",
+     "color": "#2b2b2b"
+    },
+    {
+     "en": "White",
+     "pt": "Branco",
+     "it": "Bianco",
+     "color": "#f4f1ea"
+    },
+    {
+     "en": "Tricolor",
+     "pt": "Tricolor",
+     "it": "Tricolore",
+     "color": "#8a5a33"
+    },
+    {
+     "en": "Brindle",
+     "pt": "Tigrado",
+     "it": "Tigrato",
+     "color": "#7a5230"
+    },
+    {
+     "en": "Brown",
+     "pt": "Marrom",
+     "it": "Marrone",
+     "color": "#6b4226"
+    },
+    {
+     "en": "Golden",
+     "pt": "Dourado",
+     "it": "Dorato",
+     "color": "#d9a441"
+    },
+    {
+     "en": "Grey",
+     "pt": "Cinza",
+     "it": "Grigio",
+     "color": "#8e9196"
+    },
+    {
+     "en": "Beige",
+     "pt": "Bege",
+     "it": "Beige",
+     "color": "#d8c3a0"
+    },
+    {
+     "en": "Black and white",
+     "pt": "Preto e branco",
+     "it": "Bianco e nero",
+     "color": "#3a3a3a"
+    }
+   ]
+  },
+  {
+   "id": "cat",
+   "name": {
+    "en": "Cat",
+    "pt": "Gato",
+    "it": "Gatto"
+   },
+   "share": 28,
+   "coats": [
+    {
+     "en": "Tabby",
+     "pt": "Rajado",
+     "it": "Tigrato tabby",
+     "color": "#9a7a55"
+    },
+    {
+     "en": "Black",
+     "pt": "Preto",
+     "it": "Nero",
+     "color": "#2b2b2b"
+    },
+    {
+     "en": "White",
+     "pt": "Branco",
+     "it": "Bianco",
+     "color": "#f4f1ea"
+    },
+    {
+     "en": "Grey",
+     "pt": "Cinza",
+     "it": "Grigio",
+     "color": "#8e9196"
+    },
+    {
+     "en": "Orange",
+     "pt": "Laranja",
+     "it": "Arancione",
+     "color": "#e8892f"
+    },
+    {
+     "en": "Tuxedo",
+     "pt": "Frajola",
+     "it": "Smoking",
+     "color": "#262626"
+    },
+    {
+     "en": "Tortoiseshell",
+     "pt": "Escaminha",
+     "it": "Tartarugato",
+     "color": "#5a3b2a"
+    },
+    {
+     "en": "Colorpoint",
+     "pt": "Siamês",
+     "it": "Colorpoint",
+     "color": "#e9dcc4"
+    },
+    {
+     "en": "Cream",
+     "pt": "Creme",
+     "it": "Crema",
+     "color": "#efe0bf"
+    }
+   ]
+  },
+  {
+   "id": "bird",
+   "name": {
+    "en": "Bird",
+    "pt": "Ave",
+    "it": "Uccello"
+   },
+   "share": 5,
+   "coats": [
+    {
+     "en": "Yellow",
+     "pt": "Amarelo",
+     "it": "Giallo",
+     "color": "#f2cf3a"
+    },
+    {
+     "en": "Green",
+     "pt": "Verde",
+     "it": "Verde",
+     "color": "#5aa64b"
+    },
+    {
+     "en": "Blue",
+     "pt": "Azul",
+     "it": "Blu",
+     "color": "#4f86c6"
+    },
+    {
+     "en": "Grey",
+     "pt": "Cinza",
+     "it": "Grigio",
+     "color": "#8e9196"
+    },
+    {
+     "en": "White",
+     "pt": "Branco",
+     "it": "Bianco",
+     "color": "#f4f1ea"
+    },
+    {
+     "en": "Harlequin",
+     "pt": "Arlequim",
+     "it": "Arlecchino",
+     "color": "#c2563a"
+    }
+   ]
+  },
+  {
+   "id": "rodent",
+   "name": {
+    "en": "Rodents and rabbits",
+    "pt": "Roedores e coelhos",
+    "it": "Roditori e conigli"
+   },
+   "share": 4,
+   "coats": [
+    {
+     "en": "White",
+     "pt": "Branco",
+     "it": "Bianco",
+     "color": "#f4f1ea"
+    },
+    {
+     "en": "Fawn",
+     "pt": "Caramelo",
+     "it": "Fulvo",
+     "color": "#c98b4a"
+    },
+    {
+     "en": "Grey",
+     "pt": "Cinza",
+     "it": "Grigio",
+     "color": "#8e9196"
+    },
+    {
+     "en": "Black",
+     "pt": "Preto",
+     "it": "Nero",
+     "color": "#2b2b2b"
+    },
+    {
+     "en": "Spotted",
+     "pt": "Malhado",
+     "it": "Pezzato",
+     "color": "#b08a64"
+    },
+    {
+     "en": "Cream",
+     "pt": "Creme",
+     "it": "Crema",
+     "color": "#efe0bf"
+    }
+   ]
+  },
+  {
+   "id": "reptile",
+   "name": {
+    "en": "Reptile",
+    "pt": "Réptil",
+    "it": "Rettile"
+   },
+   "share": 2,
+   "coats": [
+    {
+     "en": "Green",
+     "pt": "Verde",
+     "it": "Verde",
+     "color": "#5aa64b"
+    },
+    {
+     "en": "Brown",
+     "pt": "Marrom",
+     "it": "Marrone",
+     "color": "#6b4226"
+    },
+    {
+     "en": "Orange",
+     "pt": "Laranja",
+     "it": "Arancione",
+     "color": "#e8892f"
+    },
+    {
+     "en": "Yellow",
+     "pt": "Amarelo",
+     "it": "Giallo",
+     "color": "#f2cf3a"
+    }
+   ]
+  },
+  {
+   "id": "fish",
+   "name": {
+    "en": "Fish",
+    "pt": "Peixe",
+    "it": "Pesce"
+   },
+   "share": 1,
+   "coats": [
+    {
+     "en": "Orange",
+     "pt": "Laranja",
+     "it": "Arancione",
+     "color": "#e8892f"
+    },
+    {
+     "en": "Blue",
+     "pt": "Azul",
+     "it": "Blu",
+     "color": "#4f86c6"
+    },
+    {
+     "en": "Red",
+     "pt": "Vermelho",
+     "it": "Rosso",
+     "color": "#cf3b33"
+    },
+    {
+     "en": "Silver",
+     "pt": "Prata",
+     "it": "Argento",
+     "color": "#c8ccd2"
+    },
+    {
+     "en": "Golden",
+     "pt": "Dourado",
+     "it": "Dorato",
+     "color": "#d9a441"
+    }
+   ]
+  }
+ ],
+ "breeds": [
+  {
+   "id": 1,
+   "speciesId": "dog",
+   "group": {
+    "en": "Companion",
+    "pt": "Companhia",
+    "it": "Compagnia"
+   },
+   "name": {
+    "en": "Shih Tzu",
+    "pt": "Shih Tzu",
+    "it": "Shih Tzu"
+   },
+   "size": "S"
+  },
+  {
+   "id": 2,
+   "speciesId": "dog",
+   "group": {
+    "en": "Companion",
+    "pt": "Companhia",
+    "it": "Compagnia"
+   },
+   "name": {
+    "en": "Lhasa Apso",
+    "pt": "Lhasa Apso",
+    "it": "Lhasa Apso"
+   },
+   "size": "S"
+  },
+  {
+   "id": 3,
+   "speciesId": "dog",
+   "group": {
+    "en": "Companion",
+    "pt": "Companhia",
+    "it": "Compagnia"
+   },
+   "name": {
+    "en": "Maltese",
+    "pt": "Maltês",
+    "it": "Maltese"
+   },
+   "size": "S"
+  },
+  {
+   "id": 4,
+   "speciesId": "dog",
+   "group": {
+    "en": "Companion",
+    "pt": "Companhia",
+    "it": "Compagnia"
+   },
+   "name": {
+    "en": "Toy Poodle",
+    "pt": "Poodle Toy",
+    "it": "Barboncino toy"
+   },
+   "size": "S"
+  },
+  {
+   "id": 5,
+   "speciesId": "dog",
+   "group": {
+    "en": "Companion",
+    "pt": "Companhia",
+    "it": "Compagnia"
+   },
+   "name": {
+    "en": "Yorkshire Terrier",
+    "pt": "Yorkshire Terrier",
+    "it": "Yorkshire Terrier"
+   },
+   "size": "S"
+  },
+  {
+   "id": 6,
+   "speciesId": "dog",
+   "group": {
+    "en": "Companion",
+    "pt": "Companhia",
+    "it": "Compagnia"
+   },
+   "name": {
+    "en": "Pug",
+    "pt": "Pug",
+    "it": "Pug"
+   },
+   "size": "S"
+  },
+  {
+   "id": 7,
+   "speciesId": "dog",
+   "group": {
+    "en": "Companion",
+    "pt": "Companhia",
+    "it": "Compagnia"
+   },
+   "name": {
+    "en": "Bichon Frise",
+    "pt": "Bichon Frisé",
+    "it": "Bichon à poil frisé"
+   },
+   "size": "S"
+  },
+  {
+   "id": 8,
+   "speciesId": "dog",
+   "group": {
+    "en": "Companion",
+    "pt": "Companhia",
+    "it": "Compagnia"
+   },
+   "name": {
+    "en": "Cavalier King Charles Spaniel",
+    "pt": "Cavalier King Charles",
+    "it": "Cavalier King Charles Spaniel"
+   },
+   "size": "S"
+  },
+  {
+   "id": 9,
+   "speciesId": "dog",
+   "group": {
+    "en": "Companion",
+    "pt": "Companhia",
+    "it": "Compagnia"
+   },
+   "name": {
+    "en": "Chihuahua",
+    "pt": "Chihuahua",
+    "it": "Chihuahua"
+   },
+   "size": "S"
+  },
+  {
+   "id": 10,
+   "speciesId": "dog",
+   "group": {
+    "en": "Companion",
+    "pt": "Companhia",
+    "it": "Compagnia"
+   },
+   "name": {
+    "en": "Miniature Pinscher",
+    "pt": "Pinscher Miniatura",
+    "it": "Pinscher nano"
+   },
+   "size": "S"
+  },
+  {
+   "id": 11,
+   "speciesId": "dog",
+   "group": {
+    "en": "Companion",
+    "pt": "Companhia",
+    "it": "Compagnia"
+   },
+   "name": {
+    "en": "German Spitz",
+    "pt": "Spitz Alemão",
+    "it": "Volpino tedesco"
+   },
+   "size": "S"
+  },
+  {
+   "id": 12,
+   "speciesId": "dog",
+   "group": {
+    "en": "Companion",
+    "pt": "Companhia",
+    "it": "Compagnia"
+   },
+   "name": {
+    "en": "Papillon",
+    "pt": "Papillon",
+    "it": "Papillon"
+   },
+   "size": "S"
+  },
+  {
+   "id": 13,
+   "speciesId": "dog",
+   "group": {
+    "en": "Companion",
+    "pt": "Companhia",
+    "it": "Compagnia"
+   },
+   "name": {
+    "en": "Pekingese",
+    "pt": "Pequinês",
+    "it": "Pechinese"
+   },
+   "size": "S"
+  },
+  {
+   "id": 14,
+   "speciesId": "dog",
+   "group": {
+    "en": "Companion",
+    "pt": "Companhia",
+    "it": "Compagnia"
+   },
+   "name": {
+    "en": "French Bulldog",
+    "pt": "Buldogue Francês",
+    "it": "Bulldog francese"
+   },
+   "size": "M"
+  },
+  {
+   "id": 15,
+   "speciesId": "dog",
+   "group": {
+    "en": "Herding dogs",
+    "pt": "Pastores",
+    "it": "Cani da pastore"
+   },
+   "name": {
+    "en": "German Shepherd",
+    "pt": "Pastor Alemão",
+    "it": "Pastore tedesco"
+   },
+   "size": "L"
+  },
+  {
+   "id": 16,
+   "speciesId": "dog",
+   "group": {
+    "en": "Herding dogs",
+    "pt": "Pastores",
+    "it": "Cani da pastore"
+   },
+   "name": {
+    "en": "Border Collie",
+    "pt": "Border Collie",
+    "it": "Border Collie"
+   },
+   "size": "M"
+  },
+  {
+   "id": 17,
+   "speciesId": "dog",
+   "group": {
+    "en": "Herding dogs",
+    "pt": "Pastores",
+    "it": "Cani da pastore"
+   },
+   "name": {
+    "en": "Australian Shepherd",
+    "pt": "Pastor Australiano",
+    "it": "Pastore australiano"
+   },
+   "size": "M"
+  },
+  {
+   "id": 18,
+   "speciesId": "dog",
+   "group": {
+    "en": "Herding dogs",
+    "pt": "Pastores",
+    "it": "Cani da pastore"
+   },
+   "name": {
+    "en": "Belgian Malinois",
+    "pt": "Pastor Belga Malinois",
+    "it": "Pastore belga Malinois"
+   },
+   "size": "L"
+  },
+  {
+   "id": 19,
+   "speciesId": "dog",
+   "group": {
+    "en": "Herding dogs",
+    "pt": "Pastores",
+    "it": "Cani da pastore"
+   },
+   "name": {
+    "en": "Collie",
+    "pt": "Collie",
+    "it": "Collie"
+   },
+   "size": "L"
+  },
+  {
+   "id": 20,
+   "speciesId": "dog",
+   "group": {
+    "en": "Herding dogs",
+    "pt": "Pastores",
+    "it": "Cani da pastore"
+   },
+   "name": {
+    "en": "Shetland Sheepdog",
+    "pt": "Pastor de Shetland",
+    "it": "Pastore delle Shetland"
+   },
+   "size": "S"
+  },
+  {
+   "id": 21,
+   "speciesId": "dog",
+   "group": {
+    "en": "Herding dogs",
+    "pt": "Pastores",
+    "it": "Cani da pastore"
+   },
+   "name": {
+    "en": "Welsh Corgi Pembroke",
+    "pt": "Welsh Corgi Pembroke",
+    "it": "Welsh Corgi Pembroke"
+   },
+   "size": "S"
+  },
+  {
+   "id": 22,
+   "speciesId": "dog",
+   "group": {
+    "en": "Herding dogs",
+    "pt": "Pastores",
+    "it": "Cani da pastore"
+   },
+   "name": {
+    "en": "Old English Sheepdog",
+    "pt": "Old English Sheepdog",
+    "it": "Bobtail"
+   },
+   "size": "L"
+  },
+  {
+   "id": 23,
+   "speciesId": "dog",
+   "group": {
+    "en": "Terriers",
+    "pt": "Terriers",
+    "it": "Terrier"
+   },
+   "name": {
+    "en": "Jack Russell Terrier",
+    "pt": "Jack Russell Terrier",
+    "it": "Jack Russell Terrier"
+   },
+   "size": "S"
+  },
+  {
+   "id": 24,
+   "speciesId": "dog",
+   "group": {
+    "en": "Terriers",
+    "pt": "Terriers",
+    "it": "Terrier"
+   },
+   "name": {
+    "en": "Bull Terrier",
+    "pt": "Bull Terrier",
+    "it": "Bull Terrier"
+   },
+   "size": "M"
+  },
+  {
+   "id": 25,
+   "speciesId": "dog",
+   "group": {
+    "en": "Terriers",
+    "pt": "Terriers",
+    "it": "Terrier"
+   },
+   "name": {
+    "en": "Fox Terrier",
+    "pt": "Fox Terrier",
+    "it": "Fox Terrier"
+   },
+   "size": "S"
+  },
+  {
+   "id": 26,
+   "speciesId": "dog",
+   "group": {
+    "en": "Terriers",
+    "pt": "Terriers",
+    "it": "Terrier"
+   },
+   "name": {
+    "en": "Miniature Schnauzer",
+    "pt": "Schnauzer Miniatura",
+    "it": "Schnauzer nano"
+   },
+   "size": "S"
+  },
+  {
+   "id": 27,
+   "speciesId": "dog",
+   "group": {
+    "en": "Terriers",
+    "pt": "Terriers",
+    "it": "Terrier"
+   },
+   "name": {
+    "en": "West Highland White Terrier",
+    "pt": "West Highland White Terrier",
+    "it": "West Highland White Terrier"
+   },
+   "size": "S"
+  },
+  {
+   "id": 28,
+   "speciesId": "dog",
+   "group": {
+    "en": "Terriers",
+    "pt": "Terriers",
+    "it": "Terrier"
+   },
+   "name": {
+    "en": "Staffordshire Bull Terrier",
+    "pt": "Staffordshire Bull Terrier",
+    "it": "Staffordshire Bull Terrier"
+   },
+   "size": "M"
+  },
+  {
+   "id": 29,
+   "speciesId": "dog",
+   "group": {
+    "en": "Terriers",
+    "pt": "Terriers",
+    "it": "Terrier"
+   },
+   "name": {
+    "en": "Airedale Terrier",
+    "pt": "Airedale Terrier",
+    "it": "Airedale Terrier"
+   },
+   "size": "L"
+  },
+  {
+   "id": 30,
+   "speciesId": "dog",
+   "group": {
+    "en": "Terriers",
+    "pt": "Terriers",
+    "it": "Terrier"
+   },
+   "name": {
+    "en": "Scottish Terrier",
+    "pt": "Scottish Terrier",
+    "it": "Scottish Terrier"
+   },
+   "size": "S"
+  },
+  {
+   "id": 31,
+   "speciesId": "dog",
+   "group": {
+    "en": "Retrievers and scent hounds",
+    "pt": "Retrievers e farejadores",
+    "it": "Retriever e segugi"
+   },
+   "name": {
+    "en": "Labrador Retriever",
+    "pt": "Labrador Retriever",
+    "it": "Labrador Retriever"
+   },
+   "size": "L"
+  },
+  {
+   "id": 32,
+   "speciesId": "dog",
+   "group": {
+    "en": "Retrievers and scent hounds",
+    "pt": "Retrievers e farejadores",
+    "it": "Retriever e segugi"
+   },
+   "name": {
+    "en": "Golden Retriever",
+    "pt": "Golden Retriever",
+    "it": "Golden Retriever"
+   },
+   "size": "L"
+  },
+  {
+   "id": 33,
+   "speciesId": "dog",
+   "group": {
+    "en": "Retrievers and scent hounds",
+    "pt": "Retrievers e farejadores",
+    "it": "Retriever e segugi"
+   },
+   "name": {
+    "en": "Beagle",
+    "pt": "Beagle",
+    "it": "Beagle"
+   },
+   "size": "M"
+  },
+  {
+   "id": 34,
+   "speciesId": "dog",
+   "group": {
+    "en": "Retrievers and scent hounds",
+    "pt": "Retrievers e farejadores",
+    "it": "Retriever e segugi"
+   },
+   "name": {
+    "en": "Basset Hound",
+    "pt": "Basset Hound",
+    "it": "Basset Hound"
+   },
+   "size": "M"
+  },
+  {
+   "id": 35,
+   "speciesId": "dog",
+   "group": {
+    "en": "Retrievers and scent hounds",
+    "pt": "Retrievers e farejadores",
+    "it": "Retriever e segugi"
+   },
+   "name": {
+    "en": "Dachshund",
+    "pt": "Dachshund",
+    "it": "Bassotto"
+   },
+   "size": "S"
+  },
+  {
+   "id": 36,
+   "speciesId": "dog",
+   "group": {
+    "en": "Retrievers and scent hounds",
+    "pt": "Retrievers e farejadores",
+    "it": "Retriever e segugi"
+   },
+   "name": {
+    "en": "English Cocker Spaniel",
+    "pt": "Cocker Spaniel Inglês",
+    "it": "Cocker spaniel inglese"
+   },
+   "size": "M"
+  },
+  {
+   "id": 37,
+   "speciesId": "dog",
+   "group": {
+    "en": "Retrievers and scent hounds",
+    "pt": "Retrievers e farejadores",
+    "it": "Retriever e segugi"
+   },
+   "name": {
+    "en": "Springer Spaniel",
+    "pt": "Springer Spaniel",
+    "it": "Springer spaniel"
+   },
+   "size": "M"
+  },
+  {
+   "id": 38,
+   "speciesId": "dog",
+   "group": {
+    "en": "Retrievers and scent hounds",
+    "pt": "Retrievers e farejadores",
+    "it": "Retriever e segugi"
+   },
+   "name": {
+    "en": "Weimaraner",
+    "pt": "Weimaraner",
+    "it": "Bracco di Weimar"
+   },
+   "size": "L"
+  },
+  {
+   "id": 39,
+   "speciesId": "dog",
+   "group": {
+    "en": "Retrievers and scent hounds",
+    "pt": "Retrievers e farejadores",
+    "it": "Retriever e segugi"
+   },
+   "name": {
+    "en": "English Pointer",
+    "pt": "Pointer Inglês",
+    "it": "Pointer inglese"
+   },
+   "size": "L"
+  },
+  {
+   "id": 40,
+   "speciesId": "dog",
+   "group": {
+    "en": "Retrievers and scent hounds",
+    "pt": "Retrievers e farejadores",
+    "it": "Retriever e segugi"
+   },
+   "name": {
+    "en": "Irish Setter",
+    "pt": "Setter Irlandês",
+    "it": "Setter irlandese"
+   },
+   "size": "L"
+  },
+  {
+   "id": 41,
+   "speciesId": "dog",
+   "group": {
+    "en": "Molossers",
+    "pt": "Molossos",
+    "it": "Molossoidi"
+   },
+   "name": {
+    "en": "Rottweiler",
+    "pt": "Rottweiler",
+    "it": "Rottweiler"
+   },
+   "size": "XL"
+  },
+  {
+   "id": 42,
+   "speciesId": "dog",
+   "group": {
+    "en": "Molossers",
+    "pt": "Molossos",
+    "it": "Molossoidi"
+   },
+   "name": {
+    "en": "Boxer",
+    "pt": "Boxer",
+    "it": "Boxer"
+   },
+   "size": "L"
+  },
+  {
+   "id": 43,
+   "speciesId": "dog",
+   "group": {
+    "en": "Molossers",
+    "pt": "Molossos",
+    "it": "Molossoidi"
+   },
+   "name": {
+    "en": "Great Dane",
+    "pt": "Dogue Alemão",
+    "it": "Alano"
+   },
+   "size": "XL"
+  },
+  {
+   "id": 44,
+   "speciesId": "dog",
+   "group": {
+    "en": "Molossers",
+    "pt": "Molossos",
+    "it": "Molossoidi"
+   },
+   "name": {
+    "en": "Mastiff",
+    "pt": "Mastiff",
+    "it": "Mastiff"
+   },
+   "size": "XL"
+  },
+  {
+   "id": 45,
+   "speciesId": "dog",
+   "group": {
+    "en": "Molossers",
+    "pt": "Molossos",
+    "it": "Molossoidi"
+   },
+   "name": {
+    "en": "English Bulldog",
+    "pt": "Bulldog Inglês",
+    "it": "Bulldog inglese"
+   },
+   "size": "M"
+  },
+  {
+   "id": 46,
+   "speciesId": "dog",
+   "group": {
+    "en": "Molossers",
+    "pt": "Molossos",
+    "it": "Molossoidi"
+   },
+   "name": {
+    "en": "Shar Pei",
+    "pt": "Shar-pei",
+    "it": "Shar Pei"
+   },
+   "size": "M"
+  },
+  {
+   "id": 47,
+   "speciesId": "dog",
+   "group": {
+    "en": "Molossers",
+    "pt": "Molossos",
+    "it": "Molossoidi"
+   },
+   "name": {
+    "en": "Cane Corso",
+    "pt": "Cane Corso",
+    "it": "Cane Corso"
+   },
+   "size": "XL"
+  },
+  {
+   "id": 48,
+   "speciesId": "dog",
+   "group": {
+    "en": "Molossers",
+    "pt": "Molossos",
+    "it": "Molossoidi"
+   },
+   "name": {
+    "en": "Fila Brasileiro",
+    "pt": "Fila Brasileiro",
+    "it": "Fila brasileiro"
+   },
+   "size": "XL"
+  },
+  {
+   "id": 49,
+   "speciesId": "dog",
+   "group": {
+    "en": "Molossers",
+    "pt": "Molossos",
+    "it": "Molossoidi"
+   },
+   "name": {
+    "en": "Saint Bernard",
+    "pt": "São Bernardo",
+    "it": "San Bernardo"
+   },
+   "size": "XL"
+  },
+  {
+   "id": 50,
+   "speciesId": "dog",
+   "group": {
+    "en": "Molossers",
+    "pt": "Molossos",
+    "it": "Molossoidi"
+   },
+   "name": {
+    "en": "Bernese Mountain Dog",
+    "pt": "Boiadeiro Bernês",
+    "it": "Bovaro del Bernese"
+   },
+   "size": "XL"
+  },
+  {
+   "id": 51,
+   "speciesId": "dog",
+   "group": {
+    "en": "Molossers",
+    "pt": "Molossos",
+    "it": "Molossoidi"
+   },
+   "name": {
+    "en": "Dobermann",
+    "pt": "Dobermann",
+    "it": "Dobermann"
+   },
+   "size": "L"
+  },
+  {
+   "id": 52,
+   "speciesId": "dog",
+   "group": {
+    "en": "Spitz and Nordic dogs",
+    "pt": "Spitz e nórdicos",
+    "it": "Spitz e nordici"
+   },
+   "name": {
+    "en": "Siberian Husky",
+    "pt": "Husky Siberiano",
+    "it": "Siberian Husky"
+   },
+   "size": "L"
+  },
+  {
+   "id": 53,
+   "speciesId": "dog",
+   "group": {
+    "en": "Spitz and Nordic dogs",
+    "pt": "Spitz e nórdicos",
+    "it": "Spitz e nordici"
+   },
+   "name": {
+    "en": "Akita",
+    "pt": "Akita",
+    "it": "Akita"
+   },
+   "size": "L"
+  },
+  {
+   "id": 54,
+   "speciesId": "dog",
+   "group": {
+    "en": "Spitz and Nordic dogs",
+    "pt": "Spitz e nórdicos",
+    "it": "Spitz e nordici"
+   },
+   "name": {
+    "en": "Chow Chow",
+    "pt": "Chow Chow",
+    "it": "Chow Chow"
+   },
+   "size": "M"
+  },
+  {
+   "id": 55,
+   "speciesId": "dog",
+   "group": {
+    "en": "Spitz and Nordic dogs",
+    "pt": "Spitz e nórdicos",
+    "it": "Spitz e nordici"
+   },
+   "name": {
+    "en": "Samoyed",
+    "pt": "Samoieda",
+    "it": "Samoiedo"
+   },
+   "size": "L"
+  },
+  {
+   "id": 56,
+   "speciesId": "dog",
+   "group": {
+    "en": "Spitz and Nordic dogs",
+    "pt": "Spitz e nórdicos",
+    "it": "Spitz e nordici"
+   },
+   "name": {
+    "en": "Alaskan Malamute",
+    "pt": "Malamute do Alasca",
+    "it": "Alaskan Malamute"
+   },
+   "size": "XL"
+  },
+  {
+   "id": 57,
+   "speciesId": "dog",
+   "group": {
+    "en": "Spitz and Nordic dogs",
+    "pt": "Spitz e nórdicos",
+    "it": "Spitz e nordici"
+   },
+   "name": {
+    "en": "Shiba Inu",
+    "pt": "Shiba Inu",
+    "it": "Shiba Inu"
+   },
+   "size": "M"
+  },
+  {
+   "id": 58,
+   "speciesId": "dog",
+   "group": {
+    "en": "Mixed breed",
+    "pt": "Sem raça definida",
+    "it": "Meticcio"
+   },
+   "name": {
+    "en": "Mixed breed small",
+    "pt": "SRD pequeno",
+    "it": "Meticcio piccolo"
+   },
+   "size": "S"
+  },
+  {
+   "id": 59,
+   "speciesId": "dog",
+   "group": {
+    "en": "Mixed breed",
+    "pt": "Sem raça definida",
+    "it": "Meticcio"
+   },
+   "name": {
+    "en": "Mixed breed medium",
+    "pt": "SRD médio",
+    "it": "Meticcio medio"
+   },
+   "size": "M"
+  },
+  {
+   "id": 60,
+   "speciesId": "dog",
+   "group": {
+    "en": "Mixed breed",
+    "pt": "Sem raça definida",
+    "it": "Meticcio"
+   },
+   "name": {
+    "en": "Mixed breed large",
+    "pt": "SRD grande",
+    "it": "Meticcio grande"
+   },
+   "size": "L"
+  },
+  {
+   "id": 61,
+   "speciesId": "cat",
+   "group": {
+    "en": "Longhair",
+    "pt": "Pelo longo",
+    "it": "Pelo lungo"
+   },
+   "name": {
+    "en": "Persian",
+    "pt": "Persa",
+    "it": "Persiano"
+   },
+   "size": "S"
+  },
+  {
+   "id": 62,
+   "speciesId": "cat",
+   "group": {
+    "en": "Longhair",
+    "pt": "Pelo longo",
+    "it": "Pelo lungo"
+   },
+   "name": {
+    "en": "Maine Coon",
+    "pt": "Maine Coon",
+    "it": "Maine Coon"
+   },
+   "size": "M"
+  },
+  {
+   "id": 63,
+   "speciesId": "cat",
+   "group": {
+    "en": "Longhair",
+    "pt": "Pelo longo",
+    "it": "Pelo lungo"
+   },
+   "name": {
+    "en": "Ragdoll",
+    "pt": "Ragdoll",
+    "it": "Ragdoll"
+   },
+   "size": "M"
+  },
+  {
+   "id": 64,
+   "speciesId": "cat",
+   "group": {
+    "en": "Longhair",
+    "pt": "Pelo longo",
+    "it": "Pelo lungo"
+   },
+   "name": {
+    "en": "Turkish Angora",
+    "pt": "Angorá Turco",
+    "it": "Angora turco"
+   },
+   "size": "S"
+  },
+  {
+   "id": 65,
+   "speciesId": "cat",
+   "group": {
+    "en": "Longhair",
+    "pt": "Pelo longo",
+    "it": "Pelo lungo"
+   },
+   "name": {
+    "en": "Himalayan",
+    "pt": "Himalaio",
+    "it": "Himalayano"
+   },
+   "size": "S"
+  },
+  {
+   "id": 66,
+   "speciesId": "cat",
+   "group": {
+    "en": "Longhair",
+    "pt": "Pelo longo",
+    "it": "Pelo lungo"
+   },
+   "name": {
+    "en": "Norwegian Forest Cat",
+    "pt": "Norueguês da Floresta",
+    "it": "Norvegese delle foreste"
+   },
+   "size": "M"
+  },
+  {
+   "id": 67,
+   "speciesId": "cat",
+   "group": {
+    "en": "Longhair",
+    "pt": "Pelo longo",
+    "it": "Pelo lungo"
+   },
+   "name": {
+    "en": "Siberian",
+    "pt": "Siberiano",
+    "it": "Siberiano"
+   },
+   "size": "M"
+  },
+  {
+   "id": 68,
+   "speciesId": "cat",
+   "group": {
+    "en": "Longhair",
+    "pt": "Pelo longo",
+    "it": "Pelo lungo"
+   },
+   "name": {
+    "en": "Birman",
+    "pt": "Sagrado da Birmânia",
+    "it": "Sacro di Birmania"
+   },
+   "size": "S"
+  },
+  {
+   "id": 69,
+   "speciesId": "cat",
+   "group": {
+    "en": "Shorthair",
+    "pt": "Pelo curto",
+    "it": "Pelo corto"
+   },
+   "name": {
+    "en": "Siamese",
+    "pt": "Siamês",
+    "it": "Siamese"
+   },
+   "size": "S"
+  },
+  {
+   "id": 70,
+   "speciesId": "cat",
+   "group": {
+    "en": "Shorthair",
+    "pt": "Pelo curto",
+    "it": "Pelo corto"
+   },
+   "name": {
+    "en": "British Shorthair",
+    "pt": "British Shorthair",
+    "it": "British Shorthair"
+   },
+   "size": "S"
+  },
+  {
+   "id": 71,
+   "speciesId": "cat",
+   "group": {
+    "en": "Shorthair",
+    "pt": "Pelo curto",
+    "it": "Pelo corto"
+   },
+   "name": {
+    "en": "American Shorthair",
+    "pt": "American Shorthair",
+    "it": "American Shorthair"
+   },
+   "size": "S"
+  },
+  {
+   "id": 72,
+   "speciesId": "cat",
+   "group": {
+    "en": "Shorthair",
+    "pt": "Pelo curto",
+    "it": "Pelo corto"
+   },
+   "name": {
+    "en": "Bengal",
+    "pt": "Bengal",
+    "it": "Bengal"
+   },
+   "size": "S"
+  },
+  {
+   "id": 73,
+   "speciesId": "cat",
+   "group": {
+    "en": "Shorthair",
+    "pt": "Pelo curto",
+    "it": "Pelo corto"
+   },
+   "name": {
+    "en": "Abyssinian",
+    "pt": "Abissínio",
+    "it": "Abissino"
+   },
+   "size": "S"
+  },
+  {
+   "id": 74,
+   "speciesId": "cat",
+   "group": {
+    "en": "Shorthair",
+    "pt": "Pelo curto",
+    "it": "Pelo corto"
+   },
+   "name": {
+    "en": "Russian Blue",
+    "pt": "Azul Russo",
+    "it": "Blu di Russia"
+   },
+   "size": "S"
+  },
+  {
+   "id": 75,
+   "speciesId": "cat",
+   "group": {
+    "en": "Shorthair",
+    "pt": "Pelo curto",
+    "it": "Pelo corto"
+   },
+   "name": {
+    "en": "Exotic Shorthair",
+    "pt": "Exótico",
+    "it": "Esotico"
+   },
+   "size": "S"
+  },
+  {
+   "id": 76,
+   "speciesId": "cat",
+   "group": {
+    "en": "Shorthair",
+    "pt": "Pelo curto",
+    "it": "Pelo corto"
+   },
+   "name": {
+    "en": "Scottish Fold",
+    "pt": "Scottish Fold",
+    "it": "Scottish Fold"
+   },
+   "size": "S"
+  },
+  {
+   "id": 77,
+   "speciesId": "cat",
+   "group": {
+    "en": "Shorthair",
+    "pt": "Pelo curto",
+    "it": "Pelo corto"
+   },
+   "name": {
+    "en": "Burmese",
+    "pt": "Burmês",
+    "it": "Burmese"
+   },
+   "size": "S"
+  },
+  {
+   "id": 78,
+   "speciesId": "cat",
+   "group": {
+    "en": "Shorthair",
+    "pt": "Pelo curto",
+    "it": "Pelo corto"
+   },
+   "name": {
+    "en": "Oriental Shorthair",
+    "pt": "Oriental",
+    "it": "Orientale"
+   },
+   "size": "S"
+  },
+  {
+   "id": 79,
+   "speciesId": "cat",
+   "group": {
+    "en": "Shorthair",
+    "pt": "Pelo curto",
+    "it": "Pelo corto"
+   },
+   "name": {
+    "en": "Bombay",
+    "pt": "Bombaim",
+    "it": "Bombay"
+   },
+   "size": "S"
+  },
+  {
+   "id": 80,
+   "speciesId": "cat",
+   "group": {
+    "en": "Shorthair",
+    "pt": "Pelo curto",
+    "it": "Pelo corto"
+   },
+   "name": {
+    "en": "Savannah",
+    "pt": "Savannah",
+    "it": "Savannah"
+   },
+   "size": "M"
+  },
+  {
+   "id": 81,
+   "speciesId": "cat",
+   "group": {
+    "en": "Shorthair",
+    "pt": "Pelo curto",
+    "it": "Pelo corto"
+   },
+   "name": {
+    "en": "Egyptian Mau",
+    "pt": "Mau Egípcio",
+    "it": "Egyptian Mau"
+   },
+   "size": "S"
+  },
+  {
+   "id": 82,
+   "speciesId": "cat",
+   "group": {
+    "en": "Hairless and rex",
+    "pt": "Sem pelo e rex",
+    "it": "Senza pelo e rex"
+   },
+   "name": {
+    "en": "Sphynx",
+    "pt": "Sphynx",
+    "it": "Sphynx"
+   },
+   "size": "S"
+  },
+  {
+   "id": 83,
+   "speciesId": "cat",
+   "group": {
+    "en": "Hairless and rex",
+    "pt": "Sem pelo e rex",
+    "it": "Senza pelo e rex"
+   },
+   "name": {
+    "en": "Devon Rex",
+    "pt": "Devon Rex",
+    "it": "Devon Rex"
+   },
+   "size": "S"
+  },
+  {
+   "id": 84,
+   "speciesId": "cat",
+   "group": {
+    "en": "Hairless and rex",
+    "pt": "Sem pelo e rex",
+    "it": "Senza pelo e rex"
+   },
+   "name": {
+    "en": "Cornish Rex",
+    "pt": "Cornish Rex",
+    "it": "Cornish Rex"
+   },
+   "size": "S"
+  },
+  {
+   "id": 85,
+   "speciesId": "cat",
+   "group": {
+    "en": "Mixed breed",
+    "pt": "Sem raça definida",
+    "it": "Meticcio"
+   },
+   "name": {
+    "en": "Mixed breed",
+    "pt": "SRD",
+    "it": "Meticcio"
+   },
+   "size": "S"
+  },
+  {
+   "id": 86,
+   "speciesId": "bird",
+   "group": {
+    "en": "Parrots",
+    "pt": "Psitacídeos",
+    "it": "Pappagalli"
+   },
+   "name": {
+    "en": "Cockatiel",
+    "pt": "Calopsita",
+    "it": "Calopsitta"
+   },
+   "size": "S"
+  },
+  {
+   "id": 87,
+   "speciesId": "bird",
+   "group": {
+    "en": "Parrots",
+    "pt": "Psitacídeos",
+    "it": "Pappagalli"
+   },
+   "name": {
+    "en": "Budgerigar",
+    "pt": "Periquito Australiano",
+    "it": "Pappagallino ondulato"
+   },
+   "size": "S"
+  },
+  {
+   "id": 88,
+   "speciesId": "bird",
+   "group": {
+    "en": "Parrots",
+    "pt": "Psitacídeos",
+    "it": "Pappagalli"
+   },
+   "name": {
+    "en": "Lovebird",
+    "pt": "Agapórnis",
+    "it": "Inseparabile"
+   },
+   "size": "S"
+  },
+  {
+   "id": 89,
+   "speciesId": "bird",
+   "group": {
+    "en": "Parrots",
+    "pt": "Psitacídeos",
+    "it": "Pappagalli"
+   },
+   "name": {
+    "en": "Blue-fronted Amazon",
+    "pt": "Papagaio-verdadeiro",
+    "it": "Amazzone fronteblu"
+   },
+   "size": "S"
+  },
+  {
+   "id": 90,
+   "speciesId": "bird",
+   "group": {
+    "en": "Parrots",
+    "pt": "Psitacídeos",
+    "it": "Pappagalli"
+   },
+   "name": {
+    "en": "Ring-necked Parakeet",
+    "pt": "Ring-neck",
+    "it": "Parrocchetto dal collare"
+   },
+   "size": "S"
+  },
+  {
+   "id": 91,
+   "speciesId": "bird",
+   "group": {
+    "en": "Parrots",
+    "pt": "Psitacídeos",
+    "it": "Pappagalli"
+   },
+   "name": {
+    "en": "Rosella",
+    "pt": "Rosela",
+    "it": "Rosella"
+   },
+   "size": "S"
+  },
+  {
+   "id": 92,
+   "speciesId": "bird",
+   "group": {
+    "en": "Parrots",
+    "pt": "Psitacídeos",
+    "it": "Pappagalli"
+   },
+   "name": {
+    "en": "Cockatoo",
+    "pt": "Cacatua",
+    "it": "Cacatua"
+   },
+   "size": "M"
+  },
+  {
+   "id": 93,
+   "speciesId": "bird",
+   "group": {
+    "en": "Songbirds",
+    "pt": "Passeriformes",
+    "it": "Passeriformi"
+   },
+   "name": {
+    "en": "Belgian Canary",
+    "pt": "Canário Belga",
+    "it": "Canarino belga"
+   },
+   "size": "S"
+  },
+  {
+   "id": 94,
+   "speciesId": "bird",
+   "group": {
+    "en": "Songbirds",
+    "pt": "Passeriformes",
+    "it": "Passeriformi"
+   },
+   "name": {
+    "en": "Zebra Finch",
+    "pt": "Mandarim",
+    "it": "Diamante mandarino"
+   },
+   "size": "S"
+  },
+  {
+   "id": 95,
+   "speciesId": "bird",
+   "group": {
+    "en": "Songbirds",
+    "pt": "Passeriformes",
+    "it": "Passeriformi"
+   },
+   "name": {
+    "en": "Society Finch",
+    "pt": "Manon",
+    "it": "Passero del Giappone"
+   },
+   "size": "S"
+  },
+  {
+   "id": 96,
+   "speciesId": "bird",
+   "group": {
+    "en": "Songbirds",
+    "pt": "Passeriformes",
+    "it": "Passeriformi"
+   },
+   "name": {
+    "en": "Gouldian Finch",
+    "pt": "Diamante-de-gould",
+    "it": "Diamante di Gould"
+   },
+   "size": "S"
+  },
+  {
+   "id": 97,
+   "speciesId": "bird",
+   "group": {
+    "en": "Songbirds",
+    "pt": "Passeriformes",
+    "it": "Passeriformi"
+   },
+   "name": {
+    "en": "Double-collared Seedeater",
+    "pt": "Coleiro",
+    "it": "Beccasemi dal collare"
+   },
+   "size": "S"
+  },
+  {
+   "id": 98,
+   "speciesId": "bird",
+   "group": {
+    "en": "Others",
+    "pt": "Outras",
+    "it": "Altri"
+   },
+   "name": {
+    "en": "Quail",
+    "pt": "Codorna",
+    "it": "Quaglia"
+   },
+   "size": "S"
+  },
+  {
+   "id": 99,
+   "speciesId": "bird",
+   "group": {
+    "en": "Others",
+    "pt": "Outras",
+    "it": "Altri"
+   },
+   "name": {
+    "en": "Bantam Chicken",
+    "pt": "Galinha Garnisé",
+    "it": "Gallina nana"
+   },
+   "size": "S"
+  },
+  {
+   "id": 100,
+   "speciesId": "rodent",
+   "group": {
+    "en": "Rodents",
+    "pt": "Roedores",
+    "it": "Roditori"
+   },
+   "name": {
+    "en": "Syrian Hamster",
+    "pt": "Hamster Sírio",
+    "it": "Criceto dorato"
+   },
+   "size": "S"
+  },
+  {
+   "id": 101,
+   "speciesId": "rodent",
+   "group": {
+    "en": "Rodents",
+    "pt": "Roedores",
+    "it": "Roditori"
+   },
+   "name": {
+    "en": "Russian Dwarf Hamster",
+    "pt": "Hamster Anão Russo",
+    "it": "Criceto nano russo"
+   },
+   "size": "S"
+  },
+  {
+   "id": 102,
+   "speciesId": "rodent",
+   "group": {
+    "en": "Rodents",
+    "pt": "Roedores",
+    "it": "Roditori"
+   },
+   "name": {
+    "en": "Guinea Pig",
+    "pt": "Porquinho-da-índia",
+    "it": "Porcellino d’India"
+   },
+   "size": "S"
+  },
+  {
+   "id": 103,
+   "speciesId": "rodent",
+   "group": {
+    "en": "Rodents",
+    "pt": "Roedores",
+    "it": "Roditori"
+   },
+   "name": {
+    "en": "Chinchilla",
+    "pt": "Chinchila",
+    "it": "Cincillà"
+   },
+   "size": "S"
+  },
+  {
+   "id": 104,
+   "speciesId": "rodent",
+   "group": {
+    "en": "Rodents",
+    "pt": "Roedores",
+    "it": "Roditori"
+   },
+   "name": {
+    "en": "Gerbil",
+    "pt": "Gerbil",
+    "it": "Gerbil"
+   },
+   "size": "S"
+  },
+  {
+   "id": 105,
+   "speciesId": "rodent",
+   "group": {
+    "en": "Rodents",
+    "pt": "Roedores",
+    "it": "Roditori"
+   },
+   "name": {
+    "en": "Fancy Rat",
+    "pt": "Twister",
+    "it": "Ratto domestico"
+   },
+   "size": "S"
+  },
+  {
+   "id": 106,
+   "speciesId": "rodent",
+   "group": {
+    "en": "Rodents",
+    "pt": "Roedores",
+    "it": "Roditori"
+   },
+   "name": {
+    "en": "Fancy Mouse",
+    "pt": "Topolino",
+    "it": "Topolino"
+   },
+   "size": "S"
+  },
+  {
+   "id": 107,
+   "speciesId": "rodent",
+   "group": {
+    "en": "Lagomorphs",
+    "pt": "Lagomorfos",
+    "it": "Lagomorfi"
+   },
+   "name": {
+    "en": "Mini Lop Rabbit",
+    "pt": "Coelho Mini Lop",
+    "it": "Coniglio Mini Lop"
+   },
+   "size": "S"
+  },
+  {
+   "id": 108,
+   "speciesId": "rodent",
+   "group": {
+    "en": "Lagomorphs",
+    "pt": "Lagomorfos",
+    "it": "Lagomorfi"
+   },
+   "name": {
+    "en": "Lionhead Rabbit",
+    "pt": "Coelho Lionhead",
+    "it": "Coniglio testa di leone"
+   },
+   "size": "S"
+  },
+  {
+   "id": 109,
+   "speciesId": "rodent",
+   "group": {
+    "en": "Lagomorphs",
+    "pt": "Lagomorfos",
+    "it": "Lagomorfi"
+   },
+   "name": {
+    "en": "Dutch Rabbit",
+    "pt": "Coelho Holandês",
+    "it": "Coniglio olandese"
+   },
+   "size": "S"
+  },
+  {
+   "id": 110,
+   "speciesId": "rodent",
+   "group": {
+    "en": "Lagomorphs",
+    "pt": "Lagomorfos",
+    "it": "Lagomorfi"
+   },
+   "name": {
+    "en": "Fuzzy Lop Rabbit",
+    "pt": "Coelho Fuzzy Lop",
+    "it": "Coniglio Fuzzy Lop"
+   },
+   "size": "S"
+  },
+  {
+   "id": 111,
+   "speciesId": "rodent",
+   "group": {
+    "en": "Mustelids",
+    "pt": "Mustelídeos",
+    "it": "Mustelidi"
+   },
+   "name": {
+    "en": "Ferret",
+    "pt": "Furão",
+    "it": "Furetto"
+   },
+   "size": "S"
+  },
+  {
+   "id": 112,
+   "speciesId": "reptile",
+   "group": {
+    "en": "Turtles and tortoises",
+    "pt": "Quelônios",
+    "it": "Cheloni"
+   },
+   "name": {
+    "en": "Brazilian Slider",
+    "pt": "Tigre-d’água",
+    "it": "Testuggine palustre brasiliana"
+   },
+   "size": "S"
+  },
+  {
+   "id": 113,
+   "speciesId": "reptile",
+   "group": {
+    "en": "Turtles and tortoises",
+    "pt": "Quelônios",
+    "it": "Cheloni"
+   },
+   "name": {
+    "en": "Red-footed Tortoise",
+    "pt": "Jabuti-piranga",
+    "it": "Testuggine dai piedi rossi"
+   },
+   "size": "M"
+  },
+  {
+   "id": 114,
+   "speciesId": "reptile",
+   "group": {
+    "en": "Turtles and tortoises",
+    "pt": "Quelônios",
+    "it": "Cheloni"
+   },
+   "name": {
+    "en": "Red-eared Slider",
+    "pt": "Tartaruga-de-orelha-vermelha",
+    "it": "Testuggine dalle orecchie rosse"
+   },
+   "size": "S"
+  },
+  {
+   "id": 115,
+   "speciesId": "reptile",
+   "group": {
+    "en": "Lizards",
+    "pt": "Lagartos",
+    "it": "Sauri"
+   },
+   "name": {
+    "en": "Leopard Gecko",
+    "pt": "Gecko-leopardo",
+    "it": "Geco leopardino"
+   },
+   "size": "S"
+  },
+  {
+   "id": 116,
+   "speciesId": "reptile",
+   "group": {
+    "en": "Lizards",
+    "pt": "Lagartos",
+    "it": "Sauri"
+   },
+   "name": {
+    "en": "Bearded Dragon",
+    "pt": "Dragão-barbudo",
+    "it": "Drago barbuto"
+   },
+   "size": "S"
+  },
+  {
+   "id": 117,
+   "speciesId": "reptile",
+   "group": {
+    "en": "Lizards",
+    "pt": "Lagartos",
+    "it": "Sauri"
+   },
+   "name": {
+    "en": "Green Iguana",
+    "pt": "Iguana-verde",
+    "it": "Iguana verde"
+   },
+   "size": "M"
+  },
+  {
+   "id": 118,
+   "speciesId": "reptile",
+   "group": {
+    "en": "Snakes",
+    "pt": "Serpentes",
+    "it": "Serpenti"
+   },
+   "name": {
+    "en": "Corn Snake",
+    "pt": "Corn snake",
+    "it": "Serpente del grano"
+   },
+   "size": "S"
+  },
+  {
+   "id": 119,
+   "speciesId": "reptile",
+   "group": {
+    "en": "Snakes",
+    "pt": "Serpentes",
+    "it": "Serpenti"
+   },
+   "name": {
+    "en": "Boa Constrictor",
+    "pt": "Jiboia",
+    "it": "Boa constrictor"
+   },
+   "size": "M"
+  },
+  {
+   "id": 120,
+   "speciesId": "fish",
+   "group": {
+    "en": "Freshwater",
+    "pt": "Água doce",
+    "it": "Acqua dolce"
+   },
+   "name": {
+    "en": "Betta",
+    "pt": "Betta",
+    "it": "Betta"
+   },
+   "size": "S"
+  },
+  {
+   "id": 121,
+   "speciesId": "fish",
+   "group": {
+    "en": "Freshwater",
+    "pt": "Água doce",
+    "it": "Acqua dolce"
+   },
+   "name": {
+    "en": "Goldfish",
+    "pt": "Kinguio",
+    "it": "Pesce rosso"
+   },
+   "size": "S"
+  },
+  {
+   "id": 122,
+   "speciesId": "fish",
+   "group": {
+    "en": "Freshwater",
+    "pt": "Água doce",
+    "it": "Acqua dolce"
+   },
+   "name": {
+    "en": "Guppy",
+    "pt": "Guppy",
+    "it": "Guppy"
+   },
+   "size": "S"
+  },
+  {
+   "id": 123,
+   "speciesId": "fish",
+   "group": {
+    "en": "Freshwater",
+    "pt": "Água doce",
+    "it": "Acqua dolce"
+   },
+   "name": {
+    "en": "Discus",
+    "pt": "Acará-disco",
+    "it": "Discus"
+   },
+   "size": "S"
+  },
+  {
+   "id": 124,
+   "speciesId": "fish",
+   "group": {
+    "en": "Freshwater",
+    "pt": "Água doce",
+    "it": "Acqua dolce"
+   },
+   "name": {
+    "en": "Neon Tetra",
+    "pt": "Neon",
+    "it": "Neon"
+   },
+   "size": "S"
+  },
+  {
+   "id": 125,
+   "speciesId": "fish",
+   "group": {
+    "en": "Saltwater",
+    "pt": "Água salgada",
+    "it": "Acqua salata"
+   },
+   "name": {
+    "en": "Clownfish",
+    "pt": "Peixe-palhaço",
+    "it": "Pesce pagliaccio"
+   },
+   "size": "S"
+  },
+  {
+   "id": 126,
+   "speciesId": "fish",
+   "group": {
+    "en": "Saltwater",
+    "pt": "Água salgada",
+    "it": "Acqua salata"
+   },
+   "name": {
+    "en": "Blue Tang",
+    "pt": "Cirurgião-patela",
+    "it": "Pesce chirurgo blu"
+   },
+   "size": "S"
+  }
+ ],
+ "coatColors": {
+  "Fawn": "#c98b4a",
+  "Caramelo": "#c98b4a",
+  "Fulvo": "#c98b4a",
+  "Black": "#2b2b2b",
+  "Preto": "#2b2b2b",
+  "Nero": "#2b2b2b",
+  "White": "#f4f1ea",
+  "Branco": "#f4f1ea",
+  "Bianco": "#f4f1ea",
+  "Tricolor": "#8a5a33",
+  "Tricolore": "#8a5a33",
+  "Brindle": "#7a5230",
+  "Tigrado": "#7a5230",
+  "Tigrato": "#7a5230",
+  "Brown": "#6b4226",
+  "Marrom": "#6b4226",
+  "Marrone": "#6b4226",
+  "Golden": "#d9a441",
+  "Dourado": "#d9a441",
+  "Dorato": "#d9a441",
+  "Grey": "#8e9196",
+  "Cinza": "#8e9196",
+  "Grigio": "#8e9196",
+  "Beige": "#d8c3a0",
+  "Bege": "#d8c3a0",
+  "Black and white": "#3a3a3a",
+  "Preto e branco": "#3a3a3a",
+  "Bianco e nero": "#3a3a3a",
+  "Tabby": "#9a7a55",
+  "Rajado": "#9a7a55",
+  "Tigrato tabby": "#9a7a55",
+  "Orange": "#e8892f",
+  "Laranja": "#e8892f",
+  "Arancione": "#e8892f",
+  "Tuxedo": "#262626",
+  "Frajola": "#262626",
+  "Smoking": "#262626",
+  "Tortoiseshell": "#5a3b2a",
+  "Escaminha": "#5a3b2a",
+  "Tartarugato": "#5a3b2a",
+  "Colorpoint": "#e9dcc4",
+  "Siamês": "#e9dcc4",
+  "Cream": "#efe0bf",
+  "Creme": "#efe0bf",
+  "Crema": "#efe0bf",
+  "Yellow": "#f2cf3a",
+  "Amarelo": "#f2cf3a",
+  "Giallo": "#f2cf3a",
+  "Green": "#5aa64b",
+  "Verde": "#5aa64b",
+  "Blue": "#4f86c6",
+  "Azul": "#4f86c6",
+  "Blu": "#4f86c6",
+  "Harlequin": "#c2563a",
+  "Arlequim": "#c2563a",
+  "Arlecchino": "#c2563a",
+  "Spotted": "#b08a64",
+  "Malhado": "#b08a64",
+  "Pezzato": "#b08a64",
+  "Red": "#cf3b33",
+  "Vermelho": "#cf3b33",
+  "Rosso": "#cf3b33",
+  "Silver": "#c8ccd2",
+  "Prata": "#c8ccd2",
+  "Argento": "#c8ccd2"
+ },
+ "srdGroup": {
+  "en": "Mixed breed",
+  "pt": "Sem raça definida",
+  "it": "Meticcio"
+ }
+}

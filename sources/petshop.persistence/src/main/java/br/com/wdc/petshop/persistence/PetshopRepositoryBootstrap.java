@@ -24,8 +24,12 @@ import br.com.wdc.framework.jooq.DataGuardListener;
 import br.com.wdc.framework.jooq.TransactionAwareConnectionProvider;
 import br.com.wdc.framework.persistence.transaction.TransactionServiceImpl;
 import br.com.wdc.petshop.domain.PetshopTransactions;
+import br.com.wdc.petshop.domain.breed.BreedRepository;
+import br.com.wdc.petshop.domain.species.SpeciesRepository;
 import br.com.wdc.petshop.domain.unit.UnitRepository;
 import br.com.wdc.petshop.domain.user.UserRepository;
+import br.com.wdc.petshop.persistence.repository.BreedRepositoryImpl;
+import br.com.wdc.petshop.persistence.repository.SpeciesRepositoryImpl;
 import br.com.wdc.petshop.persistence.repository.UnitRepositoryImpl;
 import br.com.wdc.petshop.persistence.repository.UserRepositoryImpl;
 import br.com.wdc.petshop.persistence.security.PetshopAuthUsers;
@@ -45,9 +49,13 @@ public final class PetshopRepositoryBootstrap {
         PetshopDSLContext.BEAN.set(dslOver(new TransactionAwareConnectionProvider(dataSource)));
         UnitRepository.BEAN.set(new UnitRepositoryImpl());
         UserRepository.BEAN.set(new UserRepositoryImpl());
+        SpeciesRepository.BEAN.set(new SpeciesRepositoryImpl());
+        BreedRepository.BEAN.set(new BreedRepositoryImpl());
         PetshopTransactions.BEAN.set(new TransactionServiceImpl(() -> dataSource));
         cleanUp.push(() -> {
             PetshopTransactions.BEAN.set(null);
+            BreedRepository.BEAN.set(null);
+            SpeciesRepository.BEAN.set(null);
             UserRepository.BEAN.set(null);
             UnitRepository.BEAN.set(null);
             PetshopDSLContext.BEAN.set(null);
