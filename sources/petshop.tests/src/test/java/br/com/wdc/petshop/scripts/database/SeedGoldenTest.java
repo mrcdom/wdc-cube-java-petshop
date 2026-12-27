@@ -36,6 +36,8 @@ public class SeedGoldenTest {
 
     private static SeedOrders.Orders orders;
 
+    private static SeedSales.Sales sales;
+
     @BeforeClass
     public static void generate() throws Exception {
         try (var in = SeedGoldenTest.class.getResourceAsStream("/br/com/wdc/petshop/tests/seed-golden.json")) {
@@ -48,6 +50,8 @@ public class SeedGoldenTest {
         schedule = SeedSchedule.generate(ctx, SeedSchedule.staff(), people);
         catalog = SeedCatalog.generate(ctx);
         orders = SeedOrders.generate(ctx, SeedSchedule.staff(), catalog);
+        sales = SeedSales.generate(ctx, schedule.units(), SeedSchedule.staff(), people.customers(), catalog
+                .products(), schedule.services(), SeedCatalog.popularity(ctx, catalog.products()));
     }
 
     @Test
@@ -231,6 +235,47 @@ public class SeedGoldenTest {
         assertSame("movements", orders.movements(), m -> String.join("|", String.valueOf(m.id()), String.valueOf(m
                 .productId()), String.valueOf(m.unitId()), m.kind(), String.valueOf(m.quantity()), MINUTE.format(m
                         .at()), String.valueOf(m.userId())));
+    }
+
+    @Test
+    public void theSalesAreTheTypeScriptSeeds() throws Exception {
+        assertSame("sales", sales.sales(), s -> String.join("|", String.valueOf(s.id()), String.valueOf(s.unitId()),
+                String.valueOf(s.cashId()), String.valueOf(s.sellerId()), s.customerId() == null ? ""
+                        : String.valueOf(s.customerId()),
+                s.status(), MINUTE.format(s.at()), String.valueOf(s.total()), String.join(",", s.items()
+                        .stream()
+                        .map(i -> String.join(":", i.kind(), String.valueOf(i.refId()), String.valueOf(i.quantity()),
+                                String.valueOf(i.price()), String.valueOf(i.discount())))
+                        .toList()),
+                String.join(",", s.payments()
+                        .stream()
+                        .map(p -> String.join(":", p.method(), String.valueOf(p.amount()), String.valueOf(p
+                                .installments())))
+                        .toList())));
+    }
+
+    @Test
+    public void theCashRegistersAreTheTypeScriptSeeds() throws Exception {
+        assertSame("cash", sales.cash(), c -> String.join("|", String.valueOf(c.id()), String.valueOf(c.unitId()), c
+                .date()
+                .toString(), String.valueOf(c.opening()), c.closing() == null ? "" : String.valueOf(c.closing()), c
+                        .difference() == null ? "" : String.valueOf(c.difference()),
+                String.join(";", c.movements()
+                        .stream()
+                        .map(m -> String.join("~", m.kind(), String.valueOf(m.amount()), MINUTE.format(m.at()), m
+                                .note()
+                                .en(),
+                                m.note()
+                                        .pt(),
+                                m.note()
+                                        .it()))
+                        .toList())));
+    }
+
+    @Test
+    public void theBalancesAfterTheSalesAreTheTypeScriptSeeds() throws Exception {
+        assertSame("balances", List.copyOf(sales.balances()
+                .entrySet()), b -> b.getKey() + "|" + b.getValue());
     }
 
     private static <T> void assertSame(String table, List<T> rows, Function<T, String> line) throws Exception {

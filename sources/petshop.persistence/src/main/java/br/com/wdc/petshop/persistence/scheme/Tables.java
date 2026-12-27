@@ -6,6 +6,8 @@ package br.com.wdc.petshop.persistence.scheme;
 
 
 import br.com.wdc.petshop.persistence.scheme.tables.EnBreed;
+import br.com.wdc.petshop.persistence.scheme.tables.EnCashMovement;
+import br.com.wdc.petshop.persistence.scheme.tables.EnCashRegister;
 import br.com.wdc.petshop.persistence.scheme.tables.EnCategory;
 import br.com.wdc.petshop.persistence.scheme.tables.EnCategoryAttribute;
 import br.com.wdc.petshop.persistence.scheme.tables.EnCategoryRelation;
@@ -20,6 +22,9 @@ import br.com.wdc.petshop.persistence.scheme.tables.EnProduct;
 import br.com.wdc.petshop.persistence.scheme.tables.EnProductTag;
 import br.com.wdc.petshop.persistence.scheme.tables.EnPurchaseOrder;
 import br.com.wdc.petshop.persistence.scheme.tables.EnPurchaseOrderItem;
+import br.com.wdc.petshop.persistence.scheme.tables.EnSale;
+import br.com.wdc.petshop.persistence.scheme.tables.EnSaleItem;
+import br.com.wdc.petshop.persistence.scheme.tables.EnSalePayment;
 import br.com.wdc.petshop.persistence.scheme.tables.EnService;
 import br.com.wdc.petshop.persistence.scheme.tables.EnServicePrice;
 import br.com.wdc.petshop.persistence.scheme.tables.EnSpecies;
@@ -42,6 +47,10 @@ import br.com.wdc.petshop.persistence.scheme.tables.EnVisitService;
 public class Tables {
 
     public static final EnBreed EN_BREED = EnBreed.EN_BREED;
+
+    public static final EnCashMovement EN_CASH_MOVEMENT = EnCashMovement.EN_CASH_MOVEMENT;
+
+    public static final EnCashRegister EN_CASH_REGISTER = EnCashRegister.EN_CASH_REGISTER;
 
     public static final EnCategory EN_CATEGORY = EnCategory.EN_CATEGORY;
 
@@ -70,6 +79,12 @@ public class Tables {
     public static final EnPurchaseOrder EN_PURCHASE_ORDER = EnPurchaseOrder.EN_PURCHASE_ORDER;
 
     public static final EnPurchaseOrderItem EN_PURCHASE_ORDER_ITEM = EnPurchaseOrderItem.EN_PURCHASE_ORDER_ITEM;
+
+    public static final EnSale EN_SALE = EnSale.EN_SALE;
+
+    public static final EnSaleItem EN_SALE_ITEM = EnSaleItem.EN_SALE_ITEM;
+
+    public static final EnSalePayment EN_SALE_PAYMENT = EnSalePayment.EN_SALE_PAYMENT;
 
     public static final EnService EN_SERVICE = EnService.EN_SERVICE;
 

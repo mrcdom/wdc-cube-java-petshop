@@ -6,6 +6,8 @@ package br.com.wdc.petshop.persistence.scheme;
 
 
 import br.com.wdc.petshop.persistence.scheme.tables.EnBreed;
+import br.com.wdc.petshop.persistence.scheme.tables.EnCashMovement;
+import br.com.wdc.petshop.persistence.scheme.tables.EnCashRegister;
 import br.com.wdc.petshop.persistence.scheme.tables.EnCategory;
 import br.com.wdc.petshop.persistence.scheme.tables.EnCategoryAttribute;
 import br.com.wdc.petshop.persistence.scheme.tables.EnCategoryRelation;
@@ -20,6 +22,9 @@ import br.com.wdc.petshop.persistence.scheme.tables.EnProduct;
 import br.com.wdc.petshop.persistence.scheme.tables.EnProductTag;
 import br.com.wdc.petshop.persistence.scheme.tables.EnPurchaseOrder;
 import br.com.wdc.petshop.persistence.scheme.tables.EnPurchaseOrderItem;
+import br.com.wdc.petshop.persistence.scheme.tables.EnSale;
+import br.com.wdc.petshop.persistence.scheme.tables.EnSaleItem;
+import br.com.wdc.petshop.persistence.scheme.tables.EnSalePayment;
 import br.com.wdc.petshop.persistence.scheme.tables.EnService;
 import br.com.wdc.petshop.persistence.scheme.tables.EnServicePrice;
 import br.com.wdc.petshop.persistence.scheme.tables.EnSpecies;
@@ -56,6 +61,10 @@ public class Public extends SchemaImpl {
 
     public final EnBreed EN_BREED = EnBreed.EN_BREED;
 
+    public final EnCashMovement EN_CASH_MOVEMENT = EnCashMovement.EN_CASH_MOVEMENT;
+
+    public final EnCashRegister EN_CASH_REGISTER = EnCashRegister.EN_CASH_REGISTER;
+
     public final EnCategory EN_CATEGORY = EnCategory.EN_CATEGORY;
 
     public final EnCategoryAttribute EN_CATEGORY_ATTRIBUTE = EnCategoryAttribute.EN_CATEGORY_ATTRIBUTE;
@@ -83,6 +92,12 @@ public class Public extends SchemaImpl {
     public final EnPurchaseOrder EN_PURCHASE_ORDER = EnPurchaseOrder.EN_PURCHASE_ORDER;
 
     public final EnPurchaseOrderItem EN_PURCHASE_ORDER_ITEM = EnPurchaseOrderItem.EN_PURCHASE_ORDER_ITEM;
+
+    public final EnSale EN_SALE = EnSale.EN_SALE;
+
+    public final EnSaleItem EN_SALE_ITEM = EnSaleItem.EN_SALE_ITEM;
+
+    public final EnSalePayment EN_SALE_PAYMENT = EnSalePayment.EN_SALE_PAYMENT;
 
     public final EnService EN_SERVICE = EnService.EN_SERVICE;
 
@@ -130,12 +145,14 @@ public class Public extends SchemaImpl {
     public final List<Sequence<?>> getSequences() {
         return Arrays.asList(
             Sequences.SQ_BREED,
+            Sequences.SQ_CASH_REGISTER,
             Sequences.SQ_CATEGORY,
             Sequences.SQ_CUSTOMER,
             Sequences.SQ_MEDICAL_NOTE,
             Sequences.SQ_PET,
             Sequences.SQ_PRODUCT,
             Sequences.SQ_PURCHASE_ORDER,
+            Sequences.SQ_SALE,
             Sequences.SQ_SERVICE,
             Sequences.SQ_STOCK_MOVEMENT,
             Sequences.SQ_SUPPLIER,
@@ -150,6 +167,8 @@ public class Public extends SchemaImpl {
     public final List<Table<?>> getTables() {
         return Arrays.asList(
             EnBreed.EN_BREED,
+            EnCashMovement.EN_CASH_MOVEMENT,
+            EnCashRegister.EN_CASH_REGISTER,
             EnCategory.EN_CATEGORY,
             EnCategoryAttribute.EN_CATEGORY_ATTRIBUTE,
             EnCategoryRelation.EN_CATEGORY_RELATION,
@@ -164,6 +183,9 @@ public class Public extends SchemaImpl {
             EnProductTag.EN_PRODUCT_TAG,
             EnPurchaseOrder.EN_PURCHASE_ORDER,
             EnPurchaseOrderItem.EN_PURCHASE_ORDER_ITEM,
+            EnSale.EN_SALE,
+            EnSaleItem.EN_SALE_ITEM,
+            EnSalePayment.EN_SALE_PAYMENT,
             EnService.EN_SERVICE,
             EnServicePrice.EN_SERVICE_PRICE,
             EnSpecies.EN_SPECIES,

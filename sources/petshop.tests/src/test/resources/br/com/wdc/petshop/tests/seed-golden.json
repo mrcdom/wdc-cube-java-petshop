@@ -321,5 +321,83 @@
    "19|4592|3|in|12|2025-07-23T11:30|1",
    "20|2690|3|in|36|2025-07-23T12:28|1"
   ]
+ },
+ "sales": {
+  "count": 20239,
+  "sha256": "e2dd00ab819b5112e20bb02c39e5b3da48cc3329a928447e4911a9c3a2761696",
+  "first": [
+   "1|2|2|6|1885|paid|2025-07-17T08:05|36170|service:35:1:11000:0,product:4595:1:6590:0,product:388:1:7990:0,product:1688:1:10590:0|cash:36170:1",
+   "2|3|3|9|565|paid|2025-07-17T08:05|47710|product:2659:3:6690:0,product:1156:4:1590:0,service:7:1:5500:0,product:2185:1:8490:0,service:7:1:6600:0,product:4205:1:690:0|debit:47710:1",
+   "3|3|3|5|1170|paid|2025-07-17T08:10|15880|product:118:1:1190:0,product:2535:1:14690:0|credit:15880:1",
+   "4|4|4|1|2025|paid|2025-07-17T08:13|23830|product:285:1:2190:0,product:2084:1:6390:0,product:3796:3:1290:0,product:4586:1:1090:0,product:1887:1:4790:0,service:3:1:5500:0|cash:23830:1",
+   "5|3|3|6||paid|2025-07-17T08:20|19760|service:4:1:6500:0,product:3207:1:6290:0,product:4402:1:390:0,product:4827:2:3290:0|cash:19760:1",
+   "6|3|3|9||paid|2025-07-17T08:26|16216|product:1164:2:5090:509,product:3311:1:6890:345|credit:16216:1",
+   "7|1|1|2|1098|paid|2025-07-17T08:28|58752|service:20:1:19600:1960,product:299:1:18590:1859,product:4672:1:27090:2709|pix:58752:1",
+   "8|1|1|2|358|paid|2025-07-17T08:29|61570|product:2365:2:23690:0,product:2742:1:14190:0|debit:61570:1",
+   "9|4|4|13|1297|paid|2025-07-17T08:31|9860|product:4633:2:1490:0,product:2603:1:590:0,product:23:1:6290:0|credit:9860:1",
+   "10|4|4|1|450|paid|2025-07-17T08:31|66070|product:996:1:9290:0,service:1:1:6100:0,service:29:1:22000:0,product:1522:1:27190:0,product:3044:1:1490:0|cash:66070:1",
+   "11|2|2|12||paid|2025-07-17T08:36|32940|product:2909:2:5190:0,product:203:2:7990:0,product:3517:1:4590:0,product:3013:1:1990:0|debit:32940:1",
+   "12|1|1|11|2157|paid|2025-07-17T08:48|31950|product:1993:1:3190:0,product:2185:2:8490:0,product:1808:1:2290:0,product:185:1:9490:0|pix:31950:1",
+   "13|1|1|1||paid|2025-07-17T08:50|13755|product:550:1:890:45,product:4357:1:1790:90,service:14:1:11800:590|debit:13755:1",
+   "14|2|2|1|1434|paid|2025-07-17T09:03|154730|product:1151:3:29390:0,product:4357:1:1790:0,product:3129:1:2390:0,service:31:1:24000:0,product:124:1:4890:0,product:1354:1:33490:0|cash:154730:1",
+   "15|4|4|13||paid|2025-07-17T09:04|6380|product:3465:1:1790:0,product:3517:1:4590:0|credit:6380:1",
+   "16|4|4|13|867|paid|2025-07-17T09:06|55970|product:2113:1:1790:0,product:2888:1:27290:0,product:572:1:2890:0,service:31:1:24000:0|pix:55970:1",
+   "17|3|3|9|1161|paid|2025-07-17T09:43|36811|product:2630:1:590:30,product:3660:1:3990:200,product:52:2:890:89,service:6:1:8000:400,product:1593:1:13990:700,service:6:1:10400:520|cash:36811:1",
+   "18|1|1|2|1386|paid|2025-07-17T09:53|16680|product:3085:1:11890:0,product:3726:1:4790:0|debit:16680:1",
+   "19|1|1|11|2372|paid|2025-07-17T09:55|94760|product:1036:2:37690:0,service:18:1:13300:0,product:2926:1:3790:0,product:640:1:2290:0|debit:94760:1",
+   "20|4|4|1|2276|paid|2025-07-17T10:03|5380|product:3922:2:2690:0|pix:5380:1"
+  ]
+ },
+ "cash": {
+  "count": 610,
+  "sha256": "71ac6ed709868e904b456df22757df337d54d5ed78b040ccbec09e0a448682b3",
+  "first": [
+   "1|1|2025-07-17|20000|122641|0|withdrawal~459000~2025-07-17T12:00~Deposit to safe~Depósito no cofre~Versamento in cassaforte;withdrawal~184000~2025-07-17T14:00~Deposit to safe~Depósito no cofre~Versamento in cassaforte",
+   "2|2|2025-07-17|20000|60125|303|withdrawal~225000~2025-07-17T12:00~Deposit to safe~Depósito no cofre~Versamento in cassaforte;withdrawal~90000~2025-07-17T14:00~Deposit to safe~Depósito no cofre~Versamento in cassaforte",
+   "3|3|2025-07-17|20000|87085|0|withdrawal~327000~2025-07-17T12:00~Deposit to safe~Depósito no cofre~Versamento in cassaforte;withdrawal~131000~2025-07-17T14:00~Deposit to safe~Depósito no cofre~Versamento in cassaforte",
+   "4|4|2025-07-17|20000|25590|0|withdrawal~95000~2025-07-17T12:00~Deposit to safe~Depósito no cofre~Versamento in cassaforte;withdrawal~38000~2025-07-17T14:00~Deposit to safe~Depósito no cofre~Versamento in cassaforte",
+   "5|1|2025-07-18|20000|52430|0|withdrawal~196000~2025-07-18T12:00~Deposit to safe~Depósito no cofre~Versamento in cassaforte;withdrawal~79000~2025-07-18T14:00~Deposit to safe~Depósito no cofre~Versamento in cassaforte",
+   "6|2|2025-07-18|20000|66592|0|withdrawal~250000~2025-07-18T12:00~Deposit to safe~Depósito no cofre~Versamento in cassaforte;withdrawal~100000~2025-07-18T14:00~Deposit to safe~Depósito no cofre~Versamento in cassaforte",
+   "7|3|2025-07-18|20000|48790|0|withdrawal~183000~2025-07-18T12:00~Deposit to safe~Depósito no cofre~Versamento in cassaforte;withdrawal~74000~2025-07-18T14:00~Deposit to safe~Depósito no cofre~Versamento in cassaforte",
+   "8|4|2025-07-18|20000|43813|0|",
+   "9|1|2025-07-19|20000|59490|0|withdrawal~90000~2025-07-19T12:00~Deposit to safe~Depósito no cofre~Versamento in cassaforte",
+   "10|2|2025-07-19|20000|28413|0|withdrawal~105000~2025-07-19T12:00~Deposit to safe~Depósito no cofre~Versamento in cassaforte;withdrawal~42000~2025-07-19T13:50~Deposit to safe~Depósito no cofre~Versamento in cassaforte",
+   "11|3|2025-07-19|20000|61624|0|withdrawal~233000~2025-07-19T12:00~Deposit to safe~Depósito no cofre~Versamento in cassaforte;withdrawal~93000~2025-07-19T13:50~Deposit to safe~Depósito no cofre~Versamento in cassaforte",
+   "12|4|2025-07-19|20000|60531|0|withdrawal~230000~2025-07-19T12:00~Deposit to safe~Depósito no cofre~Versamento in cassaforte;withdrawal~92000~2025-07-19T13:50~Deposit to safe~Depósito no cofre~Versamento in cassaforte",
+   "13|1|2025-07-21|20000|68044|0|withdrawal~256000~2025-07-21T12:00~Deposit to safe~Depósito no cofre~Versamento in cassaforte;withdrawal~102000~2025-07-21T14:00~Deposit to safe~Depósito no cofre~Versamento in cassaforte",
+   "14|2|2025-07-21|20000|35183|0|withdrawal~131000~2025-07-21T12:00~Deposit to safe~Depósito no cofre~Versamento in cassaforte;withdrawal~52000~2025-07-21T14:00~Deposit to safe~Depósito no cofre~Versamento in cassaforte",
+   "15|3|2025-07-21|20000|45337|0|top_up~5000~2025-07-21T08:30~Change fund~Troco~Fondo cassa;withdrawal~153000~2025-07-21T12:00~Deposit to safe~Depósito no cofre~Versamento in cassaforte;withdrawal~61000~2025-07-21T14:00~Deposit to safe~Depósito no cofre~Versamento in cassaforte",
+   "16|4|2025-07-21|20000|38232|0|withdrawal~145000~2025-07-21T12:00~Deposit to safe~Depósito no cofre~Versamento in cassaforte;withdrawal~58000~2025-07-21T14:00~Deposit to safe~Depósito no cofre~Versamento in cassaforte",
+   "17|1|2025-07-22|20000|113512|0|withdrawal~427000~2025-07-22T12:00~Deposit to safe~Depósito no cofre~Versamento in cassaforte;withdrawal~171000~2025-07-22T14:00~Deposit to safe~Depósito no cofre~Versamento in cassaforte",
+   "18|2|2025-07-22|20000|84293|0|withdrawal~316000~2025-07-22T12:00~Deposit to safe~Depósito no cofre~Versamento in cassaforte;withdrawal~127000~2025-07-22T14:00~Deposit to safe~Depósito no cofre~Versamento in cassaforte",
+   "19|3|2025-07-22|20000|48184|-2261|withdrawal~189000~2025-07-22T12:00~Deposit to safe~Depósito no cofre~Versamento in cassaforte;withdrawal~76000~2025-07-22T14:00~Deposit to safe~Depósito no cofre~Versamento in cassaforte",
+   "20|4|2025-07-22|20000|69011|0|withdrawal~258000~2025-07-22T12:00~Deposit to safe~Depósito no cofre~Versamento in cassaforte;withdrawal~103000~2025-07-22T14:00~Deposit to safe~Depósito no cofre~Versamento in cassaforte"
+  ]
+ },
+ "balances": {
+  "count": 2400,
+  "sha256": "34ec341c1fa281ca6ac1a48637162e611ada614956cf45c43b35f2ae9511d9ee",
+  "first": [
+   "1|0",
+   "2|0",
+   "3|0",
+   "4|0",
+   "5|0",
+   "6|0",
+   "7|0",
+   "8|0",
+   "9|0",
+   "10|0",
+   "11|0",
+   "12|0",
+   "13|0",
+   "14|0",
+   "15|0",
+   "16|0",
+   "17|0",
+   "18|0",
+   "19|0",
+   "20|-45780"
+  ]
  }
 }

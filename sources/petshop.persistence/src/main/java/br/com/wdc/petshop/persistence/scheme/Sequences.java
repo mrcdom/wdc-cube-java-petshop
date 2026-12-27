@@ -16,6 +16,8 @@ public class Sequences {
 
     public static final Sequence<Long> SQ_BREED = Internal.createSequence("sq_breed", Public.PUBLIC, DSL.comment(""), SQLDataType.BIGINT.nullable(false), null, null, null, null, false, null);
 
+    public static final Sequence<Long> SQ_CASH_REGISTER = Internal.createSequence("sq_cash_register", Public.PUBLIC, DSL.comment(""), SQLDataType.BIGINT.nullable(false), null, null, null, null, false, null);
+
     public static final Sequence<Long> SQ_CATEGORY = Internal.createSequence("sq_category", Public.PUBLIC, DSL.comment(""), SQLDataType.BIGINT.nullable(false), null, null, null, null, false, null);
 
     public static final Sequence<Long> SQ_CUSTOMER = Internal.createSequence("sq_customer", Public.PUBLIC, DSL.comment(""), SQLDataType.BIGINT.nullable(false), null, null, null, null, false, null);
@@ -27,6 +29,8 @@ public class Sequences {
     public static final Sequence<Long> SQ_PRODUCT = Internal.createSequence("sq_product", Public.PUBLIC, DSL.comment(""), SQLDataType.BIGINT.nullable(false), null, null, null, null, false, null);
 
     public static final Sequence<Long> SQ_PURCHASE_ORDER = Internal.createSequence("sq_purchase_order", Public.PUBLIC, DSL.comment(""), SQLDataType.BIGINT.nullable(false), null, null, null, null, false, null);
+
+    public static final Sequence<Long> SQ_SALE = Internal.createSequence("sq_sale", Public.PUBLIC, DSL.comment(""), SQLDataType.BIGINT.nullable(false), null, null, null, null, false, null);
 
     public static final Sequence<Long> SQ_SERVICE = Internal.createSequence("sq_service", Public.PUBLIC, DSL.comment(""), SQLDataType.BIGINT.nullable(false), null, null, null, null, false, null);
 

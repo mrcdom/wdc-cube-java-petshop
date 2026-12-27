@@ -4,6 +4,7 @@ import static br.com.wdc.petshop.persistence.scheme.Sequences.SQ_CUSTOMER;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_CUSTOMER;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_CUSTOMER_PHONE;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_PET;
+import static br.com.wdc.petshop.persistence.scheme.Tables.EN_SALE;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_VISIT;
 
 import java.time.LocalDate;
@@ -101,9 +102,9 @@ public class CustomerRepositoryImpl extends AmbientRepositoryImpl implements Cus
 
     /**
      * The situation of the customer in row {@code t} on {@code day} ({@link CustomerSituation}): a debtor with a negative
-     * balance; active when the most recent of the registration and the last visit of one of their pets that was not
-     * cancelled (up to that day) is at most {@link CustomerSituation#INACTIVE_AFTER_DAYS} days old; else inactive. The
-     * paid sales also count once they are ported (phase 2, group 6).
+     * balance; active when the most recent of the registration, the last visit of one of their pets that was not
+     * cancelled and the last paid sale to them (those two up to that day) is at most
+     * {@link CustomerSituation#INACTIVE_AFTER_DAYS} days old; else inactive.
      */
     static Field<String> situationOf(EnCustomer t, LocalDate day) {
         var since = DSL.val(day.minusDays(CustomerSituation.INACTIVE_AFTER_DAYS), SQLDataType.LOCALDATE);
@@ -117,8 +118,13 @@ public class CustomerRepositoryImpl extends AmbientRepositoryImpl implements Cus
                 .on(p.ID.eq(v.PET_ID))
                 .where(p.CUSTOMER_ID.eq(t.ID), v.STATUS.ne(br.com.wdc.petshop.domain.visit.VisitStatus.CANCELLED.name()),
                         v.STARTS_AT.lt(next)));
+        var s = EN_SALE.as("situation_s");
+        var lastSale = DSL.field(DSL.select(DSL.max(s.HAPPENED_AT))
+                .from(s)
+                .where(s.CUSTOMER_ID.eq(t.ID), s.STATUS.eq(br.com.wdc.petshop.domain.sale.SaleStatus.PAID.name()),
+                        s.HAPPENED_AT.lt(next)));
         var lastActivity = DSL.greatest(DSL.cast(t.CREATED_AT, SQLDataType.LOCALDATE), DSL.cast(lastVisit,
-                SQLDataType.LOCALDATE));
+                SQLDataType.LOCALDATE), DSL.cast(lastSale, SQLDataType.LOCALDATE));
         return DSL.when(t.BALANCE.lt(0), DSL.inline(CustomerSituation.DEBTOR.name()))
                 .when(lastActivity.ge(since), DSL.inline(CustomerSituation.ACTIVE.name()))
                 .otherwise(DSL.inline(CustomerSituation.INACTIVE.name()));
