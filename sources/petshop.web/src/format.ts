@@ -25,6 +25,12 @@ export function formatCpf(cpf: string | undefined): string {
   return d.length === 11 ? `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6, 9)}-${d.slice(9)}` : (cpf ?? "")
 }
 
+/** A CNPJ with its punctuation, when it has 14 digits: "11.222.333/0001-81". */
+export function formatCnpj(cnpj: string | undefined): string {
+  const d = digits(cnpj ?? "")
+  return d.length === 14 ? `${d.slice(0, 2)}.${d.slice(2, 5)}.${d.slice(5, 8)}/${d.slice(8, 12)}-${d.slice(12)}` : (cnpj ?? "")
+}
+
 /** A CEP with its hyphen, when it has 8 digits. */
 export function formatCep(cep: string | undefined): string {
   const d = digits(cep ?? "")

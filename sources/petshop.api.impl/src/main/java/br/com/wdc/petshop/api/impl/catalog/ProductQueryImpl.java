@@ -35,11 +35,12 @@ public final class ProductQueryImpl implements ApiImpl<ProductQuery, ProductPage
                 .withSku(pv.str)
                 .withName(pv.str)
                 .withPrice(pv.i32)
+                .withCost(pv.i32)
                 .withStock(pv.i32)
                 .withActive(pv.bool)
                 .withSupplier(new Supplier().withId(pv.i64))), pages.offset(), pages.size())
                 .stream()
-                .map(product -> new ProductRow(product.id(), product.sku(), product.name(), product.price(), product
+                .map(product -> new ProductRow(product.id(), product.sku(), product.name(), product.price(), product.cost(), product
                         .stock(), product.active(),
                         product.supplier()
                                 .id()))

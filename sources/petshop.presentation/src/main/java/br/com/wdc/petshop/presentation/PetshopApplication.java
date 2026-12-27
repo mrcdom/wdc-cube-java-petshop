@@ -39,11 +39,15 @@ import br.com.wdc.petshop.presentation.presenter.restricted.pos.PosKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.ProductsKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.reports.ReportsKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.sales.SalesKeys;
+import br.com.wdc.petshop.presentation.presenter.restricted.sales.detail.SaleDetailKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.schedule.ScheduleKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.services.ServicesKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.settings.SettingsKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.stock.StockKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.suppliers.SuppliersKeys;
+import br.com.wdc.petshop.presentation.presenter.restricted.suppliers.detail.SupplierDetailKeys;
+import br.com.wdc.petshop.presentation.presenter.restricted.suppliers.detail.order.SupplierOrderKeys;
+import br.com.wdc.petshop.presentation.presenter.restricted.suppliers.list.SupplierListKeys;
 
 /**
  * The pet shop's application, wherever its presenters run: the places, the page's scope, the confirmations and
@@ -77,11 +81,15 @@ public abstract class PetshopApplication extends SessionApplication {
             PetDetailKeys.PLACE,
             PosKeys.PLACE,
             SalesKeys.PLACE,
+            SaleDetailKeys.PLACE,
             CashKeys.PLACE,
             ServicesKeys.PLACE,
             ProductsKeys.PLACE,
             StockKeys.PLACE,
             SuppliersKeys.PLACE,
+            SupplierListKeys.PLACE,
+            SupplierDetailKeys.PLACE,
+            SupplierOrderKeys.PLACE,
             CampaignsKeys.PLACE,
             ReportsKeys.PLACE,
             BreedsKeys.PLACE,

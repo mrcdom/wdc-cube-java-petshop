@@ -241,6 +241,7 @@ public final class ProductQuery implements ApiAction<ProductQuery.Outcome> {
      * @param sku the SKU
      * @param name the name, in the request's language
      * @param price the price, in cents
+     * @param cost the cost, in cents
      * @param stock the stock: of the unit asked, or of every unit
      * @param active whether it is sold
      * @param supplierId its supplier
@@ -251,6 +252,7 @@ public final class ProductQuery implements ApiAction<ProductQuery.Outcome> {
             @Schema(description = "The SKU") String sku,
             @Schema(description = "The name, in the request's language") String name,
             @Schema(description = "The price, in cents") Integer price,
+            @Schema(description = "The cost, in cents") Integer cost,
             @Schema(description = "The stock: of the unit asked, or of every unit") Integer stock,
             @Schema(description = "Whether it is sold") Boolean active,
             @Schema(description = "Its supplier") Long supplierId) {
@@ -271,6 +273,8 @@ public final class ProductQuery implements ApiAction<ProductQuery.Outcome> {
                 Codecs.STRING.write(out, value.name);
                 out.name("price");
                 Codecs.INT.write(out, value.price);
+                out.name("cost");
+                Codecs.INT.write(out, value.cost);
                 out.name("stock");
                 Codecs.INT.write(out, value.stock);
                 out.name("active");
@@ -289,6 +293,7 @@ public final class ProductQuery implements ApiAction<ProductQuery.Outcome> {
                 String sku = null;
                 String name = null;
                 Integer price = null;
+                Integer cost = null;
                 Integer stock = null;
                 Boolean active = null;
                 Long supplierId = null;
@@ -299,6 +304,7 @@ public final class ProductQuery implements ApiAction<ProductQuery.Outcome> {
                     case "sku" -> sku = Codecs.STRING.read(in);
                     case "name" -> name = Codecs.STRING.read(in);
                     case "price" -> price = Codecs.INT.read(in);
+                    case "cost" -> cost = Codecs.INT.read(in);
                     case "stock" -> stock = Codecs.INT.read(in);
                     case "active" -> active = Codecs.BOOLEAN.read(in);
                     case "supplierId" -> supplierId = Codecs.LONG.read(in);
@@ -306,7 +312,7 @@ public final class ProductQuery implements ApiAction<ProductQuery.Outcome> {
                     }
                 }
                 in.endObject();
-                return new ProductRow(id, sku, name, price, stock, active, supplierId);
+                return new ProductRow(id, sku, name, price, cost, stock, active, supplierId);
             }
         };
     }

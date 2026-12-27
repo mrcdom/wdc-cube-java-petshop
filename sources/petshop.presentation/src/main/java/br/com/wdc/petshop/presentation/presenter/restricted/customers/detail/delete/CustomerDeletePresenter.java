@@ -86,7 +86,10 @@ public class CustomerDeletePresenter extends AbstractCubePresenter<PetshopApplic
         new CustomerDetailKeys(this.app).flipReplacing();
     }
 
-    /** The record is gone: the list in place of the dialog, loaded again (the list's own presenter is new). */
+    /**
+     * The record is gone: the list in place of the dialog and of the record's entries (framework ADR 0114), so Back
+     * does not return to it; loaded again (the list's own presenter is new).
+     */
     private void onConfirm() {
         var id = this.customerId;
         if (id == null || !Boolean.TRUE.equals(this.scope.allowed.get())) {
@@ -104,6 +107,6 @@ public class CustomerDeletePresenter extends AbstractCubePresenter<PetshopApplic
             }
             throw refused;
         }
-        new CustomerListKeys(this.app).flipReplacing();
+        new CustomerListKeys(this.app).flipReplacing(CustomerDetailKeys.PLACE);
     }
 }

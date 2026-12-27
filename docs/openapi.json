@@ -5885,6 +5885,11 @@
             "description" : "The price, in cents",
             "format" : "int32"
           },
+          "cost" : {
+            "type" : "integer",
+            "description" : "The cost, in cents",
+            "format" : "int32"
+          },
           "stock" : {
             "type" : "integer",
             "description" : "The stock: of the unit asked, or of every unit",

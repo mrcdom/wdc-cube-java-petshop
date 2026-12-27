@@ -51,6 +51,9 @@ public class ProductPickerPresenter
     /** The products offered so far, by key. */
     private final Map<Long, ProductOption> offered = new HashMap<>();
 
+    /** The rows the searches brought, by key: what an owner reads beyond the option (the cost). */
+    private final Map<Long, ProductQuery.ProductRow> rows = new HashMap<>();
+
     private final Delivery<Found> search = this.<Found>delivery(this::found, this::searchFailed)
             .complementary();
 
@@ -84,6 +87,11 @@ public class ProductPickerPresenter
         return productId == null ? null : this.offered.get(productId);
     }
 
+    /** The row a search brought for the product; {@code null} when none did. */
+    public ProductQuery.ProductRow rowOf(Long productId) {
+        return productId == null ? null : this.rows.get(productId);
+    }
+
     /** Turns the field on or off. */
     public void setEnabled(boolean enabled) {
         this.scope.enabled.set(enabled);
@@ -113,6 +121,9 @@ public class ProductPickerPresenter
                 .map(row -> new ProductOption(row.id(), row.sku(), row.name(), row.price(), row.stock()))
                 .toList();
         options.forEach(option -> this.offered.put(option.id, option));
+        found.page()
+                .items()
+                .forEach(row -> this.rows.put(row.id(), row));
         this.scope.options.set(options);
         this.scope.total.set(found.page()
                 .totalItems());

@@ -246,6 +246,8 @@ public class CustomersTest {
     public void aNewCustomer_isRegisteredInADialog_andTheirRecordOpensOnThePets() {
         signIn("bruno");
         this.app.flip("customers-list?cl-situation=INACTIVE");
+        var listEntry = this.app.host.history()
+                .currentIndex();
         var list = list();
         list.onNew.run();
         assertSame(CustomerNewKeys.PLACE, this.app.lastPlace());
@@ -299,6 +301,9 @@ public class CustomersTest {
         ((CustomerDeleteScope) this.app.getRootScope().modal.get()).onConfirm.run();
         assertSame(CustomerListKeys.PLACE, this.app.lastPlace());
         assertNull(this.app.getRootScope().modal.get());
+        assertEquals("the record's entries are gone: back on the list's own", listEntry, this.app.host.history()
+                .currentIndex());
+        assertEquals("customers-list?cl-situation=INACTIVE", address());
         assertTrue(list().rows.get()
                 .stream()
                 .noneMatch(row -> row.name.equals("Registrada Agora")));
