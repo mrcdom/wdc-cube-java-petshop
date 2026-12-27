@@ -9,5 +9,16 @@
   "apiError.api.tooManyRequests": "Troppe richieste. Attendi un momento e riprova.",
   "apiError.api.unavailable": "Il servizio non è disponibile ora. Riprova tra un momento.",
   "apiError.customer.cepNotFound": "Il CAP (CEP) non è nelle zone della catena.",
+  "apiError.customer.cpfTaken": "Esiste già un proprietario con questo CPF.",
+  "apiError.customer.customerInUse": "Il proprietario ha appuntamenti o acquisti registrati e non può essere eliminato.",
+  "apiError.customer.customerNotFound": "Proprietario non trovato.",
+  "apiError.customer.invalidCep": "Il CAP deve avere 8 cifre.",
+  "apiError.customer.invalidCpf": "CPF non valido.",
+  "apiError.customer.invalidEmail": "Email nel formato nome@dominio.com.",
+  "apiError.customer.invalidName": "Il nome ha da 3 a 80 lettere.",
+  "apiError.customer.invalidPhone": "Telefono non valido: {phone}.",
+  "apiError.customer.phoneRequired": "Inserisci almeno un telefono.",
+  "apiError.customer.referrerMissing": "Chi ha segnalato non esiste.",
+  "apiError.customer.unitMissing": "Negozio inesistente.",
   "apiError.session.invalidCredentials": "Utente o password errati."
 }

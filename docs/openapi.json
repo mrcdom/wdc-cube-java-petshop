@@ -545,12 +545,19 @@
     "/customers" : {
       "get" : {
         "tags" : [ "customer" ],
-        "summary" : "A page of customers, by name",
+        "summary" : "A page of customers, with the search, the situation and the unit",
         "operationId" : "CustomerQuery",
         "parameters" : [ {
           "name" : "q",
           "in" : "query",
           "description" : "The words to find, each in the name, the CPF, the e-mail or a phone, accents and case aside",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "situation",
+          "in" : "query",
+          "description" : "Only those in the situation today: ACTIVE, INACTIVE or DEBTOR",
           "schema" : {
             "type" : "string"
           }
@@ -562,6 +569,16 @@
             "minimum" : 1,
             "type" : "integer",
             "format" : "int64"
+          }
+        }, {
+          "name" : "sort",
+          "in" : "query",
+          "description" : "The order, each term field:asc or field:desc, the fields of SORT_FIELDS; by name when none",
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
           }
         }, {
           "name" : "page",
@@ -614,6 +631,692 @@
           },
           "401" : {
             "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      },
+      "post" : {
+        "tags" : [ "customer" ],
+        "summary" : "Registers a customer (profiles MANAGER, RECEPTIONIST or CASHIER)",
+        "operationId" : "CustomerCreate",
+        "requestBody" : {
+          "description" : "What the registration writes",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CustomerFields"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CustomerRow"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`customer.INVALID_NAME`: The name has 3 to 80 letters.\n\n`customer.INVALID_CPF`: Invalid CPF.\n\n`customer.PHONE_REQUIRED`: At least one phone is required.\n\n`customer.INVALID_PHONE`: A phone has 10 or 11 digits, with the area code.\n\n`customer.INVALID_EMAIL`: Invalid e-mail.\n\n`customer.INVALID_CEP`: The CEP has 8 digits.\n\n`customer.REFERRER_MISSING`: The referrer does not exist.\n\n`customer.UNIT_MISSING`: The unit does not exist.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`api.FORBIDDEN`: You may not do this.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "`customer.CPF_TAKEN`: A customer with this CPF already exists.\n\n`api.IN_PROGRESS`: A copy of this request is still being carried out. Send it again later.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/customers/facets" : {
+      "get" : {
+        "tags" : [ "customer" ],
+        "summary" : "The counts of the customer list's panel",
+        "operationId" : "CustomerFacetsGet",
+        "parameters" : [ {
+          "name" : "q",
+          "in" : "query",
+          "description" : "The words to find, as the list's",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "situation",
+          "in" : "query",
+          "description" : "The list's situation: ACTIVE, INACTIVE or DEBTOR",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "unit",
+          "in" : "query",
+          "description" : "The list's unit",
+          "schema" : {
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CustomerFacets"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/customers/{customerId}" : {
+      "get" : {
+        "tags" : [ "customer" ],
+        "summary" : "A customer",
+        "operationId" : "CustomerGet",
+        "parameters" : [ {
+          "name" : "customerId",
+          "in" : "path",
+          "description" : "The customer",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CustomerRow"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "`customer.CUSTOMER_NOT_FOUND`: No such customer.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      },
+      "put" : {
+        "tags" : [ "customer" ],
+        "summary" : "Changes a customer (profiles MANAGER, RECEPTIONIST or CASHIER)",
+        "operationId" : "CustomerUpdate",
+        "parameters" : [ {
+          "name" : "customerId",
+          "in" : "path",
+          "description" : "The customer",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "description" : "What the registration writes",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CustomerFields"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CustomerRow"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`customer.INVALID_NAME`: The name has 3 to 80 letters.\n\n`customer.INVALID_CPF`: Invalid CPF.\n\n`customer.PHONE_REQUIRED`: At least one phone is required.\n\n`customer.INVALID_PHONE`: A phone has 10 or 11 digits, with the area code.\n\n`customer.INVALID_EMAIL`: Invalid e-mail.\n\n`customer.INVALID_CEP`: The CEP has 8 digits.\n\n`customer.REFERRER_MISSING`: The referrer does not exist.\n\n`customer.UNIT_MISSING`: The unit does not exist.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`api.FORBIDDEN`: You may not do this.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "`customer.CUSTOMER_NOT_FOUND`: No such customer.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "`customer.CPF_TAKEN`: A customer with this CPF already exists.\n\n`api.IN_PROGRESS`: A copy of this request is still being carried out. Send it again later.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      },
+      "delete" : {
+        "tags" : [ "customer" ],
+        "summary" : "Deletes a customer (profiles MANAGER or RECEPTIONIST)",
+        "operationId" : "CustomerDelete",
+        "parameters" : [ {
+          "name" : "customerId",
+          "in" : "path",
+          "description" : "The customer",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Done; no answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`api.FORBIDDEN`: You may not do this.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "`customer.CUSTOMER_NOT_FOUND`: No such customer.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "`customer.CUSTOMER_IN_USE`: The customer has visits or purchases on record and cannot be deleted.\n\n`api.IN_PROGRESS`: A copy of this request is still being carried out. Send it again later.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/customers/{customerId}/history" : {
+      "get" : {
+        "tags" : [ "customer" ],
+        "summary" : "A customer's visits and purchases",
+        "operationId" : "CustomerHistoryGet",
+        "parameters" : [ {
+          "name" : "customerId",
+          "in" : "path",
+          "description" : "The customer",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CustomerHistory"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "`customer.CUSTOMER_NOT_FOUND`: No such customer.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/customers/{customerId}/pets" : {
+      "get" : {
+        "tags" : [ "customer" ],
+        "summary" : "A customer's pets",
+        "operationId" : "CustomerPetQuery",
+        "parameters" : [ {
+          "name" : "customerId",
+          "in" : "path",
+          "description" : "The customer",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CustomerPet"
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "`customer.CUSTOMER_NOT_FOUND`: No such customer.",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -1059,6 +1762,98 @@
         },
         "description" : "A user's answer to the challenge: the proof that they know the password, which itself never leaves the client"
       },
+      "CustomerFacets" : {
+        "type" : "object",
+        "properties" : {
+          "total" : {
+            "type" : "integer",
+            "description" : "The customers every filter selects",
+            "format" : "int32"
+          },
+          "situations" : {
+            "type" : "array",
+            "description" : "Each situation's, today, in the situations' order",
+            "items" : {
+              "$ref" : "#/components/schemas/SituationCount"
+            }
+          },
+          "units" : {
+            "type" : "array",
+            "description" : "Each unit's, every unit, by name",
+            "items" : {
+              "$ref" : "#/components/schemas/UnitCount"
+            }
+          }
+        },
+        "description" : "The counts of the customer list's panel, each facet without its own filter"
+      },
+      "CustomerFields" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "description" : "The name, 3 to 80 letters"
+          },
+          "cpf" : {
+            "type" : "string",
+            "description" : "The CPF, with or without its punctuation"
+          },
+          "phones" : {
+            "type" : "array",
+            "description" : "The phones, at least one, with the area code",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "email" : {
+            "type" : "string",
+            "description" : "The e-mail; empty when none"
+          },
+          "cep" : {
+            "type" : "string",
+            "description" : "The CEP; empty when none"
+          },
+          "address" : {
+            "type" : "string",
+            "description" : "The address line; empty when none"
+          },
+          "referredBy" : {
+            "type" : "integer",
+            "description" : "Who referred them; null when no one",
+            "format" : "int64"
+          },
+          "marketing" : {
+            "type" : "boolean",
+            "description" : "Whether they accept offers"
+          },
+          "unitId" : {
+            "type" : "integer",
+            "description" : "The unit they register at; null: the caller's first",
+            "format" : "int64"
+          }
+        },
+        "description" : "What a registration writes: every field, on a creation and on a change"
+      },
+      "CustomerHistory" : {
+        "type" : "object",
+        "properties" : {
+          "visits" : {
+            "type" : "array",
+            "description" : "Up to 100 visits of their pets",
+            "items" : {
+              "$ref" : "#/components/schemas/HistoryVisit"
+            }
+          },
+          "sales" : {
+            "type" : "array",
+            "description" : "Up to 100 purchases",
+            "items" : {
+              "$ref" : "#/components/schemas/HistorySale"
+            }
+          }
+        },
+        "description" : "The customer's visits and purchases, the most recent first"
+      },
       "CustomerPage" : {
         "type" : "object",
         "properties" : {
@@ -1087,6 +1882,49 @@
         },
         "description" : "A page of customers"
       },
+      "CustomerPet" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "description" : "The pet's key",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "The name"
+          },
+          "speciesId" : {
+            "type" : "string",
+            "description" : "The species' id (dog, cat...)"
+          },
+          "speciesName" : {
+            "type" : "string",
+            "description" : "The species' name, in the request's language"
+          },
+          "breedName" : {
+            "type" : "string",
+            "description" : "The breed's name, in the request's language; empty when none"
+          },
+          "sex" : {
+            "type" : "string",
+            "description" : "M or F"
+          },
+          "size" : {
+            "type" : "string",
+            "description" : "S, M, L or XL"
+          },
+          "birth" : {
+            "type" : "string",
+            "description" : "The birth day, YYYY-MM-DD; null when unknown"
+          },
+          "neutered" : {
+            "type" : "boolean",
+            "description" : "Whether it is neutered"
+          }
+        },
+        "description" : "A pet of the customer, as its card shows it"
+      },
       "CustomerRow" : {
         "type" : "object",
         "properties" : {
@@ -1110,13 +1948,131 @@
               "type" : "string"
             }
           },
+          "email" : {
+            "type" : "string",
+            "description" : "The e-mail; empty when none"
+          },
+          "cep" : {
+            "type" : "string",
+            "description" : "The CEP, digits only; empty when none"
+          },
+          "address" : {
+            "type" : "string",
+            "description" : "The address line"
+          },
+          "referredBy" : {
+            "type" : "integer",
+            "description" : "Who referred them; null when no one",
+            "format" : "int64"
+          },
+          "marketing" : {
+            "type" : "boolean",
+            "description" : "Whether they accept offers"
+          },
+          "balance" : {
+            "type" : "integer",
+            "description" : "The balance, in cents: negative is a debt",
+            "format" : "int32"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "description" : "When they registered, YYYY-MM-DDTHH:MM"
+          },
           "unitId" : {
             "type" : "integer",
             "description" : "The unit they are registered at",
             "format" : "int64"
+          },
+          "unitName" : {
+            "type" : "string",
+            "description" : "The unit's name"
+          },
+          "petCount" : {
+            "type" : "integer",
+            "description" : "How many pets they have",
+            "format" : "int32"
+          },
+          "situation" : {
+            "type" : "string",
+            "description" : "ACTIVE, INACTIVE or DEBTOR, today"
           }
         },
-        "description" : "A customer as a list shows them"
+        "description" : "A customer, with their unit's name, their pet count and their situation today"
+      },
+      "HistorySale" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "description" : "The sale's key",
+            "format" : "int64"
+          },
+          "at" : {
+            "type" : "string",
+            "description" : "When it was made, YYYY-MM-DDTHH:MM"
+          },
+          "status" : {
+            "type" : "string",
+            "description" : "DRAFT, PAID or CANCELLED"
+          },
+          "total" : {
+            "type" : "integer",
+            "description" : "The total, in cents",
+            "format" : "int32"
+          },
+          "itemCount" : {
+            "type" : "integer",
+            "description" : "The sum of the items' quantities",
+            "format" : "int32"
+          },
+          "methods" : {
+            "type" : "array",
+            "description" : "The payment methods used, each once: CASH, PIX, DEBIT, CREDIT or ON_ACCOUNT",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "description" : "A purchase of the customer"
+      },
+      "HistoryVisit" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "description" : "The visit's key",
+            "format" : "int64"
+          },
+          "start" : {
+            "type" : "string",
+            "description" : "When it starts, YYYY-MM-DDTHH:MM"
+          },
+          "petName" : {
+            "type" : "string",
+            "description" : "The pet's name"
+          },
+          "serviceNames" : {
+            "type" : "array",
+            "description" : "Its services' names, in the request's language",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "professionalName" : {
+            "type" : "string",
+            "description" : "Who serves it"
+          },
+          "status" : {
+            "type" : "string",
+            "description" : "SCHEDULED, CONFIRMED, IN_PROGRESS, READY, PICKED_UP or CANCELLED"
+          },
+          "price" : {
+            "type" : "integer",
+            "description" : "Its services' prices for the pet's size, in cents",
+            "format" : "int32"
+          }
+        },
+        "description" : "A visit of one of the customer's pets"
       },
       "ProductPage" : {
         "type" : "object",
@@ -1296,6 +2252,21 @@
         },
         "description" : "A session opened or renewed: who it is for, and its tokens"
       },
+      "SituationCount" : {
+        "type" : "object",
+        "properties" : {
+          "situation" : {
+            "type" : "string",
+            "description" : "ACTIVE, INACTIVE or DEBTOR"
+          },
+          "count" : {
+            "type" : "integer",
+            "description" : "How many customers",
+            "format" : "int32"
+          }
+        },
+        "description" : "How many customers are in a situation"
+      },
       "Tokens" : {
         "type" : "object",
         "properties" : {
@@ -1309,6 +2280,26 @@
           }
         },
         "description" : "What a sign-out ends: the session of the refresh token, and the persistent sign-in of the persistent token"
+      },
+      "UnitCount" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "description" : "The unit's key",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "The unit's name"
+          },
+          "count" : {
+            "type" : "integer",
+            "description" : "How many customers",
+            "format" : "int32"
+          }
+        },
+        "description" : "How many customers a unit has"
       },
       "UnitSummary" : {
         "type" : "object",

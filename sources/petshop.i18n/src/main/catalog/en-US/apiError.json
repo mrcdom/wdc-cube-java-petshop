@@ -9,5 +9,16 @@
   "apiError.api.tooManyRequests": "Too many requests. Wait a moment and try again.",
   "apiError.api.unavailable": "The service is unavailable now. Try again in a moment.",
   "apiError.customer.cepNotFound": "The ZIP code (CEP) is not in the chain's ranges.",
+  "apiError.customer.cpfTaken": "An owner with this CPF already exists.",
+  "apiError.customer.customerInUse": "The owner has appointments or purchases on record and cannot be deleted.",
+  "apiError.customer.customerNotFound": "Owner not found.",
+  "apiError.customer.invalidCep": "ZIP code must have 8 digits.",
+  "apiError.customer.invalidCpf": "Invalid CPF.",
+  "apiError.customer.invalidEmail": "Email in the form name@domain.com.",
+  "apiError.customer.invalidName": "The name has 3 to 80 letters.",
+  "apiError.customer.invalidPhone": "Invalid phone number: {phone}.",
+  "apiError.customer.phoneRequired": "Enter at least one phone number.",
+  "apiError.customer.referrerMissing": "The referrer does not exist.",
+  "apiError.customer.unitMissing": "Store does not exist.",
   "apiError.session.invalidCredentials": "The username or the password is wrong."
 }

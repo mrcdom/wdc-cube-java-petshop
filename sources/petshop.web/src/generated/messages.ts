@@ -31,6 +31,17 @@ export type MessageKey =
   | "apiError.api.tooManyRequests"
   | "apiError.api.unavailable"
   | "apiError.customer.cepNotFound"
+  | "apiError.customer.cpfTaken"
+  | "apiError.customer.customerInUse"
+  | "apiError.customer.customerNotFound"
+  | "apiError.customer.invalidCep"
+  | "apiError.customer.invalidCpf"
+  | "apiError.customer.invalidEmail"
+  | "apiError.customer.invalidName"
+  | "apiError.customer.invalidPhone"
+  | "apiError.customer.phoneRequired"
+  | "apiError.customer.referrerMissing"
+  | "apiError.customer.unitMissing"
   | "apiError.session.invalidCredentials"
   | "appearance.density.comfortable"
   | "appearance.density.compact"
@@ -1542,6 +1553,17 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "apiError.api.tooManyRequests": "Too many requests. Wait a moment and try again.",
     "apiError.api.unavailable": "The service is unavailable now. Try again in a moment.",
     "apiError.customer.cepNotFound": "The ZIP code (CEP) is not in the chain's ranges.",
+    "apiError.customer.cpfTaken": "An owner with this CPF already exists.",
+    "apiError.customer.customerInUse": "The owner has appointments or purchases on record and cannot be deleted.",
+    "apiError.customer.customerNotFound": "Owner not found.",
+    "apiError.customer.invalidCep": "ZIP code must have 8 digits.",
+    "apiError.customer.invalidCpf": "Invalid CPF.",
+    "apiError.customer.invalidEmail": "Email in the form name@domain.com.",
+    "apiError.customer.invalidName": "The name has 3 to 80 letters.",
+    "apiError.customer.invalidPhone": "Invalid phone number: {phone}.",
+    "apiError.customer.phoneRequired": "Enter at least one phone number.",
+    "apiError.customer.referrerMissing": "The referrer does not exist.",
+    "apiError.customer.unitMissing": "Store does not exist.",
     "apiError.session.invalidCredentials": "The username or the password is wrong.",
     "appearance.density.comfortable": "Comfortable (default)",
     "appearance.density.compact": "Compact",
@@ -3043,6 +3065,17 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "apiError.api.tooManyRequests": "Troppe richieste. Attendi un momento e riprova.",
     "apiError.api.unavailable": "Il servizio non è disponibile ora. Riprova tra un momento.",
     "apiError.customer.cepNotFound": "Il CAP (CEP) non è nelle zone della catena.",
+    "apiError.customer.cpfTaken": "Esiste già un proprietario con questo CPF.",
+    "apiError.customer.customerInUse": "Il proprietario ha appuntamenti o acquisti registrati e non può essere eliminato.",
+    "apiError.customer.customerNotFound": "Proprietario non trovato.",
+    "apiError.customer.invalidCep": "Il CAP deve avere 8 cifre.",
+    "apiError.customer.invalidCpf": "CPF non valido.",
+    "apiError.customer.invalidEmail": "Email nel formato nome@dominio.com.",
+    "apiError.customer.invalidName": "Il nome ha da 3 a 80 lettere.",
+    "apiError.customer.invalidPhone": "Telefono non valido: {phone}.",
+    "apiError.customer.phoneRequired": "Inserisci almeno un telefono.",
+    "apiError.customer.referrerMissing": "Chi ha segnalato non esiste.",
+    "apiError.customer.unitMissing": "Negozio inesistente.",
     "apiError.session.invalidCredentials": "Utente o password errati.",
     "appearance.density.comfortable": "Comoda (predefinita)",
     "appearance.density.compact": "Compatta",
@@ -4544,6 +4577,17 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "apiError.api.tooManyRequests": "Pedidos demais. Aguarde um instante e tente de novo.",
     "apiError.api.unavailable": "O serviço está indisponível agora. Tente de novo em instantes.",
     "apiError.customer.cepNotFound": "O CEP não está nas faixas da rede.",
+    "apiError.customer.cpfTaken": "Já existe um tutor com este CPF.",
+    "apiError.customer.customerInUse": "O tutor tem atendimentos ou compras registrados e não pode ser excluído.",
+    "apiError.customer.customerNotFound": "Tutor não encontrado.",
+    "apiError.customer.invalidCep": "CEP deve ter 8 dígitos.",
+    "apiError.customer.invalidCpf": "CPF inválido.",
+    "apiError.customer.invalidEmail": "E-mail no formato nome@dominio.com.",
+    "apiError.customer.invalidName": "O nome tem de 3 a 80 letras.",
+    "apiError.customer.invalidPhone": "Telefone inválido: {phone}.",
+    "apiError.customer.phoneRequired": "Informe ao menos um telefone.",
+    "apiError.customer.referrerMissing": "Quem indicou não existe.",
+    "apiError.customer.unitMissing": "Unidade inexistente.",
     "apiError.session.invalidCredentials": "O usuário ou a senha estão errados.",
     "appearance.density.comfortable": "Confortável (padrão)",
     "appearance.density.compact": "Compacta",

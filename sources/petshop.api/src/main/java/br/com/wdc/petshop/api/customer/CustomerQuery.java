@@ -15,11 +15,12 @@ import br.com.wdc.framework.api.JsonCodec;
 import br.com.wdc.framework.api.ParamType;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
+import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerRow;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
- * A page of customers, by name: those every word of the search finds in their name, CPF, e-mail or phones, of a unit
- * or of every one. The list's other filters and orders come with the customers' screen (pet shop D30).
+ * A page of customers: those every word of the search finds in their name, CPF, e-mail or phones, of a situation
+ * today and of a unit, in the order asked (by name when none is).
  */
 public final class CustomerQuery implements ApiAction<CustomerQuery.Outcome> {
 
@@ -32,10 +33,14 @@ public final class CustomerQuery implements ApiAction<CustomerQuery.Outcome> {
     /** The most customers a page has. */
     public static final int MAX_SIZE = 100;
 
+    /** The fields the list sorts by. */
+    public static final List<String> SORT_FIELDS = List.of("id", "name", "cpf", "createdAt", "balance", "petCount",
+            "unitName", "situation");
+
     /**
      * What it answers.
      *
-     * @param page   the page of customers
+     * @param page the page of customers
      * @param timing how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(CustomerPage page, ApiTiming timing) {
@@ -43,49 +48,73 @@ public final class CustomerQuery implements ApiAction<CustomerQuery.Outcome> {
 
     private final String search;
 
+    private final String situation;
+
     private final Long unitId;
+
+    private final List<String> sort;
 
     private final Integer page;
 
     private final Integer size;
 
     public CustomerQuery() {
-        this(null, null, null, null);
+        this(null, null, null, null, null, null);
     }
 
-    private CustomerQuery(String search, Long unitId, Integer page, Integer size) {
+    private CustomerQuery(String search, String situation, Long unitId, List<String> sort, Integer page, Integer size) {
         this.search = search;
+        this.situation = situation;
         this.unitId = unitId;
+        this.sort = sort;
         this.page = page;
         this.size = size;
     }
 
     /** The words to find, each in the name, the CPF, the e-mail or a phone, accents and case aside. */
     public CustomerQuery withSearch(String search) {
-        return new CustomerQuery(search, unitId, page, size);
+        return new CustomerQuery(search, situation, unitId, sort, page, size);
+    }
+
+    /** Only those in the situation today: ACTIVE, INACTIVE or DEBTOR. */
+    public CustomerQuery withSituation(String situation) {
+        return new CustomerQuery(search, situation, unitId, sort, page, size);
     }
 
     /** Only those registered at the unit. */
     public CustomerQuery withUnitId(Long unitId) {
-        return new CustomerQuery(search, unitId, page, size);
+        return new CustomerQuery(search, situation, unitId, sort, page, size);
     }
 
-    /** The page, from 0; past the last, the last. */
+    /** The order, each term field:asc or field:desc, the fields of SORT_FIELDS; by name when none. */
+    public CustomerQuery withSort(List<String> sort) {
+        return new CustomerQuery(search, situation, unitId, sort, page, size);
+    }
+
+    /** The page, from 0; past the last, the last; 0 when absent. */
     public CustomerQuery withPage(Integer page) {
-        return new CustomerQuery(search, unitId, page, size);
+        return new CustomerQuery(search, situation, unitId, sort, page, size);
     }
 
-    /** How many customers a page has. */
+    /** How many customers a page has, 1 to 100; 25 when absent. */
     public CustomerQuery withSize(Integer size) {
-        return new CustomerQuery(search, unitId, page, size);
+        return new CustomerQuery(search, situation, unitId, sort, page, size);
     }
 
     public String search() {
         return search;
     }
 
+    public String situation() {
+        return situation;
+    }
+
     public Long unitId() {
         return unitId;
+    }
+
+    public List<String> sort() {
+        return sort;
     }
 
     public Integer page() {
@@ -101,39 +130,49 @@ public final class CustomerQuery implements ApiAction<CustomerQuery.Outcome> {
         return CONTRACT;
     }
 
-    /** {@code GET /customers?q=&unit=&page=&size=}. */
+    /** {@code GET /customers}. */
     public static final class Contract extends ActionContract<CustomerQuery, CustomerPage, Outcome> {
 
         private final ActionParam<String> search = query("q", ParamType.STRING,
                 "The words to find, each in the name, the CPF, the e-mail or a phone, accents and case aside");
-        private final ActionParam<Long> unitId = query("unit", ParamType.LONG, "Only those registered at the unit")
-                .atLeast(1);
+        private final ActionParam<String> situation = query("situation", ParamType.STRING,
+                "Only those in the situation today: ACTIVE, INACTIVE or DEBTOR");
+        private final ActionParam<Long> unitId = query("unit", ParamType.LONG,
+                "Only those registered at the unit").atLeast(1);
+        private final ActionParam<List<String>> sort = queryList("sort", ParamType.STRING,
+                "The order, each term field:asc or field:desc, the fields of SORT_FIELDS; by name when none");
         private final ActionParam<Integer> page = query("page", ParamType.INT,
                 "The page, from 0; past the last, the last; 0 when absent").atLeast(0);
         private final ActionParam<Integer> size = query("size", ParamType.INT,
-                "How many customers a page has, 1 to " + MAX_SIZE + "; " + DEFAULT_SIZE + " when absent")
+                "How many customers a page has, 1 to 100; 25 when absent")
                 .atLeast(1)
                 .atMost(MAX_SIZE);
 
         private Contract() {
-            super(HttpMethod.GET, "/customers", "customer", "A page of customers, by name",
+            super(HttpMethod.GET, "/customers", "customer",
+                    "A page of customers, with the search, the situation and the unit",
                     ActionAnswer.of(CustomerPage.CODEC, CustomerPage.class));
         }
 
         @Override
         protected void write(ActionRequest request, CustomerQuery action) {
-            request.set(search, action.search());
-            request.set(unitId, action.unitId());
-            request.set(page, action.page());
-            request.set(size, action.size());
+            request.set(this.search, action.search());
+            request.set(this.situation, action.situation());
+            request.set(this.unitId, action.unitId());
+            request.set(this.sort, action.sort());
+            request.set(this.page, action.page());
+            request.set(this.size, action.size());
         }
 
         @Override
         protected CustomerQuery read(ActionRequest request) {
-            return new CustomerQuery().withSearch(request.get(search))
-                    .withUnitId(request.get(unitId))
-                    .withPage(request.get(page))
-                    .withSize(request.get(size));
+            return new CustomerQuery()
+                    .withSearch(request.get(this.search))
+                    .withSituation(request.get(this.situation))
+                    .withUnitId(request.get(this.unitId))
+                    .withSort(request.get(this.sort))
+                    .withPage(request.get(this.page))
+                    .withSize(request.get(this.size));
         }
 
         @Override
@@ -197,71 +236,6 @@ public final class CustomerQuery implements ApiAction<CustomerQuery.Outcome> {
                 }
                 in.endObject();
                 return new CustomerPage(items, page, totalPages, totalItems);
-            }
-        };
-    }
-
-    /**
-     * A customer as a list shows them
-     *
-     * @param id the customer's key
-     * @param name the name
-     * @param cpf the CPF, digits only
-     * @param phones the phones, digits only, the first the main one
-     * @param unitId the unit they are registered at
-     */
-    @Schema(description = "A customer as a list shows them")
-    public record CustomerRow(
-            @Schema(description = "The customer's key") Long id,
-            @Schema(description = "The name") String name,
-            @Schema(description = "The CPF, digits only") String cpf,
-            @Schema(description = "The phones, digits only, the first the main one") List<String> phones,
-            @Schema(description = "The unit they are registered at") Long unitId) {
-
-        public static final JsonCodec<CustomerRow> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, CustomerRow value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("id");
-                Codecs.LONG.write(out, value.id);
-                out.name("name");
-                Codecs.STRING.write(out, value.name);
-                out.name("cpf");
-                Codecs.STRING.write(out, value.cpf);
-                out.name("phones");
-                Codecs.listOf(Codecs.STRING).write(out, value.phones);
-                out.name("unitId");
-                Codecs.LONG.write(out, value.unitId);
-                out.endObject();
-            }
-
-            @Override
-            public CustomerRow read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Long id = null;
-                String name = null;
-                String cpf = null;
-                List<String> phones = List.of();
-                Long unitId = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "id" -> id = Codecs.LONG.read(in);
-                    case "name" -> name = Codecs.STRING.read(in);
-                    case "cpf" -> cpf = Codecs.STRING.read(in);
-                    case "phones" -> phones = Codecs.listOf(Codecs.STRING).read(in);
-                    case "unitId" -> unitId = Codecs.LONG.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new CustomerRow(id, name, cpf, phones, unitId);
             }
         };
     }

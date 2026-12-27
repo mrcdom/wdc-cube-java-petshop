@@ -5,6 +5,7 @@ import static br.com.wdc.petshop.persistence.scheme.Tables.EN_CUSTOMER;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_CUSTOMER_PHONE;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_PET;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_SALE;
+import static br.com.wdc.petshop.persistence.scheme.Tables.EN_UNIT;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_VISIT;
 
 import java.time.LocalDate;
@@ -130,6 +131,14 @@ public class CustomerRepositoryImpl extends AmbientRepositoryImpl implements Cus
                 .otherwise(DSL.inline(CustomerSituation.INACTIVE.name()));
     }
 
+    /** The name of the unit of the customer in row {@code t}. */
+    static Field<String> unitNameOf(EnCustomer t) {
+        var u = EN_UNIT.as("unit_name_u");
+        return DSL.field(DSL.select(u.NAME)
+                .from(u)
+                .where(u.ID.eq(t.UNIT_ID)));
+    }
+
     /** How many pets the customer in row {@code t} has. */
     static Field<Integer> petCountOf(EnCustomer t) {
         var p = EN_PET.as("pet_count_p");
@@ -160,6 +169,9 @@ public class CustomerRepositoryImpl extends AmbientRepositoryImpl implements Cus
                 fields.addAll(switch (term.field()) {
                 case ID -> TextOrder.plain(t.ID, descending);
                 case NAME -> TextOrder.of(t.NAME, ambient, descending);
+                case CPF -> TextOrder.plain(t.CPF, descending);
+                case PET_COUNT -> TextOrder.plain(petCountOf(t), descending);
+                case UNIT_NAME -> TextOrder.of(unitNameOf(t), ambient, descending);
                 case SITUATION -> TextOrder.plain(situationOf(t, ambient.day()), descending);
                 case BALANCE -> TextOrder.plain(t.BALANCE, descending);
                 case CREATED_AT -> TextOrder.plain(t.CREATED_AT, descending);

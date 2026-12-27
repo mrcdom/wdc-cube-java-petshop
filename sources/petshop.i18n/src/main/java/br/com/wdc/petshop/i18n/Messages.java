@@ -123,6 +123,61 @@ public final class Messages {
         return Message.of(PetshopMessages.API_ERROR_CUSTOMER_CEP_NOT_FOUND);
     }
 
+    /** An owner with this CPF already exists. */
+    public static Message apiErrorCustomerCpfTaken() {
+        return Message.of(PetshopMessages.API_ERROR_CUSTOMER_CPF_TAKEN);
+    }
+
+    /** The owner has appointments or purchases on record and cannot be deleted. */
+    public static Message apiErrorCustomerCustomerInUse() {
+        return Message.of(PetshopMessages.API_ERROR_CUSTOMER_CUSTOMER_IN_USE);
+    }
+
+    /** Owner not found. */
+    public static Message apiErrorCustomerCustomerNotFound() {
+        return Message.of(PetshopMessages.API_ERROR_CUSTOMER_CUSTOMER_NOT_FOUND);
+    }
+
+    /** ZIP code must have 8 digits. */
+    public static Message apiErrorCustomerInvalidCep() {
+        return Message.of(PetshopMessages.API_ERROR_CUSTOMER_INVALID_CEP);
+    }
+
+    /** Invalid CPF. */
+    public static Message apiErrorCustomerInvalidCpf() {
+        return Message.of(PetshopMessages.API_ERROR_CUSTOMER_INVALID_CPF);
+    }
+
+    /** Email in the form name@domain.com. */
+    public static Message apiErrorCustomerInvalidEmail() {
+        return Message.of(PetshopMessages.API_ERROR_CUSTOMER_INVALID_EMAIL);
+    }
+
+    /** The name has 3 to 80 letters. */
+    public static Message apiErrorCustomerInvalidName() {
+        return Message.of(PetshopMessages.API_ERROR_CUSTOMER_INVALID_NAME);
+    }
+
+    /** Invalid phone number: &#123;phone&#125;. */
+    public static Message apiErrorCustomerInvalidPhone(Object phone) {
+        return Message.of(PetshopMessages.API_ERROR_CUSTOMER_INVALID_PHONE, "phone", phone);
+    }
+
+    /** Enter at least one phone number. */
+    public static Message apiErrorCustomerPhoneRequired() {
+        return Message.of(PetshopMessages.API_ERROR_CUSTOMER_PHONE_REQUIRED);
+    }
+
+    /** The referrer does not exist. */
+    public static Message apiErrorCustomerReferrerMissing() {
+        return Message.of(PetshopMessages.API_ERROR_CUSTOMER_REFERRER_MISSING);
+    }
+
+    /** Store does not exist. */
+    public static Message apiErrorCustomerUnitMissing() {
+        return Message.of(PetshopMessages.API_ERROR_CUSTOMER_UNIT_MISSING);
+    }
+
     /** The username or the password is wrong. */
     public static Message apiErrorSessionInvalidCredentials() {
         return Message.of(PetshopMessages.API_ERROR_SESSION_INVALID_CREDENTIALS);

@@ -237,6 +237,11 @@ public class CustomerCriteria implements Criteria {
         ID,
         /** The name, in the ambient language's order; an empty one last. */
         NAME,
+        CPF,
+        /** How many pets they have. */
+        PET_COUNT,
+        /** Their unit's name, in the ambient language's order. */
+        UNIT_NAME,
         /** The situation on the ambient's day, by its name. */
         SITUATION,
         BALANCE,

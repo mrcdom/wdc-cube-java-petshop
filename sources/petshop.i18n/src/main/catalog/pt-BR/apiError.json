@@ -9,5 +9,16 @@
   "apiError.api.tooManyRequests": "Pedidos demais. Aguarde um instante e tente de novo.",
   "apiError.api.unavailable": "O serviço está indisponível agora. Tente de novo em instantes.",
   "apiError.customer.cepNotFound": "O CEP não está nas faixas da rede.",
+  "apiError.customer.cpfTaken": "Já existe um tutor com este CPF.",
+  "apiError.customer.customerInUse": "O tutor tem atendimentos ou compras registrados e não pode ser excluído.",
+  "apiError.customer.customerNotFound": "Tutor não encontrado.",
+  "apiError.customer.invalidCep": "CEP deve ter 8 dígitos.",
+  "apiError.customer.invalidCpf": "CPF inválido.",
+  "apiError.customer.invalidEmail": "E-mail no formato nome@dominio.com.",
+  "apiError.customer.invalidName": "O nome tem de 3 a 80 letras.",
+  "apiError.customer.invalidPhone": "Telefone inválido: {phone}.",
+  "apiError.customer.phoneRequired": "Informe ao menos um telefone.",
+  "apiError.customer.referrerMissing": "Quem indicou não existe.",
+  "apiError.customer.unitMissing": "Unidade inexistente.",
   "apiError.session.invalidCredentials": "O usuário ou a senha estão errados."
 }
