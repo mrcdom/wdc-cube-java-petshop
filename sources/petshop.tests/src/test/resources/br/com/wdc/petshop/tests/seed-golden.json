@@ -1,0 +1,81 @@
+{
+ "anchor": "2026-01-15",
+ "customers": {
+  "count": 2400,
+  "sha256": "600bd1dd475834d43a237f5eff5d46285ef668e4561c95b35ad3cee708c4431d",
+  "first": [
+   "1|Olívia Mendes Dias|02207802183|31975780608|olivia.dias1@petmail.example|30639013|Rua Monteiro Lobato, 3660, apto 117 — Pampulha||true|0|2023-01-11T08:04|4",
+   "2|Helena Araújo Ribeiro|20704311771|31980234731|helena.ribeiro2@petmail.example|31130082|Travessa dos Pássaros, 2769 — Funcionários||true|0|2023-01-12T12:02|4",
+   "3|Daniel Martins|49433303202|11992897117,1132108335|daniel.martins3@petmail.example|03208474|Rua Cecília Meireles, 1444 — Lapa||true|0|2023-01-12T14:29|1",
+   "4|Enzo Carvalho Gonçalves|48138592753|11999133530,1131487689|enzo.goncalves4@petmail.example|05274444|Rua Cecília Meireles, 952 — Perdizes||true|0|2023-01-10T11:49|1",
+   "5|André Bezerra|60764233238|11990282913|andre.bezerra5@petmail.example|04690992|Rua Santa Rita, 165, apto 11 — Vila Mariana||false|0|2023-01-11T16:24|1",
+   "6|Daniela Rodrigues Almeida|88045127767|41966717731|daniela.almeida6@petmail.example|82048264|Rua Carlos Gomes, 860 — Portão||true|0|2023-01-12T16:47|3",
+   "7|Larissa Souza|78094403306|11980767494|larissa.souza7@petmail.example|02294892|Rua das Hortênsias, 2139 — Ipiranga||false|0|2023-01-14T08:13|1",
+   "8|Túlio Teixeira|53694043640|41969710756|tulio.teixeira8@petmail.example|81995346|Rua da Aurora, 2233 — Juvevê||false|0|2023-01-15T11:50|3",
+   "9|Heloísa Mendes|33041049090|31972127043|heloisa.mendes9@petmail.example|31496144|Rua da Paz, 1361 — Gutierrez||true|0|2023-01-14T08:37|4",
+   "10|Lívia Campos|00336818645|11963106625,1130380480|livia.campos10@petmail.example|04408171|Rua da Aurora, 2504 — Saúde||true|0|2023-01-14T09:11|1",
+   "11|Elaine Barbosa|51048824896|11968207856,11967149981|elaine.barbosa11@petmail.example|01812780|Avenida dos Bandeirantes, 3164, apto 170 — Lapa||false|0|2023-01-17T17:45|1",
+   "12|Nicole Dias|31856864030|19963807718|nicole.dias12@petmail.example|13069604|Rua das Laranjeiras, 876 — Castelo||false|0|2023-01-16T14:08|2",
+   "13|Mariana Menezes Cardoso|46649998362|41977511103|mariana.cardoso13@petmail.example|80496798|Rua Rui Barbosa, 683 — Mercês||true|0|2023-01-17T13:31|3",
+   "14|Simone Souza|33036110500|11960919912|simone.souza14@petmail.example|02155525|Avenida dos Bandeirantes, 2750 — Ipiranga||true|0|2023-01-18T10:42|1",
+   "15|Túlio Lopes|34600674200|11997299907|tulio.lopes15@petmail.example|03321671|Avenida dos Bandeirantes, 839 — Tatuapé||false|0|2023-01-20T12:31|1",
+   "16|Priscila Barbosa Teixeira|76676352850|31969668858,31983722291|priscila.teixeira16@petmail.example|30490805|Rua Anita Garibaldi, 2821, apto 85 — Gutierrez||true|0|2023-01-18T12:34|4",
+   "17|Renata Vieira|74962394290|19978121417|renata.vieira17@petmail.example|13034311|Rua Santos Dumont, 1407 — Botafogo||true|0|2023-01-18T15:45|2",
+   "18|Ingrid Menezes Freitas|33047604908|19963260302|ingrid.freitas18@petmail.example|13031829|Rua Bela Vista, 655, apto 117 — Bonfim||true|0|2023-01-21T11:36|2",
+   "19|Gabriela Ramos|21760834157|31995336688,31967294003|gabriela.ramos19@petmail.example|30962485|Rua das Acácias, 1422 — Buritis||true|0|2023-01-21T15:59|4",
+   "20|Renata Bezerra Soares|25299863551|41983500339|renata.soares20@petmail.example|80902367|Avenida Independência, 2094 — Água Verde||true|0|2023-01-21T12:54|3"
+  ]
+ },
+ "pets": {
+  "count": 3600,
+  "sha256": "86a7aaa06fda9ab9e8f8ec33cb1dfe1868d8ace643bcfd68c59889343ab3a49c",
+  "first": [
+   "1|1707|Rex|reptile|115|S|M|Green|Verde|Verde|2010-04-10|false|2025-07-04:810,2025-08-24:780,2025-08-26:820,2025-11-04:810,2026-01-05:800|||||",
+   "2|1549|Nina|reptile|119|M|F|Green|Verde|Verde|2010-07-11|false|2026-01-07:4260|||||",
+   "3|1871|Nescau|cat|85|S|M|Grey|Cinza|Grigio|2010-12-28|true|2025-05-22:3490,2025-10-07:3520,2025-10-21:3510,2025-10-31:3580,2026-01-14:3440|||||",
+   "4|148|Jade|cat|85|S|F|Colorpoint|Siamês|Colorpoint|2010-12-31|false|2025-10-07:4070,2025-11-15:4020,2026-01-05:3970|||||",
+   "5|2140|Ozzy|cat|84|S|M|White|Branco|Bianco|2011-01-10|false|2025-08-21:4970,2025-08-29:5090,2025-11-20:4960,2026-01-12:5070|||||",
+   "6|430|Flor|cat|85|S|F|Tabby|Rajado|Tigrato tabby|2011-01-12|false|2025-07-19:3630,2025-09-13:3510,2025-08-26:3570,2025-11-03:3530,2026-01-10:3620|||||",
+   "7|172|Estrela|cat|85|S|F|Tabby|Rajado|Tigrato tabby|2011-01-13|false|2025-05-30:4100,2025-06-26:4180,2025-09-14:4190,2025-12-07:4170,2026-01-01:4180|||||",
+   "8|618|Frajola|cat|66|M|M|Cream|Creme|Crema|2011-01-20|true|2025-11-04:7030,2025-12-30:6920|||||",
+   "9|2341|Bento|cat|75|S|M|Tortoiseshell|Escaminha|Tartarugato|2011-01-21|true|2025-10-17:4460,2025-11-08:4380,2026-01-15:4510|||||",
+   "10|1485|Ozzy|cat|85|S|M|White|Branco|Bianco|2011-02-03|false|2025-08-11:3500,2025-12-02:3550,2026-01-04:3430|||||",
+   "11|1389|Laila|cat|81|S|F|Tortoiseshell|Escaminha|Tartarugato|2011-02-06|true|2025-11-14:3480,2026-01-10:3450|||||",
+   "12|660|Chico|reptile|112|S|M|Yellow|Amarelo|Giallo|2011-02-10|false|2025-11-05:810,2026-01-07:810|||||",
+   "13|999|Chiquinho|cat|70|S|M|Tuxedo|Frajola|Smoking|2011-02-19|true|2025-11-12:4980,2025-11-29:5280,2025-12-27:5010|||||",
+   "14|2376|Kiara|cat|85|S|F|Black|Preto|Nero|2011-02-21|true|2025-08-30:5020,2025-11-08:4980,2026-01-15:5080|||||",
+   "15|717|Fred|cat|85|S|M|Tuxedo|Frajola|Smoking|2011-03-05|true|2025-06-05:4670,2025-07-06:4540,2025-09-20:4660,2025-11-14:4500,2025-12-26:4570|||||",
+   "16|12|Safira|cat|62|M|F|Tuxedo|Frajola|Smoking|2011-03-13|true|2025-07-15:7200,2025-08-25:6980,2025-12-01:7070,2026-01-05:7230|||||",
+   "17|547|Babi|cat|85|S|F|Black|Preto|Nero|2011-03-14|true|2025-07-26:4860,2025-11-01:4860,2025-11-26:4640,2026-01-12:4730|||||",
+   "18|1036|Mia|cat|65|S|F|Tuxedo|Frajola|Smoking|2011-03-14|false|2025-09-29:5030,2025-10-07:5060,2025-10-25:4990,2026-01-11:5080|||||",
+   "19|502|Zoe|cat|80|M|F|Black|Preto|Nero|2011-04-12|true|2025-08-16:5470,2025-11-01:5590,2026-01-09:5520|||||",
+   "20|227|Dora|cat|63|M|F|White|Branco|Bianco|2011-04-29|true|2025-09-02:7450,2025-11-23:7300,2026-01-09:7210|||||"
+  ]
+ },
+ "vaccines": {
+  "count": 6868,
+  "sha256": "9a2babfe9cf1a28bfaf5cbce9eec500337a1b3729ae2cf3676ed26ecb2a919c3",
+  "first": [
+   "1|3|Feline panleukopenia (FVRCP)|V5 (polivalente felina)|Trivalente felina (V5)|2025-12-16|L391537|2026-12-16",
+   "2|4|Rabies|Antirrábica|Antirabbica|2026-01-02|L788540|2027-01-02",
+   "3|5|Feline panleukopenia (FVRCP)|V5 (polivalente felina)|Trivalente felina (V5)|2025-04-23|L124560|2026-04-23",
+   "4|5|Rabies|Antirrábica|Antirabbica|2025-11-15|L518670|2026-11-15",
+   "5|6|Feline panleukopenia (FVRCP)|V5 (polivalente felina)|Trivalente felina (V5)|2025-08-30|L470635|2026-08-30",
+   "6|6|Rabies|Antirrábica|Antirabbica|2025-03-06|L762982|2026-03-06",
+   "7|7|Feline panleukopenia (FVRCP)|V5 (polivalente felina)|Trivalente felina (V5)|2025-11-20|L866715|2026-11-20",
+   "8|7|FeLV|FeLV|FeLV|2025-06-15|L582457|2026-06-15",
+   "9|8|Feline panleukopenia (FVRCP)|V5 (polivalente felina)|Trivalente felina (V5)|2025-01-25|L891212|2026-01-25",
+   "10|8|Rabies|Antirrábica|Antirabbica|2026-01-09|L437265|2027-01-09",
+   "11|9|Feline panleukopenia (FVRCP)|V5 (polivalente felina)|Trivalente felina (V5)|2025-11-15|L081374|2026-11-15",
+   "12|9|Rabies|Antirrábica|Antirabbica|2025-09-04|L160715|2026-09-04",
+   "13|10|Feline panleukopenia (FVRCP)|V5 (polivalente felina)|Trivalente felina (V5)|2025-04-21|L193888|2026-04-21",
+   "14|10|Rabies|Antirrábica|Antirabbica|2025-03-13|L195245|2026-03-13",
+   "15|11|Feline panleukopenia (FVRCP)|V5 (polivalente felina)|Trivalente felina (V5)|2025-12-08|L401968|2026-12-08",
+   "16|13|Feline panleukopenia (FVRCP)|V5 (polivalente felina)|Trivalente felina (V5)|2025-12-27|L776754|2026-12-27",
+   "17|13|Rabies|Antirrábica|Antirabbica|2025-12-27|L966490|2026-12-27",
+   "18|13|FeLV|FeLV|FeLV|2025-12-12|L917899|2026-12-12",
+   "19|14|Feline panleukopenia (FVRCP)|V5 (polivalente felina)|Trivalente felina (V5)|2026-01-13|L997724|2027-01-13",
+   "20|14|Rabies|Antirrábica|Antirabbica|2025-05-06|L767596|2026-05-06"
+  ]
+ }
+}

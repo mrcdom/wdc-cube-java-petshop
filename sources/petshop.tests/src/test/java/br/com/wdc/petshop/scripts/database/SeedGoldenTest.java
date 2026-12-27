@@ -1,0 +1,112 @@
+package br.com.wdc.petshop.scripts.database;
+
+import static org.junit.Assert.assertEquals;
+
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.HexFormat;
+import java.util.List;
+import java.util.function.Function;
+
+import org.junit.BeforeClass;
+import org.junit.Test;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
+/**
+ * The Java seed generates what the TypeScript seed generates: for the golden record's anchor, each table's count,
+ * digest and first lines are the TypeScript seed's ({@code seed-golden.json}, written by
+ * {@code .opencode/tools/port-seed-data.mjs golden} from the TypeScript sources).
+ */
+public class SeedGoldenTest {
+
+    private static final DateTimeFormatter MINUTE = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
+
+    private static JsonObject golden;
+
+    private static SeedPeople.People people;
+
+    @BeforeClass
+    public static void generate() throws Exception {
+        try (var in = SeedGoldenTest.class.getResourceAsStream("/br/com/wdc/petshop/tests/seed-golden.json")) {
+            golden = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8))
+                    .getAsJsonObject();
+        }
+        people = SeedPeople.generate(SeedContext.of(LocalDate.parse(golden.get("anchor")
+                .getAsString())));
+    }
+
+    @Test
+    public void theCustomersAreTheTypeScriptSeeds() throws Exception {
+        assertSame("customers", people.customers(), c -> String.join("|", String.valueOf(c.id()), c.name(), c.cpf(),
+                String.join(",", c.phones()), c.email(), c.cep(), c.address(), opt(c.referredBy()),
+                String.valueOf(c.marketing()), String.valueOf(c.balance()), MINUTE.format(c.createdAt()),
+                String.valueOf(c.unitId())));
+    }
+
+    @Test
+    public void thePetsAreTheTypeScriptSeeds() throws Exception {
+        assertSame("pets", people.pets(), p -> String.join("|", String.valueOf(p.id()), String.valueOf(p.customerId()),
+                p.name(), p.speciesId(), String.valueOf(p.breedId()), p.size(), p.sex(), p.coat()
+                        .en(),
+                p.coat()
+                        .pt(),
+                p.coat()
+                        .it(),
+                p.birth()
+                        .toString(),
+                String.valueOf(p.neutered()), String.join(",", p.weights()
+                        .stream()
+                        .map(w -> w.date() + ":" + w.grams())
+                        .toList()),
+                opt(p.fatherId()), opt(p.motherId()), p.allergies()
+                        .en(),
+                p.allergies()
+                        .pt(),
+                p.allergies()
+                        .it()));
+    }
+
+    @Test
+    public void theVaccinesAreTheTypeScriptSeeds() throws Exception {
+        assertSame("vaccines", people.vaccines(), v -> String.join("|", String.valueOf(v.id()), String.valueOf(v
+                .petId()), v.name()
+                        .en(),
+                v.name()
+                        .pt(),
+                v.name()
+                        .it(),
+                v.date()
+                        .toString(),
+                v.batch(), v.next()
+                        .toString()));
+    }
+
+    private static <T> void assertSame(String table, List<T> rows, Function<T, String> line) throws Exception {
+        var expected = golden.getAsJsonObject(table);
+        var lines = rows.stream()
+                .map(line)
+                .toList();
+        var first = expected.getAsJsonArray("first");
+        for (var i = 0; i < first.size(); i++) {
+            assertEquals(table + " line " + (i + 1), first.get(i)
+                    .getAsString(), lines.get(i));
+        }
+        assertEquals(table + ": count", expected.get("count")
+                .getAsInt(), lines.size());
+        var digest = HexFormat.of()
+                .formatHex(MessageDigest.getInstance("SHA-256")
+                        .digest(String.join("\n", lines)
+                                .getBytes(StandardCharsets.UTF_8)));
+        assertEquals(table + ": every line (sha-256)", expected.get("sha256")
+                .getAsString(), digest);
+    }
+
+    private static String opt(Long value) {
+        return value == null ? "" : value.toString();
+    }
+}
