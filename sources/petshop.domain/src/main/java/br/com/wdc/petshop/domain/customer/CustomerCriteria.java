@@ -235,6 +235,8 @@ public class CustomerCriteria implements Criteria {
      */
     public enum Field {
         ID,
+        /** The name, in the ambient language's order; an empty one last. */
+        NAME,
         /** The situation on the ambient's day, by its name. */
         SITUATION,
         BALANCE,

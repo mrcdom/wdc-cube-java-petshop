@@ -40,6 +40,7 @@ public final class PetshopMessages {
     public static final String API_ERROR_API_SESSION_EXPIRED = "apiError.api.sessionExpired";
     public static final String API_ERROR_API_TOO_MANY_REQUESTS = "apiError.api.tooManyRequests";
     public static final String API_ERROR_API_UNAVAILABLE = "apiError.api.unavailable";
+    public static final String API_ERROR_CUSTOMER_CEP_NOT_FOUND = "apiError.customer.cepNotFound";
     public static final String API_ERROR_SESSION_INVALID_CREDENTIALS = "apiError.session.invalidCredentials";
     public static final String APPEARANCE_DENSITY_COMFORTABLE = "appearance.density.comfortable";
     public static final String APPEARANCE_DENSITY_COMPACT = "appearance.density.compact";
@@ -1543,6 +1544,7 @@ public final class PetshopMessages {
         enus.put(API_ERROR_API_SESSION_EXPIRED, "Your session ended. Sign in again to continue.");
         enus.put(API_ERROR_API_TOO_MANY_REQUESTS, "Too many requests. Wait a moment and try again.");
         enus.put(API_ERROR_API_UNAVAILABLE, "The service is unavailable now. Try again in a moment.");
+        enus.put(API_ERROR_CUSTOMER_CEP_NOT_FOUND, "The ZIP code (CEP) is not in the chain's ranges.");
         enus.put(API_ERROR_SESSION_INVALID_CREDENTIALS, "The username or the password is wrong.");
         enus.put(APPEARANCE_DENSITY_COMFORTABLE, "Comfortable (default)");
         enus.put(APPEARANCE_DENSITY_COMPACT, "Compact");
@@ -3043,6 +3045,7 @@ public final class PetshopMessages {
         itit.put(API_ERROR_API_SESSION_EXPIRED, "La sessione \u00e8 terminata. Accedi di nuovo per continuare.");
         itit.put(API_ERROR_API_TOO_MANY_REQUESTS, "Troppe richieste. Attendi un momento e riprova.");
         itit.put(API_ERROR_API_UNAVAILABLE, "Il servizio non \u00e8 disponibile ora. Riprova tra un momento.");
+        itit.put(API_ERROR_CUSTOMER_CEP_NOT_FOUND, "Il CAP (CEP) non \u00e8 nelle zone della catena.");
         itit.put(API_ERROR_SESSION_INVALID_CREDENTIALS, "Utente o password errati.");
         itit.put(APPEARANCE_DENSITY_COMFORTABLE, "Comoda (predefinita)");
         itit.put(APPEARANCE_DENSITY_COMPACT, "Compatta");
@@ -4543,6 +4546,7 @@ public final class PetshopMessages {
         ptbr.put(API_ERROR_API_SESSION_EXPIRED, "A sua sess\u00e3o terminou. Entre de novo para continuar.");
         ptbr.put(API_ERROR_API_TOO_MANY_REQUESTS, "Pedidos demais. Aguarde um instante e tente de novo.");
         ptbr.put(API_ERROR_API_UNAVAILABLE, "O servi\u00e7o est\u00e1 indispon\u00edvel agora. Tente de novo em instantes.");
+        ptbr.put(API_ERROR_CUSTOMER_CEP_NOT_FOUND, "O CEP n\u00e3o est\u00e1 nas faixas da rede.");
         ptbr.put(API_ERROR_SESSION_INVALID_CREDENTIALS, "O usu\u00e1rio ou a senha est\u00e3o errados.");
         ptbr.put(APPEARANCE_DENSITY_COMFORTABLE, "Confort\u00e1vel (padr\u00e3o)");
         ptbr.put(APPEARANCE_DENSITY_COMPACT, "Compacta");

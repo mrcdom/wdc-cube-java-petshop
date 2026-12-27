@@ -118,6 +118,11 @@ public final class Messages {
         return Message.of(PetshopMessages.API_ERROR_API_UNAVAILABLE);
     }
 
+    /** The ZIP code (CEP) is not in the chain's ranges. */
+    public static Message apiErrorCustomerCepNotFound() {
+        return Message.of(PetshopMessages.API_ERROR_CUSTOMER_CEP_NOT_FOUND);
+    }
+
     /** The username or the password is wrong. */
     public static Message apiErrorSessionInvalidCredentials() {
         return Message.of(PetshopMessages.API_ERROR_SESSION_INVALID_CREDENTIALS);

@@ -11,6 +11,12 @@
   "tags" : [ {
     "name" : "account"
   }, {
+    "name" : "catalog",
+    "description" : "The products, with their stock."
+  }, {
+    "name" : "customer",
+    "description" : "The customers, and the CEP directory their addresses come from."
+  }, {
     "name" : "profile",
     "description" : "Who is signed in: the profile, the avatar, the units."
   }, {
@@ -446,6 +452,324 @@
         }
       }
     },
+    "/cep/{cep}" : {
+      "get" : {
+        "tags" : [ "customer" ],
+        "summary" : "The address of a CEP and the chain's unit in its city",
+        "description" : "A CEP outside the chain's ranges is not found.",
+        "operationId" : "CepGet",
+        "parameters" : [ {
+          "name" : "cep",
+          "in" : "path",
+          "description" : "The CEP, eight digits",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CepAddress"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "`customer.CEP_NOT_FOUND`: The CEP is not in the chain's ranges.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/customers" : {
+      "get" : {
+        "tags" : [ "customer" ],
+        "summary" : "A page of customers, by name",
+        "operationId" : "CustomerQuery",
+        "parameters" : [ {
+          "name" : "q",
+          "in" : "query",
+          "description" : "The words to find, each in the name, the CPF, the e-mail or a phone, accents and case aside",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "unit",
+          "in" : "query",
+          "description" : "Only those registered at the unit",
+          "schema" : {
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "description" : "The page, from 0; past the last, the last; 0 when absent",
+          "schema" : {
+            "minimum" : 0,
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "description" : "How many customers a page has, 1 to 100; 25 when absent",
+          "schema" : {
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CustomerPage"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/products" : {
+      "get" : {
+        "tags" : [ "catalog" ],
+        "summary" : "A page of products, by name",
+        "operationId" : "ProductQuery",
+        "parameters" : [ {
+          "name" : "q",
+          "in" : "query",
+          "description" : "The words to find, each in the name, the SKU, the EAN or the category, accents and case aside",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "unit",
+          "in" : "query",
+          "description" : "The unit whose stock the rows show; every unit's, summed, when absent",
+          "schema" : {
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "supplier",
+          "in" : "query",
+          "description" : "Only the supplier's products",
+          "schema" : {
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "active",
+          "in" : "query",
+          "description" : "Only the active (true) or the inactive (false); all when absent",
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "description" : "The page, from 0; past the last, the last; 0 when absent",
+          "schema" : {
+            "minimum" : 0,
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "description" : "How many products a page has, 1 to 100; 25 when absent",
+          "schema" : {
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProductPage"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
     "/profile" : {
       "get" : {
         "tags" : [ "profile" ],
@@ -663,6 +987,37 @@
         },
         "description" : "A failure: its code (`subject.NAME`), a message, and the values the message speaks of"
       },
+      "CepAddress" : {
+        "type" : "object",
+        "properties" : {
+          "cep" : {
+            "type" : "string",
+            "description" : "The CEP, eight digits"
+          },
+          "street" : {
+            "type" : "string",
+            "description" : "The street"
+          },
+          "district" : {
+            "type" : "string",
+            "description" : "The district"
+          },
+          "city" : {
+            "type" : "string",
+            "description" : "The city"
+          },
+          "state" : {
+            "type" : "string",
+            "description" : "The state, two letters"
+          },
+          "unitId" : {
+            "type" : "integer",
+            "description" : "The chain's unit in the city",
+            "format" : "int64"
+          }
+        },
+        "description" : "The address of a CEP, and the chain's unit in its city"
+      },
       "Challenge" : {
         "type" : "object",
         "properties" : {
@@ -703,6 +1058,131 @@
           }
         },
         "description" : "A user's answer to the challenge: the proof that they know the password, which itself never leaves the client"
+      },
+      "CustomerPage" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "description" : "The customers of the page",
+            "items" : {
+              "$ref" : "#/components/schemas/CustomerRow"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "description" : "The page, from 0",
+            "format" : "int32"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "description" : "How many pages there are",
+            "format" : "int32"
+          },
+          "totalItems" : {
+            "type" : "integer",
+            "description" : "How many customers there are",
+            "format" : "int32"
+          }
+        },
+        "description" : "A page of customers"
+      },
+      "CustomerRow" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "description" : "The customer's key",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "The name"
+          },
+          "cpf" : {
+            "type" : "string",
+            "description" : "The CPF, digits only"
+          },
+          "phones" : {
+            "type" : "array",
+            "description" : "The phones, digits only, the first the main one",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "unitId" : {
+            "type" : "integer",
+            "description" : "The unit they are registered at",
+            "format" : "int64"
+          }
+        },
+        "description" : "A customer as a list shows them"
+      },
+      "ProductPage" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "description" : "The products of the page",
+            "items" : {
+              "$ref" : "#/components/schemas/ProductRow"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "description" : "The page, from 0",
+            "format" : "int32"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "description" : "How many pages there are",
+            "format" : "int32"
+          },
+          "totalItems" : {
+            "type" : "integer",
+            "description" : "How many products there are",
+            "format" : "int32"
+          }
+        },
+        "description" : "A page of products"
+      },
+      "ProductRow" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "description" : "The product's key",
+            "format" : "int64"
+          },
+          "sku" : {
+            "type" : "string",
+            "description" : "The SKU"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "The name, in the request's language"
+          },
+          "price" : {
+            "type" : "integer",
+            "description" : "The price, in cents",
+            "format" : "int32"
+          },
+          "stock" : {
+            "type" : "integer",
+            "description" : "The stock: of the unit asked, or of every unit",
+            "format" : "int32"
+          },
+          "active" : {
+            "type" : "boolean",
+            "description" : "Whether it is sold"
+          },
+          "supplierId" : {
+            "type" : "integer",
+            "description" : "Its supplier",
+            "format" : "int64"
+          }
+        },
+        "description" : "A product as a list shows it"
       },
       "Profile" : {
         "type" : "object",

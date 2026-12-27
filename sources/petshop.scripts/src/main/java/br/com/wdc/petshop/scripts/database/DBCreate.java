@@ -67,7 +67,8 @@ public final class DBCreate {
                 new Migration0006Orders(dsl),
                 new Migration0007Sales(dsl),
                 new Migration0008Campaigns(dsl),
-                new Migration0009Files(dsl));
+                new Migration0009Files(dsl),
+                new Migration0010Collations(dsl));
     }
 
     public void run() throws SQLException {

@@ -89,9 +89,4 @@ final class SeedRng {
         }
         return hash;
     }
-
-    /** {@link #hashText} as the unsigned number JavaScript answers. */
-    static long unsignedHash(String text) {
-        return Integer.toUnsignedLong(hashText(text));
-    }
 }

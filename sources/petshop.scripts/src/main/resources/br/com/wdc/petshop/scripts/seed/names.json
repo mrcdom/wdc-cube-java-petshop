@@ -26,82 +26,6 @@
   "Escama",
   "Pena Leve"
  ],
- "CEP_RANGES": {
-  "1": {
-   "from": 1000,
-   "to": 5999,
-   "ddd": "11",
-   "city": "São Paulo",
-   "state": "SP"
-  },
-  "2": {
-   "from": 13000,
-   "to": 13139,
-   "ddd": "19",
-   "city": "Campinas",
-   "state": "SP"
-  },
-  "3": {
-   "from": 80000,
-   "to": 82999,
-   "ddd": "41",
-   "city": "Curitiba",
-   "state": "PR"
-  },
-  "4": {
-   "from": 30000,
-   "to": 31999,
-   "ddd": "31",
-   "city": "Belo Horizonte",
-   "state": "MG"
-  }
- },
- "DISTRICTS": {
-  "1": [
-   "Vila Mariana",
-   "Pinheiros",
-   "Moema",
-   "Perdizes",
-   "Tatuapé",
-   "Santana",
-   "Butantã",
-   "Ipiranga",
-   "Lapa",
-   "Saúde"
-  ],
-  "2": [
-   "Cambuí",
-   "Taquaral",
-   "Barão Geraldo",
-   "Castelo",
-   "Guanabara",
-   "Bonfim",
-   "Botafogo",
-   "Nova Campinas"
-  ],
-  "3": [
-   "Batel",
-   "Água Verde",
-   "Bigorrilho",
-   "Portão",
-   "Juvevê",
-   "Cabral",
-   "Mercês",
-   "Santa Felicidade",
-   "Boa Vista"
-  ],
-  "4": [
-   "Savassi",
-   "Funcionários",
-   "Lourdes",
-   "Pampulha",
-   "Buritis",
-   "Sion",
-   "Santo Antônio",
-   "Floresta",
-   "Gutierrez"
-  ]
- },
  "FIRST_NAMES_F": [
   "Ana",
   "Beatriz",
@@ -341,48 +265,6 @@
   "Jack",
   "Kiko",
   "Nino"
- ],
- "STREETS": [
-  "Rua das Acácias",
-  "Rua dos Ipês",
-  "Avenida das Palmeiras",
-  "Rua Sete de Setembro",
-  "Rua XV de Novembro",
-  "Rua Tiradentes",
-  "Avenida Brasil",
-  "Rua da Paz",
-  "Rua das Flores",
-  "Rua do Comércio",
-  "Alameda dos Anjos",
-  "Rua Santos Dumont",
-  "Rua Rui Barbosa",
-  "Avenida Getúlio Vargas",
-  "Rua Marechal Deodoro",
-  "Rua José Bonifácio",
-  "Rua Monteiro Lobato",
-  "Rua Cecília Meireles",
-  "Rua Machado de Assis",
-  "Rua Carlos Gomes",
-  "Rua dos Girassóis",
-  "Rua das Hortênsias",
-  "Avenida dos Bandeirantes",
-  "Rua São José",
-  "Rua Santa Rita",
-  "Rua do Sol",
-  "Rua da Aurora",
-  "Travessa dos Pássaros",
-  "Rua das Laranjeiras",
-  "Rua dos Jacarandás",
-  "Rua Anita Garibaldi",
-  "Rua Dom Pedro II",
-  "Avenida Independência",
-  "Rua Barão do Rio Branco",
-  "Rua Visconde de Mauá",
-  "Rua Padre Anchieta",
-  "Rua Bela Vista",
-  "Rua Boa Esperança",
-  "Rua Primavera",
-  "Rua Esmeralda"
  ],
  "SUPPLIER_CORES": [
   "Pantanal",

@@ -8,5 +8,6 @@
   "apiError.api.sessionExpired": "La sessione è terminata. Accedi di nuovo per continuare.",
   "apiError.api.tooManyRequests": "Troppe richieste. Attendi un momento e riprova.",
   "apiError.api.unavailable": "Il servizio non è disponibile ora. Riprova tra un momento.",
+  "apiError.customer.cepNotFound": "Il CAP (CEP) non è nelle zone della catena.",
   "apiError.session.invalidCredentials": "Utente o password errati."
 }

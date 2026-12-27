@@ -30,6 +30,7 @@ export type MessageKey =
   | "apiError.api.sessionExpired"
   | "apiError.api.tooManyRequests"
   | "apiError.api.unavailable"
+  | "apiError.customer.cepNotFound"
   | "apiError.session.invalidCredentials"
   | "appearance.density.comfortable"
   | "appearance.density.compact"
@@ -1540,6 +1541,7 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "apiError.api.sessionExpired": "Your session ended. Sign in again to continue.",
     "apiError.api.tooManyRequests": "Too many requests. Wait a moment and try again.",
     "apiError.api.unavailable": "The service is unavailable now. Try again in a moment.",
+    "apiError.customer.cepNotFound": "The ZIP code (CEP) is not in the chain's ranges.",
     "apiError.session.invalidCredentials": "The username or the password is wrong.",
     "appearance.density.comfortable": "Comfortable (default)",
     "appearance.density.compact": "Compact",
@@ -3040,6 +3042,7 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "apiError.api.sessionExpired": "La sessione è terminata. Accedi di nuovo per continuare.",
     "apiError.api.tooManyRequests": "Troppe richieste. Attendi un momento e riprova.",
     "apiError.api.unavailable": "Il servizio non è disponibile ora. Riprova tra un momento.",
+    "apiError.customer.cepNotFound": "Il CAP (CEP) non è nelle zone della catena.",
     "apiError.session.invalidCredentials": "Utente o password errati.",
     "appearance.density.comfortable": "Comoda (predefinita)",
     "appearance.density.compact": "Compatta",
@@ -4540,6 +4543,7 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "apiError.api.sessionExpired": "A sua sessão terminou. Entre de novo para continuar.",
     "apiError.api.tooManyRequests": "Pedidos demais. Aguarde um instante e tente de novo.",
     "apiError.api.unavailable": "O serviço está indisponível agora. Tente de novo em instantes.",
+    "apiError.customer.cepNotFound": "O CEP não está nas faixas da rede.",
     "apiError.session.invalidCredentials": "O usuário ou a senha estão errados.",
     "appearance.density.comfortable": "Confortável (padrão)",
     "appearance.density.compact": "Compacta",

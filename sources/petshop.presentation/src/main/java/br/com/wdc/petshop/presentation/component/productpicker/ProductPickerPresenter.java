@@ -1,0 +1,134 @@
+package br.com.wdc.petshop.presentation.component.productpicker;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.Supplier;
+
+import br.com.wdc.framework.commons.function.ThrowingConsumer;
+import br.com.wdc.framework.cube.AbstractPresenter;
+import br.com.wdc.framework.cube.ChildPresenter;
+import br.com.wdc.framework.cube.Delivery;
+import br.com.wdc.petshop.api.catalog.ProductQuery;
+import br.com.wdc.petshop.api.catalog.ProductQuery.ProductPage;
+import br.com.wdc.petshop.presentation.PetshopApplication;
+import br.com.wdc.petshop.presentation.component.productpicker.ProductPickerScope.ProductOption;
+
+/**
+ * The product picker. The product chosen is its owner's state: the owner is told the user's pick ({@code onChange}),
+ * inside the picker's event, decides, and shows it here ({@link #show}). The search is the picker's, on the server,
+ * answered off the turn ({@link Delivery}), the last one asked winning; the owner may restrict it ({@link Filter}).
+ */
+public class ProductPickerPresenter
+        extends ChildPresenter<PetshopApplication, AbstractPresenter<PetshopApplication, ?>, ProductPickerScope> {
+
+    /** How many products a search brings. */
+    public static final int PAGE_SIZE = 25;
+
+    /** The longest text a search takes. */
+    public static final int MAX_TEXT = 80;
+
+    /**
+     * What restricts a search, read at each one (the owner may change it).
+     *
+     * @param supplierId      only this supplier's products; {@code null}: any
+     * @param unitId          the unit whose stock the options show; {@code null}: every unit's
+     * @param includeInactive the inactive ones too
+     */
+    public record Filter(Long supplierId, Long unitId, boolean includeInactive) {
+
+        /** Every supplier's active products, every unit's stock. */
+        public static final Filter NONE = new Filter(null, null, false);
+    }
+
+    /** A search's answer, with the text it was for. */
+    private record Found(String text, ProductPage page) {
+    }
+
+    private final ThrowingConsumer<Long> onChange;
+
+    private final Supplier<Filter> filter;
+
+    /** The products offered so far, by key. */
+    private final Map<Long, ProductOption> offered = new HashMap<>();
+
+    private final Delivery<Found> search = this.<Found>delivery(this::found, this::searchFailed)
+            .complementary();
+
+    public ProductPickerPresenter(AbstractPresenter<PetshopApplication, ?> owner, ThrowingConsumer<Long> onChange) {
+        this(owner, onChange, () -> Filter.NONE);
+    }
+
+    /**
+     * @param onChange told the product picked; the owner decides, and shows it
+     * @param filter   what restricts each search
+     */
+    public ProductPickerPresenter(AbstractPresenter<PetshopApplication, ?> owner, ThrowingConsumer<Long> onChange,
+            Supplier<Filter> filter) {
+        super(owner, new ProductPickerScope());
+        this.onChange = onChange;
+        this.filter = filter;
+        this.scope.onSearch.bind(this::onSearch);
+        this.scope.onPick.bind(this::onPick);
+    }
+
+    /** Shows the product chosen; {@code null}: none. */
+    public void show(ProductOption selected) {
+        this.scope.selected.set(selected);
+        if (selected != null && selected.id != null) {
+            this.offered.put(selected.id, selected);
+        }
+    }
+
+    /** A product a search found (its price, its stock); {@code null} when none did. */
+    public ProductOption optionOf(Long productId) {
+        return productId == null ? null : this.offered.get(productId);
+    }
+
+    /** Turns the field on or off. */
+    public void setEnabled(boolean enabled) {
+        this.scope.enabled.set(enabled);
+    }
+
+    private void onSearch(String typed) {
+        var text = typed == null ? "" : typed.trim();
+        if (text.length() > MAX_TEXT) {
+            text = text.substring(0, MAX_TEXT);
+        }
+        var restrict = this.filter.get();
+        var asked = text;
+        this.scope.loading.set(true);
+        this.search.start(() -> new Found(asked, this.app.actions()
+                .run(new ProductQuery().withSearch(asked.isEmpty() ? null : asked)
+                        .withActive(restrict.includeInactive() ? null : Boolean.TRUE)
+                        .withSupplierId(restrict.supplierId())
+                        .withUnitId(restrict.unitId())
+                        .withSize(PAGE_SIZE))
+                .page()));
+    }
+
+    private void found(Found found) {
+        var options = found.page()
+                .items()
+                .stream()
+                .map(row -> new ProductOption(row.id(), row.sku(), row.name(), row.price(), row.stock()))
+                .toList();
+        options.forEach(option -> this.offered.put(option.id, option));
+        this.scope.options.set(options);
+        this.scope.total.set(found.page()
+                .totalItems());
+        this.scope.searched.set(found.text());
+        this.scope.loading.set(false);
+    }
+
+    private void searchFailed(Exception caught) throws Exception {
+        this.scope.loading.set(false);
+        throw caught;
+    }
+
+    private void onPick(Long productId) throws Exception {
+        if (productId == null || !this.offered.containsKey(productId) || !this.scope.enabled.get()) {
+            return;
+        }
+        this.onChange.acceptThrows(productId);
+    }
+}

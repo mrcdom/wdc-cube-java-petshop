@@ -246,10 +246,12 @@ public class ProductCriteria implements Criteria {
     // :: Order By
 
     /**
-     * The fields the products sort by; the texts' order comes with the list's actions (phase 3).
+     * The fields the products sort by.
      */
     public enum Field {
         ID,
+        /** The name in the ambient's language, in its order; an empty one last. */
+        NAME,
         PRICE,
         COST,
         /** The sum of the levels (of the ambient's stock unit). */

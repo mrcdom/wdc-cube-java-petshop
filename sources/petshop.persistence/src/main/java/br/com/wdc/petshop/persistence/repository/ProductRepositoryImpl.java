@@ -142,14 +142,15 @@ public class ProductRepositoryImpl extends AmbientRepositoryImpl implements Prod
         var fields = new ArrayList<SortField<?>>();
         if (criteria instanceof ProductCriteria productCriteria) {
             for (var term : productCriteria.orderBy()) {
-                Field<?> field = switch (term.field()) {
-                case ID -> t.ID;
-                case PRICE -> t.PRICE;
-                case COST -> t.COST;
-                case STOCK -> stockOf(t, ctx);
-                case ACTIVE -> t.ACTIVE;
-                };
-                fields.add(term.descending() ? field.desc() : field.asc());
+                var descending = term.descending();
+                fields.addAll(switch (term.field()) {
+                case ID -> TextOrder.plain(t.ID, descending);
+                case NAME -> TextOrder.of(nameOf(t).read(ctx), ctx.ambient(PetshopAmbient.class), descending);
+                case PRICE -> TextOrder.plain(t.PRICE, descending);
+                case COST -> TextOrder.plain(t.COST, descending);
+                case STOCK -> TextOrder.plain(stockOf(t, ctx), descending);
+                case ACTIVE -> TextOrder.plain(t.ACTIVE, descending);
+                });
             }
         }
         fields.add(t.ID.asc());

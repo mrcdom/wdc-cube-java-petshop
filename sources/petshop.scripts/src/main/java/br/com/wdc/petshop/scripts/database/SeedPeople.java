@@ -12,6 +12,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import br.com.wdc.petshop.domain.customer.CepDirectory;
 import br.com.wdc.petshop.scripts.database.SeedData.Text;
 
 /**
@@ -109,14 +110,14 @@ final class SeedPeople {
             var last = rng.pick(names.lastNames);
             var middle = rng.chance(0.45) ? " " + rng.pick(names.lastNames) : "";
             long unitId = rng.weighted(UNIT_SHARE);
-            var range = names.cepRanges.get((int) unitId);
+            var range = CepDirectory.rangeOf(unitId);
             var cpf = SeedText.randomCpf(rng);
             while (cpfs.contains(cpf)) {
                 cpf = SeedText.randomCpf(rng);
             }
             cpfs.add(cpf);
             var cep = pad(rng.integer(range.from(), range.to()), 5) + rng.digits(3);
-            var info = names.cepInfo(cep);
+            var info = CepDirectory.find(cep);
             var phones = new ArrayList<String>();
             phones.add(phone(rng, range.ddd(), true));
             if (rng.chance(0.3)) {
@@ -126,7 +127,7 @@ final class SeedPeople {
             var email = slug(first) + "." + slug(last) + id + "@petmail.example";
             var number = rng.integer(10, 3999);
             var flat = rng.chance(0.3) ? ", apto " + rng.integer(11, 184) : "";
-            var address = info[0] + ", " + number + flat + " — " + info[1];
+            var address = info.street() + ", " + number + flat + " — " + info.district();
             Long referredBy = peers.size() > 20 && rng.chance(0.12) ? rng.pick(peers) : null;
             var marketing = rng.chance(0.62);
             // created in order: the highest id is the most recent

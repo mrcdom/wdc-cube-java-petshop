@@ -35,7 +35,7 @@ only what is the pet shop's own.
   | `petshop.persistence` | the repositories over jOOQ (`*RepositoryImpl`, the generated `scheme`), `PetshopDSLContext`, `PetshopRepositoryBootstrap`, the users the sign-in reads (`PetshopAuthUsers`) |
   | `petshop.api` | the actions' contract, a package per subject (`profile.ProfileQuery`), and `PetshopApi.ALL` (with the framework's session actions) |
   | `petshop.api.impl` | one implementation per action, `XxxApiImpls` per subject, `PetshopApiImpls` (the registry, the local runner) |
-  | `petshop.presentation` | `PetshopApplication` (places, the page's scope, dialogs, the session), the presenters, keys and scopes under `presenter/` (`account`, `restricted` with one package per section) |
+  | `petshop.presentation` | `PetshopApplication` (places, the page's scope, dialogs, the session), the presenters, keys and scopes under `presenter/` (`account`, `restricted` with one package per section), and the components several screens host under `component/` (child presenters: the period, customer and product pickers, the address form) |
   | `petshop.remote` | the remote host: `PetshopRemoteApplication` (one per page in the browser), `PetshopRemoteHost` (the WebSocket, `/api/session/init`, following the users' sessions) |
   | `petshop.scripts` | `PetshopCodegen` (the generators' configuration, jOOQ from a scratch PostgreSQL), `DBCreate` (the schema by recorded migrations: `Migration0001Baseline`, then the framework's `AuthTables`), `Seed` |
   | `petshop.backend` | the server: Javalin, the connection pool, the sign-in, the remote host, the web builds of `work/frontend/<folder>` at `/<folder>/` (`/` goes to `remote.web`), the actions at `/api` and `/openapi.json`, the health checks (fat JAR) |
@@ -83,7 +83,9 @@ cd sources && mvn clean install               # build and tests; fat JAR in pets
 curl localhost:8080/health/ready
 ```
 
-- **How it is tested** (ADR 0005): the presenters on the framework's test host (`ShellTest`), each view over scopes its
+- **How it is tested** (ADR 0005): the presenters on the framework's test host (`ShellTest`; the test application
+  runs the actions through their contracts' codecs, as over REST: `PetshopApiImpls.actionsThroughCodecs`; a component
+  is tested on a section's presenter as its owner, `ComponentsTest`), each view over scopes its
   test writes (`cd sources/petshop.web && pnpm test`), one test of the server's composition over the WebSocket
   (`RemoteHostTest`). Nothing else runs over the transport, which the framework tests.
 - **A view** (ADR 0006): the pure component `XxxScreen` (props `scope: XxxState`, `send: XxxEvents`, a `Pick` of the

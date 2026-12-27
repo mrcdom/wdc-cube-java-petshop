@@ -1,23 +1,33 @@
 package br.com.wdc.petshop.tests;
 
+import br.com.wdc.framework.cube.AbstractPresenter;
 import br.com.wdc.framework.cube.CubePlace;
 import br.com.wdc.framework.cube.test.TestHost;
 import br.com.wdc.petshop.api.impl.PetshopApiImpls;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 
-/** The pet shop's presentation on a test host (framework ADR 0107), running the actions of the test's server. */
+/**
+ * The pet shop's presentation on a test host (framework ADR 0107), running the actions of the test's server through
+ * their contracts' codecs, as over REST.
+ */
 final class PetshopTestApplication extends PetshopApplication {
 
     final TestHost host = new TestHost(this);
 
     PetshopTestApplication() {
-        super(PetshopApiImpls::actions);
+        super(PetshopApiImpls::actionsThroughCodecs);
         this.useHost(this.host);
     }
 
     /** The place of the last navigation accepted. */
     CubePlace lastPlace() {
         return getLastPlace();
+    }
+
+    /** The presenter of {@code place}, alive after a navigation reached it: the owner of a component under test. */
+    @SuppressWarnings("unchecked")
+    AbstractPresenter<PetshopApplication, ?> presenterOf(CubePlace place) {
+        return (AbstractPresenter<PetshopApplication, ?>) this.presenterMap.get(place.getId());
     }
 
     /** What fills the page: the door's screen or the store's shell. */

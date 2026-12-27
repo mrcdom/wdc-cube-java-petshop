@@ -154,15 +154,16 @@ public class CustomerRepositoryImpl extends AmbientRepositoryImpl implements Cus
     public static List<SortField<?>> orderingOf(EnCustomer t, Object criteria, QueryContext ctx) {
         var fields = new ArrayList<SortField<?>>();
         if (criteria instanceof CustomerCriteria customerCriteria) {
+            var ambient = ctx.ambient(PetshopAmbient.class);
             for (var term : customerCriteria.orderBy()) {
-                Field<?> field = switch (term.field()) {
-                case ID -> t.ID;
-                case SITUATION -> situationOf(t, ctx.ambient(PetshopAmbient.class)
-                        .day());
-                case BALANCE -> t.BALANCE;
-                case CREATED_AT -> t.CREATED_AT;
-                };
-                fields.add(term.descending() ? field.desc() : field.asc());
+                var descending = term.descending();
+                fields.addAll(switch (term.field()) {
+                case ID -> TextOrder.plain(t.ID, descending);
+                case NAME -> TextOrder.of(t.NAME, ambient, descending);
+                case SITUATION -> TextOrder.plain(situationOf(t, ambient.day()), descending);
+                case BALANCE -> TextOrder.plain(t.BALANCE, descending);
+                case CREATED_AT -> TextOrder.plain(t.CREATED_AT, descending);
+                });
             }
         }
         fields.add(t.ID.asc());

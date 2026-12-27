@@ -110,6 +110,8 @@ public final class PetshopCodegen {
                                 follow them (`en-US`, `pt-BR`, `it-IT`).
                                 """))
                 .withTag("profile", "Who is signed in: the profile, the avatar, the units.")
+                .withTag("customer", "The customers, and the CEP directory their addresses come from.")
+                .withTag("catalog", "The products, with their stock.")
                 .withTag("session", "Signing in (SCRAM-SHA-256), resuming, renewing and ending a session.");
     }
 

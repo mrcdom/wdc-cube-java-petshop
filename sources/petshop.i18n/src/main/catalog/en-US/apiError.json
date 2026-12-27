@@ -8,5 +8,6 @@
   "apiError.api.sessionExpired": "Your session ended. Sign in again to continue.",
   "apiError.api.tooManyRequests": "Too many requests. Wait a moment and try again.",
   "apiError.api.unavailable": "The service is unavailable now. Try again in a moment.",
+  "apiError.customer.cepNotFound": "The ZIP code (CEP) is not in the chain's ranges.",
   "apiError.session.invalidCredentials": "The username or the password is wrong."
 }

@@ -18,6 +18,8 @@ import br.com.wdc.framework.commons.util.Defer;
 import br.com.wdc.framework.domain.security.AuthenticationService;
 import br.com.wdc.petshop.api.PetshopApi;
 import br.com.wdc.petshop.api.impl.account.AccountApiImpls;
+import br.com.wdc.petshop.api.impl.catalog.CatalogApiImpls;
+import br.com.wdc.petshop.api.impl.customer.CustomerApiImpls;
 import br.com.wdc.petshop.api.impl.profile.ProfileApiImpls;
 import br.com.wdc.petshop.domain.PetshopTransactions;
 import br.com.wdc.petshop.i18n.PetshopMessages;
@@ -54,6 +56,8 @@ public final class PetshopApiImpls {
         var registry = new ApiRegistry(PetshopTransactions.BEAN::get, authenticator);
         AccountApiImpls.register(registry);
         ProfileApiImpls.register(registry);
+        CustomerApiImpls.register(registry);
+        CatalogApiImpls.register(registry);
         SessionApiImpls.register(registry, signInsPerMinute);
         registry.requireExactly(PetshopApi.ALL);
         // an action reads the client's language among the catalog's, and its time zone, or the server's
@@ -68,11 +72,26 @@ public final class PetshopApiImpls {
      */
     public static ActionRunner actions(ApiSession session, Supplier<String> clientAddress,
             Supplier<ClientLocale> locale) {
+        return actions(session, clientAddress, locale, false);
+    }
+
+    /**
+     * As {@link #actions(ApiSession, Supplier, Supplier)}, the action and its answer going through the contract's
+     * codecs as over REST: a test runs in the process and still proves the contracts.
+     */
+    public static ActionRunner actionsThroughCodecs(ApiSession session, Supplier<String> clientAddress,
+            Supplier<ClientLocale> locale) {
+        return actions(session, clientAddress, locale, true);
+    }
+
+    private static ActionRunner actions(ApiSession session, Supplier<String> clientAddress,
+            Supplier<ClientLocale> locale, boolean throughCodecs) {
         return new ActionRunner() {
             @Override
             public <O> O run(ApiAction<O> action) {
                 var registry = Objects.requireNonNull(REGISTRY.get(), "The pet shop's actions have not started");
-                return new LocalActionRunner(registry.invoker(), session, false, clientAddress, locale).run(action);
+                return new LocalActionRunner(registry.invoker(), session, throughCodecs, clientAddress, locale).run(
+                        action);
             }
         };
     }
