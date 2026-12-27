@@ -14,6 +14,7 @@ import br.com.wdc.petshop.api.profile.ProfileQuery;
 import br.com.wdc.petshop.api.profile.ProfileQuery.Profile;
 import br.com.wdc.petshop.i18n.Message;
 import br.com.wdc.petshop.i18n.Messages;
+import br.com.wdc.petshop.presentation.component.picture.Pictures;
 import br.com.wdc.petshop.presentation.presenter.RootKeys;
 import br.com.wdc.petshop.presentation.presenter.RootPresenter;
 import br.com.wdc.petshop.presentation.presenter.RootScope;
@@ -27,10 +28,13 @@ import br.com.wdc.petshop.presentation.presenter.restricted.cash.CashKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.customers.CustomersKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.customers.detail.CustomerDetailKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.customers.detail.delete.CustomerDeleteKeys;
+import br.com.wdc.petshop.presentation.presenter.restricted.customers.detail.pet.CustomerPetKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.customers.list.CustomerListKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.customers.list.newcustomer.CustomerNewKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.dashboard.DashboardKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.pets.PetsKeys;
+import br.com.wdc.petshop.presentation.presenter.restricted.pets.detail.PetDetailKeys;
+import br.com.wdc.petshop.presentation.presenter.restricted.pets.list.PetListKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.pos.PosKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.ProductsKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.reports.ReportsKeys;
@@ -67,7 +71,10 @@ public abstract class PetshopApplication extends SessionApplication {
             CustomerNewKeys.PLACE,
             CustomerDetailKeys.PLACE,
             CustomerDeleteKeys.PLACE,
+            CustomerPetKeys.PLACE,
             PetsKeys.PLACE,
+            PetListKeys.PLACE,
+            PetDetailKeys.PLACE,
             PosKeys.PLACE,
             SalesKeys.PLACE,
             CashKeys.PLACE,
@@ -87,6 +94,8 @@ public abstract class PetshopApplication extends SessionApplication {
     private final RootScope rootScope = new RootScope();
 
     /** The application's confirmations and alerts, drawn over the content: one per application. */
+    private final Pictures pictures = new Pictures(this);
+
     private final Dialogs<Message> dialogs = new Dialogs<>(this, this.rootScope.dialog::set);
 
     /** Who is signed in, as the pet shop knows them; {@code null} without a session. */
@@ -112,6 +121,11 @@ public abstract class PetshopApplication extends SessionApplication {
     /** The application's confirmations and alerts, drawn over the content. */
     public Dialogs<Message> getDialogs() {
         return this.dialogs;
+    }
+
+    /** The pictures the page shows: pets' photos and portraits, attachments. */
+    public Pictures pictures() {
+        return this.pictures;
     }
 
     /** Who is signed in: their profile, avatar and units; {@code null} without a session. */

@@ -19,6 +19,15 @@ import { CustomerDetailEmitter } from "@root/generated/contract/presenter/restri
 import { CustomerPetsTabEmitter } from "@root/generated/contract/presenter/restricted/customers/detail/CustomerPetsTabScope"
 import { CustomerHistoryTabEmitter } from "@root/generated/contract/presenter/restricted/customers/detail/CustomerHistoryTabScope"
 import { CustomerDeleteEmitter } from "@root/generated/contract/presenter/restricted/customers/detail/delete/CustomerDeleteScope"
+import { PetListEmitter } from "@root/generated/contract/presenter/restricted/pets/list/PetListScope"
+import { PetRecordEmitter } from "@root/generated/contract/presenter/restricted/petrecord/PetRecordScope"
+import { PetSummaryTabEmitter } from "@root/generated/contract/presenter/restricted/petrecord/tabs/PetSummaryTabScope"
+import { PetDataTabEmitter } from "@root/generated/contract/presenter/restricted/petrecord/tabs/PetDataTabScope"
+import { PetVaccinesTabEmitter } from "@root/generated/contract/presenter/restricted/petrecord/tabs/PetVaccinesTabScope"
+import { PetNotesTabEmitter } from "@root/generated/contract/presenter/restricted/petrecord/tabs/PetNotesTabScope"
+import { PetWeightTabEmitter } from "@root/generated/contract/presenter/restricted/petrecord/tabs/PetWeightTabScope"
+import { PetPedigreeTabEmitter } from "@root/generated/contract/presenter/restricted/petrecord/tabs/PetPedigreeTabScope"
+import { PetPhotosTabEmitter } from "@root/generated/contract/presenter/restricted/petrecord/tabs/PetPhotosTabScope"
 import { AlertEmitter } from "@root/generated/contract/br/com/wdc/framework/cube/AlertScope"
 import { ConfirmEmitter } from "@root/generated/contract/br/com/wdc/framework/cube/ConfirmScope"
 import { BrowserView } from "./browser/BrowserView"
@@ -33,6 +42,15 @@ import { AddressFormView } from "./component/AddressFormView"
 import { CustomerPickerView } from "./component/CustomerPickerView"
 import { PeriodPickerView } from "./component/PeriodPickerView"
 import { ProductPickerView } from "./component/ProductPickerView"
+import { PetListView } from "./restricted/pets/PetListView"
+import { PetRecordView } from "./restricted/petrecord/PetRecordView"
+import { PetSummaryTabView } from "./restricted/petrecord/PetSummaryTabView"
+import { PetDataTabView } from "./restricted/petrecord/PetDataTabView"
+import { PetVaccinesTabView } from "./restricted/petrecord/PetVaccinesTabView"
+import { PetNotesTabView } from "./restricted/petrecord/PetNotesTabView"
+import { PetWeightTabView } from "./restricted/petrecord/PetWeightTabView"
+import { PetPedigreeTabView } from "./restricted/petrecord/PetPedigreeTabView"
+import { PetPhotosTabView } from "./restricted/petrecord/PetPhotosTabView"
 import { CustomerListView } from "./restricted/customers/CustomerListView"
 import { CustomerNewView } from "./restricted/customers/CustomerNewView"
 import { CustomerFormView } from "./restricted/customers/CustomerFormView"
@@ -63,6 +81,15 @@ export const VIEWS: Registration[] = [
   { emitter: CustomerPetsTabEmitter, view: CustomerPetsTabView },
   { emitter: CustomerHistoryTabEmitter, view: CustomerHistoryTabView },
   { emitter: CustomerDeleteEmitter, view: CustomerDeleteView },
+  { emitter: PetListEmitter, view: PetListView },
+  { emitter: PetRecordEmitter, view: PetRecordView },
+  { emitter: PetSummaryTabEmitter, view: PetSummaryTabView },
+  { emitter: PetDataTabEmitter, view: PetDataTabView },
+  { emitter: PetVaccinesTabEmitter, view: PetVaccinesTabView },
+  { emitter: PetNotesTabEmitter, view: PetNotesTabView },
+  { emitter: PetWeightTabEmitter, view: PetWeightTabView },
+  { emitter: PetPedigreeTabEmitter, view: PetPedigreeTabView },
+  { emitter: PetPhotosTabEmitter, view: PetPhotosTabView },
   { emitter: ConfirmEmitter, view: ConfirmView },
   { emitter: AlertEmitter, view: AlertView },
 ]

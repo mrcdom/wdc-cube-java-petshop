@@ -113,7 +113,8 @@ public class SignInPresenter extends AbstractCubePresenter<PetshopApplication, S
             if (next != null) {
                 this.app.replaceHistoryEntry();
             }
-            if (next == null || !this.app.flip(next)) {
+            // a walk a presenter redirected answers false too: only when it left the sign-in nowhere, the store
+            if (next == null || !this.app.flip(next) && !isReleased()) {
                 new RestrictedKeys(this.app).flipReplacing();
             }
         } catch (RuntimeException failed) {

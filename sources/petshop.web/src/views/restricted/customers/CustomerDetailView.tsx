@@ -41,6 +41,7 @@ export function CustomerDetailScreen(props: {
   }
   return (
     <div class="stack">
+      <Show when={!s.childViewId}>
       <header class="card customer-head">
         <span class="customer-avatar" aria-hidden="true">
           {initials(card()?.name)}
@@ -69,6 +70,7 @@ export function CustomerDetailScreen(props: {
           </Show>
         </div>
       </header>
+      </Show>
       <Show when={s.error}>
         <p class="form-error" role="alert">
           {tm(s.error?.message)}{" "}
@@ -79,7 +81,8 @@ export function CustomerDetailScreen(props: {
           </Show>
         </p>
       </Show>
-      <Show when={s.customer}>
+      <Show when={s.customer && s.childViewId}>{props.draw(s.childViewId)}</Show>
+      <Show when={s.customer && !s.childViewId}>
         <TabBar
           ariaLabel={t("customers.detail.tabsAria")}
           tabs={TABS.map((tab) => ({ value: tab, label: t(`customers.detail.tabs.${tab}`) }))}

@@ -1,16 +1,18 @@
-// The record's Pets tab: the customer's pets as cards (species and breed, sex, size, neutered).
+// The record's Pets tab: the customer's pets as cards, each opening its record inside the customer's, and registering
+// a new one.
 import { For, Show, type Element } from "solid-js"
 import bridge, { type ViewProps } from "@root/bridge"
 import {
   CustomerPetsTabEmitter,
   type CustomerPetsTabState,
 } from "@root/generated/contract/presenter/restricted/customers/detail/CustomerPetsTabScope"
+import type { PetCard } from "@root/generated/contract/presenter/restricted/structs/PetCard"
 import { Button } from "@root/components/ui"
 import { t, tm } from "@root/i18n"
-import { sexLabel, sizeLabel } from "./labels"
+import { PetCardItem } from "../pets/PetCardItem"
 import "./customers.css"
 
-export type CustomerPetsTabEvents = Pick<CustomerPetsTabEmitter, "onRetry">
+export type CustomerPetsTabEvents = Pick<CustomerPetsTabEmitter, "onRetry" | "onNew" | "onOpen">
 
 export function CustomerPetsTabScreen(props: { scope: CustomerPetsTabState; send: CustomerPetsTabEvents }): Element {
   const s = props.scope
@@ -21,6 +23,12 @@ export function CustomerPetsTabScreen(props: { scope: CustomerPetsTabState; send
         <strong>
           {s.loading && !pets().length ? t("customers.loading") : t("customers.petsTab.count", { count: String(pets().length) })}
         </strong>
+        <div class="spacer" />
+        <Show when={s.canCreate}>
+          <Button variant="primary" size="sm" onClick={() => props.send.onNew()}>
+            {t("customers.petsTab.newPet")}
+          </Button>
+        </Show>
       </div>
       <Show when={s.error}>
         <p class="form-error" role="alert">
@@ -31,18 +39,8 @@ export function CustomerPetsTabScreen(props: { scope: CustomerPetsTabState; send
         </p>
       </Show>
       <div class="pet-cards">
-        <For each={pets()} keyed={(pet: { id?: number }) => pet.id}>
-          {(pet) => (
-            <article class="pet-card" data-pet={pet().id}>
-              <strong>{pet().name}</strong>
-              <span>{[pet().speciesName, pet().breedName || t("pets.srd")].join(" · ")}</span>
-              <span>
-                {[sexLabel(pet().sex), sizeLabel(pet().size), pet().neutered ? t("pets.record.neutered") : ""]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </span>
-            </article>
-          )}
+        <For each={pets()} keyed={(pet: PetCard) => pet.id}>
+          {(pet) => <PetCardItem pet={pet()} onOpen={() => props.send.onOpen(pet().id ?? 0)} />}
         </For>
       </div>
     </div>

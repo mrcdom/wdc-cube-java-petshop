@@ -61,24 +61,3 @@
   max-height: 60vh;
 }
 
-.pet-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 12px;
-}
-.pet-card {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md, 10px);
-  background: var(--surface);
-}
-.pet-card strong {
-  font-size: 1.05em;
-}
-.pet-card span {
-  font-size: 0.9em;
-  color: var(--ink-mute);
-}

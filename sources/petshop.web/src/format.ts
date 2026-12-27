@@ -1,7 +1,7 @@
 // What the views write the same way: money in reais in the shell's language, and the Brazilian documents with their
 // punctuation (the TypeScript pet shop's domain/format.ts).
 import { dateText } from "@root/generated/messages"
-import { LANGUAGE } from "@root/i18n"
+import { LANGUAGE, t } from "@root/i18n"
 
 const number = new Intl.NumberFormat(LANGUAGE)
 
@@ -49,4 +49,37 @@ export function formatDateTime(value: string | undefined): string {
   if (!value) return ""
   const time = value.length >= 16 ? value.slice(11, 16) : ""
   return time ? `${formatDate(value)} ${time}` : formatDate(value)
+}
+
+/** An age from the birth to {@code today} (both `YYYY-MM-DD`): "3 years", "5 months", "12 days"; empty for none. */
+export function formatAge(birth: string | null | undefined, today: string): string {
+  if (!birth) return ""
+  const [y1, m1, d1] = birth.slice(0, 10).split("-").map(Number) as [number, number, number]
+  const [y2, m2, d2] = today.slice(0, 10).split("-").map(Number) as [number, number, number]
+  const months = (y2 - y1) * 12 + (m2 - m1) - (d2 < d1 ? 1 : 0)
+  if (months < 0) return ""
+  if (months >= 12) return t("format.years", { count: String(Math.floor(months / 12)) })
+  if (months >= 1) return t("format.months", { count: String(months) })
+  const days = Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 86_400_000)
+  return t("format.days", { count: String(days) })
+}
+
+const kilos = new Intl.NumberFormat(LANGUAGE, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+const signedKilos = new Intl.NumberFormat(LANGUAGE, {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+  signDisplay: "exceptZero",
+})
+
+/** Grams as kilos, the language's way: "12.4 kg"; a dash for none. */
+export function formatKg(grams: number | null | undefined, signed = false): string {
+  if (grams === null || grams === undefined || (!signed && !grams)) return "—"
+  return t("pets.kg", { value: (signed ? signedKilos : kilos).format(grams / 1000) })
+}
+
+/** Today, `YYYY-MM-DD`, in the browser's time zone. */
+export function todayIso(): string {
+  const now = new Date()
+  const pad = (n: number) => String(n).padStart(2, "0")
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
 }

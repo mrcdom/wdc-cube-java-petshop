@@ -37,6 +37,9 @@ public class CustomerDetailScope extends Scope {
     /** The scope of the tab on show. */
     public final Prop<Scope> tabBody = prop();
 
+    /** The pet record, when open: drawn in place of the tabs. */
+    public final Prop<Scope> child = prop();
+
     /** The profile deletes customers. */
     public final Prop<Boolean> canDelete = prop(false);
 

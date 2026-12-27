@@ -11,6 +11,7 @@ export type CustomerDetailState = {
   error?: ScopeError
   tab?: string
   tabBodyViewId?: string
+  childViewId?: string
   canDelete?: boolean
 }
 

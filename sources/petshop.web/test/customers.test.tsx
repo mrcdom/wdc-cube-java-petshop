@@ -300,21 +300,30 @@ describe("the record", () => {
 })
 
 describe("the record's tabs", () => {
-  test("the pets come as cards", () => {
-    const { send } = recorder<CustomerPetsTabEvents>()
+  test("the pets come as cards, each opening its record; a new one is registered", () => {
+    const { send, sent } = recorder<CustomerPetsTabEvents>()
     const scope: CustomerPetsTabState = {
+      canCreate: true,
       pets: [
-        { id: 1, name: "Rex", speciesName: "Dog", breedName: "", sex: "M", size: "L", neutered: true },
-        { id: 2, name: "Mia", speciesName: "Cat", breedName: "Siamese", sex: "F", size: "S", neutered: false },
+        { id: 1, name: "Rex", speciesId: "dog", speciesName: "Dog", breedName: "", sex: "M", size: "L", neutered: true },
+        { id: 2, name: "Mia", speciesId: "cat", speciesName: "Cat", breedName: "Siamese", sex: "F", size: "S", birth: null as never },
       ],
     }
     const host = draw(() => <CustomerPetsTabScreen scope={scope} send={send} />)
-    const cards = [...host.querySelectorAll(".pet-card")].map((card) => [...card.children].map((part) => part.textContent))
+    const cards = [...host.querySelectorAll(".pet-card")].map((card) =>
+      [...card.querySelectorAll("span")].map((part) => part.textContent),
+    )
     expect(cards).toEqual([
-      ["Rex", `Dog · ${t("pets.srd")}`, `${t("pets.sexes.m")} · ${t("pets.sizes.l")} · ${t("pets.record.neutered")}`],
-      ["Mia", "Cat · Siamese", `${t("pets.sexes.f")} · ${t("pets.sizes.s")}`],
+      ["Rex", `Dog · ${t("pets.srd")}`, `${t("pets.sexes.m")} · ${t("pets.ageUnknown")}`],
+      ["Mia", "Cat · Siamese", `${t("pets.sexes.f")} · ${t("pets.ageUnknown")}`],
     ])
     expect(host.textContent).toContain(t("customers.petsTab.count", { count: "2" }))
+    click(host.querySelectorAll(".pet-card")[1])
+    click(button(host, t("customers.petsTab.newPet")))
+    expect(sent).toEqual([
+      { event: "onOpen", args: [2] },
+      { event: "onNew", args: [] },
+    ])
   })
 
   test("the history words each visit and purchase, and sums what was spent", () => {

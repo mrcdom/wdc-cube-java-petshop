@@ -30,7 +30,7 @@ import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.SectionScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.dashboard.DashboardKeys;
-import br.com.wdc.petshop.presentation.presenter.restricted.pets.PetsKeys;
+import br.com.wdc.petshop.presentation.presenter.restricted.pets.list.PetListKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.pos.PosKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.schedule.ScheduleKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.tour.TourScope;
@@ -84,8 +84,8 @@ public class ShellTest {
                 .size());
 
         signIn("carla");
-        assertSame(PetsKeys.PLACE, this.app.lastPlace());
-        assertEquals("pets?lj-unit=2", this.app.host.history()
+        assertSame("the section goes on to its list", PetListKeys.PLACE, this.app.lastPlace());
+        assertEquals("pets-list?lj-unit=2", this.app.host.history()
                 .current());
         assertEquals(Long.valueOf(2), shell().unitId.get());
     }
@@ -109,8 +109,8 @@ public class ShellTest {
                 .current())).next());
 
         signIn("carla");
-        assertSame(PetsKeys.PLACE, this.app.lastPlace());
-        assertEquals("pets?lj-unit=2", this.app.host.history()
+        assertSame("the section goes on to its list", PetListKeys.PLACE, this.app.lastPlace());
+        assertEquals("pets-list?lj-unit=2", this.app.host.history()
                 .current());
         assertEquals(Long.valueOf(2), shell().unitId.get());
     }
@@ -191,7 +191,7 @@ public class ShellTest {
                 .orElseThrow();
         var before = shell().menu.get();
         pets.onSelect.run();
-        assertSame(PetsKeys.PLACE, this.app.lastPlace());
+        assertSame(PetListKeys.PLACE, this.app.lastPlace());
         assertTrue(pets.current.get());
         assertSame("the items stay the same scopes", before, shell().menu.get());
     }
@@ -220,7 +220,7 @@ public class ShellTest {
         signIn("carla");
         this.app.flip("pets?lj-unit=4");
         assertEquals(Long.valueOf(1), shell().unitId.get());
-        assertEquals("pets", this.app.host.history()
+        assertEquals("pets-list", this.app.host.history()
                 .current());
     }
 

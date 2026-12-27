@@ -23,11 +23,11 @@ import br.com.wdc.petshop.api.customer.CustomerDelete;
 import br.com.wdc.petshop.api.customer.CustomerFacetsGet;
 import br.com.wdc.petshop.api.customer.CustomerGet;
 import br.com.wdc.petshop.api.customer.CustomerHistoryGet;
-import br.com.wdc.petshop.api.customer.CustomerPetQuery;
 import br.com.wdc.petshop.api.customer.CustomerQuery;
 import br.com.wdc.petshop.api.customer.CustomerStructs;
 import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerFields;
 import br.com.wdc.petshop.api.customer.CustomerUpdate;
+import br.com.wdc.petshop.api.pet.PetQuery;
 import br.com.wdc.petshop.domain.pet.PetCriteria;
 import br.com.wdc.petshop.domain.pet.PetRepository;
 import br.com.wdc.petshop.presentation.presenter.account.signin.SignInScope;
@@ -284,8 +284,9 @@ public class CustomerActionsTest {
                 .withFather(null)
                 .withMother(null);
         pets.insert(pet);
-        assertEquals(1, actions.run(new CustomerPetQuery().withCustomerId(customer.id()))
-                .pets()
+        assertEquals(1, actions.run(new PetQuery().withCustomerId(customer.id()))
+                .page()
+                .items()
                 .size());
         actions.run(new CustomerDelete().withCustomerId(customer.id()));
         assertEquals(0, pets.count(new PetCriteria().withPetId(pet.id())));
@@ -301,8 +302,9 @@ public class CustomerActionsTest {
                 .page()
                 .items()
                 .get(0);
-        var pets = actions.run(new CustomerPetQuery().withCustomerId(owner.id()))
-                .pets();
+        var pets = actions.run(new PetQuery().withCustomerId(owner.id()))
+                .page()
+                .items();
         assertEquals(owner.petCount()
                 .intValue(), pets.size());
         for (var i = 1; i < pets.size(); i++) {

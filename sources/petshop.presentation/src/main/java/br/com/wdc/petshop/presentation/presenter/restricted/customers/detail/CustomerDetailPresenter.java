@@ -10,14 +10,18 @@ import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.ChildPresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
+import br.com.wdc.framework.cube.ScopeSlot;
 import br.com.wdc.petshop.api.customer.CustomerGet;
 import br.com.wdc.petshop.api.customer.CustomerStructs;
 import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerRow;
+import br.com.wdc.petshop.api.pet.PetStructs.PetRow;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.customers.detail.CustomerDetailScope.Card;
 import br.com.wdc.petshop.presentation.presenter.restricted.customers.detail.delete.CustomerDeleteKeys;
+import br.com.wdc.petshop.presentation.presenter.restricted.customers.detail.pet.CustomerPetKeys;
+import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.PetRecordHost;
 import br.com.wdc.petshop.presentation.presenter.restricted.customers.list.CustomerListKeys;
 
 /**
@@ -25,7 +29,11 @@ import br.com.wdc.petshop.presentation.presenter.restricted.customers.list.Custo
  * stays (going back to a tab is at once). The tab on show is a parameter of the record: switching it makes no history
  * entry of its own. The header comes from the list's row when the user came from it, then from the actions.
  */
-public class CustomerDetailPresenter extends AbstractCubePresenter<PetshopApplication, CustomerDetailScope> {
+public class CustomerDetailPresenter extends AbstractCubePresenter<PetshopApplication, CustomerDetailScope>
+        implements PetRecordHost {
+
+    /** Where the pet record shows itself: in place of the tabs. */
+    private final ScopeSlot childSlot = this.scope.child::set;
 
     /** The customer whose header is at hand, or on its way. */
     private Long loadedFor;
@@ -74,8 +82,18 @@ public class CustomerDetailPresenter extends AbstractCubePresenter<PetshopApplic
         } else {
             s.tabBody.set(null);
         }
+        // the inner slot is the pet record's alone; a dialog over the record does not use it
+        var petOpen = intent.getPlace()
+                .getPath()
+                .contains(CustomerPetKeys.PLACE);
+        if (!petOpen) {
+            s.child.set(null);
+        }
         if (!deepest) {
             keys.withDetail(this);
+            if (petOpen) {
+                keys.withParentSlot(this.childSlot);
+            }
         }
         return true;
     }
@@ -106,9 +124,28 @@ public class CustomerDetailPresenter extends AbstractCubePresenter<PetshopApplic
         }
     }
 
+    /** A pet of the customer was saved by the pet record: the Pets tab and the header's count follow. */
+    @Override
+    public void petSaved(PetRow pet) {
+        if (this.scope.tabs.get()
+                .get("pets") instanceof CustomerPetsTabPresenter pets) {
+            pets.refresh();
+        }
+        var customerId = this.scope.customer.get();
+        if (customerId != null) {
+            load(customerId);
+        }
+    }
+
     // :: Events
 
     private void onSelectTab(String tab) {
+        // with the pet record open, a tab leads back to the customer's record, in place of the pet's
+        if (tab != null && this.scope.child.get() != null && CustomerDetailKeys.TABS.contains(tab)) {
+            new CustomerDetailKeys(this.app).withTab(tab)
+                    .flipReplacing();
+            return;
+        }
         if (tab == null || !CustomerDetailKeys.TABS.contains(tab) || tab.equals(this.scope.tab.get())
                 || this.scope.customer.get() == null) {
             return;

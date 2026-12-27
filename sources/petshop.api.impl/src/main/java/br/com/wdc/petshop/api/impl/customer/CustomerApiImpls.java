@@ -7,7 +7,6 @@ import br.com.wdc.petshop.api.customer.CustomerDelete;
 import br.com.wdc.petshop.api.customer.CustomerFacetsGet;
 import br.com.wdc.petshop.api.customer.CustomerGet;
 import br.com.wdc.petshop.api.customer.CustomerHistoryGet;
-import br.com.wdc.petshop.api.customer.CustomerPetQuery;
 import br.com.wdc.petshop.api.customer.CustomerQuery;
 import br.com.wdc.petshop.api.customer.CustomerUpdate;
 
@@ -25,7 +24,6 @@ public final class CustomerApiImpls {
                 .register(CustomerCreate.CONTRACT, new CustomerCreateImpl())
                 .register(CustomerUpdate.CONTRACT, new CustomerUpdateImpl())
                 .register(CustomerDelete.CONTRACT, new CustomerDeleteImpl())
-                .register(CustomerHistoryGet.CONTRACT, new CustomerHistoryGetImpl())
-                .register(CustomerPetQuery.CONTRACT, new CustomerPetQueryImpl());
+                .register(CustomerHistoryGet.CONTRACT, new CustomerHistoryGetImpl());
     }
 }

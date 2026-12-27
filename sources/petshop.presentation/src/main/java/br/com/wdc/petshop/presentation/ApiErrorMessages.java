@@ -2,6 +2,7 @@ package br.com.wdc.petshop.presentation;
 
 import java.util.LinkedHashMap;
 
+import br.com.wdc.framework.api.Api;
 import br.com.wdc.framework.api.ApiError;
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.petshop.i18n.Message;
@@ -29,6 +30,16 @@ public final class ApiErrorMessages {
      */
     public static Object reasonOf(Exception caught) {
         return caught instanceof ApiException failure ? of(failure) : "";
+    }
+
+    /**
+     * Whether a refusal is the request's to show where it was made (a field, a rule, a profile that may not): any but
+     * the server's failures and the session's end, which go to the application.
+     */
+    public static boolean isTheRequests(ApiException refused) {
+        var status = refused.error()
+                .status();
+        return status >= 400 && status < 500 && status != 401 && !refused.is(Api.Error.SESSION_EXPIRED);
     }
 
     /** The catalog key of {@code error}. */

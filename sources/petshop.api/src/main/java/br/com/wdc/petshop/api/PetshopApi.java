@@ -13,7 +13,6 @@ import br.com.wdc.petshop.api.customer.CustomerDelete;
 import br.com.wdc.petshop.api.customer.CustomerFacetsGet;
 import br.com.wdc.petshop.api.customer.CustomerGet;
 import br.com.wdc.petshop.api.customer.CustomerHistoryGet;
-import br.com.wdc.petshop.api.customer.CustomerPetQuery;
 import br.com.wdc.petshop.api.customer.CustomerQuery;
 import br.com.wdc.petshop.api.customer.CustomerUpdate;
 import br.com.wdc.petshop.api.file.FileCreate;
@@ -49,7 +48,6 @@ public final class PetshopApi {
             CustomerUpdate.CONTRACT,
             CustomerDelete.CONTRACT,
             CustomerHistoryGet.CONTRACT,
-            CustomerPetQuery.CONTRACT,
             ProductQuery.CONTRACT,
             PetQuery.CONTRACT,
             PetFacetsGet.CONTRACT,
