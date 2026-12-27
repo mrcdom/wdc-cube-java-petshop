@@ -1,0 +1,42 @@
+package br.com.wdc.petshop.domain.campaign;
+
+import java.util.concurrent.atomic.AtomicReference;
+
+import br.com.wdc.framework.domain.projection.ProjectionValues;
+import br.com.wdc.framework.domain.repository.Repository;
+import br.com.wdc.petshop.domain.AmbientRepository;
+import br.com.wdc.petshop.domain.filerecord.FileRecord;
+
+/**
+ * The campaigns. The title and the content are translated. The recipients are owned: an insert writes them, an update
+ * rewrites them when projected and changed, a delete takes them along. The recipient count is derived (read-only). By
+ * key. A delete needs a criterion; whether a sent campaign may go is the caller's rule.
+ */
+public interface CampaignRepository
+        extends Repository<Campaign, CampaignCriteria, Long>, AmbientRepository<CampaignRepository> {
+
+    AtomicReference<CampaignRepository> BEAN = new AtomicReference<>();
+
+    @Override
+    default Campaign newProjection() {
+        var pv = ProjectionValues.INSTANCE;
+        return new Campaign()
+                .withId(pv.i64)
+                .withTitle(pv.str)
+                .withHtml(pv.str)
+                .withBanner(new FileRecord().withId(pv.i64))
+                .withAudienceFilter(pv.str)
+                .withStatus(CampaignStatus.DRAFT);
+    }
+
+    @Override
+    default Campaign fetchById(Long campaignId, Campaign projection) {
+        if (campaignId == null) {
+            return null;
+        }
+        var found = fetch(new CampaignCriteria()
+                .withCampaignId(campaignId)
+                .withProjection(projection != null ? projection : newProjection()), 0, 1);
+        return found.isEmpty() ? null : found.get(0);
+    }
+}

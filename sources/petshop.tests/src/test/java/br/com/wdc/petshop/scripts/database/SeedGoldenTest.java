@@ -38,6 +38,8 @@ public class SeedGoldenTest {
 
     private static SeedSales.Sales sales;
 
+    private static List<SeedCampaigns.Campaign> campaigns;
+
     @BeforeClass
     public static void generate() throws Exception {
         try (var in = SeedGoldenTest.class.getResourceAsStream("/br/com/wdc/petshop/tests/seed-golden.json")) {
@@ -52,6 +54,7 @@ public class SeedGoldenTest {
         orders = SeedOrders.generate(ctx, SeedSchedule.staff(), catalog);
         sales = SeedSales.generate(ctx, schedule.units(), SeedSchedule.staff(), people.customers(), catalog
                 .products(), schedule.services(), SeedCatalog.popularity(ctx, catalog.products()));
+        campaigns = SeedCampaigns.generate(ctx, people, schedule.visits(), sales.sales(), sales.balances());
     }
 
     @Test
@@ -276,6 +279,26 @@ public class SeedGoldenTest {
     public void theBalancesAfterTheSalesAreTheTypeScriptSeeds() throws Exception {
         assertSame("balances", List.copyOf(sales.balances()
                 .entrySet()), b -> b.getKey() + "|" + b.getValue());
+    }
+
+    @Test
+    public void theCampaignsAreTheTypeScriptSeeds() throws Exception {
+        assertSame("campaigns", campaigns, c -> String.join("|", String.valueOf(c.id()), c.title()
+                .en(),
+                c.title()
+                        .pt(),
+                c.title()
+                        .it(),
+                c.html()
+                        .en(),
+                c.html()
+                        .pt(),
+                c.html()
+                        .it(),
+                String.valueOf(c.bannerId()), c.audienceFilter(), c.status(), String.join(",", c.recipientIds()
+                        .stream()
+                        .map(String::valueOf)
+                        .toList())));
     }
 
     private static <T> void assertSame(String table, List<T> rows, Function<T, String> line) throws Exception {

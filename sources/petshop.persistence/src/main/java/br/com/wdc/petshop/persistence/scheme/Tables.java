@@ -6,6 +6,8 @@ package br.com.wdc.petshop.persistence.scheme;
 
 
 import br.com.wdc.petshop.persistence.scheme.tables.EnBreed;
+import br.com.wdc.petshop.persistence.scheme.tables.EnCampaign;
+import br.com.wdc.petshop.persistence.scheme.tables.EnCampaignRecipient;
 import br.com.wdc.petshop.persistence.scheme.tables.EnCashMovement;
 import br.com.wdc.petshop.persistence.scheme.tables.EnCashRegister;
 import br.com.wdc.petshop.persistence.scheme.tables.EnCategory;
@@ -14,6 +16,7 @@ import br.com.wdc.petshop.persistence.scheme.tables.EnCategoryRelation;
 import br.com.wdc.petshop.persistence.scheme.tables.EnCustomer;
 import br.com.wdc.petshop.persistence.scheme.tables.EnCustomerPhone;
 import br.com.wdc.petshop.persistence.scheme.tables.EnDemoMeta;
+import br.com.wdc.petshop.persistence.scheme.tables.EnFile;
 import br.com.wdc.petshop.persistence.scheme.tables.EnMedicalNote;
 import br.com.wdc.petshop.persistence.scheme.tables.EnPet;
 import br.com.wdc.petshop.persistence.scheme.tables.EnPetPhoto;
@@ -48,6 +51,10 @@ public class Tables {
 
     public static final EnBreed EN_BREED = EnBreed.EN_BREED;
 
+    public static final EnCampaign EN_CAMPAIGN = EnCampaign.EN_CAMPAIGN;
+
+    public static final EnCampaignRecipient EN_CAMPAIGN_RECIPIENT = EnCampaignRecipient.EN_CAMPAIGN_RECIPIENT;
+
     public static final EnCashMovement EN_CASH_MOVEMENT = EnCashMovement.EN_CASH_MOVEMENT;
 
     public static final EnCashRegister EN_CASH_REGISTER = EnCashRegister.EN_CASH_REGISTER;
@@ -63,6 +70,8 @@ public class Tables {
     public static final EnCustomerPhone EN_CUSTOMER_PHONE = EnCustomerPhone.EN_CUSTOMER_PHONE;
 
     public static final EnDemoMeta EN_DEMO_META = EnDemoMeta.EN_DEMO_META;
+
+    public static final EnFile EN_FILE = EnFile.EN_FILE;
 
     public static final EnMedicalNote EN_MEDICAL_NOTE = EnMedicalNote.EN_MEDICAL_NOTE;
 

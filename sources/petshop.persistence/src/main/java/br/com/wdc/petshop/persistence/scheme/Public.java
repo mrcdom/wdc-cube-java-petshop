@@ -6,6 +6,8 @@ package br.com.wdc.petshop.persistence.scheme;
 
 
 import br.com.wdc.petshop.persistence.scheme.tables.EnBreed;
+import br.com.wdc.petshop.persistence.scheme.tables.EnCampaign;
+import br.com.wdc.petshop.persistence.scheme.tables.EnCampaignRecipient;
 import br.com.wdc.petshop.persistence.scheme.tables.EnCashMovement;
 import br.com.wdc.petshop.persistence.scheme.tables.EnCashRegister;
 import br.com.wdc.petshop.persistence.scheme.tables.EnCategory;
@@ -14,6 +16,7 @@ import br.com.wdc.petshop.persistence.scheme.tables.EnCategoryRelation;
 import br.com.wdc.petshop.persistence.scheme.tables.EnCustomer;
 import br.com.wdc.petshop.persistence.scheme.tables.EnCustomerPhone;
 import br.com.wdc.petshop.persistence.scheme.tables.EnDemoMeta;
+import br.com.wdc.petshop.persistence.scheme.tables.EnFile;
 import br.com.wdc.petshop.persistence.scheme.tables.EnMedicalNote;
 import br.com.wdc.petshop.persistence.scheme.tables.EnPet;
 import br.com.wdc.petshop.persistence.scheme.tables.EnPetPhoto;
@@ -61,6 +64,10 @@ public class Public extends SchemaImpl {
 
     public final EnBreed EN_BREED = EnBreed.EN_BREED;
 
+    public final EnCampaign EN_CAMPAIGN = EnCampaign.EN_CAMPAIGN;
+
+    public final EnCampaignRecipient EN_CAMPAIGN_RECIPIENT = EnCampaignRecipient.EN_CAMPAIGN_RECIPIENT;
+
     public final EnCashMovement EN_CASH_MOVEMENT = EnCashMovement.EN_CASH_MOVEMENT;
 
     public final EnCashRegister EN_CASH_REGISTER = EnCashRegister.EN_CASH_REGISTER;
@@ -76,6 +83,8 @@ public class Public extends SchemaImpl {
     public final EnCustomerPhone EN_CUSTOMER_PHONE = EnCustomerPhone.EN_CUSTOMER_PHONE;
 
     public final EnDemoMeta EN_DEMO_META = EnDemoMeta.EN_DEMO_META;
+
+    public final EnFile EN_FILE = EnFile.EN_FILE;
 
     public final EnMedicalNote EN_MEDICAL_NOTE = EnMedicalNote.EN_MEDICAL_NOTE;
 
@@ -145,9 +154,11 @@ public class Public extends SchemaImpl {
     public final List<Sequence<?>> getSequences() {
         return Arrays.asList(
             Sequences.SQ_BREED,
+            Sequences.SQ_CAMPAIGN,
             Sequences.SQ_CASH_REGISTER,
             Sequences.SQ_CATEGORY,
             Sequences.SQ_CUSTOMER,
+            Sequences.SQ_FILE,
             Sequences.SQ_MEDICAL_NOTE,
             Sequences.SQ_PET,
             Sequences.SQ_PRODUCT,
@@ -167,6 +178,8 @@ public class Public extends SchemaImpl {
     public final List<Table<?>> getTables() {
         return Arrays.asList(
             EnBreed.EN_BREED,
+            EnCampaign.EN_CAMPAIGN,
+            EnCampaignRecipient.EN_CAMPAIGN_RECIPIENT,
             EnCashMovement.EN_CASH_MOVEMENT,
             EnCashRegister.EN_CASH_REGISTER,
             EnCategory.EN_CATEGORY,
@@ -175,6 +188,7 @@ public class Public extends SchemaImpl {
             EnCustomer.EN_CUSTOMER,
             EnCustomerPhone.EN_CUSTOMER_PHONE,
             EnDemoMeta.EN_DEMO_META,
+            EnFile.EN_FILE,
             EnMedicalNote.EN_MEDICAL_NOTE,
             EnPet.EN_PET,
             EnPetPhoto.EN_PET_PHOTO,
