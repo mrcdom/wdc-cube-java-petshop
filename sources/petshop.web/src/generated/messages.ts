@@ -42,6 +42,29 @@ export type MessageKey =
   | "apiError.customer.phoneRequired"
   | "apiError.customer.referrerMissing"
   | "apiError.customer.unitMissing"
+  | "apiError.file.badType"
+  | "apiError.file.fileNotFound"
+  | "apiError.file.noFile"
+  | "apiError.file.tooLarge"
+  | "apiError.pet.attachmentMissing"
+  | "apiError.pet.breedNotOfSpecies"
+  | "apiError.pet.customerMissing"
+  | "apiError.pet.invalidBirth"
+  | "apiError.pet.invalidName"
+  | "apiError.pet.invalidNote"
+  | "apiError.pet.invalidSex"
+  | "apiError.pet.invalidSize"
+  | "apiError.pet.invalidVaccine"
+  | "apiError.pet.invalidWeight"
+  | "apiError.pet.parentInvalid"
+  | "apiError.pet.petInUse"
+  | "apiError.pet.petNotFound"
+  | "apiError.pet.photoNotOfPet"
+  | "apiError.pet.speciesMissing"
+  | "apiError.pet.textTooLong"
+  | "apiError.pet.vaccineNextBefore"
+  | "apiError.pet.vaccineNotOfPet"
+  | "apiError.pet.vetOnly"
   | "apiError.session.invalidCredentials"
   | "appearance.density.comfortable"
   | "appearance.density.compact"
@@ -1564,6 +1587,29 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "apiError.customer.phoneRequired": "Enter at least one phone number.",
     "apiError.customer.referrerMissing": "The referrer does not exist.",
     "apiError.customer.unitMissing": "Store does not exist.",
+    "apiError.file.badType": "File type not accepted: {type}.",
+    "apiError.file.fileNotFound": "File not found.",
+    "apiError.file.noFile": "No file was sent.",
+    "apiError.file.tooLarge": "\"{name}\" exceeds 5 MB.",
+    "apiError.pet.attachmentMissing": "Attachment {id} does not exist.",
+    "apiError.pet.breedNotOfSpecies": "The breed does not belong to the chosen species.",
+    "apiError.pet.customerMissing": "Owner does not exist.",
+    "apiError.pet.invalidBirth": "Birth date is in the future.",
+    "apiError.pet.invalidName": "The name has 1 to 40 letters.",
+    "apiError.pet.invalidNote": "The note is empty or too long.",
+    "apiError.pet.invalidSex": "Sex is male or female.",
+    "apiError.pet.invalidSize": "Size is S, M, L or XL.",
+    "apiError.pet.invalidVaccine": "A vaccine has a name (up to 60 letters), a date and a batch of up to 30.",
+    "apiError.pet.invalidWeight": "A weighing has a date and 1 g to 200 kg.",
+    "apiError.pet.parentInvalid": "Invalid {parent, select, father {father} other {mother}}: must be a pet of the same species and of sex {sex}.",
+    "apiError.pet.petInUse": "The pet has appointments on record and cannot be deleted.",
+    "apiError.pet.petNotFound": "Pet not found.",
+    "apiError.pet.photoNotOfPet": "A photo does not belong to this pet.",
+    "apiError.pet.speciesMissing": "Species does not exist.",
+    "apiError.pet.textTooLong": "{field, select, coat {The coat has up to 40 letters.} other {The allergies have up to 200 letters.}}",
+    "apiError.pet.vaccineNextBefore": "The next dose cannot be before the vaccination.",
+    "apiError.pet.vaccineNotOfPet": "Vaccine {id} does not belong to this pet.",
+    "apiError.pet.vetOnly": "Only veterinarians write in the medical record.",
     "apiError.session.invalidCredentials": "The username or the password is wrong.",
     "appearance.density.comfortable": "Comfortable (default)",
     "appearance.density.compact": "Compact",
@@ -3076,6 +3122,29 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "apiError.customer.phoneRequired": "Inserisci almeno un telefono.",
     "apiError.customer.referrerMissing": "Chi ha segnalato non esiste.",
     "apiError.customer.unitMissing": "Negozio inesistente.",
+    "apiError.file.badType": "Tipo di file non accettato: {type}.",
+    "apiError.file.fileNotFound": "File non trovato.",
+    "apiError.file.noFile": "Nessun file inviato.",
+    "apiError.file.tooLarge": "\"{name}\" supera 5 MB.",
+    "apiError.pet.attachmentMissing": "L’allegato {id} non esiste.",
+    "apiError.pet.breedNotOfSpecies": "La razza non è della specie scelta.",
+    "apiError.pet.customerMissing": "Proprietario inesistente.",
+    "apiError.pet.invalidBirth": "Data di nascita nel futuro.",
+    "apiError.pet.invalidName": "Il nome ha da 1 a 40 lettere.",
+    "apiError.pet.invalidNote": "La nota è vuota o troppo lunga.",
+    "apiError.pet.invalidSex": "Il sesso è maschio o femmina.",
+    "apiError.pet.invalidSize": "La taglia è S, M, L o XL.",
+    "apiError.pet.invalidVaccine": "Un vaccino ha un nome (fino a 60 lettere), una data e un lotto fino a 30.",
+    "apiError.pet.invalidWeight": "Una pesata ha una data e da 1 g a 200 kg.",
+    "apiError.pet.parentInvalid": "{parent, select, father {Padre} other {Madre}} non valido: deve essere un animale della stessa specie e di sesso {sex}.",
+    "apiError.pet.petInUse": "L’animale ha appuntamenti registrati e non può essere eliminato.",
+    "apiError.pet.petNotFound": "Animale non trovato.",
+    "apiError.pet.photoNotOfPet": "Una foto non è di questo animale.",
+    "apiError.pet.speciesMissing": "Specie inesistente.",
+    "apiError.pet.textTooLong": "{field, select, coat {Il mantello ha fino a 40 lettere.} other {Le allergie hanno fino a 200 lettere.}}",
+    "apiError.pet.vaccineNextBefore": "La prossima dose non può essere prima della somministrazione.",
+    "apiError.pet.vaccineNotOfPet": "Il vaccino {id} non è di questo animale.",
+    "apiError.pet.vetOnly": "Solo i veterinari scrivono nella cartella clinica.",
     "apiError.session.invalidCredentials": "Utente o password errati.",
     "appearance.density.comfortable": "Comoda (predefinita)",
     "appearance.density.compact": "Compatta",
@@ -4588,6 +4657,29 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "apiError.customer.phoneRequired": "Informe ao menos um telefone.",
     "apiError.customer.referrerMissing": "Quem indicou não existe.",
     "apiError.customer.unitMissing": "Unidade inexistente.",
+    "apiError.file.badType": "Tipo de arquivo não aceito: {type}.",
+    "apiError.file.fileNotFound": "Arquivo não encontrado.",
+    "apiError.file.noFile": "Nenhum arquivo enviado.",
+    "apiError.file.tooLarge": "\"{name}\" passa de 5 MB.",
+    "apiError.pet.attachmentMissing": "Anexo {id} não existe.",
+    "apiError.pet.breedNotOfSpecies": "A raça não é da espécie escolhida.",
+    "apiError.pet.customerMissing": "Tutor inexistente.",
+    "apiError.pet.invalidBirth": "Nascimento no futuro.",
+    "apiError.pet.invalidName": "O nome tem de 1 a 40 letras.",
+    "apiError.pet.invalidNote": "A anotação está vazia ou longa demais.",
+    "apiError.pet.invalidSex": "O sexo é macho ou fêmea.",
+    "apiError.pet.invalidSize": "O porte é P, M, G ou GG.",
+    "apiError.pet.invalidVaccine": "Uma vacina tem nome (até 60 letras), data e lote de até 30.",
+    "apiError.pet.invalidWeight": "Uma pesagem tem data e de 1 g a 200 kg.",
+    "apiError.pet.parentInvalid": "{parent, select, father {Pai} other {Mãe}} inválido: precisa ser um pet da mesma espécie e do sexo {sex}.",
+    "apiError.pet.petInUse": "O pet tem atendimentos registrados e não pode ser excluído.",
+    "apiError.pet.petNotFound": "Pet não encontrado.",
+    "apiError.pet.photoNotOfPet": "Uma foto não é deste pet.",
+    "apiError.pet.speciesMissing": "Espécie inexistente.",
+    "apiError.pet.textTooLong": "{field, select, coat {A pelagem tem até 40 letras.} other {As alergias têm até 200 letras.}}",
+    "apiError.pet.vaccineNextBefore": "A próxima dose não pode ser antes da aplicação.",
+    "apiError.pet.vaccineNotOfPet": "Vacina {id} não é deste pet.",
+    "apiError.pet.vetOnly": "Só veterinários escrevem no prontuário.",
     "apiError.session.invalidCredentials": "O usuário ou a senha estão errados.",
     "appearance.density.comfortable": "Confortável (padrão)",
     "appearance.density.compact": "Compacta",

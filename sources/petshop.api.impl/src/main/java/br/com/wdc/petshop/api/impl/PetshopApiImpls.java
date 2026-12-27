@@ -20,6 +20,8 @@ import br.com.wdc.petshop.api.PetshopApi;
 import br.com.wdc.petshop.api.impl.account.AccountApiImpls;
 import br.com.wdc.petshop.api.impl.catalog.CatalogApiImpls;
 import br.com.wdc.petshop.api.impl.customer.CustomerApiImpls;
+import br.com.wdc.petshop.api.impl.file.FileApiImpls;
+import br.com.wdc.petshop.api.impl.pet.PetApiImpls;
 import br.com.wdc.petshop.api.impl.profile.ProfileApiImpls;
 import br.com.wdc.petshop.domain.PetshopTransactions;
 import br.com.wdc.petshop.i18n.PetshopMessages;
@@ -57,6 +59,8 @@ public final class PetshopApiImpls {
         AccountApiImpls.register(registry);
         ProfileApiImpls.register(registry);
         CustomerApiImpls.register(registry);
+        PetApiImpls.register(registry);
+        FileApiImpls.register(registry);
         CatalogApiImpls.register(registry);
         SessionApiImpls.register(registry, signInsPerMinute);
         registry.requireExactly(PetshopApi.ALL);

@@ -178,6 +178,121 @@ public final class Messages {
         return Message.of(PetshopMessages.API_ERROR_CUSTOMER_UNIT_MISSING);
     }
 
+    /** File type not accepted: &#123;type&#125;. */
+    public static Message apiErrorFileBadType(Object type) {
+        return Message.of(PetshopMessages.API_ERROR_FILE_BAD_TYPE, "type", type);
+    }
+
+    /** File not found. */
+    public static Message apiErrorFileFileNotFound() {
+        return Message.of(PetshopMessages.API_ERROR_FILE_FILE_NOT_FOUND);
+    }
+
+    /** No file was sent. */
+    public static Message apiErrorFileNoFile() {
+        return Message.of(PetshopMessages.API_ERROR_FILE_NO_FILE);
+    }
+
+    /** "&#123;name&#125;" exceeds 5 MB. */
+    public static Message apiErrorFileTooLarge(Object name) {
+        return Message.of(PetshopMessages.API_ERROR_FILE_TOO_LARGE, "name", name);
+    }
+
+    /** Attachment &#123;id&#125; does not exist. */
+    public static Message apiErrorPetAttachmentMissing(Object id) {
+        return Message.of(PetshopMessages.API_ERROR_PET_ATTACHMENT_MISSING, "id", id);
+    }
+
+    /** The breed does not belong to the chosen species. */
+    public static Message apiErrorPetBreedNotOfSpecies() {
+        return Message.of(PetshopMessages.API_ERROR_PET_BREED_NOT_OF_SPECIES);
+    }
+
+    /** Owner does not exist. */
+    public static Message apiErrorPetCustomerMissing() {
+        return Message.of(PetshopMessages.API_ERROR_PET_CUSTOMER_MISSING);
+    }
+
+    /** Birth date is in the future. */
+    public static Message apiErrorPetInvalidBirth() {
+        return Message.of(PetshopMessages.API_ERROR_PET_INVALID_BIRTH);
+    }
+
+    /** The name has 1 to 40 letters. */
+    public static Message apiErrorPetInvalidName() {
+        return Message.of(PetshopMessages.API_ERROR_PET_INVALID_NAME);
+    }
+
+    /** The note is empty or too long. */
+    public static Message apiErrorPetInvalidNote() {
+        return Message.of(PetshopMessages.API_ERROR_PET_INVALID_NOTE);
+    }
+
+    /** Sex is male or female. */
+    public static Message apiErrorPetInvalidSex() {
+        return Message.of(PetshopMessages.API_ERROR_PET_INVALID_SEX);
+    }
+
+    /** Size is S, M, L or XL. */
+    public static Message apiErrorPetInvalidSize() {
+        return Message.of(PetshopMessages.API_ERROR_PET_INVALID_SIZE);
+    }
+
+    /** A vaccine has a name (up to 60 letters), a date and a batch of up to 30. */
+    public static Message apiErrorPetInvalidVaccine() {
+        return Message.of(PetshopMessages.API_ERROR_PET_INVALID_VACCINE);
+    }
+
+    /** A weighing has a date and 1 g to 200 kg. */
+    public static Message apiErrorPetInvalidWeight() {
+        return Message.of(PetshopMessages.API_ERROR_PET_INVALID_WEIGHT);
+    }
+
+    /** Invalid &#123;parent, select, father &#123;father&#125; other &#123;mother&#125;&#125;: must be a pet of the same species and of sex &#123;sex&#125;. */
+    public static Message apiErrorPetParentInvalid(String parent, Object sex) {
+        return Message.of(PetshopMessages.API_ERROR_PET_PARENT_INVALID, "parent", parent, "sex", sex);
+    }
+
+    /** The pet has appointments on record and cannot be deleted. */
+    public static Message apiErrorPetPetInUse() {
+        return Message.of(PetshopMessages.API_ERROR_PET_PET_IN_USE);
+    }
+
+    /** Pet not found. */
+    public static Message apiErrorPetPetNotFound() {
+        return Message.of(PetshopMessages.API_ERROR_PET_PET_NOT_FOUND);
+    }
+
+    /** A photo does not belong to this pet. */
+    public static Message apiErrorPetPhotoNotOfPet() {
+        return Message.of(PetshopMessages.API_ERROR_PET_PHOTO_NOT_OF_PET);
+    }
+
+    /** Species does not exist. */
+    public static Message apiErrorPetSpeciesMissing() {
+        return Message.of(PetshopMessages.API_ERROR_PET_SPECIES_MISSING);
+    }
+
+    /** &#123;field, select, coat &#123;The coat has up to 40 letters.&#125; other &#123;The allergies have up to 200 letters.&#125;&#125; */
+    public static Message apiErrorPetTextTooLong(String field) {
+        return Message.of(PetshopMessages.API_ERROR_PET_TEXT_TOO_LONG, "field", field);
+    }
+
+    /** The next dose cannot be before the vaccination. */
+    public static Message apiErrorPetVaccineNextBefore() {
+        return Message.of(PetshopMessages.API_ERROR_PET_VACCINE_NEXT_BEFORE);
+    }
+
+    /** Vaccine &#123;id&#125; does not belong to this pet. */
+    public static Message apiErrorPetVaccineNotOfPet(Object id) {
+        return Message.of(PetshopMessages.API_ERROR_PET_VACCINE_NOT_OF_PET, "id", id);
+    }
+
+    /** Only veterinarians write in the medical record. */
+    public static Message apiErrorPetVetOnly() {
+        return Message.of(PetshopMessages.API_ERROR_PET_VET_ONLY);
+    }
+
     /** The username or the password is wrong. */
     public static Message apiErrorSessionInvalidCredentials() {
         return Message.of(PetshopMessages.API_ERROR_SESSION_INVALID_CREDENTIALS);

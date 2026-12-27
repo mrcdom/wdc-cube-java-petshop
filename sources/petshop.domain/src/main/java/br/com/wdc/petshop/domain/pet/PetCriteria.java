@@ -10,9 +10,10 @@ import br.com.wdc.framework.domain.criteria.Criteria;
 import br.com.wdc.framework.domain.criteria.Criterion;
 import br.com.wdc.framework.domain.criteria.TextCriterion;
 import br.com.wdc.petshop.domain.AnimalSize;
+import br.com.wdc.petshop.domain.SortTerm;
 import br.com.wdc.petshop.domain.WordsCriterion;
 
-/** The pets' criteria. No ordering in the database: by key (the list orders in the service). */
+/** The pets' criteria; the order is the list's ({@link #withOrderBy}), by key when none is asked for. */
 public class PetCriteria implements Criteria {
 
     // :: Projection
@@ -193,5 +194,42 @@ public class PetCriteria implements Criteria {
     /** The alternative groups (see {@link Criteria#anyOf()}); replaces the previous ones. */
     public PetCriteria withAnyOf(PetCriteria... groups) {
         return withAnyOf(Arrays.asList(groups));
+    }
+
+    // :: Order By
+
+    /** What the pets order by. */
+    public enum Field {
+        ID,
+        /** The name, in the ambient language's order; an empty one last. */
+        NAME,
+        /** Their customer's name, in the ambient language's order. */
+        CUSTOMER_NAME,
+        /** Their species' name in the ambient language, in its order. */
+        SPECIES_NAME,
+        /** Their breed's name in the ambient language, in its order; none last. */
+        BREED_NAME,
+        /** The birth day; unknown last. */
+        BIRTH,
+        /** The size, from the smallest: S, M, L, XL. */
+        SIZE
+    }
+
+    private List<SortTerm<Field>> orderBy = List.of();
+
+    /** The terms the rows come in, the tie broken by the key; none: by key. */
+    public List<SortTerm<Field>> orderBy() {
+        return orderBy;
+    }
+
+    @SafeVarargs
+    public final PetCriteria withOrderBy(SortTerm<Field>... terms) {
+        this.orderBy = List.of(terms);
+        return this;
+    }
+
+    public PetCriteria withOrderBy(List<SortTerm<Field>> terms) {
+        this.orderBy = terms == null ? List.of() : List.copyOf(terms);
+        return this;
     }
 }

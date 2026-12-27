@@ -17,6 +17,10 @@
     "name" : "customer",
     "description" : "The customers, and the CEP directory their addresses come from."
   }, {
+    "name" : "file"
+  }, {
+    "name" : "pet"
+  }, {
     "name" : "profile",
     "description" : "Who is signed in: the profile, the avatar, the units."
   }, {
@@ -450,6 +454,87 @@
             }
           }
         }
+      }
+    },
+    "/breeds" : {
+      "get" : {
+        "tags" : [ "pet" ],
+        "summary" : "The breeds",
+        "operationId" : "BreedQuery",
+        "parameters" : [ {
+          "name" : "species",
+          "in" : "query",
+          "description" : "Only those of the species",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/BreedRow"
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
       }
     },
     "/cep/{cep}" : {
@@ -1351,6 +1436,1569 @@
         } ]
       }
     },
+    "/files" : {
+      "post" : {
+        "tags" : [ "file" ],
+        "summary" : "Stores files",
+        "operationId" : "FileCreate",
+        "requestBody" : {
+          "description" : "The files",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Uploads"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/FileSummary"
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`file.NO_FILE`: No file was sent.\n\n`file.BAD_TYPE`: File type not accepted.\n\n`file.TOO_LARGE`: The file exceeds 5 MB.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "`api.IN_PROGRESS`: A copy of this request is still being carried out. Send it again later.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/files/{fileId}" : {
+      "get" : {
+        "tags" : [ "file" ],
+        "summary" : "A stored file's content",
+        "operationId" : "FileGet",
+        "parameters" : [ {
+          "name" : "fileId",
+          "in" : "path",
+          "description" : "The file",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The bytes",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/octet-stream" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "`file.FILE_NOT_FOUND`: No such file.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/pets" : {
+      "get" : {
+        "tags" : [ "pet" ],
+        "summary" : "A page of pets, with the search, the species, the size and the customer",
+        "operationId" : "PetQuery",
+        "parameters" : [ {
+          "name" : "q",
+          "in" : "query",
+          "description" : "The words to find, each in the name, the customer's, the breed's or the species', accents aside",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "species",
+          "in" : "query",
+          "description" : "Only those of the species",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "animalSize",
+          "in" : "query",
+          "description" : "Only those of the size: S, M, L or XL",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "customer",
+          "in" : "query",
+          "description" : "Only the customer's",
+          "schema" : {
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "sort",
+          "in" : "query",
+          "description" : "The order, each term field:asc or field:desc, the fields of SORT_FIELDS; by name when none",
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "description" : "The page, from 0; past the last, the last; 0 when absent",
+          "schema" : {
+            "minimum" : 0,
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "description" : "How many pets a page has, 1 to 100; 25 when absent",
+          "schema" : {
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PetPage"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      },
+      "post" : {
+        "tags" : [ "pet" ],
+        "summary" : "Registers a pet (profiles MANAGER, RECEPTIONIST or VETERINARIAN)",
+        "operationId" : "PetCreate",
+        "requestBody" : {
+          "description" : "What the registration writes",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PetFields"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PetRow"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`pet.INVALID_NAME`: The name has 1 to 40 letters.\n\n`pet.CUSTOMER_MISSING`: The customer does not exist.\n\n`pet.SPECIES_MISSING`: The species does not exist.\n\n`pet.BREED_NOT_OF_SPECIES`: The breed is not of the species.\n\n`pet.INVALID_SIZE`: The size is S, M, L or XL.\n\n`pet.INVALID_SEX`: The sex is M or F.\n\n`pet.TEXT_TOO_LONG`: A text is too long.\n\n`pet.INVALID_BIRTH`: The birth is a day, not in the future.\n\n`pet.PARENT_INVALID`: A parent is a pet of the same species and of the parent's sex.\n\n`pet.INVALID_WEIGHT`: A weighing has a day and 1 g to 200 kg.\n\n`pet.PHOTO_NOT_OF_PET`: A photo is not one of the pet's.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`api.FORBIDDEN`: You may not do this.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "`api.IN_PROGRESS`: A copy of this request is still being carried out. Send it again later.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/pets/facets" : {
+      "get" : {
+        "tags" : [ "pet" ],
+        "summary" : "The counts of the pet list's panel",
+        "operationId" : "PetFacetsGet",
+        "parameters" : [ {
+          "name" : "q",
+          "in" : "query",
+          "description" : "The words to find, each in the name, the customer's, the breed's or the species', accents aside",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "species",
+          "in" : "query",
+          "description" : "Only those of the species",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "animalSize",
+          "in" : "query",
+          "description" : "Only those of the size: S, M, L or XL",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "customer",
+          "in" : "query",
+          "description" : "Only the customer's",
+          "schema" : {
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PetFacets"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/pets/{petId}" : {
+      "get" : {
+        "tags" : [ "pet" ],
+        "summary" : "A pet",
+        "operationId" : "PetGet",
+        "parameters" : [ {
+          "name" : "petId",
+          "in" : "path",
+          "description" : "The pet",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PetRow"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "`pet.PET_NOT_FOUND`: No such pet.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      },
+      "put" : {
+        "tags" : [ "pet" ],
+        "summary" : "Changes a pet (profiles MANAGER, RECEPTIONIST or VETERINARIAN)",
+        "operationId" : "PetUpdate",
+        "parameters" : [ {
+          "name" : "petId",
+          "in" : "path",
+          "description" : "The pet",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "description" : "What the registration writes",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PetFields"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PetRow"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`pet.INVALID_NAME`: The name has 1 to 40 letters.\n\n`pet.CUSTOMER_MISSING`: The customer does not exist.\n\n`pet.SPECIES_MISSING`: The species does not exist.\n\n`pet.BREED_NOT_OF_SPECIES`: The breed is not of the species.\n\n`pet.INVALID_SIZE`: The size is S, M, L or XL.\n\n`pet.INVALID_SEX`: The sex is M or F.\n\n`pet.TEXT_TOO_LONG`: A text is too long.\n\n`pet.INVALID_BIRTH`: The birth is a day, not in the future.\n\n`pet.PARENT_INVALID`: A parent is a pet of the same species and of the parent's sex.\n\n`pet.INVALID_WEIGHT`: A weighing has a day and 1 g to 200 kg.\n\n`pet.PHOTO_NOT_OF_PET`: A photo is not one of the pet's.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`api.FORBIDDEN`: You may not do this.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "`pet.PET_NOT_FOUND`: No such pet.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "`api.IN_PROGRESS`: A copy of this request is still being carried out. Send it again later.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      },
+      "delete" : {
+        "tags" : [ "pet" ],
+        "summary" : "Deletes a pet (profiles MANAGER or RECEPTIONIST)",
+        "operationId" : "PetDelete",
+        "parameters" : [ {
+          "name" : "petId",
+          "in" : "path",
+          "description" : "The pet",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Done; no answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`api.FORBIDDEN`: You may not do this.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "`pet.PET_NOT_FOUND`: No such pet.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "`pet.PET_IN_USE`: The pet has visits on record and cannot be deleted.\n\n`api.IN_PROGRESS`: A copy of this request is still being carried out. Send it again later.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/pets/{petId}/medical-notes" : {
+      "get" : {
+        "tags" : [ "pet" ],
+        "summary" : "A pet's medical notes",
+        "operationId" : "MedicalNoteQuery",
+        "parameters" : [ {
+          "name" : "petId",
+          "in" : "path",
+          "description" : "The pet",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/MedicalNoteRow"
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "`pet.PET_NOT_FOUND`: No such pet.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      },
+      "post" : {
+        "tags" : [ "pet" ],
+        "summary" : "Writes in a pet's medical record (profiles VETERINARIAN or MANAGER)",
+        "operationId" : "MedicalNoteCreate",
+        "parameters" : [ {
+          "name" : "petId",
+          "in" : "path",
+          "description" : "The pet",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "description" : "The note",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NewMedicalNote"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MedicalNoteRow"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`pet.INVALID_NOTE`: A note has 1 to 50,000 characters.\n\n`pet.ATTACHMENT_MISSING`: An attachment does not exist.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`pet.VET_ONLY`: Only a veterinarian or a manager writes in the medical notes.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "`pet.PET_NOT_FOUND`: No such pet.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "`api.IN_PROGRESS`: A copy of this request is still being carried out. Send it again later.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/pets/{petId}/pedigree" : {
+      "get" : {
+        "tags" : [ "pet" ],
+        "summary" : "A pet's pedigree",
+        "operationId" : "PedigreeGet",
+        "parameters" : [ {
+          "name" : "petId",
+          "in" : "path",
+          "description" : "The pet",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Pedigree"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "`pet.PET_NOT_FOUND`: No such pet.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/pets/{petId}/photos" : {
+      "post" : {
+        "tags" : [ "pet" ],
+        "summary" : "Adds photos to a pet (profiles MANAGER, RECEPTIONIST, VETERINARIAN or GROOMER)",
+        "operationId" : "PetPhotoCreate",
+        "parameters" : [ {
+          "name" : "petId",
+          "in" : "path",
+          "description" : "The pet",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "description" : "The photos",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Uploads"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PetRow"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`file.NO_FILE`: No file was sent.\n\n`file.BAD_TYPE`: File type not accepted.\n\n`file.TOO_LARGE`: The file exceeds 5 MB.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`api.FORBIDDEN`: You may not do this.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "`pet.PET_NOT_FOUND`: No such pet.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "`api.IN_PROGRESS`: A copy of this request is still being carried out. Send it again later.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/pets/{petId}/portrait" : {
+      "get" : {
+        "tags" : [ "pet" ],
+        "summary" : "A pet's drawn portrait (SVG)",
+        "operationId" : "PetImageGet",
+        "parameters" : [ {
+          "name" : "petId",
+          "in" : "path",
+          "description" : "The pet",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "v",
+          "in" : "query",
+          "description" : "The drawing's variant; 0 when absent",
+          "schema" : {
+            "minimum" : 0,
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The bytes",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/octet-stream" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "`pet.PET_NOT_FOUND`: No such pet.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/pets/{petId}/vaccines" : {
+      "get" : {
+        "tags" : [ "pet" ],
+        "summary" : "A pet's vaccines",
+        "operationId" : "VaccineQuery",
+        "parameters" : [ {
+          "name" : "petId",
+          "in" : "path",
+          "description" : "The pet",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/VaccineRow"
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "`pet.PET_NOT_FOUND`: No such pet.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      },
+      "put" : {
+        "tags" : [ "pet" ],
+        "summary" : "Replaces a pet's vaccines (profiles MANAGER, RECEPTIONIST or VETERINARIAN)",
+        "operationId" : "VaccineReplace",
+        "parameters" : [ {
+          "name" : "petId",
+          "in" : "path",
+          "description" : "The pet",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "description" : "The whole list",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VaccineList"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/VaccineRow"
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`pet.VACCINE_NOT_OF_PET`: A vaccine is not one of the pet's.\n\n`pet.INVALID_VACCINE`: A vaccine has a name of 1 to 60 letters, a day and a batch of up to 30.\n\n`pet.VACCINE_NEXT_BEFORE`: The next dose cannot be before the vaccination.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`api.FORBIDDEN`: You may not do this.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "`pet.PET_NOT_FOUND`: No such pet.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "`api.IN_PROGRESS`: A copy of this request is still being carried out. Send it again later.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
     "/products" : {
       "get" : {
         "tags" : [ "catalog" ],
@@ -1664,6 +3312,69 @@
           }
         }
       }
+    },
+    "/species" : {
+      "get" : {
+        "tags" : [ "pet" ],
+        "summary" : "The species",
+        "operationId" : "SpeciesQuery",
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/SpeciesRow"
+                  }
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
     }
   },
   "components" : {
@@ -1689,6 +3400,38 @@
           }
         },
         "description" : "A failure: its code (`subject.NAME`), a message, and the values the message speaks of"
+      },
+      "BreedRow" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "description" : "The breed's key",
+            "format" : "int64"
+          },
+          "speciesId" : {
+            "type" : "string",
+            "description" : "Its species"
+          },
+          "group" : {
+            "type" : "string",
+            "description" : "Its group, in the request's language"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "Its name, in the request's language"
+          },
+          "size" : {
+            "type" : "string",
+            "description" : "Its typical size: S, M, L or XL"
+          },
+          "petCount" : {
+            "type" : "integer",
+            "description" : "How many pets it has",
+            "format" : "int32"
+          }
+        },
+        "description" : "A breed, with its pet count"
       },
       "CepAddress" : {
         "type" : "object",
@@ -1999,6 +3742,30 @@
         },
         "description" : "A customer, with their unit's name, their pet count and their situation today"
       },
+      "FileSummary" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "description" : "The file's key",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "The original name"
+          },
+          "type" : {
+            "type" : "string",
+            "description" : "The media type"
+          },
+          "size" : {
+            "type" : "integer",
+            "description" : "The size, in bytes",
+            "format" : "int32"
+          }
+        },
+        "description" : "A stored file: its record"
+      },
       "HistorySale" : {
         "type" : "object",
         "properties" : {
@@ -2073,6 +3840,407 @@
           }
         },
         "description" : "A visit of one of the customer's pets"
+      },
+      "MedicalNoteRow" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "description" : "The note's key",
+            "format" : "int64"
+          },
+          "petId" : {
+            "type" : "integer",
+            "description" : "The pet",
+            "format" : "int64"
+          },
+          "date" : {
+            "type" : "string",
+            "description" : "When it was written, YYYY-MM-DDTHH:MM"
+          },
+          "vetId" : {
+            "type" : "integer",
+            "description" : "Who wrote it",
+            "format" : "int64"
+          },
+          "vetName" : {
+            "type" : "string",
+            "description" : "Their name"
+          },
+          "html" : {
+            "type" : "string",
+            "description" : "The note, sanitized HTML"
+          },
+          "attachments" : {
+            "type" : "array",
+            "description" : "Its attachments, in their order",
+            "items" : {
+              "$ref" : "#/components/schemas/FileSummary"
+            }
+          }
+        },
+        "description" : "A note of a pet's medical record"
+      },
+      "NewFile" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "description" : "The original name"
+          },
+          "type" : {
+            "type" : "string",
+            "description" : "The media type, as the client says"
+          },
+          "content" : {
+            "type" : "string",
+            "description" : "The bytes (Base64), at most 5 MB",
+            "format" : "byte"
+          }
+        },
+        "description" : "A file to store"
+      },
+      "NewMedicalNote" : {
+        "type" : "object",
+        "properties" : {
+          "html" : {
+            "type" : "string",
+            "description" : "The note, HTML (sanitized when written), 1 to 50,000 characters"
+          },
+          "attachmentIds" : {
+            "type" : "array",
+            "description" : "Its attachments, stored files",
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          }
+        },
+        "description" : "What a note writes"
+      },
+      "Pedigree" : {
+        "type" : "object",
+        "properties" : {
+          "pet" : {
+            "description" : "The pet, with three generations of ancestors",
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/PedigreeNode"
+            } ]
+          },
+          "children" : {
+            "type" : "array",
+            "description" : "Its offspring, by name",
+            "items" : {
+              "$ref" : "#/components/schemas/PedigreeChild"
+            }
+          }
+        },
+        "description" : "A pet's pedigree"
+      },
+      "PedigreeChild" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "description" : "The pet's key",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "The name"
+          },
+          "sex" : {
+            "type" : "string",
+            "description" : "M or F"
+          },
+          "birth" : {
+            "type" : "string",
+            "description" : "The birth day, YYYY-MM-DD; null when unknown"
+          },
+          "mainPhotoId" : {
+            "type" : "integer",
+            "description" : "The main photo; null when none",
+            "format" : "int64"
+          }
+        },
+        "description" : "An offspring of the pet"
+      },
+      "PedigreeNode" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "description" : "The pet's key",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "The name"
+          },
+          "sex" : {
+            "type" : "string",
+            "description" : "M or F"
+          },
+          "breedName" : {
+            "type" : "string",
+            "description" : "The breed's name, in the request's language; empty when none"
+          },
+          "birth" : {
+            "type" : "string",
+            "description" : "The birth day, YYYY-MM-DD; null when unknown"
+          },
+          "mainPhotoId" : {
+            "type" : "integer",
+            "description" : "The main photo; null when none",
+            "format" : "int64"
+          },
+          "father" : {
+            "description" : "The father; null when unknown or past the generations",
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/PedigreeNode"
+            } ]
+          },
+          "mother" : {
+            "description" : "The mother; null when unknown or past the generations",
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/PedigreeNode"
+            } ]
+          }
+        },
+        "description" : "A pet in a pedigree, with its parents"
+      },
+      "PetFacets" : {
+        "type" : "object",
+        "properties" : {
+          "total" : {
+            "type" : "integer",
+            "description" : "The pets every filter selects",
+            "format" : "int32"
+          },
+          "species" : {
+            "type" : "array",
+            "description" : "Each species', by name in the request's language",
+            "items" : {
+              "$ref" : "#/components/schemas/SpeciesCount"
+            }
+          },
+          "sizes" : {
+            "type" : "array",
+            "description" : "Each size's, from the smallest",
+            "items" : {
+              "$ref" : "#/components/schemas/SizeCount"
+            }
+          }
+        },
+        "description" : "The counts of the pet list's panel, each facet without its own filter"
+      },
+      "PetFields" : {
+        "type" : "object",
+        "properties" : {
+          "customerId" : {
+            "type" : "integer",
+            "description" : "Its customer",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "The name, 1 to 40 letters"
+          },
+          "speciesId" : {
+            "type" : "string",
+            "description" : "The species"
+          },
+          "breedId" : {
+            "type" : "integer",
+            "description" : "The breed, of the species; null when none",
+            "format" : "int64"
+          },
+          "size" : {
+            "type" : "string",
+            "description" : "S, M, L or XL"
+          },
+          "sex" : {
+            "type" : "string",
+            "description" : "M or F"
+          },
+          "coat" : {
+            "type" : "string",
+            "description" : "The coat, up to 40 letters, in the request's language"
+          },
+          "birth" : {
+            "type" : "string",
+            "description" : "The birth day, YYYY-MM-DD, not in the future; null when unknown"
+          },
+          "neutered" : {
+            "type" : "boolean",
+            "description" : "Whether it is neutered"
+          },
+          "allergies" : {
+            "type" : "string",
+            "description" : "The allergies, up to 200 letters, in the request's language"
+          },
+          "weights" : {
+            "type" : "array",
+            "description" : "The weighings, each of 1 g to 200 kg",
+            "items" : {
+              "$ref" : "#/components/schemas/Weighing"
+            }
+          },
+          "photoIds" : {
+            "type" : "array",
+            "description" : "The photos, in their order: of those the pet has (a new pet has none)",
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          },
+          "mainPhotoId" : {
+            "type" : "integer",
+            "description" : "The main photo, one of photoIds; null when none",
+            "format" : "int64"
+          },
+          "fatherId" : {
+            "type" : "integer",
+            "description" : "The father: a male of the species; null when unknown",
+            "format" : "int64"
+          },
+          "motherId" : {
+            "type" : "integer",
+            "description" : "The mother: a female of the species; null when unknown",
+            "format" : "int64"
+          }
+        },
+        "description" : "What a pet's registration writes: every field"
+      },
+      "PetPage" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "description" : "The pets of the page",
+            "items" : {
+              "$ref" : "#/components/schemas/PetRow"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "description" : "The page, from 0",
+            "format" : "int32"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "description" : "How many pages there are",
+            "format" : "int32"
+          },
+          "totalItems" : {
+            "type" : "integer",
+            "description" : "How many pets there are",
+            "format" : "int32"
+          }
+        },
+        "description" : "A page of pets"
+      },
+      "PetRow" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "description" : "The pet's key",
+            "format" : "int64"
+          },
+          "customerId" : {
+            "type" : "integer",
+            "description" : "Its customer",
+            "format" : "int64"
+          },
+          "customerName" : {
+            "type" : "string",
+            "description" : "Its customer's name"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "The name"
+          },
+          "speciesId" : {
+            "type" : "string",
+            "description" : "The species (dog, cat...)"
+          },
+          "speciesName" : {
+            "type" : "string",
+            "description" : "The species' name, in the request's language"
+          },
+          "breedId" : {
+            "type" : "integer",
+            "description" : "The breed; null when none",
+            "format" : "int64"
+          },
+          "breedName" : {
+            "type" : "string",
+            "description" : "The breed's name, in the request's language; empty when none"
+          },
+          "size" : {
+            "type" : "string",
+            "description" : "S, M, L or XL"
+          },
+          "sex" : {
+            "type" : "string",
+            "description" : "M or F"
+          },
+          "coat" : {
+            "type" : "string",
+            "description" : "The coat, in the request's language"
+          },
+          "birth" : {
+            "type" : "string",
+            "description" : "The birth day, YYYY-MM-DD; null when unknown"
+          },
+          "neutered" : {
+            "type" : "boolean",
+            "description" : "Whether it is neutered"
+          },
+          "allergies" : {
+            "type" : "string",
+            "description" : "The allergies, in the request's language"
+          },
+          "weights" : {
+            "type" : "array",
+            "description" : "The weighings, the oldest first",
+            "items" : {
+              "$ref" : "#/components/schemas/Weighing"
+            }
+          },
+          "photos" : {
+            "type" : "array",
+            "description" : "The photos, in their order",
+            "items" : {
+              "$ref" : "#/components/schemas/FileSummary"
+            }
+          },
+          "mainPhotoId" : {
+            "type" : "integer",
+            "description" : "The main photo, one of the photos; null when none",
+            "format" : "int64"
+          },
+          "fatherId" : {
+            "type" : "integer",
+            "description" : "The father; null when unknown",
+            "format" : "int64"
+          },
+          "fatherName" : {
+            "type" : "string",
+            "description" : "The father's name; empty when unknown"
+          },
+          "motherId" : {
+            "type" : "integer",
+            "description" : "The mother; null when unknown",
+            "format" : "int64"
+          },
+          "motherName" : {
+            "type" : "string",
+            "description" : "The mother's name; empty when unknown"
+          }
+        },
+        "description" : "A pet, with its customer's, species' and breed's names"
       },
       "ProductPage" : {
         "type" : "object",
@@ -2267,6 +4435,64 @@
         },
         "description" : "How many customers are in a situation"
       },
+      "SizeCount" : {
+        "type" : "object",
+        "properties" : {
+          "size" : {
+            "type" : "string",
+            "description" : "S, M, L or XL"
+          },
+          "count" : {
+            "type" : "integer",
+            "description" : "How many pets",
+            "format" : "int32"
+          }
+        },
+        "description" : "How many pets a size has"
+      },
+      "SpeciesCount" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "description" : "The species"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "Its name, in the request's language"
+          },
+          "count" : {
+            "type" : "integer",
+            "description" : "How many pets",
+            "format" : "int32"
+          }
+        },
+        "description" : "How many pets a species has"
+      },
+      "SpeciesRow" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "description" : "The species (dog, cat...)"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "Its name, in the request's language"
+          },
+          "breedCount" : {
+            "type" : "integer",
+            "description" : "How many breeds it has",
+            "format" : "int32"
+          },
+          "petCount" : {
+            "type" : "integer",
+            "description" : "How many pets it has",
+            "format" : "int32"
+          }
+        },
+        "description" : "A species, with its breed and pet counts"
+      },
       "Tokens" : {
         "type" : "object",
         "properties" : {
@@ -2323,6 +4549,19 @@
           }
         }
       },
+      "Uploads" : {
+        "type" : "object",
+        "properties" : {
+          "files" : {
+            "type" : "array",
+            "description" : "The files, at least one",
+            "items" : {
+              "$ref" : "#/components/schemas/NewFile"
+            }
+          }
+        },
+        "description" : "Files to store"
+      },
       "UserName" : {
         "type" : "object",
         "properties" : {
@@ -2332,6 +4571,93 @@
           }
         },
         "description" : "Who a sign-in is for, in a request body"
+      },
+      "VaccineFields" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "description" : "The vaccine's key, one of the pet's; null for a new one",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "The vaccine, 1 to 60 letters"
+          },
+          "date" : {
+            "type" : "string",
+            "description" : "When it was applied, YYYY-MM-DD"
+          },
+          "batch" : {
+            "type" : "string",
+            "description" : "The batch, up to 30 letters"
+          },
+          "next" : {
+            "type" : "string",
+            "description" : "The next dose, YYYY-MM-DD, not before the date; null when none"
+          }
+        },
+        "description" : "A vaccine as the list writes it"
+      },
+      "VaccineList" : {
+        "type" : "object",
+        "properties" : {
+          "vaccines" : {
+            "type" : "array",
+            "description" : "The vaccines",
+            "items" : {
+              "$ref" : "#/components/schemas/VaccineFields"
+            }
+          }
+        },
+        "description" : "A pet's whole list of vaccines"
+      },
+      "VaccineRow" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "description" : "The vaccine's key",
+            "format" : "int64"
+          },
+          "petId" : {
+            "type" : "integer",
+            "description" : "The pet",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "The vaccine"
+          },
+          "date" : {
+            "type" : "string",
+            "description" : "When it was applied, YYYY-MM-DD"
+          },
+          "batch" : {
+            "type" : "string",
+            "description" : "The batch; empty when unknown"
+          },
+          "next" : {
+            "type" : "string",
+            "description" : "The next dose, YYYY-MM-DD; null when none"
+          }
+        },
+        "description" : "A vaccine applied to a pet"
+      },
+      "Weighing" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "description" : "The day, YYYY-MM-DD"
+          },
+          "grams" : {
+            "type" : "integer",
+            "description" : "The weight, in grams",
+            "format" : "int32"
+          }
+        },
+        "description" : "A weighing"
       }
     },
     "securitySchemes" : {

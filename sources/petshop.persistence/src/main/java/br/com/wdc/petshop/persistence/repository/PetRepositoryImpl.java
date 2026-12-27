@@ -8,6 +8,7 @@ import static br.com.wdc.petshop.persistence.scheme.Tables.EN_PET_PHOTO;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_PET_WEIGHT;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_SPECIES;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -164,9 +165,63 @@ public class PetRepositoryImpl extends AmbientRepositoryImpl implements PetRepos
     private static final OwnedChildren<org.jooq.Record> OWNED_WEIGHTS = new OwnedChildren<>(EN_PET_WEIGHT,
             EN_PET_WEIGHT.PET_ID, EN_PET_WEIGHT.POSITION);
 
-    /** No ordering in the database: by key. */
-    public static List<SortField<?>> orderingOf(EnPet t, Object criteria) {
-        return List.of(t.ID.asc());
+    /** The terms asked for, the tie broken by the key; by key when none is. */
+    public static List<SortField<?>> orderingOf(EnPet t, Object criteria, QueryContext ctx) {
+        var fields = new ArrayList<SortField<?>>();
+        if (criteria instanceof PetCriteria petCriteria) {
+            var ambient = ctx.ambient(PetshopAmbient.class);
+            for (var term : petCriteria.orderBy()) {
+                var descending = term.descending();
+                fields.addAll(switch (term.field()) {
+                case ID -> TextOrder.plain(t.ID, descending);
+                case NAME -> TextOrder.of(t.NAME, ambient, descending);
+                case CUSTOMER_NAME -> TextOrder.of(customerNameOf(t, ctx), ambient, descending);
+                case SPECIES_NAME -> TextOrder.of(speciesNameOf(t, ctx), ambient, descending);
+                case BREED_NAME -> TextOrder.of(breedNameOf(t, ctx), ambient, descending);
+                case BIRTH -> List.of(descending ? t.BIRTH.desc().nullsLast() : t.BIRTH.asc().nullsLast());
+                case SIZE -> TextOrder.plain(sizeRankOf(t), descending);
+                });
+            }
+        }
+        fields.add(t.ID.asc());
+        return fields;
+    }
+
+    /** The name of the customer of the pet in row {@code t}. */
+    static Field<String> customerNameOf(EnPet t, QueryContext ctx) {
+        var c = EN_CUSTOMER.as(ctx.alias("ocu"));
+        return DSL.field(DSL.select(c.NAME)
+                .from(c)
+                .where(c.ID.eq(t.CUSTOMER_ID)));
+    }
+
+    /** The name of the species of the pet in row {@code t}, in the ambient's language. */
+    static Field<String> speciesNameOf(EnPet t, QueryContext ctx) {
+        var s = EN_SPECIES.as(ctx.alias("osp"));
+        return DSL.field(DSL.select(SpeciesRepositoryImpl.nameOf(s)
+                .read(ctx))
+                .from(s)
+                .where(s.ID.eq(t.SPECIES_ID)));
+    }
+
+    /** The name of the breed of the pet in row {@code t}, in the ambient's language; {@code null} for none. */
+    static Field<String> breedNameOf(EnPet t, QueryContext ctx) {
+        var b = EN_BREED.as(ctx.alias("obr"));
+        return DSL.field(DSL.select(BreedRepositoryImpl.nameOf(b)
+                .read(ctx))
+                .from(b)
+                .where(b.ID.eq(t.BREED_ID)));
+    }
+
+    /** The size of the pet in row {@code t} as its rank, from the smallest. */
+    static Field<Integer> sizeRankOf(EnPet t) {
+        var rank = DSL.choose(t.SIZE);
+        var sizes = AnimalSize.values();
+        org.jooq.CaseWhenStep<String, Integer> step = rank.when(DSL.inline(sizes[0].name()), DSL.inline(0));
+        for (var i = 1; i < sizes.length; i++) {
+            step = step.when(DSL.inline(sizes[i].name()), DSL.inline(i));
+        }
+        return step.otherwise(DSL.inline(sizes.length));
     }
 
     public static Condition applyConditions(JsonChildQueryBuilder<?, EnPet> cq) {
@@ -205,7 +260,7 @@ public class PetRepositoryImpl extends AmbientRepositoryImpl implements PetRepos
         return RowCap.fetched(limit, QUERY.withAmbient(ambient())
                 .fetchToList(projection, (t, q, ctx) -> {
                     var step = q.where(new ApplyConditions(t, ctx).apply(criteria));
-                    step.orderBy(orderingOf(t, criteria));
+                    step.orderBy(orderingOf(t, criteria, ctx));
                     step.limit(queryLimit);
                     if (offset > 0) {
                         step.offset(offset);
