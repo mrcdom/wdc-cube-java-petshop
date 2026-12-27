@@ -1,0 +1,371 @@
+package br.com.wdc.petshop.persistence.repository;
+
+import static br.com.wdc.petshop.persistence.scheme.Sequences.SQ_CUSTOMER;
+import static br.com.wdc.petshop.persistence.scheme.Tables.EN_CUSTOMER;
+import static br.com.wdc.petshop.persistence.scheme.Tables.EN_CUSTOMER_PHONE;
+import static br.com.wdc.petshop.persistence.scheme.Tables.EN_PET;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+
+import org.jooq.Condition;
+import org.jooq.Field;
+import org.jooq.SortField;
+import org.jooq.impl.DSL;
+import org.jooq.impl.SQLDataType;
+
+import br.com.wdc.framework.domain.exception.InvalidRequestException;
+import br.com.wdc.framework.domain.repository.Repository;
+import br.com.wdc.framework.domain.repository.RowCap;
+import br.com.wdc.framework.jooq.CriterionTranslator;
+import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
+import br.com.wdc.framework.jooq.JsonQuery;
+import br.com.wdc.framework.jooq.JsonQueryBuilder;
+import br.com.wdc.framework.jooq.QueryContext;
+import br.com.wdc.petshop.domain.PetshopAmbient;
+import br.com.wdc.petshop.domain.customer.Customer;
+import br.com.wdc.petshop.domain.customer.CustomerCriteria;
+import br.com.wdc.petshop.domain.customer.CustomerPhone;
+import br.com.wdc.petshop.domain.customer.CustomerRepository;
+import br.com.wdc.petshop.domain.customer.CustomerSituation;
+import br.com.wdc.petshop.domain.unit.Unit;
+import br.com.wdc.petshop.persistence.scheme.tables.EnCustomer;
+import br.com.wdc.petshop.persistence.scheme.tables.EnCustomerPhone;
+
+/**
+ * The customers over jOOQ: the phones an owned child list; the pet count and the situation derived in the query, the
+ * situation on the ambient's day; ordered by the terms asked for, the tie broken by the key.
+ */
+public class CustomerRepositoryImpl extends AmbientRepositoryImpl implements CustomerRepository {
+
+    // @formatter:off
+    /** A customer's phones, in their order. */
+    static final JsonQuery<CustomerPhone, EnCustomerPhone> PHONES = new JsonQueryBuilder<CustomerPhone, EnCustomerPhone>()
+            .setAlias("cph")
+            .setBeanFactory(CustomerPhone::new)
+            .setTableFactory(EN_CUSTOMER_PHONE::as)
+            .setDSLContextSupplier(CustomerRepositoryImpl::dsl)
+            .setOrdering((t, criteria) -> List.of(t.POSITION.asc()))
+            .addI32("position", p -> p.position(), (p, v) -> p.withPosition(v), t -> t.POSITION)
+            .addStr("phone",    p -> p.phone(),    (p, v) -> p.withPhone(v),    t -> t.PHONE)
+            .build();
+
+    public static final JsonQuery<Customer, EnCustomer> QUERY = new JsonQueryBuilder<Customer, EnCustomer>()
+            .setAlias("cu")
+            .setBeanFactory(Customer::new)
+            .setTableFactory(EN_CUSTOMER::as)
+            .setDSLContextSupplier(CustomerRepositoryImpl::dsl)
+            .setOrdering(CustomerRepositoryImpl::orderingOf)
+            .setProjectionCheck(CustomerRepositoryImpl::checkProjection)
+            .addI64("id",        c -> c.id(),        (c, v) -> c.withId(v),        t -> t.ID)
+            .addStr("name",      c -> c.name(),      (c, v) -> c.withName(v),      t -> t.NAME)
+            .addStr("cpf",       c -> c.cpf(),       (c, v) -> c.withCpf(v),       t -> t.CPF)
+            .addStr("email",     c -> c.email(),     (c, v) -> c.withEmail(v),     t -> t.EMAIL)
+            .addStr("cep",       c -> c.cep(),       (c, v) -> c.withCep(v),       t -> t.CEP)
+            .addStr("address",   c -> c.address(),   (c, v) -> c.withAddress(v),   t -> t.ADDRESS)
+            .addBit("marketing", c -> c.marketing(), (c, v) -> c.withMarketing(v), t -> t.MARKETING)
+            .addI32("balance",   c -> c.balance(),   (c, v) -> c.withBalance(v),   t -> t.BALANCE)
+            .addLdt("createdAt", c -> c.createdAt(), (c, v) -> c.withCreatedAt(v), t -> t.CREATED_AT)
+            // derived, read-only: the pet count, and the situation on the ambient's day
+            .addI32("petCount",  c -> c.petCount(),  (c, v) -> c.withPetCount(v),  t -> petCountOf(t))
+            .addEnm("situation", c -> c.situation(), (c, v) -> c.withSituation(v), CustomerSituation.class, CustomerSituation::valueOf,
+                    (t, ctx) -> situationOf(t, ctx.ambient(PetshopAmbient.class).day()))
+            .lazy(qb -> qb
+                    .addBeanField("unit", c -> c.unit(), (c, v) -> c.withUnit(v), UnitRepositoryImpl.QUERY,
+                            cq -> cq.where()
+                                    .and(cq.getChildTable().ID.eq(cq.getSuperTable().UNIT_ID))
+                                    .and(UnitRepositoryImpl.applyConditions(cq)),
+                            key -> key.addI64("id", t -> t.UNIT_ID))
+                    .addBeanField("referredBy", c -> c.referredBy(), (c, v) -> c.withReferredBy(v), CustomerRepositoryImpl.QUERY,
+                            cq -> cq.where()
+                                    .and(cq.getChildTable().ID.eq(cq.getSuperTable().REFERRED_BY))
+                                    .and(CustomerRepositoryImpl.applyConditions(cq)),
+                            key -> key.addI64("id", t -> t.REFERRED_BY))
+                    .addBeanListField("phones", c -> c.phones(), (c, v) -> c.withPhones(v), PHONES,
+                            cq -> cq.where()
+                                    .and(cq.getChildTable().CUSTOMER_ID.eq(cq.getSuperTable().ID)))
+                    .addBeanListField("pets", c -> c.pets(), (c, v) -> c.withPets(v), PetRepositoryImpl.QUERY,
+                            cq -> cq.where()
+                                    .and(cq.getChildTable().CUSTOMER_ID.eq(cq.getSuperTable().ID))
+                                    .and(PetRepositoryImpl.applyConditions(cq))))
+            .build();
+    // @formatter:on
+
+    private static final OwnedChildren<org.jooq.Record> OWNED_PHONES = new OwnedChildren<>(EN_CUSTOMER_PHONE,
+            EN_CUSTOMER_PHONE.CUSTOMER_ID, EN_CUSTOMER_PHONE.POSITION);
+
+    /**
+     * The situation of the customer in row {@code t} on {@code day} ({@link CustomerSituation}): a debtor with a negative
+     * balance; active when the registration is at most {@link CustomerSituation#INACTIVE_AFTER_DAYS} days old; else
+     * inactive. The visits and the paid sales also count as activity once their groups are ported (phase 2, groups 3
+     * and 6).
+     */
+    static Field<String> situationOf(EnCustomer t, LocalDate day) {
+        var since = DSL.val(day.minusDays(CustomerSituation.INACTIVE_AFTER_DAYS), SQLDataType.LOCALDATE);
+        return DSL.when(t.BALANCE.lt(0), DSL.inline(CustomerSituation.DEBTOR.name()))
+                .when(DSL.cast(t.CREATED_AT, SQLDataType.LOCALDATE)
+                        .ge(since), DSL.inline(CustomerSituation.ACTIVE.name()))
+                .otherwise(DSL.inline(CustomerSituation.INACTIVE.name()));
+    }
+
+    /** How many pets the customer in row {@code t} has. */
+    static Field<Integer> petCountOf(EnCustomer t) {
+        var p = EN_PET.as("pet_count_p");
+        return DSL.field(DSL.selectCount()
+                .from(p)
+                .where(p.CUSTOMER_ID.eq(t.ID)));
+    }
+
+    /** A query from the customers does not bring a customer's pets with the pets' customer's pets again. */
+    static void checkProjection(Customer projection) {
+        for (var pet : projection.pets() == null ? List.<br.com.wdc.petshop.domain.pet.Pet>of() : projection.pets()) {
+            if (pet != null && pet.customer() != null && pet.customer()
+                    .pets() != null && !pet.customer()
+                            .pets()
+                            .isEmpty()) {
+                throw new InvalidRequestException("The pets of a customer do not bring the customer's pets again");
+            }
+        }
+    }
+
+    /** The terms asked for, the tie broken by the key; by key when none is. */
+    public static List<SortField<?>> orderingOf(EnCustomer t, Object criteria, QueryContext ctx) {
+        var fields = new ArrayList<SortField<?>>();
+        if (criteria instanceof CustomerCriteria customerCriteria) {
+            for (var term : customerCriteria.orderBy()) {
+                Field<?> field = switch (term.field()) {
+                case ID -> t.ID;
+                case SITUATION -> situationOf(t, ctx.ambient(PetshopAmbient.class)
+                        .day());
+                case BALANCE -> t.BALANCE;
+                case CREATED_AT -> t.CREATED_AT;
+                };
+                fields.add(term.descending() ? field.desc() : field.asc());
+            }
+        }
+        fields.add(t.ID.asc());
+        return fields;
+    }
+
+    public static Condition applyConditions(JsonChildQueryBuilder<?, EnCustomer> cq) {
+        if (cq.getCriteria() instanceof CustomerCriteria criteria) {
+            return new ApplyConditions(cq.getChildTable(), cq.getCtx()).apply(criteria);
+        }
+        return DSL.noCondition();
+    }
+
+    public CustomerRepositoryImpl() {
+        this(null);
+    }
+
+    private CustomerRepositoryImpl(PetshopAmbient ambient) {
+        super(ambient);
+    }
+
+    @Override
+    public CustomerRepository with(PetshopAmbient ambient) {
+        return new CustomerRepositoryImpl(ambient);
+    }
+
+    @Override
+    public int count(CustomerCriteria criteria) {
+        return dsl().selectCount()
+                .from(EN_CUSTOMER)
+                .where(new ApplyConditions(EN_CUSTOMER, queryContext()).apply(criteria))
+                .fetchOne()
+                .value1();
+    }
+
+    @Override
+    public List<Customer> fetch(CustomerCriteria criteria, int offset, int limit) {
+        var queryLimit = RowCap.queryLimit(offset, limit);
+        var projection = criteria != null && criteria.projection() != null ? criteria.projection() : newProjection();
+        return RowCap.fetched(limit, QUERY.withAmbient(ambient())
+                .fetchToList(projection, (t, q, ctx) -> {
+                    var step = q.where(new ApplyConditions(t, ctx).apply(criteria));
+                    step.orderBy(orderingOf(t, criteria, ctx));
+                    step.limit(queryLimit);
+                    if (offset > 0) {
+                        step.offset(offset);
+                    }
+                }));
+    }
+
+    @Override
+    public boolean insert(Customer customer) {
+        var dsl = dsl();
+        if (customer.id() == null) {
+            customer.withId(dsl.nextval(SQ_CUSTOMER));
+        }
+        var inserted = dsl.insertInto(EN_CUSTOMER)
+                .set(EN_CUSTOMER.ID, customer.id())
+                .set(EN_CUSTOMER.NAME, customer.name())
+                .set(EN_CUSTOMER.CPF, customer.cpf())
+                .set(EN_CUSTOMER.EMAIL, customer.email())
+                .set(EN_CUSTOMER.CEP, customer.cep())
+                .set(EN_CUSTOMER.ADDRESS, customer.address())
+                .set(EN_CUSTOMER.REFERRED_BY, keyOf(customer.referredBy()))
+                .set(EN_CUSTOMER.MARKETING, Boolean.TRUE.equals(customer.marketing()))
+                .set(EN_CUSTOMER.BALANCE, customer.balance() == null ? 0 : customer.balance())
+                .set(EN_CUSTOMER.CREATED_AT, customer.createdAt())
+                .set(EN_CUSTOMER.UNIT_ID, unitOf(customer))
+                .execute() > 0;
+        if (inserted) {
+            OWNED_PHONES.insert(dsl, customer.id(), customer.phones(), CustomerRepositoryImpl::phoneRow);
+        }
+        return inserted;
+    }
+
+    @Override
+    public boolean update(Customer newBean, Customer oldBean, Customer projection) {
+        if (newBean == null) {
+            throw new InvalidRequestException("update of Customer without the new state");
+        }
+        var id = requireKey(newBean.id(), "update of Customer");
+        if (projection == null) {
+            projection = newProjection();
+            if (oldBean == null) {
+                oldBean = new Customer();
+            }
+        }
+        var dsl = dsl();
+        var step = dsl.update(EN_CUSTOMER)
+                .set(EN_CUSTOMER.ID, id);
+        var changes = false;
+        if (Repository.changed(newBean, oldBean, projection, Customer::name)) {
+            step.set(EN_CUSTOMER.NAME, newBean.name());
+            changes = true;
+        }
+        if (Repository.changed(newBean, oldBean, projection, Customer::cpf)) {
+            step.set(EN_CUSTOMER.CPF, newBean.cpf());
+            changes = true;
+        }
+        if (Repository.changed(newBean, oldBean, projection, Customer::email)) {
+            step.set(EN_CUSTOMER.EMAIL, newBean.email());
+            changes = true;
+        }
+        if (Repository.changed(newBean, oldBean, projection, Customer::cep)) {
+            step.set(EN_CUSTOMER.CEP, newBean.cep());
+            changes = true;
+        }
+        if (Repository.changed(newBean, oldBean, projection, Customer::address)) {
+            step.set(EN_CUSTOMER.ADDRESS, newBean.address());
+            changes = true;
+        }
+        if (Repository.changed(newBean, oldBean, projection, c -> keyOf(c.referredBy()))) {
+            step.set(EN_CUSTOMER.REFERRED_BY, keyOf(newBean.referredBy()));
+            changes = true;
+        }
+        if (Repository.changed(newBean, oldBean, projection, Customer::marketing)) {
+            step.set(EN_CUSTOMER.MARKETING, Boolean.TRUE.equals(newBean.marketing()));
+            changes = true;
+        }
+        if (Repository.changed(newBean, oldBean, projection, Customer::balance)) {
+            step.set(EN_CUSTOMER.BALANCE, newBean.balance() == null ? 0 : newBean.balance());
+            changes = true;
+        }
+        if (Repository.changed(newBean, oldBean, projection, Customer::createdAt)) {
+            step.set(EN_CUSTOMER.CREATED_AT, newBean.createdAt());
+            changes = true;
+        }
+        if (Repository.changed(newBean, oldBean, projection, CustomerRepositoryImpl::unitOf)) {
+            step.set(EN_CUSTOMER.UNIT_ID, unitOf(newBean));
+            changes = true;
+        }
+        var updated = changes && step.where(EN_CUSTOMER.ID.eq(id))
+                .execute() > 0;
+        // the phones: rewritten when projected and changed
+        if (projection.phones() != null && !Objects.equals(phonesOf(newBean), phonesOf(oldBean))) {
+            OWNED_PHONES.replace(dsl, id, newBean.phones(), CustomerRepositoryImpl::phoneRow);
+            updated = true;
+        }
+        return updated;
+    }
+
+    /** Needs a criterion: none would take every customer. Takes the phones along. */
+    @Override
+    public int delete(CustomerCriteria criteria) {
+        requireFilter("Customer", criteria);
+        var dsl = dsl();
+        var where = new ApplyConditions(EN_CUSTOMER, queryContext(dsl)).apply(criteria);
+        OWNED_PHONES.deleteOf(dsl, DSL.select(EN_CUSTOMER.ID)
+                .from(EN_CUSTOMER)
+                .where(where));
+        return dsl.deleteFrom(EN_CUSTOMER)
+                .where(where)
+                .execute();
+    }
+
+    private static Map<Field<?>, Object> phoneRow(CustomerPhone phone, Integer position) {
+        return Map.of(EN_CUSTOMER_PHONE.PHONE, phone.phone());
+    }
+
+    private static List<String> phonesOf(Customer customer) {
+        return customer.phones() == null ? null : customer.phones()
+                .stream()
+                .map(CustomerPhone::phone)
+                .toList();
+    }
+
+    private static Long keyOf(Customer customer) {
+        return customer == null ? null : customer.id();
+    }
+
+    private static Long unitOf(Customer customer) {
+        Unit unit = customer.unit();
+        return unit == null ? null : unit.id();
+    }
+
+    static final class ApplyConditions {
+
+        private final EnCustomer t;
+
+        private final QueryContext ctx;
+
+        ApplyConditions(EnCustomer t, QueryContext ctx) {
+            this.t = t;
+            this.ctx = ctx;
+        }
+
+        Condition apply(CustomerCriteria criteria) {
+            if (criteria == null) {
+                return DSL.noCondition();
+            }
+            var situation = criteria.situation();
+            return CriterionTranslator.and(Arrays.asList(
+                    CriterionTranslator.translate(this.t.ID, criteria.customerId()),
+                    CriterionTranslator.translate(this.t.UNIT_ID, criteria.unitId()),
+                    CriterionTranslator.translate(this.t.CPF, criteria.cpf()),
+                    CriterionTranslator.translate(this.t.NAME, criteria.name()),
+                    CriterionTranslator.translate(this.t.EMAIL, criteria.email()),
+                    CriterionTranslator.translate(this.t.REFERRED_BY, criteria.referredBy()),
+                    CriterionTranslator.translate(this.t.CREATED_AT, criteria.createdAt()),
+                    CriterionTranslator.translate(this.t.BALANCE, criteria.balance()),
+                    CriterionTranslator.translate(this.t.MARKETING, criteria.marketing()),
+                    // the situation on the ambient's day: an expression, not a column
+                    situation.isSet() ? CriterionTranslator.translate(situationOf(this.t, this.ctx.ambient(
+                            PetshopAmbient.class)
+                            .day()), situation, CustomerSituation::name) : DSL.noCondition(),
+                    search(criteria),
+                    CriterionTranslator.anyOf(criteria.anyOf(), this::apply)));
+        }
+
+        /** Each word in the name, the CPF, the e-mail or a phone. */
+        private Condition search(CustomerCriteria criteria) {
+            return FoldedWords.of(criteria.search(), word -> {
+                var p = EN_CUSTOMER_PHONE.as(this.ctx.alias("cph"));
+                return List.of(
+                        FoldedWords.containsFolded(this.t.NAME, word),
+                        FoldedWords.containsFolded(this.t.CPF, word),
+                        FoldedWords.containsFolded(this.t.EMAIL, word),
+                        DSL.exists(DSL.selectOne()
+                                .from(p)
+                                .where(p.CUSTOMER_ID.eq(this.t.ID), FoldedWords.containsFolded(p.PHONE, word))));
+            });
+        }
+    }
+}

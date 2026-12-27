@@ -325,6 +325,72 @@ final class SeedPeople {
         return vaccines;
     }
 
+    // :: Loading
+
+    /** Loads the customers, their phones, the pets, their weighings and the vaccines; answers their counts. */
+    static int[] load(org.jooq.DSLContext dsl, People people) {
+        var c = br.com.wdc.petshop.persistence.scheme.Tables.EN_CUSTOMER;
+        var ph = br.com.wdc.petshop.persistence.scheme.Tables.EN_CUSTOMER_PHONE;
+        var p = br.com.wdc.petshop.persistence.scheme.Tables.EN_PET;
+        var w = br.com.wdc.petshop.persistence.scheme.Tables.EN_PET_WEIGHT;
+        var v = br.com.wdc.petshop.persistence.scheme.Tables.EN_VACCINE;
+        SeedLoad.rows(dsl, c, List.of(c.ID, c.NAME, c.CPF, c.EMAIL, c.CEP, c.ADDRESS, c.REFERRED_BY, c.MARKETING,
+                c.BALANCE, c.CREATED_AT, c.UNIT_ID), people.customers(), row -> java.util.Arrays.asList(row.id(),
+                        row.name(), row.cpf(), row.email(), row.cep(), row.address(), row.referredBy(), row.marketing(),
+                        row.balance(), row.createdAt(), row.unitId()));
+        var phones = new ArrayList<Object[]>();
+        for (var customer : people.customers()) {
+            for (var i = 0; i < customer.phones()
+                    .size(); i++) {
+                phones.add(new Object[] { customer.id(), i + 1, customer.phones()
+                        .get(i) });
+            }
+        }
+        SeedLoad.rows(dsl, ph, List.of(ph.CUSTOMER_ID, ph.POSITION, ph.PHONE), phones, java.util.Arrays::asList);
+        SeedLoad.rows(dsl, p, List.of(p.ID, p.CUSTOMER_ID, p.NAME, p.SPECIES_ID, p.BREED_ID, p.SIZE, p.SEX, p.COAT,
+                p.COAT_PT, p.COAT_IT, p.BIRTH, p.NEUTERED, p.FATHER_ID, p.MOTHER_ID, p.ALLERGIES, p.ALLERGIES_PT,
+                p.ALLERGIES_IT), people.pets(), row -> java.util.Arrays.asList(row.id(), row.customerId(), row.name(),
+                        row.speciesId(), row.breedId(), row.size(), row.sex(), row.coat()
+                                .en(),
+                        row.coat()
+                                .pt(),
+                        row.coat()
+                                .it(),
+                        row.birth(), row.neutered(), row.fatherId(), row.motherId(), row.allergies()
+                                .en(),
+                        row.allergies()
+                                .pt(),
+                        row.allergies()
+                                .it()));
+        var weights = new ArrayList<Object[]>();
+        for (var pet : people.pets()) {
+            for (var i = 0; i < pet.weights()
+                    .size(); i++) {
+                var weight = pet.weights()
+                        .get(i);
+                weights.add(new Object[] { pet.id(), i + 1, weight.date(), weight.grams() });
+            }
+        }
+        SeedLoad.rows(dsl, w, List.of(w.PET_ID, w.POSITION, w.WEIGHED_ON, w.GRAMS), weights, java.util.Arrays::asList);
+        SeedLoad.rows(dsl, v, List.of(v.ID, v.PET_ID, v.NAME, v.NAME_PT, v.NAME_IT, v.APPLIED_ON, v.BATCH, v.NEXT_DOSE),
+                people.vaccines(), row -> java.util.Arrays.asList(row.id(), row.petId(), row.name()
+                        .en(),
+                        row.name()
+                                .pt(),
+                        row.name()
+                                .it(),
+                        row.date(), row.batch(), row.next()));
+        SeedLoad.sequenceAfter(dsl, "sq_customer", "en_customer");
+        SeedLoad.sequenceAfter(dsl, "sq_pet", "en_pet");
+        SeedLoad.sequenceAfter(dsl, "sq_vaccine", "en_vaccine");
+        return new int[] { people.customers()
+                .size(),
+                people.pets()
+                        .size(),
+                people.vaccines()
+                        .size() };
+    }
+
     private static LocalDate max(LocalDate a, LocalDate b) {
         return a.isAfter(b) ? a : b;
     }

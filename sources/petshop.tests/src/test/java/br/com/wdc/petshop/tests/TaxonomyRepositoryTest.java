@@ -14,6 +14,7 @@ import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
+import br.com.wdc.framework.domain.exception.ConstraintViolationException;
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.domain.AnimalSize;
@@ -187,8 +188,8 @@ public class TaxonomyRepositoryTest {
                     .withName("Gato do mato")
                     .withSize(AnimalSize.M);
             assertTrue(breeds(PT).insert(breed));
-            assertEquals(Long.valueOf(127), breed.id());
-            var read = breeds(EN).fetchById(127L, null);
+            assertTrue("after the seed's (a sequence is not rolled back)", breed.id() > 126);
+            var read = breeds(EN).fetchById(breed.id(), null);
             assertEquals("Gato do mato", read.name());
             assertEquals("cat", read.species()
                     .id());
@@ -200,10 +201,18 @@ public class TaxonomyRepositoryTest {
         assertThrows(InvalidRequestException.class, () -> species(EN).delete(new SpeciesCriteria().withName("Dog")));
         assertThrows(InvalidRequestException.class, () -> breeds(EN).delete(new BreedCriteria().withSpeciesId("dog")));
         rolledBack(ignored -> {
-            assertEquals(1, breeds(EN).delete(new BreedCriteria().withBreedId(1L)));
-            assertNull(breeds(EN).fetchById(1L, null));
+            var unused = new Breed().withSpecies(new Species().withId("fish"))
+                    .withGroup("Other")
+                    .withName("Betta")
+                    .withSize(AnimalSize.S);
+            breeds(EN).insert(unused);
+            assertEquals(1, breeds(EN).delete(new BreedCriteria().withBreedId(unused.id())));
+            assertNull(breeds(EN).fetchById(unused.id(), null));
         });
-        assertEquals("rolled back", "Shih Tzu", breeds(EN).fetchById(1L, null)
+        // a breed with pets stays: the pets reference it
+        assertThrows(ConstraintViolationException.class, () -> rolledBack(ignored -> breeds(EN).delete(
+                new BreedCriteria().withBreedId(1L))));
+        assertEquals("Shih Tzu", breeds(EN).fetchById(1L, null)
                 .name());
     }
 

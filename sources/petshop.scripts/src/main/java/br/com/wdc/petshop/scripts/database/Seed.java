@@ -85,6 +85,13 @@ public final class Seed {
 
     /** Writes the data over {@code connection}, which the caller commits; the sequences go on after the seed's keys. */
     public static void run(Connection connection) {
+        run(connection, java.time.LocalDate.now());
+    }
+
+    /** The demonstration's data for {@code anchor}, the database's "today": the same anchor, the same data. */
+    public static void run(Connection connection, java.time.LocalDate anchor) {
+        var started = System.currentTimeMillis();
+        var ctx = SeedContext.of(anchor);
         var counts = PetshopRepositoryBootstrap.overConnection(connection, repositories -> {
             UNITS.forEach(repositories.units()::insert);
             var id = 0L;
@@ -104,9 +111,17 @@ public final class Seed {
             var dsl = repositories.dsl();
             dsl.execute("SELECT setval('sq_unit', (SELECT max(id) FROM en_unit))");
             dsl.execute("SELECT setval('sq_user', (SELECT max(id) FROM en_user))");
-            return SeedTaxonomy.load(dsl);
+            var taxonomy = SeedTaxonomy.load(dsl);
+            var people = SeedPeople.load(dsl, SeedPeople.generate(ctx));
+            var meta = br.com.wdc.petshop.persistence.scheme.Tables.EN_DEMO_META;
+            dsl.insertInto(meta, meta.ID, meta.ANCHOR, meta.SEED_VERSION, meta.SEED_MS)
+                    .values(1, anchor, SeedContext.SEED_VERSION, (int) (System.currentTimeMillis() - started))
+                    .execute();
+            return new int[] { taxonomy[0], taxonomy[1], people[0], people[1], people[2] };
         });
-        LOG.info("Seeded: {} units, {} users, {} species, {} breeds", UNITS.size(), STAFF.size(), counts[0], counts[1]);
+        LOG.info("Seeded for {} in {} ms: {} units, {} users, {} species, {} breeds, {} customers, {} pets, {} vaccines",
+                anchor, System.currentTimeMillis() - started, UNITS.size(), STAFF.size(), counts[0], counts[1],
+                counts[2], counts[3], counts[4]);
     }
 
     private static Unit unit(long id, String name, String city, String state, double latitude, double longitude,

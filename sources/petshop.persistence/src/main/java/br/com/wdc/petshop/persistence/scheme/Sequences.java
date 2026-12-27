@@ -16,7 +16,15 @@ public class Sequences {
 
     public static final Sequence<Long> SQ_BREED = Internal.createSequence("sq_breed", Public.PUBLIC, DSL.comment(""), SQLDataType.BIGINT.nullable(false), null, null, null, null, false, null);
 
+    public static final Sequence<Long> SQ_CUSTOMER = Internal.createSequence("sq_customer", Public.PUBLIC, DSL.comment(""), SQLDataType.BIGINT.nullable(false), null, null, null, null, false, null);
+
+    public static final Sequence<Long> SQ_MEDICAL_NOTE = Internal.createSequence("sq_medical_note", Public.PUBLIC, DSL.comment(""), SQLDataType.BIGINT.nullable(false), null, null, null, null, false, null);
+
+    public static final Sequence<Long> SQ_PET = Internal.createSequence("sq_pet", Public.PUBLIC, DSL.comment(""), SQLDataType.BIGINT.nullable(false), null, null, null, null, false, null);
+
     public static final Sequence<Long> SQ_UNIT = Internal.createSequence("sq_unit", Public.PUBLIC, DSL.comment(""), SQLDataType.BIGINT.nullable(false), null, null, null, null, false, null);
 
     public static final Sequence<Long> SQ_USER = Internal.createSequence("sq_user", Public.PUBLIC, DSL.comment(""), SQLDataType.BIGINT.nullable(false), null, null, null, null, false, null);
+
+    public static final Sequence<Long> SQ_VACCINE = Internal.createSequence("sq_vaccine", Public.PUBLIC, DSL.comment(""), SQLDataType.BIGINT.nullable(false), null, null, null, null, false, null);
 }

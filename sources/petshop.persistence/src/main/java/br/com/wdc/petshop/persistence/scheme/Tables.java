@@ -6,16 +6,38 @@ package br.com.wdc.petshop.persistence.scheme;
 
 
 import br.com.wdc.petshop.persistence.scheme.tables.EnBreed;
+import br.com.wdc.petshop.persistence.scheme.tables.EnCustomer;
+import br.com.wdc.petshop.persistence.scheme.tables.EnCustomerPhone;
+import br.com.wdc.petshop.persistence.scheme.tables.EnDemoMeta;
+import br.com.wdc.petshop.persistence.scheme.tables.EnMedicalNote;
+import br.com.wdc.petshop.persistence.scheme.tables.EnPet;
+import br.com.wdc.petshop.persistence.scheme.tables.EnPetPhoto;
+import br.com.wdc.petshop.persistence.scheme.tables.EnPetWeight;
 import br.com.wdc.petshop.persistence.scheme.tables.EnSpecies;
 import br.com.wdc.petshop.persistence.scheme.tables.EnUnit;
 import br.com.wdc.petshop.persistence.scheme.tables.EnUser;
 import br.com.wdc.petshop.persistence.scheme.tables.EnUserUnit;
+import br.com.wdc.petshop.persistence.scheme.tables.EnVaccine;
 
 
 @SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class Tables {
 
     public static final EnBreed EN_BREED = EnBreed.EN_BREED;
+
+    public static final EnCustomer EN_CUSTOMER = EnCustomer.EN_CUSTOMER;
+
+    public static final EnCustomerPhone EN_CUSTOMER_PHONE = EnCustomerPhone.EN_CUSTOMER_PHONE;
+
+    public static final EnDemoMeta EN_DEMO_META = EnDemoMeta.EN_DEMO_META;
+
+    public static final EnMedicalNote EN_MEDICAL_NOTE = EnMedicalNote.EN_MEDICAL_NOTE;
+
+    public static final EnPet EN_PET = EnPet.EN_PET;
+
+    public static final EnPetPhoto EN_PET_PHOTO = EnPetPhoto.EN_PET_PHOTO;
+
+    public static final EnPetWeight EN_PET_WEIGHT = EnPetWeight.EN_PET_WEIGHT;
 
     public static final EnSpecies EN_SPECIES = EnSpecies.EN_SPECIES;
 
@@ -24,4 +46,6 @@ public class Tables {
     public static final EnUser EN_USER = EnUser.EN_USER;
 
     public static final EnUserUnit EN_USER_UNIT = EnUserUnit.EN_USER_UNIT;
+
+    public static final EnVaccine EN_VACCINE = EnVaccine.EN_VACCINE;
 }

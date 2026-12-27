@@ -98,7 +98,9 @@ curl localhost:8080/health/ready
   `cd sources && mvn -q install -DskipTests && mvn -q -pl petshop.scripts exec:java` (or `-Dexec.args="messages"`,
   `"tokens"`, `"openapi"`, `"contract"`). The jOOQ classes, after a schema change: `-Dexec.args="jooq"` (a scratch database on the
   development server, `PETSHOP_PG_URL` to point elsewhere).
-- **The framework.** The jars come from `~/.m2`, installed by the framework's own sessions. The framework stays at
+- **The framework.** The jars come from `~/.m2`, installed by the framework's own sessions. After a `git pull` of the
+  vendor clone, install it with `mvn -o clean install -DskipTests` from its `fontes/br.com.wdc.framework`: a pull
+  keeps the files' dates, and an incremental build can leave a module's classes behind its sources. The framework stays at
   2.0.0 while it is not published. This repository never edits the framework's: a need becomes a request in
   `.opencode/requests/`.
 

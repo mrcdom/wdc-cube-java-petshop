@@ -6,10 +6,18 @@ package br.com.wdc.petshop.persistence.scheme;
 
 
 import br.com.wdc.petshop.persistence.scheme.tables.EnBreed;
+import br.com.wdc.petshop.persistence.scheme.tables.EnCustomer;
+import br.com.wdc.petshop.persistence.scheme.tables.EnCustomerPhone;
+import br.com.wdc.petshop.persistence.scheme.tables.EnDemoMeta;
+import br.com.wdc.petshop.persistence.scheme.tables.EnMedicalNote;
+import br.com.wdc.petshop.persistence.scheme.tables.EnPet;
+import br.com.wdc.petshop.persistence.scheme.tables.EnPetPhoto;
+import br.com.wdc.petshop.persistence.scheme.tables.EnPetWeight;
 import br.com.wdc.petshop.persistence.scheme.tables.EnSpecies;
 import br.com.wdc.petshop.persistence.scheme.tables.EnUnit;
 import br.com.wdc.petshop.persistence.scheme.tables.EnUser;
 import br.com.wdc.petshop.persistence.scheme.tables.EnUserUnit;
+import br.com.wdc.petshop.persistence.scheme.tables.EnVaccine;
 
 import java.util.Arrays;
 import java.util.List;
@@ -30,6 +38,20 @@ public class Public extends SchemaImpl {
 
     public final EnBreed EN_BREED = EnBreed.EN_BREED;
 
+    public final EnCustomer EN_CUSTOMER = EnCustomer.EN_CUSTOMER;
+
+    public final EnCustomerPhone EN_CUSTOMER_PHONE = EnCustomerPhone.EN_CUSTOMER_PHONE;
+
+    public final EnDemoMeta EN_DEMO_META = EnDemoMeta.EN_DEMO_META;
+
+    public final EnMedicalNote EN_MEDICAL_NOTE = EnMedicalNote.EN_MEDICAL_NOTE;
+
+    public final EnPet EN_PET = EnPet.EN_PET;
+
+    public final EnPetPhoto EN_PET_PHOTO = EnPetPhoto.EN_PET_PHOTO;
+
+    public final EnPetWeight EN_PET_WEIGHT = EnPetWeight.EN_PET_WEIGHT;
+
     public final EnSpecies EN_SPECIES = EnSpecies.EN_SPECIES;
 
     public final EnUnit EN_UNIT = EnUnit.EN_UNIT;
@@ -37,6 +59,8 @@ public class Public extends SchemaImpl {
     public final EnUser EN_USER = EnUser.EN_USER;
 
     public final EnUserUnit EN_USER_UNIT = EnUserUnit.EN_USER_UNIT;
+
+    public final EnVaccine EN_VACCINE = EnVaccine.EN_VACCINE;
 
     private Public() {
         super(DSL.name("public"), null, DSL.comment(""));
@@ -52,8 +76,12 @@ public class Public extends SchemaImpl {
     public final List<Sequence<?>> getSequences() {
         return Arrays.asList(
             Sequences.SQ_BREED,
+            Sequences.SQ_CUSTOMER,
+            Sequences.SQ_MEDICAL_NOTE,
+            Sequences.SQ_PET,
             Sequences.SQ_UNIT,
-            Sequences.SQ_USER
+            Sequences.SQ_USER,
+            Sequences.SQ_VACCINE
         );
     }
 
@@ -61,10 +89,18 @@ public class Public extends SchemaImpl {
     public final List<Table<?>> getTables() {
         return Arrays.asList(
             EnBreed.EN_BREED,
+            EnCustomer.EN_CUSTOMER,
+            EnCustomerPhone.EN_CUSTOMER_PHONE,
+            EnDemoMeta.EN_DEMO_META,
+            EnMedicalNote.EN_MEDICAL_NOTE,
+            EnPet.EN_PET,
+            EnPetPhoto.EN_PET_PHOTO,
+            EnPetWeight.EN_PET_WEIGHT,
             EnSpecies.EN_SPECIES,
             EnUnit.EN_UNIT,
             EnUser.EN_USER,
-            EnUserUnit.EN_USER_UNIT
+            EnUserUnit.EN_USER_UNIT,
+            EnVaccine.EN_VACCINE
         );
     }
 }

@@ -21,6 +21,7 @@ import br.com.wdc.framework.domain.repository.RowCap;
 import br.com.wdc.framework.domain.security.AuthenticationService;
 import br.com.wdc.framework.domain.security.LoginKey;
 import br.com.wdc.framework.jooq.CriterionTranslator;
+import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
 import br.com.wdc.framework.jooq.JsonQuery;
 import br.com.wdc.framework.jooq.JsonQueryBuilder;
 import br.com.wdc.petshop.domain.security.Profile;
@@ -65,6 +66,14 @@ public class UserRepositoryImpl extends BaseRepositoryImpl implements UserReposi
     // @formatter:on
 
     /** The ordering asked for, the tie broken by the key; by key when none is asked for. */
+    /** The conditions of a child collection of users, as another repository reads them (a note's author). */
+    public static Condition applyConditions(JsonChildQueryBuilder<?, EnUser> cq) {
+        if (cq.getCriteria() instanceof UserCriteria criteria) {
+            return new ApplyConditions(cq.getChildTable()).apply(criteria);
+        }
+        return DSL.noCondition();
+    }
+
     public static List<SortField<?>> orderingOf(EnUser t, Object criteria) {
         if (!(criteria instanceof UserCriteria userCriteria) || userCriteria.orderBy() == null) {
             return List.of(t.ID.asc());

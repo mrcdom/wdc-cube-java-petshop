@@ -1,0 +1,197 @@
+package br.com.wdc.petshop.domain.pet;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
+import br.com.wdc.framework.domain.criteria.ComparableCriterion;
+import br.com.wdc.framework.domain.criteria.Criteria;
+import br.com.wdc.framework.domain.criteria.Criterion;
+import br.com.wdc.framework.domain.criteria.TextCriterion;
+import br.com.wdc.petshop.domain.AnimalSize;
+import br.com.wdc.petshop.domain.WordsCriterion;
+
+/** The pets' criteria. No ordering in the database: by key (the list orders in the service). */
+public class PetCriteria implements Criteria {
+
+    // :: Projection
+
+    private Pet projection;
+
+    public Pet projection() {
+        return projection;
+    }
+
+    public PetCriteria withProjection(Pet projection) {
+        this.projection = projection;
+        return this;
+    }
+
+    // :: Criteria
+
+    private final ComparableCriterion<PetCriteria, Long> petId = new ComparableCriterion<>(this, "petId");
+
+    public ComparableCriterion<PetCriteria, Long> petId() {
+        return petId;
+    }
+
+    public boolean hasPetId() {
+        return petId.isSet();
+    }
+
+    /** Shortcut for {@code petId().eq(value)}; {@code null} does not filter. */
+    public PetCriteria withPetId(Long value) {
+        return value == null ? this : petId().eq(value);
+    }
+
+    private final ComparableCriterion<PetCriteria, Long> customerId = new ComparableCriterion<>(this, "customerId");
+
+    public ComparableCriterion<PetCriteria, Long> customerId() {
+        return customerId;
+    }
+
+    public boolean hasCustomerId() {
+        return customerId.isSet();
+    }
+
+    /** Shortcut for {@code customerId().eq(value)}; {@code null} does not filter. */
+    public PetCriteria withCustomerId(Long value) {
+        return value == null ? this : customerId().eq(value);
+    }
+
+    private final ComparableCriterion<PetCriteria, String> speciesId = new ComparableCriterion<>(this, "speciesId");
+
+    public ComparableCriterion<PetCriteria, String> speciesId() {
+        return speciesId;
+    }
+
+    public boolean hasSpeciesId() {
+        return speciesId.isSet();
+    }
+
+    /** Shortcut for {@code speciesId().eq(value)}; {@code null} does not filter. */
+    public PetCriteria withSpeciesId(String value) {
+        return value == null ? this : speciesId().eq(value);
+    }
+
+    private final ComparableCriterion<PetCriteria, Long> breedId = new ComparableCriterion<>(this, "breedId");
+
+    public ComparableCriterion<PetCriteria, Long> breedId() {
+        return breedId;
+    }
+
+    public boolean hasBreedId() {
+        return breedId.isSet();
+    }
+
+    /** Shortcut for {@code breedId().eq(value)}; {@code null} does not filter. */
+    public PetCriteria withBreedId(Long value) {
+        return value == null ? this : breedId().eq(value);
+    }
+
+    private final TextCriterion<PetCriteria> name = new TextCriterion<>(this, "name");
+
+    public TextCriterion<PetCriteria> name() {
+        return name;
+    }
+
+    public boolean hasName() {
+        return name.isSet();
+    }
+
+    /** Shortcut for {@code name().eq(value)}; {@code null} does not filter. */
+    public PetCriteria withName(String value) {
+        return value == null ? this : name().eq(value);
+    }
+
+    private final ComparableCriterion<PetCriteria, AnimalSize> size = new ComparableCriterion<>(this, "size");
+
+    public ComparableCriterion<PetCriteria, AnimalSize> size() {
+        return size;
+    }
+
+    public boolean hasSize() {
+        return size.isSet();
+    }
+
+    /** Shortcut for {@code size().eq(value)}; {@code null} does not filter. */
+    public PetCriteria withSize(AnimalSize value) {
+        return value == null ? this : size().eq(value);
+    }
+
+    private final ComparableCriterion<PetCriteria, Long> fatherId = new ComparableCriterion<>(this, "fatherId");
+
+    public ComparableCriterion<PetCriteria, Long> fatherId() {
+        return fatherId;
+    }
+
+    public boolean hasFatherId() {
+        return fatherId.isSet();
+    }
+
+    /** Shortcut for {@code fatherId().eq(value)}; {@code null} does not filter. */
+    public PetCriteria withFatherId(Long value) {
+        return value == null ? this : fatherId().eq(value);
+    }
+
+    private final ComparableCriterion<PetCriteria, Long> motherId = new ComparableCriterion<>(this, "motherId");
+
+    public ComparableCriterion<PetCriteria, Long> motherId() {
+        return motherId;
+    }
+
+    public boolean hasMotherId() {
+        return motherId.isSet();
+    }
+
+    /** Shortcut for {@code motherId().eq(value)}; {@code null} does not filter. */
+    public PetCriteria withMotherId(Long value) {
+        return value == null ? this : motherId().eq(value);
+    }
+
+    /** Every word in the name, the customer's name, or the breed's or the species' name in the ambient's language, accents and case aside. */
+    private final WordsCriterion<PetCriteria> search = new WordsCriterion<>(this, "search");
+
+    public WordsCriterion<PetCriteria> search() {
+        return search;
+    }
+
+    public boolean hasSearch() {
+        return search.isSet();
+    }
+
+    /** Shortcut for {@code search().words(text)}: every word of the text. */
+    public PetCriteria withSearch(String text) {
+        return search().words(text);
+    }
+
+    @Override
+    public List<Criterion<?, ?>> criterions() {
+        return List.of(petId, customerId, speciesId, breedId, name, size, fatherId, motherId, search);
+    }
+
+    // :: Alternative groups
+
+    private List<PetCriteria> anyOf = List.of();
+
+    @Override
+    public List<PetCriteria> anyOf() {
+        return anyOf;
+    }
+
+    public boolean hasAnyOf() {
+        return !anyOf.isEmpty();
+    }
+
+    /** The alternative groups (see {@link Criteria#anyOf()}); replaces the previous ones. */
+    public PetCriteria withAnyOf(List<PetCriteria> groups) {
+        this.anyOf = groups == null ? List.of() : Collections.unmodifiableList(new ArrayList<>(groups));
+        return this;
+    }
+
+    /** The alternative groups (see {@link Criteria#anyOf()}); replaces the previous ones. */
+    public PetCriteria withAnyOf(PetCriteria... groups) {
+        return withAnyOf(Arrays.asList(groups));
+    }
+}

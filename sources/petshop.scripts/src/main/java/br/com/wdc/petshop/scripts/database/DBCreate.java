@@ -12,6 +12,7 @@ import br.com.wdc.framework.auth.AuthTables;
 import br.com.wdc.framework.commons.log.Log;
 import br.com.wdc.framework.migration.Migration;
 import br.com.wdc.framework.migration.MigrationLog;
+import br.com.wdc.framework.jooq.FoldedText;
 import br.com.wdc.framework.migration.MigrationRunner;
 
 /**
@@ -57,7 +58,10 @@ public final class DBCreate {
         return List.of(
                 new Migration0001Baseline(dsl),
                 AUTH_TABLES.migration(dsl),
-                new Migration0002Taxonomy(dsl));
+                new Migration0002Taxonomy(dsl),
+                // the folded texts' functions, before the indexes of the next migrations
+                FoldedText.migration(dsl),
+                new Migration0003People(dsl));
     }
 
     public void run() throws SQLException {
