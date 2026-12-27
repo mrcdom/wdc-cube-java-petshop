@@ -63,7 +63,8 @@ public final class DBCreate {
                 FoldedText.migration(dsl),
                 new Migration0003People(dsl),
                 new Migration0004Schedule(dsl),
-                new Migration0005Catalog(dsl));
+                new Migration0005Catalog(dsl),
+                new Migration0006Orders(dsl));
     }
 
     public void run() throws SQLException {

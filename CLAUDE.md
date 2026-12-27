@@ -47,7 +47,8 @@ only what is the pet shop's own.
   presentation).
 - **Entities have no codec** (framework ADR 0109): an entity package holds `Xxx`, `XxxCriteria` and `XxxRepository`.
 - **The request's ambient** (`PetshopAmbient`: language, reference day, the stock's unit; framework ADR 0111, pet shop
-  D25): a repository that reads or writes what depends on it is an `AmbientRepository`. Its `BEAN` answers in the
+  D25): a repository that reads or writes what depends on it is an `AmbientRepository`, and so is one whose mapping
+  reaches such a field through a relation (an order's items reach the product's translated name). Its `BEAN` answers in the
   defaults, and `XxxRepository.BEAN.get().with(ambient)` is a copy bound to a request's. The impl extends
   `AmbientRepositoryImpl` and asks `QUERY.withAmbient(ambient())`.
 - **Translated texts** (`TranslatedColumns`): three columns, `NAME` (English, the default), `NAME_PT` and `NAME_IT`.

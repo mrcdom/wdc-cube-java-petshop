@@ -18,10 +18,13 @@ import br.com.wdc.petshop.persistence.scheme.tables.EnPetPhoto;
 import br.com.wdc.petshop.persistence.scheme.tables.EnPetWeight;
 import br.com.wdc.petshop.persistence.scheme.tables.EnProduct;
 import br.com.wdc.petshop.persistence.scheme.tables.EnProductTag;
+import br.com.wdc.petshop.persistence.scheme.tables.EnPurchaseOrder;
+import br.com.wdc.petshop.persistence.scheme.tables.EnPurchaseOrderItem;
 import br.com.wdc.petshop.persistence.scheme.tables.EnService;
 import br.com.wdc.petshop.persistence.scheme.tables.EnServicePrice;
 import br.com.wdc.petshop.persistence.scheme.tables.EnSpecies;
 import br.com.wdc.petshop.persistence.scheme.tables.EnStockLevel;
+import br.com.wdc.petshop.persistence.scheme.tables.EnStockMovement;
 import br.com.wdc.petshop.persistence.scheme.tables.EnSupplier;
 import br.com.wdc.petshop.persistence.scheme.tables.EnSupplierContact;
 import br.com.wdc.petshop.persistence.scheme.tables.EnUnit;
@@ -64,6 +67,10 @@ public class Tables {
 
     public static final EnProductTag EN_PRODUCT_TAG = EnProductTag.EN_PRODUCT_TAG;
 
+    public static final EnPurchaseOrder EN_PURCHASE_ORDER = EnPurchaseOrder.EN_PURCHASE_ORDER;
+
+    public static final EnPurchaseOrderItem EN_PURCHASE_ORDER_ITEM = EnPurchaseOrderItem.EN_PURCHASE_ORDER_ITEM;
+
     public static final EnService EN_SERVICE = EnService.EN_SERVICE;
 
     public static final EnServicePrice EN_SERVICE_PRICE = EnServicePrice.EN_SERVICE_PRICE;
@@ -71,6 +78,8 @@ public class Tables {
     public static final EnSpecies EN_SPECIES = EnSpecies.EN_SPECIES;
 
     public static final EnStockLevel EN_STOCK_LEVEL = EnStockLevel.EN_STOCK_LEVEL;
+
+    public static final EnStockMovement EN_STOCK_MOVEMENT = EnStockMovement.EN_STOCK_MOVEMENT;
 
     public static final EnSupplier EN_SUPPLIER = EnSupplier.EN_SUPPLIER;
 

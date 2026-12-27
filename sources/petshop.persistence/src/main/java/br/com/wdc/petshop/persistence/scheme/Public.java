@@ -18,10 +18,13 @@ import br.com.wdc.petshop.persistence.scheme.tables.EnPetPhoto;
 import br.com.wdc.petshop.persistence.scheme.tables.EnPetWeight;
 import br.com.wdc.petshop.persistence.scheme.tables.EnProduct;
 import br.com.wdc.petshop.persistence.scheme.tables.EnProductTag;
+import br.com.wdc.petshop.persistence.scheme.tables.EnPurchaseOrder;
+import br.com.wdc.petshop.persistence.scheme.tables.EnPurchaseOrderItem;
 import br.com.wdc.petshop.persistence.scheme.tables.EnService;
 import br.com.wdc.petshop.persistence.scheme.tables.EnServicePrice;
 import br.com.wdc.petshop.persistence.scheme.tables.EnSpecies;
 import br.com.wdc.petshop.persistence.scheme.tables.EnStockLevel;
+import br.com.wdc.petshop.persistence.scheme.tables.EnStockMovement;
 import br.com.wdc.petshop.persistence.scheme.tables.EnSupplier;
 import br.com.wdc.petshop.persistence.scheme.tables.EnSupplierContact;
 import br.com.wdc.petshop.persistence.scheme.tables.EnUnit;
@@ -77,6 +80,10 @@ public class Public extends SchemaImpl {
 
     public final EnProductTag EN_PRODUCT_TAG = EnProductTag.EN_PRODUCT_TAG;
 
+    public final EnPurchaseOrder EN_PURCHASE_ORDER = EnPurchaseOrder.EN_PURCHASE_ORDER;
+
+    public final EnPurchaseOrderItem EN_PURCHASE_ORDER_ITEM = EnPurchaseOrderItem.EN_PURCHASE_ORDER_ITEM;
+
     public final EnService EN_SERVICE = EnService.EN_SERVICE;
 
     public final EnServicePrice EN_SERVICE_PRICE = EnServicePrice.EN_SERVICE_PRICE;
@@ -84,6 +91,8 @@ public class Public extends SchemaImpl {
     public final EnSpecies EN_SPECIES = EnSpecies.EN_SPECIES;
 
     public final EnStockLevel EN_STOCK_LEVEL = EnStockLevel.EN_STOCK_LEVEL;
+
+    public final EnStockMovement EN_STOCK_MOVEMENT = EnStockMovement.EN_STOCK_MOVEMENT;
 
     public final EnSupplier EN_SUPPLIER = EnSupplier.EN_SUPPLIER;
 
@@ -126,7 +135,9 @@ public class Public extends SchemaImpl {
             Sequences.SQ_MEDICAL_NOTE,
             Sequences.SQ_PET,
             Sequences.SQ_PRODUCT,
+            Sequences.SQ_PURCHASE_ORDER,
             Sequences.SQ_SERVICE,
+            Sequences.SQ_STOCK_MOVEMENT,
             Sequences.SQ_SUPPLIER,
             Sequences.SQ_UNIT,
             Sequences.SQ_USER,
@@ -151,10 +162,13 @@ public class Public extends SchemaImpl {
             EnPetWeight.EN_PET_WEIGHT,
             EnProduct.EN_PRODUCT,
             EnProductTag.EN_PRODUCT_TAG,
+            EnPurchaseOrder.EN_PURCHASE_ORDER,
+            EnPurchaseOrderItem.EN_PURCHASE_ORDER_ITEM,
             EnService.EN_SERVICE,
             EnServicePrice.EN_SERVICE_PRICE,
             EnSpecies.EN_SPECIES,
             EnStockLevel.EN_STOCK_LEVEL,
+            EnStockMovement.EN_STOCK_MOVEMENT,
             EnSupplier.EN_SUPPLIER,
             EnSupplierContact.EN_SUPPLIER_CONTACT,
             EnUnit.EN_UNIT,

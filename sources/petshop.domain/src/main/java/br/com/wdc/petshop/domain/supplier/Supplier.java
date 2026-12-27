@@ -4,6 +4,7 @@ import java.util.List;
 
 import br.com.wdc.framework.commons.serialization.KeyedEntity;
 import br.com.wdc.petshop.domain.product.Product;
+import br.com.wdc.petshop.domain.purchaseorder.PurchaseOrder;
 
 /** A supplier of the products. */
 public class Supplier implements KeyedEntity {
@@ -87,6 +88,30 @@ public class Supplier implements KeyedEntity {
 
     public Supplier withProductCount(Integer productCount) {
         this.productCount = productCount;
+        return this;
+    }
+
+    /** Its purchase orders. */
+    private List<PurchaseOrder> orders;
+
+    public List<PurchaseOrder> orders() {
+        return orders;
+    }
+
+    public Supplier withOrders(List<PurchaseOrder> orders) {
+        this.orders = orders;
+        return this;
+    }
+
+    /** Derived, read-only: how many of its purchase orders are not received yet. */
+    private Integer openOrderCount;
+
+    public Integer openOrderCount() {
+        return openOrderCount;
+    }
+
+    public Supplier withOpenOrderCount(Integer openOrderCount) {
+        this.openOrderCount = openOrderCount;
         return this;
     }
 

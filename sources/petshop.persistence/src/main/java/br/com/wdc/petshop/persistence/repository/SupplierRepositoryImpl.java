@@ -2,6 +2,7 @@ package br.com.wdc.petshop.persistence.repository;
 
 import static br.com.wdc.petshop.persistence.scheme.Sequences.SQ_SUPPLIER;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_PRODUCT;
+import static br.com.wdc.petshop.persistence.scheme.Tables.EN_PURCHASE_ORDER;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_SUPPLIER;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_SUPPLIER_CONTACT;
 
@@ -22,6 +23,8 @@ import br.com.wdc.framework.jooq.CriterionTranslator;
 import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
 import br.com.wdc.framework.jooq.JsonQuery;
 import br.com.wdc.framework.jooq.JsonQueryBuilder;
+import br.com.wdc.petshop.domain.PetshopAmbient;
+import br.com.wdc.petshop.domain.purchaseorder.PurchaseOrderStatus;
 import br.com.wdc.petshop.domain.supplier.Supplier;
 import br.com.wdc.petshop.domain.supplier.SupplierContact;
 import br.com.wdc.petshop.domain.supplier.SupplierCriteria;
@@ -30,7 +33,7 @@ import br.com.wdc.petshop.persistence.scheme.tables.EnSupplier;
 import br.com.wdc.petshop.persistence.scheme.tables.EnSupplierContact;
 
 /** The suppliers over jOOQ: the contacts an owned child list; by key; the search folded. */
-public class SupplierRepositoryImpl extends BaseRepositoryImpl implements SupplierRepository {
+public class SupplierRepositoryImpl extends AmbientRepositoryImpl implements SupplierRepository {
 
     // @formatter:off
     /** A supplier's contacts, in order. */
@@ -57,7 +60,8 @@ public class SupplierRepositoryImpl extends BaseRepositoryImpl implements Suppli
             .addStr("cnpj",         s -> s.cnpj(),         (s, v) -> s.withCnpj(v),         t -> t.CNPJ)
             .addI32("leadDays",     s -> s.leadDays(),     (s, v) -> s.withLeadDays(v),     t -> t.LEAD_DAYS)
             // derived, read-only
-            .addI32("productCount", s -> s.productCount(), (s, v) -> s.withProductCount(v), t -> productCountOf(t))
+            .addI32("productCount",   s -> s.productCount(),   (s, v) -> s.withProductCount(v),   t -> productCountOf(t))
+            .addI32("openOrderCount", s -> s.openOrderCount(), (s, v) -> s.withOpenOrderCount(v), t -> openOrderCountOf(t))
             .lazy(qb -> qb
                     .addBeanListField("contacts", s -> s.contacts(), (s, v) -> s.withContacts(v), CONTACTS,
                             cq -> cq.where()
@@ -65,7 +69,11 @@ public class SupplierRepositoryImpl extends BaseRepositoryImpl implements Suppli
                     .addBeanListField("products", s -> s.products(), (s, v) -> s.withProducts(v), ProductRepositoryImpl.QUERY,
                             cq -> cq.where()
                                     .and(cq.getChildTable().SUPPLIER_ID.eq(cq.getSuperTable().ID))
-                                    .and(ProductRepositoryImpl.applyConditions(cq))))
+                                    .and(ProductRepositoryImpl.applyConditions(cq)))
+                    .addBeanListField("orders", s -> s.orders(), (s, v) -> s.withOrders(v), PurchaseOrderRepositoryImpl.QUERY,
+                            cq -> cq.where()
+                                    .and(cq.getChildTable().SUPPLIER_ID.eq(cq.getSuperTable().ID))
+                                    .and(PurchaseOrderRepositoryImpl.applyConditions(cq))))
             .build();
     // @formatter:on
 
@@ -80,6 +88,14 @@ public class SupplierRepositoryImpl extends BaseRepositoryImpl implements Suppli
                 .where(p.SUPPLIER_ID.eq(t.ID)));
     }
 
+    /** How many of the supplier's orders in row {@code t} are not received yet. */
+    static Field<Integer> openOrderCountOf(EnSupplier t) {
+        var o = EN_PURCHASE_ORDER.as("supplier_open_o");
+        return DSL.field(DSL.selectCount()
+                .from(o)
+                .where(o.SUPPLIER_ID.eq(t.ID), o.STATUS.ne(PurchaseOrderStatus.RECEIVED.name())));
+    }
+
     public static List<SortField<?>> orderingOf(EnSupplier t, Object criteria) {
         return List.of(t.ID.asc());
     }
@@ -89,6 +105,19 @@ public class SupplierRepositoryImpl extends BaseRepositoryImpl implements Suppli
             return new ApplyConditions(cq.getChildTable()).apply(criteria);
         }
         return DSL.noCondition();
+    }
+
+    public SupplierRepositoryImpl() {
+        this(null);
+    }
+
+    private SupplierRepositoryImpl(PetshopAmbient ambient) {
+        super(ambient);
+    }
+
+    @Override
+    public SupplierRepository with(PetshopAmbient ambient) {
+        return new SupplierRepositoryImpl(ambient);
     }
 
     @Override
@@ -104,14 +133,15 @@ public class SupplierRepositoryImpl extends BaseRepositoryImpl implements Suppli
     public List<Supplier> fetch(SupplierCriteria criteria, int offset, int limit) {
         var queryLimit = RowCap.queryLimit(offset, limit);
         var projection = criteria != null && criteria.projection() != null ? criteria.projection() : newProjection();
-        return RowCap.fetched(limit, QUERY.fetchToList(projection, (t, q, ctx) -> {
-            var step = q.where(new ApplyConditions(t).apply(criteria));
-            step.orderBy(orderingOf(t, criteria));
-            step.limit(queryLimit);
-            if (offset > 0) {
-                step.offset(offset);
-            }
-        }));
+        return RowCap.fetched(limit, QUERY.withAmbient(ambient())
+                .fetchToList(projection, (t, q, ctx) -> {
+                    var step = q.where(new ApplyConditions(t).apply(criteria));
+                    step.orderBy(orderingOf(t, criteria));
+                    step.limit(queryLimit);
+                    if (offset > 0) {
+                        step.offset(offset);
+                    }
+                }));
     }
 
     @Override

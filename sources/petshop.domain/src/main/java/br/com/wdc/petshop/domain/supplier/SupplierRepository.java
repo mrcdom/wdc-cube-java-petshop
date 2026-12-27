@@ -4,13 +4,15 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.framework.domain.repository.Repository;
+import br.com.wdc.petshop.domain.AmbientRepository;
 
 /**
  * The suppliers. The contacts are owned: an insert writes them, an update rewrites them when projected and changed, a
- * delete takes them along. The product count is derived (read-only). Without ordering, by key. A delete needs a
+ * delete takes them along. The product count and the open order count are derived (read-only). Without ordering, by key. A delete needs a
  * criterion; the caller checks the products and the purchase orders first.
  */
-public interface SupplierRepository extends Repository<Supplier, SupplierCriteria, Long> {
+public interface SupplierRepository
+        extends Repository<Supplier, SupplierCriteria, Long>, AmbientRepository<SupplierRepository> {
 
     AtomicReference<SupplierRepository> BEAN = new AtomicReference<>();
 

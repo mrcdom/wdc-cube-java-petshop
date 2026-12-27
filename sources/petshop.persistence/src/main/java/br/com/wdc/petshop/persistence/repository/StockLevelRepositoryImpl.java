@@ -21,6 +21,7 @@ import br.com.wdc.framework.jooq.CriterionTranslator;
 import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
 import br.com.wdc.framework.jooq.JsonQuery;
 import br.com.wdc.framework.jooq.JsonQueryBuilder;
+import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.stocklevel.StockLevel;
 import br.com.wdc.petshop.domain.stocklevel.StockLevelCriteria;
 import br.com.wdc.petshop.domain.stocklevel.StockLevelRepository;
@@ -31,7 +32,7 @@ import br.com.wdc.petshop.persistence.scheme.tables.EnStockLevel;
  * The stock levels over jOOQ, by product then unit. Every write keeps the sums of the product's levels on the product
  * ({@code STOCK_TOTAL}, {@code MINIMUM_TOTAL}) in the same transaction.
  */
-public class StockLevelRepositoryImpl extends BaseRepositoryImpl implements StockLevelRepository {
+public class StockLevelRepositoryImpl extends AmbientRepositoryImpl implements StockLevelRepository {
 
     // @formatter:off
     public static final JsonQuery<StockLevel, EnStockLevel> QUERY = new JsonQueryBuilder<StockLevel, EnStockLevel>()
@@ -69,6 +70,19 @@ public class StockLevelRepositoryImpl extends BaseRepositoryImpl implements Stoc
         return DSL.noCondition();
     }
 
+    public StockLevelRepositoryImpl() {
+        this(null);
+    }
+
+    private StockLevelRepositoryImpl(PetshopAmbient ambient) {
+        super(ambient);
+    }
+
+    @Override
+    public StockLevelRepository with(PetshopAmbient ambient) {
+        return new StockLevelRepositoryImpl(ambient);
+    }
+
     @Override
     public int count(StockLevelCriteria criteria) {
         return dsl().selectCount()
@@ -82,14 +96,15 @@ public class StockLevelRepositoryImpl extends BaseRepositoryImpl implements Stoc
     public List<StockLevel> fetch(StockLevelCriteria criteria, int offset, int limit) {
         var queryLimit = RowCap.queryLimit(offset, limit);
         var projection = criteria != null && criteria.projection() != null ? criteria.projection() : newProjection();
-        return RowCap.fetched(limit, QUERY.fetchToList(projection, (t, q, ctx) -> {
-            var step = q.where(new ApplyConditions(t).apply(criteria));
-            step.orderBy(orderingOf(t, criteria));
-            step.limit(queryLimit);
-            if (offset > 0) {
-                step.offset(offset);
-            }
-        }));
+        return RowCap.fetched(limit, QUERY.withAmbient(ambient())
+                .fetchToList(projection, (t, q, ctx) -> {
+                    var step = q.where(new ApplyConditions(t).apply(criteria));
+                    step.orderBy(orderingOf(t, criteria));
+                    step.limit(queryLimit);
+                    if (offset > 0) {
+                        step.offset(offset);
+                    }
+                }));
     }
 
     @Override

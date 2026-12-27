@@ -26,7 +26,11 @@ public class Sequences {
 
     public static final Sequence<Long> SQ_PRODUCT = Internal.createSequence("sq_product", Public.PUBLIC, DSL.comment(""), SQLDataType.BIGINT.nullable(false), null, null, null, null, false, null);
 
+    public static final Sequence<Long> SQ_PURCHASE_ORDER = Internal.createSequence("sq_purchase_order", Public.PUBLIC, DSL.comment(""), SQLDataType.BIGINT.nullable(false), null, null, null, null, false, null);
+
     public static final Sequence<Long> SQ_SERVICE = Internal.createSequence("sq_service", Public.PUBLIC, DSL.comment(""), SQLDataType.BIGINT.nullable(false), null, null, null, null, false, null);
+
+    public static final Sequence<Long> SQ_STOCK_MOVEMENT = Internal.createSequence("sq_stock_movement", Public.PUBLIC, DSL.comment(""), SQLDataType.BIGINT.nullable(false), null, null, null, null, false, null);
 
     public static final Sequence<Long> SQ_SUPPLIER = Internal.createSequence("sq_supplier", Public.PUBLIC, DSL.comment(""), SQLDataType.BIGINT.nullable(false), null, null, null, null, false, null);
 

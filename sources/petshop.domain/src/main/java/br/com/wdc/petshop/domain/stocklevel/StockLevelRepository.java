@@ -6,6 +6,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.framework.domain.repository.Repository;
+import br.com.wdc.petshop.domain.AmbientRepository;
 import br.com.wdc.petshop.domain.product.Product;
 import br.com.wdc.petshop.domain.unit.Unit;
 
@@ -15,7 +16,8 @@ import br.com.wdc.petshop.domain.unit.Unit;
  * the projected fields that changed. Every write keeps the product's sums ({@code STOCK_TOTAL},
  * {@code MINIMUM_TOTAL}) in the same transaction. A delete needs a criterion.
  */
-public interface StockLevelRepository extends Repository<StockLevel, StockLevelCriteria, StockLevelKey> {
+public interface StockLevelRepository
+        extends Repository<StockLevel, StockLevelCriteria, StockLevelKey>, AmbientRepository<StockLevelRepository> {
 
     AtomicReference<StockLevelRepository> BEAN = new AtomicReference<>();
 

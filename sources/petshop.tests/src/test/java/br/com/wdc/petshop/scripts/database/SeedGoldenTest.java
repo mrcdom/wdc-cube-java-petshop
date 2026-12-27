@@ -34,6 +34,8 @@ public class SeedGoldenTest {
 
     private static SeedCatalog.Catalog catalog;
 
+    private static SeedOrders.Orders orders;
+
     @BeforeClass
     public static void generate() throws Exception {
         try (var in = SeedGoldenTest.class.getResourceAsStream("/br/com/wdc/petshop/tests/seed-golden.json")) {
@@ -45,6 +47,7 @@ public class SeedGoldenTest {
         people = SeedPeople.generate(ctx);
         schedule = SeedSchedule.generate(ctx, SeedSchedule.staff(), people);
         catalog = SeedCatalog.generate(ctx);
+        orders = SeedOrders.generate(ctx, SeedSchedule.staff(), catalog);
     }
 
     @Test
@@ -211,6 +214,23 @@ public class SeedGoldenTest {
                 .unitId()), String.valueOf(l.quantity()), String.valueOf(l.minimum()), l.batch(), l.expires() == null ? ""
                         : l.expires()
                                 .toString()));
+    }
+
+    @Test
+    public void thePurchaseOrdersAreTheTypeScriptSeeds() throws Exception {
+        assertSame("orders", orders.orders(), o -> String.join("|", String.valueOf(o.id()), String.valueOf(o
+                .supplierId()), String.valueOf(o.unitId()), o.status(), MINUTE.format(o.createdAt()), String.join(",",
+                        o.items()
+                                .stream()
+                                .map(i -> i.productId() + ":" + i.quantity() + ":" + i.cost())
+                                .toList())));
+    }
+
+    @Test
+    public void theStockMovementsAreTheTypeScriptSeeds() throws Exception {
+        assertSame("movements", orders.movements(), m -> String.join("|", String.valueOf(m.id()), String.valueOf(m
+                .productId()), String.valueOf(m.unitId()), m.kind(), String.valueOf(m.quantity()), MINUTE.format(m
+                        .at()), String.valueOf(m.userId())));
     }
 
     private static <T> void assertSame(String table, List<T> rows, Function<T, String> line) throws Exception {
