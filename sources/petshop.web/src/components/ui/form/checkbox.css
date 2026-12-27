@@ -1,0 +1,40 @@
+/* Copyright (c) WeDoCode. MIT License (see LICENSE). */
+
+/* ---------- checkbox ---------- */
+.checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.checkbox-control {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--ink-mute);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--on-fill);
+}
+/* The check centred in the box: the indicator a grid with no line box of its own (an inline drawing in a block takes
+   the line's height, taller than the box, and sits on its baseline, low and past the bottom edge). */
+.checkbox-indicator {
+  display: grid;
+  place-items: center;
+  line-height: 0;
+}
+.checkbox-indicator .icon {
+  display: block;
+}
+.checkbox-control[data-checked] {
+  border-color: var(--brand-700);
+  background: var(--brand-700);
+}
+.checkbox-input:focus-visible + .checkbox-control {
+  box-shadow: var(--focus);
+}
+.checkbox[data-disabled] {
+  opacity: 0.55;
+  cursor: default;
+}

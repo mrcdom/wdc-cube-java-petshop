@@ -12,6 +12,13 @@ import { AddressFormEmitter } from "@root/generated/contract/component/address/A
 import { CustomerPickerEmitter } from "@root/generated/contract/component/customerpicker/CustomerPickerScope"
 import { PeriodPickerEmitter } from "@root/generated/contract/component/periodpicker/PeriodPickerScope"
 import { ProductPickerEmitter } from "@root/generated/contract/component/productpicker/ProductPickerScope"
+import { CustomerListEmitter } from "@root/generated/contract/presenter/restricted/customers/list/CustomerListScope"
+import { CustomerNewEmitter } from "@root/generated/contract/presenter/restricted/customers/list/newcustomer/CustomerNewScope"
+import { CustomerFormEmitter } from "@root/generated/contract/presenter/restricted/customers/form/CustomerFormScope"
+import { CustomerDetailEmitter } from "@root/generated/contract/presenter/restricted/customers/detail/CustomerDetailScope"
+import { CustomerPetsTabEmitter } from "@root/generated/contract/presenter/restricted/customers/detail/CustomerPetsTabScope"
+import { CustomerHistoryTabEmitter } from "@root/generated/contract/presenter/restricted/customers/detail/CustomerHistoryTabScope"
+import { CustomerDeleteEmitter } from "@root/generated/contract/presenter/restricted/customers/detail/delete/CustomerDeleteScope"
 import { AlertEmitter } from "@root/generated/contract/br/com/wdc/framework/cube/AlertScope"
 import { ConfirmEmitter } from "@root/generated/contract/br/com/wdc/framework/cube/ConfirmScope"
 import { BrowserView } from "./browser/BrowserView"
@@ -26,6 +33,13 @@ import { AddressFormView } from "./component/AddressFormView"
 import { CustomerPickerView } from "./component/CustomerPickerView"
 import { PeriodPickerView } from "./component/PeriodPickerView"
 import { ProductPickerView } from "./component/ProductPickerView"
+import { CustomerListView } from "./restricted/customers/CustomerListView"
+import { CustomerNewView } from "./restricted/customers/CustomerNewView"
+import { CustomerFormView } from "./restricted/customers/CustomerFormView"
+import { CustomerDetailView } from "./restricted/customers/CustomerDetailView"
+import { CustomerPetsTabView } from "./restricted/customers/CustomerPetsTabView"
+import { CustomerHistoryTabView } from "./restricted/customers/CustomerHistoryTabView"
+import { CustomerDeleteView } from "./restricted/customers/CustomerDeleteView"
 
 export type Registration = { emitter: { readonly CLASS_ID: string }; view: Component<ViewProps> }
 
@@ -42,6 +56,13 @@ export const VIEWS: Registration[] = [
   { emitter: CustomerPickerEmitter, view: CustomerPickerView },
   { emitter: ProductPickerEmitter, view: ProductPickerView },
   { emitter: AddressFormEmitter, view: AddressFormView },
+  { emitter: CustomerListEmitter, view: CustomerListView },
+  { emitter: CustomerNewEmitter, view: CustomerNewView },
+  { emitter: CustomerFormEmitter, view: CustomerFormView },
+  { emitter: CustomerDetailEmitter, view: CustomerDetailView },
+  { emitter: CustomerPetsTabEmitter, view: CustomerPetsTabView },
+  { emitter: CustomerHistoryTabEmitter, view: CustomerHistoryTabView },
+  { emitter: CustomerDeleteEmitter, view: CustomerDeleteView },
   { emitter: ConfirmEmitter, view: ConfirmView },
   { emitter: AlertEmitter, view: AlertView },
 ]

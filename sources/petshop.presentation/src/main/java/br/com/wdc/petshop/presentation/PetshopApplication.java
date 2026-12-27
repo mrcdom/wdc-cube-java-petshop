@@ -25,6 +25,10 @@ import br.com.wdc.petshop.presentation.presenter.restricted.breeds.BreedsKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.campaigns.CampaignsKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.cash.CashKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.customers.CustomersKeys;
+import br.com.wdc.petshop.presentation.presenter.restricted.customers.detail.CustomerDetailKeys;
+import br.com.wdc.petshop.presentation.presenter.restricted.customers.detail.delete.CustomerDeleteKeys;
+import br.com.wdc.petshop.presentation.presenter.restricted.customers.list.CustomerListKeys;
+import br.com.wdc.petshop.presentation.presenter.restricted.customers.list.newcustomer.CustomerNewKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.dashboard.DashboardKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.pets.PetsKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.pos.PosKeys;
@@ -59,6 +63,10 @@ public abstract class PetshopApplication extends SessionApplication {
             DashboardKeys.PLACE,
             ScheduleKeys.PLACE,
             CustomersKeys.PLACE,
+            CustomerListKeys.PLACE,
+            CustomerNewKeys.PLACE,
+            CustomerDetailKeys.PLACE,
+            CustomerDeleteKeys.PLACE,
             PetsKeys.PLACE,
             PosKeys.PLACE,
             SalesKeys.PLACE,

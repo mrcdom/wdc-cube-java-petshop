@@ -1,6 +1,14 @@
 // What the views write the same way: money in reais in the shell's language, and the Brazilian documents with their
 // punctuation (the TypeScript pet shop's domain/format.ts).
+import { dateText } from "@root/generated/messages"
 import { LANGUAGE } from "@root/i18n"
+
+const number = new Intl.NumberFormat(LANGUAGE)
+
+/** A number the language's way: "1.234". */
+export function formatNumber(value: number | undefined): string {
+  return number.format(value ?? 0)
+}
 
 const money = new Intl.NumberFormat(LANGUAGE, { style: "currency", currency: "BRL" })
 
@@ -29,4 +37,16 @@ export function formatPhone(phone: string | undefined): string {
   if (d.length === 11) return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`
   if (d.length === 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`
   return phone ?? ""
+}
+
+/** A day (`YYYY-MM-DD`, or the day of a `YYYY-MM-DDTHH:MM`) the language's way; empty for none. */
+export function formatDate(value: string | undefined): string {
+  return value ? dateText(LANGUAGE, value.slice(0, 10)) : ""
+}
+
+/** A local minute (`YYYY-MM-DDTHH:MM`, as the actions write it): its day the language's way, and the time. */
+export function formatDateTime(value: string | undefined): string {
+  if (!value) return ""
+  const time = value.length >= 16 ? value.slice(11, 16) : ""
+  return time ? `${formatDate(value)} ${time}` : formatDate(value)
 }

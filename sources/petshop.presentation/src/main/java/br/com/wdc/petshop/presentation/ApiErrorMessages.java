@@ -23,6 +23,14 @@ public final class ApiErrorMessages {
         return new Message(keyOf(failure.code()), new LinkedHashMap<String, Object>(failure.params()));
     }
 
+    /**
+     * Why a load failed, as an argument of a screen's {@code ...loadFailed} text: an action's refusal in its words,
+     * anything else (the server out of reach) as nothing more than the text itself says.
+     */
+    public static Object reasonOf(Exception caught) {
+        return caught instanceof ApiException failure ? of(failure) : "";
+    }
+
     /** The catalog key of {@code error}. */
     public static String keyOf(ApiError error) {
         return keyOf(error.code());
