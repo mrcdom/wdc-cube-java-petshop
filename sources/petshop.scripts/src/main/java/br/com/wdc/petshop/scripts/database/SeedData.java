@@ -9,8 +9,9 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 /**
- * The seed's data tables: the vocabulary the TypeScript pet shop's generation draws from, written once by
- * {@code .opencode/tools/port-seed-data.mjs} into this package's resources ({@code seed/<table>.json}).
+ * The seed's data tables: the vocabulary the TypeScript pet shop's generation draws from, written once from its sources
+ * into this package's resources ({@code seed/<table>.json}), which are the source from then on
+ * ({@code docs/development.md}).
  */
 final class SeedData {
 

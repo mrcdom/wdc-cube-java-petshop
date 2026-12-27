@@ -14,8 +14,8 @@ ADR 0100) reads JSON with dotted camelCase keys. It requires:
 
 ## Decision
 
-- The catalog was ported once, by `.opencode/tools/port-catalog.mjs`, from the TypeScript pet shop's compiled
-  catalogs, into `petshop.i18n/src/main/catalog/<language>/<subject>.json`: one file per top-level key, the keys
+- The catalog was ported once, by a script of the working environment (unversioned, `docs/development.md`), from the
+  TypeScript pet shop's compiled catalogs, into `petshop.i18n/src/main/catalog/<language>/<subject>.json`: one file per top-level key, the keys
   flattened and sorted. The JSON is the source from then on.
 - On the way:
   - a key segment named after a code of the domain became camelCase (see `CLAUDE.md`);

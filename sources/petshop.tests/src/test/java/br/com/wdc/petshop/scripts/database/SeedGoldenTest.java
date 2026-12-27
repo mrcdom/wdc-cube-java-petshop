@@ -19,8 +19,8 @@ import com.google.gson.JsonParser;
 
 /**
  * The Java seed generates what the TypeScript seed generates: for the golden record's anchor, each table's count,
- * digest and first lines are the TypeScript seed's ({@code seed-golden.json}, written by
- * {@code .opencode/tools/port-seed-data.mjs golden} from the TypeScript sources).
+ * digest and first lines are the TypeScript seed's ({@code seed-golden.json}, recorded from the TypeScript seed:
+ * {@code docs/development.md}).
  */
 public class SeedGoldenTest {
 

@@ -1,0 +1,76 @@
+# The development environment
+
+What the build expects besides this repository, until the framework is published on Maven Central.
+
+## The framework's jars
+
+`io.github.mrcdom.wdc.java:framework-*:2.0.0` in the local Maven repository (`~/.m2`). Until it is published, build
+it from the framework's checkout:
+
+```bash
+cd <wdc-cube-java>/fontes/br.com.wdc.framework
+mvn clean install -DskipTests
+```
+
+The version stays at 2.0.0 while it is not published: each change of the framework is installed again.
+
+## The framework's clone
+
+The web client takes the bridges' TypeScript sources (`remote.bridge`, `remote.bridge.solid`) from a **read-only clone
+of the framework, on `main`**, through Vite aliases and `tsconfig.json` paths. `PetshopCodegen` reads the framework's
+sources there too. The build expects it at:
+
+```
+.opencode/vendor/wdc-cube-java
+```
+
+The folder is the working environment's, and is not versioned (`.gitignore`).
+
+- It is a clone, not a `git worktree` of the framework's checkout: a worktree on `main` would keep that checkout from
+  opening `main`, and the clone writes nothing into the framework's repository.
+- It is kept apart from the framework's own checkout, which changes branch while the framework is being worked on.
+- The Java does not come from it: the jars come from `~/.m2`.
+- The bridges' dependencies (`@noble/*`, `solid-js` for development) are in the `node_modules` of the clone's pnpm
+  workspace.
+
+### Making it
+
+```bash
+git clone <wdc-cube-java> .opencode/vendor/wdc-cube-java
+cd .opencode/vendor/wdc-cube-java/fontes
+pnpm install --frozen-lockfile --filter "wdc-cube-java-remote-bridge-solid..."
+```
+
+### Updating it
+
+After a merge on the framework's `main`:
+
+```bash
+cd .opencode/vendor/wdc-cube-java
+git pull --ff-only
+cd fontes
+pnpm install --frozen-lockfile --filter "wdc-cube-java-remote-bridge-solid..."
+cd br.com.wdc.framework && mvn -o clean install -DskipTests
+```
+
+Run a `clean` build after a pull. A pull keeps the files' dates, so an incremental build can leave a module's classes
+behind its sources.
+
+To check the bridges: `pnpm run typecheck && pnpm test` in
+`fontes/br.com.wdc.framework/br.com.wdc.framework.cube.remote/remote.bridge.solid`.
+
+Once the framework is published, the jars come from Maven Central. The clone is then needed only while the bridges are
+taken from sources.
+
+## Ported once from the TypeScript pet shop
+
+Some files were written once from the
+[TypeScript pet shop](https://github.com/mrcdom/wdc-cube-typescript-petshop)'s sources, by scripts of the working
+environment that are not versioned. From then on, the files below are the source:
+
+- the text catalog, `petshop.i18n/src/main/catalog/<language>/<subject>.json` (ADR 0004);
+- the seed's data tables, the vocabulary its generation draws from:
+  `petshop.scripts/src/main/resources/br/com/wdc/petshop/scripts/seed/*.json`;
+- the seed's golden record, `petshop.tests/src/test/resources/br/com/wdc/petshop/tests/seed-golden.json`. For a fixed
+  anchor it holds each table the TypeScript seed generates: the count, a digest of the lines and the first lines.
+  `SeedGoldenTest` checks that the Java seed generates the same.

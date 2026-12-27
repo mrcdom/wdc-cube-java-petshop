@@ -55,18 +55,21 @@ only what is the pet shop's own.
   column, and a new record also fills the default.
 - **The seed** is a faithful port of the TypeScript pet shop's (D12), loaded into an empty database. Its data tables
   (the vocabulary it draws from) are written once by `.opencode/tools/port-seed-data.mjs` into
-  `petshop.scripts/src/main/resources/.../seed/*.json`. The generation is ported by hand, and loads in batches through
+  `petshop.scripts/src/main/resources/.../seed/*.json`; the script also records the golden file `SeedGoldenTest`
+  compares with (`port-seed-data.mjs golden`). The generation is ported by hand, and loads in batches through
   jOOQ (`SeedTaxonomy`, ...).
 - **Demonstration users:** the 24 of the TypeScript pet shop (`ana` manager of every unit, `bruno` front desk,
   `carla` veterinarian, `davi` groomer, `elisa` cashier, …), password `petshop`, seeded into an empty database.
 - `work/`: the runtime folder. It holds `config/` (`application.toml`, `logback.xml`; `application.local.toml` and
   `jwt.secret` are never committed), `bin/start-server.sh`, and `data/`, `log/`, `temp/`, `frontend/`.
 - `compose.yaml`: the development database, PostgreSQL 19 on `127.0.0.1:5433`.
-- `docs/`: the pet shop's architecture notes and ADRs.
-- `.opencode/`: the working notes of the AI sessions:
+- `docs/`: the pet shop's architecture notes and ADRs; `docs/development.md`, what the build expects besides the
+  repository (the framework's jars and its clone).
+- `.opencode/`: the working environment of the AI sessions, **not versioned** (`.gitignore`); the project depends
+  on nothing in it except the framework's clone in `vendor/`, which the build reads (`docs/development.md`):
   - `plan/`: the plan, in Portuguese;
   - `requests/`: the requests made to the framework, and its reports;
-  - `tools/`: scripts used once, such as the port of the catalog;
+  - `tools/`: scripts used once, such as the ports of the catalog and of the seed's data;
   - `vendor/`: a read-only clone of the framework, from which the web build takes the bridges' TypeScript sources.
 
 ## Build & run
@@ -98,9 +101,8 @@ curl localhost:8080/health/ready
   `cd sources && mvn -q install -DskipTests && mvn -q -pl petshop.scripts exec:java` (or `-Dexec.args="messages"`,
   `"tokens"`, `"openapi"`, `"contract"`). The jOOQ classes, after a schema change: `-Dexec.args="jooq"` (a scratch database on the
   development server, `PETSHOP_PG_URL` to point elsewhere).
-- **The framework.** The jars come from `~/.m2`, installed by the framework's own sessions. After a `git pull` of the
-  vendor clone, install it with `mvn -o clean install -DskipTests` from its `fontes/br.com.wdc.framework`: a pull
-  keeps the files' dates, and an incremental build can leave a module's classes behind its sources. The framework stays at
+- **The framework.** The jars come from `~/.m2`, installed by the framework's own sessions. The vendor clone is
+  made and updated as `docs/development.md` says (a `clean` install after each pull). The framework stays at
   2.0.0 while it is not published. This repository never edits the framework's: a need becomes a request in
   `.opencode/requests/`.
 

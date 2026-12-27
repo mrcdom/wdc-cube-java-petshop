@@ -23,8 +23,9 @@ presentation in the browser.
 
 - Java 25 and Maven 3.9 or newer.
 - Docker (or Colima), for PostgreSQL 19.
-- The framework `io.github.mrcdom.wdc.java:framework-*:2.0.0` in the local Maven repository. Until it is published,
-  build it with `mvn install` from the framework's `fontes/br.com.wdc.framework`.
+- The framework `io.github.mrcdom.wdc.java:framework-*:2.0.0` in the local Maven repository, and its read-only clone
+  in `.opencode/vendor/wdc-cube-java` for the web build. Until the framework is published, both are made as
+  [docs/development.md](docs/development.md) says.
 
 ## Run
 
