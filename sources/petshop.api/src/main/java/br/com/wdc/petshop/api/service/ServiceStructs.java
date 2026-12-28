@@ -22,9 +22,6 @@ public final class ServiceStructs {
     /** Who registers services and changes their prices. */
     public static final Set<Profile> WRITERS = Set.of(Profile.MANAGER);
 
-    /** The sizes a service is priced for, from the smallest. */
-    public static final List<String> SIZES = List.of("S", "M", "L", "XL");
-
     private ServiceStructs() {
     }
 

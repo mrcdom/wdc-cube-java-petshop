@@ -5,6 +5,7 @@ import br.com.wdc.petshop.i18n.Message;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.customers.detail.CustomerDetailKeys;
+import br.com.wdc.petshop.presentation.presenter.restricted.customers.detail.CustomerDetailTab;
 import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.PetRecordKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.PetRecordPresenter;
 import br.com.wdc.petshop.presentation.presenter.restricted.pets.list.PetListKeys;
@@ -40,7 +41,7 @@ public class PetDetailPresenter extends PetRecordPresenter {
     @Override
     protected void openCustomer(long customerId) {
         new CustomerDetailKeys(this.app).withCustomer(customerId)
-                .withTab("pets")
+                .withTab(CustomerDetailTab.PETS)
                 .flip();
     }
 }

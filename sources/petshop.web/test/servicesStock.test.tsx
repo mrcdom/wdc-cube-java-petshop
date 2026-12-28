@@ -16,6 +16,7 @@ import { t } from "@root/i18n"
 import { button, childViews, click, draw, field, recorder, type } from "./support"
 import GlobalSel from "@root/global-sel"
 import StockSel from "@root/views/restricted/stock/stock-sel"
+import { StockGrouping } from "@root/generated/contract/presenter/restricted/stock/StockGrouping"
 
 describe("the services' price table", () => {
   const TABLE: ServicesState = {
@@ -117,8 +118,7 @@ describe("the stock", () => {
     totalValue: 123456,
     alertCount: 40,
     zeroCount: 7,
-    groupings: ["category", "supplier"],
-    group: "category",
+    group: StockGrouping.CATEGORY,
     alerts: false,
     search: "",
     page: 1,

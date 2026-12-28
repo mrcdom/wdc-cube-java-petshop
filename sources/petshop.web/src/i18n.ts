@@ -29,6 +29,14 @@ export function t(key: MessageKey, args?: Record<string, MessageArg>): string {
   return text(LANGUAGE, key, args)
 }
 
+/**
+ * A code as a segment of a catalog key, by the pet shop's rule: the enum's name the wire carries, or a code of the
+ * domain, in camelCase (IN_PROGRESS → inProgress, MEDICAL_NOTES → medicalNotes, DAYS7 → days7).
+ */
+export function segmentOf(code: string): string {
+  return code.toLowerCase().replace(/_([a-z0-9])/g, (_, letter: string) => letter.toUpperCase())
+}
+
 /** The text of a message from the presentation (`{key, args}` on the wire); empty for none. */
 export function tm(message: Message | WireMessage | null | undefined): string {
   return message ? translate(LANGUAGE, message as Message) : ""

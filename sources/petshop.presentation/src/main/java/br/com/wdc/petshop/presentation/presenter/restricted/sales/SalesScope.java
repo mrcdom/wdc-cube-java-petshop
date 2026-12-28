@@ -13,6 +13,7 @@ import br.com.wdc.framework.cube.Scope;
 import br.com.wdc.petshop.api.sale.SaleStructs.PaymentMethod;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleStatus;
 import br.com.wdc.petshop.i18n.Message;
+import br.com.wdc.petshop.presentation.component.periodpicker.Period;
 
 /**
  * The sales of the unit being worked in ({@link SalesPresenter}): the period (a component), the seller and the method,
@@ -26,8 +27,7 @@ public class SalesScope extends Scope {
     /** The period picker (a component). */
     public final Prop<Scope> periodPicker = prop();
 
-    /** The period's code. */
-    public final Prop<String> period = prop(SalesKeys.DEFAULT_PERIOD.code());
+    public final Prop<Period> period = prop(SalesKeys.DEFAULT_PERIOD);
 
     /** The seller filter; {@code null}: every one. */
     public final Prop<Long> seller = prop();

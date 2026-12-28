@@ -11,12 +11,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-import org.junit.After;
-import org.junit.AfterClass;
-import org.junit.Before;
-import org.junit.BeforeClass;
-import org.junit.Test;
-
 import br.com.wdc.framework.api.Api;
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.commons.locale.ClientLocale;
@@ -43,6 +37,11 @@ import br.com.wdc.petshop.presentation.component.productpicker.ProductPickerPres
 import br.com.wdc.petshop.presentation.component.productpicker.ProductPickerPresenter.Filter;
 import br.com.wdc.petshop.presentation.presenter.account.signin.SignInScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.dashboard.DashboardKeys;
+import org.junit.After;
+import org.junit.AfterClass;
+import org.junit.Before;
+import org.junit.BeforeClass;
+import org.junit.Test;
 
 /**
  * The components several screens host (phase 3, slice 1), each on a section's presenter as its owner, on a test host
@@ -130,18 +129,18 @@ public class ComponentsTest {
         var told = new ArrayList<Period>();
         var picker = new PeriodPickerPresenter(this.owner, told::add, List.of(Period.TODAY, Period.DAYS7,
                 Period.DAYS30));
-        assertEquals(List.of("today", "7d", "30d"), picker.scope.options.get());
+        assertEquals(List.of(Period.TODAY, Period.DAYS7, Period.DAYS30), picker.scope.options.get());
         picker.show(Period.DAYS7);
-        assertEquals("7d", picker.scope.period.get());
+        assertEquals(Period.DAYS7, picker.scope.period.get());
 
-        picker.scope.onPick.run("7d");
-        picker.scope.onPick.run("6m");
-        picker.scope.onPick.run("nonsense");
+        picker.scope.onPick.run(Period.DAYS7);
+        picker.scope.onPick.run(Period.MONTHS6);
+        picker.scope.onPick.run(null);
         assertEquals("the same, one not accepted, or none: nothing", List.of(), told);
 
-        picker.scope.onPick.run("30d");
+        picker.scope.onPick.run(Period.DAYS30);
         assertEquals(List.of(Period.DAYS30), told);
-        assertEquals("the owner decides, and shows it", "7d", picker.scope.period.get());
+        assertEquals("the owner decides, and shows it", Period.DAYS7, picker.scope.period.get());
     }
 
     // :: The customer picker

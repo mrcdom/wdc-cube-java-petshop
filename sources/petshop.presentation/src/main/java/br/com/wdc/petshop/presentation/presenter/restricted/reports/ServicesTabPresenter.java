@@ -4,6 +4,7 @@ import java.util.List;
 
 import br.com.wdc.framework.commons.function.ThrowingSupplier;
 import br.com.wdc.petshop.api.report.ReportStructs.ReportNode;
+import br.com.wdc.petshop.api.report.ReportStructs.ReportTree;
 import br.com.wdc.petshop.api.report.TreeReportGet;
 import br.com.wdc.petshop.api.report.VisitWeeksGet;
 import br.com.wdc.petshop.api.report.VisitWeeksGet.VisitWeek;
@@ -30,8 +31,8 @@ class ServicesTabPresenter extends ReportTabPresenter<ServicesReportScope, Servi
         return () -> {
             var actions = this.app.actions();
             var period = context.period()
-                    .code();
-            return new Loaded(actions.run(new TreeReportGet().withName("service-revenue")
+                    .report();
+            return new Loaded(actions.run(new TreeReportGet().withName(ReportTree.SERVICE_REVENUE)
                     .withUnitId(context.unitId())
                     .withPeriod(period))
                     .tree(), actions.run(new VisitWeeksGet().withUnitId(context.unitId())

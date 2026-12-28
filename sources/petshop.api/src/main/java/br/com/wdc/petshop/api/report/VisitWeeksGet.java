@@ -15,6 +15,7 @@ import br.com.wdc.framework.api.JsonCodec;
 import br.com.wdc.framework.api.ParamType;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
+import br.com.wdc.petshop.api.report.ReportStructs.ReportPeriod;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /** The visits of a period (not cancelled) per week and category of their first service. */
@@ -25,13 +26,13 @@ public final class VisitWeeksGet implements ApiAction<VisitWeeksGet.Outcome> {
 
     private final Long unitId;
 
-    private final String period;
+    private final ReportPeriod period;
 
     public VisitWeeksGet() {
         this(null, null);
     }
 
-    private VisitWeeksGet(Long unitId, String period) {
+    private VisitWeeksGet(Long unitId, ReportPeriod period) {
         this.unitId = unitId;
         this.period = period;
     }
@@ -45,12 +46,12 @@ public final class VisitWeeksGet implements ApiAction<VisitWeeksGet.Outcome> {
         return unitId;
     }
 
-    /** today, 7d, 30d, month, 90d or 6m; 30d when absent. */
-    public VisitWeeksGet withPeriod(String period) {
+    /** The period, ending today; DAYS90 when absent. */
+    public VisitWeeksGet withPeriod(ReportPeriod period) {
         return new VisitWeeksGet(unitId, period);
     }
 
-    public String period() {
+    public ReportPeriod period() {
         return period;
     }
 
@@ -120,8 +121,8 @@ public final class VisitWeeksGet implements ApiAction<VisitWeeksGet.Outcome> {
 
         private final ActionParam<Long> unitId = query("unit", ParamType.LONG,
                 "The unit; every one of the user's when absent").atLeast(1);
-        private final ActionParam<String> period = query("period", ParamType.STRING,
-                "today, 7d, 30d, month, 90d or 6m; 30d when absent");
+        private final ActionParam<ReportPeriod> period = query("period", ReportPeriod.PARAM,
+                "The period, ending today; DAYS90 when absent");
 
         private Contract() {
             super(HttpMethod.GET, "/reports/visit-weeks", "report",

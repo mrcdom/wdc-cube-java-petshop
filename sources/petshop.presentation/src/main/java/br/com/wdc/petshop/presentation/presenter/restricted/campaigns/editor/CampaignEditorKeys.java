@@ -1,9 +1,8 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.campaigns.editor;
 
-import java.util.List;
-
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.CubePlace;
+import br.com.wdc.petshop.presentation.Coded;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.campaigns.CampaignsKeys;
 
@@ -13,9 +12,6 @@ public class CampaignEditorKeys extends CampaignsKeys {
     public static final String PREFIX = "ed";
 
     public static final CubePlace PLACE = CampaignsKeys.PLACE.child("campaigns-editor", CampaignEditorPresenter::new);
-
-    /** The tabs; the first, the default, stays out of the address. */
-    public static final List<String> TABS = List.of("content", "audience", "preview");
 
     private static final class P {
         static final String CAMPAIGN = PREFIX + "-campaign";
@@ -41,14 +37,13 @@ public class CampaignEditorKeys extends CampaignsKeys {
         return this;
     }
 
-    public String tab() {
-        var tab = intent().getParameterAsString(P.TAB, null);
-        return tab != null && TABS.contains(tab) ? tab : TABS.get(0);
+    /** The tab on show; the first when the address names none. */
+    public CampaignEditorTab tab() {
+        return Coded.of(CampaignEditorTab.class, intent().getParameterAsString(P.TAB, null), CampaignEditorTab.CONTENT);
     }
 
-    public CampaignEditorKeys withTab(String tab) {
-        intent().setParameter(P.TAB, tab != null && TABS.contains(tab) && !TABS.get(0)
-                .equals(tab) ? tab : null);
+    public CampaignEditorKeys withTab(CampaignEditorTab tab) {
+        intent().setParameter(P.TAB, Coded.inAddress(tab, CampaignEditorTab.CONTENT));
         return this;
     }
 }

@@ -3,24 +3,32 @@ import { type Element } from "solid-js"
 import bridge, { type ViewProps } from "@root/bridge"
 import { AppearanceSectionEmitter, type AppearanceSectionState } from "@root/generated/contract/presenter/restricted/settings/AppearanceSectionScope"
 import { Button, Card, Select } from "@root/components/ui"
-import { t, type MessageKey } from "@root/i18n"
+import { type MessageKey, segmentOf, t } from "@root/i18n"
 import { SectionFrame } from "./SectionFrame"
 import Sel from "./settings-sel"
+import { Theme } from "@root/generated/contract/Theme"
+import { Density } from "@root/generated/contract/Density"
+import { FontFamily } from "@root/generated/contract/FontFamily"
 
 export type AppearanceSectionEvents = Pick<
   AppearanceSectionEmitter,
   "onRetry" | "onTheme" | "onDensity" | "onFontSize" | "onFontFamily" | "onLanguage" | "onApply" | "onReset"
 >
 
-export const THEMES = ["light", "dark", "system"]
-export const DENSITIES = ["comfortable", "compact"]
+export const THEMES = Object.values(Theme)
+export const DENSITIES = Object.values(Density)
 export const FONT_SIZES = [0, 12, 13, 14, 15, 16]
-export const FONT_FAMILIES = ["theme", "arial", "verdana", "georgia", "trebuchet"]
+export const FONT_FAMILIES = Object.values(FontFamily)
 
 /** Each language by its own name: whoever looks for theirs reads it. */
 export const LANGUAGE_NAMES: Record<string, string> = { "pt-BR": "Português (Brasil)", "en-US": "English (US)", "it-IT": "Italiano" }
 
-const FAMILY_NAMES: Record<string, string> = { arial: "Arial", verdana: "Verdana", georgia: "Georgia", trebuchet: "Trebuchet" }
+const FAMILY_NAMES: Partial<Record<FontFamily, string>> = {
+  [FontFamily.ARIAL]: "Arial",
+  [FontFamily.VERDANA]: "Verdana",
+  [FontFamily.GEORGIA]: "Georgia",
+  [FontFamily.TREBUCHET]: "Trebuchet",
+}
 
 export function AppearanceSectionScreen(props: { scope: AppearanceSectionState; send: AppearanceSectionEvents }): Element {
   const s = props.scope
@@ -32,15 +40,15 @@ export function AppearanceSectionScreen(props: { scope: AppearanceSectionState; 
           <Select
             class={Sel.formSpan6}
             label={t("settings.appearance.theme")}
-            options={THEMES.map((id) => ({ value: id, label: t(`appearance.theme.${id}` as MessageKey) }))}
-            value={s.theme ?? "light"}
+            options={THEMES.map((id) => ({ value: id, label: t(`appearance.theme.${segmentOf(id)}` as MessageKey) }))}
+            value={s.theme ?? Theme.LIGHT}
             onChange={(value) => send.onTheme(value)}
           />
           <Select
             class={Sel.formSpan6}
             label={t("settings.appearance.density")}
-            options={DENSITIES.map((id) => ({ value: id, label: t(`appearance.density.${id}` as MessageKey) }))}
-            value={s.density ?? "comfortable"}
+            options={DENSITIES.map((id) => ({ value: id, label: t(`appearance.density.${segmentOf(id)}` as MessageKey) }))}
+            value={s.density ?? Density.COMFORTABLE}
             onChange={(value) => send.onDensity(value)}
           />
           <Select
@@ -56,8 +64,8 @@ export function AppearanceSectionScreen(props: { scope: AppearanceSectionState; 
           <Select
             class={Sel.formSpan6}
             label={t("settings.appearance.font")}
-            options={FONT_FAMILIES.map((id) => ({ value: id, label: id === "theme" ? t("appearance.themeFamily") : FAMILY_NAMES[id]! }))}
-            value={s.fontFamily ?? "theme"}
+            options={FONT_FAMILIES.map((id) => ({ value: id, label: id === FontFamily.THEME ? t("appearance.themeFamily") : FAMILY_NAMES[id]! }))}
+            value={s.fontFamily ?? FontFamily.THEME}
             onChange={(value) => send.onFontFamily(value)}
           />
           <Select

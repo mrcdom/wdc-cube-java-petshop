@@ -3,16 +3,30 @@
 // font). "The system's" theme follows `prefers-color-scheme` while it is chosen. The language is the page's from its
 // start: a new one reloads the page, once the browser holds it.
 import type { Appearance } from "@root/generated/contract/presenter/Appearance"
+import { Density } from "@root/generated/contract/Density"
+import { FontFamily } from "@root/generated/contract/FontFamily"
+import { Theme } from "@root/generated/contract/Theme"
 
 /** Where the presentation keeps it: the bridge's namespace (`~ps:`) and `StorageKeys.APPEARANCE`. */
 export const APPEARANCE_KEY = "~ps:petshop.appearance"
 
 /** The families besides the theme's. */
-export const FONT_FAMILIES: Record<string, string> = {
-  arial: "Arial, Helvetica, sans-serif",
-  verdana: "Verdana, Geneva, sans-serif",
-  georgia: "Georgia, serif",
-  trebuchet: '"Trebuchet MS", sans-serif',
+export const FONT_FAMILIES: Partial<Record<FontFamily, string>> = {
+  [FontFamily.ARIAL]: "Arial, Helvetica, sans-serif",
+  [FontFamily.VERDANA]: "Verdana, Geneva, sans-serif",
+  [FontFamily.GEORGIA]: "Georgia, serif",
+  [FontFamily.TREBUCHET]: '"Trebuchet MS", sans-serif',
+}
+
+// The codes the store holds (Appearances' `code()`), which the page reads before the host answers.
+const THEMES: Record<string, Theme> = { light: Theme.LIGHT, dark: Theme.DARK, system: Theme.SYSTEM }
+const DENSITIES: Record<string, Density> = { comfortable: Density.COMFORTABLE, compact: Density.COMPACT }
+const FAMILIES: Record<string, FontFamily> = {
+  theme: FontFamily.THEME,
+  arial: FontFamily.ARIAL,
+  verdana: FontFamily.VERDANA,
+  georgia: FontFamily.GEORGIA,
+  trebuchet: FontFamily.TREBUCHET,
 }
 
 /** The one kept in the browser, as the presentation wrote it (`theme=dark;…;language=it-IT`); absent: none. */
@@ -28,10 +42,10 @@ export function storedAppearance(): Appearance | undefined {
   for (const part of text.split(";")) {
     const [key, value] = part.split("=", 2).map((each) => each.trim())
     if (!value) continue
-    if (key === "theme") appearance.theme = value
-    else if (key === "density") appearance.density = value
+    if (key === "theme") appearance.theme = THEMES[value]
+    else if (key === "density") appearance.density = DENSITIES[value]
     else if (key === "size") appearance.fontSize = Number(value) || 0
-    else if (key === "family") appearance.fontFamily = value
+    else if (key === "family") appearance.fontFamily = FAMILIES[value]
     else if (key === "language") appearance.language = value
   }
   return appearance
@@ -45,9 +59,9 @@ function paint(): void {
   const a = current
   if (!a) return
   const root = document.documentElement
-  const isDark = a.theme === "dark" || (a.theme === "system" && !!dark?.matches)
+  const isDark = a.theme === Theme.DARK || (a.theme === Theme.SYSTEM && !!dark?.matches)
   root.dataset["theme"] = isDark ? "dark" : "light"
-  if (a.density === "compact") root.dataset["density"] = "compact"
+  if (a.density === Density.COMPACT) root.dataset["density"] = "compact"
   else delete root.dataset["density"]
   if (a.fontSize) root.style.setProperty("--font-size", `${a.fontSize}px`)
   else root.style.removeProperty("--font-size")

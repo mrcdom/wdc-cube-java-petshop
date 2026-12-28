@@ -1,7 +1,6 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.reports;
 
 import java.time.LocalDate;
-import java.util.Objects;
 
 import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
@@ -58,8 +57,8 @@ public class ReportsPresenter extends AbstractCubePresenter<PetshopApplication, 
         }
     }
 
-    private void onSelectTab(String tab) {
-        if (tab != null && ReportsKeys.TABS.contains(tab) && !tab.equals(this.scope.tab.get())) {
+    private void onSelectTab(ReportTab tab) {
+        if (tab != null && tab != this.scope.tab.get()) {
             // keys of the state: the parameters of the tab leaving stay behind
             activate(tab, new ReportsKeys(this.app));
         }
@@ -81,19 +80,19 @@ public class ReportsPresenter extends AbstractCubePresenter<PetshopApplication, 
     }
 
     /** The tab asked: the one alive when it is the same, a new one otherwise (the one leaving released). */
-    private void activate(String name, ReportsKeys keys) {
+    private void activate(ReportTab name, ReportsKeys keys) {
         var s = this.scope;
-        if (this.tab == null || this.tab.isReleased() || !Objects.equals(name, s.tab.get())) {
+        if (this.tab == null || this.tab.isReleased() || name != s.tab.get()) {
             if (this.tab != null) {
                 releaseChild(this.tab);
             }
             this.tab = switch (name) {
-            case "units" -> new UnitsTabPresenter(this);
-            case "services" -> new ServicesTabPresenter(this);
-            case "pets", "catalog", "top", "stock" -> new TreeTabPresenter(this, name);
-            case "referrals" -> new ReferralsTabPresenter(this);
-            case "basket" -> new BasketTabPresenter(this);
-            default -> new SalesTabPresenter(this);
+            case SALES -> new SalesTabPresenter(this);
+            case UNITS -> new UnitsTabPresenter(this);
+            case SERVICES -> new ServicesTabPresenter(this);
+            case PETS, CATALOG, TOP, STOCK -> new TreeTabPresenter(this, name);
+            case REFERRALS -> new ReferralsTabPresenter(this);
+            case BASKET -> new BasketTabPresenter(this);
             };
         }
         s.tab.set(name);

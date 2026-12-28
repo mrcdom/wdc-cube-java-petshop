@@ -30,7 +30,7 @@ final class AuxSaleFilters {
     static final int MAX_SORT_TERMS = 4;
 
     /** The filters of a query, as its actions give them. */
-    record Filters(Long unitId, String period, String from, String to, Long sellerId, SaleStructs.PaymentMethod method, SaleStructs.SaleStatus status,
+    record Filters(Long unitId, SaleStructs.SalePeriod period, String from, String to, Long sellerId, SaleStructs.PaymentMethod method, SaleStructs.SaleStatus status,
             Long customerId, String search, List<String> sort) {
     }
 
@@ -50,9 +50,9 @@ final class AuxSaleFilters {
         var scope = filters.unitId() != null ? List.of(filters.unitId()) : units;
         var today = context.today();
         var from = day(filters.from(), "from");
-        if (from == null && filters.period() != null && !filters.period()
-                .isEmpty()) {
-            from = periodStart(filters.period(), today);
+        if (from == null && filters.period() != null) {
+            from = filters.period()
+                    .firstDay(today);
         }
         var to = day(filters.to(), "to");
         var method = Codes.as(PaymentMethod.class, filters.method());
@@ -102,18 +102,6 @@ final class AuxSaleFilters {
                 .sum();
     }
 
-    /** The first day of a period ending {@code today}. */
-    static LocalDate periodStart(String period, LocalDate today) {
-        return switch (period) {
-        case "today" -> today;
-        case "7d" -> today.minusDays(6);
-        case "30d" -> today.minusDays(29);
-        case "month" -> today.withDayOfMonth(1);
-        case "90d" -> today.minusDays(89);
-        case "6m" -> today.minusDays(182);
-        default -> throw new InvalidRequestException("period: one of " + SaleStructs.PERIODS);
-        };
-    }
 
     /** The order of the request; the most recent first when none. An unknown field is an invalid input. */
     static List<SortTerm<SaleCriteria.Field>> orderOf(List<String> sort) {

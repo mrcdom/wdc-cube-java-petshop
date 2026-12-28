@@ -9,6 +9,7 @@ import { formatMoney, formatNumber } from "@root/format"
 import { t } from "@root/i18n"
 import { TabFrame } from "./parts"
 import Sel from "./reports-sel"
+import { MapMetric } from "@root/generated/contract/presenter/restricted/reports/MapMetric"
 
 export type UnitsReportEvents = Pick<UnitsReportEmitter, "onMetric" | "onRetry">
 
@@ -22,7 +23,7 @@ export function UnitsReportScreen(props: { scope: UnitsReportState; send: UnitsR
     () => setMapReady(true),
     (caught: unknown) => setMapError(t("reports.units.mapError", { error: String(caught) })),
   )
-  const customers = () => s.metric === "customers"
+  const customers = () => s.metric === MapMetric.CUSTOMERS
   const valueOf = (row: StateRow) => (customers() ? (row.customers ?? 0) : (row.revenue ?? 0))
   const labelOf = (row: StateRow) =>
     customers() ? t("reports.units.owners", { count: formatNumber(row.customers) }) : formatMoney(row.revenue)
@@ -73,10 +74,10 @@ export function UnitsReportScreen(props: { scope: UnitsReportState; send: UnitsR
             <Segmented
               ariaLabel={t("reports.units.mapMetric")}
               options={[
-                { value: "revenue", label: t("reports.units.revenue") },
-                { value: "customers", label: t("reports.units.ownersColumn") },
+                { value: MapMetric.REVENUE, label: t("reports.units.revenue") },
+                { value: MapMetric.CUSTOMERS, label: t("reports.units.ownersColumn") },
               ]}
-              value={s.metric ?? "revenue"}
+              value={s.metric ?? MapMetric.REVENUE}
               onChange={(value) => props.send.onMetric(value)}
             />
           }

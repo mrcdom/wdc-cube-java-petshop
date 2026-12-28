@@ -18,6 +18,8 @@ import { button, childViews, click, draw, field, recorder, type } from "./suppor
 import GlobalSel from "@root/global-sel"
 import CategoriesSel from "@root/views/restricted/products/categories-sel"
 import ProductsSel from "@root/views/restricted/products/products-sel"
+import { GraphExtent } from "@root/generated/contract/presenter/restricted/products/categories/GraphExtent"
+import { ProductDetailTab } from "@root/generated/contract/presenter/restricted/products/detail/ProductDetailTab"
 
 const LIST: ProductListState = {
   searchBoxViewId: "box-1",
@@ -167,8 +169,7 @@ describe("the product's record", () => {
     const { send, sent } = recorder<ProductDetailEvents>()
     const state: ProductDetailState = {
       product: 7,
-      tab: "data",
-      tabs: ["data", "stock"],
+      tab: ProductDetailTab.DATA,
       canWrite: true,
       sku: "PC-00007",
       title: "Bola",
@@ -219,7 +220,7 @@ describe("the category model's editor", () => {
       dirty: true,
       items,
       focus: 2,
-      graphView: "branch",
+      graphView: GraphExtent.BRANCH,
       graph: { concepts: [], links: [], positioned: true },
       name: "Brinquedos",
       attributes: "Cor",

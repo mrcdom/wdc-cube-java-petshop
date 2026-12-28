@@ -20,16 +20,21 @@ import br.com.wdc.petshop.presentation.presenter.account.signin.SignInScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.customers.detail.CustomerDetailKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.customers.detail.CustomerDetailScope;
+import br.com.wdc.petshop.presentation.presenter.restricted.customers.detail.CustomerDetailTab;
 import br.com.wdc.petshop.presentation.presenter.restricted.customers.detail.CustomerPetsTabScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.customers.detail.pet.CustomerPetKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.PetRecordScope;
+import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.PetTab;
 import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.tabs.PetDataTabScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.tabs.PetNotesTabScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.tabs.PetPedigreeTabScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.tabs.PetPhotosTabScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.tabs.PetSummaryTabScope;
+import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.tabs.PetSummaryTabScope.VaccineSummary;
 import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.tabs.PetVaccinesTabScope;
+import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.tabs.PetVaccinesTabScope.VaccineStatus;
 import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.tabs.PetWeightTabScope;
+import br.com.wdc.petshop.presentation.presenter.restricted.pets.PetLayout;
 import br.com.wdc.petshop.presentation.presenter.restricted.pets.detail.PetDetailKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.pets.list.PetListKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.pets.list.PetListPresenter;
@@ -93,7 +98,7 @@ public class PetsTest {
                 .stream()
                 .allMatch(pet -> "cat".equals(pet.speciesId) && pet.size == AnimalSize.S));
         var shown = list.pets.get();
-        list.onView.run("grid");
+        list.onView.run(PetLayout.GRID);
         assertEquals("pets-list?pe-species=cat&pe-size=S&pe-view=grid", address());
         assertSame("the same page: nothing loaded again", shown, list.pets.get());
 
@@ -116,19 +121,19 @@ public class PetsTest {
         assertEquals(card.name, record.header.get().name);
         var summary = (PetSummaryTabScope) record.tabBody.get();
         assertEquals(card.name, summary.pet.get().name);
-        assertTrue(List.of("next", "none", "noPending")
+        assertTrue(List.of(VaccineSummary.NEXT, VaccineSummary.NONE, VaccineSummary.NO_PENDING)
                 .contains(summary.vaccines.get()));
         var entries = this.app.host.history()
                 .entries()
                 .size();
 
-        record.onSelectTab.run("pedigree");
+        record.onSelectTab.run(PetTab.PEDIGREE);
         assertEquals("pets-detail?pe-species=dog&pf-pet=" + card.id + "&pf-tab=pedigree", address());
         var pedigree = (PetPedigreeTabScope) record.tabBody.get();
         assertEquals(card.id, pedigree.tree.get().petId);
         assertEquals("the root's parents, known or not", 2, pedigree.tree.get().parents.size());
-        record.onSelectTab.run("weight");
-        record.onSelectTab.run("medical_notes");
+        record.onSelectTab.run(PetTab.WEIGHT);
+        record.onSelectTab.run(PetTab.MEDICAL_NOTES);
         assertEquals("the tabs make no entry", entries, this.app.host.history()
                 .entries()
                 .size());
@@ -170,9 +175,9 @@ public class PetsTest {
         this.app.flip("pets-detail?pf-pet=" + petId);
         var record = record();
         var summary = (PetSummaryTabScope) record.tabBody.get();
-        assertEquals("none", summary.vaccines.get());
+        assertEquals(VaccineSummary.NONE, summary.vaccines.get());
 
-        record.onSelectTab.run("vaccines");
+        record.onSelectTab.run(PetTab.VACCINES);
         var vaccines = (PetVaccinesTabScope) record.tabBody.get();
         vaccines.onAdd.run();
         assertEquals("new", vaccines.editing.get());
@@ -188,14 +193,14 @@ public class PetsTest {
         assertNull(vaccines.editing.get());
         assertEquals(1, vaccines.rows.get()
                 .size());
-        assertEquals("up_to_date", vaccines.rows.get()
+        assertEquals(VaccineStatus.UP_TO_DATE, vaccines.rows.get()
                 .get(0).status);
         assertTrue(vaccines.dirty.get());
         vaccines.onSave.run();
         assertFalse(vaccines.dirty.get());
         assertNotNull("saved: it has its key", vaccines.rows.get()
                 .get(0).id);
-        assertEquals("next", summary.vaccines.get());
+        assertEquals(VaccineSummary.NEXT, summary.vaccines.get());
         assertEquals("V10", summary.nextVaccine.get());
 
         vaccines.onDelete.run(vaccines.rows.get()
@@ -255,7 +260,7 @@ public class PetsTest {
         assertEquals("apiError.file.badType", photos.error.message()
                 .key());
 
-        offTurn(() -> record.onSelectTab.run("medical_notes"));
+        offTurn(() -> record.onSelectTab.run(PetTab.MEDICAL_NOTES));
         var notes = (PetNotesTabScope) record.tabBody.get();
         assertTrue(notes.canWrite.get());
         offTurn(() -> notes.onAttach.run(List.of(chosen("exame.pdf", "application/pdf", "%PDF-1.4".getBytes()))));
@@ -289,7 +294,7 @@ public class PetsTest {
         pedigree.onOpenPet.run(father.petId);
         assertSame(PetDetailKeys.PLACE, this.app.lastPlace());
         assertEquals("pets-detail?pf-pet=61", address());
-        assertEquals("summary", record.recordTab.get());
+        assertEquals(PetTab.SUMMARY, record.recordTab.get());
         assertEquals(61L, record.header.get().id.longValue());
     }
 
@@ -299,9 +304,9 @@ public class PetsTest {
         this.app.flip("pets-detail?pf-pet=5&pf-tab=data");
         var record = record();
         assertTrue(((PetDataTabScope) record.tabBody.get()).readOnly.get());
-        record.onSelectTab.run("photos");
+        record.onSelectTab.run(PetTab.PHOTOS);
         assertTrue(((PetPhotosTabScope) record.tabBody.get()).canUpload.get());
-        record.onSelectTab.run("medical_notes");
+        record.onSelectTab.run(PetTab.MEDICAL_NOTES);
         assertFalse(((PetNotesTabScope) record.tabBody.get()).canWrite.get());
     }
 
@@ -330,7 +335,7 @@ public class PetsTest {
         data.onSave.run();
         var petId = record.petId.get();
         assertNotNull(petId);
-        assertEquals("photos", record.recordTab.get());
+        assertEquals(PetTab.PHOTOS, record.recordTab.get());
         assertEquals("pets-detail?pf-pet=" + petId + "&pf-tab=photos", address());
         assertEquals(customer.id, record.header.get().customerId);
         this.app.actions()
@@ -358,7 +363,7 @@ public class PetsTest {
         record.onBack.run();
         assertSame(CustomerDetailKeys.PLACE, this.app.lastPlace());
         assertNull(detail.child.get());
-        assertEquals("pets", detail.tab.get());
+        assertEquals(CustomerDetailTab.PETS, detail.tab.get());
 
         petsTab.onNew.run();
         record = (PetRecordScope) detail.child.get();
@@ -387,7 +392,7 @@ public class PetsTest {
         this.app.flip("pets-list?pe-species=cat");
         list().onOpen.run(list().pets.get()
                 .get(0).id);
-        record().onSelectTab.run("vaccines");
+        record().onSelectTab.run(PetTab.VACCINES);
         record().onBack.run();
         this.app.flip("customers-detail?cf-customer=1&cf-tab=pets");
         var petsTab = (CustomerPetsTabScope) detail().tabBody.get();

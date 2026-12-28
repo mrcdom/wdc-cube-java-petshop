@@ -39,14 +39,14 @@ public class PetRecordScope extends Scope {
 
     public final ErrorProp<Message> error = errorProp();
 
-    /** One of {@link PetRecordKeys#TABS}. */
-    public final Prop<String> recordTab = prop(PetRecordKeys.TABS.get(0));
+    /** The tab on show. */
+    public final Prop<PetTab> recordTab = prop(PetTab.SUMMARY);
 
     /** The scope of the tab on show. */
     public final Prop<Scope> tabBody = prop();
 
     /** The live tabs, by name: control state, which does not go to the view; replaced, never changed in place. */
-    public final transient Prop<Map<String, PetRecordTab>> tabs = prop(Map.of());
+    public final transient Prop<Map<PetTab, PetRecordTab>> tabs = prop(Map.of());
 
     /** The pet at hand, as the actions answered it. */
     public final transient Prop<PetRow> row = prop();
@@ -61,7 +61,7 @@ public class PetRecordScope extends Scope {
     public final transient Prop<PetRecordHost> host = prop();
 
     /** Shows another tab: the same place, the same history entry. */
-    public final EventOf<String> onSelectTab = eventOf(1, FormParam.asString("p.tab"));
+    public final EventOf<PetTab> onSelectTab = eventOf(1, FormParam.asEnum("p.tab", PetTab.class));
 
     /** Back to where the record was opened from. */
     public final Event onBack = event(2);

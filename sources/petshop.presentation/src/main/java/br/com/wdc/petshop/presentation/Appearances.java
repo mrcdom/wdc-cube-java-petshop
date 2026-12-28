@@ -13,22 +13,90 @@ import br.com.wdc.petshop.presentation.presenter.RootScope.Appearance;
  */
 public final class Appearances {
 
-    public static final List<String> THEMES = List.of("light", "dark", "system");
-
-    public static final List<String> DENSITIES = List.of("comfortable", "compact");
-
     /** In pixels; 0, the first, the theme's. */
     public static final List<Integer> FONT_SIZES = List.of(0, 12, 13, 14, 15, 16);
-
-    /** The first, the theme's. */
-    public static final List<String> FONT_FAMILIES = List.of("theme", "arial", "verdana", "georgia", "trebuchet");
 
     public static final List<String> LANGUAGES = List.of("pt-BR", "en-US", "it-IT");
 
     /** Who never chose: the light theme, comfortable, the theme's font, the browser's language. */
-    public static final Appearance DEFAULT = new Appearance("light", "comfortable", 0, "theme", null);
+    public static final Appearance DEFAULT = new Appearance(Theme.LIGHT, Density.COMFORTABLE, 0, FontFamily.THEME, null);
 
     private Appearances() {
+    }
+
+    /** The page's colours; the first, the default. */
+    public enum Theme implements Coded {
+
+        /** Light. */
+        LIGHT("light"),
+
+        /** Dark. */
+        DARK("dark"),
+
+        /** The system's, light or dark. */
+        SYSTEM("system");
+
+        private final String code;
+
+        Theme(String code) {
+            this.code = code;
+        }
+
+        @Override
+        public String code() {
+            return this.code;
+        }
+    }
+
+    /** How close the page's elements sit; the first, the default. */
+    public enum Density implements Coded {
+
+        /** With room. */
+        COMFORTABLE("comfortable"),
+
+        /** Close, more on the screen. */
+        COMPACT("compact");
+
+        private final String code;
+
+        Density(String code) {
+            this.code = code;
+        }
+
+        @Override
+        public String code() {
+            return this.code;
+        }
+    }
+
+    /** The interface's font; the first, the default. */
+    public enum FontFamily implements Coded {
+
+        /** The theme's. */
+        THEME("theme"),
+
+        /** Arial. */
+        ARIAL("arial"),
+
+        /** Verdana. */
+        VERDANA("verdana"),
+
+        /** Georgia. */
+        GEORGIA("georgia"),
+
+        /** Trebuchet MS. */
+        TREBUCHET("trebuchet");
+
+        private final String code;
+
+        FontFamily(String code) {
+            this.code = code;
+        }
+
+        @Override
+        public String code() {
+            return this.code;
+        }
     }
 
     /** The stored one; what is unknown falls back to the default (the storage is input from outside too). */
@@ -46,11 +114,11 @@ public final class Appearances {
             }
             var value = pair[1].strip();
             switch (pair[0].strip()) {
-            case "theme" -> theme = THEMES.contains(value) ? value : theme;
-            case "density" -> density = DENSITIES.contains(value) ? value : density;
+            case "theme" -> theme = Coded.of(Theme.class, value, theme);
+            case "density" -> density = Coded.of(Density.class, value, density);
             case "size" -> fontSize = value.matches("\\d{1,2}") && FONT_SIZES.contains(Integer.valueOf(value))
                     ? Integer.valueOf(value) : fontSize;
-            case "family" -> fontFamily = FONT_FAMILIES.contains(value) ? value : fontFamily;
+            case "family" -> fontFamily = Coded.of(FontFamily.class, value, fontFamily);
             case "language" -> language = LANGUAGES.contains(value) ? value : null;
             default -> {
             }
@@ -66,10 +134,10 @@ public final class Appearances {
             return;
         }
         var parts = new ArrayList<String>();
-        parts.add("theme=" + appearance.theme);
-        parts.add("density=" + appearance.density);
+        parts.add("theme=" + appearance.theme.code());
+        parts.add("density=" + appearance.density.code());
         parts.add("size=" + appearance.fontSize);
-        parts.add("family=" + appearance.fontFamily);
+        parts.add("family=" + appearance.fontFamily.code());
         if (appearance.language != null) {
             parts.add("language=" + appearance.language);
         }

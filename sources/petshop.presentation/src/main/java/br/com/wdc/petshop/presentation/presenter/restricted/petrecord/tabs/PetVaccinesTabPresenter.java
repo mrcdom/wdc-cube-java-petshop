@@ -23,6 +23,7 @@ import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.PetRecordPresenter;
 import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.PetRecordTab;
 import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.tabs.PetVaccinesTabScope.VaccineLine;
+import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.tabs.PetVaccinesTabScope.VaccineStatus;
 
 /**
  * The pet record's Vaccines tab: the card is a draft (rows added, changed, deleted) until it is saved, which replaces
@@ -271,15 +272,15 @@ public class PetVaccinesTabPresenter
     }
 
     /** How the next dose stands on {@code today}. */
-    static String statusOf(String next, LocalDate today) {
+    static VaccineStatus statusOf(String next, LocalDate today) {
         if (next == null || next.isEmpty()) {
-            return "no_booster";
+            return VaccineStatus.NO_BOOSTER;
         }
         var day = LocalDate.parse(next);
         if (day.isBefore(today)) {
-            return "overdue";
+            return VaccineStatus.OVERDUE;
         }
-        return day.isAfter(today.plusDays(SOON_DAYS)) ? "up_to_date" : "due_soon";
+        return day.isAfter(today.plusDays(SOON_DAYS)) ? VaccineStatus.UP_TO_DATE : VaccineStatus.DUE_SOON;
     }
 
     private static LocalDate dayOf(String text) {

@@ -1,9 +1,8 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.reports;
 
-import java.util.List;
-
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.CubePlace;
+import br.com.wdc.petshop.presentation.Coded;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.component.periodpicker.Period;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
@@ -18,17 +17,8 @@ public class ReportsKeys extends RestrictedKeys {
 
     public static final CubePlace PLACE = RestrictedKeys.PLACE.child("reports", ReportsPresenter::new);
 
-    /** The tabs, in the bar's order; the first is the default. */
-    public static final List<String> TABS = List.of("sales", "units", "services", "pets", "catalog", "top", "stock",
-            "referrals", "basket");
-
     /** The period when none is asked. */
     public static final Period DEFAULT_PERIOD = Period.DAYS30;
-
-    /** The sellers' metric, and the map's: the first is the default. */
-    public static final List<String> SALES_METRICS = List.of("revenue", "sales");
-
-    public static final List<String> MAP_METRICS = List.of("revenue", "customers");
 
     private static final class P {
         static final String TAB = PREFIX + "-tab";
@@ -46,40 +36,42 @@ public class ReportsKeys extends RestrictedKeys {
         super(app, intent, PLACE);
     }
 
-    public String tab() {
-        return choice(intent().getParameterAsString(P.TAB, null), TABS);
+    /** The tab on show; the first when the address names none. */
+    public ReportTab tab() {
+        return Coded.of(ReportTab.class, intent().getParameterAsString(P.TAB, null), ReportTab.SALES);
     }
 
-    public ReportsKeys withTab(String tab) {
-        intent().setParameter(P.TAB, outOfDefault(tab, TABS));
+    public ReportsKeys withTab(ReportTab tab) {
+        intent().setParameter(P.TAB, Coded.inAddress(tab, ReportTab.SALES));
         return this;
     }
 
     public Period period() {
-        var period = Period.of(intent().getParameterAsString(P.PERIOD, null));
-        return period == null ? DEFAULT_PERIOD : period;
+        return Coded.of(Period.class, intent().getParameterAsString(P.PERIOD, null), DEFAULT_PERIOD);
     }
 
     public ReportsKeys withPeriod(Period period) {
-        intent().setParameter(P.PERIOD, period == null || period == DEFAULT_PERIOD ? null : period.code());
+        intent().setParameter(P.PERIOD, Coded.inAddress(period, DEFAULT_PERIOD));
         return this;
     }
 
-    public String metric() {
-        return choice(intent().getParameterAsString(P.METRIC, null), SALES_METRICS);
+    /** What the sellers' chart measures; the revenue when the address names none. */
+    public SalesMetric metric() {
+        return Coded.of(SalesMetric.class, intent().getParameterAsString(P.METRIC, null), SalesMetric.REVENUE);
     }
 
-    public ReportsKeys withMetric(String metric) {
-        intent().setParameter(P.METRIC, outOfDefault(metric, SALES_METRICS));
+    public ReportsKeys withMetric(SalesMetric metric) {
+        intent().setParameter(P.METRIC, Coded.inAddress(metric, SalesMetric.REVENUE));
         return this;
     }
 
-    public String mapMetric() {
-        return choice(intent().getParameterAsString(P.MAP_METRIC, null), MAP_METRICS);
+    /** What the map measures; the revenue when the address names none. */
+    public MapMetric mapMetric() {
+        return Coded.of(MapMetric.class, intent().getParameterAsString(P.MAP_METRIC, null), MapMetric.REVENUE);
     }
 
-    public ReportsKeys withMapMetric(String metric) {
-        intent().setParameter(P.MAP_METRIC, outOfDefault(metric, MAP_METRICS));
+    public ReportsKeys withMapMetric(MapMetric metric) {
+        intent().setParameter(P.MAP_METRIC, Coded.inAddress(metric, MapMetric.REVENUE));
         return this;
     }
 
@@ -94,13 +86,4 @@ public class ReportsKeys extends RestrictedKeys {
         return this;
     }
 
-    /** One of {@code choices}; the first when it is none. */
-    static String choice(String text, List<String> choices) {
-        return text != null && choices.contains(text) ? text : choices.get(0);
-    }
-
-    private static String outOfDefault(String text, List<String> choices) {
-        return text != null && choices.contains(text) && !choices.get(0)
-                .equals(text) ? text : null;
-    }
 }

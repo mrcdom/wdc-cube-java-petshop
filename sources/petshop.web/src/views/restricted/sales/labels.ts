@@ -1,8 +1,7 @@
 // The words of the sales' codes, by the pet shop's rule for a code's segment (ON_ACCOUNT → onAccount).
-import { t, type MessageKey } from "@root/i18n"
+import { type MessageKey, segmentOf, t } from "@root/i18n"
 import type { Tone } from "@root/components/ui"
 import { formatMoney } from "@root/format"
-import { segmentOf } from "../customers/labels"
 
 function wordOf(prefix: string, code: string | undefined): string {
   if (!code) return ""

@@ -5,6 +5,7 @@ import br.com.wdc.petshop.i18n.Message;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.customers.detail.CustomerDetailKeys;
+import br.com.wdc.petshop.presentation.presenter.restricted.customers.detail.CustomerDetailTab;
 import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.PetRecordHost;
 import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.PetRecordKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.PetRecordPresenter;
@@ -32,7 +33,7 @@ public class CustomerPetPresenter extends PetRecordPresenter {
     /** Back to the customer's record, on its Pets tab, in place of the pet's, as Back would. */
     @Override
     protected void goBack() {
-        new CustomerDetailKeys(this.app).withTab("pets")
+        new CustomerDetailKeys(this.app).withTab(CustomerDetailTab.PETS)
                 .flipReplacing();
     }
 

@@ -84,6 +84,22 @@ public class PetVaccinesTabScope extends Scope {
 
     public final Event onRetry = event(12);
 
+    /** How a vaccine's next dose stands on a day. */
+    public enum VaccineStatus {
+
+        /** Further off than the days of "soon". */
+        UP_TO_DATE,
+
+        /** Within the days of "soon". */
+        DUE_SOON,
+
+        /** Its day gone. */
+        OVERDUE,
+
+        /** None to come. */
+        NO_BOOSTER;
+    }
+
     /** A vaccine of the card. */
     public static final class VaccineLine {
 
@@ -103,13 +119,13 @@ public class PetVaccinesTabScope extends Scope {
         /** The next dose, {@code YYYY-MM-DD}; {@code null} for none. */
         public String next;
 
-        /** {@code up_to_date}, {@code due_soon}, {@code overdue} or {@code no_booster}. */
-        public String status;
+        /** How its next dose stands. */
+        public VaccineStatus status;
 
         public VaccineLine() {
         }
 
-        public VaccineLine(String key, Long id, String name, String date, String batch, String next, String status) {
+        public VaccineLine(String key, Long id, String name, String date, String batch, String next, VaccineStatus status) {
             this.key = key;
             this.id = id;
             this.name = name;

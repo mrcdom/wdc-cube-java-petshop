@@ -25,7 +25,7 @@ public class DashboardScope extends Scope {
     public final ScopesProp<Scope> cards = scopes();
 
     /** The cards out of the stack, in the menu's order. */
-    public final Prop<List<String>> hidden = prop(List.of());
+    public final Prop<List<DashboardCardKind>> hidden = prop(List.of());
 
     /** The stack is the default one. */
     public final Prop<Boolean> isDefault = prop(true);
@@ -36,7 +36,7 @@ public class DashboardScope extends Scope {
     public final ErrorProp<Message> error = errorProp();
 
     /** A card to the end of the stack. */
-    public final EventOf<String> onAddCard = eventOf(1, FormParam.asString("p.card"));
+    public final EventOf<DashboardCardKind> onAddCard = eventOf(1, FormParam.asEnum("p.card", DashboardCardKind.class));
 
     public final Event onResetCards = event(2);
 

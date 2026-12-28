@@ -10,8 +10,8 @@ public class ReportsScope extends Scope {
 
     public static final String CLASS_ID = "d88aa1ad0e04";
 
-    /** One of {@link ReportsKeys#TABS}. */
-    public final Prop<String> tab = prop("sales");
+    /** The tab on show. */
+    public final Prop<ReportTab> tab = prop(ReportTab.SALES);
 
     /** The tab on show. */
     public final Prop<Scope> body = prop();
@@ -21,5 +21,5 @@ public class ReportsScope extends Scope {
     /** The unit of the numbers; empty for every one of the user's. */
     public final Prop<String> unitName = prop("");
 
-    public final EventOf<String> onSelectTab = eventOf(1, FormParam.asString("p.tab"));
+    public final EventOf<ReportTab> onSelectTab = eventOf(1, FormParam.asEnum("p.tab", ReportTab.class));
 }

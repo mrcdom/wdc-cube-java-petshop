@@ -7,12 +7,12 @@ import java.util.Map;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
-import br.com.wdc.framework.domain.exception.InvalidRequestException;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Blocks;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
 import br.com.wdc.petshop.api.impl.UserUnits;
 import br.com.wdc.petshop.api.report.ReportStructs;
+import br.com.wdc.petshop.api.report.ReportStructs.ReportPeriod;
 import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.product.Product;
 import br.com.wdc.petshop.domain.product.ProductCriteria;
@@ -29,30 +29,16 @@ import br.com.wdc.petshop.domain.visit.VisitCriteria;
 record AuxReportScope(List<Long> units, LocalDate from, LocalDate to, PetshopAmbient ambient) {
 
     /** The units asked, the period (its default when absent), today the last day. */
-    static AuxReportScope of(Long unitId, String period, String defaultPeriod, ApiContext context) {
+    static AuxReportScope of(Long unitId, ReportPeriod period, ReportPeriod defaultPeriod, ApiContext context) {
         context.requireUser();
         var mine = UserUnits.of(context);
         if (unitId != null && !mine.contains(unitId)) {
             throw new ApiException(ReportStructs.Error.UNIT_NOT_YOURS);
         }
         var today = context.today();
-        var asked = period == null || period.isEmpty() ? defaultPeriod : period;
-        return new AuxReportScope(unitId != null ? List.of(unitId) : mine, start(asked, today), today,
+        return new AuxReportScope(unitId != null ? List.of(unitId) : mine, (period == null ? defaultPeriod : period).firstDay(today), today,
                 PetshopAmbients.of(
                         context));
-    }
-
-    /** The first day of a period ending {@code today}. */
-    static LocalDate start(String period, LocalDate today) {
-        return switch (period) {
-        case "today" -> today;
-        case "7d" -> today.minusDays(6);
-        case "30d" -> today.minusDays(29);
-        case "month" -> today.withDayOfMonth(1);
-        case "90d" -> today.minusDays(89);
-        case "6m" -> today.minusDays(182);
-        default -> throw new InvalidRequestException("period: one of " + ReportStructs.PERIODS);
-        };
     }
 
     /** The paid sales of the units in the period. */

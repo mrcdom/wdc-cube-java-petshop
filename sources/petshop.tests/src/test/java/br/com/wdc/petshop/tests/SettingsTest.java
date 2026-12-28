@@ -9,6 +9,8 @@ import static org.junit.Assert.assertTrue;
 
 import br.com.wdc.framework.cube.ConfirmScope;
 import br.com.wdc.petshop.api.user.UserStructs.Profile;
+import br.com.wdc.petshop.presentation.Appearances.FontFamily;
+import br.com.wdc.petshop.presentation.Appearances.Theme;
 import br.com.wdc.petshop.presentation.StorageKeys;
 import br.com.wdc.petshop.presentation.presenter.account.signin.SignInScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedScope;
@@ -16,6 +18,7 @@ import br.com.wdc.petshop.presentation.presenter.restricted.settings.AppearanceS
 import br.com.wdc.petshop.presentation.presenter.restricted.settings.HoursSectionScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.settings.SettingsKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.settings.SettingsScope;
+import br.com.wdc.petshop.presentation.presenter.restricted.settings.SettingsSection;
 import br.com.wdc.petshop.presentation.presenter.restricted.settings.UnitSectionScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.settings.UsersSectionScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.settings.user.SettingsUserKeys;
@@ -61,7 +64,7 @@ public class SettingsTest {
         this.app.flip("settings");
         assertSame(SettingsKeys.PLACE, this.app.lastPlace());
         var screen = screen();
-        assertEquals("unit", screen.section.get());
+        assertEquals(SettingsSection.UNIT, screen.section.get());
         var unit = (UnitSectionScope) screen.unit.get();
         assertTrue(unit.ready.get());
         assertFalse(unit.name.get()
@@ -91,7 +94,7 @@ public class SettingsTest {
         assertEquals("the screen's title follows", "Patas Centro", screen().unitName.get());
 
         // the hours: a day closed, one with its times the wrong way
-        screen().onSelectSection.run("hours");
+        screen().onSelectSection.run(SettingsSection.HOURS);
         assertEquals("settings?cg-section=hours", address());
         var hours = (HoursSectionScope) screen().hours.get();
         assertEquals(7, hours.days.get()
@@ -113,7 +116,7 @@ public class SettingsTest {
                 .contains("2027-03-17"));
 
         // the details' section, alive, kept what it showed; the hours' save kept the name
-        screen().onSelectSection.run("unit");
+        screen().onSelectSection.run(SettingsSection.UNIT);
         assertSame(unit, screen().unit.get());
         assertEquals("Patas Centro", unit.name.get());
         var stored = this.app.actions()
@@ -222,16 +225,16 @@ public class SettingsTest {
     public void theAppearance_keptInTheBrowserAndAppliedByThePage() {
         this.app.flip("settings?cg-section=appearance");
         var appearance = (AppearanceSectionScope) screen().appearance.get();
-        assertEquals("light", appearance.theme.get());
-        appearance.onTheme.run("dark");
-        appearance.onTheme.run("neon");
+        assertEquals(Theme.LIGHT, appearance.theme.get());
+        appearance.onTheme.run(Theme.DARK);
+        appearance.onTheme.run(null);
         appearance.onFontSize.run(15);
-        appearance.onFontFamily.run("georgia");
+        appearance.onFontFamily.run(FontFamily.GEORGIA);
         appearance.onLanguage.run("it-IT");
-        assertEquals("waits for Apply", "light", this.app.getRootScope().appearance.get().theme);
+        assertEquals("waits for Apply", Theme.LIGHT, this.app.getRootScope().appearance.get().theme);
         appearance.onApply.run();
         var applied = this.app.getRootScope().appearance.get();
-        assertEquals("dark", applied.theme);
+        assertEquals(Theme.DARK, applied.theme);
         assertEquals(15, (int) applied.fontSize);
         assertEquals("it-IT", applied.language);
         assertEquals("theme=dark;density=comfortable;size=15;family=georgia;language=it-IT", this.app
@@ -239,7 +242,7 @@ public class SettingsTest {
                 .get(StorageKeys.APPEARANCE));
 
         appearance.onReset.run();
-        assertEquals("light", this.app.getRootScope().appearance.get().theme);
+        assertEquals(Theme.LIGHT, this.app.getRootScope().appearance.get().theme);
         assertNull(this.app.clientPersistentStore()
                 .get(StorageKeys.APPEARANCE));
     }

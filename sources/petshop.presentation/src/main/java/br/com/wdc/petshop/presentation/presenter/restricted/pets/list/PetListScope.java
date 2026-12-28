@@ -11,6 +11,7 @@ import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
 import br.com.wdc.petshop.api.pet.PetStructs.AnimalSize;
 import br.com.wdc.petshop.i18n.Message;
+import br.com.wdc.petshop.presentation.presenter.restricted.pets.PetLayout;
 import br.com.wdc.petshop.presentation.presenter.restricted.structs.PetCard;
 
 /**
@@ -35,8 +36,8 @@ public class PetListScope extends Scope {
 
     public final Prop<Integer> pageSize = prop(PetListPresenter.PAGE_SIZE);
 
-    /** {@code cards} or {@code grid}. */
-    public final Prop<String> view = prop("cards");
+    /** How it shows them. */
+    public final Prop<PetLayout> view = prop(PetLayout.CARDS);
 
     public final Prop<List<PetCard>> pets = prop(List.of());
 
@@ -69,7 +70,7 @@ public class PetListScope extends Scope {
     public final EventOf<Integer> onPage = eventOf(4, FormParam.asInt("p.page"));
 
     /** Shows the page as cards or as a grid. */
-    public final EventOf<String> onView = eventOf(5, FormParam.asString("p.view"));
+    public final EventOf<PetLayout> onView = eventOf(5, FormParam.asEnum("p.view", PetLayout.class));
 
     public final Event onClearFilters = event(6);
 

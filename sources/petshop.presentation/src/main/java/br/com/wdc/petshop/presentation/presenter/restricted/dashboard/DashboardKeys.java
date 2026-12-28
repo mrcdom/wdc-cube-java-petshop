@@ -6,6 +6,7 @@ import java.util.List;
 
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.CubePlace;
+import br.com.wdc.petshop.presentation.Coded;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.component.periodpicker.Period;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
@@ -20,8 +21,8 @@ public class DashboardKeys extends RestrictedKeys {
 
     public static final CubePlace PLACE = RestrictedKeys.PLACE.child("dashboard", DashboardPresenter::new);
 
-    /** The cards, in the order of the "Add card" menu: every one, by default. */
-    public static final List<String> CARDS = List.of("schedule", "sales", "goals", "campaigns", "products", "alerts");
+    /** The cards by default: every one, in the order of the "Add card" menu. */
+    public static final List<DashboardCardKind> CARDS = List.of(DashboardCardKind.values());
 
     public static final Period DEFAULT_PERIOD = Period.DAYS30;
 
@@ -42,17 +43,16 @@ public class DashboardKeys extends RestrictedKeys {
     }
 
     public Period period() {
-        var period = Period.of(intent().getParameterAsString(P.PERIOD, null));
-        return period == null ? DEFAULT_PERIOD : period;
+        return Coded.of(Period.class, intent().getParameterAsString(P.PERIOD, null), DEFAULT_PERIOD);
     }
 
     public DashboardKeys withPeriod(Period period) {
-        intent().setParameter(P.PERIOD, period == null || period == DEFAULT_PERIOD ? null : period.code());
+        intent().setParameter(P.PERIOD, Coded.inAddress(period, DEFAULT_PERIOD));
         return this;
     }
 
     /** The known ones, without repeats, in the order asked. */
-    public List<String> cards() {
+    public List<DashboardCardKind> cards() {
         var text = intent().getParameterAsString(P.CARDS, null);
         if (text == null) {
             return CARDS;
@@ -60,18 +60,21 @@ public class DashboardKeys extends RestrictedKeys {
         if (NONE.equals(text)) {
             return List.of();
         }
-        var known = new LinkedHashSet<String>();
+        var known = new LinkedHashSet<DashboardCardKind>();
         for (var code : text.split(",")) {
-            if (CARDS.contains(code.trim())) {
-                known.add(code.trim());
+            var card = Coded.of(DashboardCardKind.class, code);
+            if (card != null) {
+                known.add(card);
             }
         }
         return known.isEmpty() ? CARDS : List.copyOf(new ArrayList<>(known));
     }
 
-    public DashboardKeys withCards(List<String> cards) {
+    public DashboardKeys withCards(List<DashboardCardKind> cards) {
         intent().setParameter(P.CARDS, cards == null || cards.equals(CARDS) ? null
-                : cards.isEmpty() ? NONE : String.join(",", cards));
+                : cards.isEmpty() ? NONE : String.join(",", cards.stream()
+                        .map(DashboardCardKind::code)
+                        .toList()));
         return this;
     }
 }

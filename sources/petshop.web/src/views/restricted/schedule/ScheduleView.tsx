@@ -27,6 +27,7 @@ import {
   weekLabel,
 } from "./labels"
 import Sel from "./schedule-sel"
+import { ScheduleSpan } from "@root/generated/contract/presenter/restricted/schedule/ScheduleSpan"
 
 export type ScheduleEvents = Pick<
   ScheduleEmitter,
@@ -157,7 +158,7 @@ export function ScheduleScreen(props: { scope: ScheduleState; send: ScheduleEven
   const dayStart = () => s.dayStart ?? 8 * 60
   const dayEnd = () => s.dayEnd ?? 18 * 60
   const shownDate = () => s.date ?? s.today ?? ""
-  const week = () => s.view === "week"
+  const week = () => s.view === ScheduleSpan.WEEK
   const hours = () => {
     const list: number[] = []
     for (let m = Math.ceil(dayStart() / 60) * 60; m < dayEnd(); m += 60) list.push(m)
@@ -196,10 +197,10 @@ export function ScheduleScreen(props: { scope: ScheduleState; send: ScheduleEven
         <Segmented
           ariaLabel={t("schedule.bar.viewLabel")}
           options={[
-            { value: "day", label: t("schedule.bar.day") },
-            { value: "week", label: t("schedule.bar.weekView") },
+            { value: ScheduleSpan.DAY, label: t("schedule.bar.day") },
+            { value: ScheduleSpan.WEEK, label: t("schedule.bar.weekView") },
           ]}
-          value={s.view ?? "day"}
+          value={s.view ?? ScheduleSpan.DAY}
           onChange={(value) => send.onPickView(value)}
         />
         <Button onClick={() => send.onToggleReminders()}>{remindersLabel()}</Button>

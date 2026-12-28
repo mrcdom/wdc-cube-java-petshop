@@ -108,7 +108,7 @@ public abstract class PetRecordPresenter extends AbstractCubePresenter<PetshopAp
             }
         }
         keys.showInParent(s);
-        activate(petId == null ? "data" : keys.recordTab());
+        activate(petId == null ? PetTab.DATA : keys.recordTab());
         return true;
     }
 
@@ -154,7 +154,7 @@ public abstract class PetRecordPresenter extends AbstractCubePresenter<PetshopAp
         }
         // the pet entered the address: written over the entry, Back skips the empty form
         this.app.replaceHistoryEntry();
-        activate("photos");
+        activate(PetTab.PHOTOS);
     }
 
     /** The pet changed (its data, weighings, photos): the header and the tabs follow, and the host is told. */
@@ -169,7 +169,7 @@ public abstract class PetRecordPresenter extends AbstractCubePresenter<PetshopAp
     /** The vaccines were saved: the summary's next dose follows. */
     public void vaccinesSaved(long petId, List<VaccineRow> vaccines) {
         if (this.scope.tabs.get()
-                .get("summary") instanceof PetSummaryTabPresenter summary) {
+                .get(PetTab.SUMMARY) instanceof PetSummaryTabPresenter summary) {
             summary.vaccinesChanged(petId, vaccines);
         }
     }
@@ -187,7 +187,7 @@ public abstract class PetRecordPresenter extends AbstractCubePresenter<PetshopAp
         s.header.set(null);
         s.error.clear();
         load(petId);
-        activate("summary");
+        activate(PetTab.SUMMARY);
     }
 
     /** Back to where the record was opened from (the Data tab of a new pet gives up). */
@@ -197,9 +197,8 @@ public abstract class PetRecordPresenter extends AbstractCubePresenter<PetshopAp
 
     // :: Events
 
-    private void onSelectTab(String tab) {
-        if (tab == null || this.scope.petId.get() == null || !PetRecordKeys.TABS.contains(tab) || tab.equals(
-                this.scope.recordTab.get())) {
+    private void onSelectTab(PetTab tab) {
+        if (tab == null || this.scope.petId.get() == null || tab == this.scope.recordTab.get()) {
             return;
         }
         // a tab is no stop of its own for Back: the record is one entry (marked before the address changes)
@@ -227,20 +226,20 @@ public abstract class PetRecordPresenter extends AbstractCubePresenter<PetshopAp
 
     // :: Tabs
 
-    private void activate(String name) {
+    private void activate(PetTab name) {
         var s = this.scope;
         var tab = s.tabs.get()
                 .get(name);
         var created = tab == null || ((ChildPresenter<?, ?, ?>) tab).isReleased();
         if (created) {
             tab = switch (name) {
-            case "data" -> new PetDataTabPresenter(this);
-            case "vaccines" -> new PetVaccinesTabPresenter(this);
-            case "medical_notes" -> new PetNotesTabPresenter(this);
-            case "weight" -> new PetWeightTabPresenter(this);
-            case "pedigree" -> new PetPedigreeTabPresenter(this);
-            case "photos" -> new PetPhotosTabPresenter(this);
-            default -> new PetSummaryTabPresenter(this);
+            case SUMMARY -> new PetSummaryTabPresenter(this);
+            case DATA -> new PetDataTabPresenter(this);
+            case VACCINES -> new PetVaccinesTabPresenter(this);
+            case MEDICAL_NOTES -> new PetNotesTabPresenter(this);
+            case WEIGHT -> new PetWeightTabPresenter(this);
+            case PEDIGREE -> new PetPedigreeTabPresenter(this);
+            case PHOTOS -> new PetPhotosTabPresenter(this);
             };
             var tabs = new LinkedHashMap<>(s.tabs.get());
             tabs.put(name, tab);

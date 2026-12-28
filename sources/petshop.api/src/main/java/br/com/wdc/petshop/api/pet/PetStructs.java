@@ -94,10 +94,10 @@ public final class PetStructs {
         /** A breed that does not exist, or of another species. */
         BREED_NOT_OF_SPECIES(400, "The breed is not of the species."),
 
-        /** A size not among SIZES. */
+        /** No size: one of AnimalSize's. */
         INVALID_SIZE(400, "The size is S, M, L or XL."),
 
-        /** A sex other than M or F. */
+        /** No sex: M or F. */
         INVALID_SEX(400, "The sex is M or F."),
 
         /** The coat over 40 letters, or the allergies over 200 (its param {@code field}). */

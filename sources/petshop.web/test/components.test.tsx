@@ -13,11 +13,12 @@ import { t } from "@root/i18n"
 import { click, draw, field, recorder, type } from "./support"
 import GlobalSel from "@root/global-sel"
 import ComponentSel from "@root/views/component/component-sel"
+import { Period } from "@root/generated/contract/component/periodpicker/Period"
 
-const ALL_PERIODS = ["today", "7d", "30d", "month", "90d", "6m"]
+const ALL_PERIODS = Object.values(Period)
 
 describe("the period picker", () => {
-  test("words each period by its code", () => {
+  test("words each period by its name", () => {
     expect(ALL_PERIODS.map(periodLabel)).toEqual([
       t("components.period.today"),
       t("components.period.days7"),
@@ -30,7 +31,7 @@ describe("the period picker", () => {
 
   test("shows the period, and sends the one the user picks", () => {
     const { send, sent } = recorder<PeriodPickerEvents>()
-    const scope: PeriodPickerState = { period: "30d", options: ALL_PERIODS }
+    const scope: PeriodPickerState = { period: Period.DAYS30, options: ALL_PERIODS }
     const host = draw(() => <PeriodPickerScreen scope={scope} send={send} />)
     const trigger = host.querySelector("button") as HTMLButtonElement
     expect(trigger.textContent).toContain(t("components.period.days30"))
@@ -43,12 +44,12 @@ describe("the period picker", () => {
     )
     option?.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, button: 0, pointerType: "mouse" }))
     flush()
-    expect(sent).toEqual([{ event: "onPick", args: ["7d"] }])
+    expect(sent).toEqual([{ event: "onPick", args: [Period.DAYS7] }])
   })
 
   test("offers only the periods the owner accepts", () => {
     const { send } = recorder<PeriodPickerEvents>()
-    const host = draw(() => <PeriodPickerScreen scope={{ period: "today", options: ["today", "7d"] }} send={send} />)
+    const host = draw(() => <PeriodPickerScreen scope={{ period: Period.TODAY, options: [Period.TODAY, Period.DAYS7] }} send={send} />)
     const trigger = host.querySelector("button") as HTMLButtonElement
     trigger.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0, pointerType: "mouse" }))
     flush()

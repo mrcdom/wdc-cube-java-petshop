@@ -12,12 +12,13 @@ import { formatDateTime, formatMoney } from "@root/format"
 import { t, tm } from "@root/i18n"
 import { methodLabel, saleStatusLabel, visitStatusLabel } from "./labels"
 import Sel from "./customers-sel"
+import { HistoryKind } from "@root/generated/contract/presenter/restricted/customers/detail/HistoryKind"
 
 export type CustomerHistoryTabEvents = Pick<CustomerHistoryTabEmitter, "onRetry">
 
 /** What an event was: "Rex: Bath, Grooming (Davi)", or "3 items · Pix, cash". */
 export function describe(event: HistoryEvent): string {
-  if (event.kind === "visit") {
+  if (event.kind === HistoryKind.VISIT) {
     const who = event.professionalName ? ` (${event.professionalName})` : ""
     return `${event.petName ?? ""}: ${(event.serviceNames ?? []).join(", ")}${who}`
   }
@@ -32,8 +33,8 @@ const columns = (): GridColumn<HistoryEvent>[] => [
     header: t("customers.history.columns.kind"),
     width: "120px",
     cell: (e) => (
-      <strong class={e.kind === "sale" ? Sel.textInfo : Sel.textOk}>
-        {e.kind === "sale" ? t("customers.history.sale") : t("customers.history.visit")}
+      <strong class={e.kind === HistoryKind.SALE ? Sel.textInfo : Sel.textOk}>
+        {e.kind === HistoryKind.SALE ? t("customers.history.sale") : t("customers.history.visit")}
       </strong>
     ),
   },
@@ -47,7 +48,7 @@ const columns = (): GridColumn<HistoryEvent>[] => [
     id: "situation",
     header: t("customers.history.columns.situation"),
     width: "120px",
-    cell: (e) => (e.kind === "sale" ? saleStatusLabel(e.saleStatus) : visitStatusLabel(e.visitStatus)),
+    cell: (e) => (e.kind === HistoryKind.SALE ? saleStatusLabel(e.saleStatus) : visitStatusLabel(e.visitStatus)),
   },
   {
     id: "amount",

@@ -5,6 +5,9 @@ import java.util.Objects;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
 import br.com.wdc.petshop.i18n.Message;
+import br.com.wdc.petshop.presentation.Appearances.Density;
+import br.com.wdc.petshop.presentation.Appearances.FontFamily;
+import br.com.wdc.petshop.presentation.Appearances.Theme;
 
 /**
  * What the page draws ({@link RootPresenter}): the door (the sign-in) or the store's shell; a dialog place over it (the
@@ -39,17 +42,17 @@ public class RootScope extends Scope {
     /** The reader's appearance: what the page applies */
     public static final class Appearance {
 
-        /** light, dark or system */
-        public String theme;
+        /** The colours */
+        public Theme theme;
 
-        /** comfortable or compact */
-        public String density;
+        /** How close the elements sit */
+        public Density density;
 
         /** The interface's font size in pixels; 0: the theme's */
         public Integer fontSize;
 
-        /** theme, arial, verdana, georgia or trebuchet */
-        public String fontFamily;
+        /** The font */
+        public FontFamily fontFamily;
 
         /** The language chosen (pt-BR, en-US, it-IT); null: the browser's */
         public String language;
@@ -57,7 +60,7 @@ public class RootScope extends Scope {
         public Appearance() {
         }
 
-        public Appearance(String theme, String density, Integer fontSize, String fontFamily, String language) {
+        public Appearance(Theme theme, Density density, Integer fontSize, FontFamily fontFamily, String language) {
             this.theme = theme;
             this.density = density;
             this.fontSize = fontSize;

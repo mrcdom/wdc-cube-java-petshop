@@ -16,6 +16,8 @@ import { periodLabel } from "../../component/PeriodPickerView"
 import { Frame, Ring, linkAction, type FrameEvents } from "./parts"
 import Sel from "./dashboard-sel"
 import ProductsSel from "@root/views/restricted/products/products-sel"
+import { DashboardCardKind } from "@root/generated/contract/presenter/restricted/dashboard/DashboardCardKind"
+import { Period } from "@root/generated/contract/component/periodpicker/Period"
 
 const dayMonthFormat = new Intl.DateTimeFormat(LANGUAGE, { day: "2-digit", month: "2-digit" })
 
@@ -59,7 +61,7 @@ export function ScheduleCardScreen(props: { scope: ScheduleCardState; send: Sche
     ],
   })
   return (
-    <Frame id="schedule" card={s} send={props.send} class={Sel.wide} action={linkAction(t("dashboard.schedule.open"), () => props.send.onOpenSchedule())}>
+    <Frame id={DashboardCardKind.SCHEDULE} card={s} send={props.send} class={Sel.wide} action={linkAction(t("dashboard.schedule.open"), () => props.send.onOpenSchedule())}>
       <div class={Sel.agendaCard}>
         <div class={Sel.agendaCardGauge}>
           <Chart option={gauge()} height={150} ariaLabel={t("dashboard.schedule.occupancyAria", { percent: String(percent()) })} />
@@ -111,7 +113,7 @@ export type SalesCardEvents = Pick<SalesCardEmitter, keyof FrameEvents | "onOpen
 export function SalesCardScreen(props: { scope: SalesCardState; send: SalesCardEvents }): Element {
   const s = props.scope
   const total = () => formatMoney((s.daily ?? []).reduce((sum, day) => sum + (day.revenue ?? 0), 0))
-  const period = () => periodLabel(s.period ?? "30d")
+  const period = () => periodLabel(s.period ?? Period.DAYS30)
   const option = (): ChartOption => ({
     grid: { left: 48, right: 8, top: 10, bottom: 24 },
     tooltip: {
@@ -143,7 +145,7 @@ export function SalesCardScreen(props: { scope: SalesCardState; send: SalesCardE
     ],
   })
   return (
-    <Frame id="sales" card={s} send={props.send} class={Sel.wide} action={linkAction(t("dashboard.sales.open"), () => props.send.onOpenSales())}>
+    <Frame id={DashboardCardKind.SALES} card={s} send={props.send} class={Sel.wide} action={linkAction(t("dashboard.sales.open"), () => props.send.onOpenSales())}>
       <div class={[Sel.kpis, Sel.dashboardKpis]}>
         <div class={Sel.kpi}>
           <strong>{formatMoney(s.revenue)}</strong>
@@ -181,7 +183,7 @@ export function GoalCardScreen(props: { scope: GoalCardState; send: GoalCardEven
   const achieved = () => s.achieved ?? 0
   const remaining = () => monthly() - achieved()
   return (
-    <Frame id="goals" card={s} send={props.send}>
+    <Frame id={DashboardCardKind.GOALS} card={s} send={props.send}>
       <div class={Sel.goal}>
         <Ring ratio={monthly() ? achieved() / monthly() : 0} label={ratioLabel(monthly(), achieved())} />
         <div class={[Sel.flexCol, Sel.gap12, Sel.goalText]}>
@@ -214,7 +216,7 @@ export function CampaignsCardScreen(props: { scope: CampaignsCardState; send: Ca
   const timer = setInterval(() => !paused() && banners().length > 1 && setIndex((i) => (i + 1) % banners().length), BANNER_MS)
   onCleanup(() => clearInterval(timer))
   return (
-    <Frame id="campaigns" card={s} send={props.send}>
+    <Frame id={DashboardCardKind.CAMPAIGNS} card={s} send={props.send}>
       <Show when={banners().length} fallback={<p class={Sel.textSecondary}>{t("dashboard.campaigns.empty")}</p>}>
         <div
           class={Sel.carousel}
@@ -263,7 +265,7 @@ export type ProductsCardEvents = Pick<ProductsCardEmitter, keyof FrameEvents | "
 export function ProductsCardScreen(props: { scope: ProductsCardState; send: ProductsCardEvents }): Element {
   const s = props.scope
   return (
-    <Frame id="products" card={s} send={props.send}>
+    <Frame id={DashboardCardKind.PRODUCTS} card={s} send={props.send}>
       <Show when={s.products?.length} fallback={<p class={Sel.textSecondary}>{t("dashboard.products.empty")}</p>}>
         <div class={[ProductsSel.tagCloud, Sel.cloud]}>
           <For each={s.products ?? []}>
@@ -298,7 +300,7 @@ export type AlertsCardEvents = Pick<AlertsCardEmitter, keyof FrameEvents | "onOp
 export function AlertsCardScreen(props: { scope: AlertsCardState; send: AlertsCardEvents }): Element {
   const s = props.scope
   return (
-    <Frame id="alerts" card={s} send={props.send} action={linkAction(t("dashboard.alerts.open"), () => props.send.onOpenStock())}>
+    <Frame id={DashboardCardKind.ALERTS} card={s} send={props.send} action={linkAction(t("dashboard.alerts.open"), () => props.send.onOpenStock())}>
       <Show when={s.lowStock || s.expiring} fallback={<p class={Sel.ok}>{t("dashboard.alerts.ok")}</p>}>
         <ul class={Sel.alerts}>
           <li class={s.lowStock ? Sel.alertWarn : undefined}>{t("dashboard.alerts.lowStock", { count: String(s.lowStock ?? 0) })}</li>

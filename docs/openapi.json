@@ -2685,9 +2685,10 @@
         }, {
           "name" : "period",
           "in" : "query",
-          "description" : "today, 7d, 30d, month, 90d or 6m; 30d when absent",
+          "description" : "The period, ending today; DAYS30 when absent",
           "schema" : {
-            "type" : "string"
+            "type" : "string",
+            "enum" : [ "TODAY", "DAYS7", "DAYS30", "MONTH", "DAYS90", "MONTHS6" ]
           }
         } ],
         "responses" : {
@@ -5455,9 +5456,10 @@
         }, {
           "name" : "period",
           "in" : "query",
-          "description" : "today, 7d, 30d, month, 90d or 6m; 90d when absent",
+          "description" : "The period, ending today; DAYS90 when absent",
           "schema" : {
-            "type" : "string"
+            "type" : "string",
+            "enum" : [ "TODAY", "DAYS7", "DAYS30", "MONTH", "DAYS90", "MONTHS6" ]
           }
         }, {
           "name" : "product",
@@ -5661,9 +5663,10 @@
         }, {
           "name" : "period",
           "in" : "query",
-          "description" : "today, 7d, 30d, month, 90d or 6m; 30d when absent",
+          "description" : "The period, ending today; DAYS30 when absent",
           "schema" : {
-            "type" : "string"
+            "type" : "string",
+            "enum" : [ "TODAY", "DAYS7", "DAYS30", "MONTH", "DAYS90", "MONTHS6" ]
           }
         } ],
         "responses" : {
@@ -5749,9 +5752,10 @@
         "parameters" : [ {
           "name" : "period",
           "in" : "query",
-          "description" : "today, 7d, 30d, month, 90d or 6m; 30d when absent",
+          "description" : "The period, ending today; DAYS30 when absent",
           "schema" : {
-            "type" : "string"
+            "type" : "string",
+            "enum" : [ "TODAY", "DAYS7", "DAYS30", "MONTH", "DAYS90", "MONTHS6" ]
           }
         } ],
         "responses" : {
@@ -5830,10 +5834,11 @@
         "parameters" : [ {
           "name" : "name",
           "in" : "path",
-          "description" : "One of TREES",
+          "description" : "The tree",
           "required" : true,
           "schema" : {
-            "type" : "string"
+            "type" : "string",
+            "enum" : [ "CATALOG", "TOP_PRODUCTS", "STOCK_VALUE", "PETS_BY_SPECIES", "SERVICE_REVENUE" ]
           }
         }, {
           "name" : "unit",
@@ -5847,9 +5852,10 @@
         }, {
           "name" : "period",
           "in" : "query",
-          "description" : "today, 7d, 30d, month, 90d or 6m; 30d when absent",
+          "description" : "The period, ending today; DAYS30 when absent",
           "schema" : {
-            "type" : "string"
+            "type" : "string",
+            "enum" : [ "TODAY", "DAYS7", "DAYS30", "MONTH", "DAYS90", "MONTHS6" ]
           }
         } ],
         "responses" : {
@@ -5901,16 +5907,6 @@
               }
             }
           },
-          "404" : {
-            "description" : "`report.TREE_NOT_FOUND`: No such report.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
           "500" : {
             "description" : "`api.INTERNAL`: Something went wrong on the server.",
             "content" : {
@@ -5954,9 +5950,10 @@
         }, {
           "name" : "period",
           "in" : "query",
-          "description" : "today, 7d, 30d, month, 90d or 6m; 30d when absent",
+          "description" : "The period, ending today; DAYS90 when absent",
           "schema" : {
-            "type" : "string"
+            "type" : "string",
+            "enum" : [ "TODAY", "DAYS7", "DAYS30", "MONTH", "DAYS90", "MONTHS6" ]
           }
         } ],
         "responses" : {
@@ -6054,9 +6051,10 @@
         }, {
           "name" : "period",
           "in" : "query",
-          "description" : "A period ending today: today, 7d, 30d, month, 90d or 6m",
+          "description" : "A period ending today",
           "schema" : {
-            "type" : "string"
+            "type" : "string",
+            "enum" : [ "TODAY", "DAYS7", "DAYS30", "MONTH", "DAYS90", "MONTHS6" ]
           }
         }, {
           "name" : "from",
@@ -6334,9 +6332,10 @@
         }, {
           "name" : "period",
           "in" : "query",
-          "description" : "A period ending today: today, 7d, 30d, month, 90d or 6m",
+          "description" : "A period ending today",
           "schema" : {
-            "type" : "string"
+            "type" : "string",
+            "enum" : [ "TODAY", "DAYS7", "DAYS30", "MONTH", "DAYS90", "MONTHS6" ]
           }
         }, {
           "name" : "from",
@@ -13146,7 +13145,8 @@
           },
           "kind" : {
             "type" : "string",
-            "description" : "root, category, product, serviceCategory, service, size, species or breed"
+            "description" : "What it stands for",
+            "enum" : [ "ROOT", "CATEGORY", "PRODUCT", "SERVICE_CATEGORY", "SERVICE", "SIZE", "SPECIES", "BREED" ]
           },
           "name" : {
             "type" : "string",

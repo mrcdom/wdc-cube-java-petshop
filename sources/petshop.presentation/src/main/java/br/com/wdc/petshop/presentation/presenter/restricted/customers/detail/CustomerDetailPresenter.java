@@ -21,8 +21,8 @@ import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.customers.detail.CustomerDetailScope.Card;
 import br.com.wdc.petshop.presentation.presenter.restricted.customers.detail.delete.CustomerDeleteKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.customers.detail.pet.CustomerPetKeys;
-import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.PetRecordHost;
 import br.com.wdc.petshop.presentation.presenter.restricted.customers.list.CustomerListKeys;
+import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.PetRecordHost;
 
 /**
  * A customer's record: the header and the tabs (Data, Pets, History), each a child of its own, kept while the customer
@@ -128,7 +128,7 @@ public class CustomerDetailPresenter extends AbstractCubePresenter<PetshopApplic
     @Override
     public void petSaved(PetRow pet) {
         if (this.scope.tabs.get()
-                .get("pets") instanceof CustomerPetsTabPresenter pets) {
+                .get(CustomerDetailTab.PETS) instanceof CustomerPetsTabPresenter pets) {
             pets.refresh();
         }
         var customerId = this.scope.customer.get();
@@ -139,15 +139,14 @@ public class CustomerDetailPresenter extends AbstractCubePresenter<PetshopApplic
 
     // :: Events
 
-    private void onSelectTab(String tab) {
+    private void onSelectTab(CustomerDetailTab tab) {
         // with the pet record open, a tab leads back to the customer's record, in place of the pet's
-        if (tab != null && this.scope.child.get() != null && CustomerDetailKeys.TABS.contains(tab)) {
+        if (tab != null && this.scope.child.get() != null) {
             new CustomerDetailKeys(this.app).withTab(tab)
                     .flipReplacing();
             return;
         }
-        if (tab == null || !CustomerDetailKeys.TABS.contains(tab) || tab.equals(this.scope.tab.get())
-                || this.scope.customer.get() == null) {
+        if (tab == null || tab == this.scope.tab.get() || this.scope.customer.get() == null) {
             return;
         }
         // a tab is no stop of its own for Back: the record is one entry (marked before the address changes)
@@ -175,15 +174,15 @@ public class CustomerDetailPresenter extends AbstractCubePresenter<PetshopApplic
 
     // :: Tabs
 
-    private void activate(String name) {
+    private void activate(CustomerDetailTab name) {
         var tab = this.scope.tabs.get()
                 .get(name);
         var created = tab == null || ((ChildPresenter<?, ?, ?>) tab).isReleased();
         if (created) {
             tab = switch (name) {
-            case "pets" -> new CustomerPetsTabPresenter(this);
-            case "history" -> new CustomerHistoryTabPresenter(this);
-            default -> new CustomerDataTabPresenter(this);
+            case DATA -> new CustomerDataTabPresenter(this);
+            case PETS -> new CustomerPetsTabPresenter(this);
+            case HISTORY -> new CustomerHistoryTabPresenter(this);
             };
             var tabs = new LinkedHashMap<>(this.scope.tabs.get());
             tabs.put(name, tab);

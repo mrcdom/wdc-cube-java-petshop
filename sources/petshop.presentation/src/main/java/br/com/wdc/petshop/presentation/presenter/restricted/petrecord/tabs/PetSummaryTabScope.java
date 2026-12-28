@@ -16,10 +16,10 @@ public class PetSummaryTabScope extends Scope {
     /** The pet; {@code null} until it comes. */
     public final Prop<Facts> pet = prop();
 
-    /** How the vaccines stand: {@code loading}, {@code failed}, {@code none}, {@code noPending} or {@code next}. */
-    public final Prop<String> vaccines = prop("loading");
+    /** How the vaccines stand. */
+    public final Prop<VaccineSummary> vaccines = prop(VaccineSummary.LOADING);
 
-    /** The next dose's vaccine, when {@link #vaccines} is {@code next}. */
+    /** The next dose's vaccine, when {@link #vaccines} is {@code NEXT}. */
     public final Prop<String> nextVaccine = prop();
 
     /** The next dose's day, {@code YYYY-MM-DD}. */
@@ -27,6 +27,25 @@ public class PetSummaryTabScope extends Scope {
 
     /** The next dose is past. */
     public final Prop<Boolean> overdue = prop(false);
+
+    /** How a pet's vaccines stand, as the summary says it. */
+    public enum VaccineSummary {
+
+        /** On their way. */
+        LOADING,
+
+        /** They did not come. */
+        FAILED,
+
+        /** None recorded. */
+        NONE,
+
+        /** Recorded, none to come. */
+        NO_PENDING,
+
+        /** A dose to come: the next one's vaccine and day. */
+        NEXT;
+    }
 
     /** The pet as the summary shows it: the view words the codes, the age and the weight. */
     public static final class Facts {

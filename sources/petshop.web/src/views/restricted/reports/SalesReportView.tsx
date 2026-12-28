@@ -9,13 +9,14 @@ import { t } from "@root/i18n"
 import { axisStyle, count, dayMonth, methodLabel, percent, reaisAxis } from "./labels"
 import { TabFrame } from "./parts"
 import Sel from "./reports-sel"
+import { SalesMetric } from "@root/generated/contract/presenter/restricted/reports/SalesMetric"
 
 export type SalesReportEvents = Pick<SalesReportEmitter, "onMetric" | "onRetry">
 
 export function SalesReportScreen(props: { scope: SalesReportState; send: SalesReportEvents }): Element {
   const s = props.scope
   const total = () => s.total ?? 0
-  const sellerLabel = (value: number) => (s.metric === "sales" ? count(value, "sales") : formatMoney(value))
+  const sellerLabel = (value: number) => (s.metric === SalesMetric.SALES ? count(value, "sales") : formatMoney(value))
   const methodText = (value: number) => `${formatMoney(value)} (${percent(value, total())})`
   const lines = (): ChartOption => ({
     grid: { left: 52, right: 16, top: 36, bottom: 28 },
@@ -86,10 +87,10 @@ export function SalesReportScreen(props: { scope: SalesReportState; send: SalesR
             <Segmented
               ariaLabel={t("reports.sales.metric")}
               options={[
-                { value: "revenue", label: t("reports.sales.revenue") },
-                { value: "sales", label: t("reports.sales.count") },
+                { value: SalesMetric.REVENUE, label: t("reports.sales.revenue") },
+                { value: SalesMetric.SALES, label: t("reports.sales.count") },
               ]}
-              value={s.metric ?? "revenue"}
+              value={s.metric ?? SalesMetric.REVENUE}
               onChange={(value) => props.send.onMetric(value)}
             />
           }

@@ -1,5 +1,6 @@
 package br.com.wdc.petshop.api.sale;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
 
@@ -27,15 +28,51 @@ public final class SaleStructs {
     /** Who refunds a paid sale. */
     public static final Set<Profile> REFUNDERS = Set.of(Profile.MANAGER);
 
-    /** The periods a query ends today with. */
-    public static final List<String> PERIODS = List.of("today", "7d", "30d", "month", "90d", "6m");
-
     /** The fields the sales sort by. */
     public static final List<String> SORT_FIELDS = List.of("id", "at", "total", "sellerName", "customerName",
             "unitName",
             "itemCount", "status");
 
     private SaleStructs() {
+    }
+
+    /** The days a list of sales covers, from today back. */
+    @Schema(description = "The days a list of sales covers, from today back")
+    public enum SalePeriod {
+
+        /** Today. */
+        TODAY,
+
+        /** The last 7 days, today included. */
+        DAYS7,
+
+        /** The last 30 days, today included. */
+        DAYS30,
+
+        /** The month so far. */
+        MONTH,
+
+        /** The last 90 days, today included. */
+        DAYS90,
+
+        /** The last 6 months, today included. */
+        MONTHS6;
+
+        public static final JsonCodec<SalePeriod> CODEC = Codecs.enumOf(SalePeriod::valueOf);
+
+        public static final ParamType<SalePeriod> PARAM = ParamType.enumOf(values(), SalePeriod::valueOf);
+
+        /** Its first day, the period ending {@code today}. */
+        public LocalDate firstDay(LocalDate today) {
+            return switch (this) {
+            case TODAY -> today;
+            case DAYS7 -> today.minusDays(6);
+            case DAYS30 -> today.minusDays(29);
+            case MONTH -> today.withDayOfMonth(1);
+            case DAYS90 -> today.minusDays(89);
+            case MONTHS6 -> today.minusDays(182);
+            };
+        }
     }
 
     /** What a sale's item is. */

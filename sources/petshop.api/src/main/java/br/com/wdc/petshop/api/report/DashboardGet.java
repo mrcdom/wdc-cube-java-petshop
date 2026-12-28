@@ -16,6 +16,7 @@ import br.com.wdc.framework.api.ParamType;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import br.com.wdc.petshop.api.file.FileStructs.FileSummary;
+import br.com.wdc.petshop.api.report.ReportStructs.ReportPeriod;
 import br.com.wdc.petshop.api.visit.VisitStructs.VisitRow;
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -31,13 +32,13 @@ public final class DashboardGet implements ApiAction<DashboardGet.Outcome> {
 
     private final Long unitId;
 
-    private final String period;
+    private final ReportPeriod period;
 
     public DashboardGet() {
         this(null, null);
     }
 
-    private DashboardGet(Long unitId, String period) {
+    private DashboardGet(Long unitId, ReportPeriod period) {
         this.unitId = unitId;
         this.period = period;
     }
@@ -51,12 +52,12 @@ public final class DashboardGet implements ApiAction<DashboardGet.Outcome> {
         return unitId;
     }
 
-    /** today, 7d, 30d, month, 90d or 6m; 30d when absent. */
-    public DashboardGet withPeriod(String period) {
+    /** The period, ending today; DAYS30 when absent. */
+    public DashboardGet withPeriod(ReportPeriod period) {
         return new DashboardGet(unitId, period);
     }
 
-    public String period() {
+    public ReportPeriod period() {
         return period;
     }
 
@@ -557,8 +558,8 @@ public final class DashboardGet implements ApiAction<DashboardGet.Outcome> {
 
         private final ActionParam<Long> unitId = query("unit", ParamType.LONG,
                 "The unit; every one of the user's when absent").atLeast(1);
-        private final ActionParam<String> period = query("period", ParamType.STRING,
-                "today, 7d, 30d, month, 90d or 6m; 30d when absent");
+        private final ActionParam<ReportPeriod> period = query("period", ReportPeriod.PARAM,
+                "The period, ending today; DAYS30 when absent");
 
         private Contract() {
             super(HttpMethod.GET, "/dashboard", "report",

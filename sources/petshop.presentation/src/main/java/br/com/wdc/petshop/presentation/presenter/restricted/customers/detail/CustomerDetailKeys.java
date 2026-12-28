@@ -1,10 +1,9 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.customers.detail;
 
-import java.util.List;
-
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.CubePlace;
 import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerRow;
+import br.com.wdc.petshop.presentation.Coded;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.customers.CustomersKeys;
 
@@ -15,9 +14,6 @@ public class CustomerDetailKeys extends CustomersKeys {
 
     public static final CubePlace PLACE = CustomersKeys.PLACE.child("customers-detail",
             CustomerDetailPresenter::new);
-
-    /** The record's tabs, in the bar's order: the first is the default, and stays out of the address. */
-    public static final List<String> TABS = List.of("data", "pets", "history");
 
     private static final class P {
         static final String CUSTOMER = PREFIX + "-customer";
@@ -54,14 +50,13 @@ public class CustomerDetailKeys extends CustomersKeys {
         return this;
     }
 
-    /** One of {@link #TABS}. */
-    public String tab() {
-        var tab = intent().getParameterAsString(P.TAB, null);
-        return tab != null && TABS.contains(tab) ? tab : TABS.get(0);
+    /** The tab on show; the first when the address names none. */
+    public CustomerDetailTab tab() {
+        return Coded.of(CustomerDetailTab.class, intent().getParameterAsString(P.TAB, null), CustomerDetailTab.DATA);
     }
 
-    public CustomerDetailKeys withTab(String tab) {
-        intent().setParameter(P.TAB, tab == null || tab.equals(TABS.get(0)) ? null : tab);
+    public CustomerDetailKeys withTab(CustomerDetailTab tab) {
+        intent().setParameter(P.TAB, Coded.inAddress(tab, CustomerDetailTab.DATA));
         return this;
     }
 

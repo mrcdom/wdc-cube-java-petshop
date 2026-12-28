@@ -20,6 +20,7 @@ import { formatNumber } from "@root/format"
 import { t, tm } from "@root/i18n"
 import { SITUATIONS, SPECIES, STATUS_TONES, audienceSituationLabel, situationLabel, speciesLabel, statusLabel } from "./labels"
 import Sel from "./campaigns-sel"
+import { CampaignEditorTab } from "@root/generated/contract/presenter/restricted/campaigns/editor/CampaignEditorTab"
 
 export type CampaignEditorEvents = Pick<
   CampaignEditorEmitter,
@@ -103,11 +104,11 @@ export function CampaignEditorScreen(props: { scope: CampaignEditorState; send: 
         <TabBar
           ariaLabel={t("campaigns.editor.tabs")}
           tabs={[
-            { value: "content", label: t("campaigns.editor.tabContent") },
-            { value: "audience", label: t("campaigns.editor.tabAudience") },
-            { value: "preview", label: t("campaigns.editor.tabPreview") },
+            { value: CampaignEditorTab.CONTENT, label: t("campaigns.editor.tabContent") },
+            { value: CampaignEditorTab.AUDIENCE, label: t("campaigns.editor.tabAudience") },
+            { value: CampaignEditorTab.PREVIEW, label: t("campaigns.editor.tabPreview") },
           ]}
-          value={s.tab ?? "content"}
+          value={s.tab ?? CampaignEditorTab.CONTENT}
           onChange={(value) => send.onSelectTab(value)}
         />
         <Show when={s.message}>
@@ -116,7 +117,7 @@ export function CampaignEditorScreen(props: { scope: CampaignEditorState; send: 
           </p>
         </Show>
         <Show when={!s.loading} fallback={<p class={Sel.textSecondary}>{t("campaigns.editor.loading")}</p>}>
-          <Show when={(s.tab ?? "content") === "content"}>
+          <Show when={(s.tab ?? CampaignEditorTab.CONTENT) === CampaignEditorTab.CONTENT}>
             <TextField
               label={t("campaigns.editor.subject")}
               value={subject()}
@@ -137,7 +138,7 @@ export function CampaignEditorScreen(props: { scope: CampaignEditorState; send: 
               />
             </div>
           </Show>
-          <Show when={s.tab === "audience"}>
+          <Show when={s.tab === CampaignEditorTab.AUDIENCE}>
             <div class={Sel.formGrid}>
               <Select
                 class={Sel.formSpan4}
@@ -195,7 +196,7 @@ export function CampaignEditorScreen(props: { scope: CampaignEditorState; send: 
               />
             </Show>
           </Show>
-          <Show when={s.tab === "preview"}>
+          <Show when={s.tab === CampaignEditorTab.PREVIEW}>
             {/* no scripts: the e-mail is only read */}
             <iframe
               class={Sel.preview}

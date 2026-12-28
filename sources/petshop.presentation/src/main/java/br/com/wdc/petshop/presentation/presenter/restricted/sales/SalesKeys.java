@@ -6,6 +6,7 @@ import java.util.List;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.CubePlace;
 import br.com.wdc.petshop.api.sale.SaleStructs.PaymentMethod;
+import br.com.wdc.petshop.presentation.Coded;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.component.periodpicker.Period;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
@@ -59,12 +60,11 @@ public class SalesKeys extends RestrictedKeys {
     }
 
     public Period period() {
-        var period = Period.of(intent().getParameterAsString(P.PERIOD, null));
-        return period == null ? DEFAULT_PERIOD : period;
+        return Coded.of(Period.class, intent().getParameterAsString(P.PERIOD, null), DEFAULT_PERIOD);
     }
 
     public SalesKeys withPeriod(Period period) {
-        intent().setParameter(P.PERIOD, period == null || period == DEFAULT_PERIOD ? null : period.code());
+        intent().setParameter(P.PERIOD, Coded.inAddress(period, DEFAULT_PERIOD));
         return this;
     }
 

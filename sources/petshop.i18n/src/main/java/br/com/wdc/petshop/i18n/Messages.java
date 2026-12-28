@@ -488,11 +488,6 @@ public final class Messages {
         return Message.of(PetshopMessages.API_ERROR_REPORT_PRODUCT_NOT_FOUND);
     }
 
-    /** Report not found. */
-    public static Message apiErrorReportTreeNotFound() {
-        return Message.of(PetshopMessages.API_ERROR_REPORT_TREE_NOT_FOUND);
-    }
-
     /** The store is not one of yours. */
     public static Message apiErrorReportUnitNotYours() {
         return Message.of(PetshopMessages.API_ERROR_REPORT_UNIT_NOT_YOURS);

@@ -11,6 +11,7 @@ import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Blocks;
+import br.com.wdc.petshop.api.report.ReportStructs.ReportPeriod;
 import br.com.wdc.petshop.api.report.VisitWeeksGet;
 import br.com.wdc.petshop.api.report.VisitWeeksGet.VisitWeek;
 import br.com.wdc.petshop.domain.service.Service;
@@ -28,7 +29,7 @@ public final class VisitWeeksGetImpl implements ApiImpl<VisitWeeksGet, List<Visi
 
     @Override
     public List<VisitWeek> run(VisitWeeksGet action, ApiContext context) {
-        var scope = AuxReportScope.of(action.unitId(), action.period(), "90d", context);
+        var scope = AuxReportScope.of(action.unitId(), action.period(), ReportPeriod.DAYS90, context);
         var pv = ProjectionValues.INSTANCE;
         var categories = new HashMap<Long, ServiceCategory>();
         ServiceRepository.BEAN.get()

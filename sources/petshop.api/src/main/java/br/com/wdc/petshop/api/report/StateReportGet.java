@@ -12,9 +12,9 @@ import br.com.wdc.framework.api.ApiTiming;
 import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.JsonCodec;
-import br.com.wdc.framework.api.ParamType;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
+import br.com.wdc.petshop.api.report.ReportStructs.ReportPeriod;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /** The customers and the paid revenue of a period per state, over the user's units: the map. */
@@ -23,22 +23,22 @@ public final class StateReportGet implements ApiAction<StateReportGet.Outcome> {
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
-    private final String period;
+    private final ReportPeriod period;
 
     public StateReportGet() {
         this(null);
     }
 
-    private StateReportGet(String period) {
+    private StateReportGet(ReportPeriod period) {
         this.period = period;
     }
 
-    /** today, 7d, 30d, month, 90d or 6m; 30d when absent. */
-    public StateReportGet withPeriod(String period) {
+    /** The period, ending today; DAYS30 when absent. */
+    public StateReportGet withPeriod(ReportPeriod period) {
         return new StateReportGet(period);
     }
 
-    public String period() {
+    public ReportPeriod period() {
         return period;
     }
 
@@ -112,8 +112,8 @@ public final class StateReportGet implements ApiAction<StateReportGet.Outcome> {
     /** {@code GET /reports/states}. */
     public static final class Contract extends ActionContract<StateReportGet, List<StateRow>, Outcome> {
 
-        private final ActionParam<String> period = query("period", ParamType.STRING,
-                "today, 7d, 30d, month, 90d or 6m; 30d when absent");
+        private final ActionParam<ReportPeriod> period = query("period", ReportPeriod.PARAM,
+                "The period, ending today; DAYS30 when absent");
 
         private Contract() {
             super(HttpMethod.GET, "/reports/states", "report",

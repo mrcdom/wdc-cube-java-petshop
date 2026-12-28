@@ -16,6 +16,7 @@ import br.com.wdc.framework.api.ParamType;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import br.com.wdc.petshop.api.sale.SaleStructs.PaymentMethod;
+import br.com.wdc.petshop.api.sale.SaleStructs.SalePeriod;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleStatus;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleSummary;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -34,7 +35,7 @@ public final class SaleQuery implements ApiAction<SaleQuery.Outcome> {
 
     private final Long unitId;
 
-    private final String period;
+    private final SalePeriod period;
 
     private final String from;
 
@@ -60,7 +61,7 @@ public final class SaleQuery implements ApiAction<SaleQuery.Outcome> {
         this(null, null, null, null, null, null, null, null, null, null, null, null);
     }
 
-    private SaleQuery(Long unitId, String period, String from, String to, Long sellerId, PaymentMethod method, SaleStatus status,
+    private SaleQuery(Long unitId, SalePeriod period, String from, String to, Long sellerId, PaymentMethod method, SaleStatus status,
             Long customerId, String search, List<String> sort, Integer page, Integer size) {
         this.unitId = unitId;
         this.period = period;
@@ -85,12 +86,12 @@ public final class SaleQuery implements ApiAction<SaleQuery.Outcome> {
         return unitId;
     }
 
-    /** A period ending today: today, 7d, 30d, month, 90d or 6m. */
-    public SaleQuery withPeriod(String period) {
+    /** A period ending today. */
+    public SaleQuery withPeriod(SalePeriod period) {
         return new SaleQuery(unitId, period, from, to, sellerId, method, status, customerId, search, sort, page, size);
     }
 
-    public String period() {
+    public SalePeriod period() {
         return period;
     }
 
@@ -268,8 +269,8 @@ public final class SaleQuery implements ApiAction<SaleQuery.Outcome> {
 
         private final ActionParam<Long> unitId = query("unit", ParamType.LONG,
                 "Only the unit's; every one of the user's when absent").atLeast(1);
-        private final ActionParam<String> period = query("period", ParamType.STRING,
-                "A period ending today: today, 7d, 30d, month, 90d or 6m");
+        private final ActionParam<SalePeriod> period = query("period", SalePeriod.PARAM,
+                "A period ending today");
         private final ActionParam<String> from = query("from", ParamType.STRING,
                 "The first day, YYYY-MM-DD; prevails over the period");
         private final ActionParam<String> to = query("to", ParamType.STRING, "The last day, YYYY-MM-DD");

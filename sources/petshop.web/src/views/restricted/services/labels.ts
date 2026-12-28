@@ -1,7 +1,6 @@
 // The words of the services' codes, by the pet shop's rule for a code's segment (BATH_GROOMING → bathGrooming), and
 // a duration's ("1h 30min").
-import { t, type MessageKey } from "@root/i18n"
-import { segmentOf } from "../customers/labels"
+import { type MessageKey, segmentOf, t } from "@root/i18n"
 
 function wordOf(prefix: string, code: string | undefined): string {
   if (!code) return ""

@@ -1,9 +1,8 @@
 // The words of the stock's codes, by the pet shop's rule for a code's segment (OUT_OF_STOCK → outOfStock), and its
 // quantities.
-import { t, type MessageKey } from "@root/i18n"
+import { type MessageKey, segmentOf, t } from "@root/i18n"
 import { formatNumber } from "@root/format"
 import Sel from "./stock-sel"
-import { segmentOf } from "../customers/labels"
 
 function wordOf(prefix: string, code: string | undefined): string {
   if (!code) return ""

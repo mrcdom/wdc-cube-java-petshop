@@ -6,9 +6,10 @@ import { ProductDetailEmitter, type ProductDetailState } from "@root/generated/c
 import type { Level } from "@root/generated/contract/presenter/restricted/products/detail/Level"
 import { Badge, Button, Checkbox, DataGrid, Select, TabBar, TextField, type GridColumn, type Tone } from "@root/components/ui"
 import { formatDate, formatNumber } from "@root/format"
-import { LANGUAGE, t, tm, type MessageKey } from "@root/i18n"
+import { LANGUAGE, type MessageKey, segmentOf, t, tm } from "@root/i18n"
 import { stockStatusLabel } from "./labels"
 import Sel from "./products-sel"
+import { ProductDetailTab } from "@root/generated/contract/presenter/restricted/products/detail/ProductDetailTab"
 
 export type ProductDetailEvents = Pick<
   ProductDetailEmitter,
@@ -121,13 +122,13 @@ export function ProductDetailScreen(props: { scope: ProductDetailState; send: Pr
       <Show when={!isNew()}>
         <TabBar
           ariaLabel={t("products.detail.sections")}
-          tabs={(s.tabs ?? []).map((tab) => ({ value: tab, label: t(`products.detail.tabs.${tab}` as MessageKey) }))}
-          value={s.tab ?? "data"}
+          tabs={Object.values(ProductDetailTab).map((tab) => ({ value: tab, label: t(`products.detail.tabs.${segmentOf(tab)}` as MessageKey) }))}
+          value={s.tab ?? ProductDetailTab.DATA}
           onChange={(value) => send.onTab(value)}
         />
       </Show>
 
-      <Show when={s.tab === "data" || isNew()}>
+      <Show when={s.tab === ProductDetailTab.DATA || isNew()}>
         <section class={[Sel.card, s.loading && Sel.loading]} aria-busy={s.loading ? "true" : "false"}>
           <div class={Sel.formGrid}>
             <TextField
@@ -222,7 +223,7 @@ export function ProductDetailScreen(props: { scope: ProductDetailState; send: Pr
         </section>
       </Show>
 
-      <Show when={s.tab === "stock" && !isNew()}>
+      <Show when={s.tab === ProductDetailTab.STOCK && !isNew()}>
         <DataGrid
           ariaLabel={t("products.detail.levels")}
           columns={levelColumns()}

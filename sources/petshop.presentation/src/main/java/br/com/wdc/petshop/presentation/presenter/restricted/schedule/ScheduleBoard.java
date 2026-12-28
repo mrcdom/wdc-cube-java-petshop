@@ -89,8 +89,8 @@ final class ScheduleBoard {
     }
 
     /** The days a view shows from a day: the day, or its week from Monday to Sunday. */
-    static List<LocalDate> daysOf(LocalDate date, String view) {
-        if (!"week".equals(view)) {
+    static List<LocalDate> daysOf(LocalDate date, ScheduleSpan view) {
+        if (view != ScheduleSpan.WEEK) {
             return List.of(date);
         }
         var monday = date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
@@ -162,7 +162,7 @@ final class ScheduleBoard {
     }
 
     /** The grid with the data at hand. */
-    static Board boardOf(Loaded loaded, String view, List<UserRow> users, Me me, Function<VisitRow, Card> cardOf) {
+    static Board boardOf(Loaded loaded, ScheduleSpan view, List<UserRow> users, Me me, Function<VisitRow, Card> cardOf) {
         var query = loaded.query();
         var days = daysOf(query.from(), view);
         var shown = loaded.visits()
@@ -176,7 +176,7 @@ final class ScheduleBoard {
                 .filter(visit -> visit.category() == ServiceCategory.BOARDING)
                 .toList();
         var columns = new ArrayList<Column>();
-        if ("week".equals(view)) {
+        if (view == ScheduleSpan.WEEK) {
             for (var day : days) {
                 var iso = day.toString();
                 var guests = (int) lodging.stream()
@@ -213,7 +213,7 @@ final class ScheduleBoard {
                 .orElse(18 * 60);
         var byStart = Comparator.comparing(VisitRow::start);
         return new Board(dayStart, dayEnd, shown.size(), loaded.visits()
-                .size() - shown.size(), List.copyOf(columns), "week".equals(view) ? List.of()
+                .size() - shown.size(), List.copyOf(columns), view == ScheduleSpan.WEEK ? List.of()
                         : lodging.stream()
                                 .sorted(byStart)
                                 .map(cardOf)

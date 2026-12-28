@@ -4,16 +4,16 @@ import { Show, type Element } from "solid-js"
 import bridge, { type ViewProps } from "@root/bridge"
 import { PetRecordEmitter, type PetRecordState } from "@root/generated/contract/presenter/restricted/petrecord/PetRecordScope"
 import { Button, TabBar } from "@root/components/ui"
-import { t, tm, type MessageKey } from "@root/i18n"
+import { type MessageKey, segmentOf, t, tm } from "@root/i18n"
 import { type Draw, drawView } from "../../draw"
-import { segmentOf } from "../customers/labels"
 import { ageLabel, kindLabel, sexLabel, sizeLabel } from "../pets/labels"
 import Sel from "./pet-record-sel"
+import { PetTab } from "@root/generated/contract/presenter/restricted/petrecord/PetTab"
 
 export type PetRecordEvents = Pick<PetRecordEmitter, "onSelectTab" | "onBack" | "onOpenCustomer" | "onRetry">
 
 /** The tabs, in the bar's order. */
-export const TABS = ["summary", "data", "vaccines", "medical_notes", "weight", "pedigree", "photos"] as const
+export const TABS = Object.values(PetTab)
 
 export function PetRecordScreen(props: { scope: PetRecordState; send: PetRecordEvents; draw: Draw }): Element {
   const s = props.scope
@@ -35,7 +35,7 @@ export function PetRecordScreen(props: { scope: PetRecordState; send: PetRecordE
       .join(" · ")
   }
   const tabs = () =>
-    (isNew() ? (["data"] as const) : TABS).map((code) => ({
+    (isNew() ? [PetTab.DATA] : TABS).map((code) => ({
       value: code,
       label: t(`pets.record.tabs.${segmentOf(code)}` as MessageKey),
     }))
@@ -74,7 +74,7 @@ export function PetRecordScreen(props: { scope: PetRecordState; send: PetRecordE
       <TabBar
         ariaLabel={t("pets.record.tabsAria")}
         tabs={tabs()}
-        value={s.recordTab ?? "summary"}
+        value={s.recordTab ?? PetTab.SUMMARY}
         onChange={(tab) => send.onSelectTab(tab)}
       />
       {props.draw(s.tabBodyViewId)}

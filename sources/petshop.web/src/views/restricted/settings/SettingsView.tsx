@@ -8,14 +8,21 @@ import { t } from "@root/i18n"
 import { type Draw, drawView } from "../../draw"
 import { SECTIONS, sectionLabel, sectionNote } from "./labels"
 import Sel from "./settings-sel"
+import { SettingsSection } from "@root/generated/contract/presenter/restricted/settings/SettingsSection"
 
 export type SettingsEvents = Pick<SettingsEmitter, "onSelectSection">
 
 export function SettingsScreen(props: { scope: SettingsState; send: SettingsEvents; draw: Draw }): Element {
   const s = props.scope
-  const current = () => s.section ?? "unit"
-  const viewIdOf = (id: string) =>
-    id === "hours" ? s.hoursViewId : id === "users" ? s.usersViewId : id === "appearance" ? s.appearanceViewId : s.unitViewId
+  const current = () => s.section ?? SettingsSection.UNIT
+  const viewIdOf = (id: SettingsSection) =>
+    id === SettingsSection.HOURS
+      ? s.hoursViewId
+      : id === SettingsSection.USERS
+        ? s.usersViewId
+        : id === SettingsSection.APPEARANCE
+          ? s.appearanceViewId
+          : s.unitViewId
   return (
     <div>
       <PageHeader title={t("sections.settings")} subtitle={s.unitName} />

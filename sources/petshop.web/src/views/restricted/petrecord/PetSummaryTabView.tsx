@@ -6,6 +6,7 @@ import { formatDate, formatKg } from "@root/format"
 import { t } from "@root/i18n"
 import { ageLabel, sexLabel, sizeLabel } from "../pets/labels"
 import Sel from "./pet-record-sel"
+import { VaccineSummary } from "@root/generated/contract/presenter/restricted/petrecord/tabs/VaccineSummary"
 
 export function PetSummaryTabScreen(props: { scope: PetSummaryTabState }): Element {
   const s = props.scope
@@ -31,13 +32,13 @@ export function PetSummaryTabScreen(props: { scope: PetSummaryTabState }): Eleme
   }
   const vaccines = () => {
     switch (s.vaccines) {
-      case "next":
+      case VaccineSummary.NEXT:
         return t("pets.summary.nextAt", { name: s.nextVaccine ?? "", date: formatDate(s.nextDate) })
-      case "none":
+      case VaccineSummary.NONE:
         return t("pets.summary.noVaccines")
-      case "noPending":
+      case VaccineSummary.NO_PENDING:
         return t("pets.summary.noPending")
-      case "failed":
+      case VaccineSummary.FAILED:
         return t("pets.summary.vaccinesFailed")
       default:
         return t("pets.loading")
@@ -60,7 +61,7 @@ export function PetSummaryTabScreen(props: { scope: PetSummaryTabState }): Eleme
             )}
           </For>
         </dl>
-        <Show when={s.vaccines !== "loading"}>
+        <Show when={s.vaccines !== VaccineSummary.LOADING}>
           <p class={s.overdue ? Sel.textDanger : Sel.textSecondary}>
             <strong>{s.overdue ? t("pets.summary.overdue") : t("pets.summary.next")}</strong>
             {vaccines()}

@@ -27,6 +27,7 @@ import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.schedule.ScheduleKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.schedule.ScheduleScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.schedule.ScheduleScope.Card;
+import br.com.wdc.petshop.presentation.presenter.restricted.schedule.ScheduleSpan;
 import br.com.wdc.petshop.presentation.presenter.restricted.schedule.newvisit.ScheduleNewScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.schedule.visit.ScheduleVisitScope;
 import org.junit.After;
@@ -83,7 +84,7 @@ public class ScheduleTest {
                 .stream()
                 .allMatch(column -> column.id.startsWith("p")));
 
-        s.onPickView.run("week");
+        s.onPickView.run(ScheduleSpan.WEEK);
         assertEquals("schedule?ag-view=week", address());
         assertEquals(7, s.columns.get()
                 .size());
@@ -94,7 +95,7 @@ public class ScheduleTest {
         assertTrue("closed on Sundays", s.columns.get()
                 .get(6).closed);
 
-        s.onPickView.run("day");
+        s.onPickView.run(ScheduleSpan.DAY);
         s.onShift.run(1);
         var tomorrow = LocalDate.now()
                 .plusDays(1)

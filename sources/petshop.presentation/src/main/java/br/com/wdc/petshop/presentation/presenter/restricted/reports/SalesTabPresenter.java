@@ -29,8 +29,7 @@ class SalesTabPresenter extends ReportTabPresenter<SalesReportScope, SalesReport
 
     @Override
     protected void readParameters(ReportsKeys keys) {
-        if (!keys.metric()
-                .equals(this.scope.metric.get())) {
+        if (keys.metric() != this.scope.metric.get()) {
             this.scope.metric.set(keys.metric());
             showSellers();
         }
@@ -42,8 +41,8 @@ class SalesTabPresenter extends ReportTabPresenter<SalesReportScope, SalesReport
     }
 
     /** Both figures are at hand: only the ranking changes. */
-    private void onMetric(String metric) {
-        if (metric != null && ReportsKeys.SALES_METRICS.contains(metric) && !metric.equals(this.scope.metric.get())) {
+    private void onMetric(SalesMetric metric) {
+        if (metric != null && metric != this.scope.metric.get()) {
             this.scope.metric.set(metric);
             showSellers();
         }
@@ -53,8 +52,7 @@ class SalesTabPresenter extends ReportTabPresenter<SalesReportScope, SalesReport
     protected ThrowingSupplier<SalesReport> fetch(TabContext context) {
         return () -> this.app.actions()
                 .run(new SalesReportGet().withUnitId(context.unitId())
-                        .withPeriod(context.period()
-                                .code()))
+                        .withPeriod(context.period().report()))
                 .report();
     }
 
@@ -87,7 +85,7 @@ class SalesTabPresenter extends ReportTabPresenter<SalesReportScope, SalesReport
         if (this.report == null) {
             return;
         }
-        var byCount = "sales".equals(this.scope.metric.get());
+        var byCount = this.scope.metric.get() == SalesMetric.SALES;
         List<Slice> sellers = this.report.sellers()
                 .stream()
                 .map(seller -> new Slice(seller.name(), byCount ? seller.count() : seller.amount()))

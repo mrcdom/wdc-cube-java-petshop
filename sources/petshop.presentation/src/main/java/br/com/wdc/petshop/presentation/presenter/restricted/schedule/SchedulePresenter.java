@@ -175,7 +175,8 @@ public class SchedulePresenter extends AbstractCubePresenter<PetshopApplication,
         if (direction == null || direction == 0) {
             return;
         }
-        var step = "week".equals(this.scope.view.get()) ? 7 : 1;
+        var step = this.scope.view.get()
+                .days();
         var next = shownDate().plusDays((long) Integer.signum(direction) * step)
                 .toString();
         this.scope.date.set(next.equals(this.scope.today.get()) ? null : next);
@@ -187,8 +188,8 @@ public class SchedulePresenter extends AbstractCubePresenter<PetshopApplication,
         ensureLoaded();
     }
 
-    private void onPickView(String view) {
-        if (view != null && ScheduleKeys.VIEWS.contains(view) && !view.equals(this.scope.view.get())) {
+    private void onPickView(ScheduleSpan view) {
+        if (view != null && view != this.scope.view.get()) {
             this.scope.view.set(view);
             ensureLoaded();
         }

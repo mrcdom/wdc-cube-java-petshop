@@ -9,13 +9,17 @@ import { t } from "@root/i18n"
 import { button, click, draw, field, recorder, type } from "./support"
 import GlobalSel from "@root/global-sel"
 import SettingsSel from "@root/views/restricted/settings/settings-sel"
+import { Density } from "@root/generated/contract/Density"
+import { FontFamily } from "@root/generated/contract/FontFamily"
+import { SettingsSection } from "@root/generated/contract/presenter/restricted/settings/SettingsSection"
+import { Theme } from "@root/generated/contract/Theme"
 
 describe("the settings' screen", () => {
   test("lists the sections, draws those visited and hides the others", () => {
     const { send, sent } = recorder<SettingsEvents>()
     const host = draw(() => (
       <SettingsScreen
-        scope={{ section: "hours", unitViewId: "u", hoursViewId: "h", unitName: "Centro" }}
+        scope={{ section: SettingsSection.HOURS, unitViewId: "u", hoursViewId: "h", unitName: "Centro" }}
         send={send}
         draw={(id) => <p data-view={id}>{id}</p>}
       />
@@ -27,7 +31,7 @@ describe("the settings' screen", () => {
     expect(sections[1]!.hidden).toBe(false)
     click(button(host, t("settings.section.users.label")))
     click(button(host, t("settings.section.hours.label")))
-    expect(sent).toEqual([{ event: "onSelectSection", args: ["users"] }])
+    expect(sent).toEqual([{ event: "onSelectSection", args: [SettingsSection.USERS] }])
   })
 })
 
@@ -126,8 +130,8 @@ describe("the appearance, applied", () => {
 
   test("reads what the presentation kept, and paints the document", () => {
     localStorage.setItem(APPEARANCE_KEY, "theme=dark;density=compact;size=15;family=georgia;language=it-IT")
-    expect(storedAppearance()).toEqual({ theme: "dark", density: "compact", fontSize: 15, fontFamily: "georgia", language: "it-IT" })
-    applyAppearance({ theme: "dark", density: "compact", fontSize: 15, fontFamily: "georgia" }, "en-US", "en-US")
+    expect(storedAppearance()).toEqual({ theme: Theme.DARK, density: Density.COMPACT, fontSize: 15, fontFamily: FontFamily.GEORGIA, language: "it-IT" })
+    applyAppearance({ theme: Theme.DARK, density: Density.COMPACT, fontSize: 15, fontFamily: FontFamily.GEORGIA }, "en-US", "en-US")
     const root = document.documentElement
     expect(root.dataset["theme"]).toBe("dark")
     expect(root.dataset["density"]).toBe("compact")

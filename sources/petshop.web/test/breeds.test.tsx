@@ -6,25 +6,26 @@ import { t } from "@root/i18n"
 import { button, click, draw, recorder } from "./support"
 import GlobalSel from "@root/global-sel"
 import BreedsSel from "@root/views/restricted/breeds/breeds-sel"
+import { TaxonKind } from "@root/generated/contract/presenter/restricted/breeds/TaxonKind"
 
 const TREE: TaxonNode = {
   id: "root",
   name: "",
   pets: 30,
-  kind: "root",
+  kind: TaxonKind.ROOT,
   children: [
     {
       id: "s:dog",
       name: "Cão",
       pets: 30,
-      kind: "species",
+      kind: TaxonKind.SPECIES,
       children: [
         {
           id: "g:dog:Companhia",
           name: "Companhia",
           pets: 30,
-          kind: "group",
-          children: [{ id: "b:12", name: "Poodle", pets: 30, kind: "breed", children: [] }],
+          kind: TaxonKind.GROUP,
+          children: [{ id: "b:12", name: "Poodle", pets: 30, kind: TaxonKind.BREED, children: [] }],
         },
       ],
     },

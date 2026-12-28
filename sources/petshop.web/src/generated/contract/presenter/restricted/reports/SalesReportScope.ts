@@ -4,6 +4,7 @@ import type { ScopeError } from "../../../br/com/wdc/framework/cube/ScopeError"
 import type { UnitSeries } from "./UnitSeries"
 import type { SalesDay } from "./SalesDay"
 import type { Slice } from "./Slice"
+import type { SalesMetric } from "./SalesMetric"
 
 /** The sales' tab: the revenue by unit and day, by payment method, and the sellers' ranking. */
 export type SalesReportState = {
@@ -14,7 +15,7 @@ export type SalesReportState = {
   days?: SalesDay[]
   methods?: Slice[]
   sellers?: Slice[]
-  metric?: string
+  metric?: SalesMetric
   total?: number
 }
 
@@ -32,7 +33,7 @@ export class SalesReportEmitter {
     bridge.submit(vsid, 1)
   }
 
-  readonly onMetric = (metric: string): void => {
+  readonly onMetric = (metric: SalesMetric | null): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.metric", metric)
     bridge.submit(vsid, 2)

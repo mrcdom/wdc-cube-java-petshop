@@ -25,8 +25,8 @@ public class CampaignEditorScope extends Scope {
     /** The campaign; {@code null}: a new one. */
     public final Prop<Long> campaignId = prop();
 
-    /** content, audience or preview (from the address). */
-    public final Prop<String> tab = prop("content");
+    /** The tab on show. */
+    public final Prop<CampaignEditorTab> tab = prop(CampaignEditorTab.CONTENT);
 
     public final Prop<Boolean> loading = prop(false);
 
@@ -70,7 +70,7 @@ public class CampaignEditorScope extends Scope {
 
     public final Event onClose = event(1);
 
-    public final EventOf<String> onSelectTab = eventOf(2, FormParam.asString("p.tab"));
+    public final EventOf<CampaignEditorTab> onSelectTab = eventOf(2, FormParam.asEnum("p.tab", CampaignEditorTab.class));
 
     /** The title and the e-mail as typed: silent. */
     public final EventOf<String> onSyncSubject = eventOf(3, FormParam.asString("p.text"));

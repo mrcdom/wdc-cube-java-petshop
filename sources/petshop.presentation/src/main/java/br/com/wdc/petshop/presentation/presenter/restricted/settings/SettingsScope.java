@@ -14,8 +14,8 @@ public class SettingsScope extends Scope {
 
     public static final String CLASS_ID = "49eb2f899ee3";
 
-    /** One of {@link SettingsKeys#SECTIONS} (from the address). */
-    public final Prop<String> section = prop("unit");
+    /** The section on show (from the address). */
+    public final Prop<SettingsSection> section = prop(SettingsSection.UNIT);
 
     public final Prop<Scope> unit = prop();
 
@@ -28,5 +28,5 @@ public class SettingsScope extends Scope {
     /** The unit the sections of a unit work on. */
     public final Prop<String> unitName = prop("");
 
-    public final EventOf<String> onSelectSection = eventOf(1, FormParam.asString("p.section"));
+    public final EventOf<SettingsSection> onSelectSection = eventOf(1, FormParam.asEnum("p.section", SettingsSection.class));
 }

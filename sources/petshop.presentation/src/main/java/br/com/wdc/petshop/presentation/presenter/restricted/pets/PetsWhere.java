@@ -8,9 +8,9 @@ import br.com.wdc.petshop.api.pet.PetStructs.AnimalSize;
  * @param search  {@code null} for none
  * @param species {@code null} for every one
  * @param size    {@code null} for every one
- * @param view    {@code cards} or {@code grid}
+ * @param view    how the list shows them
  */
-public record PetsWhere(String search, String species, AnimalSize size, int page, String view) {
+public record PetsWhere(String search, String species, AnimalSize size, int page, PetLayout view) {
 
     /** The same filters, on another page. */
     public PetsWhere onPage(int page) {
@@ -24,6 +24,6 @@ public record PetsWhere(String search, String species, AnimalSize size, int page
 
     /** The filters alone: what the page's counts depend on. */
     public PetsWhere filters() {
-        return new PetsWhere(this.search, this.species, this.size, 1, "cards");
+        return new PetsWhere(this.search, this.species, this.size, 1, PetLayout.CARDS);
     }
 }

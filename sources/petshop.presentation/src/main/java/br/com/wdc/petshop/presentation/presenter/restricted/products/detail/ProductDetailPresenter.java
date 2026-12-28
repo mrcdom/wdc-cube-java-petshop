@@ -162,8 +162,8 @@ public class ProductDetailPresenter extends AbstractCubePresenter<PetshopApplica
     }
 
     /** The tab is a parameter: written over the record's entry, no stop of its own for Back. */
-    private void onTab(String tab) {
-        if (tab != null && ProductDetailKeys.TABS.contains(tab) && !tab.equals(this.scope.tab.get())) {
+    private void onTab(ProductDetailTab tab) {
+        if (tab != null && tab != this.scope.tab.get()) {
             this.scope.tab.set(tab);
             this.app.replaceHistoryEntry();
         }

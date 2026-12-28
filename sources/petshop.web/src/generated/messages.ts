@@ -104,7 +104,6 @@ export type MessageKey =
   | "apiError.pet.vaccineNotOfPet"
   | "apiError.pet.vetOnly"
   | "apiError.report.productNotFound"
-  | "apiError.report.treeNotFound"
   | "apiError.report.unitNotYours"
   | "apiError.sale.alreadyCancelled"
   | "apiError.sale.alreadyClosed"
@@ -1827,7 +1826,6 @@ const TEXTS: Partial<Record<Language, Record<string, string>>> = {
     "apiError.pet.vaccineNotOfPet": "Vaccine {id} does not belong to this pet.",
     "apiError.pet.vetOnly": "Only veterinarians write in the medical record.",
     "apiError.report.productNotFound": "Product not found, or none sold in the period.",
-    "apiError.report.treeNotFound": "Report not found.",
     "apiError.report.unitNotYours": "The store is not one of yours.",
     "apiError.sale.alreadyCancelled": "The sale is already cancelled.",
     "apiError.sale.alreadyClosed": "The sale has already been paid or cancelled.",

@@ -114,7 +114,6 @@ public final class PetshopMessages {
     public static final String API_ERROR_PET_VACCINE_NOT_OF_PET = "apiError.pet.vaccineNotOfPet";
     public static final String API_ERROR_PET_VET_ONLY = "apiError.pet.vetOnly";
     public static final String API_ERROR_REPORT_PRODUCT_NOT_FOUND = "apiError.report.productNotFound";
-    public static final String API_ERROR_REPORT_TREE_NOT_FOUND = "apiError.report.treeNotFound";
     public static final String API_ERROR_REPORT_UNIT_NOT_YOURS = "apiError.report.unitNotYours";
     public static final String API_ERROR_SALE_ALREADY_CANCELLED = "apiError.sale.alreadyCancelled";
     public static final String API_ERROR_SALE_ALREADY_CLOSED = "apiError.sale.alreadyClosed";
@@ -2375,8 +2374,6 @@ public final class PetshopMessages {
                 return "Birth date is in the future.";
             case "apiError.report.productNotFound":
                 return "Product not found, or none sold in the period.";
-            case "apiError.report.treeNotFound":
-                return "Report not found.";
             case "apiError.sale.alreadyClosed":
                 return "The sale has already been paid or cancelled.";
             case "apiError.sale.creditNeedsCustomer":
@@ -5867,8 +5864,6 @@ public final class PetshopMessages {
                 return "Data di nascita nel futuro.";
             case "apiError.report.productNotFound":
                 return "Prodotto inesistente, o nessuno venduto nel periodo.";
-            case "apiError.report.treeNotFound":
-                return "Report inesistente.";
             case "apiError.sale.alreadyClosed":
                 return "La vendita \u00e8 gi\u00e0 stata pagata o annullata.";
             case "apiError.sale.creditNeedsCustomer":
@@ -9359,8 +9354,6 @@ public final class PetshopMessages {
                 return "Nascimento no futuro.";
             case "apiError.report.productNotFound":
                 return "Produto inexistente, ou nenhum vendido no per\u00edodo.";
-            case "apiError.report.treeNotFound":
-                return "Relat\u00f3rio inexistente.";
             case "apiError.sale.alreadyClosed":
                 return "A venda j\u00e1 foi paga ou cancelada.";
             case "apiError.sale.creditNeedsCustomer":

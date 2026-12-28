@@ -8,11 +8,12 @@ import { Button, Card, Chart, CHART_COLORS, cssVar, Icon, PageHeader, type Chart
 import { formatNumber } from "@root/format"
 import { LANGUAGE, t, tm } from "@root/i18n"
 import Sel from "./breeds-sel"
+import { TaxonKind } from "@root/generated/contract/presenter/restricted/breeds/TaxonKind"
 
 export type BreedsEvents = Pick<BreedsEmitter, "onFocusBreed" | "onFocusNode" | "onRetry">
 
 /** A node's name: the root's is the catalog's. */
-export const nameOf = (node: TaxonNode | undefined) => (node?.kind === "root" ? t("breeds.root") : (node?.name ?? ""))
+export const nameOf = (node: TaxonNode | undefined) => (node?.kind === TaxonKind.ROOT ? t("breeds.root") : (node?.name ?? ""))
 
 /** The path from the root to the node (both in), or empty. */
 export function pathTo(root: TaxonNode, id: string | undefined): TaxonNode[] {
@@ -90,7 +91,7 @@ export function BreedsScreen(props: { scope: BreedsState; send: BreedsEvents }):
   const path = createMemo(() => (s.tree ? pathTo(s.tree, s.centerId) : []))
   const center = () => path().at(-1) ?? s.tree
   const pick = (node: TaxonNode) => {
-    const breed = node.kind === "breed" ? Number((node.id ?? "").replace(/^b:/, "")) : undefined
+    const breed = node.kind === TaxonKind.BREED ? Number((node.id ?? "").replace(/^b:/, "")) : undefined
     if (breed !== undefined) send.onFocusBreed(breed)
     else send.onFocusNode(node.id ?? "")
   }

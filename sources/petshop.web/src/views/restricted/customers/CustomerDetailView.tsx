@@ -8,15 +8,16 @@ import {
 } from "@root/generated/contract/presenter/restricted/customers/detail/CustomerDetailScope"
 import { Badge, Button, TabBar } from "@root/components/ui"
 import { formatCpf, formatDate, formatMoney, formatPhone } from "@root/format"
-import { t, tm } from "@root/i18n"
+import { type MessageKey, segmentOf, t, tm } from "@root/i18n"
 import { type Draw, drawView } from "../../draw"
 import { SITUATION_TONES, initials, situationLabel } from "./labels"
 import Sel from "./customers-sel"
+import { CustomerDetailTab } from "@root/generated/contract/presenter/restricted/customers/detail/CustomerDetailTab"
 
 export type CustomerDetailEvents = Pick<CustomerDetailEmitter, "onSelectTab" | "onBack" | "onDelete" | "onRetry">
 
 /** The tabs, in the bar's order. */
-const TABS = ["data", "pets", "history"] as const
+const TABS = Object.values(CustomerDetailTab)
 
 export function CustomerDetailScreen(props: {
   scope: CustomerDetailState
@@ -85,8 +86,8 @@ export function CustomerDetailScreen(props: {
       <Show when={s.customer && !s.childViewId}>
         <TabBar
           ariaLabel={t("customers.detail.tabsAria")}
-          tabs={TABS.map((tab) => ({ value: tab, label: t(`customers.detail.tabs.${tab}`) }))}
-          value={s.tab ?? "data"}
+          tabs={TABS.map((tab) => ({ value: tab, label: t(`customers.detail.tabs.${segmentOf(tab)}` as MessageKey) }))}
+          value={s.tab ?? CustomerDetailTab.DATA}
           onChange={(tab) => send.onSelectTab(tab)}
         />
         {props.draw(s.tabBodyViewId)}

@@ -42,8 +42,8 @@ public class ScheduleScope extends Scope {
     /** The day shown, YYYY-MM-DD; {@code null}: today. */
     public final Prop<String> date = prop();
 
-    /** day or week. */
-    public final Prop<String> view = prop("day");
+    /** The days it shows. */
+    public final Prop<ScheduleSpan> view = prop(ScheduleSpan.DAY);
 
     /** The professional filtered by; {@code null}: every one. */
     public final Prop<Long> professional = prop();
@@ -90,7 +90,7 @@ public class ScheduleScope extends Scope {
     public final Event onToday = event(3);
 
     /** day or week. */
-    public final EventOf<String> onPickView = eventOf(4, FormParam.asString("p.view"));
+    public final EventOf<ScheduleSpan> onPickView = eventOf(4, FormParam.asEnum("p.view", ScheduleSpan.class));
 
     /** A professional; none (or 0): every one. */
     public final EventOf<Long> onPickProfessional = eventOf(5, FormParam.asLong("p.professionalId"));

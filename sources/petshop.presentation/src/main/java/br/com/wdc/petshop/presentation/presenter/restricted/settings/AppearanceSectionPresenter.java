@@ -4,6 +4,9 @@ import br.com.wdc.framework.commons.function.ThrowingSupplier;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.i18n.PetshopMessages;
 import br.com.wdc.petshop.presentation.Appearances;
+import br.com.wdc.petshop.presentation.Appearances.Density;
+import br.com.wdc.petshop.presentation.Appearances.FontFamily;
+import br.com.wdc.petshop.presentation.Appearances.Theme;
 import br.com.wdc.petshop.presentation.presenter.RootScope.Appearance;
 
 /**
@@ -28,21 +31,20 @@ final class AppearanceSectionPresenter extends SettingsSectionPresenter<Appearan
         s.onReset.bind(this::onReset);
     }
 
-    private void onTheme(String value) {
-        this.scope.theme.set(Appearances.THEMES.contains(value) ? value : this.scope.theme.get());
+    private void onTheme(Theme value) {
+        this.scope.theme.set(value != null ? value : this.scope.theme.get());
     }
 
-    private void onDensity(String value) {
-        this.scope.density.set(Appearances.DENSITIES.contains(value) ? value : this.scope.density.get());
+    private void onDensity(Density value) {
+        this.scope.density.set(value != null ? value : this.scope.density.get());
     }
 
     private void onFontSize(Integer value) {
         this.scope.fontSize.set(Appearances.FONT_SIZES.contains(value) ? value : this.scope.fontSize.get());
     }
 
-    private void onFontFamily(String value) {
-        this.scope.fontFamily.set(Appearances.FONT_FAMILIES.contains(value) ? value
-                : this.scope.fontFamily.get());
+    private void onFontFamily(FontFamily value) {
+        this.scope.fontFamily.set(value != null ? value : this.scope.fontFamily.get());
     }
 
     private void onLanguage(String value) {

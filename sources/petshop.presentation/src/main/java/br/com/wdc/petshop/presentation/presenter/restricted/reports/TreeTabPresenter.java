@@ -1,9 +1,8 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.reports;
 
-import java.util.Map;
-
 import br.com.wdc.framework.commons.function.ThrowingSupplier;
 import br.com.wdc.petshop.api.report.ReportStructs.ReportNode;
+import br.com.wdc.petshop.api.report.ReportStructs.ReportTree;
 import br.com.wdc.petshop.api.report.TreeReportGet;
 
 /**
@@ -12,17 +11,13 @@ import br.com.wdc.petshop.api.report.TreeReportGet;
  */
 class TreeTabPresenter extends ReportTabPresenter<TreeReportScope, ReportNode> {
 
-    /** The report of each tab. */
-    static final Map<String, String> TREES = Map.of("catalog", "catalog", "top", "top-products", "stock",
-            "stock-value", "pets", "pets-by-species");
+    private final ReportTab kind;
 
-    private final String kind;
-
-    TreeTabPresenter(ReportsPresenter owner, String kind) {
+    TreeTabPresenter(ReportsPresenter owner, ReportTab kind) {
         this(owner, kind, new TreeReportScope());
     }
 
-    private TreeTabPresenter(ReportsPresenter owner, String kind, TreeReportScope scope) {
+    private TreeTabPresenter(ReportsPresenter owner, ReportTab kind, TreeReportScope scope) {
         super(owner, scope, new TabState(scope.loading, scope.ready, scope.error, scope.onRetry));
         this.kind = kind;
         scope.kind.set(kind);
@@ -30,18 +25,28 @@ class TreeTabPresenter extends ReportTabPresenter<TreeReportScope, ReportNode> {
 
     @Override
     protected ThrowingSupplier<ReportNode> fetch(TabContext context) {
-        var name = TREES.get(this.kind);
+        var name = treeOf(this.kind);
         return () -> this.app.actions()
                 .run(new TreeReportGet().withName(name)
                         .withUnitId(context.unitId())
-                        .withPeriod(context.period()
-                                .code()))
+                        .withPeriod(context.period().report()))
                 .tree();
     }
 
     @Override
     protected void fill(ReportNode tree) {
         this.scope.tree.set(nodeOf(tree));
+    }
+
+    /** The report of a tab that draws a tree. */
+    static ReportTree treeOf(ReportTab tab) {
+        return switch (tab) {
+        case CATALOG -> ReportTree.CATALOG;
+        case TOP -> ReportTree.TOP_PRODUCTS;
+        case STOCK -> ReportTree.STOCK_VALUE;
+        case PETS -> ReportTree.PETS_BY_SPECIES;
+        default -> throw new IllegalArgumentException("no tree: " + tab);
+        };
     }
 
     /** The action's node, as the scope draws it. */

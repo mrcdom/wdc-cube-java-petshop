@@ -9,8 +9,8 @@ import {
 import type { Row } from "@root/generated/contract/presenter/restricted/customers/list/Row"
 import { Button, DataGrid, PageHeader, Pagination, Select, TextField, type GridColumn, type GridSort } from "@root/components/ui"
 import { formatCpf, formatMoney, formatNumber, formatPhone } from "@root/format"
-import { t, tm, type MessageKey } from "@root/i18n"
-import { segmentOf, situationLabel } from "./labels"
+import { type MessageKey, segmentOf, t, tm } from "@root/i18n"
+import { situationLabel } from "./labels"
 import Sel from "./customers-sel"
 import { CustomerSituation } from "@root/generated/contract/br/com/wdc/petshop/api/customer/CustomerSituation"
 

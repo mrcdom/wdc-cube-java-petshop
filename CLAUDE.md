@@ -55,12 +55,15 @@ only what is the pet shop's own.
   reaches such a field through a relation (an order's items reach the product's translated name). Its `BEAN` answers in the
   defaults, and `XxxRepository.BEAN.get().with(ambient)` is a copy bound to a request's. The impl extends
   `AmbientRepositoryImpl` and asks `QUERY.withAmbient(ambient())`.
-- **Codes are enums** (framework ADR 0123, pet shop D60). The actions' contract has its own, nested in the
-  subject's `XxxStructs` (`SaleStructs.PaymentMethod`: `CODEC = Codecs.enumOf`, `PARAM = ParamType.enumOf`), and an
+- **Codes are enums** (ADR 0009, framework ADR 0123). The actions' contract has its own, nested in the subject's
+  `XxxStructs` (`SaleStructs.PaymentMethod`: `CODEC = Codecs.enumOf`, `PARAM = ParamType.enumOf`), and an
   implementation translates the domain's by name (`Codes.as`). An action's `ROLES` is `Profile.roles(...)`; the
-  session's roles are read with `Profile.holds(...)`. A place's key reads one with `RootKeys.codeOf` (none for an
-  unknown name) and writes `name()`. A view takes the values from the generated contract (`Object.values(X)`,
-  `X.CONST`), never a list of strings.
+  session's roles are read with `Profile.holds(...)`. The screens' codes (a tab, a view, a metric, the theme) are the
+  presentation's enums. One the address or the browser's store writes is `Coded`: the address holds its code
+  (`Coded.of(Type.class, text, byDefault)`, `Coded.inAddress(value, byDefault)`), the wire its name. A contract's
+  enum in the address goes by its name (`RootKeys.codeOf`). A view takes the values from the generated contract
+  (`Object.values(X)`, `X.CONST`), never a list of strings, and builds a catalog key with `segmentOf(name)`
+  (`i18n.ts`).
 - **Translated texts** (`TranslatedColumns`): three columns, `NAME` (English, the default), `NAME_PT` and `NAME_IT`.
   A read and a criterion take the ambient's language, falling back to the default. A write goes to the language's
   column, and a new record also fills the default.

@@ -20,6 +20,7 @@ import br.com.wdc.petshop.presentation.presenter.restricted.services.ServicesKey
 import br.com.wdc.petshop.presentation.presenter.restricted.services.ServicesScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.services.newservice.ServiceNewKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.services.newservice.ServiceNewScope;
+import br.com.wdc.petshop.presentation.presenter.restricted.stock.StockGrouping;
 import br.com.wdc.petshop.presentation.presenter.restricted.stock.StockKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.stock.StockPresenter;
 import br.com.wdc.petshop.presentation.presenter.restricted.stock.StockScope;
@@ -209,7 +210,7 @@ public class ServicesStockTest {
                 .max()
                 .orElseThrow(), rows.get(0).value.intValue());
 
-        stock.onGroup.run("category");
+        stock.onGroup.run(StockGrouping.CATEGORY);
         var groups = stock.groups.get();
         assertFalse(groups.isEmpty());
         assertEquals(groups.get(0).name, stock.rows.get()

@@ -32,8 +32,8 @@ public class CustomerDetailScope extends Scope {
     /** The customer did not come, or does not exist; the view offers to try again. */
     public final ErrorProp<Message> error = errorProp();
 
-    /** One of {@link CustomerDetailKeys#TABS}. */
-    public final Prop<String> tab = prop(CustomerDetailKeys.TABS.get(0));
+    /** The tab on show. */
+    public final Prop<CustomerDetailTab> tab = prop(CustomerDetailTab.DATA);
 
     /** The scope of the tab on show. */
     public final Prop<Scope> tabBody = prop();
@@ -45,13 +45,13 @@ public class CustomerDetailScope extends Scope {
     public final Prop<Boolean> canDelete = prop(false);
 
     /** The live tabs, by name: control state, which does not go to the view; replaced, never changed in place. */
-    public final transient Prop<Map<String, CustomerTab>> tabs = prop(Map.of());
+    public final transient Prop<Map<CustomerDetailTab, CustomerTab>> tabs = prop(Map.of());
 
     /** The customer at hand, as the actions answered it. */
     public final transient Prop<CustomerRow> row = prop();
 
     /** Shows another tab: the same place, the same history entry. */
-    public final EventOf<String> onSelectTab = eventOf(1, FormParam.asString("p.tab"));
+    public final EventOf<CustomerDetailTab> onSelectTab = eventOf(1, FormParam.asEnum("p.tab", CustomerDetailTab.class));
 
     /** Back to the list, as it was. */
     public final Event onBack = event(2);

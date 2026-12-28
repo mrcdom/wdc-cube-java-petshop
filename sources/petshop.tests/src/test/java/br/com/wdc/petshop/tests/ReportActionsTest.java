@@ -16,6 +16,9 @@ import br.com.wdc.petshop.api.report.DashboardGet;
 import br.com.wdc.petshop.api.report.ReferralsGet;
 import br.com.wdc.petshop.api.report.ReportStructs;
 import br.com.wdc.petshop.api.report.ReportStructs.ReportNode;
+import br.com.wdc.petshop.api.report.ReportStructs.ReportNodeKind;
+import br.com.wdc.petshop.api.report.ReportStructs.ReportPeriod;
+import br.com.wdc.petshop.api.report.ReportStructs.ReportTree;
 import br.com.wdc.petshop.api.report.SalesReportGet;
 import br.com.wdc.petshop.api.report.StateReportGet;
 import br.com.wdc.petshop.api.report.TreeReportGet;
@@ -71,7 +74,7 @@ public class ReportActionsTest {
     @Test
     public void theSales_byUnitAndDay_byMethod_bySeller() {
         var manager = as("ana");
-        var report = manager.run(new SalesReportGet().withPeriod("30d"))
+        var report = manager.run(new SalesReportGet().withPeriod(ReportPeriod.DAYS30))
                 .report();
         assertEquals("every unit of hers", 4, report.units()
                 .size());
@@ -108,7 +111,6 @@ public class ReportActionsTest {
                 .stream()
                 .mapToLong(seller -> seller.amount())
                 .sum() < byDays);
-        assertFails(br.com.wdc.framework.api.Api.Error.INVALID_INPUT, () -> manager.run(new SalesReportGet().withPeriod("1y")));
         assertFails(ReportStructs.Error.UNIT_NOT_YOURS, () -> as("bruno").run(new SalesReportGet().withUnitId(2L)));
     }
 
@@ -121,14 +123,14 @@ public class ReportActionsTest {
         assertTrue(states.stream()
                 .allMatch(state -> state.state()
                         .length() == 2 && state.customers() > 0));
-        for (var name : ReportStructs.TREES) {
+        for (var name : ReportTree.values()) {
             var tree = manager.run(new TreeReportGet().withName(name))
                     .tree();
-            assertEquals(name, "root", tree.kind());
-            assertTrue(name, tree.value() > 0);
+            assertEquals(name.name(), ReportNodeKind.ROOT, tree.kind());
+            assertTrue(name.name(), tree.value() > 0);
             assertSorted(tree);
         }
-        var top = manager.run(new TreeReportGet().withName("top-products"))
+        var top = manager.run(new TreeReportGet().withName(ReportTree.TOP_PRODUCTS))
                 .tree();
         assertTrue(top.children()
                 .size() <= 8);
@@ -136,7 +138,7 @@ public class ReportActionsTest {
                 .stream()
                 .allMatch(category -> category.customers() != null && category.children()
                         .size() <= 5));
-        var services = manager.run(new TreeReportGet().withName("service-revenue"))
+        var services = manager.run(new TreeReportGet().withName(ReportTree.SERVICE_REVENUE))
                 .tree();
         var size = services.children()
                 .get(0)
@@ -144,11 +146,11 @@ public class ReportActionsTest {
                 .get(0)
                 .children()
                 .get(0);
-        assertEquals("size", size.kind());
+        assertEquals(ReportNodeKind.SIZE, size.kind());
         assertTrue(List.of("S", "M", "L", "XL")
                 .contains(size.name()));
         assertNull(services.customers());
-        assertFails(ReportStructs.Error.TREE_NOT_FOUND, () -> manager.run(new TreeReportGet().withName("weight")));
+        assertFails(br.com.wdc.framework.api.Api.Error.INVALID_INPUT, () -> manager.run(new TreeReportGet().withName(null)));
 
         var weeks = manager.run(new VisitWeeksGet().withUnitId(1L))
                 .weeks();
@@ -244,7 +246,7 @@ public class ReportActionsTest {
                 .allMatch(visit -> List.of(VisitStatus.SCHEDULED, VisitStatus.CONFIRMED)
                         .contains(visit.status())));
         var one = manager.run(new DashboardGet().withUnitId(1L)
-                .withPeriod("7d"))
+                .withPeriod(ReportPeriod.DAYS7))
                 .dashboard();
         assertEquals(7, one.daily()
                 .size());

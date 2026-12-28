@@ -23,10 +23,8 @@ public class ProductDetailScope extends Scope {
     /** The product; {@code null}: a new one. */
     public final Prop<Long> product = prop();
 
-    /** data or stock. */
-    public final Prop<String> tab = prop("data");
-
-    public final Prop<List<String>> tabs = prop(ProductDetailKeys.TABS);
+    /** The tab on show. */
+    public final Prop<ProductDetailTab> tab = prop(ProductDetailTab.DATA);
 
     public final Prop<Boolean> loading = prop(false);
 
@@ -116,7 +114,7 @@ public class ProductDetailScope extends Scope {
 
     public final EventOf<Long> onSupplier = eventOf(8, FormParam.asLong("p.supplierId"));
 
-    public final EventOf<String> onTab = eventOf(9, FormParam.asString("p.tab"));
+    public final EventOf<ProductDetailTab> onTab = eventOf(9, FormParam.asEnum("p.tab", ProductDetailTab.class));
 
     public final Event onSave = event(10);
 

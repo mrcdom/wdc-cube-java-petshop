@@ -2,6 +2,9 @@
 import bridge from "@root/bridge"
 import type { ScopeError } from "../../../br/com/wdc/framework/cube/ScopeError"
 import type { Message } from "../../../br/com/wdc/petshop/i18n/Message"
+import type { Theme } from "../../../Theme"
+import type { Density } from "../../../Density"
+import type { FontFamily } from "../../../FontFamily"
 
 /** The reader's appearance (AppearanceSectionPresenter): the choices on the form, applied only when asked. The codes are Appearances' lists. */
 export type AppearanceSectionState = {
@@ -11,10 +14,10 @@ export type AppearanceSectionState = {
   message?: Message
   messageIsError?: boolean
   saving?: boolean
-  theme?: string
-  density?: string
+  theme?: Theme
+  density?: Density
   fontSize?: number
-  fontFamily?: string
+  fontFamily?: FontFamily
   language?: string
 }
 
@@ -32,13 +35,13 @@ export class AppearanceSectionEmitter {
     bridge.submit(vsid, 1)
   }
 
-  readonly onTheme = (value: string): void => {
+  readonly onTheme = (value: Theme | null): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.value", value)
     bridge.submit(vsid, 2)
   }
 
-  readonly onDensity = (value: string): void => {
+  readonly onDensity = (value: Density | null): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.value", value)
     bridge.submit(vsid, 3)
@@ -50,7 +53,7 @@ export class AppearanceSectionEmitter {
     bridge.submit(vsid, 4)
   }
 
-  readonly onFontFamily = (value: string): void => {
+  readonly onFontFamily = (value: FontFamily | null): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.value", value)
     bridge.submit(vsid, 5)

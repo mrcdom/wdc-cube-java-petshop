@@ -73,8 +73,8 @@ public class ProductCategoriesScope extends Scope {
     /** The category in focus; {@code null}: none. */
     public final Prop<Long> focus = prop();
 
-    /** branch or all: what the graph shows (the user's preference). */
-    public final Prop<String> graphView = prop("branch");
+    /** What the graph shows (the user's preference). */
+    public final Prop<GraphExtent> graphView = prop(GraphExtent.BRANCH);
 
     public final Prop<Graph> graph = prop(new Graph(List.of(), List.of(), true));
 
@@ -142,8 +142,7 @@ public class ProductCategoriesScope extends Scope {
     public final EventOf2<MenuOption, String> onMenu = eventOf2(12, FormParam.asEnum("p.option", MenuOption.class), FormParam.asString(
             "p.concept"));
 
-    /** branch or all. */
-    public final EventOf<String> onGraphView = eventOf(13, FormParam.asString("p.view"));
+    public final EventOf<GraphExtent> onGraphView = eventOf(13, FormParam.asEnum("p.view", GraphExtent.class));
 
     public final Event onSave = event(14);
 

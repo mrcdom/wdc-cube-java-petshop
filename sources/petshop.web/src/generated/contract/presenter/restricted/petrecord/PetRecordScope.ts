@@ -3,6 +3,7 @@ import bridge from "@root/bridge"
 import type { Message } from "../../../br/com/wdc/petshop/i18n/Message"
 import type { Header } from "./Header"
 import type { ScopeError } from "../../../br/com/wdc/framework/cube/ScopeError"
+import type { PetTab } from "./PetTab"
 
 /** A pet's record (PetRecordPresenter), wherever it is mounted: the header, the tabs, and the tab on show, whose scope its own presenter fills. Without a pet, the registration of a new one, on its Data tab alone. */
 export type PetRecordState = {
@@ -12,7 +13,7 @@ export type PetRecordState = {
   canOpenCustomer?: boolean
   loading?: boolean
   error?: ScopeError
-  recordTab?: string
+  recordTab?: PetTab
   tabBodyViewId?: string
 }
 
@@ -25,7 +26,7 @@ export class PetRecordEmitter {
   /** @param view the view whose scope the events go to; its vsid is read at each send */
   constructor(private readonly view: { readonly vsid: string }) {}
 
-  readonly onSelectTab = (tab: string): void => {
+  readonly onSelectTab = (tab: PetTab | null): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.tab", tab)
     bridge.submit(vsid, 1)

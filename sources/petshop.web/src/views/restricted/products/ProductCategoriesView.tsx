@@ -10,11 +10,11 @@ import {
 import type { Item } from "@root/generated/contract/presenter/restricted/products/categories/Item"
 import { Button, Card, GraphEditor, PageHeader, Segmented, Select, TextField } from "@root/components/ui"
 import { formatNumber } from "@root/format"
-import { t, tm, type MessageKey } from "@root/i18n"
-import { segmentOf } from "../customers/labels"
+import { type MessageKey, segmentOf, t, tm } from "@root/i18n"
 import Sel from "./categories-sel"
 import ProductsSel from "./products-sel"
 import { MenuOption } from "@root/generated/contract/presenter/restricted/products/categories/MenuOption"
+import { GraphExtent } from "@root/generated/contract/presenter/restricted/products/categories/GraphExtent"
 
 export type ProductCategoriesEvents = Pick<
   ProductCategoriesEmitter,
@@ -38,7 +38,7 @@ export type ProductCategoriesEvents = Pick<
 >
 
 /** The graph's views. */
-const VIEWS = ["branch", "all"]
+const VIEWS = Object.values(GraphExtent)
 
 /** A concept's menu: the options the presentation takes. */
 const MENU = Object.values(MenuOption)
@@ -160,11 +160,11 @@ export function ProductCategoriesScreen(props: { scope: ProductCategoriesState; 
           <div class={[Sel.flexItemsCenter, Sel.gap8]}>
             <Segmented
               ariaLabel={t("products.categories.graphViews")}
-              options={VIEWS.map((view) => ({ value: view, label: t(`products.categories.views.${view}` as MessageKey) }))}
-              value={s.graphView ?? "branch"}
+              options={VIEWS.map((view) => ({ value: view, label: t(`products.categories.views.${segmentOf(view)}` as MessageKey) }))}
+              value={s.graphView ?? GraphExtent.BRANCH}
               onChange={(view) => send.onGraphView(view)}
             />
-            <Show when={s.graphView === "all"}>
+            <Show when={s.graphView === GraphExtent.ALL}>
               <Button size="sm" onClick={() => setArrangeRequest(arrangeRequest() + 1)}>
                 {t("products.categories.arrange")}
               </Button>

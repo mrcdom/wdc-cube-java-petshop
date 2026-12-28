@@ -98,7 +98,6 @@ const texts: Record<string, string> = {
   "apiError.pet.vaccineNotOfPet": "Vacina {id} não é deste pet.",
   "apiError.pet.vetOnly": "Só veterinários escrevem no prontuário.",
   "apiError.report.productNotFound": "Produto inexistente, ou nenhum vendido no período.",
-  "apiError.report.treeNotFound": "Relatório inexistente.",
   "apiError.report.unitNotYours": "A unidade não é uma das suas.",
   "apiError.sale.alreadyCancelled": "A venda já está cancelada.",
   "apiError.sale.alreadyClosed": "A venda já foi paga ou cancelada.",

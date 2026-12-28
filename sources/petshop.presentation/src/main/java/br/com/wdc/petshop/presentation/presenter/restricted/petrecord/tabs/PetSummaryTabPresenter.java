@@ -15,6 +15,7 @@ import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.PetRecordPresenter;
 import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.PetRecordTab;
 import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.tabs.PetSummaryTabScope.Facts;
+import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.tabs.PetSummaryTabScope.VaccineSummary;
 
 /** The pet record's Summary tab: the pet at a glance, and its next dose from its vaccines, loaded once. */
 public class PetSummaryTabPresenter extends ChildPresenter<PetshopApplication, PetRecordPresenter, PetSummaryTabScope>
@@ -39,7 +40,7 @@ public class PetSummaryTabPresenter extends ChildPresenter<PetshopApplication, P
             return;
         }
         this.loadedFor = petId;
-        this.scope.vaccines.set("loading");
+        this.scope.vaccines.set(VaccineSummary.LOADING);
         this.load.start(() -> new Loaded(petId, this.app.actions()
                 .run(new VaccineQuery().withPetId(petId))
                 .vaccines()));
@@ -91,14 +92,14 @@ public class PetSummaryTabPresenter extends ChildPresenter<PetshopApplication, P
     /** The failure is no "no vaccines": coming back to the tab tries again. */
     private void loadFailed(Exception caught) {
         this.loadedFor = null;
-        this.scope.vaccines.set("failed");
+        this.scope.vaccines.set(VaccineSummary.FAILED);
         this.scope.overdue.set(false);
     }
 
     private void show(List<VaccineRow> vaccines) {
         var next = nextDose(vaccines);
         var s = this.scope;
-        s.vaccines.set(next != null ? "next" : vaccines.isEmpty() ? "none" : "noPending");
+        s.vaccines.set(next != null ? VaccineSummary.NEXT : vaccines.isEmpty() ? VaccineSummary.NONE : VaccineSummary.NO_PENDING);
         s.nextVaccine.set(next == null ? null : next.name());
         s.nextDate.set(next == null ? null : next.next());
         s.overdue.set(next != null && LocalDate.parse(next.next())

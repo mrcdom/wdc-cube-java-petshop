@@ -15,6 +15,7 @@ import { formatMoney } from "@root/format"
 import { t } from "@root/i18n"
 import { button, childViews, click, draw, recorder } from "./support"
 import DashboardSel from "@root/views/restricted/dashboard/dashboard-sel"
+import { DashboardCardKind } from "@root/generated/contract/presenter/restricted/dashboard/DashboardCardKind"
 
 describe("the dashboard", () => {
   test("draws its cards, offers the hidden ones and the reset", () => {
@@ -22,7 +23,7 @@ describe("the dashboard", () => {
     const children = childViews()
     const host = draw(() => (
       <DashboardScreen
-        scope={{ date: "2027-01-04", periodPickerViewId: "p-1", cardsViewIds: ["c-1", "c-2"], hidden: ["goals"], isDefault: false }}
+        scope={{ date: "2027-01-04", periodPickerViewId: "p-1", cardsViewIds: ["c-1", "c-2"], hidden: [DashboardCardKind.GOALS], isDefault: false }}
         send={send}
         draw={children.draw}
       />
@@ -30,7 +31,7 @@ describe("the dashboard", () => {
     expect(children.drawn.map((each) => each.vsid)).toEqual(["p-1", "c-1", "c-2"])
     click(button(host, t("dashboard.resetCards")))
     expect(sent).toEqual([{ event: "onResetCards", args: [] }])
-    expect(cardLabel("goals")).toBe(t("dashboard.cards.goals"))
+    expect(cardLabel(DashboardCardKind.GOALS)).toBe(t("dashboard.cards.goals"))
   })
 
   test("words a next visit's time and the goal", () => {
@@ -56,9 +57,9 @@ describe("the dashboard", () => {
         send={send}
       />
     ))
-    const up = host.querySelector<HTMLButtonElement>(`[aria-label="${t("dashboard.moveUp", { title: cardLabel("schedule") })}"]`)!
+    const up = host.querySelector<HTMLButtonElement>(`[aria-label="${t("dashboard.moveUp", { title: cardLabel(DashboardCardKind.SCHEDULE) })}"]`)!
     expect(up.disabled).toBe(true)
-    click(host.querySelector(`[aria-label="${t("dashboard.moveDown", { title: cardLabel("schedule") })}"]`))
+    click(host.querySelector(`[aria-label="${t("dashboard.moveDown", { title: cardLabel(DashboardCardKind.SCHEDULE) })}"]`))
     click(host.querySelector(`.${DashboardSel.nextItem}`))
     expect(sent).toEqual([
       { event: "onMoveDown", args: [] },

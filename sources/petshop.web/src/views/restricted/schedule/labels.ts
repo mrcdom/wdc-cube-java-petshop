@@ -1,7 +1,6 @@
 // The schedule's words: the statuses and the verbs that lead to them, the teams, the profiles, and the dates
 // (a day, a week, a column's day), by the pet shop's rule for a code's segment (IN_PROGRESS → inProgress).
-import { LANGUAGE, t, type MessageKey } from "@root/i18n"
-import { segmentOf } from "../customers/labels"
+import { LANGUAGE, type MessageKey, segmentOf, t } from "@root/i18n"
 import Sel from "./schedule-sel"
 import { VisitStatus } from "@root/generated/contract/br/com/wdc/petshop/api/visit/VisitStatus"
 

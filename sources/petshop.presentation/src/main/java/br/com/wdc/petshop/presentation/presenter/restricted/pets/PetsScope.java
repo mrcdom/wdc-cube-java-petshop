@@ -18,5 +18,5 @@ public class PetsScope extends Scope {
 
     public final Prop<Integer> page = prop(1);
 
-    public final Prop<String> view = prop(PetsKeys.VIEWS.get(0));
+    public final Prop<PetLayout> view = prop(PetLayout.CARDS);
 }

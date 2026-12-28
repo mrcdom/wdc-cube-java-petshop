@@ -21,8 +21,8 @@ public class TreeReportScope extends Scope {
 
     public final Event onRetry = event(1);
 
-    /** catalog, top, stock or pets: which tree, and which chart the view draws. */
-    public final Prop<String> kind = prop("catalog");
+    /** The tab: which tree, and which chart the view draws. */
+    public final Prop<ReportTab> kind = prop(ReportTab.CATALOG);
 
     public final Prop<ChartNode> tree = prop();
 

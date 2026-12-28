@@ -2,6 +2,7 @@
 import bridge from "@root/bridge"
 import type { ScopeError } from "../../../br/com/wdc/framework/cube/ScopeError"
 import type { StateRow } from "./StateRow"
+import type { MapMetric } from "./MapMetric"
 
 /** The units' tab: the customers and the revenue per state, on the map. */
 export type UnitsReportState = {
@@ -9,7 +10,7 @@ export type UnitsReportState = {
   ready?: boolean
   error?: ScopeError
   states?: StateRow[]
-  metric?: string
+  metric?: MapMetric
 }
 
 /** Sends the events of UnitsReportScope for the view it is bound to. */
@@ -26,7 +27,7 @@ export class UnitsReportEmitter {
     bridge.submit(vsid, 1)
   }
 
-  readonly onMetric = (metric: string): void => {
+  readonly onMetric = (metric: MapMetric | null): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.metric", metric)
     bridge.submit(vsid, 2)

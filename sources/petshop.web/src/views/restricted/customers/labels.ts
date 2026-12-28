@@ -1,11 +1,6 @@
 // The words of the customers' codes: each code (as the actions write it) becomes the catalog's segment by the pet
 // shop's rule (snake_case joined in camelCase, capitals lowered: IN_PROGRESS → inProgress, ON_ACCOUNT → onAccount).
-import { t, type MessageKey } from "@root/i18n"
-
-/** A domain code as a segment of a catalog key. */
-export function segmentOf(code: string): string {
-  return code.toLowerCase().replace(/_([a-z0-9])/g, (_, letter: string) => letter.toUpperCase())
-}
+import { segmentOf, t, type MessageKey } from "@root/i18n"
 
 /** The text of `prefix.<segment of code>`, or the code itself when the catalog has none. */
 function wordOf(prefix: string, code: string | undefined): string {

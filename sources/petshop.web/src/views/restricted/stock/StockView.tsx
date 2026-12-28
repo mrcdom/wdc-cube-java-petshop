@@ -12,6 +12,7 @@ import { gridSortOf, sortTextOf } from "../customers/CustomerListView"
 import { groupingLabel, kindLabel, quantity, statusClass, statusLabel } from "./labels"
 import Sel from "./stock-sel"
 import { StockMovementKind } from "@root/generated/contract/br/com/wdc/petshop/api/stock/StockMovementKind"
+import { StockGrouping } from "@root/generated/contract/presenter/restricted/stock/StockGrouping"
 
 export type StockEvents = Pick<
   StockEmitter,
@@ -157,7 +158,7 @@ export function StockScreen(props: { scope: StockState; send: StockEvents }): El
   ]
   const groupOptions = () => [
     { value: NONE, label: t("stock.noGrouping") },
-    ...(s.groupings ?? []).map((group) => ({ value: group, label: groupingLabel(group) })),
+    ...Object.values(StockGrouping).map((group) => ({ value: group, label: groupingLabel(group) })),
   ]
   const shown = () => {
     const values = { count: String(s.total ?? 0), qty: quantity(s.total) }
@@ -212,7 +213,7 @@ export function StockScreen(props: { scope: StockState; send: StockEvents }): El
           label={t("stock.groupBy")}
           options={groupOptions()}
           value={s.group ?? NONE}
-          onChange={(value) => send.onGroup(value === NONE ? "" : value)}
+          onChange={(value) => send.onGroup(value === NONE ? null : value)}
         />
         <Checkbox label={t("stock.alertsOnly")} checked={!!s.alerts} onChange={(value) => send.onAlerts(value ? 1 : 0)} />
         <Button size="sm" variant="ghost" onClick={() => send.onRefresh()}>

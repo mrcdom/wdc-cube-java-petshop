@@ -2,6 +2,7 @@
 import bridge from "@root/bridge"
 import type { Card } from "./Card"
 import type { ScopeError } from "../../../../br/com/wdc/framework/cube/ScopeError"
+import type { CustomerDetailTab } from "./CustomerDetailTab"
 
 /** A customer's record (CustomerDetailPresenter): the header, the tabs, and the tab on show, whose scope its own presenter fills. */
 export type CustomerDetailState = {
@@ -9,7 +10,7 @@ export type CustomerDetailState = {
   card?: Card
   loading?: boolean
   error?: ScopeError
-  tab?: string
+  tab?: CustomerDetailTab
   tabBodyViewId?: string
   childViewId?: string
   canDelete?: boolean
@@ -24,7 +25,7 @@ export class CustomerDetailEmitter {
   /** @param view the view whose scope the events go to; its vsid is read at each send */
   constructor(private readonly view: { readonly vsid: string }) {}
 
-  readonly onSelectTab = (tab: string): void => {
+  readonly onSelectTab = (tab: CustomerDetailTab | null): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.tab", tab)
     bridge.submit(vsid, 1)

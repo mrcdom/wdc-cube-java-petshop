@@ -38,11 +38,8 @@ public class StockScope extends Scope {
     /** The unit's products out of stock. */
     public final Prop<Integer> zeroCount = prop(0);
 
-    /** The groupings, in their order. */
-    public final Prop<List<String>> groupings = prop(StockKeys.GROUPINGS);
-
-    /** {@code category} or {@code supplier}; {@code null}: a flat list. */
-    public final Prop<String> group = prop();
+    /** How the rows are grouped; {@code null}: a flat list. */
+    public final Prop<StockGrouping> group = prop();
 
     public final Prop<Boolean> alerts = prop(false);
 
@@ -79,7 +76,7 @@ public class StockScope extends Scope {
     public final ErrorProp<Message> error = errorProp();
 
     /** Groups by {@code category} or {@code supplier}; empty for none. */
-    public final EventOf<String> onGroup = eventOf(1, FormParam.asString("p.group"));
+    public final EventOf<StockGrouping> onGroup = eventOf(1, FormParam.asEnum("p.group", StockGrouping.class));
 
     /** 1: the alerts alone; 0: every product. */
     public final EventOf<Integer> onAlerts = eventOf(2, FormParam.asInt("p.alerts"));

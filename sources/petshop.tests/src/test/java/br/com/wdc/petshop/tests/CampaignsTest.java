@@ -14,6 +14,7 @@ import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.campaigns.CampaignsKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.campaigns.CampaignsScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.campaigns.editor.CampaignEditorScope;
+import br.com.wdc.petshop.presentation.presenter.restricted.campaigns.editor.CampaignEditorTab;
 import org.junit.After;
 import org.junit.AfterClass;
 import org.junit.Before;
@@ -103,7 +104,7 @@ public class CampaignsTest {
                 .size());
 
         // its audience, the test
-        editor.onSelectTab.run("audience");
+        editor.onSelectTab.run(CampaignEditorTab.AUDIENCE);
         assertTrue(address().contains("ed-tab=audience"));
         editor.onCalculate.run();
         assertTrue(editor.audienceTotal.get() > 0);

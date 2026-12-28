@@ -16,6 +16,7 @@ import br.com.wdc.petshop.api.pet.PetStructs.PetRow;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
+import br.com.wdc.petshop.presentation.presenter.restricted.pets.PetLayout;
 import br.com.wdc.petshop.presentation.presenter.restricted.pets.PetsKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.pets.PetsPresenter;
 import br.com.wdc.petshop.presentation.presenter.restricted.pets.PetsWhere;
@@ -115,9 +116,9 @@ public class PetListPresenter extends AbstractCubePresenter<PetshopApplication, 
     }
 
     /** Only the view: the page at hand serves. */
-    private void onView(String view) {
+    private void onView(PetLayout view) {
         var where = where();
-        if (view == null || !PetsKeys.VIEWS.contains(view) || view.equals(where.view())) {
+        if (view == null || view == where.view()) {
             return;
         }
         var moved = new PetsWhere(where.search(), where.species(), where.size(), where.page(), view);

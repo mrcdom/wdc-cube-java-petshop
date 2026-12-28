@@ -3,6 +3,7 @@ import bridge from "@root/bridge"
 import type { ScopeError } from "../../../../br/com/wdc/framework/cube/ScopeError"
 import type { Message } from "../../../../br/com/wdc/petshop/i18n/Message"
 import type { Item } from "./Item"
+import type { GraphExtent } from "./GraphExtent"
 import type { Graph } from "./Graph"
 import type { ParentOption } from "./ParentOption"
 import type { RelationItem } from "./RelationItem"
@@ -18,7 +19,7 @@ export type ProductCategoriesState = {
   canWrite?: boolean
   items?: Item[]
   focus?: number
-  graphView?: string
+  graphView?: GraphExtent
   graph?: Graph
   name?: string
   attributes?: string
@@ -115,7 +116,7 @@ export class ProductCategoriesEmitter {
     bridge.submit(vsid, 12)
   }
 
-  readonly onGraphView = (view: string): void => {
+  readonly onGraphView = (view: GraphExtent | null): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.view", view)
     bridge.submit(vsid, 13)

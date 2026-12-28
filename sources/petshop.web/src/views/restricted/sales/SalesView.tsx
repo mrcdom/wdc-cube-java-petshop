@@ -85,7 +85,7 @@ export function SalesScreen(props: {
     <div class={Sel.pageFill}>
       <PageHeader
         title={t("sections.sales")}
-        subtitle={periodLabel(s.period ?? "")}
+        subtitle={s.period ? periodLabel(s.period) : ""}
         actions={
           <Button disabled={s.exporting || !s.total} onClick={() => send.onExport()}>
             {s.exporting ? t("sales.exporting") : t("sales.exportCsv")}

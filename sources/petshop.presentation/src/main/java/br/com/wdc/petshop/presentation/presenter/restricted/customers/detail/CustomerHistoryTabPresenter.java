@@ -17,6 +17,7 @@ import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.customers.detail.CustomerHistoryTabScope.HistoryEvent;
+import br.com.wdc.petshop.presentation.presenter.restricted.customers.detail.CustomerHistoryTabScope.HistoryKind;
 
 /**
  * The record's History tab: the visits and the purchases, joined, the most recent first; the paid purchases' sum, and
@@ -98,11 +99,11 @@ public class CustomerHistoryTabPresenter
     static List<HistoryEvent> eventsOf(CustomerHistory history) {
         var events = new ArrayList<HistoryEvent>();
         for (var visit : history.visits()) {
-            events.add(new HistoryEvent("a" + visit.id(), visit.start(), "visit", visit.petName(), visit
+            events.add(new HistoryEvent("a" + visit.id(), visit.start(), HistoryKind.VISIT, visit.petName(), visit
                     .serviceNames(), visit.professionalName(), 0, List.of(), visit.status(), null, visit.price()));
         }
         for (var sale : history.sales()) {
-            events.add(new HistoryEvent("v" + sale.id(), sale.at(), "sale", "", List.of(), "", sale.itemCount(), sale
+            events.add(new HistoryEvent("v" + sale.id(), sale.at(), HistoryKind.SALE, "", List.of(), "", sale.itemCount(), sale
                     .methods(), null, sale.status(), sale.total()));
         }
         // stable: each list comes in its own order already

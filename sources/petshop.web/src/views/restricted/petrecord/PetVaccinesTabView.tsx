@@ -5,9 +5,9 @@ import { PetVaccinesTabEmitter, type PetVaccinesTabState } from "@root/generated
 import type { VaccineLine } from "@root/generated/contract/presenter/restricted/petrecord/tabs/VaccineLine"
 import { Button, DataGrid, DateField, Icon, TextField, type GridColumn } from "@root/components/ui"
 import { formatDate } from "@root/format"
-import { t, tm, type MessageKey } from "@root/i18n"
-import { segmentOf } from "../customers/labels"
+import { type MessageKey, segmentOf, t, tm } from "@root/i18n"
 import Sel from "./pet-record-sel"
+import { VaccineStatus } from "@root/generated/contract/presenter/restricted/petrecord/tabs/VaccineStatus"
 
 export type PetVaccinesTabEvents = Pick<
   PetVaccinesTabEmitter,
@@ -30,7 +30,7 @@ export const SUGGESTIONS = ["V8", "V10", "Antirrábica", "Gripe canina", "Giárd
 
 /** A dose's status in words: "Up to date (01/10/2026)". */
 export function statusLabel(row: VaccineLine): string {
-  const status = t(`pets.vaccines.status.${segmentOf(row.status ?? "no_booster")}` as MessageKey)
+  const status = t(`pets.vaccines.status.${segmentOf(row.status ?? VaccineStatus.NO_BOOSTER)}` as MessageKey)
   return row.next ? t("pets.vaccines.statusAt", { status, date: formatDate(row.next) }) : status
 }
 
@@ -50,7 +50,7 @@ export function PetVaccinesTabScreen(props: { scope: PetVaccinesTabState; send: 
       setBatch(nextBatch ?? "")
     },
   )
-  const overdue = () => rows().filter((row) => row.status === "overdue").length
+  const overdue = () => rows().filter((row) => row.status === VaccineStatus.OVERDUE).length
   const count = () => {
     const all = t("pets.vaccines.count", { count: String(rows().length) })
     return overdue() ? `${all} · ${t("pets.vaccines.overdue", { count: String(overdue()) })}` : all

@@ -7,6 +7,7 @@ import br.com.wdc.framework.cube.ScopeSlot;
 import br.com.wdc.petshop.api.customer.CustomerCreate;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.customers.detail.CustomerDetailKeys;
+import br.com.wdc.petshop.presentation.presenter.restricted.customers.detail.CustomerDetailTab;
 import br.com.wdc.petshop.presentation.presenter.restricted.customers.form.CustomerFormPresenter;
 import br.com.wdc.petshop.presentation.presenter.restricted.customers.list.CustomerListKeys;
 
@@ -73,7 +74,7 @@ public class CustomerNewPresenter extends AbstractCubePresenter<PetshopApplicati
                     .customer();
             this.form.scope.dirty.set(false);
             new CustomerDetailKeys(this.app).withCustomer(created.id())
-                    .withTab("pets")
+                    .withTab(CustomerDetailTab.PETS)
                     .withRow(created)
                     .flipReplacing();
         } catch (ApiException refused) {

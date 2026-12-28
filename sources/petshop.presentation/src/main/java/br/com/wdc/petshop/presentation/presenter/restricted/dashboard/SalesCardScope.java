@@ -6,6 +6,7 @@ import java.util.Objects;
 import br.com.wdc.framework.cube.Event;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
+import br.com.wdc.petshop.presentation.component.periodpicker.Period;
 
 /** The revenue: today's, and the period's by day. */
 public class SalesCardScope extends Scope {
@@ -33,8 +34,7 @@ public class SalesCardScope extends Scope {
 
     public final Prop<Long> count = prop(0L);
 
-    /** The period's code. */
-    public final Prop<String> period = prop("30d");
+    public final Prop<Period> period = prop(Period.DAYS30);
 
     public final Prop<List<Day>> daily = prop(List.of());
 

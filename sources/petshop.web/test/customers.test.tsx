@@ -23,7 +23,7 @@ import {
   describe as describeEvent,
 } from "@root/views/restricted/customers/CustomerHistoryTabView"
 import { type CustomerDeleteEvents, CustomerDeleteScreen } from "@root/views/restricted/customers/CustomerDeleteView"
-import { segmentOf } from "@root/views/restricted/customers/labels"
+import { segmentOf } from "@root/i18n"
 import { formatMoney, formatNumber } from "@root/format"
 import { t } from "@root/i18n"
 import { button, childViews, click, draw, field, recorder, type } from "./support"
@@ -34,6 +34,8 @@ import { CustomerSituation } from "@root/generated/contract/br/com/wdc/petshop/a
 import { VisitStatus } from "@root/generated/contract/br/com/wdc/petshop/api/visit/VisitStatus"
 import { PaymentMethod } from "@root/generated/contract/br/com/wdc/petshop/api/sale/PaymentMethod"
 import { SaleStatus } from "@root/generated/contract/br/com/wdc/petshop/api/sale/SaleStatus"
+import { CustomerDetailTab } from "@root/generated/contract/presenter/restricted/customers/detail/CustomerDetailTab"
+import { HistoryKind } from "@root/generated/contract/presenter/restricted/customers/detail/HistoryKind"
 
 const ANA = {
   id: 7,
@@ -258,7 +260,7 @@ describe("the record", () => {
   const RECORD: CustomerDetailState = {
     customer: 7,
     card: { ...ANA, marketing: true },
-    tab: "data",
+    tab: CustomerDetailTab.DATA,
     tabBodyViewId: "tab",
     canDelete: true,
   }
@@ -286,7 +288,7 @@ describe("the record", () => {
     click(button(host, t("customers.detail.back")))
     click(button(host, t("customers.detail.delete")))
     expect(sent).toEqual([
-      { event: "onSelectTab", args: ["pets"] },
+      { event: "onSelectTab", args: [CustomerDetailTab.PETS] },
       { event: "onBack", args: [] },
       { event: "onDelete", args: [] },
     ])
@@ -340,7 +342,7 @@ describe("the record's tabs", () => {
         {
           key: "a1",
           at: "2026-01-10T09:30",
-          kind: "visit",
+          kind: HistoryKind.VISIT,
           petName: "Rex",
           serviceNames: ["Bath", "Grooming"],
           professionalName: "Davi",
@@ -352,7 +354,7 @@ describe("the record's tabs", () => {
         {
           key: "v2",
           at: "2026-01-08T16:00",
-          kind: "sale",
+          kind: HistoryKind.SALE,
           petName: "",
           serviceNames: [],
           professionalName: "",

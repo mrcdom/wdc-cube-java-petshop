@@ -7,16 +7,12 @@ import static org.junit.Assert.assertTrue;
 
 import java.util.List;
 
-import org.junit.After;
-import org.junit.AfterClass;
-import org.junit.Before;
-import org.junit.BeforeClass;
-import org.junit.Test;
-
+import br.com.wdc.petshop.presentation.component.periodpicker.Period;
 import br.com.wdc.petshop.presentation.component.periodpicker.PeriodPickerScope;
 import br.com.wdc.petshop.presentation.presenter.account.signin.SignInScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.dashboard.AlertsCardScope;
+import br.com.wdc.petshop.presentation.presenter.restricted.dashboard.DashboardCardKind;
 import br.com.wdc.petshop.presentation.presenter.restricted.dashboard.DashboardKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.dashboard.DashboardScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.dashboard.GoalCardScope;
@@ -24,6 +20,11 @@ import br.com.wdc.petshop.presentation.presenter.restricted.dashboard.ProductsCa
 import br.com.wdc.petshop.presentation.presenter.restricted.dashboard.SalesCardScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.dashboard.ScheduleCardScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.stock.StockKeys;
+import org.junit.After;
+import org.junit.AfterClass;
+import org.junit.Before;
+import org.junit.BeforeClass;
+import org.junit.Test;
 
 /** The dashboard's cards, their stack in the address, and the period, on a test host over a server of their own. */
 public class DashboardTest {
@@ -91,9 +92,9 @@ public class DashboardTest {
         assertTrue(sales.first.get());
         assertFalse(schedule.first.get());
         goal.onRemove.run();
-        assertEquals(List.of("goals"), s.hidden.get());
+        assertEquals(List.of(DashboardCardKind.GOALS), s.hidden.get());
         assertFalse(s.isDefault.get());
-        s.onAddCard.run("goals");
+        s.onAddCard.run(DashboardCardKind.GOALS);
         var added = (GoalCardScope) s.cards.get()
                 .get(5);
         assertFalse("a card added shows the figures at hand", added.loading.get());
@@ -102,7 +103,7 @@ public class DashboardTest {
         assertEquals("dashboard", address());
 
         // the period
-        ((PeriodPickerScope) s.periodPicker.get()).onPick.run("7d");
+        ((PeriodPickerScope) s.periodPicker.get()).onPick.run(Period.DAYS7);
         assertEquals("dashboard?pn-period=7d", address());
         assertEquals(7, ((SalesCardScope) s.cards.get()
                 .get(1)).daily.get()

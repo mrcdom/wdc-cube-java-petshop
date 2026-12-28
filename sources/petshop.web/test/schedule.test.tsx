@@ -17,6 +17,7 @@ import { t } from "@root/i18n"
 import { button, childViews, click, draw, field, recorder, type } from "./support"
 import ScheduleSel from "@root/views/restricted/schedule/schedule-sel"
 import GlobalSel from "@root/global-sel"
+import { ScheduleSpan } from "@root/generated/contract/presenter/restricted/schedule/ScheduleSpan"
 
 const CARD: Card = {
   id: 7,
@@ -41,7 +42,7 @@ const CARD: Card = {
 
 const SCHEDULE: ScheduleState = {
   today: "2027-01-11",
-  view: "day",
+  view: ScheduleSpan.DAY,
   dayStart: 480,
   dayEnd: 1080,
   columns: [
@@ -95,7 +96,7 @@ describe("the schedule", () => {
     expect(sent).toEqual([
       { event: "onOpen", args: [7] },
       { event: "onToday", args: [] },
-      { event: "onPickView", args: ["week"] },
+      { event: "onPickView", args: [ScheduleSpan.WEEK] },
       { event: "onAdvance", args: [8, "CONFIRMED"] },
       { event: "onNew", args: [] },
     ])

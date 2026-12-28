@@ -26,6 +26,7 @@ import br.com.wdc.petshop.api.catalog.CategoryUpdate;
 import br.com.wdc.petshop.api.catalog.CategoryUpdate.CategoryModel;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
+import br.com.wdc.petshop.presentation.Coded;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.StorageKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.ProductsPresenter;
@@ -52,8 +53,6 @@ public class ProductCategoriesPresenter extends AbstractCubePresenter<PetshopApp
 
     public static final int MAX_ATTRIBUTES = 20;
 
-    /** The graph's views. */
-    public static final List<String> VIEWS = List.of("branch", "all");
 
     /** A category of the working copy. */
     record Category(long id, Long parentId, String name, List<String> attributes, List<Relation> relations) {
@@ -102,8 +101,7 @@ public class ProductCategoriesPresenter extends AbstractCubePresenter<PetshopApp
             var profile = this.app.getProfile();
             this.scope.canWrite.set(profile != null && CatalogStructs.WRITERS.contains(profile.profile()));
             var store = this.app.clientPersistentStore();
-            var view = store.get(StorageKeys.CATEGORY_GRAPH);
-            this.scope.graphView.set(view != null && VIEWS.contains(view) ? view : VIEWS.get(0));
+            this.scope.graphView.set(Coded.of(GraphExtent.class, store.get(StorageKeys.CATEGORY_GRAPH), GraphExtent.BRANCH));
             readPlaces(store.get(StorageKeys.CATEGORY_PLACES));
             reload();
         }
@@ -227,7 +225,7 @@ public class ProductCategoriesPresenter extends AbstractCubePresenter<PetshopApp
 
     /** The whole catalog's arrangement is the user's: kept in the client; the branch's places are computed. */
     private void onMoveConcept(String conceptId, Integer x, Integer y) {
-        if (!"all".equals(this.scope.graphView.get()) || categoryIdOf(conceptId) == null || x == null || y == null) {
+        if (this.scope.graphView.get() != GraphExtent.ALL || categoryIdOf(conceptId) == null || x == null || y == null) {
             return;
         }
         this.places.put(conceptId, new double[] { x, y });
@@ -259,11 +257,11 @@ public class ProductCategoriesPresenter extends AbstractCubePresenter<PetshopApp
         }
     }
 
-    private void onGraphView(String view) {
-        if (view != null && VIEWS.contains(view) && !view.equals(this.scope.graphView.get())) {
+    private void onGraphView(GraphExtent view) {
+        if (view != null && view != this.scope.graphView.get()) {
             this.scope.graphView.set(view);
             this.app.clientPersistentStore()
-                    .set(StorageKeys.CATEGORY_GRAPH, view);
+                    .set(StorageKeys.CATEGORY_GRAPH, view.code());
             showGraph();
         }
     }
@@ -512,7 +510,7 @@ public class ProductCategoriesPresenter extends AbstractCubePresenter<PetshopApp
     private void showGraph() {
         var focus = find(this.scope.focus.get());
         var placed = new LinkedHashMap<Long, double[]>();
-        var whole = "all".equals(this.scope.graphView.get());
+        var whole = this.scope.graphView.get() == GraphExtent.ALL;
         if (whole) {
             for (var category : this.model) {
                 placed.put(category.id(), this.places.getOrDefault(conceptId(category.id()), new double[] { 0, 0 }));

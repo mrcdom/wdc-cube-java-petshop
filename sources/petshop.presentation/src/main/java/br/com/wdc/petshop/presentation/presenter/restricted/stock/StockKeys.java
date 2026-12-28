@@ -5,6 +5,7 @@ import java.util.List;
 
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.CubePlace;
+import br.com.wdc.petshop.presentation.Coded;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 
@@ -17,9 +18,6 @@ public class StockKeys extends RestrictedKeys {
     public static final String PREFIX = "es";
 
     public static final CubePlace PLACE = RestrictedKeys.PLACE.child("stock", StockPresenter::new);
-
-    /** The groupings: by the products' category or supplier. */
-    public static final List<String> GROUPINGS = List.of("category", "supplier");
 
     /** The fields the list sorts by. */
     public static final List<String> SORT_FIELDS = List.of("sku", "productName", "categoryName", "supplierName",
@@ -59,13 +57,13 @@ public class StockKeys extends RestrictedKeys {
         super(app, intent, place);
     }
 
-    /** One of {@link #GROUPINGS}; {@code null}: a flat list. */
-    public String group() {
-        return groupOf(intent().getParameterAsString(P.GROUP, null));
+    /** How the rows are grouped; {@code null}: a flat list. */
+    public StockGrouping group() {
+        return Coded.of(StockGrouping.class, intent().getParameterAsString(P.GROUP, null));
     }
 
-    public StockKeys withGroup(String group) {
-        intent().setParameter(P.GROUP, groupOf(group));
+    public StockKeys withGroup(StockGrouping group) {
+        intent().setParameter(P.GROUP, Coded.inAddress(group, null));
         return this;
     }
 
@@ -119,10 +117,6 @@ public class StockKeys extends RestrictedKeys {
     public StockKeys withOwner(StockPresenter owner) {
         intent().setAttribute(A.OWNER, owner);
         return this;
-    }
-
-    public static String groupOf(String text) {
-        return text != null && GROUPINGS.contains(text) ? text : null;
     }
 
     public static String searchOf(String text) {

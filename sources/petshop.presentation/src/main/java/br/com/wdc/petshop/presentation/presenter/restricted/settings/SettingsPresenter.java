@@ -1,6 +1,6 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.settings;
 
-import java.util.LinkedHashMap;
+import java.util.EnumMap;
 import java.util.Map;
 import java.util.Objects;
 
@@ -20,7 +20,7 @@ import br.com.wdc.petshop.presentation.presenter.restricted.stock.StockPresenter
  */
 public class SettingsPresenter extends AbstractCubePresenter<PetshopApplication, SettingsScope> {
 
-    private final Map<String, SettingsSectionPresenter<?, ?>> alive = new LinkedHashMap<>();
+    private final Map<SettingsSection, SettingsSectionPresenter<?, ?>> alive = new EnumMap<>(SettingsSection.class);
 
     private Long unitId;
 
@@ -68,7 +68,7 @@ public class SettingsPresenter extends AbstractCubePresenter<PetshopApplication,
 
     /** A user's dialog saved or deleted one: the list reads them again. */
     public void refreshUsers() {
-        var users = this.alive.get("users");
+        var users = this.alive.get(SettingsSection.USERS);
         if (users != null && !users.isReleased()) {
             users.reload();
         }
@@ -83,22 +83,22 @@ public class SettingsPresenter extends AbstractCubePresenter<PetshopApplication,
         refreshUsers();
     }
 
-    private void onSelectSection(String section) {
-        if (section != null && SettingsKeys.SECTIONS.contains(section) && !section.equals(this.scope.section.get())) {
+    private void onSelectSection(SettingsSection section) {
+        if (section != null && section != this.scope.section.get()) {
             activate(section);
             this.app.replaceHistoryEntry();
         }
     }
 
     /** Makes the section on its first visit (all of them stay alive), and shows it. */
-    private void activate(String name) {
+    private void activate(SettingsSection name) {
         var section = this.alive.get(name);
         if (section == null || section.isReleased()) {
             section = switch (name) {
-            case "hours" -> new HoursSectionPresenter(this);
-            case "users" -> new UsersSectionPresenter(this);
-            case "appearance" -> new AppearanceSectionPresenter(this);
-            default -> new UnitSectionPresenter(this);
+            case UNIT -> new UnitSectionPresenter(this);
+            case HOURS -> new HoursSectionPresenter(this);
+            case USERS -> new UsersSectionPresenter(this);
+            case APPEARANCE -> new AppearanceSectionPresenter(this);
             };
             this.alive.put(name, section);
             slotOf(name).set(section.scope());
@@ -107,13 +107,13 @@ public class SettingsPresenter extends AbstractCubePresenter<PetshopApplication,
         section.activate();
     }
 
-    private Prop<Scope> slotOf(String name) {
+    private Prop<Scope> slotOf(SettingsSection name) {
         var s = this.scope;
         return switch (name) {
-        case "hours" -> s.hours;
-        case "users" -> s.users;
-        case "appearance" -> s.appearance;
-        default -> s.unit;
+        case UNIT -> s.unit;
+        case HOURS -> s.hours;
+        case USERS -> s.users;
+        case APPEARANCE -> s.appearance;
         };
     }
 }

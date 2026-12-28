@@ -3,13 +3,15 @@ package br.com.wdc.petshop.presentation.presenter.restricted.reports;
 import java.util.List;
 import java.util.Objects;
 
+import br.com.wdc.petshop.api.report.ReportStructs.ReportNodeKind;
+
 /** A node of a report's tree */
 public final class ChartNode {
 
     public String id;
 
-    /** root, category, product, serviceCategory, service, size, species or breed */
-    public String kind;
+    /** What it stands for */
+    public ReportNodeKind kind;
 
     /** Its name; the code for a service category and a size; empty for the root, which the view words */
     public String name;
@@ -25,7 +27,7 @@ public final class ChartNode {
     public ChartNode() {
     }
 
-    public ChartNode(String id, String kind, String name, Long value, Long customers, List<ChartNode> children) {
+    public ChartNode(String id, ReportNodeKind kind, String name, Long value, Long customers, List<ChartNode> children) {
         this.id = id;
         this.kind = kind;
         this.name = name;

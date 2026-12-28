@@ -5,6 +5,7 @@ import java.util.List;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.CubePlace;
 import br.com.wdc.petshop.api.pet.PetStructs.AnimalSize;
+import br.com.wdc.petshop.presentation.Coded;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 
@@ -21,8 +22,6 @@ public class PetsKeys extends RestrictedKeys {
     /** The species the filter offers. */
     public static final List<String> SPECIES = List.of("dog", "cat", "bird", "rodent", "reptile", "fish");
 
-    /** The list's views: the first is the default, and stays out of the address. */
-    public static final List<String> VIEWS = List.of("cards", "grid");
 
     /** The longest search. */
     public static final int MAX_SEARCH = 80;
@@ -99,14 +98,13 @@ public class PetsKeys extends RestrictedKeys {
         return this;
     }
 
-    /** One of {@link #VIEWS}. */
-    public String view() {
-        var view = intent().getParameterAsString(P.VIEW, null);
-        return view != null && VIEWS.contains(view) ? view : VIEWS.get(0);
+    /** How the list shows them; as cards when the address names none. */
+    public PetLayout view() {
+        return Coded.of(PetLayout.class, intent().getParameterAsString(P.VIEW, null), PetLayout.CARDS);
     }
 
-    public PetsKeys withView(String view) {
-        intent().setParameter(P.VIEW, view == null || view.equals(VIEWS.get(0)) ? null : view);
+    public PetsKeys withView(PetLayout view) {
+        intent().setParameter(P.VIEW, Coded.inAddress(view, PetLayout.CARDS));
         return this;
     }
 

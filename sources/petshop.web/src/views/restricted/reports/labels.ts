@@ -2,9 +2,9 @@
 import type { ChartNode } from "@root/generated/contract/presenter/restricted/reports/ChartNode"
 import { cssVar } from "@root/components/ui"
 import { formatMoney, formatNumber } from "@root/format"
-import { LANGUAGE, t, type MessageKey } from "@root/i18n"
-import { segmentOf } from "../customers/labels"
+import { LANGUAGE, type MessageKey, segmentOf, t } from "@root/i18n"
 import { categoryLabel, sizeLabel } from "../services/labels"
+import { ReportNodeKind } from "@root/generated/contract/br/com/wdc/petshop/api/report/ReportNodeKind"
 
 /** The text of `prefix.<segment of code>`, or the code itself. */
 function wordOf(prefix: string, code: string | undefined): string {
@@ -39,11 +39,11 @@ export function dayMonth(iso: string | undefined): string {
 /** A node's name: the root's is the tab's, a service category's and a size's are worded, a top category says its customers. */
 export function nodeName(node: ChartNode, rootName = ""): string {
   switch (node.kind) {
-    case "root":
+    case ReportNodeKind.ROOT:
       return rootName
-    case "serviceCategory":
+    case ReportNodeKind.SERVICE_CATEGORY:
       return categoryLabel(node.name)
-    case "size":
+    case ReportNodeKind.SIZE:
       return sizeLabel(node.name)
     default:
       return node.customers != null ? `${node.name} · ${count(node.customers, "owners")}` : (node.name ?? "")

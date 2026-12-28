@@ -3,11 +3,12 @@
 import type { JSX } from "@solidjs/web"
 import { type Element } from "solid-js"
 import { Button, Icon } from "@root/components/ui"
-import { t, type MessageKey } from "@root/i18n"
+import { type MessageKey, segmentOf, t } from "@root/i18n"
 import Sel from "./dashboard-sel"
+import { DashboardCardKind } from "@root/generated/contract/presenter/restricted/dashboard/DashboardCardKind"
 
 /** A card's name: "Today's schedule", … */
-export const cardLabel = (id: string) => t(`dashboard.cards.${id}` as MessageKey)
+export const cardLabel = (id: DashboardCardKind) => t(`dashboard.cards.${segmentOf(id)}` as MessageKey)
 
 /** The frame's state, which every card's scope has. */
 export type CardFrame = { first?: boolean; last?: boolean; loading?: boolean }
@@ -16,7 +17,7 @@ export type CardFrame = { first?: boolean; last?: boolean; loading?: boolean }
 export type FrameEvents = { onMoveUp: () => void; onMoveDown: () => void; onRemove: () => void }
 
 export function Frame(props: {
-  id: string
+  id: DashboardCardKind
   card: CardFrame
   send: FrameEvents
   class?: JSX.ClassValue
@@ -28,7 +29,7 @@ export function Frame(props: {
     <section
       class={[Sel.card, Sel.dashboardCard, props.class, props.card.loading && Sel.cardLoading]}
       aria-busy={props.card.loading ? "true" : "false"}
-      data-card={props.id}
+      data-card={segmentOf(props.id)}
     >
       <header class={Sel.cardHeader}>
         <h2 class={Sel.cardTitle}>{title()}</h2>

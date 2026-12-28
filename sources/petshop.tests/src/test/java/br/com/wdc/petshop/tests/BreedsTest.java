@@ -6,17 +6,17 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
+import br.com.wdc.petshop.presentation.presenter.account.signin.SignInScope;
+import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedScope;
+import br.com.wdc.petshop.presentation.presenter.restricted.breeds.BreedsKeys;
+import br.com.wdc.petshop.presentation.presenter.restricted.breeds.BreedsScope;
+import br.com.wdc.petshop.presentation.presenter.restricted.breeds.BreedsScope.TaxonKind;
+import br.com.wdc.petshop.presentation.presenter.restricted.breeds.BreedsScope.TaxonNode;
 import org.junit.After;
 import org.junit.AfterClass;
 import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.Test;
-
-import br.com.wdc.petshop.presentation.presenter.account.signin.SignInScope;
-import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedScope;
-import br.com.wdc.petshop.presentation.presenter.restricted.breeds.BreedsKeys;
-import br.com.wdc.petshop.presentation.presenter.restricted.breeds.BreedsScope;
-import br.com.wdc.petshop.presentation.presenter.restricted.breeds.BreedsScope.TaxonNode;
 
 /** The breeds' screen, on a test host over a server of its own. */
 public class BreedsTest {
@@ -55,7 +55,7 @@ public class BreedsTest {
         var s = (BreedsScope) ((RestrictedScope) this.app.content()).content.get();
         var tree = s.tree.get();
         assertNotNull(tree);
-        assertEquals("root", tree.kind);
+        assertEquals(TaxonKind.ROOT, tree.kind);
         assertTrue(s.speciesCount.get() > 0);
         assertEquals(s.petCount.get(), tree.pets);
         var species = tree.children.get(0);

@@ -201,8 +201,7 @@ public class SalesPresenter extends AbstractCubePresenter<PetshopApplication, Sa
         this.exporting.start(() -> {
             var rows = this.app.actions()
                     .run(new SaleExport().withUnitId(unitId)
-                            .withPeriod(where.period()
-                                    .code())
+                            .withPeriod(where.period().sale())
                             .withSellerId(where.seller())
                             .withMethod(where.method())
                             .withSort(sortOf(where)))
@@ -218,13 +217,12 @@ public class SalesPresenter extends AbstractCubePresenter<PetshopApplication, Sa
         var s = this.scope;
         var sort = s.sort.get()
                 .equals(SalesKeys.DEFAULT_SORT) ? List.<String>of() : s.sort.get();
-        return new SalesWhere(Period.of(s.period.get()), s.seller.get(), s.method.get(), s.page.get(), sort);
+        return new SalesWhere(s.period.get(), s.seller.get(), s.method.get(), s.page.get(), sort);
     }
 
     private void show(SalesWhere where) {
         var s = this.scope;
-        s.period.set(where.period()
-                .code());
+        s.period.set(where.period());
         this.picker.show(where.period());
         s.seller.set(where.seller());
         s.method.set(where.method());
@@ -259,8 +257,7 @@ public class SalesPresenter extends AbstractCubePresenter<PetshopApplication, Sa
         var where = signature.where();
         this.load.start(() -> new Loaded(signature, this.app.actions()
                 .run(new SaleQuery().withUnitId(signature.unitId())
-                        .withPeriod(where.period()
-                                .code())
+                        .withPeriod(where.period().sale())
                         .withSellerId(where.seller())
                         .withMethod(where.method())
                         .withSort(sortOf(where))

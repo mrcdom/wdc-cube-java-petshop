@@ -28,10 +28,10 @@ public class UnitsReportScope extends Scope {
 
     public final Prop<List<StateRow>> states = prop(List.of());
 
-    /** revenue or customers (from the address). */
-    public final Prop<String> metric = prop("revenue");
+    /** What the map measures (from the address). */
+    public final Prop<MapMetric> metric = prop(MapMetric.REVENUE);
 
-    public final EventOf<String> onMetric = eventOf(2, FormParam.asString("p.metric"));
+    public final EventOf<MapMetric> onMetric = eventOf(2, FormParam.asEnum("p.metric", MapMetric.class));
 
     /** A state's customers and revenue */
     public static final class StateRow {

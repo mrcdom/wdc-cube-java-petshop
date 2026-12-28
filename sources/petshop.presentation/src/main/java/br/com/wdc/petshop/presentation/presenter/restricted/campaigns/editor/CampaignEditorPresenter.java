@@ -222,8 +222,8 @@ public class CampaignEditorPresenter extends AbstractCubePresenter<PetshopApplic
     }
 
     /** The tab: no stop of its own for Back (written over the editor's entry). */
-    private void onSelectTab(String tab) {
-        if (tab != null && CampaignEditorKeys.TABS.contains(tab) && !tab.equals(this.scope.tab.get())) {
+    private void onSelectTab(CampaignEditorTab tab) {
+        if (tab != null && tab != this.scope.tab.get()) {
             this.scope.tab.set(tab);
             this.app.replaceHistoryEntry();
         }
@@ -278,7 +278,7 @@ public class CampaignEditorPresenter extends AbstractCubePresenter<PetshopApplic
                 .strip();
         if (subject.length() < 3) {
             say(Messages.campaignsEditorTitleTooShort(), true);
-            s.tab.set("content");
+            s.tab.set(CampaignEditorTab.CONTENT);
             return;
         }
         var fields = new CampaignFields(subject, s.html.get(), audience(), status, this.bannerId);

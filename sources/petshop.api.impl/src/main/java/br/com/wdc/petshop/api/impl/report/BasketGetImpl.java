@@ -15,6 +15,7 @@ import br.com.wdc.petshop.api.report.BasketGet.BasketGraph;
 import br.com.wdc.petshop.api.report.BasketGet.BasketLink;
 import br.com.wdc.petshop.api.report.BasketGet.BasketNode;
 import br.com.wdc.petshop.api.report.ReportStructs;
+import br.com.wdc.petshop.api.report.ReportStructs.ReportPeriod;
 import br.com.wdc.petshop.domain.product.Product;
 import br.com.wdc.petshop.domain.product.ProductRepository;
 import br.com.wdc.petshop.domain.sale.SaleRepository;
@@ -30,7 +31,7 @@ public final class BasketGetImpl implements ApiImpl<BasketGet, BasketGraph> {
 
     @Override
     public BasketGraph run(BasketGet action, ApiContext context) {
-        var scope = AuxReportScope.of(action.unitId(), action.period(), "90d", context);
+        var scope = AuxReportScope.of(action.unitId(), action.period(), ReportPeriod.DAYS90, context);
         var sales = SaleRepository.BEAN.get()
                 .with(scope.ambient());
         var productId = action.productId();

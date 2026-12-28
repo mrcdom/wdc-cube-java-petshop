@@ -2,16 +2,16 @@ package br.com.wdc.petshop.presentation.presenter.restricted.schedule;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
-import java.util.List;
 
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.CubePlace;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServiceCategory;
+import br.com.wdc.petshop.presentation.Coded;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 
 /**
- * The section {@code schedule}: the day it shows (none: today), the view (day or week), the professional and the
+ * The section {@code schedule}: the day it shows (none: today), the view (a day or a week), the professional and the
  * kind of service it filters by; and the schedule itself, the owner its dialogs tell of a change.
  */
 public class ScheduleKeys extends RestrictedKeys {
@@ -19,9 +19,6 @@ public class ScheduleKeys extends RestrictedKeys {
     public static final String PREFIX = "ag";
 
     public static final CubePlace PLACE = RestrictedKeys.PLACE.child("schedule", SchedulePresenter::new);
-
-    /** The views: a column per professional on a day, or a column per day of a week. */
-    public static final List<String> VIEWS = List.of("day", "week");
 
     private static final class P {
         static final String DATE = PREFIX + "-date";
@@ -57,15 +54,13 @@ public class ScheduleKeys extends RestrictedKeys {
         return this;
     }
 
-    /** One of {@link #VIEWS}; the first, the default, stays out of the address. */
-    public String view() {
-        var view = intent().getParameterAsString(P.VIEW, null);
-        return view != null && VIEWS.contains(view) ? view : VIEWS.get(0);
+    /** The days it shows; a day when the address names none. */
+    public ScheduleSpan view() {
+        return Coded.of(ScheduleSpan.class, intent().getParameterAsString(P.VIEW, null), ScheduleSpan.DAY);
     }
 
-    public ScheduleKeys withView(String view) {
-        intent().setParameter(P.VIEW, view != null && VIEWS.contains(view) && !VIEWS.get(0)
-                .equals(view) ? view : null);
+    public ScheduleKeys withView(ScheduleSpan view) {
+        intent().setParameter(P.VIEW, Coded.inAddress(view, ScheduleSpan.DAY));
         return this;
     }
 

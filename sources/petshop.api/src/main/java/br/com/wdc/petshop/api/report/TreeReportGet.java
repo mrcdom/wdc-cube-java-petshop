@@ -10,35 +10,37 @@ import br.com.wdc.framework.api.ApiTiming;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.ParamType;
 import br.com.wdc.petshop.api.report.ReportStructs.ReportNode;
+import br.com.wdc.petshop.api.report.ReportStructs.ReportPeriod;
+import br.com.wdc.petshop.api.report.ReportStructs.ReportTree;
 
-/** A report's tree in a period, at the unit asked or every one of the user's: one of TREES. */
+/** A report's tree in a period, at the unit asked or every one of the user's. */
 public final class TreeReportGet implements ApiAction<TreeReportGet.Outcome> {
 
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
-    private final String name;
+    private final ReportTree name;
 
     private final Long unitId;
 
-    private final String period;
+    private final ReportPeriod period;
 
     public TreeReportGet() {
         this(null, null, null);
     }
 
-    private TreeReportGet(String name, Long unitId, String period) {
+    private TreeReportGet(ReportTree name, Long unitId, ReportPeriod period) {
         this.name = name;
         this.unitId = unitId;
         this.period = period;
     }
 
-    /** One of TREES. */
-    public TreeReportGet withName(String name) {
+    /** The tree. */
+    public TreeReportGet withName(ReportTree name) {
         return new TreeReportGet(name, unitId, period);
     }
 
-    public String name() {
+    public ReportTree name() {
         return name;
     }
 
@@ -51,12 +53,12 @@ public final class TreeReportGet implements ApiAction<TreeReportGet.Outcome> {
         return unitId;
     }
 
-    /** today, 7d, 30d, month, 90d or 6m; 30d when absent. */
-    public TreeReportGet withPeriod(String period) {
+    /** The period, ending today; DAYS30 when absent. */
+    public TreeReportGet withPeriod(ReportPeriod period) {
         return new TreeReportGet(name, unitId, period);
     }
 
-    public String period() {
+    public ReportPeriod period() {
         return period;
     }
 
@@ -77,17 +79,16 @@ public final class TreeReportGet implements ApiAction<TreeReportGet.Outcome> {
     /** {@code GET /reports/trees/{name}}. */
     public static final class Contract extends ActionContract<TreeReportGet, ReportNode, Outcome> {
 
-        private final ActionParam<String> name = path("name", ParamType.STRING, "One of TREES");
+        private final ActionParam<ReportTree> name = path("name", ReportTree.PARAM, "The tree");
         private final ActionParam<Long> unitId = query("unit", ParamType.LONG,
                 "The unit; every one of the user's when absent").atLeast(1);
-        private final ActionParam<String> period = query("period", ParamType.STRING,
-                "today, 7d, 30d, month, 90d or 6m; 30d when absent");
+        private final ActionParam<ReportPeriod> period = query("period", ReportPeriod.PARAM,
+                "The period, ending today; DAYS30 when absent");
 
         private Contract() {
             super(HttpMethod.GET, "/reports/trees/{name}", "report",
                     "A report's tree",
                     ActionAnswer.of(ReportNode.CODEC, ReportNode.class),
-                    ReportStructs.Error.TREE_NOT_FOUND,
                     ReportStructs.Error.UNIT_NOT_YOURS);
         }
 

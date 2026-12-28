@@ -2,6 +2,7 @@ package br.com.wdc.petshop.presentation.presenter.restricted.dashboard;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
@@ -96,8 +97,8 @@ public class DashboardPresenter extends AbstractCubePresenter<PetshopApplication
         reload();
     }
 
-    private void onAddCard(String id) {
-        if (id != null && DashboardKeys.CARDS.contains(id) && !ids().contains(id)) {
+    private void onAddCard(DashboardCardKind id) {
+        if (id != null && !ids().contains(id)) {
             var wanted = new ArrayList<>(ids());
             wanted.add(id);
             arrange(wanted);
@@ -105,7 +106,7 @@ public class DashboardPresenter extends AbstractCubePresenter<PetshopApplication
     }
 
     /** A card a place up (-1) or down (+1). */
-    void move(String id, int delta) {
+    void move(DashboardCardKind id, int delta) {
         var ids = new ArrayList<>(ids());
         var from = ids.indexOf(id);
         var to = from + delta;
@@ -117,26 +118,26 @@ public class DashboardPresenter extends AbstractCubePresenter<PetshopApplication
         arrange(ids);
     }
 
-    void remove(String id) {
+    void remove(DashboardCardKind id) {
         arrange(ids().stream()
-                .filter(other -> !other.equals(id))
+                .filter(other -> other != id)
                 .toList());
     }
 
     // :: The stack
 
-    private List<String> ids() {
+    private List<DashboardCardKind> ids() {
         return this.stack.stream()
                 .map(card -> card.id)
                 .toList();
     }
 
     /** Keeps those that stay, makes those that come, releases those that leave. */
-    private void arrange(List<String> wanted) {
+    private void arrange(List<DashboardCardKind> wanted) {
         var next = new ArrayList<DashboardCard<?>>();
         for (var id : wanted) {
             var card = this.stack.stream()
-                    .filter(each -> each.id.equals(id) && !each.isReleased())
+                    .filter(each -> each.id == id && !each.isReleased())
                     .findFirst()
                     .orElse(null);
             if (card == null) {
@@ -163,7 +164,7 @@ public class DashboardPresenter extends AbstractCubePresenter<PetshopApplication
         s.cards.set(next.stream()
                 .<Scope>map(card -> card.scope())
                 .toList());
-        s.hidden.set(DashboardKeys.CARDS.stream()
+        s.hidden.set(Arrays.stream(DashboardCardKind.values())
                 .filter(id -> !wanted.contains(id))
                 .toList());
         s.isDefault.set(wanted.equals(DashboardKeys.CARDS));
@@ -183,7 +184,7 @@ public class DashboardPresenter extends AbstractCubePresenter<PetshopApplication
         var period = this.period;
         this.load.start(() -> new Loaded(signature, this.app.actions()
                 .run(new DashboardGet().withUnitId(unitId)
-                        .withPeriod(period.code()))
+                        .withPeriod(period.report()))
                 .dashboard()));
     }
 

@@ -28,8 +28,8 @@ class UnitsTabPresenter extends ReportTabPresenter<UnitsReportScope, List<StateR
         keys.withMapMetric(this.scope.metric.get());
     }
 
-    private void onMetric(String metric) {
-        if (metric != null && ReportsKeys.MAP_METRICS.contains(metric)) {
+    private void onMetric(MapMetric metric) {
+        if (metric != null) {
             this.scope.metric.set(metric);
         }
     }
@@ -44,8 +44,7 @@ class UnitsTabPresenter extends ReportTabPresenter<UnitsReportScope, List<StateR
     @Override
     protected ThrowingSupplier<List<StateReportGet.StateRow>> fetch(TabContext context) {
         return () -> this.app.actions()
-                .run(new StateReportGet().withPeriod(context.period()
-                        .code()))
+                .run(new StateReportGet().withPeriod(context.period().report()))
                 .states();
     }
 

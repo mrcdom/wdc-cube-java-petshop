@@ -16,6 +16,7 @@ import br.com.wdc.petshop.presentation.presenter.account.signin.SignInScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.customers.detail.CustomerDetailKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.customers.detail.CustomerDetailScope;
+import br.com.wdc.petshop.presentation.presenter.restricted.customers.detail.CustomerDetailTab;
 import br.com.wdc.petshop.presentation.presenter.restricted.customers.detail.CustomerHistoryTabScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.customers.detail.CustomerPetsTabScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.customers.detail.delete.CustomerDeleteKeys;
@@ -165,13 +166,13 @@ public class CustomersTest {
         assertEquals("customers-detail?cl-situation=ACTIVE&cl-page=2&cf-customer=" + row.id, address());
         var detail = detail();
         assertEquals(row.name, detail.card.get().name);
-        assertEquals("data", detail.tab.get());
+        assertEquals(CustomerDetailTab.DATA, detail.tab.get());
         var data = (CustomerFormScope) detail.tabBody.get();
         assertEquals(row.name, data.name.get());
         assertFalse("a receptionist changes customers", data.readOnly.get());
         assertTrue(detail.canDelete.get());
 
-        detail.onSelectTab.run("pets");
+        detail.onSelectTab.run(CustomerDetailTab.PETS);
         assertEquals("customers-detail?cl-situation=ACTIVE&cl-page=2&cf-customer=" + row.id + "&cf-tab=pets",
                 address());
         assertEquals("a tab makes no entry of its own", entries + 1, this.app.host.history()
@@ -181,10 +182,10 @@ public class CustomersTest {
         assertEquals(row.petCount.intValue(), pets.pets.get()
                 .size());
 
-        detail.onSelectTab.run("history");
+        detail.onSelectTab.run(CustomerDetailTab.HISTORY);
         var history = (CustomerHistoryTabScope) detail.tabBody.get();
         assertNotNull(history.events.get());
-        detail.onSelectTab.run("data");
+        detail.onSelectTab.run(CustomerDetailTab.DATA);
         assertSame("a tab is kept", data, detail.tabBody.get());
 
         detail.onBack.run();
@@ -199,9 +200,9 @@ public class CustomersTest {
         this.app.flip("customers-detail?cf-customer=1&cf-tab=history");
         var detail = detail();
         assertEquals(Long.valueOf(1), detail.card.get().id);
-        assertEquals("history", detail.tab.get());
+        assertEquals(CustomerDetailTab.HISTORY, detail.tab.get());
         assertFalse("a veterinarian does not delete", detail.canDelete.get());
-        detail.onSelectTab.run("data");
+        detail.onSelectTab.run(CustomerDetailTab.DATA);
         assertTrue("nor change", ((CustomerFormScope) detail.tabBody.get()).readOnly.get());
 
         this.app.flip("customers-detail?cf-customer=999999");
@@ -286,7 +287,7 @@ public class CustomersTest {
         assertNull(this.app.getRootScope().modal.get());
         var detail = detail();
         assertEquals("Registrada Agora", detail.card.get().name);
-        assertEquals("pets", detail.tab.get());
+        assertEquals(CustomerDetailTab.PETS, detail.tab.get());
 
         // and they go, with nothing on record
         detail.onDelete.run();
@@ -336,7 +337,7 @@ public class CustomersTest {
         this.app.flip("customers-list?cl-situation=DEBTOR");
         list().onOpen.run(list().rows.get()
                 .get(0).id);
-        detail().onSelectTab.run("history");
+        detail().onSelectTab.run(CustomerDetailTab.HISTORY);
         detail().onDelete.run();
         ((CustomerDeleteScope) this.app.getRootScope().modal.get()).onClose.run();
         detail().onBack.run();

@@ -4,8 +4,8 @@ import java.util.List;
 import java.util.Objects;
 
 import br.com.wdc.framework.cube.ErrorProp;
-import br.com.wdc.framework.cube.EventOf;
 import br.com.wdc.framework.cube.Event;
+import br.com.wdc.framework.cube.EventOf;
 import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
@@ -62,6 +62,22 @@ public class BreedsScope extends Scope {
 
     public final Event onRetry = event(3);
 
+    /** What a node of the taxonomy stands for. */
+    public enum TaxonKind {
+
+        /** Every species. */
+        ROOT,
+
+        /** A species. */
+        SPECIES,
+
+        /** A group of a species' breeds. */
+        GROUP,
+
+        /** A breed. */
+        BREED;
+    }
+
     /** A node of the taxonomy: the root, a species, a group or a breed (the list and the chart draw the same tree) */
     public static final class TaxonNode {
 
@@ -74,15 +90,15 @@ public class BreedsScope extends Scope {
         /** The pets under it */
         public Integer pets;
 
-        /** root, species, group or breed */
-        public String kind;
+        /** What it stands for */
+        public TaxonKind kind;
 
         public List<TaxonNode> children;
 
         public TaxonNode() {
         }
 
-        public TaxonNode(String id, String name, Integer pets, String kind, List<TaxonNode> children) {
+        public TaxonNode(String id, String name, Integer pets, TaxonKind kind, List<TaxonNode> children) {
             this.id = id;
             this.name = name;
             this.pets = pets;

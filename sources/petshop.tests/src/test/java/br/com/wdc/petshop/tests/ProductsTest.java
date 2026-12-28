@@ -18,11 +18,13 @@ import br.com.wdc.petshop.api.catalog.ProductSuggest.SuggestionKind;
 import br.com.wdc.petshop.api.impl.Pace;
 import br.com.wdc.petshop.presentation.presenter.account.signin.SignInScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedScope;
+import br.com.wdc.petshop.presentation.presenter.restricted.products.categories.GraphExtent;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.categories.ProductCategoriesKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.categories.ProductCategoriesScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.categories.ProductCategoriesScope.LinkKind;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.detail.ProductDetailKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.detail.ProductDetailScope;
+import br.com.wdc.petshop.presentation.presenter.restricted.products.detail.ProductDetailTab;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.list.ProductListKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.list.ProductListScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.list.importing.ProductImportKeys;
@@ -180,7 +182,7 @@ public class ProductsTest {
         assertEquals(row.name, record.name.get());
         assertFalse(record.dirty.get());
 
-        record.onTab.run("stock");
+        record.onTab.run(ProductDetailTab.STOCK);
         assertEquals("products-detail?pr-stock=OK&pd-product=" + row.id + "&pd-tab=stock", address());
         record.onSyncPrice.run("123.45");
         record.onSave.run();
@@ -328,7 +330,7 @@ public class ProductsTest {
                 .stream()
                 .anyMatch(item -> item.name.equals("Categoria de teste")));
 
-        editor.onGraphView.run("all");
+        editor.onGraphView.run(GraphExtent.ALL);
         assertEquals("all", this.app.clientPersistentStore()
                 .get(br.com.wdc.petshop.presentation.StorageKeys.CATEGORY_GRAPH));
         assertEquals(editor.items.get()

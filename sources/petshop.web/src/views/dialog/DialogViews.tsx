@@ -6,6 +6,7 @@ import { ConfirmEmitter, type ConfirmState } from "@root/generated/contract/br/c
 import { Button, DialogFrame } from "@root/components/ui"
 import { t, tm } from "@root/i18n"
 import Sel from "@root/global-sel"
+import { AlertSeverity } from "@root/generated/contract/br/com/wdc/framework/cube/AlertSeverity"
 
 export type ConfirmEvents = Pick<ConfirmEmitter, "onYes" | "onNo">
 export type AlertEvents = Pick<AlertEmitter, "onClose">
@@ -32,9 +33,17 @@ export function ConfirmScreen(props: { scope: ConfirmState; send: ConfirmEvents 
 }
 
 /** The tone of an alert, by its severity. */
-export function toneOf(severity: string | undefined): "danger" | "warn" | "ok" | "info" {
-  const value = (severity ?? "").toLowerCase()
-  return value === "error" ? "danger" : value === "warning" ? "warn" : value === "success" ? "ok" : "info"
+export function toneOf(severity: AlertSeverity | undefined): "danger" | "warn" | "ok" | "info" {
+  switch (severity) {
+    case AlertSeverity.ERROR:
+      return "danger"
+    case AlertSeverity.WARNING:
+      return "warn"
+    case AlertSeverity.SUCCESS:
+      return "ok"
+    default:
+      return "info"
+  }
 }
 
 const TONES = { danger: Sel.textDanger, warn: Sel.textWarn, ok: Sel.textOk, info: Sel.textInfo } as const

@@ -49,8 +49,7 @@ class BasketTabPresenter extends ReportTabPresenter<BasketReportScope, BasketGra
         var product = this.product;
         return () -> this.app.actions()
                 .run(new BasketGet().withUnitId(context.unitId())
-                        .withPeriod(context.period()
-                                .code())
+                        .withPeriod(context.period().report())
                         .withProductId(product))
                 .graph();
     }

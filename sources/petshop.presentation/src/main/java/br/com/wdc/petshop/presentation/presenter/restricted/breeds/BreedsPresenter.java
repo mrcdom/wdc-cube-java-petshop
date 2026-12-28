@@ -18,6 +18,7 @@ import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.Section;
+import br.com.wdc.petshop.presentation.presenter.restricted.breeds.BreedsScope.TaxonKind;
 import br.com.wdc.petshop.presentation.presenter.restricted.breeds.BreedsScope.TaxonNode;
 
 /**
@@ -195,18 +196,18 @@ public class BreedsPresenter extends AbstractCubePresenter<PetshopApplication, B
             for (var group : names) {
                 var children = breeds.stream()
                         .filter(breed -> Objects.equals(breed.group(), group))
-                        .map(breed -> new TaxonNode("b:" + breed.id(), breed.name(), breed.petCount(), "breed", List
+                        .map(breed -> new TaxonNode("b:" + breed.id(), breed.name(), breed.petCount(), TaxonKind.BREED, List
                                 .of()))
                         .toList();
                 groups.add(new TaxonNode("g:" + each.id() + ":" + group, group, children.stream()
                         .mapToInt(child -> child.pets)
-                        .sum(), "group", children));
+                        .sum(), TaxonKind.GROUP, children));
             }
-            species.add(new TaxonNode("s:" + each.id(), each.name(), each.petCount(), "species", List.copyOf(groups)));
+            species.add(new TaxonNode("s:" + each.id(), each.name(), each.petCount(), TaxonKind.SPECIES, List.copyOf(groups)));
         }
         return new TaxonNode("root", "", species.stream()
                 .mapToInt(each -> each.pets)
-                .sum(), "root", List.copyOf(species));
+                .sum(), TaxonKind.ROOT, List.copyOf(species));
     }
 
     private static TaxonNode find(TaxonNode node, String id) {

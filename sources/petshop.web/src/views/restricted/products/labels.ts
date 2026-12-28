@@ -1,8 +1,7 @@
 // The words of the catalog's codes, by the pet shop's rule for a code's segment (OUT_OF_STOCK → outOfStock,
 // super-premium → superPremium), and its price ranges.
-import { t, type MessageKey } from "@root/i18n"
+import { type MessageKey, segmentOf, t } from "@root/i18n"
 import { formatMoney } from "@root/format"
-import { segmentOf } from "../customers/labels"
 
 function wordOf(prefix: string, code: string | undefined): string {
   if (!code) return ""

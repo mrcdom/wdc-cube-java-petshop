@@ -2,6 +2,7 @@
 import bridge from "@root/bridge"
 import type { ScopeError } from "../../../br/com/wdc/framework/cube/ScopeError"
 import type { Message } from "../../../br/com/wdc/petshop/i18n/Message"
+import type { ScheduleSpan } from "./ScheduleSpan"
 import type { ServiceCategory } from "../../../br/com/wdc/petshop/api/service/ServiceCategory"
 import type { Column } from "./Column"
 import type { Card } from "./Card"
@@ -17,7 +18,7 @@ export type ScheduleState = {
   notice?: Message
   today?: string
   date?: string
-  view?: string
+  view?: ScheduleSpan
   professional?: number
   kind?: ServiceCategory
   dayStart?: number
@@ -60,7 +61,7 @@ export class ScheduleEmitter {
     bridge.submit(vsid, 3)
   }
 
-  readonly onPickView = (view: string): void => {
+  readonly onPickView = (view: ScheduleSpan | null): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.view", view)
     bridge.submit(vsid, 4)

@@ -17,6 +17,7 @@ import { button, childViews, click, draw, field, recorder, type } from "./suppor
 import GlobalSel from "@root/global-sel"
 import { PaymentMethod } from "@root/generated/contract/br/com/wdc/petshop/api/sale/PaymentMethod"
 import { SaleStatus } from "@root/generated/contract/br/com/wdc/petshop/api/sale/SaleStatus"
+import { Period } from "@root/generated/contract/component/periodpicker/Period"
 
 const SUPPLIER = {
   id: 3,
@@ -175,7 +176,7 @@ describe("the sales", () => {
     const file = { name: "sales-7d.csv", type: "text/csv", url: "x/1" } as Download
     const state: SalesState = {
       periodPickerViewId: "period-1",
-      period: "7d",
+      period: Period.DAYS7,
       methods: ["CASH", "PIX", "DEBIT", "CREDIT", "ON_ACCOUNT"],
       sellers: [{ id: 5, name: "Elisa" }],
       page: 1,

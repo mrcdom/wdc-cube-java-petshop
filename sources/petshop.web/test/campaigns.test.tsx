@@ -5,6 +5,7 @@ import { describeAudience, statusLabel } from "@root/views/restricted/campaigns/
 import { t } from "@root/i18n"
 import { button, click, draw, field, recorder, type } from "./support"
 import CampaignsSel from "@root/views/restricted/campaigns/campaigns-sel"
+import { CampaignEditorTab } from "@root/generated/contract/presenter/restricted/campaigns/editor/CampaignEditorTab"
 
 describe("the campaigns' words", () => {
   test("word an audience and a status", () => {
@@ -47,7 +48,7 @@ describe("the campaigns' list", () => {
 describe("the campaign's editor", () => {
   test("a new one: the title typed, saved as a draft; the audience waits for it", () => {
     const { send, sent } = recorder<CampaignEditorEvents>()
-    draw(() => <CampaignEditorScreen scope={{ tab: "content", status: "DRAFT", subject: "", html: "<p></p>" }} send={send} />)
+    draw(() => <CampaignEditorScreen scope={{ tab: CampaignEditorTab.CONTENT, status: "DRAFT", subject: "", html: "<p></p>" }} send={send} />)
     const dialog = document.querySelector("[role=dialog]") as HTMLElement
     expect(button(dialog, t("campaigns.editor.schedule")).disabled).toBe(true)
     type(field(dialog, t("campaigns.editor.subject")), "Tosa de inverno")
@@ -61,7 +62,7 @@ describe("the campaign's editor", () => {
   test("a campaign just saved is titled by what was typed", () => {
     const { send } = recorder<CampaignEditorEvents>()
     // the typing is silent: the scope's title may still be the one before it
-    draw(() => <CampaignEditorScreen scope={{ campaignId: 9, tab: "content", status: "DRAFT", subject: "" }} send={send} />)
+    draw(() => <CampaignEditorScreen scope={{ campaignId: 9, tab: CampaignEditorTab.CONTENT, status: "DRAFT", subject: "" }} send={send} />)
     const dialog = document.querySelector("[role=dialog]") as HTMLElement
     type(field(dialog, t("campaigns.editor.subject")), "Tosa de inverno")
     expect(dialog.querySelector("h2")?.textContent).toBe(t("campaigns.editor.titleOf", { title: "Tosa de inverno" }))
@@ -73,7 +74,7 @@ describe("the campaign's editor", () => {
       <CampaignEditorScreen
         scope={{
           campaignId: 9,
-          tab: "audience",
+          tab: CampaignEditorTab.AUDIENCE,
           status: "DRAFT",
           marketing: true,
           audienceTotal: 2,
@@ -95,7 +96,7 @@ describe("the campaign's editor", () => {
   })
 
   test("a sent one is read only", () => {
-    draw(() => <CampaignEditorScreen scope={{ campaignId: 4, tab: "content", status: "SENT", subject: "Verão" }} send={recorder<CampaignEditorEvents>().send} />)
+    draw(() => <CampaignEditorScreen scope={{ campaignId: 4, tab: CampaignEditorTab.CONTENT, status: "SENT", subject: "Verão" }} send={recorder<CampaignEditorEvents>().send} />)
     const dialog = document.querySelector("[role=dialog]") as HTMLElement
     expect(dialog.textContent).toContain(t("campaigns.editor.readOnly"))
     expect(dialog.textContent).not.toContain(t("campaigns.editor.saveDraft"))

@@ -10,6 +10,7 @@ import { t, tm } from "@root/i18n"
 import { PetCardItem } from "./PetCardItem"
 import { SIZES, detailLabel, kindLabel, sizeLabel, speciesLabel } from "./labels"
 import Sel from "./pets-sel"
+import { PetLayout } from "@root/generated/contract/presenter/restricted/pets/PetLayout"
 
 export type PetListEvents = Pick<
   PetListEmitter,
@@ -96,10 +97,10 @@ export function PetListScreen(props: { scope: PetListState; send: PetListEvents 
             <Segmented
               ariaLabel={t("pets.list.viewAria")}
               options={[
-                { value: "cards", label: t("pets.list.cards") },
-                { value: "grid", label: t("pets.list.grid") },
+                { value: PetLayout.CARDS, label: t("pets.list.cards") },
+                { value: PetLayout.GRID, label: t("pets.list.grid") },
               ]}
-              value={s.view ?? "cards"}
+              value={s.view ?? PetLayout.CARDS}
               onChange={(view) => send.onView(view)}
             />
             <Show when={s.canCreate}>
@@ -139,7 +140,7 @@ export function PetListScreen(props: { scope: PetListState; send: PetListEvents 
         </Button>
       </div>
       <Show
-        when={s.view === "grid"}
+        when={s.view === PetLayout.GRID}
         fallback={
           <div class={Sel.cardsPage}>
             <Show when={s.error}>

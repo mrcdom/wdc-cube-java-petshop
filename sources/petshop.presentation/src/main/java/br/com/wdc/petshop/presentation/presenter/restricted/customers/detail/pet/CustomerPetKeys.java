@@ -6,6 +6,7 @@ import br.com.wdc.petshop.api.pet.PetStructs.PetRow;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.customers.detail.CustomerDetailKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.PetRecordKeys;
+import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.PetTab;
 
 /** The pet record inside the customer's record, in place of its tabs. */
 public class CustomerPetKeys extends CustomerDetailKeys implements PetRecordKeys {
@@ -45,13 +46,13 @@ public class CustomerPetKeys extends CustomerDetailKeys implements PetRecordKeys
     }
 
     @Override
-    public String recordTab() {
+    public PetTab recordTab() {
         return PetRecordKeys.tabOf(intent().getParameterAsString(P.TAB, null));
     }
 
     @Override
-    public CustomerPetKeys withRecordTab(String tab) {
-        intent().setParameter(P.TAB, tab == null || tab.equals(PetRecordKeys.TABS.get(0)) ? null : tab);
+    public CustomerPetKeys withRecordTab(PetTab tab) {
+        intent().setParameter(P.TAB, PetRecordKeys.tabInAddress(tab));
         return this;
     }
 

@@ -36,13 +36,13 @@ public class SalesReportScope extends Scope {
     /** The first 10 sellers by the metric. */
     public final Prop<List<Slice>> sellers = prop(List.of());
 
-    /** revenue or sales (from the address). */
-    public final Prop<String> metric = prop("revenue");
+    /** What the sellers' chart measures (from the address). */
+    public final Prop<SalesMetric> metric = prop(SalesMetric.REVENUE);
 
     /** The period's revenue, in cents. */
     public final Prop<Long> total = prop(0L);
 
-    public final EventOf<String> onMetric = eventOf(2, FormParam.asString("p.metric"));
+    public final EventOf<SalesMetric> onMetric = eventOf(2, FormParam.asEnum("p.metric", SalesMetric.class));
 
     /** A unit of the revenue by day */
     public static final class UnitSeries {

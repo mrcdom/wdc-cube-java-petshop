@@ -27,6 +27,10 @@ import PetRecordSel from "@root/views/restricted/petrecord/pet-record-sel"
 import PetsSel from "@root/views/restricted/pets/pets-sel"
 import { Sex } from "@root/generated/contract/br/com/wdc/petshop/api/pet/Sex"
 import { AnimalSize } from "@root/generated/contract/br/com/wdc/petshop/api/pet/AnimalSize"
+import { PetLayout } from "@root/generated/contract/presenter/restricted/pets/PetLayout"
+import { PetTab } from "@root/generated/contract/presenter/restricted/petrecord/PetTab"
+import { VaccineStatus } from "@root/generated/contract/presenter/restricted/petrecord/tabs/VaccineStatus"
+import { VaccineSummary } from "@root/generated/contract/presenter/restricted/petrecord/tabs/VaccineSummary"
 
 const REX = {
   id: 7,
@@ -61,7 +65,7 @@ describe("the pets' list", () => {
     search: "",
     page: 1,
     pageSize: 25,
-    view: "cards",
+    view: PetLayout.CARDS,
     pets: [REX],
     total: 3600,
     canCreate: true,
@@ -107,7 +111,7 @@ describe("the pets' list", () => {
 
   test("as a grid, the same pets in rows; the search waits for the typing", () => {
     const { send, sent } = recorder<PetListEvents>()
-    const host = draw(() => <PetListScreen scope={{ ...LIST, view: "grid" }} send={send} />)
+    const host = draw(() => <PetListScreen scope={{ ...LIST, view: PetLayout.GRID }} send={send} />)
     const cells = [...host.querySelectorAll(`.${GlobalSel.gridRowClick} [role=cell]`)].map((cell) => cell.textContent)
     expect(cells.slice(1)).toEqual(["Rex", "Dog · Labrador", `${t("pets.sexes.m")} · ${ageLabel("2020-01-15")}`, t("pets.sizes.l"), "Ana Souza"])
     type(host.querySelector("input[type=search]") as HTMLInputElement, "rex")
@@ -122,7 +126,7 @@ describe("the pet record", () => {
     petId: 7,
     header: { ...REX, customerId: 3 },
     canOpenCustomer: true,
-    recordTab: "summary",
+    recordTab: PetTab.SUMMARY,
     tabBodyViewId: "tab",
   }
 
@@ -145,7 +149,7 @@ describe("the pet record", () => {
   test("a new pet has the Data tab alone", () => {
     const { send } = recorder<PetRecordEvents>()
     const host = draw(() => (
-      <PetRecordScreen scope={{ origin: { key: "sections.pets" }, recordTab: "data" }} send={send} draw={childViews().draw} />
+      <PetRecordScreen scope={{ origin: { key: "sections.pets" }, recordTab: PetTab.DATA }} send={send} draw={childViews().draw} />
     ))
     expect(host.querySelector("h1")?.textContent).toBe(t("pets.record.newPet"))
     expect([...host.querySelectorAll("[role=tab]")].map((tab) => tab.textContent)).toEqual([t("pets.record.tabs.data")])
@@ -156,7 +160,7 @@ describe("the record's tabs", () => {
   test("the summary words the facts and the next dose, overdue in its tone", () => {
     const scope: PetSummaryTabState = {
       pet: { ...REX, coat: "Golden", allergies: "", weightGrams: 31_000, weightDate: "2025-12-01" },
-      vaccines: "next",
+      vaccines: VaccineSummary.NEXT,
       nextVaccine: "V10",
       nextDate: "2025-12-20",
       overdue: true,
@@ -198,8 +202,8 @@ describe("the record's tabs", () => {
     const { send, sent } = recorder<PetVaccinesTabEvents>()
     const scope: PetVaccinesTabState = {
       rows: [
-        { key: "v1", id: 1, name: "V10", date: "2025-01-10", batch: "L1", next: "2025-06-01", status: "overdue" },
-        { key: "n1", name: "Raiva", date: "2024-12-01", batch: "", status: "no_booster" },
+        { key: "v1", id: 1, name: "V10", date: "2025-01-10", batch: "L1", next: "2025-06-01", status: VaccineStatus.OVERDUE },
+        { key: "n1", name: "Raiva", date: "2024-12-01", batch: "", status: VaccineStatus.NO_BOOSTER },
       ],
       dirty: true,
       editing: "v1",

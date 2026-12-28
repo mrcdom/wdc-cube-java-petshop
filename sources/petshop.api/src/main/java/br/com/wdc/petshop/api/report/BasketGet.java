@@ -15,6 +15,7 @@ import br.com.wdc.framework.api.JsonCodec;
 import br.com.wdc.framework.api.ParamType;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
+import br.com.wdc.petshop.api.report.ReportStructs.ReportPeriod;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
@@ -28,7 +29,7 @@ public final class BasketGet implements ApiAction<BasketGet.Outcome> {
 
     private final Long unitId;
 
-    private final String period;
+    private final ReportPeriod period;
 
     private final Long productId;
 
@@ -36,7 +37,7 @@ public final class BasketGet implements ApiAction<BasketGet.Outcome> {
         this(null, null, null);
     }
 
-    private BasketGet(Long unitId, String period, Long productId) {
+    private BasketGet(Long unitId, ReportPeriod period, Long productId) {
         this.unitId = unitId;
         this.period = period;
         this.productId = productId;
@@ -51,12 +52,12 @@ public final class BasketGet implements ApiAction<BasketGet.Outcome> {
         return unitId;
     }
 
-    /** today, 7d, 30d, month, 90d or 6m; 90d when absent. */
-    public BasketGet withPeriod(String period) {
+    /** The period, ending today; DAYS90 when absent. */
+    public BasketGet withPeriod(ReportPeriod period) {
         return new BasketGet(unitId, period, productId);
     }
 
-    public String period() {
+    public ReportPeriod period() {
         return period;
     }
 
@@ -241,8 +242,8 @@ public final class BasketGet implements ApiAction<BasketGet.Outcome> {
 
         private final ActionParam<Long> unitId = query("unit", ParamType.LONG,
                 "The unit; every one of the user's when absent").atLeast(1);
-        private final ActionParam<String> period = query("period", ParamType.STRING,
-                "today, 7d, 30d, month, 90d or 6m; 90d when absent");
+        private final ActionParam<ReportPeriod> period = query("period", ReportPeriod.PARAM,
+                "The period, ending today; DAYS90 when absent");
         private final ActionParam<Long> productId = query("product", ParamType.LONG,
                 "The center product; the one on the most item lines when absent").atLeast(1);
 

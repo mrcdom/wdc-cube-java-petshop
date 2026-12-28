@@ -22,6 +22,7 @@ import br.com.wdc.petshop.api.sale.SaleReceiptGet;
 import br.com.wdc.petshop.api.sale.SaleStructs;
 import br.com.wdc.petshop.api.sale.SaleStructs.PaymentMethod;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleItemKind;
+import br.com.wdc.petshop.api.sale.SaleStructs.SalePeriod;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleStatus;
 import br.com.wdc.petshop.api.sale.SaleUpdate;
 import br.com.wdc.petshop.api.sale.SaleUpdate.SaleChanges;
@@ -277,7 +278,7 @@ public class SupplierSaleActionsTest {
     public void theSales_filterByUnitPeriodAndStatus_sortAndSumThePaidOnes() {
         var actions = as("ana");
         var today = LocalDate.now();
-        var month = actions.run(new SaleQuery().withPeriod("30d")
+        var month = actions.run(new SaleQuery().withPeriod(SalePeriod.DAYS30)
                 .withUnitId(2L)
                 .withSort(List.of("total:desc"))
                 .withSize(100))
@@ -301,7 +302,7 @@ public class SupplierSaleActionsTest {
             }
         }
 
-        var cancelled = actions.run(new SaleQuery().withPeriod("6m")
+        var cancelled = actions.run(new SaleQuery().withPeriod(SalePeriod.MONTHS6)
                 .withStatus(SaleStatus.CANCELLED)
                 .withSize(10))
                 .page();
@@ -312,7 +313,7 @@ public class SupplierSaleActionsTest {
         assertEquals("no paid ones' sum", 0, cancelled.sum()
                 .intValue());
 
-        var pix = actions.run(new SaleQuery().withPeriod("7d")
+        var pix = actions.run(new SaleQuery().withPeriod(SalePeriod.DAYS7)
                 .withMethod(PaymentMethod.PIX)
                 .withSize(100))
                 .page();
@@ -321,7 +322,7 @@ public class SupplierSaleActionsTest {
                 .allMatch(sale -> sale.methods()
                         .contains(PaymentMethod.PIX)));
 
-        var export = actions.run(new SaleExport().withPeriod("30d")
+        var export = actions.run(new SaleExport().withPeriod(SalePeriod.DAYS30)
                 .withUnitId(2L)
                 .withSort(List.of("total:desc")))
                 .rows();
@@ -335,7 +336,7 @@ public class SupplierSaleActionsTest {
 
         var bruno = as("bruno");
         assertFails(SaleStructs.Error.UNIT_NOT_YOURS, () -> bruno.run(new SaleQuery().withUnitId(2L)));
-        var brunos = bruno.run(new SaleQuery().withPeriod("7d")
+        var brunos = bruno.run(new SaleQuery().withPeriod(SalePeriod.DAYS7)
                 .withSize(100))
                 .page();
         assertTrue(brunos.items()
@@ -347,7 +348,7 @@ public class SupplierSaleActionsTest {
     public void aSale_showsItsItems_andAPaidOne_isRefundedByAManagerAlone() {
         var actions = as("ana");
         var onAccount = actions.run(new SaleQuery().withUnitId(3L)
-                .withPeriod("6m")
+                .withPeriod(SalePeriod.MONTHS6)
                 .withMethod(PaymentMethod.ON_ACCOUNT)
                 .withStatus(SaleStatus.PAID)
                 .withSort(List.of("id:asc"))

@@ -1,6 +1,5 @@
 package br.com.wdc.petshop.presentation.component.periodpicker;
 
-import java.util.Arrays;
 import java.util.List;
 
 import br.com.wdc.framework.cube.EventOf;
@@ -17,17 +16,15 @@ public class PeriodPickerScope extends Scope {
 
     public static final String CLASS_ID = "c4e19a7b3d52";
 
-    /** The code of the period shown ({@link Period#code}); empty before the owner shows one. */
-    public final Prop<String> period = prop("");
+    /** The period shown; {@code null} before the owner shows one. */
+    public final Prop<Period> period = prop();
 
     /** The title above the box; {@code null}: none. */
     public final Prop<Message> caption = prop();
 
-    /** The codes of the periods the owner accepts, in the picker's order. */
-    public final Prop<List<String>> options = prop(Arrays.stream(Period.values())
-            .map(Period::code)
-            .toList());
+    /** The periods the owner accepts, in the picker's order. */
+    public final Prop<List<Period>> options = prop(List.of(Period.values()));
 
-    /** The user picked a period, by its code. */
-    public final EventOf<String> onPick = eventOf(1, FormParam.asString("p.period"));
+    /** The user picked a period. */
+    public final EventOf<Period> onPick = eventOf(1, FormParam.asEnum("p.period", Period.class));
 }

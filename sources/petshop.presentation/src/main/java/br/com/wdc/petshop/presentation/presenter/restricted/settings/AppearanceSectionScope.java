@@ -7,6 +7,9 @@ import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
 import br.com.wdc.petshop.i18n.Message;
+import br.com.wdc.petshop.presentation.Appearances.Density;
+import br.com.wdc.petshop.presentation.Appearances.FontFamily;
+import br.com.wdc.petshop.presentation.Appearances.Theme;
 
 /**
  * The reader's appearance ({@link AppearanceSectionPresenter}): the choices on the form, applied only when asked. The
@@ -31,28 +34,25 @@ public class AppearanceSectionScope extends Scope {
 
     public final Prop<Boolean> saving = prop(false);
 
-    /** light, dark or system. */
-    public final Prop<String> theme = prop("light");
+    public final Prop<Theme> theme = prop(Theme.LIGHT);
 
-    /** comfortable or compact. */
-    public final Prop<String> density = prop("comfortable");
+    public final Prop<Density> density = prop(Density.COMFORTABLE);
 
     /** In pixels; 0: the theme's. */
     public final Prop<Integer> fontSize = prop(0);
 
-    /** theme, arial, verdana, georgia or trebuchet. */
-    public final Prop<String> fontFamily = prop("theme");
+    public final Prop<FontFamily> fontFamily = prop(FontFamily.THEME);
 
     /** pt-BR, en-US or it-IT: the one chosen, else the page's. */
     public final Prop<String> language = prop("en-US");
 
-    public final EventOf<String> onTheme = eventOf(2, FormParam.asString("p.value"));
+    public final EventOf<Theme> onTheme = eventOf(2, FormParam.asEnum("p.value", Theme.class));
 
-    public final EventOf<String> onDensity = eventOf(3, FormParam.asString("p.value"));
+    public final EventOf<Density> onDensity = eventOf(3, FormParam.asEnum("p.value", Density.class));
 
     public final EventOf<Integer> onFontSize = eventOf(4, FormParam.asInt("p.value"));
 
-    public final EventOf<String> onFontFamily = eventOf(5, FormParam.asString("p.value"));
+    public final EventOf<FontFamily> onFontFamily = eventOf(5, FormParam.asEnum("p.value", FontFamily.class));
 
     public final EventOf<String> onLanguage = eventOf(6, FormParam.asString("p.value"));
 

@@ -34,6 +34,16 @@ public class CustomerHistoryTabScope extends Scope {
 
     public final Event onRetry = event(1);
 
+    /** What an event of the history is. */
+    public enum HistoryKind {
+
+        /** A visit. */
+        VISIT,
+
+        /** A purchase. */
+        SALE;
+    }
+
     /** A visit or a purchase. */
     public static final class HistoryEvent {
 
@@ -43,8 +53,8 @@ public class CustomerHistoryTabScope extends Scope {
         /** {@code YYYY-MM-DDTHH:MM}. */
         public String at;
 
-        /** {@code visit} or {@code sale}. */
-        public String kind;
+        /** A visit or a purchase. */
+        public HistoryKind kind;
 
         /** A visit's pet; empty for a purchase. */
         public String petName;
@@ -73,7 +83,7 @@ public class CustomerHistoryTabScope extends Scope {
         public HistoryEvent() {
         }
 
-        public HistoryEvent(String key, String at, String kind, String petName, List<String> serviceNames,
+        public HistoryEvent(String key, String at, HistoryKind kind, String petName, List<String> serviceNames,
                 String professionalName, Integer itemCount, List<PaymentMethod> methods, VisitStatus visitStatus, SaleStatus saleStatus,
                 Integer amount) {
             this.key = key;

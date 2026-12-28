@@ -35,20 +35,18 @@ public class PeriodPickerPresenter
         super(owner, new PeriodPickerScope());
         this.onChange = onChange;
         this.allowed = List.copyOf(allowed);
-        this.scope.options.set(this.allowed.stream()
-                .map(Period::code)
-                .toList());
+        this.scope.options.set(this.allowed);
         this.scope.onPick.bind(this::onPick);
     }
 
     /** Shows {@code period}; {@code null}: none. */
     public void show(Period period) {
-        this.scope.period.set(period == null ? "" : period.code());
+        this.scope.period.set(period);
     }
 
     /** The period shown; {@code null} before the owner shows one. */
     public Period period() {
-        return Period.of(this.scope.period.get());
+        return this.scope.period.get();
     }
 
     /** The title above the box; {@code null}: none. */
@@ -56,8 +54,7 @@ public class PeriodPickerPresenter
         this.scope.caption.set(caption);
     }
 
-    private void onPick(String code) throws Exception {
-        var period = Period.of(code);
+    private void onPick(Period period) throws Exception {
         if (period != null && this.allowed.contains(period) && period != period()) {
             this.onChange.acceptThrows(period);
         }

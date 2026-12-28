@@ -115,11 +115,10 @@ public class StockPresenter extends AbstractCubePresenter<PetshopApplication, St
 
     // :: Events
 
-    private void onGroup(String group) {
-        var chosen = StockKeys.groupOf(group);
+    private void onGroup(StockGrouping group) {
         var where = where();
-        if (!Objects.equals(chosen, where.group())) {
-            moveTo(new StockWhere(chosen, where.alerts(), where.search(), 1, where.sort()));
+        if (group != where.group()) {
+            moveTo(new StockWhere(group, where.alerts(), where.search(), 1, where.sort()));
         }
     }
 
@@ -309,14 +308,14 @@ public class StockPresenter extends AbstractCubePresenter<PetshopApplication, St
         return text == null ? "" : text.toLowerCase(Locale.ROOT);
     }
 
-    private static Function<StockRow, String> groupOf(String group) {
-        if ("category".equals(group)) {
-            return row -> row.categoryName() == null ? "" : row.categoryName();
+    private static Function<StockRow, String> groupOf(StockGrouping group) {
+        if (group == null) {
+            return null;
         }
-        if ("supplier".equals(group)) {
-            return row -> row.supplierName() == null ? "" : row.supplierName();
-        }
-        return null;
+        return switch (group) {
+        case CATEGORY -> row -> row.categoryName() == null ? "" : row.categoryName();
+        case SUPPLIER -> row -> row.supplierName() == null ? "" : row.supplierName();
+        };
     }
 
     /** The group's first, then the terms asked, then the product's key. */

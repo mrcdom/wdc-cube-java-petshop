@@ -5,6 +5,7 @@ import br.com.wdc.framework.cube.CubePlace;
 import br.com.wdc.petshop.api.pet.PetStructs.PetRow;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.PetRecordKeys;
+import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.PetTab;
 import br.com.wdc.petshop.presentation.presenter.restricted.pets.PetsKeys;
 
 /** The pet record in the pets section, beside the list. */
@@ -44,13 +45,13 @@ public class PetDetailKeys extends PetsKeys implements PetRecordKeys {
     }
 
     @Override
-    public String recordTab() {
+    public PetTab recordTab() {
         return PetRecordKeys.tabOf(intent().getParameterAsString(P.TAB, null));
     }
 
     @Override
-    public PetDetailKeys withRecordTab(String tab) {
-        intent().setParameter(P.TAB, tab == null || tab.equals(TABS.get(0)) ? null : tab);
+    public PetDetailKeys withRecordTab(PetTab tab) {
+        intent().setParameter(P.TAB, PetRecordKeys.tabInAddress(tab));
         return this;
     }
 
