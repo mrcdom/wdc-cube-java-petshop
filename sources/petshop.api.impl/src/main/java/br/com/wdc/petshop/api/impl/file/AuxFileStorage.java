@@ -21,7 +21,7 @@ import br.com.wdc.petshop.domain.user.User;
 /**
  * Stores files, the rule of the subject {@code file} (a note's attachments, a pet's photos): each of an accepted type
  * and of at most {@link FileStructs#MAX_BYTES}, its record by the caller, now, and its content in the store, in the
- * action's transaction.
+ * action's transaction. Shared on purpose: a pet's photos are stored by it.
  */
 public final class AuxFileStorage {
 

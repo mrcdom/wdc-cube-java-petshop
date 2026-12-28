@@ -24,9 +24,9 @@ import br.com.wdc.petshop.domain.visit.VisitStatus;
 
 /**
  * A visit mapped: the projections the actions read and write it with, and its row, with the pet and its owner, the
- * services and the people's names. Shared on purpose: the dashboard lists the next visits in these rows.
+ * services and the people's names.
  */
-public final class AuxVisitRows {
+final class AuxVisitRows {
 
     /** A visit's start and end, as the actions write them. */
     static final DateTimeFormatter MINUTE = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
@@ -84,7 +84,7 @@ public final class AuxVisitRows {
     }
 
     /** The row of a visit read with {@link #rowProjection()}. */
-    public static VisitRow rowOf(Visit visit) {
+    static VisitRow rowOf(Visit visit) {
         var pet = visit.pet();
         var customer = pet == null ? null : pet.customer();
         var services = servicesOf(visit);

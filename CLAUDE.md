@@ -46,15 +46,9 @@ only what is the pet shop's own.
   `petshop.serverCodeAllowed` to `false` (`petshop.design`, `petshop.i18n`; later the actions' contract and the
   presentation).
 - **An action's members** follow the framework's ADR 0119.
-- **An action's implementation** (`api.impl`, a package per subject; framework FR-27, pending):
-  - what two or more of a subject's implementations share is a package-private support class, prefixed `Aux`
-    (listed together, apart from the `XxxImpl`), of one role: `AuxXxxRows` (mapping, static), `AuxXxxFieldsReader`
-    (what a write receives), `AuxXxxFilters` (what a query receives), `AuxXxxLookup` (find or `NOT_FOUND`), or `Aux`
-    + a rule (`AuxSlotCheck`);
-  - static only when pure; what reads the repositories is an object made per call, its repositories bound to the
-    ambient in its constructor;
-  - one shared with another subject is `public` and says so ("Shared on purpose"); what every subject needs is in
-    `api.impl` itself (`Blocks`, `UserUnits`).
+- **An action's implementation** follows the framework's ADR 0120: what several of a subject's implementations share
+  is in package-private support classes prefixed `Aux`, one role each; what every subject needs is in `api.impl`
+  itself (`Blocks`, `UserUnits`).
 - **Entities have no codec** (framework ADR 0109): an entity package holds `Xxx`, `XxxCriteria` and `XxxRepository`.
 - **The request's ambient** (`PetshopAmbient`: language, reference day, the stock's unit; framework ADR 0111, pet shop
   D25): a repository that reads or writes what depends on it is an `AmbientRepository`, and so is one whose mapping
