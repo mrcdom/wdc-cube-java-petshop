@@ -34,7 +34,7 @@ public class SettingsUserPresenter extends AbstractCubePresenter<PetshopApplicat
     /** The modal layer, from the level above on each trip: the release takes the dialog away. */
     private ScopeSlot modalSlot;
 
-    private SettingsPresenter screen;
+    private SettingsPresenter owner;
 
     /** The user at hand (or on its way); "new" for a new one. */
     private String loadedFor;
@@ -88,7 +88,7 @@ public class SettingsUserPresenter extends AbstractCubePresenter<PetshopApplicat
     @Override
     public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
         var keys = new SettingsUserKeys(this.app, intent);
-        this.screen = keys.screen();
+        this.owner = keys.owner();
         var s = this.scope;
         s.userId.set(keys.user());
         var signature = keys.user() == null ? "new" : String.valueOf(keys.user());
@@ -211,8 +211,8 @@ public class SettingsUserPresenter extends AbstractCubePresenter<PetshopApplicat
         say(Messages.settingsUserSaved(), false);
         if (Boolean.TRUE.equals(s.isSelf.get())) {
             // their name and stores are in the profile: read again, and the shell shows them
-            if (this.screen != null) {
-                this.screen.profileChanged();
+            if (this.owner != null) {
+                this.owner.profileChanged();
             } else {
                 this.app.refreshProfile();
             }
@@ -221,8 +221,8 @@ public class SettingsUserPresenter extends AbstractCubePresenter<PetshopApplicat
             return;
         }
         show(saved);
-        if (this.screen != null) {
-            this.screen.refreshUsers();
+        if (this.owner != null) {
+            this.owner.refreshUsers();
         }
         if (isNew) {
             this.app.replaceHistoryEntry();
@@ -255,8 +255,8 @@ public class SettingsUserPresenter extends AbstractCubePresenter<PetshopApplicat
             say(ApiErrorMessages.of(refused), true);
             return;
         }
-        if (this.screen != null) {
-            this.screen.refreshUsers();
+        if (this.owner != null) {
+            this.owner.refreshUsers();
         }
         new SettingsKeys(this.app).flipReplacing();
     }

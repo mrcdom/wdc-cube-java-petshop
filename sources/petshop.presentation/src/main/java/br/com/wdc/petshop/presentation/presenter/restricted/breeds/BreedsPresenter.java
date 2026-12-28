@@ -49,7 +49,7 @@ public class BreedsPresenter extends AbstractCubePresenter<PetshopApplication, B
     @Override
     public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
         var keys = new BreedsKeys(this.app, intent);
-        if (!keys.owner()
+        if (!keys.shell()
                 .allowEntry(Section.BREEDS, intent)) {
             return false;
         }

@@ -43,7 +43,7 @@ public class StockCountPresenter extends AbstractCubePresenter<PetshopApplicatio
     /** The modal layer, from the level above on each trip: the release takes the dialog away. */
     private ScopeSlot modalSlot;
 
-    private StockPresenter screen;
+    private StockPresenter owner;
 
     private Long unitId;
 
@@ -82,8 +82,8 @@ public class StockCountPresenter extends AbstractCubePresenter<PetshopApplicatio
     @Override
     public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
         var keys = new StockCountKeys(this.app, intent);
-        this.screen = keys.screen();
-        this.unitId = keys.owner()
+        this.owner = keys.owner();
+        this.unitId = keys.shell()
                 .unitId();
         this.scope.unitName.set(StockPresenter.unitNameOf(this.app, this.unitId));
         this.scope.category.set(keys.category());
@@ -182,8 +182,8 @@ public class StockCountPresenter extends AbstractCubePresenter<PetshopApplicatio
             this.scope.notice.set(ApiErrorMessages.of(refused));
             return;
         }
-        if (this.screen != null) {
-            this.screen.refresh();
+        if (this.owner != null) {
+            this.owner.refresh();
         }
         open(new Mark(this.scope.category.get(), this.unitId));
         this.scope.notice.set(Messages.stockCountingAdjusted(adjusted));

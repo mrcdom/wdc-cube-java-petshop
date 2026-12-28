@@ -32,7 +32,7 @@ public class SaleDetailPresenter extends AbstractCubePresenter<PetshopApplicatio
     /** The modal layer, from the level above on each trip: the release takes the dialog away. */
     private ScopeSlot modalSlot;
 
-    private SalesPresenter screen;
+    private SalesPresenter owner;
 
     /** The sale at hand, or on its way; {@code null} after a failure. */
     private Long loadedFor;
@@ -58,7 +58,7 @@ public class SaleDetailPresenter extends AbstractCubePresenter<PetshopApplicatio
     @Override
     public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
         var keys = new SaleDetailKeys(this.app, intent);
-        this.screen = keys.screen();
+        this.owner = keys.owner();
         var saleId = keys.sale();
         this.scope.sale.set(saleId);
         if (saleId == null) {
@@ -115,8 +115,8 @@ public class SaleDetailPresenter extends AbstractCubePresenter<PetshopApplicatio
         }
         show(changed);
         this.scope.receiptHtml.set(null);
-        if (this.screen != null) {
-            this.screen.refresh();
+        if (this.owner != null) {
+            this.owner.refresh();
         }
     }
 

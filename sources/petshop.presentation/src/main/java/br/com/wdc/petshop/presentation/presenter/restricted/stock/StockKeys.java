@@ -10,7 +10,7 @@ import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 
 /**
  * The section {@code stock}: the unit's stock grouped or not, its alerts alone, its search, page and order, and the
- * screen, which its dialogs tell of a change.
+ * stock itself, the owner its dialogs tell of a change.
  */
 public class StockKeys extends RestrictedKeys {
 
@@ -43,8 +43,8 @@ public class StockKeys extends RestrictedKeys {
     }
 
     private static final class A {
-        /** The stock's screen, which its dialogs tell of a change. */
-        static final String SCREEN = PREFIX + "-screen";
+        /** The stock, the owner its dialogs tell of a change. */
+        static final String OWNER = PREFIX + "-owner";
     }
 
     public StockKeys(PetshopApplication app) {
@@ -111,13 +111,13 @@ public class StockKeys extends RestrictedKeys {
         return this;
     }
 
-    /** The stock's screen, while it is on the path. */
-    public StockPresenter screen() {
-        return (StockPresenter) intent().getAttribute(A.SCREEN);
+    /** The stock, owner of the dialogs below it, while it is on the path. */
+    public StockPresenter owner() {
+        return (StockPresenter) intent().getAttribute(A.OWNER);
     }
 
-    public StockKeys withScreen(StockPresenter screen) {
-        intent().setAttribute(A.SCREEN, screen);
+    public StockKeys withOwner(StockPresenter owner) {
+        intent().setAttribute(A.OWNER, owner);
         return this;
     }
 

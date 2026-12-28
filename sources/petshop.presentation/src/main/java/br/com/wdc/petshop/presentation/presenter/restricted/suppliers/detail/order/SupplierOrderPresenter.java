@@ -84,7 +84,7 @@ public class SupplierOrderPresenter extends AbstractCubePresenter<PetshopApplica
             return false;
         }
         this.detail = keys.detail();
-        var shell = keys.owner();
+        var shell = keys.shell();
         this.unitId = shell.unitId();
         var profile = this.app.getProfile();
         this.scope.unitName.set(profile == null ? ""

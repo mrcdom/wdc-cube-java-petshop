@@ -101,7 +101,7 @@ public class ServicesPresenter extends AbstractCubePresenter<PetshopApplication,
     @Override
     public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
         var keys = new ServicesKeys(this.app, intent);
-        if (!keys.owner()
+        if (!keys.shell()
                 .allowEntry(Section.SERVICES, intent)) {
             return false;
         }
@@ -111,7 +111,7 @@ public class ServicesPresenter extends AbstractCubePresenter<PetshopApplication,
         }
         keys.showInParent(this.scope);
         if (!deepest) {
-            keys.withScreen(this);
+            keys.withOwner(this);
         }
         // back from the dialog: the table at hand holds
         if (initialization) {

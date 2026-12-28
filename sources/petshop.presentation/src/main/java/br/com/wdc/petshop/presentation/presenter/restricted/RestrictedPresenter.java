@@ -59,7 +59,7 @@ public class RestrictedPresenter extends AbstractCubePresenter<PetshopApplicatio
         }
 
         var keys = new RestrictedKeys(this.app, intent);
-        keys.withOwner(this);
+        keys.withShell(this);
         if (initialization) {
             this.scope.menuExpanded.set(!"collapsed".equals(this.app.clientPersistentStore()
                     .get(StorageKeys.MENU)));

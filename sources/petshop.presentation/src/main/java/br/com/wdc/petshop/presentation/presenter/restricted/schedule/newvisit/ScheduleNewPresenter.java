@@ -53,7 +53,7 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
     /** The modal layer, from the level above on each trip: the release takes the dialog away. */
     private ScopeSlot modalSlot;
 
-    private SchedulePresenter screen;
+    private SchedulePresenter owner;
 
     public final CustomerPickerPresenter customerPicker;
 
@@ -114,7 +114,7 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
             this.app.flip(ScheduleKeys.PLACE, intent);
             return false;
         }
-        this.screen = keys.screen();
+        this.owner = keys.owner();
         var s = this.scope;
         var today = LocalDate.now();
         s.today.set(today.toString());
@@ -175,7 +175,7 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
     /** The day the schedule shows, or today. */
     private String defaultDate() {
         var today = LocalDate.now();
-        var shown = this.screen == null ? today : this.screen.shownDate();
+        var shown = this.owner == null ? today : this.owner.shownDate();
         return (shown.isBefore(today) ? today : shown).toString();
     }
 
@@ -304,7 +304,7 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
     /** Books; a time taken meanwhile goes back to the times, read again. */
     private void onConfirm() {
         var s = this.scope;
-        var unitId = this.screen == null ? null : this.screen.unitId();
+        var unitId = this.owner == null ? null : this.owner.unitId();
         var notes = s.notes.get()
                 .strip();
         if (s.reachable.get() < 5 || Boolean.TRUE.equals(s.saving.get()) || unitId == null
@@ -332,9 +332,9 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
             return;
         }
         // whoever changed the data tells the list's owner, and the schedule shows the day booked
-        if (this.screen != null) {
-            this.screen.showDay(LocalDate.parse(start.substring(0, 10)));
-            this.screen.refresh();
+        if (this.owner != null) {
+            this.owner.showDay(LocalDate.parse(start.substring(0, 10)));
+            this.owner.refresh();
         }
         new ScheduleKeys(this.app).flipReplacing();
     }
@@ -515,7 +515,7 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
                         .items());
             });
         }
-        var unitId = this.screen == null ? null : this.screen.unitId();
+        var unitId = this.owner == null ? null : this.owner.unitId();
         if (s.reachable.get() >= 4 && unitId != null) {
             var signature = unitId + "|" + s.date.get() + "|" + s.services.get();
             if (!signature.equals(this.slotsFor)) {

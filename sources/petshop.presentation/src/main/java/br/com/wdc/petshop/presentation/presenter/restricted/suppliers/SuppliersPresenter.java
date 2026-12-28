@@ -19,7 +19,7 @@ public class SuppliersPresenter extends AbstractCubePresenter<PetshopApplication
     @Override
     public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
         var keys = new SuppliersKeys(this.app, intent);
-        if (!keys.owner()
+        if (!keys.shell()
                 .allowEntry(Section.SUPPLIERS, intent)) {
             return false;
         }

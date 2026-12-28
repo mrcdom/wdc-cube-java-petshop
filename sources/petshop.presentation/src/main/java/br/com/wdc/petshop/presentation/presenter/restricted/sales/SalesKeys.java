@@ -12,7 +12,7 @@ import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 
 /**
  * The section {@code sales}: the list of the unit's sales, its period, seller, method, page and order, and the
- * screen, which the sale's dialog tells of a change.
+ * sales themselves, the owner the sale's dialog tells of a change.
  */
 public class SalesKeys extends RestrictedKeys {
 
@@ -42,8 +42,8 @@ public class SalesKeys extends RestrictedKeys {
     }
 
     private static final class A {
-        /** The sales' screen, which the sale's dialog tells of a change. */
-        static final String SCREEN = PREFIX + "-screen";
+        /** The sales, the owner the sale's dialog tells of a change. */
+        static final String OWNER = PREFIX + "-owner";
     }
 
     public SalesKeys(PetshopApplication app) {
@@ -110,13 +110,13 @@ public class SalesKeys extends RestrictedKeys {
         return this;
     }
 
-    /** The sales' screen, while it is on the path. */
-    public SalesPresenter screen() {
-        return (SalesPresenter) intent().getAttribute(A.SCREEN);
+    /** The sales, owner of the dialog below them, while they are on the path. */
+    public SalesPresenter owner() {
+        return (SalesPresenter) intent().getAttribute(A.OWNER);
     }
 
-    public SalesKeys withScreen(SalesPresenter screen) {
-        intent().setAttribute(A.SCREEN, screen);
+    public SalesKeys withOwner(SalesPresenter owner) {
+        intent().setAttribute(A.OWNER, owner);
         return this;
     }
 

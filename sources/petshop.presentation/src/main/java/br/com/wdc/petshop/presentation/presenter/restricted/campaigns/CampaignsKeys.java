@@ -7,7 +7,10 @@ import br.com.wdc.framework.cube.CubePlace;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 
-/** The section {@code campaigns}: the status the list shows (none: every one), and the screen its editor tells. */
+/**
+ * The section {@code campaigns}: the status the list shows (none: every one), and the list itself, the owner its
+ * editor tells.
+ */
 public class CampaignsKeys extends RestrictedKeys {
 
     public static final String PREFIX = "cm";
@@ -22,8 +25,8 @@ public class CampaignsKeys extends RestrictedKeys {
     }
 
     private static final class A {
-        /** The list's screen, which the editor tells of a change. */
-        static final String SCREEN = PREFIX + "-screen";
+        /** The list, the owner the editor tells of a change. */
+        static final String OWNER = PREFIX + "-owner";
     }
 
     public CampaignsKeys(PetshopApplication app) {
@@ -48,12 +51,12 @@ public class CampaignsKeys extends RestrictedKeys {
         return this;
     }
 
-    public CampaignsPresenter screen() {
-        return (CampaignsPresenter) intent().getAttribute(A.SCREEN);
+    public CampaignsPresenter owner() {
+        return (CampaignsPresenter) intent().getAttribute(A.OWNER);
     }
 
-    public CampaignsKeys withScreen(CampaignsPresenter screen) {
-        intent().setAttribute(A.SCREEN, screen);
+    public CampaignsKeys withOwner(CampaignsPresenter owner) {
+        intent().setAttribute(A.OWNER, owner);
         return this;
     }
 

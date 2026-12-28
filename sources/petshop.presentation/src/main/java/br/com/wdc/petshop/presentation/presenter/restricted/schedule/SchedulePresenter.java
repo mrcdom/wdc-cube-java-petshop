@@ -81,7 +81,7 @@ public class SchedulePresenter extends AbstractCubePresenter<PetshopApplication,
     @Override
     public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
         var keys = new ScheduleKeys(this.app, intent);
-        this.shell = keys.owner();
+        this.shell = keys.shell();
         if (!this.shell.allowEntry(Section.SCHEDULE, intent)) {
             return false;
         }
@@ -103,7 +103,7 @@ public class SchedulePresenter extends AbstractCubePresenter<PetshopApplication,
         s.kind.set(keys.kind());
         keys.showInParent(s);
         if (!deepest) {
-            keys.withScreen(this);
+            keys.withOwner(this);
         }
         ensureLoaded();
         return true;

@@ -107,7 +107,7 @@ public class PosPresenter extends AbstractCubePresenter<PetshopApplication, PosS
     @Override
     public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
         var keys = new PosKeys(this.app, intent);
-        this.shell = keys.owner();
+        this.shell = keys.shell();
         if (!this.shell.allowEntry(Section.POS, intent)) {
             return false;
         }
@@ -128,7 +128,7 @@ public class PosPresenter extends AbstractCubePresenter<PetshopApplication, PosS
         }
         keys.showInParent(this.scope);
         if (!deepest) {
-            keys.withScreen(this);
+            keys.withOwner(this);
         }
         enable();
         return true;

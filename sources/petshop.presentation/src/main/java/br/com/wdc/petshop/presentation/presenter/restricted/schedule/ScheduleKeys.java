@@ -11,7 +11,7 @@ import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 
 /**
  * The section {@code schedule}: the day it shows (none: today), the view (day or week), the professional and the
- * kind of service it filters by; and the screen, which its dialogs tell of a change.
+ * kind of service it filters by; and the schedule itself, the owner its dialogs tell of a change.
  */
 public class ScheduleKeys extends RestrictedKeys {
 
@@ -34,8 +34,8 @@ public class ScheduleKeys extends RestrictedKeys {
     }
 
     private static final class A {
-        /** The schedule's screen, which its dialogs tell of a change. */
-        static final String SCREEN = PREFIX + "-screen";
+        /** The schedule, the owner its dialogs tell of a change. */
+        static final String OWNER = PREFIX + "-owner";
     }
 
     public ScheduleKeys(PetshopApplication app) {
@@ -94,13 +94,13 @@ public class ScheduleKeys extends RestrictedKeys {
         return this;
     }
 
-    /** The schedule's screen, while it is on the path. */
-    public SchedulePresenter screen() {
-        return (SchedulePresenter) intent().getAttribute(A.SCREEN);
+    /** The schedule, owner of the dialogs below it, while it is on the path. */
+    public SchedulePresenter owner() {
+        return (SchedulePresenter) intent().getAttribute(A.OWNER);
     }
 
-    public ScheduleKeys withScreen(SchedulePresenter screen) {
-        intent().setAttribute(A.SCREEN, screen);
+    public ScheduleKeys withOwner(SchedulePresenter owner) {
+        intent().setAttribute(A.OWNER, owner);
         return this;
     }
 

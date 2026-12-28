@@ -36,7 +36,7 @@ public class ReportsPresenter extends AbstractCubePresenter<PetshopApplication, 
     @Override
     public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
         var keys = new ReportsKeys(this.app, intent);
-        var shell = keys.owner();
+        var shell = keys.shell();
         if (!shell.allowEntry(Section.REPORTS, intent)) {
             return false;
         }

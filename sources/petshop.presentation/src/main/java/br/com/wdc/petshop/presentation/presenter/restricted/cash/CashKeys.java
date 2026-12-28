@@ -9,8 +9,8 @@ import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 
 /**
- * The section {@code cash}: the day whose register shows (today, out of the address), and the screen, which its
- * dialogs read the register from and tell of a change.
+ * The section {@code cash}: the day whose register shows (today, out of the address), and the register itself, the
+ * owner its dialogs read the register from and tell of a change.
  */
 public class CashKeys extends RestrictedKeys {
 
@@ -23,8 +23,8 @@ public class CashKeys extends RestrictedKeys {
     }
 
     private static final class A {
-        /** The register's screen, which its dialogs tell of a change. */
-        static final String SCREEN = PREFIX + "-screen";
+        /** The register, the owner its dialogs tell of a change. */
+        static final String OWNER = PREFIX + "-owner";
     }
 
     public CashKeys(PetshopApplication app) {
@@ -58,13 +58,13 @@ public class CashKeys extends RestrictedKeys {
         return this;
     }
 
-    /** The register's screen, while it is on the path. */
-    public CashPresenter screen() {
-        return (CashPresenter) intent().getAttribute(A.SCREEN);
+    /** The register, owner of the dialogs below it, while it is on the path. */
+    public CashPresenter owner() {
+        return (CashPresenter) intent().getAttribute(A.OWNER);
     }
 
-    public CashKeys withScreen(CashPresenter screen) {
-        intent().setAttribute(A.SCREEN, screen);
+    public CashKeys withOwner(CashPresenter owner) {
+        intent().setAttribute(A.OWNER, owner);
         return this;
     }
 }

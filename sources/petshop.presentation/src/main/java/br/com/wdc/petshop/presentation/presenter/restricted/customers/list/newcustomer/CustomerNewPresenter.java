@@ -39,7 +39,7 @@ public class CustomerNewPresenter extends AbstractCubePresenter<PetshopApplicati
     public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
         var keys = new CustomerNewKeys(this.app, intent);
         if (initialization) {
-            this.form.show(null, keys.owner()
+            this.form.show(null, keys.shell()
                     .unitId());
         }
         this.modalSlot = keys.modalSlot();

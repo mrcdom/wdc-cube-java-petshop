@@ -51,7 +51,7 @@ public class CampaignsPresenter extends AbstractCubePresenter<PetshopApplication
     @Override
     public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
         var keys = new CampaignsKeys(this.app, intent);
-        if (!keys.owner()
+        if (!keys.shell()
                 .allowEntry(Section.CAMPAIGNS, intent)) {
             return false;
         }
@@ -66,7 +66,7 @@ public class CampaignsPresenter extends AbstractCubePresenter<PetshopApplication
         this.scope.status.set(keys.status());
         keys.showInParent(this.scope);
         if (!deepest) {
-            keys.withScreen(this);
+            keys.withOwner(this);
         }
         if (!this.loaded || !Objects.equals(keys.status(), this.loadedFor)) {
             reload();

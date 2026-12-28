@@ -36,7 +36,7 @@ public class ServiceNewPresenter extends AbstractCubePresenter<PetshopApplicatio
     /** The modal layer, from the level above on each trip: the release takes the dialog away. */
     private ScopeSlot modalSlot;
 
-    private ServicesPresenter screen;
+    private ServicesPresenter owner;
 
     private final Delivery<List<CategoryRow>> categories = this.<List<CategoryRow>>delivery(this::categoriesLoaded,
             this::categoriesFailed);
@@ -55,9 +55,9 @@ public class ServiceNewPresenter extends AbstractCubePresenter<PetshopApplicatio
     @Override
     public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
         var keys = new ServiceNewKeys(this.app, intent);
-        this.screen = new ServicesKeys(this.app, intent).screen();
+        this.owner = new ServicesKeys(this.app, intent).owner();
         if (initialization) {
-            var known = this.screen == null ? List.<CategoryRow>of() : this.screen.categories();
+            var known = this.owner == null ? List.<CategoryRow>of() : this.owner.categories();
             if (known.isEmpty()) {
                 this.categories.start(() -> this.app.actions()
                         .run(new ServiceCategoryQuery())
@@ -140,8 +140,8 @@ public class ServiceNewPresenter extends AbstractCubePresenter<PetshopApplicatio
             s.failure.set(ApiErrorMessages.of(refused));
             return;
         }
-        if (this.screen != null) {
-            this.screen.refresh();
+        if (this.owner != null) {
+            this.owner.refresh();
         }
         new ServicesKeys(this.app).flipReplacing();
     }

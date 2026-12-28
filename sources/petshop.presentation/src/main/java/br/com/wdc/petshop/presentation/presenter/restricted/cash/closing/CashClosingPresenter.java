@@ -39,7 +39,7 @@ public class CashClosingPresenter extends AbstractCubePresenter<PetshopApplicati
     /** The modal layer, from the level above on each trip: the release takes the dialog away. */
     private ScopeSlot modalSlot;
 
-    private CashPresenter screen;
+    private CashPresenter owner;
 
     /** The unit of the register the dialog is for. */
     private Long unitId;
@@ -70,8 +70,8 @@ public class CashClosingPresenter extends AbstractCubePresenter<PetshopApplicati
     @Override
     public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
         var keys = new CashClosingKeys(this.app, intent);
-        this.screen = keys.screen();
-        var unit = keys.owner()
+        this.owner = keys.owner();
+        var unit = keys.shell()
                 .unitId();
         if (initialization) {
             this.unitId = unit;
@@ -183,8 +183,8 @@ public class CashClosingPresenter extends AbstractCubePresenter<PetshopApplicati
         }
         this.app.clientSessionStore()
                 .remove(keyOf(this.register.id()));
-        if (this.screen != null) {
-            this.screen.refresh();
+        if (this.owner != null) {
+            this.owner.refresh();
         }
         new CashKeys(this.app).flipReplacing();
     }

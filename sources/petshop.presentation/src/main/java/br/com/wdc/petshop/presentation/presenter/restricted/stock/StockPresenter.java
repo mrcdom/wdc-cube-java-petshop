@@ -65,7 +65,7 @@ public class StockPresenter extends AbstractCubePresenter<PetshopApplication, St
     @Override
     public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
         var keys = new StockKeys(this.app, intent);
-        this.shell = keys.owner();
+        this.shell = keys.shell();
         if (!this.shell.allowEntry(Section.STOCK, intent)) {
             return false;
         }
@@ -74,7 +74,7 @@ public class StockPresenter extends AbstractCubePresenter<PetshopApplication, St
         show(new StockWhere(keys.group(), keys.alerts(), keys.search(), keys.page(), keys.sort()));
         keys.showInParent(this.scope);
         if (!deepest) {
-            keys.withScreen(this);
+            keys.withOwner(this);
         }
         if (!Objects.equals(unitId, this.loadedFor)) {
             reload();

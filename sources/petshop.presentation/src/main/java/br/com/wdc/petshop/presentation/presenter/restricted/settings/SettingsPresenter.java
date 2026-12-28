@@ -49,11 +49,11 @@ public class SettingsPresenter extends AbstractCubePresenter<PetshopApplication,
     @Override
     public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
         var keys = new SettingsKeys(this.app, intent);
-        var shell = keys.owner();
+        var shell = keys.shell();
         if (!shell.allowEntry(Section.SETTINGS, intent)) {
             return false;
         }
-        keys.withScreen(this);
+        keys.withOwner(this);
         this.unitId = shell.unitId();
         this.scope.unitName.set(StockPresenter.unitNameOf(this.app, this.unitId));
         activate(keys.section());

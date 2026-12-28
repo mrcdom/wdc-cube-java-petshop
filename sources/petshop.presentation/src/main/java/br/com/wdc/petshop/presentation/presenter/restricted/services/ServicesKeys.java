@@ -6,7 +6,10 @@ import br.com.wdc.petshop.api.service.ServiceStructs;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 
-/** The section {@code services}: the category the price table shows, and the screen, which its dialog tells of a change. */
+/**
+ * The section {@code services}: the category the price table shows, and the services themselves, the owner its
+ * dialog tells of a change.
+ */
 public class ServicesKeys extends RestrictedKeys {
 
     public static final String PREFIX = "sv";
@@ -18,8 +21,8 @@ public class ServicesKeys extends RestrictedKeys {
     }
 
     private static final class A {
-        /** The services' screen, which the new service's dialog tells of a change. */
-        static final String SCREEN = PREFIX + "-screen";
+        /** The services, the owner the new service's dialog tells of a change. */
+        static final String OWNER = PREFIX + "-owner";
     }
 
     public ServicesKeys(PetshopApplication app) {
@@ -44,13 +47,13 @@ public class ServicesKeys extends RestrictedKeys {
         return this;
     }
 
-    /** The services' screen, while it is on the path. */
-    public ServicesPresenter screen() {
-        return (ServicesPresenter) intent().getAttribute(A.SCREEN);
+    /** The services, owner of the dialog below them, while they are on the path. */
+    public ServicesPresenter owner() {
+        return (ServicesPresenter) intent().getAttribute(A.OWNER);
     }
 
-    public ServicesKeys withScreen(ServicesPresenter screen) {
-        intent().setAttribute(A.SCREEN, screen);
+    public ServicesKeys withOwner(ServicesPresenter owner) {
+        intent().setAttribute(A.OWNER, owner);
         return this;
     }
 

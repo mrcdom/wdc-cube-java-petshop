@@ -7,7 +7,7 @@ import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 
 /**
  * The section {@code pos}: the draft sale (the cart lives on the server: its number is enough to reopen it) and the
- * point of sale's screen, which the payment tells of a sale paid.
+ * point of sale itself, the owner the payment tells of a sale paid.
  */
 public class PosKeys extends RestrictedKeys {
 
@@ -20,8 +20,8 @@ public class PosKeys extends RestrictedKeys {
     }
 
     private static final class A {
-        /** The point of sale's screen, which the payment tells of a sale paid. */
-        static final String SCREEN = PREFIX + "-screen";
+        /** The point of sale, the owner the payment tells of a sale paid. */
+        static final String OWNER = PREFIX + "-owner";
     }
 
     public PosKeys(PetshopApplication app) {
@@ -47,13 +47,13 @@ public class PosKeys extends RestrictedKeys {
         return this;
     }
 
-    /** The point of sale's screen, while it is on the path. */
-    public PosPresenter screen() {
-        return (PosPresenter) intent().getAttribute(A.SCREEN);
+    /** The point of sale, owner of the payment below it, while it is on the path. */
+    public PosPresenter owner() {
+        return (PosPresenter) intent().getAttribute(A.OWNER);
     }
 
-    public PosKeys withScreen(PosPresenter screen) {
-        intent().setAttribute(A.SCREEN, screen);
+    public PosKeys withOwner(PosPresenter owner) {
+        intent().setAttribute(A.OWNER, owner);
         return this;
     }
 }

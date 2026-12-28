@@ -36,7 +36,7 @@ public class CampaignEditorPresenter extends AbstractCubePresenter<PetshopApplic
     /** The modal layer, from the level above on each trip: the release takes the dialog away. */
     private ScopeSlot modalSlot;
 
-    private CampaignsPresenter screen;
+    private CampaignsPresenter owner;
 
     /** The campaign at hand (or on its way); "new" for a new one. */
     private String loadedFor;
@@ -68,7 +68,7 @@ public class CampaignEditorPresenter extends AbstractCubePresenter<PetshopApplic
     @Override
     public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
         var keys = new CampaignEditorKeys(this.app, intent);
-        this.screen = keys.screen();
+        this.owner = keys.owner();
         var s = this.scope;
         if (initialization) {
             var profile = this.app.getProfile();
@@ -341,8 +341,8 @@ public class CampaignEditorPresenter extends AbstractCubePresenter<PetshopApplic
         if (id == null) {
             this.app.replaceHistoryEntry();
         }
-        if (this.screen != null) {
-            this.screen.refresh();
+        if (this.owner != null) {
+            this.owner.refresh();
         }
     }
 
@@ -373,8 +373,8 @@ public class CampaignEditorPresenter extends AbstractCubePresenter<PetshopApplic
             say(ApiErrorMessages.of(refused), true);
             return;
         }
-        if (this.screen != null) {
-            this.screen.refresh();
+        if (this.owner != null) {
+            this.owner.refresh();
         }
         new CampaignsKeys(this.app).flipReplacing();
     }

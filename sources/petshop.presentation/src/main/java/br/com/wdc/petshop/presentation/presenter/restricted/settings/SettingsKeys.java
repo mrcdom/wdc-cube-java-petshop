@@ -7,7 +7,10 @@ import br.com.wdc.framework.cube.CubePlace;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 
-/** The section {@code settings}: the section on show, and the screen a user's dialog tells of a change. */
+/**
+ * The section {@code settings}: the section on show, and the settings themselves, the owner a user's dialog tells
+ * of a change.
+ */
 public class SettingsKeys extends RestrictedKeys {
 
     public static final String PREFIX = "cg";
@@ -22,8 +25,8 @@ public class SettingsKeys extends RestrictedKeys {
     }
 
     private static final class A {
-        /** The settings' screen, which a user's dialog tells of a change. */
-        static final String SCREEN = PREFIX + "-screen";
+        /** The settings, the owner a user's dialog tells of a change. */
+        static final String OWNER = PREFIX + "-owner";
     }
 
     public SettingsKeys(PetshopApplication app) {
@@ -50,12 +53,12 @@ public class SettingsKeys extends RestrictedKeys {
         return this;
     }
 
-    public SettingsPresenter screen() {
-        return (SettingsPresenter) intent().getAttribute(A.SCREEN);
+    public SettingsPresenter owner() {
+        return (SettingsPresenter) intent().getAttribute(A.OWNER);
     }
 
-    public SettingsKeys withScreen(SettingsPresenter screen) {
-        intent().setAttribute(A.SCREEN, screen);
+    public SettingsKeys withOwner(SettingsPresenter owner) {
+        intent().setAttribute(A.OWNER, owner);
         return this;
     }
 }

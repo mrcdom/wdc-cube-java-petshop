@@ -42,7 +42,7 @@ public class ProductsPresenter extends AbstractCubePresenter<PetshopApplication,
     @Override
     public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
         var keys = new ProductsKeys(this.app, intent);
-        var shell = keys.owner();
+        var shell = keys.shell();
         if (!shell.allowEntry(Section.PRODUCTS, intent)) {
             return false;
         }

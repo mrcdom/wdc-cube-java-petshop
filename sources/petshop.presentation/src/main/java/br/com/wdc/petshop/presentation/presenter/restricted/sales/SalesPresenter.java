@@ -89,14 +89,14 @@ public class SalesPresenter extends AbstractCubePresenter<PetshopApplication, Sa
     @Override
     public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
         var keys = new SalesKeys(this.app, intent);
-        this.shell = keys.owner();
+        this.shell = keys.shell();
         if (!this.shell.allowEntry(Section.SALES, intent)) {
             return false;
         }
         show(new SalesWhere(keys.period(), keys.seller(), keys.method(), keys.page(), keys.sort()));
         keys.showInParent(this.scope);
         if (!deepest) {
-            keys.withScreen(this);
+            keys.withOwner(this);
         }
         if (this.users != null) {
             showSellers();

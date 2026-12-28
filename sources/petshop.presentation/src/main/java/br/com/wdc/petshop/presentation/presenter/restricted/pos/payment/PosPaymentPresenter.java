@@ -41,7 +41,7 @@ public class PosPaymentPresenter extends AbstractCubePresenter<PetshopApplicatio
     /** The modal layer, from the level above on each trip: the release takes the dialog away. */
     private ScopeSlot modalSlot;
 
-    private PosPresenter screen;
+    private PosPresenter owner;
 
     /** The sale at hand (or on its way); {@code null} after a failure. */
     private Long loadedFor;
@@ -70,7 +70,7 @@ public class PosPaymentPresenter extends AbstractCubePresenter<PetshopApplicatio
     @Override
     public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
         var keys = new PosPaymentKeys(this.app, intent);
-        this.screen = keys.screen();
+        this.owner = keys.owner();
         var saleId = keys.sale();
         this.scope.sale.set(saleId);
         this.scope.method.set(keys.method());
@@ -195,8 +195,8 @@ public class PosPaymentPresenter extends AbstractCubePresenter<PetshopApplicatio
 
     /** The sale was paid: the point of sale empties its cart, and the receipt opens in place of the dialog. */
     private void showReceipt(long saleId) {
-        if (this.screen != null) {
-            this.screen.paid(saleId);
+        if (this.owner != null) {
+            this.owner.paid(saleId);
         }
         new PosReceiptKeys(this.app).withSale(null)
                 .withReceiptSale(saleId)

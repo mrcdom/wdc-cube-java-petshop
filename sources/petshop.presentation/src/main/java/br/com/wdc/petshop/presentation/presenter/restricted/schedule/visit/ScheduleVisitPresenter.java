@@ -38,7 +38,7 @@ public class ScheduleVisitPresenter extends AbstractCubePresenter<PetshopApplica
     /** The modal layer, from the level above on each trip: the release takes the dialog away. */
     private ScopeSlot modalSlot;
 
-    private SchedulePresenter screen;
+    private SchedulePresenter owner;
 
     /** The visit read last, or on its way (rule 17). */
     private Long requested;
@@ -65,7 +65,7 @@ public class ScheduleVisitPresenter extends AbstractCubePresenter<PetshopApplica
             this.app.flip(ScheduleKeys.PLACE, intent);
             return false;
         }
-        this.screen = keys.screen();
+        this.owner = keys.owner();
         var s = this.scope;
         if (initialization) {
             var profile = this.app.getProfile();
@@ -79,7 +79,7 @@ public class ScheduleVisitPresenter extends AbstractCubePresenter<PetshopApplica
             s.notes.set("");
             s.failure.set(null);
             var row = keys.row() != null && id.equals(keys.row()
-                    .id()) ? keys.row() : this.screen == null ? null : this.screen.visitInHand(id);
+                    .id()) ? keys.row() : this.owner == null ? null : this.owner.visitInHand(id);
             if (row != null) {
                 show(row);
             } else {
@@ -185,8 +185,8 @@ public class ScheduleVisitPresenter extends AbstractCubePresenter<PetshopApplica
     }
 
     private void tellTheSchedule() {
-        if (this.screen != null) {
-            this.screen.refresh();
+        if (this.owner != null) {
+            this.owner.refresh();
         }
     }
 

@@ -58,7 +58,7 @@ public class DashboardPresenter extends AbstractCubePresenter<PetshopApplication
     @Override
     public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
         var keys = new DashboardKeys(this.app, intent);
-        var shell = keys.owner();
+        var shell = keys.shell();
         if (!shell.allowEntry(Section.DASHBOARD, intent)) {
             return false;
         }

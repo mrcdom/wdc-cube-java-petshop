@@ -108,7 +108,7 @@ public class ProductListPresenter extends AbstractCubePresenter<PetshopApplicati
     public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
         var keys = new ProductListKeys(this.app, intent);
         this.concept = keys.concept();
-        this.shell = keys.owner();
+        this.shell = keys.shell();
         if (initialization) {
             var profile = this.app.getProfile();
             this.scope.canWrite.set(profile != null && CatalogStructs.WRITERS.contains(profile.profile()));

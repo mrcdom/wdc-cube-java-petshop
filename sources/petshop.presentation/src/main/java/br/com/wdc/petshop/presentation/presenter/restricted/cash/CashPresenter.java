@@ -59,7 +59,7 @@ public class CashPresenter extends AbstractCubePresenter<PetshopApplication, Cas
     @Override
     public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
         var keys = new CashKeys(this.app, intent);
-        this.shell = keys.owner();
+        this.shell = keys.shell();
         if (!this.shell.allowEntry(Section.CASH, intent)) {
             return false;
         }
@@ -74,7 +74,7 @@ public class CashPresenter extends AbstractCubePresenter<PetshopApplication, Cas
         this.scope.day.set((date == null ? today : date).toString());
         keys.showInParent(this.scope);
         if (!deepest) {
-            keys.withScreen(this);
+            keys.withOwner(this);
         }
         // the same day (back from a dialog): nothing to fetch
         if (!signature().equals(this.loadedFor)) {

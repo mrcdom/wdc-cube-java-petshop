@@ -44,7 +44,7 @@ public class StockMovementPresenter extends AbstractCubePresenter<PetshopApplica
     /** The modal layer, from the level above on each trip: the release takes the dialog away. */
     private ScopeSlot modalSlot;
 
-    private StockPresenter screen;
+    private StockPresenter owner;
 
     private Long unitId;
 
@@ -75,8 +75,8 @@ public class StockMovementPresenter extends AbstractCubePresenter<PetshopApplica
     @Override
     public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
         var keys = new StockMovementKeys(this.app, intent);
-        this.screen = keys.screen();
-        this.unitId = keys.owner()
+        this.owner = keys.owner();
+        this.unitId = keys.shell()
                 .unitId();
         this.scope.unitName.set(StockPresenter.unitNameOf(this.app, this.unitId));
         this.scope.kind.set(keys.kind());
@@ -160,8 +160,8 @@ public class StockMovementPresenter extends AbstractCubePresenter<PetshopApplica
             s.failure.set(ApiErrorMessages.of(refused));
             return;
         }
-        if (this.screen != null) {
-            this.screen.refresh();
+        if (this.owner != null) {
+            this.owner.refresh();
         }
         new StockKeys(this.app).flipReplacing();
     }

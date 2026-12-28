@@ -8,8 +8,8 @@ import br.com.wdc.petshop.presentation.presenter.restricted.tour.TourScope;
 
 /**
  * The store: the unit being worked in and the tour's open page. A guard place: without a session it sends to the
- * sign-in; alone, it goes on to the profile's first section. The screens inside it find the shell here
- * ({@link #owner}).
+ * sign-in; alone, it goes on to the profile's first section. The sections inside it find the shell here
+ * ({@link #shell}).
  */
 public class RestrictedKeys extends RootKeys {
 
@@ -25,8 +25,8 @@ public class RestrictedKeys extends RootKeys {
     }
 
     private static final class A {
-        /** The shell: the screens inside ask it to enter ({@code allowEntry}) and read the unit from it. */
-        static final String OWNER = PREFIX + "-owner";
+        /** The shell: the sections inside ask it to enter ({@code allowEntry}) and read the unit from it. */
+        static final String SHELL = PREFIX + "-shell";
     }
 
     public RestrictedKeys(PetshopApplication app) {
@@ -63,13 +63,13 @@ public class RestrictedKeys extends RootKeys {
         return this;
     }
 
-    /** The shell, which the screens inside ask to enter. */
-    public RestrictedPresenter owner() {
-        return (RestrictedPresenter) intent().getAttribute(A.OWNER);
+    /** The shell, which the sections inside ask to enter. */
+    public RestrictedPresenter shell() {
+        return (RestrictedPresenter) intent().getAttribute(A.SHELL);
     }
 
-    public RestrictedKeys withOwner(RestrictedPresenter owner) {
-        intent().setAttribute(A.OWNER, owner);
+    public RestrictedKeys withShell(RestrictedPresenter shell) {
+        intent().setAttribute(A.SHELL, shell);
         return this;
     }
 }
