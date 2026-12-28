@@ -2,6 +2,7 @@ package br.com.wdc.petshop.backend;
 
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.Arrays;
 
 import javax.sql.DataSource;
 
@@ -16,6 +17,7 @@ import br.com.wdc.framework.commons.log.Log;
 import br.com.wdc.framework.commons.net.TrustedProxies;
 import br.com.wdc.framework.commons.log.Slf4jLogFactory;
 import br.com.wdc.framework.commons.util.Defer;
+import br.com.wdc.framework.domain.config.AppConfig;
 import br.com.wdc.petshop.api.impl.PetshopApiImpls;
 import br.com.wdc.petshop.backend.supports.DataSourceSupport;
 import br.com.wdc.petshop.backend.web.Frontends;
@@ -25,6 +27,7 @@ import br.com.wdc.petshop.persistence.PetshopRepositoryBootstrap;
 import br.com.wdc.petshop.remote.PetshopRemoteHost;
 import br.com.wdc.petshop.scripts.codegen.PetshopCodegen;
 import br.com.wdc.petshop.scripts.database.DBCreate;
+import br.com.wdc.petshop.scripts.database.DBRestore;
 
 import io.javalin.Javalin;
 
@@ -146,6 +149,11 @@ public final class BackendServer {
 
         var config = PetshopConfig.Internals.load(workDir);
         log.info("Work directory: {}", workDir);
+        if (Arrays.asList(args)
+                .contains(RESTORE_DATA_ARG)) {
+            System.exit(restoreData(config) ? 0 : 1);
+            return;
+        }
         var port = config.getInt("server.port", DEFAULT_PORT);
         var rest = PetshopConfig.withoutWorkDir(args);
         if (rest.length > 0) {
@@ -166,6 +174,27 @@ public final class BackendServer {
         }
         Runtime.getRuntime()
                 .addShutdownHook(new Thread(server::stop, "petshop-shutdown"));
+    }
+
+    /** The argument that restores the demonstration's data instead of serving ({@link DBRestore}). */
+    public static final String RESTORE_DATA_ARG = "--restore-data";
+
+    /** Restores the database the configuration names to the demonstration's data; the server is not running. */
+    static boolean restoreData(AppConfig config) {
+        var cleanUp = new Defer();
+        try {
+            DataSource dataSource = DataSourceSupport.open(config, cleanUp);
+            try (var connection = dataSource.getConnection()) {
+                new DBRestore().withConnection(connection)
+                        .run();
+            }
+            return true;
+        } catch (Exception | Error failed) {
+            log.error("The data was not restored", failed);
+            return false;
+        } finally {
+            cleanUp.run();
+        }
     }
 
     private static int parsePort(String text, int fallback) {
