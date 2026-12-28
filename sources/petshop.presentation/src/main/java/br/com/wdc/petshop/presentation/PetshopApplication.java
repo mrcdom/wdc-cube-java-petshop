@@ -25,6 +25,8 @@ import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.breeds.BreedsKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.campaigns.CampaignsKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.cash.CashKeys;
+import br.com.wdc.petshop.presentation.presenter.restricted.cash.closing.CashClosingKeys;
+import br.com.wdc.petshop.presentation.presenter.restricted.cash.withdrawal.CashWithdrawalKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.customers.CustomersKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.customers.detail.CustomerDetailKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.customers.detail.delete.CustomerDeleteKeys;
@@ -36,6 +38,8 @@ import br.com.wdc.petshop.presentation.presenter.restricted.pets.PetsKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.pets.detail.PetDetailKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.pets.list.PetListKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.pos.PosKeys;
+import br.com.wdc.petshop.presentation.presenter.restricted.pos.payment.PosPaymentKeys;
+import br.com.wdc.petshop.presentation.presenter.restricted.pos.receipt.PosReceiptKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.ProductsKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.reports.ReportsKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.sales.SalesKeys;
@@ -80,9 +84,13 @@ public abstract class PetshopApplication extends SessionApplication {
             PetListKeys.PLACE,
             PetDetailKeys.PLACE,
             PosKeys.PLACE,
+            PosPaymentKeys.PLACE,
+            PosReceiptKeys.PLACE,
             SalesKeys.PLACE,
             SaleDetailKeys.PLACE,
             CashKeys.PLACE,
+            CashWithdrawalKeys.PLACE,
+            CashClosingKeys.PLACE,
             ServicesKeys.PLACE,
             ProductsKeys.PLACE,
             StockKeys.PLACE,

@@ -33,6 +33,12 @@ import { SupplierDetailEmitter } from "@root/generated/contract/presenter/restri
 import { SupplierOrderEmitter } from "@root/generated/contract/presenter/restricted/suppliers/detail/order/SupplierOrderScope"
 import { SalesEmitter } from "@root/generated/contract/presenter/restricted/sales/SalesScope"
 import { SaleDetailEmitter } from "@root/generated/contract/presenter/restricted/sales/detail/SaleDetailScope"
+import { PosEmitter } from "@root/generated/contract/presenter/restricted/pos/PosScope"
+import { PosPaymentEmitter } from "@root/generated/contract/presenter/restricted/pos/payment/PosPaymentScope"
+import { PosReceiptEmitter } from "@root/generated/contract/presenter/restricted/pos/receipt/PosReceiptScope"
+import { CashEmitter } from "@root/generated/contract/presenter/restricted/cash/CashScope"
+import { CashWithdrawalEmitter } from "@root/generated/contract/presenter/restricted/cash/withdrawal/CashWithdrawalScope"
+import { CashClosingEmitter } from "@root/generated/contract/presenter/restricted/cash/closing/CashClosingScope"
 import { AlertEmitter } from "@root/generated/contract/br/com/wdc/framework/cube/AlertScope"
 import { ConfirmEmitter } from "@root/generated/contract/br/com/wdc/framework/cube/ConfirmScope"
 import { BrowserView } from "./browser/BrowserView"
@@ -68,6 +74,12 @@ import { SupplierDetailView } from "./restricted/suppliers/SupplierDetailView"
 import { SupplierOrderView } from "./restricted/suppliers/SupplierOrderView"
 import { SalesView } from "./restricted/sales/SalesView"
 import { SaleDetailView } from "./restricted/sales/SaleDetailView"
+import { PosView } from "./restricted/pos/PosView"
+import { PosPaymentView } from "./restricted/pos/PosPaymentView"
+import { PosReceiptView } from "./restricted/pos/PosReceiptView"
+import { CashView } from "./restricted/cash/CashView"
+import { CashWithdrawalView } from "./restricted/cash/CashWithdrawalView"
+import { CashClosingView } from "./restricted/cash/CashClosingView"
 
 export type Registration = { emitter: { readonly CLASS_ID: string }; view: Component<ViewProps> }
 
@@ -93,6 +105,12 @@ export const VIEWS: Registration[] = [
   { emitter: SupplierOrderEmitter, view: SupplierOrderView },
   { emitter: SalesEmitter, view: SalesView },
   { emitter: SaleDetailEmitter, view: SaleDetailView },
+  { emitter: PosEmitter, view: PosView },
+  { emitter: PosPaymentEmitter, view: PosPaymentView },
+  { emitter: PosReceiptEmitter, view: PosReceiptView },
+  { emitter: CashEmitter, view: CashView },
+  { emitter: CashWithdrawalEmitter, view: CashWithdrawalView },
+  { emitter: CashClosingEmitter, view: CashClosingView },
   { emitter: CustomerPetsTabEmitter, view: CustomerPetsTabView },
   { emitter: CustomerHistoryTabEmitter, view: CustomerHistoryTabView },
   { emitter: CustomerDeleteEmitter, view: CustomerDeleteView },

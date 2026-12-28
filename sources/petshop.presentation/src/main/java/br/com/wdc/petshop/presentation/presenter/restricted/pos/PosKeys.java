@@ -4,16 +4,25 @@ import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.CubePlace;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
-import br.com.wdc.petshop.presentation.presenter.restricted.Section;
-import br.com.wdc.petshop.presentation.presenter.restricted.SectionPresenter;
 
-/** The section {@link Section#POS}: its screen is still the placeholder ({@link SectionPresenter}). */
-public final class PosKeys extends RestrictedKeys {
+/**
+ * The section {@code pos}: the draft sale (the cart lives on the server: its number is enough to reopen it) and the
+ * point of sale's screen, which the payment tells of a sale paid.
+ */
+public class PosKeys extends RestrictedKeys {
 
     public static final String PREFIX = "pv";
 
-    public static final CubePlace PLACE = RestrictedKeys.PLACE.child("pos",
-            (PetshopApplication app) -> new SectionPresenter(app, Section.POS));
+    public static final CubePlace PLACE = RestrictedKeys.PLACE.child("pos", PosPresenter::new);
+
+    private static final class P {
+        static final String SALE = PREFIX + "-sale";
+    }
+
+    private static final class A {
+        /** The point of sale's screen, which the payment tells of a sale paid. */
+        static final String SCREEN = PREFIX + "-screen";
+    }
 
     public PosKeys(PetshopApplication app) {
         this(app, null);
@@ -21,5 +30,30 @@ public final class PosKeys extends RestrictedKeys {
 
     public PosKeys(PetshopApplication app, CubeIntent intent) {
         super(app, intent, PLACE);
+    }
+
+    protected PosKeys(PetshopApplication app, CubeIntent intent, CubePlace place) {
+        super(app, intent, place);
+    }
+
+    /** The draft: a positive id; {@code null}: an empty cart, nothing on the server yet. */
+    public Long sale() {
+        var id = intent().getParameterAsLong(P.SALE, null);
+        return id != null && id > 0 ? id : null;
+    }
+
+    public PosKeys withSale(Long sale) {
+        intent().setParameter(P.SALE, sale);
+        return this;
+    }
+
+    /** The point of sale's screen, while it is on the path. */
+    public PosPresenter screen() {
+        return (PosPresenter) intent().getAttribute(A.SCREEN);
+    }
+
+    public PosKeys withScreen(PosPresenter screen) {
+        intent().setAttribute(A.SCREEN, screen);
+        return this;
     }
 }
