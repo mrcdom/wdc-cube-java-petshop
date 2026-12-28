@@ -1,11 +1,9 @@
 /** The CSS selectors of the campaigns module: its views take their classes from here, never from the scss. */
-import GlobalSel from "@root/global-sel"
+import { moduleSel } from "@root/global-sel"
 
 import "./campaigns.scss"
 
-const CampaignsSel = {
-  ...GlobalSel,
-
+const CampaignsSel = moduleSel({
   banner: "ps-campaigns__banner",
   bannerEmpty: "ps-campaigns__banner--empty",
   body: "ps-campaigns__body",
@@ -17,6 +15,6 @@ const CampaignsSel = {
   campaignsRecipients: "ps-campaigns__recipients",
   testCheck: "ps-campaigns__test-check",
   title: "ps-campaigns__title",
-} as const
+})
 
 export default CampaignsSel

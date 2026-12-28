@@ -1,11 +1,9 @@
 /** The CSS selectors of the account module: its views take their classes from here, never from the scss. */
-import GlobalSel from "@root/global-sel"
+import { moduleSel } from "@root/global-sel"
 
 import "./account.scss"
 
-const AccountSel = {
-  ...GlobalSel,
-
+const AccountSel = moduleSel({
   door: "ps-account__door",
   doorBrand: "ps-account__door-brand",
   doorCard: "ps-account__door-card",
@@ -15,6 +13,6 @@ const AccountSel = {
   doorMessage: "ps-account__door-message",
   doorName: "ps-account__door-name",
   doorSubtitle: "ps-account__door-subtitle",
-} as const
+})
 
 export default AccountSel

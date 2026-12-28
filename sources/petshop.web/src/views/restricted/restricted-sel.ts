@@ -1,11 +1,9 @@
 /** The CSS selectors of the restricted module: its views take their classes from here, never from the scss. */
-import GlobalSel from "@root/global-sel"
+import { moduleSel } from "@root/global-sel"
 
 import "./restricted.scss"
 
-const RestrictedSel = {
-  ...GlobalSel,
-
+const RestrictedSel = moduleSel({
   avatar: "ps-restricted__avatar",
   navItem: "ps-restricted__nav-item",
   navItemCurrent: "ps-restricted__nav-item--current",
@@ -20,6 +18,6 @@ const RestrictedSel = {
   topbarUnit: "ps-restricted__topbar-unit",
   topbarUser: "ps-restricted__topbar-user",
   topbarUserLabel: "ps-restricted__topbar-user-label",
-} as const
+})
 
 export default RestrictedSel

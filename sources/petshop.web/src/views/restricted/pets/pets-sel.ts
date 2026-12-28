@@ -1,11 +1,9 @@
 /** The CSS selectors of the pets module: its views take their classes from here, never from the scss. */
-import GlobalSel from "@root/global-sel"
+import { moduleSel } from "@root/global-sel"
 
 import "./pets.scss"
 
-const PetsSel = {
-  ...GlobalSel,
-
+const PetsSel = moduleSel({
   petsCard: "ps-pets__card",
   cardDetail: "ps-pets__card-detail",
   cardKind: "ps-pets__card-kind",
@@ -16,6 +14,6 @@ const PetsSel = {
   cardsPage: "ps-pets__cards-page",
   petsPagination: "ps-pets__pagination",
   thumb: "ps-pets__thumb",
-} as const
+})
 
 export default PetsSel

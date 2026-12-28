@@ -1,11 +1,12 @@
 // Patas & Cia theme (ported from the TypeScript pet shop's styles/index.css). The values are the design tokens
 // (generated/tokens.css, from petshop.design's tokens.json, with the dark theme and the compact density; global-sel.ts
 // loads it first); here they get the short names the components use. What the generator does not know (shadows, the
-// focus ring, the backdrop) stays here. The utilities, the tree and the shared components come in by @use.
+// focus ring, the backdrop) stays here. The tree, the shared components, then the utilities (which adjust a component
+// in place) come in by @use.
 
 @use "tree";
-@use "utilities";
 @use "components";
+@use "utilities";
 
 :root {
   --brand-900: var(--petshop-color-brand-900);

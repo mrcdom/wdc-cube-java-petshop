@@ -1,11 +1,9 @@
 /** The CSS selectors of the cash module: its views take their classes from here, never from the scss. */
-import GlobalSel from "@root/global-sel"
+import { moduleSel } from "@root/global-sel"
 
 import "./cash.scss"
 
-const CashSel = {
-  ...GlobalSel,
-
+const CashSel = moduleSel({
   cash: "ps-cash",
   amountMinus: "ps-cash__amount--minus",
   amountPlus: "ps-cash__amount--plus",
@@ -38,6 +36,6 @@ const CashSel = {
   vstepText: "ps-cash__vstep-text",
   vsteps: "ps-cash__vsteps",
   warn: "ps-cash__warn",
-} as const
+})
 
 export default CashSel

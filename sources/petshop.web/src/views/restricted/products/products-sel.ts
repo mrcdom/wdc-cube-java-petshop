@@ -1,11 +1,9 @@
 /** The CSS selectors of the products module: its views take their classes from here, never from the scss. */
-import GlobalSel from "@root/global-sel"
+import { moduleSel } from "@root/global-sel"
 
 import "./products.scss"
 
-const ProductsSel = {
-  ...GlobalSel,
-
+const ProductsSel = moduleSel({
   active: "ps-products__active",
   advanced: "ps-products__advanced",
   advancedContent: "ps-products__advanced-content",
@@ -40,6 +38,6 @@ const ProductsSel = {
   tagCloud: "ps-products__tag-cloud",
   tagCount: "ps-products__tag-count",
   thumb: "ps-products__thumb",
-} as const
+})
 
 export default ProductsSel

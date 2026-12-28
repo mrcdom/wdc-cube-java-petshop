@@ -1,11 +1,9 @@
 /** The CSS selectors of the pos module: its views take their classes from here, never from the scss. */
-import GlobalSel from "@root/global-sel"
+import { moduleSel } from "@root/global-sel"
 
 import "./pos.scss"
 
-const PosSel = {
-  ...GlobalSel,
-
+const PosSel = moduleSel({
   auth: "ps-pos__auth",
   cartGrid: "ps-pos__cart-grid",
   cellInput: "ps-pos__cell-input",
@@ -30,6 +28,6 @@ const PosSel = {
   shortcuts: "ps-pos__shortcuts",
   total: "ps-pos__total",
   totals: "ps-pos__totals",
-} as const
+})
 
 export default PosSel

@@ -1,11 +1,9 @@
 /** The CSS selectors of the schedule module: its views take their classes from here, never from the scss. */
-import GlobalSel from "@root/global-sel"
+import { moduleSel } from "@root/global-sel"
 
 import "./schedule.scss"
 
-const ScheduleSel = {
-  ...GlobalSel,
-
+const ScheduleSel = moduleSel({
   schedule: "ps-schedule",
   agenda: "ps-schedule__agenda",
   agendaClosed: "ps-schedule__agenda--closed",
@@ -85,6 +83,6 @@ const ScheduleSel = {
   wizardStepOn: "ps-schedule__wizard-step--on",
   wizardSteps: "ps-schedule__wizard-steps",
   wizardTitle: "ps-schedule__wizard-title",
-} as const
+})
 
 export default ScheduleSel

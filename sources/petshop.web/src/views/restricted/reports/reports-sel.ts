@@ -1,11 +1,9 @@
 /** The CSS selectors of the reports module: its views take their classes from here, never from the scss. */
-import GlobalSel from "@root/global-sel"
+import { moduleSel } from "@root/global-sel"
 
 import "./reports.scss"
 
-const ReportsSel = {
-  ...GlobalSel,
-
+const ReportsSel = moduleSel({
   reports: "ps-reports",
   body: "ps-reports__body",
   reportsGraph: "ps-reports__graph",
@@ -22,6 +20,6 @@ const ReportsSel = {
   top: "ps-reports__top",
   treePad: "ps-reports__tree-pad",
   treeTable: "ps-reports__tree-table",
-} as const
+})
 
 export default ReportsSel

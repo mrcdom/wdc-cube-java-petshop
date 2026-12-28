@@ -134,11 +134,12 @@ curl localhost:8080/health/ready
   `scope.onXxx.bind(this::onXxx)`, never to a lambda or to a method named otherwise (a retry that reloads is
   `onRetry() { reload(); }`). A row's event, which names no row, hands its row to that method:
   `item.onSelect.bind(() -> onSelect(section))`. `EventBindingTest` guards it.
-- **Styles and classes** (ADR 0007, the framework's React shell): one SCSS per module beside its views, BEM with
+- **Styles and classes** (ADR 0007, framework ADR 0122): one SCSS per module beside its views, BEM with
   the `ps-` prefix (`ps-pets__card-photo`, `ps-btn--primary`), nested with `&__`/`&--`, silent `//` comments. A view
   takes every class from its module's `xxx-sel.ts` (`class={Sel.cardPhoto}`, `class={[Sel.flexCol, Sel.gap12]}`),
-  which imports the sheet and spreads `GlobalSel` (`src/global-sel.ts`: the framework's utilities, the page's
-  classes, the shared components of `styles/_components.scss`, the kit's sels). A class chosen at run time comes
+  which imports the sheet and is written `moduleSel({ ... })` over `GlobalSel` (a key `GlobalSel` has is a type error;
+  `src/global-sel.ts`: the framework's utilities, the page's classes, the shared components of
+  `styles/_components.scss`, the kit's sels; framework ADR 0122). A class chosen at run time comes
   from a typed map of sel keys. Only the sels import stylesheets; `test/selectors.test.ts` guards it.
 - **Design tokens.** Only what the generator knows (`#rrggbb` colors, pixel dimensions, font family) is a token. The
   shadows, the focus ring and the dialog backdrop stay in the views' SCSS.

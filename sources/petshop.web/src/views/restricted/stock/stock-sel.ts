@@ -1,11 +1,9 @@
 /** The CSS selectors of the stock module: its views take their classes from here, never from the scss. */
-import GlobalSel from "@root/global-sel"
+import { moduleSel } from "@root/global-sel"
 
 import "./stock.scss"
 
-const StockSel = {
-  ...GlobalSel,
-
+const StockSel = moduleSel({
   countGrid: "ps-stock__count-grid",
   countHead: "ps-stock__count-head",
   countInput: "ps-stock__count-input",
@@ -21,6 +19,6 @@ const StockSel = {
   statusOk: "ps-stock__status--ok",
   statusOutOfStock: "ps-stock__status--out-of-stock",
   totals: "ps-stock__totals",
-} as const
+})
 
 export default StockSel

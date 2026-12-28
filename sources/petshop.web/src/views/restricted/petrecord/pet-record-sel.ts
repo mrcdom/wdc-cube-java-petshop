@@ -1,11 +1,9 @@
 /** The CSS selectors of the pet-record module: its views take their classes from here, never from the scss. */
-import GlobalSel from "@root/global-sel"
+import { moduleSel } from "@root/global-sel"
 
 import "./pet-record.scss"
 
-const PetRecordSel = {
-  ...GlobalSel,
-
+const PetRecordSel = moduleSel({
   attachments: "ps-pet-record__attachments",
   back: "ps-pet-record__back",
   form: "ps-pet-record__form",
@@ -38,6 +36,6 @@ const PetRecordSel = {
   vaccinesGrid: "ps-pet-record__vaccines-grid",
   weightBottom: "ps-pet-record__weight-bottom",
   weightGrid: "ps-pet-record__weight-grid",
-} as const
+})
 
 export default PetRecordSel

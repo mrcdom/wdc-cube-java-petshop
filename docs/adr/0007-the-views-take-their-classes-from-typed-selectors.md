@@ -94,3 +94,16 @@ The views follow the framework's selector pattern.
 - **Only semantic helpers in `GlobalSel`, no utilities.** Smaller, but different from the framework's shell, which
   composes its layout from utilities.
 - **CSS modules.** Vite supports them, and they give typed, unique names too. The framework's shell does not use them.
+
+## Addendum (2026-12-28): the framework's ADR 0122
+
+FR-29 asked the framework to record the pattern. Its ADR 0122 does, and settles two points another way. The pet shop
+follows it:
+
+- **A module's key that equals a global one is a type error.** A module's sel is written with `moduleSel({ ... })`,
+  from `global-sel.ts`. It types every key of `GlobalSel` as `never`, so `tsc` fails where the test did. The kit's
+  sels are spread into `GlobalSel` and cannot use it, so the guard's key test now covers them alone.
+- **The shared components come before the utilities** in the page's styles: `_tree`, `_components`, `_utilities`. A
+  utility now adjusts a shared component in place. No element combined one with a utility, so nothing on screen
+  changed. The kit still comes first, and the modules last.
+

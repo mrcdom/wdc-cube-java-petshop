@@ -261,4 +261,14 @@ const GlobalSel = {
   ...CalendarSel,
 } as const
 
+/**
+ * A module's sel: its own keys over the global ones (framework ADR 0122). A key the global ones already have is a type
+ * error, so a module's key never hides a global one: such a key takes the module's block (`petsCard`).
+ */
+export function moduleSel<const M extends Record<string, string> & { readonly [K in keyof typeof GlobalSel]?: never }>(
+  module: M,
+): typeof GlobalSel & M {
+  return { ...GlobalSel, ...module }
+}
+
 export default GlobalSel

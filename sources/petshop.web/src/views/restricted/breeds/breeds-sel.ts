@@ -1,11 +1,9 @@
 /** The CSS selectors of the breeds module: its views take their classes from here, never from the scss. */
-import GlobalSel from "@root/global-sel"
+import { moduleSel } from "@root/global-sel"
 
 import "./breeds.scss"
 
-const BreedsSel = {
-  ...GlobalSel,
-
+const BreedsSel = moduleSel({
   crumb: "ps-breeds__crumb",
   crumbOn: "ps-breeds__crumb--on",
   crumbs: "ps-breeds__crumbs",
@@ -14,6 +12,6 @@ const BreedsSel = {
   hint: "ps-breeds__hint",
   layout: "ps-breeds__layout",
   breedsTree: "ps-breeds__tree",
-} as const
+})
 
 export default BreedsSel

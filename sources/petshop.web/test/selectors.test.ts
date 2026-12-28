@@ -1,6 +1,5 @@
-// The styles' selectors (ADR 0007): every class a stylesheet defines is in a sel, every class a sel names is in a
-// stylesheet, a module's sel never takes a global key for another class, and the sources name classes only through
-// the sels.
+// The styles' selectors (ADR 0007, framework ADR 0122): every class a stylesheet defines is in a sel, every class a
+// sel names is in a stylesheet, no kit's sel hides a global key, and the sources name classes only through the sels.
 import { compile } from "sass"
 import { describe, expect, test } from "vitest"
 import GlobalSel from "@root/global-sel"
@@ -47,9 +46,11 @@ describe("the styles' selectors", () => {
     expect(missing).toEqual([])
   })
 
-  test("a module's sel keeps the global keys as they are", () => {
+  // a module's sel cannot (moduleSel makes it a type error); the kit's, which GlobalSel spreads, could hide each other
+  test("no kit's sel hides another's key, nor the page's", () => {
     const global = GlobalSel as Record<string, string>
-    const taken = Object.entries(sels).flatMap(([file, module]) =>
+    const kits = Object.entries(sels).filter(([file]) => file.includes("/components/ui/"))
+    const taken = kits.flatMap(([file, module]) =>
       Object.entries(module.default)
         .filter(([key, value]) => key in global && global[key] !== value)
         .map(([key]) => `${file}: ${key}`),

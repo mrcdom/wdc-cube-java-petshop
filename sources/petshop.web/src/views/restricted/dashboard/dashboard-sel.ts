@@ -1,11 +1,9 @@
 /** The CSS selectors of the dashboard module: its views take their classes from here, never from the scss. */
-import GlobalSel from "@root/global-sel"
+import { moduleSel } from "@root/global-sel"
 
 import "./dashboard.scss"
 
-const DashboardSel = {
-  ...GlobalSel,
-
+const DashboardSel = moduleSel({
   agendaCard: "ps-dashboard__agenda-card",
   agendaCardGauge: "ps-dashboard__agenda-card-gauge",
   agendaCardTotal: "ps-dashboard__agenda-card-total",
@@ -39,6 +37,6 @@ const DashboardSel = {
   ringTrack: "ps-dashboard__ring-track",
   tools: "ps-dashboard__tools",
   wide: "ps-dashboard__wide",
-} as const
+})
 
 export default DashboardSel
