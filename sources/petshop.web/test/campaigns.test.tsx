@@ -8,10 +8,10 @@ import CampaignsSel from "@root/views/restricted/campaigns/campaigns-sel"
 
 describe("the campaigns' words", () => {
   test("word an audience and a status", () => {
-    expect(describeAudience("species=cat;unit=1;situation=active;marketing=1", () => "São Paulo")).toBe(
+    expect(describeAudience({ speciesId: "cat", unitId: 1, situation: "ACTIVE", marketing: true }, () => "São Paulo")).toBe(
       `${t("campaigns.species.cat")} · São Paulo · ${t("campaigns.situation.active").toLowerCase()} · ${t("campaigns.audience.marketingOnly")}`,
     )
-    expect(describeAudience("", () => undefined)).toBe(t("campaigns.audience.allOwners"))
+    expect(describeAudience({}, () => undefined)).toBe(t("campaigns.audience.allOwners"))
     expect(statusLabel("SCHEDULED")).toBe(t("campaigns.status.scheduled"))
     expect(previewHtml("<p>Oi</p>", "/x.png")).toContain('<img src="/x.png"')
   })
@@ -25,8 +25,8 @@ describe("the campaigns' list", () => {
         scope={{
           loading: false,
           rows: [
-            { id: 3, title: "Inverno", status: "DRAFT", audienceFilter: "species=dog", recipientCount: 0 },
-            { id: 4, title: "Verão", status: "SENT", audienceFilter: "", recipientCount: 1200 },
+            { id: 3, title: "Inverno", status: "DRAFT", audience: { speciesId: "dog" }, recipientCount: 0 },
+            { id: 4, title: "Verão", status: "SENT", audience: {}, recipientCount: 1200 },
           ],
           units: [],
         }}

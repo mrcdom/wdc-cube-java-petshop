@@ -183,6 +183,22 @@ public class CustomerCriteria implements Criteria {
         return value == null ? this : situation().eq(value);
     }
 
+    /** Who has a pet of the species. */
+    private final ComparableCriterion<CustomerCriteria, String> petSpeciesId = new ComparableCriterion<>(this, "petSpeciesId");
+
+    public ComparableCriterion<CustomerCriteria, String> petSpeciesId() {
+        return petSpeciesId;
+    }
+
+    public boolean hasPetSpeciesId() {
+        return petSpeciesId.isSet();
+    }
+
+    /** Shortcut for {@code petSpeciesId().eq(value)}; {@code null} does not filter. */
+    public CustomerCriteria withPetSpeciesId(String value) {
+        return value == null ? this : petSpeciesId().eq(value);
+    }
+
     /** Every word in the name, the CPF, the e-mail or one of the phones, accents and case aside. */
     private final WordsCriterion<CustomerCriteria> search = new WordsCriterion<>(this, "search");
 
@@ -201,7 +217,8 @@ public class CustomerCriteria implements Criteria {
 
     @Override
     public List<Criterion<?, ?>> criterions() {
-        return List.of(customerId, unitId, cpf, name, email, referredBy, createdAt, balance, marketing, situation, search);
+        return List.of(customerId, unitId, cpf, name, email, referredBy, createdAt, balance, marketing, situation,
+                petSpeciesId, search);
     }
 
     // :: Alternative groups

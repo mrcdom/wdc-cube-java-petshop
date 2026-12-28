@@ -697,7 +697,7 @@
             }
           },
           "400" : {
-            "description" : "`campaign.INVALID_TITLE`: A title has 3 to 120 letters.\n\n`campaign.INVALID_STATUS`: A campaign is saved as DRAFT or SCHEDULED.\n\n`campaign.INVALID_CONTENT`: The e-mail or the audience is too long.\n\n`campaign.BANNER_MISSING`: No such banner.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
+            "description" : "`campaign.INVALID_TITLE`: A title has 3 to 120 letters.\n\n`campaign.INVALID_STATUS`: A campaign is saved as DRAFT or SCHEDULED.\n\n`campaign.INVALID_CONTENT`: The e-mail is too long.\n\n`campaign.INVALID_AUDIENCE`: No such species, unit or situation for an audience.\n\n`campaign.BANNER_MISSING`: No such banner.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -718,6 +718,97 @@
           },
           "403" : {
             "description" : "`api.FORBIDDEN`: You may not do this.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "`api.IN_PROGRESS`: A copy of this request is still being carried out. Send it again later.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/campaigns/audience" : {
+      "post" : {
+        "tags" : [ "campaign" ],
+        "summary" : "The customers an audience reaches",
+        "operationId" : "CampaignAudienceCount",
+        "requestBody" : {
+          "description" : "The audience to count",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Audience"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AudiencePreview"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`campaign.INVALID_AUDIENCE`: No such species, unit or situation for an audience.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -896,7 +987,7 @@
             }
           },
           "400" : {
-            "description" : "`campaign.INVALID_TITLE`: A title has 3 to 120 letters.\n\n`campaign.INVALID_STATUS`: A campaign is saved as DRAFT or SCHEDULED.\n\n`campaign.INVALID_CONTENT`: The e-mail or the audience is too long.\n\n`campaign.BANNER_MISSING`: No such banner.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
+            "description" : "`campaign.INVALID_TITLE`: A title has 3 to 120 letters.\n\n`campaign.INVALID_STATUS`: A campaign is saved as DRAFT or SCHEDULED.\n\n`campaign.INVALID_CONTENT`: The e-mail is too long.\n\n`campaign.INVALID_AUDIENCE`: No such species, unit or situation for an audience.\n\n`campaign.BANNER_MISSING`: No such banner.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -1038,117 +1129,6 @@
           },
           "409" : {
             "description" : "`campaign.SENT_DELETE`: A sent campaign stays.\n\n`api.IN_PROGRESS`: A copy of this request is still being carried out. Send it again later.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "500" : {
-            "description" : "`api.INTERNAL`: Something went wrong on the server.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "503" : {
-            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          }
-        },
-        "security" : [ {
-          "bearer" : [ ]
-        } ]
-      }
-    },
-    "/campaigns/{campaignId}/audience" : {
-      "post" : {
-        "tags" : [ "campaign" ],
-        "summary" : "The customers an audience reaches",
-        "operationId" : "CampaignAudience",
-        "parameters" : [ {
-          "name" : "campaignId",
-          "in" : "path",
-          "description" : "The campaign",
-          "required" : true,
-          "schema" : {
-            "type" : "integer",
-            "format" : "int64"
-          }
-        } ],
-        "requestBody" : {
-          "description" : "The audience to count",
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/AudienceFilter"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "200" : {
-            "description" : "The answer",
-            "headers" : {
-              "Server-Timing" : {
-                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
-                "schema" : {
-                  "type" : "string"
-                }
-              }
-            },
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/AudiencePreview"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "`campaign.INVALID_CONTENT`: The e-mail or the audience is too long.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "401" : {
-            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "`campaign.CAMPAIGN_NOT_FOUND`: No such campaign.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiErrorBody"
-                }
-              }
-            }
-          },
-          "409" : {
-            "description" : "`api.IN_PROGRESS`: A copy of this request is still being carried out. Send it again later.",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -10701,23 +10681,32 @@
         },
         "description" : "The stock's alerts"
       },
-      "AudienceFilter" : {
+      "Audience" : {
         "type" : "object",
         "properties" : {
-          "audienceFilter" : {
+          "speciesId" : {
             "type" : "string",
-            "description" : "The filter; null: the campaign's own"
+            "description" : "Of the customers with a pet of this species (SPECIES); null: of any"
+          },
+          "unitId" : {
+            "type" : "integer",
+            "description" : "Of the customers of this unit; null: of any",
+            "format" : "int64"
+          },
+          "marketing" : {
+            "type" : "boolean",
+            "description" : "Only of the customers who opted in to the e-mails"
+          },
+          "situation" : {
+            "type" : "string",
+            "description" : "Of the customers in this situation (SITUATIONS) on the day it is worked out; null: in any"
           }
         },
-        "description" : "An audience to count"
+        "description" : "Who a campaign goes to: the customers each part narrows it to; none set, every customer"
       },
       "AudiencePreview" : {
         "type" : "object",
         "properties" : {
-          "audienceFilter" : {
-            "type" : "string",
-            "description" : "The filter counted"
-          },
           "total" : {
             "type" : "integer",
             "description" : "The customers it reaches",
@@ -10868,9 +10857,11 @@
             "type" : "string",
             "description" : "Its e-mail, HTML, up to 200,000 letters; sanitized"
           },
-          "audienceFilter" : {
-            "type" : "string",
-            "description" : "Its audience, up to 200 letters"
+          "audience" : {
+            "description" : "Its audience; null: every customer",
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/Audience"
+            } ]
           },
           "status" : {
             "type" : "string",
@@ -10904,9 +10895,11 @@
             "type" : "string",
             "description" : "DRAFT, SCHEDULED or SENT"
           },
-          "audienceFilter" : {
-            "type" : "string",
-            "description" : "Its audience"
+          "audience" : {
+            "description" : "Its audience",
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/Audience"
+            } ]
           },
           "recipientCount" : {
             "type" : "integer",
@@ -10938,9 +10931,11 @@
             "type" : "string",
             "description" : "DRAFT, SCHEDULED or SENT"
           },
-          "audienceFilter" : {
-            "type" : "string",
-            "description" : "Its audience: species=dog;unit=1;marketing=1;situation=ACTIVE"
+          "audience" : {
+            "description" : "Its audience",
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/Audience"
+            } ]
           },
           "recipientCount" : {
             "type" : "integer",

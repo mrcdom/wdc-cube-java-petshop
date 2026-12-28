@@ -27,6 +27,7 @@ import br.com.wdc.petshop.domain.campaign.CampaignCriteria;
 import br.com.wdc.petshop.domain.campaign.CampaignRecipient;
 import br.com.wdc.petshop.domain.campaign.CampaignRepository;
 import br.com.wdc.petshop.domain.campaign.CampaignStatus;
+import br.com.wdc.petshop.domain.customer.CustomerSituation;
 import br.com.wdc.petshop.persistence.scheme.tables.EnCampaign;
 import br.com.wdc.petshop.persistence.scheme.tables.EnCampaignRecipient;
 
@@ -67,7 +68,8 @@ public class CampaignRepositoryImpl extends AmbientRepositoryImpl implements Cam
             .addI64("id",             c -> c.id(),             (c, v) -> c.withId(v),             t -> t.ID)
             .addStr("title",          c -> c.title(),          (c, v) -> c.withTitle(v),          (t, ctx) -> titleOf(t).read(ctx))
             .addStr("html",           c -> c.html(),           (c, v) -> c.withHtml(v),           (t, ctx) -> htmlOf(t).read(ctx))
-            .addStr("audienceFilter", c -> c.audienceFilter(), (c, v) -> c.withAudienceFilter(v), t -> t.AUDIENCE_FILTER)
+            .addBit("audienceMarketing", c -> c.audienceMarketing(), (c, v) -> c.withAudienceMarketing(v), t -> t.AUDIENCE_MARKETING)
+            .addEnm("audienceSituation", c -> c.audienceSituation(), (c, v) -> c.withAudienceSituation(v), CustomerSituation.class, CustomerSituation::valueOf, t -> t.AUDIENCE_SITUATION)
             .addEnm("status",         c -> c.status(),         (c, v) -> c.withStatus(v),         CampaignStatus.class, CampaignStatus::valueOf, t -> t.STATUS)
             // derived, read-only
             .addI32("recipientCount", c -> c.recipientCount(), (c, v) -> c.withRecipientCount(v), t -> recipientCountOf(t))
@@ -77,6 +79,16 @@ public class CampaignRepositoryImpl extends AmbientRepositoryImpl implements Cam
                                     .and(cq.getChildTable().ID.eq(cq.getSuperTable().BANNER_ID))
                                     .and(FileRecordRepositoryImpl.applyConditions(cq)),
                             key -> key.addI64("id", t -> t.BANNER_ID))
+                    .addBeanField("audienceSpecies", c -> c.audienceSpecies(), (c, v) -> c.withAudienceSpecies(v), SpeciesRepositoryImpl.QUERY,
+                            cq -> cq.where()
+                                    .and(cq.getChildTable().ID.eq(cq.getSuperTable().AUDIENCE_SPECIES_ID))
+                                    .and(SpeciesRepositoryImpl.applyConditions(cq)),
+                            key -> key.addStr("id", t -> t.AUDIENCE_SPECIES_ID))
+                    .addBeanField("audienceUnit", c -> c.audienceUnit(), (c, v) -> c.withAudienceUnit(v), UnitRepositoryImpl.QUERY,
+                            cq -> cq.where()
+                                    .and(cq.getChildTable().ID.eq(cq.getSuperTable().AUDIENCE_UNIT_ID))
+                                    .and(UnitRepositoryImpl.applyConditions(cq)),
+                            key -> key.addI64("id", t -> t.AUDIENCE_UNIT_ID))
                     .addBeanListField("recipients", c -> c.recipients(), (c, v) -> c.withRecipients(v), RECIPIENTS,
                             cq -> cq.where()
                                     .and(cq.getChildTable().CAMPAIGN_ID.eq(cq.getSuperTable().ID))))
@@ -153,7 +165,10 @@ public class CampaignRepositoryImpl extends AmbientRepositoryImpl implements Cam
                 .set(titleOf(EN_CAMPAIGN).write(campaign.title(), true, ambient()))
                 .set(htmlOf(EN_CAMPAIGN).write(campaign.html(), true, ambient()))
                 .set(EN_CAMPAIGN.BANNER_ID, bannerIdOf(campaign))
-                .set(EN_CAMPAIGN.AUDIENCE_FILTER, campaign.audienceFilter() == null ? "" : campaign.audienceFilter())
+                .set(EN_CAMPAIGN.AUDIENCE_SPECIES_ID, audienceSpeciesIdOf(campaign))
+                .set(EN_CAMPAIGN.AUDIENCE_UNIT_ID, audienceUnitIdOf(campaign))
+                .set(EN_CAMPAIGN.AUDIENCE_MARKETING, Boolean.TRUE.equals(campaign.audienceMarketing()))
+                .set(EN_CAMPAIGN.AUDIENCE_SITUATION, audienceSituationOf(campaign))
                 .set(EN_CAMPAIGN.STATUS, campaign.status() == null ? null : campaign.status()
                         .name())
                 .execute() > 0;
@@ -191,8 +206,20 @@ public class CampaignRepositoryImpl extends AmbientRepositoryImpl implements Cam
             step.set(EN_CAMPAIGN.BANNER_ID, bannerIdOf(newBean));
             changes = true;
         }
-        if (Repository.changed(newBean, oldBean, projection, Campaign::audienceFilter)) {
-            step.set(EN_CAMPAIGN.AUDIENCE_FILTER, newBean.audienceFilter() == null ? "" : newBean.audienceFilter());
+        if (Repository.changed(newBean, oldBean, projection, CampaignRepositoryImpl::audienceSpeciesIdOf)) {
+            step.set(EN_CAMPAIGN.AUDIENCE_SPECIES_ID, audienceSpeciesIdOf(newBean));
+            changes = true;
+        }
+        if (Repository.changed(newBean, oldBean, projection, CampaignRepositoryImpl::audienceUnitIdOf)) {
+            step.set(EN_CAMPAIGN.AUDIENCE_UNIT_ID, audienceUnitIdOf(newBean));
+            changes = true;
+        }
+        if (Repository.changed(newBean, oldBean, projection, Campaign::audienceMarketing)) {
+            step.set(EN_CAMPAIGN.AUDIENCE_MARKETING, Boolean.TRUE.equals(newBean.audienceMarketing()));
+            changes = true;
+        }
+        if (Repository.changed(newBean, oldBean, projection, Campaign::audienceSituation)) {
+            step.set(EN_CAMPAIGN.AUDIENCE_SITUATION, audienceSituationOf(newBean));
             changes = true;
         }
         if (Repository.changed(newBean, oldBean, projection, Campaign::status)) {
@@ -239,6 +266,21 @@ public class CampaignRepositoryImpl extends AmbientRepositoryImpl implements Cam
     private static Long bannerIdOf(Campaign campaign) {
         return campaign.banner() == null ? null : campaign.banner()
                 .id();
+    }
+
+    private static String audienceSpeciesIdOf(Campaign campaign) {
+        return campaign.audienceSpecies() == null ? null : campaign.audienceSpecies()
+                .id();
+    }
+
+    private static Long audienceUnitIdOf(Campaign campaign) {
+        return campaign.audienceUnit() == null ? null : campaign.audienceUnit()
+                .id();
+    }
+
+    private static String audienceSituationOf(Campaign campaign) {
+        return campaign.audienceSituation() == null ? null : campaign.audienceSituation()
+                .name();
     }
 
     static final class ApplyConditions {

@@ -8,12 +8,12 @@ import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
 import br.com.wdc.framework.cube.ScopeSlot;
-import br.com.wdc.petshop.api.campaign.CampaignAudience;
-import br.com.wdc.petshop.api.campaign.CampaignAudience.AudienceFilter;
+import br.com.wdc.petshop.api.campaign.CampaignAudienceCount;
 import br.com.wdc.petshop.api.campaign.CampaignCreate;
 import br.com.wdc.petshop.api.campaign.CampaignDelete;
 import br.com.wdc.petshop.api.campaign.CampaignGet;
 import br.com.wdc.petshop.api.campaign.CampaignStructs;
+import br.com.wdc.petshop.api.campaign.CampaignStructs.Audience;
 import br.com.wdc.petshop.api.campaign.CampaignStructs.CampaignFields;
 import br.com.wdc.petshop.api.campaign.CampaignStructs.CampaignRow;
 import br.com.wdc.petshop.api.campaign.CampaignUpdate;
@@ -129,7 +129,8 @@ public class CampaignEditorPresenter extends AbstractCubePresenter<PetshopApplic
         s.status.set("DRAFT");
         s.banner.set(null);
         this.bannerId = null;
-        showAudience("marketing=1");
+        // a new campaign goes, at first, to every customer who takes the e-mails
+        showAudience(new Audience(null, null, true, null));
         s.loading.set(false);
     }
 
@@ -145,7 +146,7 @@ public class CampaignEditorPresenter extends AbstractCubePresenter<PetshopApplic
         s.banner.set(campaign.banner() == null ? null
                 : this.app.pictures()
                         .file(campaign.banner()));
-        showAudience(campaign.audienceFilter());
+        showAudience(campaign.audience());
     }
 
     private void failed(Exception caught) {
@@ -155,57 +156,22 @@ public class CampaignEditorPresenter extends AbstractCubePresenter<PetshopApplic
                 : Messages.campaignsListLoadFailed(), true);
     }
 
-    /** The filter's choices on the form; the count and the test go. */
-    private void showAudience(String filter) {
+    /** The audience's choices on the form; the count and the test go. */
+    private void showAudience(Audience audience) {
         var s = this.scope;
-        String species = null;
-        Long unitId = null;
-        String situation = null;
-        var marketing = false;
-        for (var part : (filter == null ? "" : filter).split(";")) {
-            var pair = part.split("=", 2);
-            if (pair.length < 2) {
-                continue;
-            }
-            var value = pair[1].trim();
-            switch (pair[0].trim()) {
-            case "species" -> species = CampaignStructs.SPECIES.contains(value) ? value : null;
-            case "unit" -> unitId = value.matches("\\d{1,6}") ? Long.valueOf(value) : null;
-            case "situation" -> {
-                var upper = value.toUpperCase(java.util.Locale.ROOT);
-                situation = CampaignStructs.SITUATIONS.contains(upper) ? upper : null;
-            }
-            case "marketing" -> marketing = "1".equals(value);
-            default -> {
-            }
-            }
-        }
-        s.species.set(species);
-        s.unitId.set(unitId);
-        s.situation.set(situation);
-        s.marketing.set(marketing);
+        s.species.set(audience.speciesId());
+        s.unitId.set(audience.unitId());
+        s.situation.set(audience.situation());
+        s.marketing.set(Boolean.TRUE.equals(audience.marketing()));
         s.audienceTotal.set(null);
         s.recipients.set(List.of());
         s.testIds.set(List.of());
     }
 
-    /** The form's audience, in the actions' text. */
-    private String audienceFilter() {
+    /** The form's audience. */
+    private Audience audience() {
         var s = this.scope;
-        var parts = new ArrayList<String>();
-        if (s.species.get() != null) {
-            parts.add("species=" + s.species.get());
-        }
-        if (s.unitId.get() != null) {
-            parts.add("unit=" + s.unitId.get());
-        }
-        if (Boolean.TRUE.equals(s.marketing.get())) {
-            parts.add("marketing=1");
-        }
-        if (s.situation.get() != null) {
-            parts.add("situation=" + s.situation.get());
-        }
-        return String.join(";", parts);
+        return new Audience(s.species.get(), s.unitId.get(), Boolean.TRUE.equals(s.marketing.get()), s.situation.get());
     }
 
     private void say(Message message, boolean error) {
@@ -270,8 +236,7 @@ public class CampaignEditorPresenter extends AbstractCubePresenter<PetshopApplic
         }
         try {
             var preview = this.app.actions()
-                    .run(new CampaignAudience().withCampaignId(id)
-                            .withFilter(new AudienceFilter(audienceFilter())))
+                    .run(new CampaignAudienceCount().withAudience(audience()))
                     .preview();
             s.audienceTotal.set(preview.total());
             s.recipients.set(preview.sample()
@@ -315,7 +280,7 @@ public class CampaignEditorPresenter extends AbstractCubePresenter<PetshopApplic
             s.tab.set("content");
             return;
         }
-        var fields = new CampaignFields(subject, s.html.get(), audienceFilter(), status, this.bannerId);
+        var fields = new CampaignFields(subject, s.html.get(), audience(), status, this.bannerId);
         var id = s.campaignId.get();
         CampaignRow saved;
         try {

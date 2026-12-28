@@ -15,6 +15,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 import br.com.wdc.framework.domain.projection.ProjectionValues;
+import br.com.wdc.petshop.api.impl.Blocks;
 import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.PetshopTransactions;
 import br.com.wdc.petshop.domain.campaign.Campaign;
@@ -30,6 +31,9 @@ import br.com.wdc.petshop.domain.customer.CustomerSituation;
 import br.com.wdc.petshop.domain.filerecord.FileRecord;
 import br.com.wdc.petshop.domain.filerecord.FileRecordCriteria;
 import br.com.wdc.petshop.domain.filerecord.FileRecordRepository;
+import br.com.wdc.petshop.domain.pet.Pet;
+import br.com.wdc.petshop.domain.species.Species;
+import br.com.wdc.petshop.domain.unit.Unit;
 import br.com.wdc.petshop.domain.user.User;
 
 /** The campaigns and the file records over the seeded database. */
@@ -75,19 +79,40 @@ public class CampaignsRepositoryTest {
     // :: The audience
 
     @Test
-    public void anAudience_isParsed_andUnknownKeysAreIgnored() {
-        var audience = CampaignAudience.parse("species=dog; unit=3;marketing=1;situation=inactive;color=blue;unit=x");
-        assertEquals("dog", audience.species());
-        assertEquals("the last valid unit", 3L, audience.unitId()
-                .longValue());
-        assertTrue(audience.marketing());
-        assertEquals(CustomerSituation.INACTIVE, audience.situation());
-        var everyone = CampaignAudience.parse("");
-        assertTrue(everyone.includes(2L, false, List.of(), () -> {
-            throw new AssertionError("the situation is asked only when the audience has one");
-        }));
-        assertFalse(audience.includes(3L, true, List.of("cat"), () -> CustomerSituation.INACTIVE));
-        assertTrue(audience.includes(3L, true, List.of("cat", "dog"), () -> CustomerSituation.INACTIVE));
+    public void anAudience_reachesInTheDatabase_whomItIncludes() {
+        var ambient = PetshopAmbient.of("en-US", today);
+        var customers = CustomerRepository.BEAN.get()
+                .with(ambient);
+        var projection = new Customer().withId(PV.i64)
+                .withUnit(new Unit().withId(PV.i64))
+                .withMarketing(PV.bool)
+                .withSituation(CustomerSituation.ACTIVE)
+                .withPets(PV.singletonList(new Pet().withSpecies(new Species().withId(PV.str)), null));
+        var everyone = Blocks.all((offset, limit) -> customers.fetch(new CustomerCriteria().withProjection(projection), offset,
+                limit));
+        for (var audience : List.of(CampaignAudience.EVERYONE, new CampaignAudience("dog", null, true, null),
+                new CampaignAudience("cat", 3L, false, null), new CampaignAudience(null, 1L, true,
+                        CustomerSituation.INACTIVE), new CampaignAudience("bird", 2L, true, CustomerSituation.ACTIVE))) {
+            var included = everyone.stream()
+                    .filter(customer -> audience.includes(customer.unit()
+                            .id(), customer.marketing(), customer.pets()
+                                    .stream()
+                                    .map(pet -> pet.species()
+                                            .id())
+                                    .toList(), customer::situation))
+                    .map(Customer::id)
+                    .toList();
+            var reached = Blocks.all((offset, limit) -> customers.fetch(audience.customers()
+                    .withProjection(new Customer().withId(PV.i64)), offset, limit))
+                    .stream()
+                    .map(Customer::id)
+                    .toList();
+            assertEquals(audience.toString(), included, reached);
+            if (audience.unitId() == null) {
+                assertFalse("an audience of every unit reaches someone: " + audience, reached.isEmpty());
+            }
+        }
+        assertEquals("every customer", everyone.size(), customers.count(CampaignAudience.EVERYONE.customers()));
     }
 
     // :: Campaigns
@@ -127,7 +152,7 @@ public class CampaignsRepositoryTest {
     @Test
     public void theInactiveAudience_isOfInactiveCustomers() {
         var missYou = campaigns("en-US").fetchById(6L, withRecipients());
-        assertEquals("marketing=1;situation=inactive", missYou.audienceFilter());
+        assertEquals(new CampaignAudience(null, null, true, CustomerSituation.INACTIVE), CampaignAudience.of(missYou));
         var customers = CustomerRepository.BEAN.get();
         var inactive = customers.count(new CustomerCriteria().withSituation(CustomerSituation.INACTIVE));
         assertTrue(missYou.recipientCount() <= inactive);
@@ -137,12 +162,14 @@ public class CampaignsRepositoryTest {
     public void aCampaignsRecipients_areRewrittenWhenTheyChange_andGoWithIt() {
         rolledBack(_ -> {
             var repo = campaigns("it-IT");
-            var campaign = new Campaign().withTitle("Saldi")
+            var audience = new CampaignAudience("cat", 1L, true, CustomerSituation.DEBTOR);
+            var campaign = audience.applyTo(new Campaign())
+                    .withTitle("Saldi")
                     .withHtml("<p>Saldi</p>")
-                    .withAudienceFilter("unit=1")
                     .withStatus(CampaignStatus.DRAFT);
             assertTrue(repo.insert(campaign));
             var read = repo.fetchById(campaign.id(), withRecipients());
+            assertEquals("its audience, in its columns", audience, CampaignAudience.of(read));
             assertNull("no banner", read.banner());
             assertEquals("a new one fills the default too", "Saldi", campaigns("en-US").fetchById(campaign.id(), null)
                     .title());

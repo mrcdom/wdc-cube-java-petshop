@@ -13,6 +13,7 @@ decision that changes one supersedes it with a new record.
 | [0005](0005-the-application-is-tested-in-its-layers-not-over-the-transport.md) | The application is tested in its layers, not over the transport | Accepted |
 | [0006](0006-a-view-is-a-pure-component-bound-in-one-line.md) | A view is a pure component, bound in one line | Accepted |
 | [0007](0007-the-views-take-their-classes-from-typed-selectors.md) | The views take their classes from typed selectors | Accepted |
+| [0008](0008-a-campaigns-audience-is-a-criterion-over-the-customers.md) | A campaign's audience is a criterion over the customers | Accepted |
 
 New record: copy the shape of an existing one (`# NNNN. <decision as a sentence>`, Date, Status, Context, Decision,
 Consequences, and Alternatives considered when there were real ones), take the next number, and add it here.

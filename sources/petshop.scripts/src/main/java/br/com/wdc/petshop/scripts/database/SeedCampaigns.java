@@ -23,8 +23,12 @@ import br.com.wdc.petshop.scripts.database.SeedData.Text;
  */
 final class SeedCampaigns {
 
-    record Campaign(long id, Text title, Text html, long bannerId, String audienceFilter, String status,
-            List<Long> recipientIds) {
+    /**
+     * A campaign; its audience as the TypeScript seed writes it ({@code audienceFilter}, which the golden file holds)
+     * and as the database keeps it ({@code audience}).
+     */
+    record Campaign(long id, Text title, Text html, long bannerId, String audienceFilter, CampaignAudience audience,
+            String status, List<Long> recipientIds) {
     }
 
     private record Def(Text title, String filter, String status, Text lead) {
@@ -130,7 +134,7 @@ final class SeedCampaigns {
         var campaigns = new ArrayList<Campaign>();
         for (var index = 0; index < DEFS.size(); index++) {
             var def = DEFS.get(index);
-            var audience = CampaignAudience.parse(def.filter());
+            var audience = audienceOf(def.filter());
             var recipients = new ArrayList<Long>();
             if (!"draft".equals(def.status())) {
                 for (var customer : people.customers()) {
@@ -145,10 +149,36 @@ final class SeedCampaigns {
                 }
             }
             var html = new Text(html(def, "en"), html(def, "pt"), html(def, "it"));
-            campaigns.add(new Campaign(index + 1L, def.title(), html, index + 1L, def.filter(), def.status(), List
+            campaigns.add(new Campaign(index + 1L, def.title(), html, index + 1L, def.filter(), audience, def.status(), List
                     .copyOf(recipients)));
         }
         return List.copyOf(campaigns);
+    }
+
+    /**
+     * An audience as the TypeScript seed writes it, {@code key=value;key=value} ({@code species}, {@code unit},
+     * {@code marketing=1}, {@code situation}): the seed's own text, read here alone.
+     */
+    static CampaignAudience audienceOf(String text) {
+        String species = null;
+        Long unitId = null;
+        var marketing = false;
+        CustomerSituation situation = null;
+        for (var part : text.split(";")) {
+            var pair = part.split("=", 2);
+            if (pair.length < 2) {
+                continue;
+            }
+            var value = pair[1].strip();
+            switch (pair[0].strip()) {
+            case "species" -> species = value;
+            case "unit" -> unitId = Long.valueOf(value);
+            case "marketing" -> marketing = "1".equals(value);
+            case "situation" -> situation = CustomerSituation.valueOf(value.toUpperCase(Locale.ROOT));
+            default -> throw new IllegalArgumentException("an audience's part the seed does not write: " + part);
+            }
+        }
+        return new CampaignAudience(species, unitId, marketing, situation);
     }
 
     private static void touch(Map<Long, Long> last, long customerId, long day, long today) {
@@ -176,7 +206,8 @@ final class SeedCampaigns {
     static int load(DSLContext dsl, List<Campaign> campaigns) {
         var c = EN_CAMPAIGN;
         SeedLoad.rows(dsl, c, List.of(c.ID, c.TITLE, c.TITLE_PT, c.TITLE_IT, c.HTML, c.HTML_PT, c.HTML_IT,
-                c.BANNER_ID, c.AUDIENCE_FILTER, c.STATUS), campaigns, row -> Arrays.asList(row.id(), row.title()
+                c.BANNER_ID, c.AUDIENCE_SPECIES_ID, c.AUDIENCE_UNIT_ID, c.AUDIENCE_MARKETING, c.AUDIENCE_SITUATION,
+                c.STATUS), campaigns, row -> Arrays.asList(row.id(), row.title()
                         .en(),
                         row.title()
                                 .pt(),
@@ -188,7 +219,18 @@ final class SeedCampaigns {
                                 .pt(),
                         row.html()
                                 .it(),
-                        row.bannerId(), row.audienceFilter(), row.status()
+                        row.bannerId(), row.audience()
+                                .speciesId(),
+                        row.audience()
+                                .unitId(),
+                        row.audience()
+                                .marketing(),
+                        row.audience()
+                                .situation() == null ? null
+                                        : row.audience()
+                                                .situation()
+                                                .name(),
+                        row.status()
                                 .toUpperCase(Locale.ROOT)));
         var recipients = new ArrayList<Object[]>();
         for (var campaign : campaigns) {

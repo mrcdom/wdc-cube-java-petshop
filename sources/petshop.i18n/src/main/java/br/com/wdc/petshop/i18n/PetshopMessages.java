@@ -42,6 +42,7 @@ public final class PetshopMessages {
     public static final String API_ERROR_API_UNAVAILABLE = "apiError.api.unavailable";
     public static final String API_ERROR_CAMPAIGN_BANNER_MISSING = "apiError.campaign.bannerMissing";
     public static final String API_ERROR_CAMPAIGN_CAMPAIGN_NOT_FOUND = "apiError.campaign.campaignNotFound";
+    public static final String API_ERROR_CAMPAIGN_INVALID_AUDIENCE = "apiError.campaign.invalidAudience";
     public static final String API_ERROR_CAMPAIGN_INVALID_CONTENT = "apiError.campaign.invalidContent";
     public static final String API_ERROR_CAMPAIGN_INVALID_STATUS = "apiError.campaign.invalidStatus";
     public static final String API_ERROR_CAMPAIGN_INVALID_TITLE = "apiError.campaign.invalidTitle";
@@ -2357,7 +2358,7 @@ public final class PetshopMessages {
             case "apiError.campaign.campaignNotFound":
                 return "Campaign not found.";
             case "apiError.campaign.invalidContent":
-                return "The e-mail or the audience is too long.";
+                return "The e-mail is too long.";
             case "apiError.campaign.sentDelete":
                 return "A sent campaign cannot be deleted.";
             case "apiError.catalog.categoryMissing":
@@ -4310,6 +4311,8 @@ public final class PetshopMessages {
                 return "Signing in\u2026";
             case "apiError.api.forbidden":
                 return "You may not do this.";
+            case "apiError.campaign.invalidAudience":
+                return "No such species, unit or situation for an audience.";
             case "apiError.campaign.invalidStatus":
                 return "A campaign is saved as a draft or scheduled.";
             case "apiError.cash.invalidAmount":
@@ -5847,7 +5850,7 @@ public final class PetshopMessages {
             case "apiError.campaign.campaignNotFound":
                 return "Campagna non trovata.";
             case "apiError.campaign.invalidContent":
-                return "L\u2019e-mail o il pubblico \u00e8 troppo lungo.";
+                return "L\u2019e-mail \u00e8 troppo lunga.";
             case "apiError.campaign.sentDelete":
                 return "Una campagna inviata non si pu\u00f2 eliminare.";
             case "apiError.catalog.categoryMissing":
@@ -7800,6 +7803,8 @@ public final class PetshopMessages {
                 return "Accesso in corso\u2026";
             case "apiError.api.forbidden":
                 return "Non puoi farlo.";
+            case "apiError.campaign.invalidAudience":
+                return "Non esiste questa specie, unit\u00e0 o situazione per un pubblico.";
             case "apiError.campaign.invalidStatus":
                 return "Una campagna si salva come bozza o programmata.";
             case "apiError.cash.invalidAmount":
@@ -9337,7 +9342,7 @@ public final class PetshopMessages {
             case "apiError.campaign.campaignNotFound":
                 return "Campanha n\u00e3o encontrada.";
             case "apiError.campaign.invalidContent":
-                return "O e-mail ou o p\u00fablico \u00e9 longo demais.";
+                return "O e-mail \u00e9 longo demais.";
             case "apiError.campaign.sentDelete":
                 return "Uma campanha enviada n\u00e3o pode ser exclu\u00edda.";
             case "apiError.catalog.categoryMissing":
@@ -11290,6 +11295,8 @@ public final class PetshopMessages {
                 return "Entrando\u2026";
             case "apiError.api.forbidden":
                 return "Voc\u00ea n\u00e3o pode fazer isso.";
+            case "apiError.campaign.invalidAudience":
+                return "N\u00e3o h\u00e1 essa esp\u00e9cie, unidade ou situa\u00e7\u00e3o para um p\u00fablico.";
             case "apiError.campaign.invalidStatus":
                 return "Uma campanha \u00e9 salva como rascunho ou agendada.";
             case "apiError.cash.invalidAmount":

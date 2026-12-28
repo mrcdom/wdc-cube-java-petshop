@@ -128,7 +128,12 @@ public final class Messages {
         return Message.of(PetshopMessages.API_ERROR_CAMPAIGN_CAMPAIGN_NOT_FOUND);
     }
 
-    /** The e-mail or the audience is too long. */
+    /** No such species, unit or situation for an audience. */
+    public static Message apiErrorCampaignInvalidAudience() {
+        return Message.of(PetshopMessages.API_ERROR_CAMPAIGN_INVALID_AUDIENCE);
+    }
+
+    /** The e-mail is too long. */
     public static Message apiErrorCampaignInvalidContent() {
         return Message.of(PetshopMessages.API_ERROR_CAMPAIGN_INVALID_CONTENT);
     }

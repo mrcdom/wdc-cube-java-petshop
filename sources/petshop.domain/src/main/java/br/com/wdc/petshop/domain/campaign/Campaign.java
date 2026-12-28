@@ -3,7 +3,10 @@ package br.com.wdc.petshop.domain.campaign;
 import java.util.List;
 
 import br.com.wdc.framework.commons.serialization.KeyedEntity;
+import br.com.wdc.petshop.domain.customer.CustomerSituation;
 import br.com.wdc.petshop.domain.filerecord.FileRecord;
+import br.com.wdc.petshop.domain.species.Species;
+import br.com.wdc.petshop.domain.unit.Unit;
 
 /** A marketing campaign. */
 public class Campaign implements KeyedEntity {
@@ -55,15 +58,53 @@ public class Campaign implements KeyedEntity {
         return this;
     }
 
-    /** The audience ({@link CampaignAudience}): {@code key=value;key=value}. */
-    private String audienceFilter;
+    // :: The audience ({@link CampaignAudience}): who it goes to
 
-    public String audienceFilter() {
-        return audienceFilter;
+    /** Of the customers with a pet of this species; {@code null}: of any. */
+    private Species audienceSpecies;
+
+    public Species audienceSpecies() {
+        return audienceSpecies;
     }
 
-    public Campaign withAudienceFilter(String audienceFilter) {
-        this.audienceFilter = audienceFilter;
+    public Campaign withAudienceSpecies(Species audienceSpecies) {
+        this.audienceSpecies = audienceSpecies;
+        return this;
+    }
+
+    /** Of the customers of this unit; {@code null}: of any. */
+    private Unit audienceUnit;
+
+    public Unit audienceUnit() {
+        return audienceUnit;
+    }
+
+    public Campaign withAudienceUnit(Unit audienceUnit) {
+        this.audienceUnit = audienceUnit;
+        return this;
+    }
+
+    /** Only of the customers who opted in to the e-mails. */
+    private Boolean audienceMarketing;
+
+    public Boolean audienceMarketing() {
+        return audienceMarketing;
+    }
+
+    public Campaign withAudienceMarketing(Boolean audienceMarketing) {
+        this.audienceMarketing = audienceMarketing;
+        return this;
+    }
+
+    /** Of the customers in this situation on the day it is worked out; {@code null}: in any. */
+    private CustomerSituation audienceSituation;
+
+    public CustomerSituation audienceSituation() {
+        return audienceSituation;
+    }
+
+    public Campaign withAudienceSituation(CustomerSituation audienceSituation) {
+        this.audienceSituation = audienceSituation;
         return this;
     }
 

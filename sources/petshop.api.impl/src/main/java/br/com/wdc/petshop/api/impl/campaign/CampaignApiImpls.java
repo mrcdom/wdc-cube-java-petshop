@@ -1,7 +1,7 @@
 package br.com.wdc.petshop.api.impl.campaign;
 
 import br.com.wdc.framework.api.server.ApiRegistry;
-import br.com.wdc.petshop.api.campaign.CampaignAudience;
+import br.com.wdc.petshop.api.campaign.CampaignAudienceCount;
 import br.com.wdc.petshop.api.campaign.CampaignCreate;
 import br.com.wdc.petshop.api.campaign.CampaignDelete;
 import br.com.wdc.petshop.api.campaign.CampaignGet;
@@ -20,6 +20,6 @@ public final class CampaignApiImpls {
                 .register(CampaignCreate.CONTRACT, new CampaignCreateImpl())
                 .register(CampaignUpdate.CONTRACT, new CampaignUpdateImpl())
                 .register(CampaignDelete.CONTRACT, new CampaignDeleteImpl())
-                .register(CampaignAudience.CONTRACT, new CampaignAudienceImpl());
+                .register(CampaignAudienceCount.CONTRACT, new CampaignAudienceCountImpl());
     }
 }

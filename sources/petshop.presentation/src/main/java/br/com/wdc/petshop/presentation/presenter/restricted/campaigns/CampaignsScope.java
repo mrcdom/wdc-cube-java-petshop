@@ -48,8 +48,8 @@ public class CampaignsScope extends Scope {
         /** DRAFT, SCHEDULED or SENT */
         public String status;
 
-        /** The view words it */
-        public String audienceFilter;
+        /** Who it goes to; the view words it */
+        public AudienceItem audience;
 
         public Integer recipientCount;
 
@@ -59,12 +59,12 @@ public class CampaignsScope extends Scope {
         public Row() {
         }
 
-        public Row(Long id, String title, String status, String audienceFilter, Integer recipientCount,
+        public Row(Long id, String title, String status, AudienceItem audience, Integer recipientCount,
                 Download banner) {
             this.id = id;
             this.title = title;
             this.status = status;
-            this.audienceFilter = audienceFilter;
+            this.audience = audience;
             this.recipientCount = recipientCount;
             this.banner = banner;
         }
@@ -72,15 +72,53 @@ public class CampaignsScope extends Scope {
         @Override
         public boolean equals(Object other) {
             return other instanceof Row that && Objects.equals(this.id, that.id) && Objects.equals(this.title,
-                    that.title) && Objects.equals(this.status, that.status) && Objects.equals(this.audienceFilter,
-                            that.audienceFilter) && Objects.equals(this.recipientCount,
+                    that.title) && Objects.equals(this.status, that.status) && Objects.equals(this.audience,
+                            that.audience) && Objects.equals(this.recipientCount,
                                     that.recipientCount) && Objects.equals(this.banner, that.banner);
         }
 
         @Override
         public int hashCode() {
-            return Objects.hash(this.id, this.title, this.status, this.audienceFilter, this.recipientCount,
+            return Objects.hash(this.id, this.title, this.status, this.audience, this.recipientCount,
                     this.banner);
+        }
+    }
+
+    /** Who a campaign goes to: each part narrows it; none set, every customer */
+    public static final class AudienceItem {
+
+        /** Of the customers with a pet of this species; null: of any */
+        public String speciesId;
+
+        /** Of the customers of this unit; null: of any */
+        public Long unitId;
+
+        /** Only of the customers who opted in to the e-mails */
+        public Boolean marketing;
+
+        /** ACTIVE, INACTIVE or DEBTOR; null: in any */
+        public String situation;
+
+        public AudienceItem() {
+        }
+
+        public AudienceItem(String speciesId, Long unitId, Boolean marketing, String situation) {
+            this.speciesId = speciesId;
+            this.unitId = unitId;
+            this.marketing = marketing;
+            this.situation = situation;
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            return other instanceof AudienceItem that && Objects.equals(this.speciesId, that.speciesId) && Objects
+                    .equals(this.unitId, that.unitId) && Objects.equals(this.marketing, that.marketing) && Objects
+                            .equals(this.situation, that.situation);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(this.speciesId, this.unitId, this.marketing, this.situation);
         }
     }
 

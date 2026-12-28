@@ -16,8 +16,8 @@ import br.com.wdc.petshop.domain.filerecord.FileRecord;
 import br.com.wdc.petshop.domain.filerecord.FileRecordRepository;
 
 /**
- * What a campaign's save writes, read from what was sent: checked, the e-mail sanitized, the banner's file there, and
- * the recipients fixed when it is scheduled (none for a draft).
+ * What a campaign's save writes, read from what was sent: checked, the e-mail sanitized, the audience one the pet
+ * shop has, the banner's file there, and the recipients fixed when it is scheduled (none for a draft).
  */
 final class AuxCampaignFieldsReader {
 
@@ -29,10 +29,12 @@ final class AuxCampaignFieldsReader {
 
     private final FileRecordRepository files = FileRecordRepository.BEAN.get();
 
-    private final AuxAudienceResolver audiences;
+    private final AuxAudienceReader audiences = new AuxAudienceReader();
+
+    private final AuxAudienceResolver customers;
 
     AuxCampaignFieldsReader(PetshopAmbient ambient) {
-        this.audiences = new AuxAudienceResolver(ambient);
+        this.customers = new AuxAudienceResolver(ambient);
     }
 
     /** Every field, written into {@code into}. */
@@ -56,25 +58,23 @@ final class AuxCampaignFieldsReader {
             throw new ApiException(CampaignStructs.Error.INVALID_STATUS);
         }
         var html = fields.html() == null ? "" : fields.html();
-        var audience = fields.audienceFilter() == null ? ""
-                : fields.audienceFilter()
-                        .strip();
-        if (html.length() > MAX_HTML || audience.length() > AuxAudienceResolver.MAX_FILTER) {
+        if (html.length() > MAX_HTML) {
             throw new ApiException(CampaignStructs.Error.INVALID_CONTENT);
         }
+        var audience = this.audiences.read(fields.audience());
         if (fields.bannerId() != null && this.files.fetchById(fields.bannerId(), new FileRecord().withId(
                 ProjectionValues.INSTANCE.i64)) == null) {
             throw new ApiException(CampaignStructs.Error.BANNER_MISSING);
         }
         var recipients = new ArrayList<CampaignRecipient>();
         if (status != CampaignStatus.DRAFT) {
-            for (var id : this.audiences.customersOf(audience)) {
+            for (var id : this.customers.customersOf(audience)) {
                 recipients.add(new CampaignRecipient().withCustomer(new Customer().withId(id)));
             }
         }
-        return into.withTitle(title)
+        return audience.applyTo(into)
+                .withTitle(title)
                 .withHtml(AuxNoteHtml.sanitized(html))
-                .withAudienceFilter(audience)
                 .withStatus(status)
                 .withBanner(new FileRecord().withId(fields.bannerId()))
                 .withRecipients(recipients);

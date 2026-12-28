@@ -64,7 +64,7 @@ export function CampaignsScreen(props: { scope: CampaignsState; send: CampaignsE
                   <div class={Sel.flex1} />
                   <Badge tone={STATUS_TONES[row.status ?? ""] ?? "neutral"}>{statusLabel(row.status)}</Badge>
                 </div>
-                <span class={Sel.textSecondary}>{describeAudience(row.audienceFilter, unitName)}</span>
+                <span class={Sel.textSecondary}>{describeAudience(row.audience, unitName)}</span>
                 <span class={Sel.recipients}>
                   {row.status === "DRAFT"
                     ? t("campaigns.list.pendingAudience")

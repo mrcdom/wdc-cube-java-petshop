@@ -7,7 +7,7 @@ import br.com.wdc.framework.api.ActionContract;
 import br.com.wdc.framework.api.session.SessionApi;
 
 import br.com.wdc.petshop.api.account.PasswordRecover;
-import br.com.wdc.petshop.api.campaign.CampaignAudience;
+import br.com.wdc.petshop.api.campaign.CampaignAudienceCount;
 import br.com.wdc.petshop.api.campaign.CampaignCreate;
 import br.com.wdc.petshop.api.campaign.CampaignDelete;
 import br.com.wdc.petshop.api.campaign.CampaignGet;
@@ -194,7 +194,7 @@ public final class PetshopApi {
             CampaignCreate.CONTRACT,
             CampaignUpdate.CONTRACT,
             CampaignDelete.CONTRACT,
-            CampaignAudience.CONTRACT,
+            CampaignAudienceCount.CONTRACT,
             UnitGet.CONTRACT,
             UnitUpdate.CONTRACT,
             UserGet.CONTRACT,

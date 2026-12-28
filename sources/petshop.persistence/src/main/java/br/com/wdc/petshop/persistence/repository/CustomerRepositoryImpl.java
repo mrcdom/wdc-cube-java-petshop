@@ -381,8 +381,21 @@ public class CustomerRepositoryImpl extends AmbientRepositoryImpl implements Cus
                     situation.isSet() ? CriterionTranslator.translate(situationOf(this.t, this.ctx.ambient(
                             PetshopAmbient.class)
                             .day()), situation, CustomerSituation::name) : DSL.noCondition(),
+                    petSpecies(criteria),
                     search(criteria),
                     CriterionTranslator.anyOf(criteria.anyOf(), this::apply)));
+        }
+
+        /** A pet of theirs of the species. */
+        private Condition petSpecies(CustomerCriteria criteria) {
+            if (!criteria.hasPetSpeciesId()) {
+                return DSL.noCondition();
+            }
+            var p = EN_PET.as(this.ctx.alias("cps"));
+            return DSL.exists(DSL.selectOne()
+                    .from(p)
+                    .where(p.CUSTOMER_ID.eq(this.t.ID), CriterionTranslator.translate(p.SPECIES_ID, criteria
+                            .petSpeciesId())));
         }
 
         /** Each word in the name, the CPF, the e-mail or a phone. */

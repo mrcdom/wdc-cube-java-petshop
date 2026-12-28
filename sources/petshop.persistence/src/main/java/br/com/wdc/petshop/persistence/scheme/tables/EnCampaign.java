@@ -7,8 +7,11 @@ package br.com.wdc.petshop.persistence.scheme.tables;
 
 import br.com.wdc.petshop.persistence.scheme.Public;
 
+import java.util.Arrays;
 import java.util.Collection;
+import java.util.List;
 
+import org.jooq.Check;
 import org.jooq.Condition;
 import org.jooq.Field;
 import org.jooq.Name;
@@ -58,9 +61,15 @@ public class EnCampaign extends TableImpl<Record> {
 
     public final TableField<Record, Long> BANNER_ID = createField(DSL.name("banner_id"), SQLDataType.BIGINT, this, "");
 
-    public final TableField<Record, String> AUDIENCE_FILTER = createField(DSL.name("audience_filter"), SQLDataType.VARCHAR(200).nullable(false), this, "");
-
     public final TableField<Record, String> STATUS = createField(DSL.name("status"), SQLDataType.VARCHAR(20).nullable(false), this, "");
+
+    public final TableField<Record, String> AUDIENCE_SPECIES_ID = createField(DSL.name("audience_species_id"), SQLDataType.VARCHAR(20), this, "");
+
+    public final TableField<Record, Long> AUDIENCE_UNIT_ID = createField(DSL.name("audience_unit_id"), SQLDataType.BIGINT, this, "");
+
+    public final TableField<Record, Boolean> AUDIENCE_MARKETING = createField(DSL.name("audience_marketing"), SQLDataType.BOOLEAN.nullable(false).defaultValue(DSL.field(DSL.raw("false"), SQLDataType.BOOLEAN)), this, "");
+
+    public final TableField<Record, String> AUDIENCE_SITUATION = createField(DSL.name("audience_situation"), SQLDataType.VARCHAR(20), this, "");
 
     private EnCampaign(Name alias, Table<Record> aliased) {
         this(alias, aliased, (Field<?>[]) null, null);
@@ -90,6 +99,13 @@ public class EnCampaign extends TableImpl<Record> {
     @Override
     public UniqueKey<Record> getPrimaryKey() {
         return Internal.createUniqueKey(EnCampaign.EN_CAMPAIGN, DSL.name("pk_campaign"), new TableField[] { EnCampaign.EN_CAMPAIGN.ID }, true);
+    }
+
+    @Override
+    public List<Check<Record>> getChecks() {
+        return Arrays.asList(
+            Internal.createCheck(this, DSL.name("ck_campaign_audience_situation"), "(((audience_situation)::text = ANY ((ARRAY['ACTIVE'::character varying, 'INACTIVE'::character varying, 'DEBTOR'::character varying])::text[])))", true)
+        );
     }
 
     @Override

@@ -5,7 +5,10 @@ import java.util.concurrent.atomic.AtomicReference;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.framework.domain.repository.Repository;
 import br.com.wdc.petshop.domain.AmbientRepository;
+import br.com.wdc.petshop.domain.customer.CustomerSituation;
 import br.com.wdc.petshop.domain.filerecord.FileRecord;
+import br.com.wdc.petshop.domain.species.Species;
+import br.com.wdc.petshop.domain.unit.Unit;
 
 /**
  * The campaigns. The title and the content are translated. The recipients are owned: an insert writes them, an update
@@ -25,7 +28,10 @@ public interface CampaignRepository
                 .withTitle(pv.str)
                 .withHtml(pv.str)
                 .withBanner(new FileRecord().withId(pv.i64))
-                .withAudienceFilter(pv.str)
+                .withAudienceSpecies(new Species().withId(pv.str))
+                .withAudienceUnit(new Unit().withId(pv.i64))
+                .withAudienceMarketing(pv.bool)
+                .withAudienceSituation(CustomerSituation.ACTIVE)
                 .withStatus(CampaignStatus.DRAFT);
     }
 

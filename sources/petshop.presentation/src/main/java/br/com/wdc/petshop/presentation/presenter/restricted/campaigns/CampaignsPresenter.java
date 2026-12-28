@@ -8,11 +8,13 @@ import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
 import br.com.wdc.petshop.api.campaign.CampaignQuery;
+import br.com.wdc.petshop.api.campaign.CampaignStructs.Audience;
 import br.com.wdc.petshop.api.campaign.CampaignStructs.CampaignSummary;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.Section;
+import br.com.wdc.petshop.presentation.presenter.restricted.campaigns.CampaignsScope.AudienceItem;
 import br.com.wdc.petshop.presentation.presenter.restricted.campaigns.CampaignsScope.Row;
 import br.com.wdc.petshop.presentation.presenter.restricted.campaigns.CampaignsScope.UnitName;
 import br.com.wdc.petshop.presentation.presenter.restricted.campaigns.editor.CampaignEditorKeys;
@@ -114,10 +116,16 @@ public class CampaignsPresenter extends AbstractCubePresenter<PetshopApplication
         this.scope.loading.set(false);
         this.scope.error.clear();
         this.scope.rows.set(campaigns.stream()
-                .map(campaign -> new Row(campaign.id(), campaign.title(), campaign.status(), campaign
-                        .audienceFilter(), campaign.recipientCount(), campaign.banner() == null ? null
+                .map(campaign -> new Row(campaign.id(), campaign.title(), campaign.status(), audienceOf(campaign
+                        .audience()), campaign.recipientCount(), campaign.banner() == null ? null
                                 : pictures.file(campaign.banner())))
                 .toList());
+    }
+
+    private static AudienceItem audienceOf(Audience audience) {
+        return audience == null ? new AudienceItem()
+                : new AudienceItem(audience.speciesId(), audience.unitId(), audience.marketing(), audience
+                        .situation());
     }
 
     private void failed(Exception caught) {

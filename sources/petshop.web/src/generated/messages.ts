@@ -32,6 +32,7 @@ export type MessageKey =
   | "apiError.api.unavailable"
   | "apiError.campaign.bannerMissing"
   | "apiError.campaign.campaignNotFound"
+  | "apiError.campaign.invalidAudience"
   | "apiError.campaign.invalidContent"
   | "apiError.campaign.invalidStatus"
   | "apiError.campaign.invalidTitle"
@@ -1754,7 +1755,8 @@ const TEXTS: Partial<Record<Language, Record<string, string>>> = {
     "apiError.api.unavailable": "The service is unavailable now. Try again in a moment.",
     "apiError.campaign.bannerMissing": "Banner not found.",
     "apiError.campaign.campaignNotFound": "Campaign not found.",
-    "apiError.campaign.invalidContent": "The e-mail or the audience is too long.",
+    "apiError.campaign.invalidAudience": "No such species, unit or situation for an audience.",
+    "apiError.campaign.invalidContent": "The e-mail is too long.",
     "apiError.campaign.invalidStatus": "A campaign is saved as a draft or scheduled.",
     "apiError.campaign.invalidTitle": "The title has 3 to 120 letters.",
     "apiError.campaign.sentDelete": "A sent campaign cannot be deleted.",

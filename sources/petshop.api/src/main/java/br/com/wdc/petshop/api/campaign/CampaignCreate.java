@@ -70,6 +70,7 @@ public final class CampaignCreate implements ApiAction<CampaignCreate.Outcome> {
                     CampaignStructs.Error.INVALID_TITLE,
                     CampaignStructs.Error.INVALID_STATUS,
                     CampaignStructs.Error.INVALID_CONTENT,
+                    CampaignStructs.Error.INVALID_AUDIENCE,
                     CampaignStructs.Error.BANNER_MISSING);
         }
 
