@@ -89,7 +89,8 @@ export function CampaignEditorScreen(props: { scope: CampaignEditorState; send: 
     { id: "situation", header: t("campaigns.editor.colSituation"), width: "110px", cell: (r) => <span>{situationLabel(r.situation)}</span> },
     { id: "pets", header: t("campaigns.editor.colPets"), width: "64px", align: "right", cell: (r) => <span>{r.petCount}</span> },
   ]
-  const title = () => (isNew() ? t("campaigns.editor.newTitle") : t("campaigns.editor.titleOf", { title: s.subject ?? "" }))
+  // the title as typed: a save sends back no title it already has
+  const title = () => (isNew() ? t("campaigns.editor.newTitle") : t("campaigns.editor.titleOf", { title: subject() }))
   return (
     <DialogFrame title={title()} size="lg" onClose={() => send.onClose()}>
       <div class="stack campaign-editor">

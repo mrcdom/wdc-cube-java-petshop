@@ -20,3 +20,7 @@ dist/
 
 # The browser checks of the AI sessions (screenshots)
 .playwright-mcp/
+
+# The end-to-end tests' report and results
+sources/petshop.web/e2e/report/
+sources/petshop.web/e2e/results/

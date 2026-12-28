@@ -4,7 +4,7 @@ import { For, Show, createEffect, createSignal, onCleanup, type Element } from "
 import bridge, { type ViewProps } from "@root/bridge"
 import { PetListEmitter, type PetListState } from "@root/generated/contract/presenter/restricted/pets/list/PetListScope"
 import type { PetCard } from "@root/generated/contract/presenter/restricted/structs/PetCard"
-import { Button, DataGrid, PageHeader, Pagination, Segmented, Select, TextField, type GridColumn } from "@root/components/ui"
+import { Button, DataGrid, PageHeader, Pagination, RadioGroup, Segmented, Select, TextField, type GridColumn } from "@root/components/ui"
 import { formatNumber } from "@root/format"
 import { t, tm } from "@root/i18n"
 import { PetCardItem } from "./PetCardItem"
@@ -128,8 +128,8 @@ export function PetListScreen(props: { scope: PetListState; send: PetListEvents 
           value={s.species ?? ALL}
           onChange={(value) => send.onSpecies(value === ALL ? "" : value)}
         />
-        <Select
-          ariaLabel={t("pets.list.size")}
+        <RadioGroup
+          label={t("pets.list.size")}
           options={sizeOptions()}
           value={s.size ?? ALL}
           onChange={(value) => send.onSize(value === ALL ? "" : value)}
