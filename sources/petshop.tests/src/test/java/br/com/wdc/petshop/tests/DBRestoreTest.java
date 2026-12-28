@@ -15,7 +15,7 @@ public class DBRestoreTest {
 
     @Test
     public void aChangedDatabase_isTheDemonstrationsAgain() throws Exception {
-        try (var database = new TestDatabase(); var connection = database.connect()) {
+        try (var database = TestDatabase.empty(); var connection = database.connect()) {
             new DBCreate().withConnection(connection)
                     .run();
             var users = count(connection, "en_user");

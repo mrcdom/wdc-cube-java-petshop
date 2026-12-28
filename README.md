@@ -39,7 +39,7 @@ The interface speaks **Portuguese (Brazil), English and Italian**; money is alwa
 
 - Java 25 and Maven 3.9 or newer.
 - Node.js 24 and pnpm 12, for the web client.
-- Docker (or Colima), for PostgreSQL 19.
+- Docker (or Colima), for the development database, PostgreSQL 19 (the tests bring their own).
 - The framework `io.github.mrcdom.wdc.java:framework-*:2.0.0` in the local Maven repository. Its read-only clone must
   also be in `.opencode/vendor/wdc-cube-java`, for the web build. Until the framework is published, make both as
   [docs/development.md](docs/development.md) says.
@@ -48,7 +48,7 @@ The interface speaks **Portuguese (Brazil), English and Italian**; money is alwa
 
 ```bash
 docker compose up -d db                                  # PostgreSQL on 127.0.0.1:5433
-cd sources && mvn clean install                          # build and tests (the tests use the same server)
+cd sources && mvn clean install                          # build and tests (on a PostgreSQL of their own)
 cd petshop.web && pnpm install && pnpm build && cd ../..  # the web client, into work/frontend/remote.web
 ./work/bin/start-server.sh                               # http://localhost:8080
 ```
@@ -117,9 +117,10 @@ The pet shop is tested in its layers ([ADR 0005](docs/adr/0005-the-application-i
 | The views, each over states the test writes, with their accessibility (axe) and the design tokens' contrast | `cd sources/petshop.web && pnpm test` | `petshop.web/test` |
 
 Nothing else runs over the bridge: carrying a scope to its view and an event to its scope is the framework's, and the
-framework tests it. The tests that need a database make their own on the PostgreSQL server and drop it at the end;
-they never touch the development database. Point them elsewhere with `PETSHOP_TEST_PG_URL`, `PETSHOP_TEST_PG_USER`
-and `PETSHOP_TEST_PG_PASSWORD`.
+framework tests it. The Java tests bring their own PostgreSQL: an embedded one, of the compose's version, started for the run with no
+Docker. The demonstration's data is made once, and each test gets a copy of it, dropped at its end; they never touch
+the development database. `PETSHOP_TEST_PG_URL`, `PETSHOP_TEST_PG_USER` and `PETSHOP_TEST_PG_PASSWORD` use an
+external server instead.
 
 The CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs both, after building the framework from its `main`.
 

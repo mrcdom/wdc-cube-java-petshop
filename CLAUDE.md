@@ -81,7 +81,7 @@ only what is the pet shop's own.
 
 ```bash
 export JAVA_HOME=$JAVA25_HOME
-docker compose up -d db                       # the database (the tests need it too)
+docker compose up -d db                       # the development database (the tests bring their own)
 cd sources && mvn clean install               # build and tests; fat JAR in petshop.backend/target/
 ./work/bin/start-server.sh [port]             # from the repository root; 8080 by default
 curl localhost:8080/health/ready
@@ -96,10 +96,12 @@ curl localhost:8080/health/ready
   generated emitter; `draw` when it draws child views), the one-line binding `XxxView`
   (`<XxxScreen {...bridge.bindView(props, XxxEmitter)} />`), a row in `views/registry.ts`, and its test over a literal
   state with a recording `send` (`test/support.tsx`).
-- **Tests and the database.** The tests that need a database make one of their own on that server
-  (`petshop_test_<random>`) and drop it at the end. `PETSHOP_TEST_PG_URL`, `PETSHOP_TEST_PG_USER` and
-  `PETSHOP_TEST_PG_PASSWORD` point them elsewhere. Without a server they fail, and say how to start one; they are
-  never skipped.
+- **Tests and the database** (`TestPostgres`, `TestDatabase`): the run's PostgreSQL is embedded
+  (`io.zonky.test:embedded-postgres`, binaries of the compose's version), started once on a free port and stopped at
+  the end; no Docker. The schema and the demonstration's data are made once, in the run's template, and each test's
+  database (`petshop_test_<random>`) is a copy of it, dropped at its end (`TestDatabase.empty()` for one with
+  nothing). `PETSHOP_TEST_PG_URL`, `PETSHOP_TEST_PG_USER` and `PETSHOP_TEST_PG_PASSWORD` use an external server
+  instead (to look into a test's data).
 - **Accessibility** (ADR 0005): every view test ends with axe over what it drew (`test/support.tsx`, the WCAG 2.1 AA
   rules a view can be held to); the contrast is the design tokens', checked pair by pair in both themes
   (`test/tokens.test.ts`). No test runs a browser or the server.

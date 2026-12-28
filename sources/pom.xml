@@ -33,6 +33,9 @@
         <!-- The framework: io.github.mrcdom.wdc.java:framework-* (its BOM manages the versions of what it uses) -->
         <framework.version>2.0.0</framework.version>
         <javalin.version>7.3.0</javalin.version>
+        <!-- The tests' PostgreSQL, embedded (io.zonky.test), and the version of its binaries: the compose's -->
+        <embedded-postgres.version>2.2.3</embedded-postgres.version>
+        <postgres-binaries.version>19.0.0</postgres-binaries.version>
 
         <!-- A module that runs presenters away from the server, or holds what they call, sets it to false: its
              classpath then holds no server code (the enforcer rule below; framework ADR 0046) -->
@@ -52,6 +55,18 @@
                 <groupId>io.javalin</groupId>
                 <artifactId>javalin</artifactId>
                 <version>${javalin.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.zonky.test.postgres</groupId>
+                <artifactId>embedded-postgres-binaries-bom</artifactId>
+                <version>${postgres-binaries.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>io.zonky.test</groupId>
+                <artifactId>embedded-postgres</artifactId>
+                <version>${embedded-postgres.version}</version>
             </dependency>
             <dependency>
                 <groupId>${project.groupId}</groupId>

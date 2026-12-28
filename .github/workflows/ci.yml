@@ -1,5 +1,5 @@
 # On every push and pull request to main: the framework built from its main (it is not published yet), the pet shop's
-# Maven build with its tests, and the web client's typecheck, tests and build.
+# Maven build with its tests (on an embedded PostgreSQL), and the web client's typecheck, tests and build.
 name: CI
 
 on:
@@ -24,17 +24,6 @@ jobs:
     timeout-minutes: 60
     env:
       MAVEN_ARGS: -B -ntp
-    services:
-      # the tests make their own databases on it (PETSHOP_TEST_PG_URL's default: 127.0.0.1:5433)
-      db:
-        image: postgres:19
-        env:
-          POSTGRES_PASSWORD: petshop
-          POSTGRES_DB: petshop
-        ports:
-          - 5433:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres -d petshop" --health-interval 2s --health-timeout 3s --health-retries 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
