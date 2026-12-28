@@ -57,6 +57,15 @@ describe("the campaign's editor", () => {
     ])
   })
 
+  test("a campaign just saved is titled by what was typed", () => {
+    const { send } = recorder<CampaignEditorEvents>()
+    // the typing is silent: the scope's title may still be the one before it
+    draw(() => <CampaignEditorScreen scope={{ campaignId: 9, tab: "content", status: "DRAFT", subject: "" }} send={send} />)
+    const dialog = document.querySelector("[role=dialog]") as HTMLElement
+    type(field(dialog, t("campaigns.editor.subject")), "Tosa de inverno")
+    expect(dialog.querySelector("h2")?.textContent).toBe(t("campaigns.editor.titleOf", { title: "Tosa de inverno" }))
+  })
+
   test("the audience's sample picks who gets the test", () => {
     const { send, sent } = recorder<CampaignEditorEvents>()
     draw(() => (

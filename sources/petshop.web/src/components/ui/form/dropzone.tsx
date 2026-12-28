@@ -56,6 +56,8 @@ export function Dropzone(props: DropzoneProps): Element {
         ref={(el) => (input = el)}
         type="file"
         hidden
+        tabindex="-1"
+        aria-label={props.text}
         accept={props.accept}
         multiple={props.multiple}
         onChange={(event) => {

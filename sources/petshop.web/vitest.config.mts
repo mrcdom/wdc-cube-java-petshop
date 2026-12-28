@@ -15,6 +15,8 @@ export default mergeConfig(
       environment: "happy-dom",
       include: ["test/**/*.test.tsx", "test/**/*.test.ts"],
       server: { deps: { inline: [/solid-js/, /@solidjs/, /@kobalte/] } },
+      // the design tokens' stylesheet is read as text by their contrast's test; no other CSS is processed
+      css: { include: [/generated\/tokens\.css/] },
     },
   }),
 )

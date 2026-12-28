@@ -88,6 +88,18 @@ describe("the pets' list", () => {
     ])
   })
 
+  test("the size is chosen in a group of radios, each with its count", () => {
+    const { send, sent } = recorder<PetListEvents>()
+    const host = draw(() => <PetListScreen scope={LIST} send={send} />)
+    const sizes = [...host.querySelectorAll("[role=radiogroup]")].find((group) =>
+      group.textContent?.includes(t("pets.list.size")),
+    ) as HTMLElement
+    expect(sizes).toBeDefined()
+    expect(sizes.querySelectorAll("input[type=radio]").length).toBe(5)
+    click(sizes.querySelectorAll("input[type=radio]")[1])
+    expect(sent).toEqual([{ event: "onSize", args: ["S"] }])
+  })
+
   test("as a grid, the same pets in rows; the search waits for the typing", () => {
     const { send, sent } = recorder<PetListEvents>()
     const host = draw(() => <PetListScreen scope={{ ...LIST, view: "grid" }} send={send} />)

@@ -165,12 +165,16 @@ describe("the stock", () => {
     ])
   })
 
-  test("the movement's dialog draws the picker without a product, and the stock's change with one", () => {
+  test("the movement's dialog draws the picker without a product", () => {
     const { draw: stand, drawn } = childViews()
-    const { send, sent } = recorder<StockMovementEvents>()
+    const { send } = recorder<StockMovementEvents>()
     draw(() => <StockMovementScreen scope={{ pickerViewId: "picker-9", kinds: ["IN", "OUT", "ADJUSTMENT"], kind: "IN" }} send={send} draw={stand} />)
     expect(drawn.map((each) => each.vsid)).toEqual(["picker-9"])
+  })
 
+  test("the movement's dialog draws the stock's change with a product", () => {
+    const { draw: stand } = childViews()
+    const { send, sent } = recorder<StockMovementEvents>()
     const state: StockMovementState = {
       pickerViewId: "picker-9",
       product: 1,
@@ -187,7 +191,7 @@ describe("the stock", () => {
       recent: [{ id: 7, at: "2026-12-27T10:15", kind: "OUT", quantity: -2 }],
     }
     draw(() => <StockMovementScreen scope={state} send={send} draw={stand} />)
-    const dialog = [...document.querySelectorAll("[role=dialog]")].pop() as HTMLElement
+    const dialog = document.querySelector("[role=dialog]") as HTMLElement
     expect(dialog.textContent).toContain("Osso")
     expect(dialog.textContent).toContain("3 → 1")
     expect(dialog.textContent).toContain("-2")

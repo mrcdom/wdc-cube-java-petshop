@@ -1,15 +1,44 @@
-// What the views' tests share: drawing a view into the document, the events a view sends, and child views.
+// What the views' tests share: drawing a view into the document, the events a view sends, and child views. What a
+// test drew is checked for accessibility when it ends (axe, WCAG 2.1 AA), as it was drawn for the state the test gave.
 import { render } from "@solidjs/web"
+import axe from "axe-core"
 import { flush, type Element } from "solid-js"
-import { afterEach } from "vitest"
+import { afterEach, expect } from "vitest"
 import type { Draw } from "@root/views/draw"
 
 let disposers: (() => void)[] = []
 
-afterEach(() => {
-  for (const dispose of disposers) dispose()
-  disposers = []
-  document.body.replaceChildren()
+/**
+ * The rules a view drawn on its own can be held to: the WCAG 2.1 AA ones, but those of a whole page (a view is no page:
+ * its landmarks, title and language are the shell's) and the contrast (no colors are computed here: the design
+ * tokens' test checks it, tokens.test.ts).
+ */
+const NOT_OF_A_VIEW = ["region", "landmark-one-main", "page-has-heading-one", "document-title", "html-has-lang", "bypass",
+  "color-contrast"]
+
+/** The violations of what is drawn, a line each. */
+export async function violations(root: globalThis.Element = document.body): Promise<string[]> {
+  const results = await axe.run(root, {
+    runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] },
+    // a frame's content is the document it is given (a receipt), not the view's; none runs here
+    iframes: false,
+    rules: Object.fromEntries(NOT_OF_A_VIEW.map((rule) => [rule, { enabled: false }])),
+  })
+  return results.violations.flatMap((violation) =>
+    violation.nodes.map((node) => `${violation.id}: ${node.target.join(" ")}: ${node.failureSummary?.replace(/\s+/g, " ")}`),
+  )
+}
+
+afterEach(async () => {
+  try {
+    if (disposers.length && document.body.childElementCount) {
+      expect(await violations(), "the accessibility of what the test drew").toEqual([])
+    }
+  } finally {
+    for (const dispose of disposers) dispose()
+    disposers = []
+    document.body.replaceChildren()
+  }
 })
 
 /** Draws `view` into a fresh element of the document; it is taken off after the test. */

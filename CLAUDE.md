@@ -100,9 +100,9 @@ curl localhost:8080/health/ready
   (`petshop_test_<random>`) and drop it at the end. `PETSHOP_TEST_PG_URL`, `PETSHOP_TEST_PG_USER` and
   `PETSHOP_TEST_PG_PASSWORD` point them elsewhere. Without a server they fail, and say how to start one; they are
   never skipped.
-- **End to end:** `cd sources/petshop.web && pnpm e2e` (Playwright, `e2e/`): the global setup starts the fat JAR on a
-  database of its own (`petshop_e2e_<random>`) and drops it after; it needs the Maven build and `pnpm build` first.
-  `PETSHOP_E2E_URL` points them at a running server instead.
+- **Accessibility** (ADR 0005): every view test ends with axe over what it drew (`test/support.tsx`, the WCAG 2.1 AA
+  rules a view can be held to); the contrast is the design tokens', checked pair by pair in both themes
+  (`test/tokens.test.ts`). No test runs a browser or the server.
 - **The demonstration's data again:** `./work/bin/restore-data.sh` (the server stopped; `--yes` skips the question), or
   the JAR's `--restore-data` (`DBRestore`). A server's operation, never a screen's (D54).
 - **The web client:** `cd sources/petshop.web && pnpm install && pnpm build` (into `work/frontend/remote.web`, served

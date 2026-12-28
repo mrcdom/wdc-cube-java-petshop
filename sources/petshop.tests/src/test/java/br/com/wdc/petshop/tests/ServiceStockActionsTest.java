@@ -109,6 +109,20 @@ public class ServiceStockActionsTest {
     }
 
     @Test
+    public void theServices_inTheOrderTheyWereRegistered() {
+        var ids = as("bruno").run(new ServiceQuery())
+                .services()
+                .stream()
+                .map(service -> service.id())
+                .toList();
+        assertFalse(ids.isEmpty());
+        assertEquals("as the TypeScript pet shop lists them: the POS's shortcuts and an appointment's services follow",
+                ids.stream()
+                        .sorted()
+                        .toList(), ids);
+    }
+
+    @Test
     public void aService_registeredChangedAndPriced_byAManager() {
         var manager = as("ana");
         var fields = new ServiceFields("BATH", "Banho de teste", 45, prices(5000, 6000, 7000, 8000), null);

@@ -92,6 +92,12 @@
   padding: 48px 16px;
   color: var(--ink-mute);
 }
+/* the row's one cell lays out what it holds: the message, and the retry */
+.grid-empty > [role='cell'] {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
 .grid-error {
   color: var(--danger);
 }

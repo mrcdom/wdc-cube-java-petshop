@@ -54,3 +54,22 @@ Nothing else runs over the transport. What the transport does is the framework's
   but it is still the transport. It was written in phase 1 and removed. Its one case that was the application's, the
   session kept by the client, moved to the test host.
 
+## Addendum (2026-12-28): accessibility, in the same layers
+
+Phase 4 ported the TypeScript pet shop's end-to-end and accessibility tests to Playwright over the real server,
+against this record, and they were taken out again. What they found was no fault of the transport:
+
+- a view's fault: the campaign editor's title after a new campaign's save. It is now a view test.
+- two differences from the TypeScript pet shop: the pets' size filter, and the services' order. The order is now an
+  action's test; matching the TypeScript pet shop is the port's review, not a test layer's.
+
+Accessibility is a view's correctness too, and needs no server either:
+
+- **Every view test ends with axe** over what it drew (`test/support.tsx`), with the WCAG 2.1 AA rules a view drawn on
+  its own can be held to. The page's own rules (its landmarks, title and language) are the shell's. The contrast is
+  left out, since no colors are computed there. It found what the real screens had not shown: a grid's failure row
+  outside a row, a file input with no name.
+- **The contrast is the design tokens'** (`test/tokens.test.ts`): each text color on each background the views put it
+  on, in both themes, at 4.5:1 at least. Since the colors are the tokens', this holds for every screen, including
+  those no test draws.
+

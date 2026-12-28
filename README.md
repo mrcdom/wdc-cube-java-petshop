@@ -109,25 +109,19 @@ then `POST /api/auth/login`), and sends the access token as `Authorization: Bear
 
 ## Tests
 
+The pet shop is tested in its layers ([ADR 0005](docs/adr/0005-the-application-is-tested-in-its-layers-not-over-the-transport.md)):
+
 | What | How | Where |
 |---|---|---|
-| Generated files, repositories, actions, presenters, the server's composition | `cd sources && mvn install` | `petshop.tests` |
-| The views, over literal states | `cd sources/petshop.web && pnpm test` | `petshop.web/test` |
-| End to end, in Chromium | `cd sources/petshop.web && pnpm e2e` | `petshop.web/e2e` |
+| The presentation: the presenters on the framework's test host, the actions, the repositories, the server's composition | `cd sources && mvn install` | `petshop.tests` |
+| The views, each over states the test writes, with their accessibility (axe) and the design tokens' contrast | `cd sources/petshop.web && pnpm test` | `petshop.web/test` |
 
-The tests that need a database make their own on the PostgreSQL server and drop it at the end. They never touch the
-development database. Point them elsewhere with `PETSHOP_TEST_PG_URL`, `PETSHOP_TEST_PG_USER` and
-`PETSHOP_TEST_PG_PASSWORD`.
+Nothing else runs over the bridge: carrying a scope to its view and an event to its scope is the framework's, and the
+framework tests it. The tests that need a database make their own on the PostgreSQL server and drop it at the end;
+they never touch the development database. Point them elsewhere with `PETSHOP_TEST_PG_URL`, `PETSHOP_TEST_PG_USER`
+and `PETSHOP_TEST_PG_PASSWORD`.
 
-The end-to-end tests:
-
-- start the server's JAR on a database of their own, so they need the Maven build and `pnpm build` first;
-- install their browser once, with `pnpm exec playwright install chromium`;
-- can run against a server already running instead, with `PETSHOP_E2E_URL=http://host:port/remote.web/`. Its data
-  changes.
-
-The CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs all three. It builds the framework from its `main`
-first.
+The CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs both, after building the framework from its `main`.
 
 ## Structure
 
@@ -144,7 +138,7 @@ first.
 | `sources/petshop.scripts` | The generators' configuration (`PetshopCodegen`), the schema (`DBCreate`, `DBRestore`) and the seed |
 | `sources/petshop.backend` | The server (Javalin), as a fat JAR |
 | `sources/petshop.tests` | Tests: generated files, repositories, actions, presenters, the seed, the server |
-| `sources/petshop.web` | The web client: Solid 2 + Kobalte views of the remote presentation, and the end-to-end tests |
+| `sources/petshop.web` | The web client: Solid 2 + Kobalte views of the remote presentation |
 | `work/` | Runtime folder: configuration, start and restore scripts, data, logs, the web builds |
 | `deploy/docker/` | The container image and its configuration |
 | `docs/` | Architecture notes, decision records, the OpenAPI document and the development environment |

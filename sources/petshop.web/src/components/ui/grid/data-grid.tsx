@@ -146,17 +146,22 @@ export function DataGrid<T extends RowData>(props: DataGridProps<T>): Element {
             </div>
           )}
         </For>
+        {/* no rows, or a failure: a row of one cell, as a table holds only rows */}
         <Show when={props.rows.length === 0 && !props.loading && !props.error}>
-          <div class="grid-empty">{props.empty ?? t('components.ui.notFound')}</div>
+          <div class="grid-empty" role="row">
+            <span role="cell">{props.empty ?? t('components.ui.notFound')}</span>
+          </div>
         </Show>
         <Show when={props.error}>
-          <div class="grid-empty grid-error">
-            <span>{props.error}</span>
-            <Show when={props.onRetry}>
-              <Button size="sm" onClick={() => props.onRetry!()}>
-                {t('components.ui.retry')}
-              </Button>
-            </Show>
+          <div class="grid-empty grid-error" role="row">
+            <span role="cell">
+              <span>{props.error}</span>
+              <Show when={props.onRetry}>
+                <Button size="sm" onClick={() => props.onRetry!()}>
+                  {t('components.ui.retry')}
+                </Button>
+              </Show>
+            </span>
           </div>
         </Show>
       </div>
