@@ -78,9 +78,9 @@ class ReferralsTabPresenter extends ReportTabPresenter<ReferralsReportScope, Ref
     static HashSet<Long> largestGroups(ReferralGraph graph) {
         var neighbors = new HashMap<Long, List<Long>>();
         for (var link : graph.links()) {
-            neighbors.computeIfAbsent(link.source(), id -> new ArrayList<>())
+            neighbors.computeIfAbsent(link.source(), _ -> new ArrayList<>())
                     .add(link.target());
-            neighbors.computeIfAbsent(link.target(), id -> new ArrayList<>())
+            neighbors.computeIfAbsent(link.target(), _ -> new ArrayList<>())
                     .add(link.source());
         }
         var seen = new HashSet<Long>();

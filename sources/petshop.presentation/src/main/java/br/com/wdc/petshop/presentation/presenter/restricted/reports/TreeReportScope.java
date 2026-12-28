@@ -1,12 +1,7 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.reports;
 
-import java.util.List;
-import java.util.Objects;
-
 import br.com.wdc.framework.cube.ErrorProp;
 import br.com.wdc.framework.cube.Event;
-import br.com.wdc.framework.cube.EventOf;
-import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
 import br.com.wdc.petshop.i18n.Message;
@@ -30,6 +25,5 @@ public class TreeReportScope extends Scope {
     public final Prop<String> kind = prop("catalog");
 
     public final Prop<ChartNode> tree = prop();
-
 
 }

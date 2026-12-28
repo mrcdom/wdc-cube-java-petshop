@@ -124,7 +124,7 @@ public class CatalogRepositoryTest {
 
     @Test
     public void anAttributesName_isWrittenInTheLanguage_andTheOthersKeepTheirs() {
-        rolledBack(ignored -> {
+        rolledBack(_ -> {
             var pt = categories("pt-BR");
             var before = pt.fetchById(1L, treeProjection());
             var renamed = pt.fetchById(1L, treeProjection());
@@ -184,7 +184,7 @@ public class CatalogRepositoryTest {
 
     @Test
     public void aSuppliersContacts_areRewrittenWhenTheyChange() {
-        rolledBack(ignored -> {
+        rolledBack(_ -> {
             var repo = SupplierRepository.BEAN.get();
             var supplier = new Supplier().withName("Rações do Vale Ltda")
                     .withCnpj("11222333000181")
@@ -300,7 +300,7 @@ public class CatalogRepositoryTest {
     public void aProductWithStock_isNotDeleted_andANewOneIs() {
         assertThrows(InvalidRequestException.class, () -> products(in("en-US")).delete(new ProductCriteria()
                 .withProductId(1L)));
-        rolledBack(ignored -> {
+        rolledBack(_ -> {
             var repo = products(in("it-IT"));
             var product = new Product().withSku("PC-99999")
                     .withEan("7890000000002")
@@ -325,7 +325,7 @@ public class CatalogRepositoryTest {
 
     @Test
     public void aLevelsWrite_keepsTheProductsSums() {
-        rolledBack(ignored -> {
+        rolledBack(_ -> {
             var levels = StockLevelRepository.BEAN.get();
             var key = new StockLevelKey(2L, 1L);
             var before = levels.fetchById(key, null);

@@ -46,7 +46,7 @@ public class ServiceRepositoryImpl extends AmbientRepositoryImpl implements Serv
             .setBeanFactory(ServicePrice::new)
             .setTableFactory(EN_SERVICE_PRICE::as)
             .setDSLContextSupplier(ServiceRepositoryImpl::dsl)
-            .setOrdering((t, criteria) -> List.of(DSL.decode()
+            .setOrdering((t, _) -> List.of(DSL.decode()
                     .value(t.SIZE)
                     .when("S", DSL.inline(1))
                     .when("M", DSL.inline(2))
@@ -116,7 +116,7 @@ public class ServiceRepositoryImpl extends AmbientRepositoryImpl implements Serv
         var queryLimit = RowCap.queryLimit(offset, limit);
         var projection = criteria != null && criteria.projection() != null ? criteria.projection() : newProjection();
         return RowCap.fetched(limit, QUERY.withAmbient(ambient())
-                .fetchToList(projection, (t, q, ctx) -> {
+                .fetchToList(projection, (t, q, _) -> {
                     var step = q.where(new ApplyConditions(t).apply(criteria));
                     step.orderBy(orderingOf(t, criteria));
                     step.limit(queryLimit);

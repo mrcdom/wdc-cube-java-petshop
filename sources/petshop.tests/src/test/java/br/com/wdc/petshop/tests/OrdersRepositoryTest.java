@@ -116,7 +116,7 @@ public class OrdersRepositoryTest {
 
     @Test
     public void anOrdersItems_areRewrittenWhenTheyChange_andGoWithIt() {
-        rolledBack(ignored -> {
+        rolledBack(_ -> {
             var orders = PurchaseOrderRepository.BEAN.get();
             var order = new PurchaseOrder().withSupplier(new Supplier().withId(1L))
                     .withUnit(new Unit().withId(2L))
@@ -172,7 +172,7 @@ public class OrdersRepositoryTest {
 
     @Test
     public void aMovementsProduct_mayBeGone_andItsKeyStays() {
-        rolledBack(ignored -> {
+        rolledBack(_ -> {
             var movements = StockMovementRepository.BEAN.get();
             var movement = new StockMovement().withProduct(new Product().withId(999_999L))
                     .withUnit(new Unit().withId(1L))

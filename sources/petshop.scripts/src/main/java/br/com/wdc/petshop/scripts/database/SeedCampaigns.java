@@ -124,7 +124,7 @@ final class SeedCampaigns {
         }
         var speciesOf = new HashMap<Long, List<String>>();
         for (var pet : people.pets()) {
-            speciesOf.computeIfAbsent(pet.customerId(), ignored -> new ArrayList<>())
+            speciesOf.computeIfAbsent(pet.customerId(), _ -> new ArrayList<>())
                     .add(pet.speciesId());
         }
         var campaigns = new ArrayList<Campaign>();

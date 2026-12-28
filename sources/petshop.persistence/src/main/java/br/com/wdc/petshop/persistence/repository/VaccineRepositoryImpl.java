@@ -17,7 +17,6 @@ import br.com.wdc.framework.jooq.CriterionTranslator;
 import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
 import br.com.wdc.framework.jooq.JsonQuery;
 import br.com.wdc.framework.jooq.JsonQueryBuilder;
-import br.com.wdc.framework.jooq.QueryContext;
 import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.pet.Pet;
 import br.com.wdc.petshop.domain.vaccine.Vaccine;
@@ -63,7 +62,7 @@ public class VaccineRepositoryImpl extends AmbientRepositoryImpl implements Vacc
 
     public static Condition applyConditions(JsonChildQueryBuilder<?, EnVaccine> cq) {
         if (cq.getCriteria() instanceof VaccineCriteria criteria) {
-            return new ApplyConditions(cq.getChildTable(), cq.getCtx()).apply(criteria);
+            return new ApplyConditions(cq.getChildTable()).apply(criteria);
         }
         return DSL.noCondition();
     }
@@ -85,7 +84,7 @@ public class VaccineRepositoryImpl extends AmbientRepositoryImpl implements Vacc
     public int count(VaccineCriteria criteria) {
         return dsl().selectCount()
                 .from(EN_VACCINE)
-                .where(new ApplyConditions(EN_VACCINE, queryContext()).apply(criteria))
+                .where(new ApplyConditions(EN_VACCINE).apply(criteria))
                 .fetchOne()
                 .value1();
     }
@@ -95,8 +94,8 @@ public class VaccineRepositoryImpl extends AmbientRepositoryImpl implements Vacc
         var queryLimit = RowCap.queryLimit(offset, limit);
         var projection = criteria != null && criteria.projection() != null ? criteria.projection() : newProjection();
         return RowCap.fetched(limit, QUERY.withAmbient(ambient())
-                .fetchToList(projection, (t, q, ctx) -> {
-                    var step = q.where(new ApplyConditions(t, ctx).apply(criteria));
+                .fetchToList(projection, (t, q, _) -> {
+                    var step = q.where(new ApplyConditions(t).apply(criteria));
                     step.orderBy(orderingOf(t, criteria));
                     step.limit(queryLimit);
                     if (offset > 0) {
@@ -164,7 +163,7 @@ public class VaccineRepositoryImpl extends AmbientRepositoryImpl implements Vacc
     public int delete(VaccineCriteria criteria) {
         requireFilter("Vaccine", criteria);
         return dsl().deleteFrom(EN_VACCINE)
-                .where(new ApplyConditions(EN_VACCINE, queryContext()).apply(criteria))
+                .where(new ApplyConditions(EN_VACCINE).apply(criteria))
                 .execute();
     }
 
@@ -177,11 +176,8 @@ public class VaccineRepositoryImpl extends AmbientRepositoryImpl implements Vacc
 
         private final EnVaccine t;
 
-        private final QueryContext ctx;
-
-        ApplyConditions(EnVaccine t, QueryContext ctx) {
+        ApplyConditions(EnVaccine t) {
             this.t = t;
-            this.ctx = ctx;
         }
 
         Condition apply(VaccineCriteria criteria) {

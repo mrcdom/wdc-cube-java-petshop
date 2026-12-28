@@ -17,7 +17,6 @@ import br.com.wdc.petshop.api.catalog.ProductFacetsGet.ProductFacets;
 import br.com.wdc.petshop.api.catalog.ProductQuery;
 import br.com.wdc.petshop.api.catalog.ProductQuery.ProductPage;
 import br.com.wdc.petshop.i18n.Messages;
-import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedPresenter;
@@ -509,7 +508,7 @@ public class ProductListPresenter extends AbstractCubePresenter<PetshopApplicati
         for (var entry : own.entrySet()) {
             var seen = new HashSet<Long>();
             for (var at = entry.getKey(); at != null && seen.add(at); at = parentOf.get(at)) {
-                totals.computeIfPresent(at, (id, sum) -> sum + entry.getValue());
+                totals.computeIfPresent(at, (_, sum) -> sum + entry.getValue());
             }
         }
         return totals;

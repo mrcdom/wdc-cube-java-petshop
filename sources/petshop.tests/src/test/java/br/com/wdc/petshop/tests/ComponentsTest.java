@@ -225,7 +225,7 @@ public class ComponentsTest {
 
     @Test
     public void theProductPicker_searchesTheOwnersSupplier_withTheUnitsStock() {
-        var picker = new ProductPickerPresenter(this.owner, id -> {
+        var picker = new ProductPickerPresenter(this.owner, _ -> {
         }, () -> new Filter(3L, 2L, false));
         picker.scope.onSearch.run("");
         var options = picker.scope.options.get();
@@ -270,10 +270,10 @@ public class ComponentsTest {
 
     @Test
     public void theProductPicker_withTheInactive_findsMore() {
-        var active = new ProductPickerPresenter(this.owner, id -> {
+        var active = new ProductPickerPresenter(this.owner, _ -> {
         });
         active.scope.onSearch.run("");
-        var all = new ProductPickerPresenter(this.owner, id -> {
+        var all = new ProductPickerPresenter(this.owner, _ -> {
         }, () -> new Filter(null, null, true));
         all.scope.onSearch.run("");
         assertTrue(all.scope.total.get() > active.scope.total.get());

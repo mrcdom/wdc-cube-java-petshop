@@ -77,7 +77,7 @@ public class FilesRepositoryTest {
 
     @Test
     public void aContent_isStored_writtenAgain_andRemoved() {
-        rolledBack(ignored -> {
+        rolledBack(_ -> {
             var store = FileStore.BEAN.get();
             var file = stored("rex.png", new byte[] { 1, 2, 3 });
             assertArrayEquals(new byte[] { 1, 2, 3 }, store.get(file.id())
@@ -94,7 +94,7 @@ public class FilesRepositoryTest {
 
     @Test
     public void aPet_bringsItsPhotos_andItsMainPhoto() {
-        rolledBack(ignored -> {
+        rolledBack(_ -> {
             var pets = PetRepository.BEAN.get()
                     .with(en());
             var projection = pets.newProjection()
@@ -138,7 +138,7 @@ public class FilesRepositoryTest {
 
     @Test
     public void aNewPetWithPhotos_isWritten_andDeletedWithThem() {
-        rolledBack(ignored -> {
+        rolledBack(_ -> {
             var pets = PetRepository.BEAN.get()
                     .with(en());
             var photo = stored("new.png", new byte[] { 7 });
@@ -165,7 +165,7 @@ public class FilesRepositoryTest {
 
     @Test
     public void aNote_bringsItsAttachments_andGoesWithThem() {
-        rolledBack(ignored -> {
+        rolledBack(_ -> {
             var notes = MedicalNoteRepository.BEAN.get()
                     .with(en());
             var exam = stored("exam.pdf", new byte[] { 4, 5 });

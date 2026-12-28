@@ -70,7 +70,7 @@ public class FileRecordRepositoryImpl extends BaseRepositoryImpl implements File
     public List<FileRecord> fetch(FileRecordCriteria criteria, int offset, int limit) {
         var queryLimit = RowCap.queryLimit(offset, limit);
         var projection = criteria != null && criteria.projection() != null ? criteria.projection() : newProjection();
-        return RowCap.fetched(limit, QUERY.fetchToList(projection, (t, q, ctx) -> {
+        return RowCap.fetched(limit, QUERY.fetchToList(projection, (t, q, _) -> {
             var step = q.where(new ApplyConditions(t).apply(criteria));
             step.orderBy(orderingOf(t, criteria));
             step.limit(queryLimit);

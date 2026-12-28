@@ -135,7 +135,7 @@ public class CampaignsRepositoryTest {
 
     @Test
     public void aCampaignsRecipients_areRewrittenWhenTheyChange_andGoWithIt() {
-        rolledBack(ignored -> {
+        rolledBack(_ -> {
             var repo = campaigns("it-IT");
             var campaign = new Campaign().withTitle("Saldi")
                     .withHtml("<p>Saldi</p>")
@@ -163,7 +163,7 @@ public class CampaignsRepositoryTest {
 
     @Test
     public void aFileRecord_isWritten_andReadBack() {
-        rolledBack(ignored -> {
+        rolledBack(_ -> {
             var files = FileRecordRepository.BEAN.get();
             assertEquals("the seed stores none", 0, files.count(new FileRecordCriteria()));
             var file = new FileRecord().withName("rex.png")

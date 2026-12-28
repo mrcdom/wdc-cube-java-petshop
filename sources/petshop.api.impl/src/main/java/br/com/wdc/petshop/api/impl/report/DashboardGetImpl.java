@@ -178,7 +178,7 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
         // the best sellers by quantity
         var byProduct = new LinkedHashMap<Long, long[]>();
         for (var totals : sales.productTotals(scope.paidSales())) {
-            var sum = byProduct.computeIfAbsent(totals.productId(), id -> new long[2]);
+            var sum = byProduct.computeIfAbsent(totals.productId(), _ -> new long[2]);
             sum[0] += totals.quantity();
             sum[1] += totals.revenue();
         }

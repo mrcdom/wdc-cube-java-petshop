@@ -67,7 +67,7 @@ public class VisitRepositoryImpl extends AmbientRepositoryImpl implements VisitR
             .setBeanFactory(VisitService::new)
             .setTableFactory(EN_VISIT_SERVICE::as)
             .setDSLContextSupplier(VisitRepositoryImpl::dsl)
-            .setOrdering((t, criteria) -> List.of(t.POSITION.asc()))
+            .setOrdering((t, _) -> List.of(t.POSITION.asc()))
             .addI32("position", s -> s.position(), (s, v) -> s.withPosition(v), t -> t.POSITION)
             .lazy(qb -> qb
                     .addBeanField("service", s -> s.service(), (s, v) -> s.withService(v), ServiceRepositoryImpl.QUERY,
@@ -83,7 +83,7 @@ public class VisitRepositoryImpl extends AmbientRepositoryImpl implements VisitR
             .setBeanFactory(VisitEvent::new)
             .setTableFactory(EN_VISIT_EVENT::as)
             .setDSLContextSupplier(VisitRepositoryImpl::dsl)
-            .setOrdering((t, criteria) -> List.of(t.POSITION.asc()))
+            .setOrdering((t, _) -> List.of(t.POSITION.asc()))
             .addI32("position", e -> e.position(), (e, v) -> e.withPosition(v), t -> t.POSITION)
             .addLdt("at",       e -> e.at(),       (e, v) -> e.withAt(v),       t -> t.HAPPENED_AT)
             .addEnm("status",   e -> e.status(),   (e, v) -> e.withStatus(v),   VisitStatus.class, VisitStatus::valueOf, t -> t.STATUS)

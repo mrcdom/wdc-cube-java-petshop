@@ -44,7 +44,7 @@ public class SupplierRepositoryImpl extends AmbientRepositoryImpl implements Sup
             .setBeanFactory(SupplierContact::new)
             .setTableFactory(EN_SUPPLIER_CONTACT::as)
             .setDSLContextSupplier(SupplierRepositoryImpl::dsl)
-            .setOrdering((t, criteria) -> List.of(t.POSITION.asc()))
+            .setOrdering((t, _) -> List.of(t.POSITION.asc()))
             .addI32("position", c -> c.position(), (c, v) -> c.withPosition(v), t -> t.POSITION)
             .addStr("name",     c -> c.name(),     (c, v) -> c.withName(v),     t -> t.NAME)
             .addStr("phone",    c -> c.phone(),    (c, v) -> c.withPhone(v),    t -> t.PHONE)

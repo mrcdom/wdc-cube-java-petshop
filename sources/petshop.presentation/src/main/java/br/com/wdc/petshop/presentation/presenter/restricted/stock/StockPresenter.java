@@ -323,7 +323,7 @@ public class StockPresenter extends AbstractCubePresenter<PetshopApplication, St
         var collator = Collator.getInstance(Locale.forLanguageTag(this.app.clientLocale()
                 .language()));
         collator.setStrength(Collator.SECONDARY);
-        Comparator<StockRow> order = (a, b) -> 0;
+        Comparator<StockRow> order = (_, _) -> 0;
         var groupOf = groupOf(where.group());
         if (groupOf != null) {
             order = order.thenComparing(groupOf, collator);

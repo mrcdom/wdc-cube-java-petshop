@@ -3,7 +3,6 @@ package br.com.wdc.petshop.presentation.presenter.restricted.dashboard;
 import java.util.List;
 import java.util.Objects;
 
-import br.com.wdc.framework.cube.Download;
 import br.com.wdc.framework.cube.Event;
 import br.com.wdc.framework.cube.EventOf;
 import br.com.wdc.framework.cube.FormParam;

@@ -323,7 +323,7 @@ final class SeedSchedule {
         var rng = gen.rng;
         var byCategory = new LinkedHashMap<String, List<Service>>();
         for (var service : services) {
-            byCategory.computeIfAbsent(service.category(), ignored -> new ArrayList<>())
+            byCategory.computeIfAbsent(service.category(), _ -> new ArrayList<>())
                     .add(service);
         }
         var unitOfCustomer = new LinkedHashMap<Long, Long>();

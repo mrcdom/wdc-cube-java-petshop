@@ -232,7 +232,7 @@ public class StockCountPresenter extends AbstractCubePresenter<PetshopApplicatio
                 .language()));
         var children = new LinkedHashMap<Long, List<CategoryRow>>();
         for (var row : rows) {
-            children.computeIfAbsent(row.parentId(), parent -> new ArrayList<>())
+            children.computeIfAbsent(row.parentId(), _ -> new ArrayList<>())
                     .add(row);
         }
         var choices = new ArrayList<CategoryChoice>();

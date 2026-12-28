@@ -58,7 +58,7 @@ public class ProductRepositoryImpl extends AmbientRepositoryImpl implements Prod
             .setBeanFactory(ProductTag::new)
             .setTableFactory(EN_PRODUCT_TAG::as)
             .setDSLContextSupplier(ProductRepositoryImpl::dsl)
-            .setOrdering((t, criteria) -> List.of(t.POSITION.asc()))
+            .setOrdering((t, _) -> List.of(t.POSITION.asc()))
             .addI32("position", g -> g.position(), (g, v) -> g.withPosition(v), t -> t.POSITION)
             .addStr("tag",      g -> g.tag(),      (g, v) -> g.withTag(v),      t -> t.TAG)
             .build();

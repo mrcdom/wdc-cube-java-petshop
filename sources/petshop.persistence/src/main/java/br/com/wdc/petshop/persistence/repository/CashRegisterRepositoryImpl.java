@@ -50,7 +50,7 @@ public class CashRegisterRepositoryImpl extends AmbientRepositoryImpl implements
             .setBeanFactory(CashMovement::new)
             .setTableFactory(EN_CASH_MOVEMENT::as)
             .setDSLContextSupplier(CashRegisterRepositoryImpl::dsl)
-            .setOrdering((t, criteria) -> List.of(t.POSITION.asc()))
+            .setOrdering((t, _) -> List.of(t.POSITION.asc()))
             .addI32("position", m -> m.position(), (m, v) -> m.withPosition(v), t -> t.POSITION)
             .addEnm("kind",     m -> m.kind(),     (m, v) -> m.withKind(v),     CashMovementKind.class, CashMovementKind::valueOf, t -> t.KIND)
             .addI32("amount",   m -> m.amount(),   (m, v) -> m.withAmount(v),   t -> t.AMOUNT)
@@ -128,7 +128,7 @@ public class CashRegisterRepositoryImpl extends AmbientRepositoryImpl implements
         var queryLimit = RowCap.queryLimit(offset, limit);
         var projection = criteria != null && criteria.projection() != null ? criteria.projection() : newProjection();
         return RowCap.fetched(limit, QUERY.withAmbient(ambient())
-                .fetchToList(projection, (t, q, ctx) -> {
+                .fetchToList(projection, (t, q, _) -> {
                     var step = q.where(new ApplyConditions(t).apply(criteria));
                     step.orderBy(orderingOf(t, criteria));
                     step.limit(queryLimit);

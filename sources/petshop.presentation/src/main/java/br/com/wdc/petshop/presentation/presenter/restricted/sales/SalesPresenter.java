@@ -60,7 +60,7 @@ public class SalesPresenter extends AbstractCubePresenter<PetshopApplication, Sa
 
     private final Delivery<Loaded> load = this.<Loaded>delivery(this::loaded, this::loadFailed);
 
-    private final Delivery<List<UserRow>> staff = this.<List<UserRow>>delivery(this::staffLoaded, caught -> {
+    private final Delivery<List<UserRow>> staff = this.<List<UserRow>>delivery(this::staffLoaded, _ -> {
         // without them, the filter offers every seller alone: the screen goes on
     })
             .complementary();

@@ -68,7 +68,7 @@ public final class SalesReportGetImpl implements ApiImpl<SalesReportGet, SalesRe
                 .forEach(totals -> methods.merge(totals.method(), totals.amount(), Long::sum));
         var sellers = new LinkedHashMap<Long, long[]>();
         for (var totals : sales.totalsByDay(scope.paidSales())) {
-            var sum = sellers.computeIfAbsent(totals.sellerId(), id -> new long[2]);
+            var sum = sellers.computeIfAbsent(totals.sellerId(), _ -> new long[2]);
             sum[0] += totals.total();
             sum[1] += totals.count();
         }

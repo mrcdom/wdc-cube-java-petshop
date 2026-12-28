@@ -21,7 +21,6 @@ import br.com.wdc.framework.jooq.CriterionTranslator;
 import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
 import br.com.wdc.framework.jooq.JsonQuery;
 import br.com.wdc.framework.jooq.JsonQueryBuilder;
-import br.com.wdc.framework.jooq.QueryContext;
 import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.medicalnote.MedicalNote;
 import br.com.wdc.petshop.domain.medicalnote.MedicalNoteAttachment;
@@ -45,7 +44,7 @@ public class MedicalNoteRepositoryImpl extends AmbientRepositoryImpl implements 
             .setBeanFactory(MedicalNoteAttachment::new)
             .setTableFactory(EN_MEDICAL_NOTE_ATTACHMENT::as)
             .setDSLContextSupplier(MedicalNoteRepositoryImpl::dsl)
-            .setOrdering((t, criteria) -> List.of(t.POSITION.asc()))
+            .setOrdering((t, _) -> List.of(t.POSITION.asc()))
             .addI32("position", a -> a.position(), (a, v) -> a.withPosition(v), t -> t.POSITION)
             .lazy(qb -> qb
                     .addBeanField("file", a -> a.file(), (a, v) -> a.withFile(v), FileRecordRepositoryImpl.QUERY,
@@ -107,7 +106,7 @@ public class MedicalNoteRepositoryImpl extends AmbientRepositoryImpl implements 
 
     public static Condition applyConditions(JsonChildQueryBuilder<?, EnMedicalNote> cq) {
         if (cq.getCriteria() instanceof MedicalNoteCriteria criteria) {
-            return new ApplyConditions(cq.getChildTable(), cq.getCtx()).apply(criteria);
+            return new ApplyConditions(cq.getChildTable()).apply(criteria);
         }
         return DSL.noCondition();
     }
@@ -129,7 +128,7 @@ public class MedicalNoteRepositoryImpl extends AmbientRepositoryImpl implements 
     public int count(MedicalNoteCriteria criteria) {
         return dsl().selectCount()
                 .from(EN_MEDICAL_NOTE)
-                .where(new ApplyConditions(EN_MEDICAL_NOTE, queryContext()).apply(criteria))
+                .where(new ApplyConditions(EN_MEDICAL_NOTE).apply(criteria))
                 .fetchOne()
                 .value1();
     }
@@ -139,8 +138,8 @@ public class MedicalNoteRepositoryImpl extends AmbientRepositoryImpl implements 
         var queryLimit = RowCap.queryLimit(offset, limit);
         var projection = criteria != null && criteria.projection() != null ? criteria.projection() : newProjection();
         return RowCap.fetched(limit, QUERY.withAmbient(ambient())
-                .fetchToList(projection, (t, q, ctx) -> {
-                    var step = q.where(new ApplyConditions(t, ctx).apply(criteria));
+                .fetchToList(projection, (t, q, _) -> {
+                    var step = q.where(new ApplyConditions(t).apply(criteria));
                     step.orderBy(orderingOf(t, criteria));
                     step.limit(queryLimit);
                     if (offset > 0) {
@@ -215,7 +214,7 @@ public class MedicalNoteRepositoryImpl extends AmbientRepositoryImpl implements 
     public int delete(MedicalNoteCriteria criteria) {
         requireFilter("MedicalNote", criteria);
         var dsl = dsl();
-        var where = new ApplyConditions(EN_MEDICAL_NOTE, queryContext(dsl)).apply(criteria);
+        var where = new ApplyConditions(EN_MEDICAL_NOTE).apply(criteria);
         OWNED_ATTACHMENTS.deleteOf(dsl, DSL.select(EN_MEDICAL_NOTE.ID)
                 .from(EN_MEDICAL_NOTE)
                 .where(where));
@@ -238,11 +237,8 @@ public class MedicalNoteRepositoryImpl extends AmbientRepositoryImpl implements 
 
         private final EnMedicalNote t;
 
-        private final QueryContext ctx;
-
-        ApplyConditions(EnMedicalNote t, QueryContext ctx) {
+        ApplyConditions(EnMedicalNote t) {
             this.t = t;
-            this.ctx = ctx;
         }
 
         Condition apply(MedicalNoteCriteria criteria) {

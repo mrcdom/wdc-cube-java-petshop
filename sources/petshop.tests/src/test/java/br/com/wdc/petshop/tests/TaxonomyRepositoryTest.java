@@ -149,7 +149,7 @@ public class TaxonomyRepositoryTest {
 
     @Test
     public void aNewRecord_writesTheLanguagesColumn_andTheDefault() {
-        rolledBack(ignored -> {
+        rolledBack(_ -> {
             assertTrue(species(PT).insert(new Species().withId("ferret")
                     .withName("Furão")));
             assertEquals("Furão", species(PT).fetchById("ferret", null)
@@ -164,7 +164,7 @@ public class TaxonomyRepositoryTest {
 
     @Test
     public void anUpdate_writesTheLanguagesColumnOnly() {
-        rolledBack(ignored -> {
+        rolledBack(_ -> {
             var dog = species(IT).fetchById("dog", null);
             assertTrue(species(IT).update(new Species().withId("dog")
                     .withName("Cagnolino"), dog));
@@ -182,7 +182,7 @@ public class TaxonomyRepositoryTest {
 
     @Test
     public void aNewBreed_takesTheNextKey() {
-        rolledBack(ignored -> {
+        rolledBack(_ -> {
             var breed = new Breed().withSpecies(new Species().withId("cat"))
                     .withGroup("Doméstico")
                     .withName("Gato do mato")
@@ -200,7 +200,7 @@ public class TaxonomyRepositoryTest {
     public void aDelete_namesItsRecordByKey() {
         assertThrows(InvalidRequestException.class, () -> species(EN).delete(new SpeciesCriteria().withName("Dog")));
         assertThrows(InvalidRequestException.class, () -> breeds(EN).delete(new BreedCriteria().withSpeciesId("dog")));
-        rolledBack(ignored -> {
+        rolledBack(_ -> {
             var unused = new Breed().withSpecies(new Species().withId("fish"))
                     .withGroup("Other")
                     .withName("Betta")
@@ -210,7 +210,7 @@ public class TaxonomyRepositoryTest {
             assertNull(breeds(EN).fetchById(unused.id(), null));
         });
         // a breed with pets stays: the pets reference it
-        assertThrows(ConstraintViolationException.class, () -> rolledBack(ignored -> breeds(EN).delete(
+        assertThrows(ConstraintViolationException.class, () -> rolledBack(_ -> breeds(EN).delete(
                 new BreedCriteria().withBreedId(1L))));
         assertEquals("Shih Tzu", breeds(EN).fetchById(1L, null)
                 .name());

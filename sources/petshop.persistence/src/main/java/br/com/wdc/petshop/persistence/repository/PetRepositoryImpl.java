@@ -60,7 +60,7 @@ public class PetRepositoryImpl extends AmbientRepositoryImpl implements PetRepos
             .setBeanFactory(PetWeight::new)
             .setTableFactory(EN_PET_WEIGHT::as)
             .setDSLContextSupplier(PetRepositoryImpl::dsl)
-            .setOrdering((t, criteria) -> List.of(t.POSITION.asc()))
+            .setOrdering((t, _) -> List.of(t.POSITION.asc()))
             .addI32("position", w -> w.position(), (w, v) -> w.withPosition(v), t -> t.POSITION)
             .addDay("date",     w -> w.date(),     (w, v) -> w.withDate(v),     t -> t.WEIGHED_ON)
             .addI32("grams",    w -> w.grams(),    (w, v) -> w.withGrams(v),    t -> t.GRAMS)
@@ -72,7 +72,7 @@ public class PetRepositoryImpl extends AmbientRepositoryImpl implements PetRepos
             .setBeanFactory(PetPhoto::new)
             .setTableFactory(EN_PET_PHOTO::as)
             .setDSLContextSupplier(PetRepositoryImpl::dsl)
-            .setOrdering((t, criteria) -> List.of(t.POSITION.asc()))
+            .setOrdering((t, _) -> List.of(t.POSITION.asc()))
             .addI32("position", f -> f.position(), (f, v) -> f.withPosition(v), t -> t.POSITION)
             .lazy(qb -> qb
                     .addBeanField("file", f -> f.file(), (f, v) -> f.withFile(v), FileRecordRepositoryImpl.QUERY,

@@ -43,7 +43,7 @@ final class SeedOrders {
         var bySupplier = new LinkedHashMap<Long, List<SeedCatalog.Product>>();
         for (var product : catalog.products()) {
             if (product.active()) {
-                bySupplier.computeIfAbsent(product.supplierId(), ignored -> new ArrayList<>())
+                bySupplier.computeIfAbsent(product.supplierId(), _ -> new ArrayList<>())
                         .add(product);
             }
         }

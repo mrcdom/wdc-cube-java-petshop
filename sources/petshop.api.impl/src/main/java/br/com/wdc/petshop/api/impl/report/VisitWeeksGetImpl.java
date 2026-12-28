@@ -45,7 +45,7 @@ public final class VisitWeeksGetImpl implements ApiImpl<VisitWeeksGet, List<Visi
                     .with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
                     .toString();
             var category = day.firstServiceId() == null ? null : categories.get(day.firstServiceId());
-            weeks.computeIfAbsent(monday, key -> new long[ServiceCategory.values().length])[(category == null
+            weeks.computeIfAbsent(monday, _ -> new long[ServiceCategory.values().length])[(category == null
                     ? ServiceCategory.BATH : category).ordinal()] += day.count();
         }
         return weeks.entrySet()

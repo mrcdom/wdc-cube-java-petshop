@@ -1,6 +1,5 @@
 package br.com.wdc.petshop.api.stock;
 
-import java.util.List;
 import java.util.Set;
 
 import br.com.wdc.framework.api.ActionAnswer;

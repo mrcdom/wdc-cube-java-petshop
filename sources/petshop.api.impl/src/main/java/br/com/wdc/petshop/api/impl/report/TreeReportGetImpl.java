@@ -84,11 +84,11 @@ public final class TreeReportGetImpl implements ApiImpl<TreeReportGet, ReportNod
             var product = products.get(id);
             if (product != null && product.category() != null) {
                 byCategory.computeIfAbsent(product.category()
-                        .id(), key -> new ArrayList<>())
+                        .id(), _ -> new ArrayList<>())
                         .add(id);
             }
         }
-        return categoryTree(Categories.read(scope.ambient()), categoryId -> 0L, categoryId -> byCategory
+        return categoryTree(Categories.read(scope.ambient()), _ -> 0L, categoryId -> byCategory
                 .getOrDefault(categoryId, List.of())
                 .stream()
                 .sorted(Comparator.comparing((Long id) -> revenue.get(id))
@@ -204,7 +204,7 @@ public final class TreeReportGetImpl implements ApiImpl<TreeReportGet, ReportNod
                     .filter(price -> price.size() == line.size())
                     .mapToLong(price -> price.cents())
                     .sum();
-            bySize.computeIfAbsent(service.id(), id -> new LinkedHashMap<>())
+            bySize.computeIfAbsent(service.id(), _ -> new LinkedHashMap<>())
                     .merge(line.size(), line.lines() * cents, Long::sum);
         }
         var categories = new ArrayList<ReportNode>();

@@ -192,7 +192,7 @@ final class SeedCatalog {
         var brands = SeedNames.get().brands;
         var suppliersByRoot = new LinkedHashMap<Long, List<Long>>();
         specialties.forEach((supplierId, roots) -> roots.forEach(root -> suppliersByRoot.computeIfAbsent(root,
-                ignored -> new ArrayList<>())
+                _ -> new ArrayList<>())
                 .add(supplierId)));
         var allSuppliers = List.copyOf(specialties.keySet());
         var leafWeights = categories.stream()

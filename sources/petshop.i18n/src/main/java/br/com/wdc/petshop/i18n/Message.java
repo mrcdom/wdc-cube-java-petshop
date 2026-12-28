@@ -97,7 +97,7 @@ public record Message(String key, Map<String, Object> args) {
     /** The text in {@code language} (a tag such as {@code en-US}, {@code pt-BR}, {@code pt}), nested messages alike. */
     public String in(String language) {
         var values = new LinkedHashMap<String, Object>(args);
-        values.replaceAll((name, value) -> value instanceof Message nested ? nested.in(language) : value);
+        values.replaceAll((_, value) -> value instanceof Message nested ? nested.in(language) : value);
         return PetshopMessages.format(language, key, values);
     }
 

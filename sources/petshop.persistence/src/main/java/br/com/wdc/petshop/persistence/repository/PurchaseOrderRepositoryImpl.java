@@ -40,7 +40,7 @@ public class PurchaseOrderRepositoryImpl extends AmbientRepositoryImpl implement
             .setBeanFactory(PurchaseOrderItem::new)
             .setTableFactory(EN_PURCHASE_ORDER_ITEM::as)
             .setDSLContextSupplier(PurchaseOrderRepositoryImpl::dsl)
-            .setOrdering((t, criteria) -> List.of(t.POSITION.asc()))
+            .setOrdering((t, _) -> List.of(t.POSITION.asc()))
             .addI32("position", i -> i.position(), (i, v) -> i.withPosition(v), t -> t.POSITION)
             .addI32("quantity", i -> i.quantity(), (i, v) -> i.withQuantity(v), t -> t.QUANTITY)
             .addI32("cost",     i -> i.cost(),     (i, v) -> i.withCost(v),     t -> t.COST)
@@ -124,7 +124,7 @@ public class PurchaseOrderRepositoryImpl extends AmbientRepositoryImpl implement
         var queryLimit = RowCap.queryLimit(offset, limit);
         var projection = criteria != null && criteria.projection() != null ? criteria.projection() : newProjection();
         return RowCap.fetched(limit, QUERY.withAmbient(ambient())
-                .fetchToList(projection, (t, q, ctx) -> {
+                .fetchToList(projection, (t, q, _) -> {
                     var step = q.where(new ApplyConditions(t).apply(criteria));
                     step.orderBy(orderingOf(t, criteria));
                     step.limit(queryLimit);

@@ -37,13 +37,13 @@ public final class StateReportGetImpl implements ApiImpl<StateReportGet, List<St
         for (var unitId : scope.units()) {
             var count = customers.count(new CustomerCriteria().withUnitId(unitId));
             if (count > 0) {
-                byState.computeIfAbsent(stateOf.get(unitId), state -> new long[2])[0] += count;
+                byState.computeIfAbsent(stateOf.get(unitId), _ -> new long[2])[0] += count;
             }
         }
         for (var totals : SaleRepository.BEAN.get()
                 .with(scope.ambient())
                 .totalsByDay(scope.paidSales())) {
-            byState.computeIfAbsent(stateOf.get(totals.unitId()), state -> new long[2])[1] += totals.total();
+            byState.computeIfAbsent(stateOf.get(totals.unitId()), _ -> new long[2])[1] += totals.total();
         }
         return byState.entrySet()
                 .stream()

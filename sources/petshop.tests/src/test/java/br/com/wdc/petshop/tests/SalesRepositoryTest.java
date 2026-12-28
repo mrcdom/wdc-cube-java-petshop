@@ -200,7 +200,7 @@ public class SalesRepositoryTest {
 
     @Test
     public void aSalesLists_areRewrittenWhenTheyChange_andGoWithIt() {
-        rolledBack(ignored -> {
+        rolledBack(_ -> {
             var repo = sales("en-US");
             var items = List.of(new SaleItem().withKind(SaleItemKind.PRODUCT)
                     .withRefId(1L)
@@ -326,7 +326,7 @@ public class SalesRepositoryTest {
     public void aRegistersMovements_growByPosition_andARegisterWithSales_isNotDeleted() {
         assertThrows(InvalidRequestException.class, () -> registers("en-US").delete(new CashRegisterCriteria()
                 .withCashId(1L)));
-        rolledBack(ignored -> {
+        rolledBack(_ -> {
             var repo = registers("it-IT");
             var register = new CashRegister().withUnit(new Unit().withId(1L))
                     .withDate(today.plusDays(1))
@@ -368,7 +368,7 @@ public class SalesRepositoryTest {
 
     @Test
     public void aPaidSale_keepsALongRegisteredCustomerActive() {
-        rolledBack(ignored -> {
+        rolledBack(_ -> {
             var customers = CustomerRepository.BEAN.get()
                     .with(in("en-US"));
             var customer = new Customer().withName("Comprador")

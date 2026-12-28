@@ -52,7 +52,7 @@ public class CustomerRepositoryImpl extends AmbientRepositoryImpl implements Cus
             .setBeanFactory(CustomerPhone::new)
             .setTableFactory(EN_CUSTOMER_PHONE::as)
             .setDSLContextSupplier(CustomerRepositoryImpl::dsl)
-            .setOrdering((t, criteria) -> List.of(t.POSITION.asc()))
+            .setOrdering((t, _) -> List.of(t.POSITION.asc()))
             .addI32("position", p -> p.position(), (p, v) -> p.withPosition(v), t -> t.POSITION)
             .addStr("phone",    p -> p.phone(),    (p, v) -> p.withPhone(v),    t -> t.PHONE)
             .build();

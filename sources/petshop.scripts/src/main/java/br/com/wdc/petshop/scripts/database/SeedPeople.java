@@ -123,7 +123,7 @@ final class SeedPeople {
             if (rng.chance(0.3)) {
                 phones.add(phone(rng, range.ddd(), rng.chance(0.4)));
             }
-            var peers = byUnit.computeIfAbsent(unitId, ignored -> new ArrayList<>());
+            var peers = byUnit.computeIfAbsent(unitId, _ -> new ArrayList<>());
             var email = slug(first) + "." + slug(last) + id + "@petmail.example";
             var number = rng.integer(10, 3999);
             var flat = rng.chance(0.3) ? ", apto " + rng.integer(11, 184) : "";
@@ -190,7 +190,7 @@ final class SeedPeople {
                 .toList();
         var breedsOf = new LinkedHashMap<String, List<SeedTaxonomy.Breed>>();
         for (var breed : taxonomy.breeds()) {
-            breedsOf.computeIfAbsent(breed.speciesId(), ignored -> new ArrayList<>())
+            breedsOf.computeIfAbsent(breed.speciesId(), _ -> new ArrayList<>())
                     .add(breed);
         }
         var srdGroup = taxonomy.srdGroup();
@@ -245,7 +245,7 @@ final class SeedPeople {
             var draft = drafts.get(index);
             var breedId = draft.breed()
                     .id();
-            var pool = byBreed.computeIfAbsent(breedId, ignored -> new ArrayList<>());
+            var pool = byBreed.computeIfAbsent(breedId, _ -> new ArrayList<>());
             Long fatherId = null;
             Long motherId = null;
             if (("dog".equals(draft.speciesId()) || "cat".equals(draft.speciesId())) && !draft.breed()

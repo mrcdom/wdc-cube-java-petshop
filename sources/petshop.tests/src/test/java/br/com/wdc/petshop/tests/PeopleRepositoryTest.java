@@ -171,7 +171,7 @@ public class PeopleRepositoryTest {
 
     @Test
     public void theSituation_isOnTheAmbientsDay() {
-        rolledBack(ignored -> {
+        rolledBack(_ -> {
             var repo = customers("en-US");
             var fresh = newCustomer("Nova Cliente", 0, today.atTime(9, 0), "11987654321");
             var debtor = newCustomer("Devedor", -1500, today.atTime(9, 0));
@@ -213,7 +213,7 @@ public class PeopleRepositoryTest {
 
     @Test
     public void thePhones_areWrittenWithTheCustomer_rewrittenWhenChanged_andDeletedWithThem() {
-        rolledBack(ignored -> {
+        rolledBack(_ -> {
             var repo = customers("en-US");
             var customer = newCustomer("Com Telefones", 0, today.atTime(10, 0), "11911111111", "1133334444");
             assertTrue(repo.insert(customer));
@@ -317,7 +317,7 @@ public class PeopleRepositoryTest {
 
     @Test
     public void thePetsSearch_findsTheCustomersAndTheBreedsNames_inTheLanguage() {
-        rolledBack(ignored -> {
+        rolledBack(_ -> {
             var customer = newCustomer("Joaquim Brandão", 0, today.atTime(9, 0));
             customers("en-US").insert(customer);
             var pet = new Pet().withCustomer(customer)
@@ -373,7 +373,7 @@ public class PeopleRepositoryTest {
                 .get(0)
                 .pet()
                 .id();
-        assertThrows(ConstraintViolationException.class, () -> rolledBack(ignored -> pets("en-US").delete(
+        assertThrows(ConstraintViolationException.class, () -> rolledBack(_ -> pets("en-US").delete(
                 new PetCriteria().withPetId(vaccinated))));
     }
 
@@ -404,7 +404,7 @@ public class PeopleRepositoryTest {
 
     @Test
     public void aMedicalNote_isWrittenInTheLanguage_byItsVet() {
-        rolledBack(ignored -> {
+        rolledBack(_ -> {
             var note = new MedicalNote().withPet(new Pet().withId(1L))
                     .withDate(today.atTime(14, 30))
                     .withVet(new User().withId(3L))

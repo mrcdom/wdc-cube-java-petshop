@@ -56,7 +56,7 @@ public class CategoryRepositoryImpl extends AmbientRepositoryImpl implements Cat
             .setBeanFactory(CategoryAttribute::new)
             .setTableFactory(EN_CATEGORY_ATTRIBUTE::as)
             .setDSLContextSupplier(CategoryRepositoryImpl::dsl)
-            .setOrdering((t, criteria) -> List.of(t.POSITION.asc()))
+            .setOrdering((t, _) -> List.of(t.POSITION.asc()))
             .addI32("position", a -> a.position(), (a, v) -> a.withPosition(v), t -> t.POSITION)
             .addStr("name",     a -> a.name(),     (a, v) -> a.withName(v),     (t, ctx) -> attributeNameOf(t).read(ctx))
             .build();
@@ -67,7 +67,7 @@ public class CategoryRepositoryImpl extends AmbientRepositoryImpl implements Cat
             .setBeanFactory(CategoryRelation::new)
             .setTableFactory(EN_CATEGORY_RELATION::as)
             .setDSLContextSupplier(CategoryRepositoryImpl::dsl)
-            .setOrdering((t, criteria) -> List.of(t.POSITION.asc()))
+            .setOrdering((t, _) -> List.of(t.POSITION.asc()))
             .addI32("position", r -> r.position(), (r, v) -> r.withPosition(v), t -> t.POSITION)
             .addEnm("kind",     r -> r.kind(),     (r, v) -> r.withKind(v),     CategoryRelationKind.class, CategoryRelationKind::valueOf, t -> t.KIND)
             .lazy(qb -> qb
@@ -156,7 +156,7 @@ public class CategoryRepositoryImpl extends AmbientRepositoryImpl implements Cat
         var queryLimit = RowCap.queryLimit(offset, limit);
         var projection = criteria != null && criteria.projection() != null ? criteria.projection() : newProjection();
         return RowCap.fetched(limit, QUERY.withAmbient(ambient())
-                .fetchToList(projection, (t, q, ctx) -> {
+                .fetchToList(projection, (t, q, _) -> {
                     var step = q.where(new ApplyConditions(t).apply(criteria));
                     step.orderBy(orderingOf(t, criteria));
                     step.limit(queryLimit);

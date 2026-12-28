@@ -37,7 +37,7 @@ public class UnitRepositoryImpl extends BaseRepositoryImpl implements UnitReposi
             .setBeanFactory(UnitHours::new)
             .setTableFactory(EN_UNIT_HOURS::as)
             .setDSLContextSupplier(UnitRepositoryImpl::dsl)
-            .setOrdering((t, criteria) -> List.of(t.WEEKDAY.asc()))
+            .setOrdering((t, _) -> List.of(t.WEEKDAY.asc()))
             .addI32("weekday",  h -> h.weekday(),  (h, v) -> h.withWeekday(v),  t -> t.WEEKDAY)
             .addTim("opensAt",  h -> h.opensAt(),  (h, v) -> h.withOpensAt(v),  t -> t.OPENS_AT)
             .addTim("closesAt", h -> h.closesAt(), (h, v) -> h.withClosesAt(v), t -> t.CLOSES_AT)
@@ -49,7 +49,7 @@ public class UnitRepositoryImpl extends BaseRepositoryImpl implements UnitReposi
             .setBeanFactory(UnitHoliday::new)
             .setTableFactory(EN_UNIT_HOLIDAY::as)
             .setDSLContextSupplier(UnitRepositoryImpl::dsl)
-            .setOrdering((t, criteria) -> List.of(t.DAY.asc()))
+            .setOrdering((t, _) -> List.of(t.DAY.asc()))
             .addDay("day", h -> h.day(), (h, v) -> h.withDay(v), t -> t.DAY)
             .build();
     public static final JsonQuery<Unit, EnUnit> QUERY = new JsonQueryBuilder<Unit, EnUnit>()

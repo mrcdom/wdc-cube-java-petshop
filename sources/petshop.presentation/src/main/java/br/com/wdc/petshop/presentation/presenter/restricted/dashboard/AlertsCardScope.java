@@ -1,12 +1,6 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.dashboard;
 
-import java.util.List;
-import java.util.Objects;
-
-import br.com.wdc.framework.cube.Download;
 import br.com.wdc.framework.cube.Event;
-import br.com.wdc.framework.cube.EventOf;
-import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
 
@@ -34,6 +28,5 @@ public class AlertsCardScope extends Scope {
     public final Prop<Long> expiring = prop(0L);
 
     public final Event onOpenStock = event(4);
-
 
 }

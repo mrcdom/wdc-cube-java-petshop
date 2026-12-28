@@ -127,7 +127,7 @@ final class SeedSales {
                 .toList();
         var customersByUnit = new LinkedHashMap<Long, List<SeedPeople.Customer>>();
         for (var customer : customers) {
-            customersByUnit.computeIfAbsent(customer.unitId(), ignored -> new ArrayList<>())
+            customersByUnit.computeIfAbsent(customer.unitId(), _ -> new ArrayList<>())
                     .add(customer);
         }
         var nowMinutes = ctx.now()
@@ -137,7 +137,6 @@ final class SeedSales {
                 .toEpochDay();
         var sales = new ArrayList<Sale>();
         var cash = new ArrayList<CashRegister>();
-        var movementsOf = new HashMap<Long, List<Movement>>();
 
         for (var day = ctx.first()
                 .toEpochDay(); day <= anchorDay; day++) {
@@ -358,9 +357,12 @@ final class SeedSales {
         }
         for (var from = 0; from < changed.size(); from += SeedLoad.CHUNK) {
             var chunk = changed.subList(from, Math.min(changed.size(), from + SeedLoad.CHUNK));
-            var values = DSL.values(chunk.stream()
+            // no array of a generic type is made without an unchecked conversion: the rows are all Row2<Long, Integer>
+            @SuppressWarnings("unchecked")
+            org.jooq.Row2<Long, Integer>[] rows = chunk.stream()
                     .map(row -> DSL.row((Long) row[0], (Integer) row[1]))
-                    .toArray(org.jooq.Row2[]::new))
+                    .toArray(org.jooq.Row2[]::new);
+            var values = DSL.values(rows)
                     .as("b", "id", "balance");
             dsl.update(EN_CUSTOMER)
                     .set(EN_CUSTOMER.BALANCE, values.field("balance", Integer.class))

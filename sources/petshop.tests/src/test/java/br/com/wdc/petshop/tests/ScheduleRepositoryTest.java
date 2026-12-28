@@ -128,7 +128,7 @@ public class ScheduleRepositoryTest {
 
     @Test
     public void aUnitsWeek_isRewrittenWhenItChanges() {
-        rolledBack(ignored -> {
+        rolledBack(_ -> {
             var repo = UnitRepository.BEAN.get();
             var before = repo.fetchById(2L, hoursProjection());
             var shorter = repo.fetchById(2L, hoursProjection())
@@ -172,7 +172,7 @@ public class ScheduleRepositoryTest {
     public void aServiceAVisitUses_isNotDeleted_andANewOneIs() {
         assertThrows(InvalidRequestException.class, () -> services("en-US").delete(new ServiceCriteria()
                 .withServiceId(1L)));
-        rolledBack(ignored -> {
+        rolledBack(_ -> {
             var service = new Service().withCategory(ServiceCategory.BEAUTY_CARE)
                     .withName("Perfume")
                     .withMinutes(10)
@@ -244,7 +244,7 @@ public class ScheduleRepositoryTest {
 
     @Test
     public void aVisitsTimeline_growsByPosition() {
-        rolledBack(ignored -> {
+        rolledBack(_ -> {
             var repo = visits("it-IT");
             var visit = new Visit().withUnit(new Unit().withId(1L))
                     .withPet(new Pet().withId(1L))
@@ -363,7 +363,7 @@ public class ScheduleRepositoryTest {
 
     @Test
     public void aVisit_keepsALongRegisteredCustomerActive() {
-        rolledBack(ignored -> {
+        rolledBack(_ -> {
             var customers = CustomerRepository.BEAN.get()
                     .with(in("en-US"));
             var customer = new Customer().withName("Antigo")

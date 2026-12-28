@@ -48,7 +48,7 @@ public class CampaignRepositoryImpl extends AmbientRepositoryImpl implements Cam
             .setBeanFactory(CampaignRecipient::new)
             .setTableFactory(EN_CAMPAIGN_RECIPIENT::as)
             .setDSLContextSupplier(CampaignRepositoryImpl::dsl)
-            .setOrdering((t, criteria) -> List.of(t.POSITION.asc()))
+            .setOrdering((t, _) -> List.of(t.POSITION.asc()))
             .addI32("position", r -> r.position(), (r, v) -> r.withPosition(v), t -> t.POSITION)
             .lazy(qb -> qb
                     .addBeanField("customer", r -> r.customer(), (r, v) -> r.withCustomer(v), CustomerRepositoryImpl.QUERY,
@@ -132,7 +132,7 @@ public class CampaignRepositoryImpl extends AmbientRepositoryImpl implements Cam
         var queryLimit = RowCap.queryLimit(offset, limit);
         var projection = criteria != null && criteria.projection() != null ? criteria.projection() : newProjection();
         return RowCap.fetched(limit, QUERY.withAmbient(ambient())
-                .fetchToList(projection, (t, q, ctx) -> {
+                .fetchToList(projection, (t, q, _) -> {
                     var step = q.where(new ApplyConditions(t).apply(criteria));
                     step.orderBy(orderingOf(t, criteria));
                     step.limit(queryLimit);

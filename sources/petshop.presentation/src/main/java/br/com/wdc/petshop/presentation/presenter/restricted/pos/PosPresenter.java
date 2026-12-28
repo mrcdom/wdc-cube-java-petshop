@@ -79,7 +79,7 @@ public class PosPresenter extends AbstractCubePresenter<PetshopApplication, PosS
     private final Delivery<SaleDetail> cart = this.<SaleDetail>delivery(this::cartLoaded, this::cartFailed);
 
     private final Delivery<List<ServiceRow>> catalog = this.<List<ServiceRow>>delivery(this::servicesLoaded,
-            caught -> {
+            _ -> {
                 // without the services, the point of sale goes on with products alone
             })
             .complementary();

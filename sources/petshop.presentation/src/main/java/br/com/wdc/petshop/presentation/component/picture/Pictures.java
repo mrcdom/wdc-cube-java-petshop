@@ -41,7 +41,7 @@ public final class Pictures {
             return file(mainPhotoId, "pet-" + petId, photoType == null || !photoType.startsWith("image/") ? "image/png"
                     : photoType, true);
         }
-        return this.kept.computeIfAbsent("portrait:" + petId, key -> {
+        return this.kept.computeIfAbsent("portrait:" + petId, _ -> {
             var actions = this.app.actions();
             return Download.of("pet-" + petId + ".svg", "image/svg+xml", () -> actions.run(new PetImageGet()
                     .withPetId(petId))
@@ -57,7 +57,7 @@ public final class Pictures {
     }
 
     private Download file(long fileId, String name, String type, boolean inline) {
-        return this.kept.computeIfAbsent("file:" + fileId, key -> {
+        return this.kept.computeIfAbsent("file:" + fileId, _ -> {
             var actions = this.app.actions();
             var download = Download.of(name, type, () -> actions.run(new FileGet().withFileId(fileId))
                     .content());
