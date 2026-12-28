@@ -1477,6 +1477,7 @@ export type MessageKey =
   | "settings.hours.weekdays.d4"
   | "settings.hours.weekdays.d5"
   | "settings.hours.weekdays.d6"
+  | "settings.loadFailed"
   | "settings.save"
   | "settings.saving"
   | "settings.section.api.label"
@@ -3198,6 +3199,7 @@ const TEXTS: Partial<Record<Language, Record<string, string>>> = {
     "settings.hours.weekdays.d4": "Thursday",
     "settings.hours.weekdays.d5": "Friday",
     "settings.hours.weekdays.d6": "Saturday",
+    "settings.loadFailed": "The settings could not be loaded.",
     "settings.save": "Save",
     "settings.saving": "Saving…",
     "settings.section.api.label": "Demo API",
@@ -3207,7 +3209,7 @@ const TEXTS: Partial<Record<Language, Record<string, string>>> = {
     "settings.section.hours.label": "Hours and holidays",
     "settings.section.hours.note": "When the store opens; holidays close the schedule.",
     "settings.section.unit.label": "Store details",
-    "settings.section.unit.note": "Name, monthly sales goal and logo of the store selected at the top.",
+    "settings.section.unit.note": "Name and monthly sales goal of the store selected at the top.",
     "settings.section.users.label": "Users and profiles",
     "settings.section.users.note": "Who signs in to the system and what each profile can access.",
     "settings.sectionsAria": "Sections",

@@ -2,6 +2,7 @@
 // class of the presentation is drawn by the view registered under its emitter (views/registry.ts).
 import { render } from "@solidjs/web"
 import bridge from "@root/bridge"
+import { startAppearance } from "@root/appearance"
 import { LANGUAGE, LANGUAGE_LOADED, t } from "@root/i18n"
 import "@root/components/ui"
 import "@root/styles/index.css"
@@ -13,11 +14,14 @@ import { VIEWS } from "@root/views/registry"
 function start(): void {
   document.documentElement.lang = LANGUAGE
   document.title = t("common.brand")
+  startAppearance()
 
   bridge.configure("~ps:", {
     outdatedMessage: t("connection.outdatedPage"),
     takenOverMessage: t("connection.replacedPage"),
     insecureMessage: t("connection.insecurePage"),
+    // the reader's language, chosen or the browser's: the host words its messages in it
+    locale: () => ({ language: LANGUAGE, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || undefined }),
   })
 
   for (const { emitter, view } of VIEWS) {

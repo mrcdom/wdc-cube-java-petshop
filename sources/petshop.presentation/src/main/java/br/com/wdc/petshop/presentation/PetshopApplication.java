@@ -55,6 +55,7 @@ import br.com.wdc.petshop.presentation.presenter.restricted.schedule.visit.Sched
 import br.com.wdc.petshop.presentation.presenter.restricted.services.ServicesKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.services.newservice.ServiceNewKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.settings.SettingsKeys;
+import br.com.wdc.petshop.presentation.presenter.restricted.settings.user.SettingsUserKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.stock.StockKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.stock.count.StockCountKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.stock.movement.StockMovementKeys;
@@ -121,7 +122,8 @@ public abstract class PetshopApplication extends SessionApplication {
             CampaignEditorKeys.PLACE,
             ReportsKeys.PLACE,
             BreedsKeys.PLACE,
-            SettingsKeys.PLACE);
+            SettingsKeys.PLACE,
+            SettingsUserKeys.PLACE);
 
     /**
      * What the page draws. The root presenter presents it; the application keeps it, so the alerts and the dialogs
@@ -167,6 +169,15 @@ public abstract class PetshopApplication extends SessionApplication {
     /** Who is signed in: their profile, avatar and units; {@code null} without a session. */
     public Profile getProfile() {
         return this.profile;
+    }
+
+    /** Reads again who is signed in: after a save of what the profile shows (their name, a unit's name, their units). */
+    public void refreshProfile() {
+        if (this.profile != null) {
+            this.profile = this.actions()
+                    .run(new ProfileQuery())
+                    .profile();
+        }
     }
 
     /**

@@ -11,6 +11,7 @@ import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Scope;
 import br.com.wdc.framework.cube.ScopeSlot;
+import br.com.wdc.petshop.presentation.Appearances;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 
@@ -36,6 +37,7 @@ public class RootPresenter extends AbstractCubePresenter<PetshopApplication, Roo
         if (initialization) {
             // the session is what the store's guard decides with: restored before it runs
             this.app.resumeSession();
+            this.scope.appearance.set(Appearances.read(this.app.clientPersistentStore()));
         }
         if (deepest) {
             new RestrictedKeys(this.app, intent).flip();

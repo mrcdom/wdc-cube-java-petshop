@@ -1487,6 +1487,7 @@ public final class PetshopMessages {
     public static final String SETTINGS_HOURS_WEEKDAYS_D4 = "settings.hours.weekdays.d4";
     public static final String SETTINGS_HOURS_WEEKDAYS_D5 = "settings.hours.weekdays.d5";
     public static final String SETTINGS_HOURS_WEEKDAYS_D6 = "settings.hours.weekdays.d6";
+    public static final String SETTINGS_LOAD_FAILED = "settings.loadFailed";
     public static final String SETTINGS_SAVE = "settings.save";
     public static final String SETTINGS_SAVING = "settings.saving";
     public static final String SETTINGS_SECTION_API_LABEL = "settings.section.api.label";
@@ -3288,7 +3289,7 @@ public final class PetshopMessages {
             case "settings.section.hours.label":
                 return "Hours and holidays";
             case "settings.section.unit.note":
-                return "Name, monthly sales goal and logo of the store selected at the top.";
+                return "Name and monthly sales goal of the store selected at the top.";
             case "settings.user.confirmAria":
                 return "Confirm deletion";
             case "settings.user.loginInvalid":
@@ -4227,6 +4228,8 @@ public final class PetshopMessages {
                 return "Remove the holiday {date}";
             case "settings.hours.weekdays.d1":
                 return "Monday";
+            case "settings.loadFailed":
+                return "The settings could not be loaded.";
             case "settings.unit.logoAlt":
                 return "Store logo";
             case "settings.unit.nameRequired":
@@ -6776,7 +6779,7 @@ public final class PetshopMessages {
             case "settings.section.hours.label":
                 return "Orari e festivit\u00e0";
             case "settings.section.unit.note":
-                return "Nome, obiettivo di vendita del mese e logo del negozio scelto in alto.";
+                return "Nome e obiettivo di vendita del mese del negozio scelto in alto.";
             case "settings.user.confirmAria":
                 return "Conferma eliminazione";
             case "settings.user.loginInvalid":
@@ -7715,6 +7718,8 @@ public final class PetshopMessages {
                 return "Togli la festivit\u00e0 {date}";
             case "settings.hours.weekdays.d1":
                 return "Luned\u00ec";
+            case "settings.loadFailed":
+                return "Non \u00e8 stato possibile caricare le impostazioni.";
             case "settings.unit.logoAlt":
                 return "Logo del negozio";
             case "settings.unit.nameRequired":
@@ -10264,7 +10269,7 @@ public final class PetshopMessages {
             case "settings.section.hours.label":
                 return "Hor\u00e1rios e feriados";
             case "settings.section.unit.note":
-                return "Nome, meta de vendas do m\u00eas e logo da unidade escolhida no topo.";
+                return "Nome e meta de vendas do m\u00eas da unidade escolhida no topo.";
             case "settings.user.confirmAria":
                 return "Confirmar exclus\u00e3o";
             case "settings.user.loginInvalid":
@@ -11203,6 +11208,8 @@ public final class PetshopMessages {
                 return "Tirar o feriado {date}";
             case "settings.hours.weekdays.d1":
                 return "Segunda";
+            case "settings.loadFailed":
+                return "N\u00e3o foi poss\u00edvel carregar as configura\u00e7\u00f5es.";
             case "settings.unit.logoAlt":
                 return "Logo da unidade";
             case "settings.unit.nameRequired":

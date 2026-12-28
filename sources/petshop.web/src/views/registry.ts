@@ -111,6 +111,18 @@ import { CampaignsEmitter } from "@root/generated/contract/presenter/restricted/
 import { CampaignEditorEmitter } from "@root/generated/contract/presenter/restricted/campaigns/editor/CampaignEditorScope"
 import { CampaignsView } from "./restricted/campaigns/CampaignsView"
 import { CampaignEditorView } from "./restricted/campaigns/CampaignEditorView"
+import { SettingsEmitter } from "@root/generated/contract/presenter/restricted/settings/SettingsScope"
+import { UnitSectionEmitter } from "@root/generated/contract/presenter/restricted/settings/UnitSectionScope"
+import { HoursSectionEmitter } from "@root/generated/contract/presenter/restricted/settings/HoursSectionScope"
+import { UsersSectionEmitter } from "@root/generated/contract/presenter/restricted/settings/UsersSectionScope"
+import { AppearanceSectionEmitter } from "@root/generated/contract/presenter/restricted/settings/AppearanceSectionScope"
+import { SettingsUserEmitter } from "@root/generated/contract/presenter/restricted/settings/user/SettingsUserScope"
+import { SettingsView } from "./restricted/settings/SettingsView"
+import { UnitSectionView } from "./restricted/settings/UnitSectionView"
+import { HoursSectionView } from "./restricted/settings/HoursSectionView"
+import { UsersSectionView } from "./restricted/settings/UsersSectionView"
+import { AppearanceSectionView } from "./restricted/settings/AppearanceSectionView"
+import { SettingsUserView } from "./restricted/settings/SettingsUserView"
 import { DashboardEmitter } from "@root/generated/contract/presenter/restricted/dashboard/DashboardScope"
 import { DashboardView } from "./restricted/dashboard/DashboardView"
 import { ScheduleCardEmitter } from "@root/generated/contract/presenter/restricted/dashboard/ScheduleCardScope"
@@ -182,6 +194,12 @@ export const VIEWS: Registration[] = [
   { emitter: BreedsEmitter, view: BreedsView },
   { emitter: CampaignsEmitter, view: CampaignsView },
   { emitter: CampaignEditorEmitter, view: CampaignEditorView },
+  { emitter: SettingsEmitter, view: SettingsView },
+  { emitter: UnitSectionEmitter, view: UnitSectionView },
+  { emitter: HoursSectionEmitter, view: HoursSectionView },
+  { emitter: UsersSectionEmitter, view: UsersSectionView },
+  { emitter: AppearanceSectionEmitter, view: AppearanceSectionView },
+  { emitter: SettingsUserEmitter, view: SettingsUserView },
   { emitter: DashboardEmitter, view: DashboardView },
   { emitter: ScheduleCardEmitter, view: ScheduleCardView },
   { emitter: SalesCardEmitter, view: SalesCardView },

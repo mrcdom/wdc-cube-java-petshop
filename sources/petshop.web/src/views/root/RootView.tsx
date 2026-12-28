@@ -3,7 +3,9 @@
 import { Show, createEffect, createSignal, onCleanup, type Element } from "solid-js"
 import bridge, { type ViewProps } from "@root/bridge"
 import { RootEmitter, type RootState } from "@root/generated/contract/presenter/RootScope"
-import { tm } from "@root/i18n"
+import { applyAppearance } from "@root/appearance"
+import { BROWSER_LANGUAGE, LANGUAGE, tm } from "@root/i18n"
+import { languageOf } from "@root/generated/messages"
 import { type Draw, drawView } from "../draw"
 
 /** How long a notice of an unexpected error stays. */
@@ -26,6 +28,15 @@ export function RootScreen(props: { scope: RootState; draw: Draw }): Element {
     },
   )
   onCleanup(() => clearTimeout(timer))
+  // the reader's appearance: the page applies it; a new language reloads it
+  createEffect(
+    () => s.appearance,
+    (appearance) => {
+      if (appearance) {
+        applyAppearance(appearance, appearance.language ? languageOf(appearance.language) : BROWSER_LANGUAGE, LANGUAGE)
+      }
+    },
+  )
   return (
     <div class="root">
       {props.draw(s.contentViewId)}

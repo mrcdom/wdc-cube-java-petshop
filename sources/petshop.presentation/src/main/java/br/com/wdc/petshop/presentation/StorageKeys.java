@@ -17,4 +17,10 @@ public interface StorageKeys {
 
     /** The concepts' places in the whole catalog's graph ({@code c1:10,20;c2:30,40}), in the persistent storage. */
     String CATEGORY_PLACES = "petshop.categories.places";
+
+    /**
+     * The reader's appearance ({@code theme=dark;density=compact;size=14;family=arial;language=it-IT}), in the persistent
+     * storage; absent: the default. The page reads its language before it connects ({@code Appearances}).
+     */
+    String APPEARANCE = "petshop.appearance";
 }

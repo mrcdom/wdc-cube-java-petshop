@@ -7353,6 +7353,11 @@ public final class Messages {
         return Message.of(PetshopMessages.SETTINGS_HOURS_WEEKDAYS_D6);
     }
 
+    /** The settings could not be loaded. */
+    public static Message settingsLoadFailed() {
+        return Message.of(PetshopMessages.SETTINGS_LOAD_FAILED);
+    }
+
     /** Save */
     public static Message settingsSave() {
         return Message.of(PetshopMessages.SETTINGS_SAVE);
@@ -7398,7 +7403,7 @@ public final class Messages {
         return Message.of(PetshopMessages.SETTINGS_SECTION_UNIT_LABEL);
     }
 
-    /** Name, monthly sales goal and logo of the store selected at the top. */
+    /** Name and monthly sales goal of the store selected at the top. */
     public static Message settingsSectionUnitNote() {
         return Message.of(PetshopMessages.SETTINGS_SECTION_UNIT_NOTE);
     }

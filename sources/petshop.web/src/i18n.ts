@@ -9,10 +9,17 @@ import {
   text,
   translate,
 } from "@root/generated/messages"
+import { storedAppearance } from "@root/appearance"
 import type { Message as WireMessage } from "@root/generated/contract/br/com/wdc/petshop/i18n/Message"
 
-/** The shell's language, from the browser at startup; the server reads the same one through the bridge's locale. */
-export const LANGUAGE: Language = languageOf(typeof navigator !== "undefined" ? navigator.language : undefined)
+/** The browser's language. */
+export const BROWSER_LANGUAGE: Language = languageOf(typeof navigator !== "undefined" ? navigator.language : undefined)
+
+/**
+ * The shell's language, at startup: the one the reader chose (their appearance, kept in the browser), else the
+ * browser's. The server reads the same one through the bridge's locale.
+ */
+export const LANGUAGE: Language = storedAppearance()?.language ? languageOf(storedAppearance()?.language) : BROWSER_LANGUAGE
 
 /** The shell's language's texts: the shell draws after they come (the default language's are always here). */
 export const LANGUAGE_LOADED: Promise<void> = loadLanguage(LANGUAGE)

@@ -1,5 +1,7 @@
 package br.com.wdc.petshop.presentation.presenter;
 
+import java.util.Objects;
+
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
 import br.com.wdc.petshop.i18n.Message;
@@ -30,4 +32,49 @@ public class RootScope extends Scope {
 
     /** Counts the unexpected errors: the view shows a notice each time it changes. Kept, as the message is. */
     public final Prop<Integer> errorSeq = keptProp(0);
+
+    /** The reader's appearance, which the page applies; kept in their browser ({@code Appearances}). */
+    public final Prop<Appearance> appearance = prop();
+
+    /** The reader's appearance: what the page applies */
+    public static final class Appearance {
+
+        /** light, dark or system */
+        public String theme;
+
+        /** comfortable or compact */
+        public String density;
+
+        /** The interface's font size in pixels; 0: the theme's */
+        public Integer fontSize;
+
+        /** theme, arial, verdana, georgia or trebuchet */
+        public String fontFamily;
+
+        /** The language chosen (pt-BR, en-US, it-IT); null: the browser's */
+        public String language;
+
+        public Appearance() {
+        }
+
+        public Appearance(String theme, String density, Integer fontSize, String fontFamily, String language) {
+            this.theme = theme;
+            this.density = density;
+            this.fontSize = fontSize;
+            this.fontFamily = fontFamily;
+            this.language = language;
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            return other instanceof Appearance that && Objects.equals(this.theme, that.theme) && Objects.equals(
+                    this.density, that.density) && Objects.equals(this.fontSize, that.fontSize) && Objects.equals(
+                            this.fontFamily, that.fontFamily) && Objects.equals(this.language, that.language);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(this.theme, this.density, this.fontSize, this.fontFamily, this.language);
+        }
+    }
 }
