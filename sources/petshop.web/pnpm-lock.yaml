@@ -50,6 +50,9 @@ importers:
       cytoscape-edgehandles:
         specifier: 4.0.1
         version: 4.0.1(cytoscape@3.35.0)
+      d3-hierarchy:
+        specifier: 3.1.3
+        version: 3.1.3
       echarts:
         specifier: 6.1.0
         version: 6.1.0
@@ -69,6 +72,9 @@ importers:
       '@types/cytoscape-edgehandles':
         specifier: 4.0.5
         version: 4.0.5
+      '@types/d3-hierarchy':
+        specifier: 3.1.7
+        version: 3.1.7
       happy-dom:
         specifier: ^21.0.4
         version: 21.0.4
@@ -625,6 +631,9 @@ packages:
   '@types/cytoscape-edgehandles@4.0.5':
     resolution: {integrity: sha512-CHgYD/NV90bx+0/w0QjLsi9JYYSh9RlvoklEe2T/5/+zXv1rsXbvQMM4PX5AxqZ9FatQOa/h3zSnAquPfLAuyg==}
 
+  '@types/d3-hierarchy@3.1.7':
+    resolution: {integrity: sha512-tJFtNoYBtRtkNysX1Xq4sxtjK8YgoWUNpIiUee0/jHGRwqvzYxkq0hGVbbOGSz+JgFxxRu4K8nb3YpG3CMARtg==}
+
   '@types/deep-eql@4.0.2':
     resolution: {integrity: sha512-c9h9dVVMigMPc4bwTvC5dxqtqJZwQPePsWjPlpSOnojbor6pGqdk541lfA7AqFQr5pB1BRdq0juY9db81BwyFw==}
 
@@ -805,6 +814,10 @@ packages:
   cytoscape@3.35.0:
     resolution: {integrity: sha512-sMvBIXiGMnhkCaWz2R06FwF/27MNlS+Tqvi17foO9UhnUg3XGZccKjxsvEqQFAQYMSSZmN5SxYzUYlQ0DOJJ3g==}
     engines: {node: '>=0.10'}
+
+  d3-hierarchy@3.1.3:
+    resolution: {integrity: sha512-GRajN5ZcnEwYFWqqdzhG1qJ3+fDg6WWzk47TJg7ePY7yvYAgRfD2r1mUx+wviBOWuCwamCUzjwMSdato43jbGA==}
+    engines: {node: '>=12'}
 
   detect-libc@2.1.2:
     resolution: {integrity: sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==}
@@ -1734,6 +1747,8 @@ snapshots:
     dependencies:
       cytoscape: 3.35.0
 
+  '@types/d3-hierarchy@3.1.7': {}
+
   '@types/deep-eql@4.0.2': {}
 
   '@types/estree@1.0.11': {}
@@ -1842,6 +1857,8 @@ snapshots:
       lodash.throttle: 4.1.1
 
   cytoscape@3.35.0: {}
+
+  d3-hierarchy@3.1.3: {}
 
   detect-libc@2.1.2: {}
 

@@ -107,6 +107,20 @@ import { ScheduleNewView } from "./restricted/schedule/ScheduleNewView"
 import { ScheduleVisitView } from "./restricted/schedule/ScheduleVisitView"
 import { BreedsEmitter } from "@root/generated/contract/presenter/restricted/breeds/BreedsScope"
 import { BreedsView } from "./restricted/breeds/BreedsView"
+import { ReportsEmitter } from "@root/generated/contract/presenter/restricted/reports/ReportsScope"
+import { ReportsView } from "./restricted/reports/ReportsView"
+import { SalesReportEmitter } from "@root/generated/contract/presenter/restricted/reports/SalesReportScope"
+import { SalesReportView } from "./restricted/reports/SalesReportView"
+import { UnitsReportEmitter } from "@root/generated/contract/presenter/restricted/reports/UnitsReportScope"
+import { UnitsReportView } from "./restricted/reports/UnitsReportView"
+import { TreeReportEmitter } from "@root/generated/contract/presenter/restricted/reports/TreeReportScope"
+import { TreeReportView } from "./restricted/reports/TreeReportView"
+import { ServicesReportEmitter } from "@root/generated/contract/presenter/restricted/reports/ServicesReportScope"
+import { ServicesReportView } from "./restricted/reports/ServicesReportView"
+import { ReferralsReportEmitter } from "@root/generated/contract/presenter/restricted/reports/ReferralsReportScope"
+import { ReferralsReportView } from "./restricted/reports/ReferralsReportView"
+import { BasketReportEmitter } from "@root/generated/contract/presenter/restricted/reports/BasketReportScope"
+import { BasketReportView } from "./restricted/reports/BasketReportView"
 import { CashClosingView } from "./restricted/cash/CashClosingView"
 
 export type Registration = { emitter: { readonly CLASS_ID: string }; view: Component<ViewProps> }
@@ -153,6 +167,13 @@ export const VIEWS: Registration[] = [
   { emitter: ScheduleNewEmitter, view: ScheduleNewView },
   { emitter: ScheduleVisitEmitter, view: ScheduleVisitView },
   { emitter: BreedsEmitter, view: BreedsView },
+  { emitter: ReportsEmitter, view: ReportsView },
+  { emitter: SalesReportEmitter, view: SalesReportView },
+  { emitter: UnitsReportEmitter, view: UnitsReportView },
+  { emitter: TreeReportEmitter, view: TreeReportView },
+  { emitter: ServicesReportEmitter, view: ServicesReportView },
+  { emitter: ReferralsReportEmitter, view: ReferralsReportView },
+  { emitter: BasketReportEmitter, view: BasketReportView },
   { emitter: CustomerPetsTabEmitter, view: CustomerPetsTabView },
   { emitter: CustomerHistoryTabEmitter, view: CustomerHistoryTabView },
   { emitter: CustomerDeleteEmitter, view: CustomerDeleteView },

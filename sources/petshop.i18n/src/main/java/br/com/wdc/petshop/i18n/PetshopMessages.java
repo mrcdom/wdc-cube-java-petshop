@@ -1108,6 +1108,7 @@ public final class PetshopMessages {
     public static final String REPORTS_COUNT_PETS = "reports.count.pets";
     public static final String REPORTS_COUNT_REFERRALS = "reports.count.referrals";
     public static final String REPORTS_COUNT_SALES = "reports.count.sales";
+    public static final String REPORTS_LOAD_FAILED = "reports.loadFailed";
     public static final String REPORTS_LOADING = "reports.loading";
     public static final String REPORTS_MONEY_THOUSANDS = "reports.moneyThousands";
     public static final String REPORTS_REFERRALS_GRAPH_ARIA = "reports.referrals.graphAria";
@@ -2615,6 +2616,8 @@ public final class PetshopMessages {
                 return "The 5 highest-revenue products in each top-level category (up to 8, those that sold the most in the period); beside each category, how many customers bought in it.";
             case "reports.count.referrals":
                 return "{count, plural, one {# referral} other {# referrals}}";
+            case "reports.loadFailed":
+                return "Could not load the report.";
             case "reports.referralsSummary":
                 return "{links} among {nodes}; the graph shows the {shown} in the largest networks";
             case "reports.retry":
@@ -6043,6 +6046,8 @@ public final class PetshopMessages {
                 return "I 5 prodotti con pi\u00f9 ricavi in ogni categoria principale (fino a 8, quelle che hanno venduto di pi\u00f9 nel periodo); accanto a ogni categoria, quanti clienti vi hanno comprato.";
             case "reports.count.referrals":
                 return "{count, plural, one {# segnalazione} other {# segnalazioni}}";
+            case "reports.loadFailed":
+                return "Impossibile caricare il report.";
             case "reports.referralsSummary":
                 return "{links} tra {nodes}; nel grafo, le {shown} delle reti pi\u00f9 grandi";
             case "reports.retry":
@@ -9471,6 +9476,8 @@ public final class PetshopMessages {
                 return "Os 5 produtos de maior receita em cada categoria principal (at\u00e9 8, as que mais venderam no per\u00edodo); ao lado de cada categoria, quantos clientes compraram nela.";
             case "reports.count.referrals":
                 return "{count, plural, =1 {# indica\u00e7\u00e3o} other {# indica\u00e7\u00f5es}}";
+            case "reports.loadFailed":
+                return "N\u00e3o foi poss\u00edvel carregar o relat\u00f3rio.";
             case "reports.referralsSummary":
                 return "{links} entre {nodes}; no grafo, as {shown} das maiores redes";
             case "reports.retry":

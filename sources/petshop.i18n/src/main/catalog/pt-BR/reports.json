@@ -12,6 +12,7 @@
   "reports.count.pets": "{count, plural, =1 {# pet} other {# pets}}",
   "reports.count.referrals": "{count, plural, =1 {# indicação} other {# indicações}}",
   "reports.count.sales": "{count, plural, =1 {# venda} other {# vendas}}",
+  "reports.loadFailed": "Não foi possível carregar o relatório.",
   "reports.loading": "Carregando o relatório…",
   "reports.moneyThousands": "R$ {value} mil",
   "reports.referrals.graphAria": "Grafo de indicações: {summary}",

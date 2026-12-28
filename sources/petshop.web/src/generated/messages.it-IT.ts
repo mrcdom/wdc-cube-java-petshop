@@ -1092,6 +1092,7 @@ const texts: Record<string, string> = {
   "reports.count.pets": "{count, plural, one {# animale} other {# animali}}",
   "reports.count.referrals": "{count, plural, one {# segnalazione} other {# segnalazioni}}",
   "reports.count.sales": "{count, plural, one {# vendita} other {# vendite}}",
+  "reports.loadFailed": "Impossibile caricare il report.",
   "reports.loading": "Caricamento del report…",
   "reports.moneyThousands": "R$ {value} mila",
   "reports.referrals.graphAria": "Grafo delle segnalazioni: {summary}",

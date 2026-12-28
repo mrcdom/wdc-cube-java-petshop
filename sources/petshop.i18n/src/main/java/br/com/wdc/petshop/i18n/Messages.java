@@ -5458,6 +5458,11 @@ public final class Messages {
         return Message.of(PetshopMessages.REPORTS_COUNT_SALES, "count", Message.number(count));
     }
 
+    /** Could not load the report. */
+    public static Message reportsLoadFailed() {
+        return Message.of(PetshopMessages.REPORTS_LOAD_FAILED);
+    }
+
     /** Loading the report… */
     public static Message reportsLoading() {
         return Message.of(PetshopMessages.REPORTS_LOADING);

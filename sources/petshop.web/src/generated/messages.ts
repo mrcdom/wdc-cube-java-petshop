@@ -1098,6 +1098,7 @@ export type MessageKey =
   | "reports.count.pets"
   | "reports.count.referrals"
   | "reports.count.sales"
+  | "reports.loadFailed"
   | "reports.loading"
   | "reports.moneyThousands"
   | "reports.referrals.graphAria"
@@ -2789,6 +2790,7 @@ const TEXTS: Partial<Record<Language, Record<string, string>>> = {
     "reports.count.pets": "{count, plural, one {# pet} other {# pets}}",
     "reports.count.referrals": "{count, plural, one {# referral} other {# referrals}}",
     "reports.count.sales": "{count, plural, one {# sale} other {# sales}}",
+    "reports.loadFailed": "Could not load the report.",
     "reports.loading": "Loading the report…",
     "reports.moneyThousands": "R${value}K",
     "reports.referrals.graphAria": "Referral graph: {summary}",
