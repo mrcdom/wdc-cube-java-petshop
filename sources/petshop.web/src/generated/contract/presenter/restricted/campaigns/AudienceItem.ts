@@ -4,6 +4,7 @@ import type { CustomerSituation } from "../../../br/com/wdc/petshop/api/customer
 /** Who a campaign goes to: each part narrows it; none set, every customer */
 export type AudienceItem = {
   speciesId?: string
+  speciesName?: string
   unitId?: number
   marketing?: boolean
   situation?: CustomerSituation

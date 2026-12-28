@@ -15,6 +15,10 @@ import br.com.wdc.petshop.api.pet.PetGet;
 import br.com.wdc.petshop.api.pet.PetQuery;
 import br.com.wdc.petshop.api.pet.PetStructs.AnimalSize;
 import br.com.wdc.petshop.api.pet.PetStructs.Sex;
+import br.com.wdc.petshop.domain.PetshopTransactions;
+import br.com.wdc.petshop.domain.species.Species;
+import br.com.wdc.petshop.domain.species.SpeciesCriteria;
+import br.com.wdc.petshop.domain.species.SpeciesRepository;
 import br.com.wdc.petshop.presentation.component.customerpicker.CustomerPickerScope;
 import br.com.wdc.petshop.presentation.presenter.account.signin.SignInScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedScope;
@@ -141,6 +145,35 @@ public class PetsTest {
         record.onBack.run();
         assertSame(PetListKeys.PLACE, this.app.lastPlace());
         assertEquals("pets-list?pe-species=dog", address());
+    }
+
+    // :: The species are data (D62)
+
+    @Test
+    public void aSpeciesOfTheDatabase_isOffered_andTaken_withNoCodeOfItsOwn() {
+        PetshopTransactions.BEAN.get()
+                .required(_ -> assertTrue(SpeciesRepository.BEAN.get()
+                        .insert(new Species().withId("ferret")
+                                .withName("Ferret"))));
+        try {
+            signIn("carla");
+            var petId = newPetOf(1L, "Pipoca");
+            this.app.flip("pets-detail?pf-pet=" + petId + "&pf-tab=data");
+            var data = (PetDataTabScope) record().tabBody.get();
+            assertTrue(data.speciesOptions.get()
+                    .stream()
+                    .anyMatch(option -> "ferret".equals(option.id) && "Ferret".equals(option.name)));
+            data.onSyncSpecies.run("ferret");
+            assertEquals("ferret", data.speciesId.get());
+            data.onSyncSpecies.run("unicorn");
+            assertEquals("one the pet shop does not have: no change", "ferret", data.speciesId.get());
+            this.app.flip("pets?pe-species=ferret");
+            assertEquals("the address takes it", "pets-list?pe-species=ferret", address());
+        } finally {
+            PetshopTransactions.BEAN.get()
+                    .required(_ -> SpeciesRepository.BEAN.get()
+                            .delete(new SpeciesCriteria().withSpeciesId("ferret")));
+        }
     }
 
     // :: The tabs

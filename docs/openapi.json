@@ -10700,7 +10700,7 @@
         "properties" : {
           "speciesId" : {
             "type" : "string",
-            "description" : "Of the customers with a pet of this species (SPECIES); null: of any"
+            "description" : "Of the customers with a pet of this species (SpeciesQuery); null: of any"
           },
           "unitId" : {
             "type" : "integer",

@@ -3,6 +3,7 @@ import bridge from "@root/bridge"
 import type { CampaignEditorTab } from "./CampaignEditorTab"
 import type { CampaignStatus } from "../../../../br/com/wdc/petshop/api/campaign/CampaignStatus"
 import type { Download } from "../../../../br/com/wdc/framework/cube/Download"
+import type { SpeciesOption } from "../../structs/SpeciesOption"
 import type { CustomerSituation } from "../../../../br/com/wdc/petshop/api/customer/CustomerSituation"
 import type { UnitName } from "../UnitName"
 import type { Recipient } from "./Recipient"
@@ -18,6 +19,7 @@ export type CampaignEditorState = {
   status?: CampaignStatus
   banner?: Download
   species?: string
+  speciesOptions?: SpeciesOption[]
   unitId?: number
   situation?: CustomerSituation
   marketing?: boolean

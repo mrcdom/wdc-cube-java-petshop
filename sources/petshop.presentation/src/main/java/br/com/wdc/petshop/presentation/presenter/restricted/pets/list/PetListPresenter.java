@@ -93,7 +93,7 @@ public class PetListPresenter extends AbstractCubePresenter<PetshopApplication, 
     }
 
     private void onSpecies(String species) {
-        var chosen = species != null && PetsKeys.SPECIES.contains(species) ? species : null;
+        var chosen = species != null && this.app.species(species) != null ? species : null;
         var where = where();
         if (!Objects.equals(chosen, where.species())) {
             moveTo(new PetsWhere(where.search(), chosen, where.size(), 1, where.view()));

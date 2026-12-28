@@ -1378,36 +1378,6 @@ public final class Messages {
         return Message.of(PetshopMessages.CAMPAIGNS_SITUATION_INACTIVE);
     }
 
-    /** Birds */
-    public static Message campaignsSpeciesBird() {
-        return Message.of(PetshopMessages.CAMPAIGNS_SPECIES_BIRD);
-    }
-
-    /** Cats */
-    public static Message campaignsSpeciesCat() {
-        return Message.of(PetshopMessages.CAMPAIGNS_SPECIES_CAT);
-    }
-
-    /** Dogs */
-    public static Message campaignsSpeciesDog() {
-        return Message.of(PetshopMessages.CAMPAIGNS_SPECIES_DOG);
-    }
-
-    /** Fish */
-    public static Message campaignsSpeciesFish() {
-        return Message.of(PetshopMessages.CAMPAIGNS_SPECIES_FISH);
-    }
-
-    /** Reptiles */
-    public static Message campaignsSpeciesReptile() {
-        return Message.of(PetshopMessages.CAMPAIGNS_SPECIES_REPTILE);
-    }
-
-    /** Rodents and rabbits */
-    public static Message campaignsSpeciesRodent() {
-        return Message.of(PetshopMessages.CAMPAIGNS_SPECIES_RODENT);
-    }
-
     /** Draft */
     public static Message campaignsStatusDraft() {
         return Message.of(PetshopMessages.CAMPAIGNS_STATUS_DRAFT);
@@ -3736,36 +3706,6 @@ public final class Messages {
     /** Giant */
     public static Message petsSizesXl() {
         return Message.of(PetshopMessages.PETS_SIZES_XL);
-    }
-
-    /** Bird */
-    public static Message petsSpeciesBird() {
-        return Message.of(PetshopMessages.PETS_SPECIES_BIRD);
-    }
-
-    /** Cat */
-    public static Message petsSpeciesCat() {
-        return Message.of(PetshopMessages.PETS_SPECIES_CAT);
-    }
-
-    /** Dog */
-    public static Message petsSpeciesDog() {
-        return Message.of(PetshopMessages.PETS_SPECIES_DOG);
-    }
-
-    /** Fish */
-    public static Message petsSpeciesFish() {
-        return Message.of(PetshopMessages.PETS_SPECIES_FISH);
-    }
-
-    /** Reptile */
-    public static Message petsSpeciesReptile() {
-        return Message.of(PetshopMessages.PETS_SPECIES_REPTILE);
-    }
-
-    /** Rodents and rabbits */
-    public static Message petsSpeciesRodent() {
-        return Message.of(PetshopMessages.PETS_SPECIES_RODENT);
     }
 
     /** Mixed breed */

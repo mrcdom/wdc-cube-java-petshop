@@ -10,6 +10,8 @@ import br.com.wdc.framework.commons.log.Log;
 import br.com.wdc.framework.cube.CubePlace;
 import br.com.wdc.framework.cube.Dialogs;
 import br.com.wdc.framework.cube.session.SessionApplication;
+import br.com.wdc.petshop.api.pet.SpeciesQuery;
+import br.com.wdc.petshop.api.pet.SpeciesQuery.SpeciesRow;
 import br.com.wdc.petshop.api.profile.ProfileQuery;
 import br.com.wdc.petshop.api.profile.ProfileQuery.Profile;
 import br.com.wdc.petshop.api.user.UserStructs;
@@ -140,6 +142,9 @@ public abstract class PetshopApplication extends SessionApplication {
     /** Who is signed in, as the pet shop knows them; {@code null} without a session. */
     private Profile profile;
 
+    /** The species, read with the profile: no action changes them, and a new language reloads the page. */
+    private List<SpeciesRow> species = List.of();
+
     /**
      * @param actionsOf what makes the runner of the application's actions: in the server's process (a remote view),
      *                  or over REST (an application outside the server)
@@ -170,6 +175,20 @@ public abstract class PetshopApplication extends SessionApplication {
     /** Who is signed in: their profile, avatar and units; {@code null} without a session. */
     public Profile getProfile() {
         return this.profile;
+    }
+
+    /** The species the pet shop has, in the page's language; none without a session (pet shop D62). */
+    public List<SpeciesRow> species() {
+        return this.species;
+    }
+
+    /** The species {@code id}; {@code null} for one the pet shop does not have. */
+    public SpeciesRow species(String id) {
+        return this.species.stream()
+                .filter(each -> each.id()
+                        .equals(id))
+                .findFirst()
+                .orElse(null);
     }
 
     /** Reads again who is signed in: after a save of what the profile shows (their name, a unit's name, their units). */
@@ -205,6 +224,9 @@ public abstract class PetshopApplication extends SessionApplication {
         this.profile = this.actions()
                 .run(new ProfileQuery())
                 .profile();
+        this.species = this.actions()
+                .run(new SpeciesQuery())
+                .species();
     }
 
     /**
@@ -226,6 +248,7 @@ public abstract class PetshopApplication extends SessionApplication {
     @Override
     protected void sessionEnded(SessionEnd how) {
         this.profile = null;
+        this.species = List.of();
         if (how == SessionEnd.LOST) {
             new SignInKeys(this).withSessionExpired(true)
                     .flip();

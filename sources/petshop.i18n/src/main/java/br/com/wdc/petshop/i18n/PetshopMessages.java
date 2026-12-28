@@ -292,12 +292,6 @@ public final class PetshopMessages {
     public static final String CAMPAIGNS_SITUATION_ACTIVE = "campaigns.situation.active";
     public static final String CAMPAIGNS_SITUATION_DEBTOR = "campaigns.situation.debtor";
     public static final String CAMPAIGNS_SITUATION_INACTIVE = "campaigns.situation.inactive";
-    public static final String CAMPAIGNS_SPECIES_BIRD = "campaigns.species.bird";
-    public static final String CAMPAIGNS_SPECIES_CAT = "campaigns.species.cat";
-    public static final String CAMPAIGNS_SPECIES_DOG = "campaigns.species.dog";
-    public static final String CAMPAIGNS_SPECIES_FISH = "campaigns.species.fish";
-    public static final String CAMPAIGNS_SPECIES_REPTILE = "campaigns.species.reptile";
-    public static final String CAMPAIGNS_SPECIES_RODENT = "campaigns.species.rodent";
     public static final String CAMPAIGNS_STATUS_DRAFT = "campaigns.status.draft";
     public static final String CAMPAIGNS_STATUS_SCHEDULED = "campaigns.status.scheduled";
     public static final String CAMPAIGNS_STATUS_SENT = "campaigns.status.sent";
@@ -764,12 +758,6 @@ public final class PetshopMessages {
     public static final String PETS_SIZES_M = "pets.sizes.m";
     public static final String PETS_SIZES_S = "pets.sizes.s";
     public static final String PETS_SIZES_XL = "pets.sizes.xl";
-    public static final String PETS_SPECIES_BIRD = "pets.species.bird";
-    public static final String PETS_SPECIES_CAT = "pets.species.cat";
-    public static final String PETS_SPECIES_DOG = "pets.species.dog";
-    public static final String PETS_SPECIES_FISH = "pets.species.fish";
-    public static final String PETS_SPECIES_REPTILE = "pets.species.reptile";
-    public static final String PETS_SPECIES_RODENT = "pets.species.rodent";
     public static final String PETS_SRD = "pets.srd";
     public static final String PETS_SUMMARY_LABELS_ALLERGIES = "pets.summary.labels.allergies";
     public static final String PETS_SUMMARY_LABELS_BIRTH = "pets.summary.labels.birth";
@@ -1944,8 +1932,6 @@ public final class PetshopMessages {
                 return "Loading\u2026";
             case "campaigns.list.pendingAudience":
                 return "audience calculated when scheduling";
-            case "campaigns.species.cat":
-                return "Cats";
             case "campaigns.status.draft":
                 return "Draft";
             case "cash.closing.next":
@@ -2076,8 +2062,6 @@ public final class PetshopMessages {
                 return "Vaccines";
             case "pets.record.tabs.weight":
                 return "Weight";
-            case "pets.species.rodent":
-                return "Rodents and rabbits";
             case "pets.summary.noVaccines":
                 return "no vaccines recorded";
             case "pets.vaccines.count":
@@ -2416,8 +2400,6 @@ public final class PetshopMessages {
                 return "{count, plural, one {Test email sent to 1 owner (simulated).} other {Test email sent to # owners (simulated).}}";
             case "campaigns.situation.inactive":
                 return "Inactive (no visit in 6 months)";
-            case "campaigns.species.rodent":
-                return "Rodents and rabbits";
             case "cash.closed":
                 return "Closed";
             case "cash.closing.acknowledge":
@@ -2548,8 +2530,6 @@ public final class PetshopMessages {
                 return "Could not load the pet. {reason}";
             case "pets.record.notFound":
                 return "This pet does not exist (maybe it was deleted).";
-            case "pets.species.fish":
-                return "Fish";
             case "pets.srd":
                 return "Mixed breed";
             case "pets.summary.labels.birth":
@@ -2950,8 +2930,6 @@ public final class PetshopMessages {
                 return "New campaign";
             case "campaigns.list.recipients":
                 return "{count, plural, one {1 recipient} other {{total} recipients}}";
-            case "campaigns.species.fish":
-                return "Fish";
             case "campaigns.statusFilter.scheduled":
                 return "Scheduled";
             case "cash.closing.back":
@@ -3072,8 +3050,6 @@ public final class PetshopMessages {
                 return "Large";
             case "pets.sizes.s":
                 return "Small";
-            case "pets.species.dog":
-                return "Dog";
             case "pets.summary.labels.allergies":
                 return "Allergies";
             case "pets.summary.labels.coat":
@@ -3418,8 +3394,6 @@ public final class PetshopMessages {
                 return "Saving\u2026";
             case "campaigns.editor.tabContent":
                 return "Content";
-            case "campaigns.species.dog":
-                return "Dogs";
             case "campaigns.status.scheduled":
                 return "Scheduled";
             case "cash.closing.countedPrefix":
@@ -4376,8 +4350,6 @@ public final class PetshopMessages {
                 return "Try again";
             case "campaigns.situation.active":
                 return "Active";
-            case "campaigns.species.reptile":
-                return "Reptiles";
             case "campaigns.statusFilter.draft":
                 return "Drafts";
             case "cash.byMethod":
@@ -4506,8 +4478,6 @@ public final class PetshopMessages {
                 return "Saving\u2026";
             case "pets.sizeCodes.m":
                 return "M";
-            case "pets.species.bird":
-                return "Bird";
             case "pets.summary.neutered":
                 return " (neutered)";
             case "pets.summary.next":
@@ -4888,8 +4858,6 @@ public final class PetshopMessages {
                 return "No campaigns with this status.";
             case "campaigns.list.statusLabel":
                 return "Status";
-            case "campaigns.species.bird":
-                return "Birds";
             case "campaigns.statusFilter.all":
                 return "All";
             case "campaigns.statusFilter.sent":
@@ -5038,10 +5006,6 @@ public final class PetshopMessages {
                 return "{size} size";
             case "pets.record.tabs.medicalNotes":
                 return "Medical record";
-            case "pets.species.cat":
-                return "Cat";
-            case "pets.species.reptile":
-                return "Reptile";
             case "pets.summary.labels.size":
                 return "Size";
             case "pets.summary.nextAt":
@@ -5434,8 +5398,6 @@ public final class PetshopMessages {
                 return "Caricamento\u2026";
             case "campaigns.list.pendingAudience":
                 return "pubblico calcolato alla programmazione";
-            case "campaigns.species.cat":
-                return "Gatti";
             case "campaigns.status.draft":
                 return "Bozza";
             case "cash.closing.next":
@@ -5566,8 +5528,6 @@ public final class PetshopMessages {
                 return "Vaccini";
             case "pets.record.tabs.weight":
                 return "Peso";
-            case "pets.species.rodent":
-                return "Roditori e conigli";
             case "pets.summary.noVaccines":
                 return "nessun vaccino registrato";
             case "pets.vaccines.count":
@@ -5906,8 +5866,6 @@ public final class PetshopMessages {
                 return "{count, plural, one {E-mail di prova inviata a 1 proprietario (simulato).} other {E-mail di prova inviata a # proprietari (simulato).}}";
             case "campaigns.situation.inactive":
                 return "Inattivi (nessuna visita da 6 mesi)";
-            case "campaigns.species.rodent":
-                return "Roditori e conigli";
             case "cash.closed":
                 return "Chiusa";
             case "cash.closing.acknowledge":
@@ -6038,8 +5996,6 @@ public final class PetshopMessages {
                 return "Impossibile caricare l\u2019animale. {reason}";
             case "pets.record.notFound":
                 return "Questo animale non esiste (forse \u00e8 stato eliminato).";
-            case "pets.species.fish":
-                return "Pesce";
             case "pets.srd":
                 return "Meticcio";
             case "pets.summary.labels.birth":
@@ -6440,8 +6396,6 @@ public final class PetshopMessages {
                 return "Nuova campagna";
             case "campaigns.list.recipients":
                 return "{count, plural, one {1 destinatario} other {{total} destinatari}}";
-            case "campaigns.species.fish":
-                return "Pesci";
             case "campaigns.statusFilter.scheduled":
                 return "Programmate";
             case "cash.closing.back":
@@ -6562,8 +6516,6 @@ public final class PetshopMessages {
                 return "Grande";
             case "pets.sizes.s":
                 return "Piccola";
-            case "pets.species.dog":
-                return "Cane";
             case "pets.summary.labels.allergies":
                 return "Allergie";
             case "pets.summary.labels.coat":
@@ -6908,8 +6860,6 @@ public final class PetshopMessages {
                 return "Salvataggio\u2026";
             case "campaigns.editor.tabContent":
                 return "Contenuto";
-            case "campaigns.species.dog":
-                return "Cani";
             case "campaigns.status.scheduled":
                 return "Programmata";
             case "cash.closing.countedPrefix":
@@ -7866,8 +7816,6 @@ public final class PetshopMessages {
                 return "Riprova";
             case "campaigns.situation.active":
                 return "Attivi";
-            case "campaigns.species.reptile":
-                return "Rettili";
             case "campaigns.statusFilter.draft":
                 return "Bozze";
             case "cash.byMethod":
@@ -7996,8 +7944,6 @@ public final class PetshopMessages {
                 return "Salvataggio\u2026";
             case "pets.sizeCodes.m":
                 return "M";
-            case "pets.species.bird":
-                return "Uccello";
             case "pets.summary.neutered":
                 return " (sterilizzato)";
             case "pets.summary.next":
@@ -8378,8 +8324,6 @@ public final class PetshopMessages {
                 return "Nessuna campagna in questo stato.";
             case "campaigns.list.statusLabel":
                 return "Stato";
-            case "campaigns.species.bird":
-                return "Uccelli";
             case "campaigns.statusFilter.all":
                 return "Tutte";
             case "campaigns.statusFilter.sent":
@@ -8528,10 +8472,6 @@ public final class PetshopMessages {
                 return "taglia {size}";
             case "pets.record.tabs.medicalNotes":
                 return "Cartella clinica";
-            case "pets.species.cat":
-                return "Gatto";
-            case "pets.species.reptile":
-                return "Rettile";
             case "pets.summary.labels.size":
                 return "Taglia";
             case "pets.summary.nextAt":
@@ -8924,8 +8864,6 @@ public final class PetshopMessages {
                 return "Carregando\u2026";
             case "campaigns.list.pendingAudience":
                 return "p\u00fablico calculado ao agendar";
-            case "campaigns.species.cat":
-                return "Gatos";
             case "campaigns.status.draft":
                 return "Rascunho";
             case "cash.closing.next":
@@ -9056,8 +8994,6 @@ public final class PetshopMessages {
                 return "Vacinas";
             case "pets.record.tabs.weight":
                 return "Peso";
-            case "pets.species.rodent":
-                return "Roedores e coelhos";
             case "pets.summary.noVaccines":
                 return "sem vacinas registradas";
             case "pets.vaccines.count":
@@ -9396,8 +9332,6 @@ public final class PetshopMessages {
                 return "{count, plural, =1 {E-mail de teste enviado para 1 tutor (simulado).} other {E-mail de teste enviado para # tutores (simulado).}}";
             case "campaigns.situation.inactive":
                 return "Inativos (sem visita h\u00e1 6 meses)";
-            case "campaigns.species.rodent":
-                return "Roedores e coelhos";
             case "cash.closed":
                 return "Fechado";
             case "cash.closing.acknowledge":
@@ -9528,8 +9462,6 @@ public final class PetshopMessages {
                 return "N\u00e3o foi poss\u00edvel carregar o pet. {reason}";
             case "pets.record.notFound":
                 return "Este pet n\u00e3o existe (talvez tenha sido exclu\u00eddo).";
-            case "pets.species.fish":
-                return "Peixe";
             case "pets.srd":
                 return "SRD";
             case "pets.summary.labels.birth":
@@ -9930,8 +9862,6 @@ public final class PetshopMessages {
                 return "Nova campanha";
             case "campaigns.list.recipients":
                 return "{count, plural, =1 {1 destinat\u00e1rio} other {{total} destinat\u00e1rios}}";
-            case "campaigns.species.fish":
-                return "Peixes";
             case "campaigns.statusFilter.scheduled":
                 return "Agendadas";
             case "cash.closing.back":
@@ -10052,8 +9982,6 @@ public final class PetshopMessages {
                 return "Grande";
             case "pets.sizes.s":
                 return "Pequeno";
-            case "pets.species.dog":
-                return "C\u00e3o";
             case "pets.summary.labels.allergies":
                 return "Alergias";
             case "pets.summary.labels.coat":
@@ -10398,8 +10326,6 @@ public final class PetshopMessages {
                 return "Gravando\u2026";
             case "campaigns.editor.tabContent":
                 return "Conte\u00fado";
-            case "campaigns.species.dog":
-                return "C\u00e3es";
             case "campaigns.status.scheduled":
                 return "Agendada";
             case "cash.closing.countedPrefix":
@@ -11356,8 +11282,6 @@ public final class PetshopMessages {
                 return "Tentar de novo";
             case "campaigns.situation.active":
                 return "Ativos";
-            case "campaigns.species.reptile":
-                return "R\u00e9pteis";
             case "campaigns.statusFilter.draft":
                 return "Rascunhos";
             case "cash.byMethod":
@@ -11486,8 +11410,6 @@ public final class PetshopMessages {
                 return "Salvando\u2026";
             case "pets.sizeCodes.m":
                 return "M";
-            case "pets.species.bird":
-                return "Ave";
             case "pets.summary.neutered":
                 return " (castrado)";
             case "pets.summary.next":
@@ -11868,8 +11790,6 @@ public final class PetshopMessages {
                 return "Nenhuma campanha nesta situa\u00e7\u00e3o.";
             case "campaigns.list.statusLabel":
                 return "Situa\u00e7\u00e3o";
-            case "campaigns.species.bird":
-                return "Aves";
             case "campaigns.statusFilter.all":
                 return "Todas";
             case "campaigns.statusFilter.sent":
@@ -12018,10 +11938,6 @@ public final class PetshopMessages {
                 return "porte {size}";
             case "pets.record.tabs.medicalNotes":
                 return "Prontu\u00e1rio";
-            case "pets.species.cat":
-                return "Gato";
-            case "pets.species.reptile":
-                return "R\u00e9ptil";
             case "pets.summary.labels.size":
                 return "Porte";
             case "pets.summary.nextAt":

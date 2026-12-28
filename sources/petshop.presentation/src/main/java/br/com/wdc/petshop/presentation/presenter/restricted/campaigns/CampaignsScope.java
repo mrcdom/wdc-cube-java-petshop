@@ -92,6 +92,9 @@ public class CampaignsScope extends Scope {
         /** Of the customers with a pet of this species; null: of any */
         public String speciesId;
 
+        /** The species' name, in the page's language; empty for any */
+        public String speciesName;
+
         /** Of the customers of this unit; null: of any */
         public Long unitId;
 
@@ -104,8 +107,10 @@ public class CampaignsScope extends Scope {
         public AudienceItem() {
         }
 
-        public AudienceItem(String speciesId, Long unitId, Boolean marketing, CustomerSituation situation) {
+        public AudienceItem(String speciesId, String speciesName, Long unitId, Boolean marketing,
+                CustomerSituation situation) {
             this.speciesId = speciesId;
+            this.speciesName = speciesName;
             this.unitId = unitId;
             this.marketing = marketing;
             this.situation = situation;
@@ -113,14 +118,15 @@ public class CampaignsScope extends Scope {
 
         @Override
         public boolean equals(Object other) {
-            return other instanceof AudienceItem that && Objects.equals(this.speciesId, that.speciesId) && Objects
+            return other instanceof AudienceItem that && Objects.equals(this.speciesId, that.speciesId) && Objects.equals(
+                    this.speciesName, that.speciesName) && Objects
                     .equals(this.unitId, that.unitId) && Objects.equals(this.marketing, that.marketing) && Objects
                             .equals(this.situation, that.situation);
         }
 
         @Override
         public int hashCode() {
-            return Objects.hash(this.speciesId, this.unitId, this.marketing, this.situation);
+            return Objects.hash(this.speciesId, this.speciesName, this.unitId, this.marketing, this.situation);
         }
     }
 

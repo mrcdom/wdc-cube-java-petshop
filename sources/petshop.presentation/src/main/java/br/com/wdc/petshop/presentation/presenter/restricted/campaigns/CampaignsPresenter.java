@@ -122,10 +122,13 @@ public class CampaignsPresenter extends AbstractCubePresenter<PetshopApplication
                 .toList());
     }
 
-    private static AudienceItem audienceOf(Audience audience) {
-        return audience == null ? new AudienceItem()
-                : new AudienceItem(audience.speciesId(), audience.unitId(), audience.marketing(), audience
-                        .situation());
+    private AudienceItem audienceOf(Audience audience) {
+        if (audience == null) {
+            return new AudienceItem();
+        }
+        var species = audience.speciesId() == null ? null : this.app.species(audience.speciesId());
+        return new AudienceItem(audience.speciesId(), species == null ? "" : species.name(), audience.unitId(),
+                audience.marketing(), audience.situation());
     }
 
     private void failed(Exception caught) {

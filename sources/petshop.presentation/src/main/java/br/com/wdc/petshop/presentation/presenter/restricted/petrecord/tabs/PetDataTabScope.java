@@ -12,6 +12,7 @@ import br.com.wdc.framework.cube.Scope;
 import br.com.wdc.petshop.api.pet.PetStructs.AnimalSize;
 import br.com.wdc.petshop.api.pet.PetStructs.Sex;
 import br.com.wdc.petshop.i18n.Message;
+import br.com.wdc.petshop.presentation.presenter.restricted.structs.SpeciesOption;
 
 /**
  * The pet record's Data tab: the registration of a new pet, or the pet's, changed in place. What the user types comes
@@ -29,8 +30,11 @@ public class PetDataTabScope extends Scope {
 
     public final Prop<String> name = prop("");
 
-    /** One of the species (dog, cat...). */
-    public final Prop<String> speciesId = prop("dog");
+    /** One of {@link #speciesOptions}. */
+    public final Prop<String> speciesId = prop();
+
+    /** The species the pet shop has. */
+    public final Prop<List<SpeciesOption>> speciesOptions = prop(List.of());
 
     /** The breed, one of {@link #breeds}; {@code null}: mixed breed. */
     public final Prop<Long> breedId = prop();

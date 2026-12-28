@@ -9,9 +9,8 @@ function textOr(key: string, fallback: string): string {
   return text === key ? fallback : text
 }
 
-/** A species by its id (dog, cat...), its name from the actions when it is not one of the catalog's. */
-export const speciesLabel = (id: string | undefined, name?: string) =>
-  name || (id ? textOr(`pets.species.${id}`, id) : "")
+/** A species by its name, which the presentation brings from the pet shop's species (D62); its id when none. */
+export const speciesLabel = (id: string | undefined, name?: string) => name || id || ""
 
 /** M or F. */
 export const sexLabel = (code: string | undefined) => (code ? textOr(`pets.sexes.${code.toLowerCase()}`, code) : "")
@@ -37,9 +36,6 @@ export function kindLabel(pet: { speciesId?: string; speciesName?: string; breed
 export function detailLabel(pet: { sex?: string; birth?: string | null }): string {
   return [sexLabel(pet.sex), ageLabel(pet.birth)].filter(Boolean).join(" · ")
 }
-
-/** The species, in the filter's order. */
-export const SPECIES = ["dog", "cat", "bird", "rodent", "reptile", "fish"] as const
 
 /** The sizes, from the smallest. */
 export const SIZES = Object.values(AnimalSize)

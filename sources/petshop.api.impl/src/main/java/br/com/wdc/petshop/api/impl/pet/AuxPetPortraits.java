@@ -131,7 +131,7 @@ final class AuxPetPortraits {
                         + "<path d=\"M70 140 l-10 30 M110 136 l-6 34 M140 140 l8 30\" stroke=\"" + dark
                         + "\" stroke-width=\"8\" stroke-linecap=\"round\"/><circle cx=\"90\" cy=\"134\" r=\"5\" fill=\""
                         + dark + "\"/><circle cx=\"124\" cy=\"128\" r=\"5\" fill=\"" + dark + "\"/>";
-        default -> body = "<path d=\"M170 120 L214 84 L214 156Z\" fill=\"" + dark
+        case "fish" -> body = "<path d=\"M170 120 L214 84 L214 156Z\" fill=\"" + dark
                 + "\"/><ellipse cx=\"116\" cy=\"120\" rx=\"66\" ry=\"44\" fill=\"" + fur + "\"/>"
                 + "<path d=\"M100 78 q20 -26 40 2\" fill=\"" + dark
                 + "\"/><circle cx=\"80\" cy=\"110\" r=\"8\" fill=\"#222\"/>"
@@ -140,6 +140,12 @@ final class AuxPetPortraits {
                 + "\" stroke-width=\"4\" fill=\"none\"/>"
                 + "<circle cx=\"40\" cy=\"70\" r=\"6\" fill=\"#fff\" opacity=\".7\"/>"
                 + "<circle cx=\"30\" cy=\"50\" r=\"4\" fill=\"#fff\" opacity=\".7\"/>";
+        // a species with no drawing of its own (the species are data, pet shop D62): a paw
+        default -> body = "<ellipse cx=\"120\" cy=\"150\" rx=\"46\" ry=\"38\" fill=\"" + fur + "\"/>"
+                + "<ellipse cx=\"70\" cy=\"100\" rx=\"16\" ry=\"21\" fill=\"" + fur + "\"/>"
+                + "<ellipse cx=\"102\" cy=\"76\" rx=\"16\" ry=\"22\" fill=\"" + fur + "\"/>"
+                + "<ellipse cx=\"138\" cy=\"76\" rx=\"16\" ry=\"22\" fill=\"" + fur + "\"/>"
+                + "<ellipse cx=\"170\" cy=\"100\" rx=\"16\" ry=\"21\" fill=\"" + fur + "\"/>";
         }
         var title = escape(name == null ? "" : name);
         return "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 240 240\" width=\"240\" height=\"240\" "

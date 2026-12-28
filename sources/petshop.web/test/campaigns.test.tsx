@@ -9,8 +9,8 @@ import { CampaignEditorTab } from "@root/generated/contract/presenter/restricted
 
 describe("the campaigns' words", () => {
   test("word an audience and a status", () => {
-    expect(describeAudience({ speciesId: "cat", unitId: 1, situation: "ACTIVE", marketing: true }, () => "São Paulo")).toBe(
-      `${t("campaigns.species.cat")} · São Paulo · ${t("campaigns.situation.active").toLowerCase()} · ${t("campaigns.audience.marketingOnly")}`,
+    expect(describeAudience({ speciesId: "cat", speciesName: "Gato", unitId: 1, situation: "ACTIVE", marketing: true }, () => "São Paulo")).toBe(
+      `Gato · São Paulo · ${t("campaigns.situation.active").toLowerCase()} · ${t("campaigns.audience.marketingOnly")}`,
     )
     expect(describeAudience({}, () => undefined)).toBe(t("campaigns.audience.allOwners"))
     expect(statusLabel("SCHEDULED")).toBe(t("campaigns.status.scheduled"))

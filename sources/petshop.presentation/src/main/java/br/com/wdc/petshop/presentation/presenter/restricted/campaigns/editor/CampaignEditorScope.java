@@ -13,6 +13,7 @@ import br.com.wdc.petshop.api.campaign.CampaignStructs.CampaignStatus;
 import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerSituation;
 import br.com.wdc.petshop.i18n.Message;
 import br.com.wdc.petshop.presentation.presenter.restricted.campaigns.CampaignsScope.UnitName;
+import br.com.wdc.petshop.presentation.presenter.restricted.structs.SpeciesOption;
 
 /**
  * A campaign's editor ({@link CampaignEditorPresenter}), in a dialog: the content (the title and the e-mail), the
@@ -42,6 +43,9 @@ public class CampaignEditorScope extends Scope {
 
     /** The audience: a species, a unit, a situation ({@code null}: any), and only who takes e-mail. */
     public final Prop<String> species = prop();
+
+    /** The species the pet shop has, for the audience's. */
+    public final Prop<List<SpeciesOption>> speciesOptions = prop(List.of());
 
     public final Prop<Long> unitId = prop();
 

@@ -2,6 +2,7 @@ package br.com.wdc.petshop.presentation.presenter.restricted.petrecord.tabs;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Supplier;
@@ -21,6 +22,7 @@ import br.com.wdc.petshop.api.pet.PetStructs.PetFields;
 import br.com.wdc.petshop.api.pet.PetStructs.PetRow;
 import br.com.wdc.petshop.api.pet.PetStructs.Sex;
 import br.com.wdc.petshop.api.pet.PetUpdate;
+import br.com.wdc.petshop.api.pet.SpeciesQuery.SpeciesRow;
 import br.com.wdc.petshop.i18n.Message;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
@@ -29,7 +31,7 @@ import br.com.wdc.petshop.presentation.component.customerpicker.CustomerPickerPr
 import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.PetRecordPresenter;
 import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.PetRecordTab;
 import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.tabs.PetDataTabScope.BreedChoice;
-import br.com.wdc.petshop.presentation.presenter.restricted.pets.PetsKeys;
+import br.com.wdc.petshop.presentation.presenter.restricted.structs.SpeciesOption;
 
 /**
  * The pet record's Data tab: the registration of a new pet (its customer the mount's, or chosen in the picker) or the
@@ -72,6 +74,10 @@ public class PetDataTabPresenter extends ChildPresenter<PetshopApplication, PetR
                 () -> pickCustomer(null), () -> null));
         this.picker.scope.caption.set(Messages.petsDataOwner());
         s.readOnly.set(!PetStructs.WRITERS.contains(owner.profile()));
+        s.speciesOptions.set(this.app.species()
+                .stream()
+                .map(SpeciesOption::of)
+                .toList());
         s.onSyncName.bind(this::onSyncName);
         s.onSyncSpecies.bind(this::onSyncSpecies);
         s.onSyncBreed.bind(this::onSyncBreed);
@@ -145,7 +151,7 @@ public class PetDataTabPresenter extends ChildPresenter<PetshopApplication, PetR
 
     /** Another species: its breeds, and no breed chosen. */
     private void onSyncSpecies(String species) {
-        if (species == null || !PetsKeys.SPECIES.contains(species) || species.equals(this.scope.speciesId.get())) {
+        if (species == null || this.app.species(species) == null || species.equals(this.scope.speciesId.get())) {
             return;
         }
         changing(() -> {
@@ -350,7 +356,7 @@ public class PetDataTabPresenter extends ChildPresenter<PetshopApplication, PetR
     private void clear() {
         var s = this.scope;
         s.name.set("");
-        s.speciesId.set("dog");
+        s.speciesId.set(usualSpecies());
         s.breedId.set(null);
         s.size.set(AnimalSize.M);
         s.sex.set(Sex.M);
@@ -367,5 +373,14 @@ public class PetDataTabPresenter extends ChildPresenter<PetshopApplication, PetR
     private static String cut(String text, int max) {
         var value = text == null ? "" : text;
         return value.length() > max ? value.substring(0, max) : value;
+    }
+
+    /** A new pet's species: the one most of the pets are; none without species. */
+    private String usualSpecies() {
+        return this.app.species()
+                .stream()
+                .max(Comparator.comparingLong(SpeciesRow::petCount))
+                .map(SpeciesRow::id)
+                .orElse(null);
     }
 }

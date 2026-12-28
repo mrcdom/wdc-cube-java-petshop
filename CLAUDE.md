@@ -64,6 +64,10 @@ only what is the pet shop's own.
   enum in the address goes by its name (`RootKeys.codeOf`). A view takes the values from the generated contract
   (`Object.values(X)`, `X.CONST`), never a list of strings, and builds a catalog key with `segmentOf(name)`
   (`i18n.ts`).
+- **The species are data** (D62): the rows of `EN_SPECIES`, with their translated names, the one source. The
+  application reads them with the profile (`PetshopApplication.species()`); a screen offers them as `SpeciesOption`
+  and checks a choice against them, and the views word one by its name. No list of species in the code, and no
+  catalog key per species.
 - **Translated texts** (`TranslatedColumns`): three columns, `NAME` (English, the default), `NAME_PT` and `NAME_IT`.
   A read and a criterion take the ambient's language, falling back to the default. A write goes to the language's
   column, and a new record also fills the default.

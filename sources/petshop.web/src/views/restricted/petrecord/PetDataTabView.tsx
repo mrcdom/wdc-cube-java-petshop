@@ -6,7 +6,7 @@ import { PetDataTabEmitter, type PetDataTabState } from "@root/generated/contrac
 import { Button, Checkbox, DateField, Fieldset, RadioGroup, Select, TextField } from "@root/components/ui"
 import { t, tm } from "@root/i18n"
 import { type Draw, drawView } from "../../draw"
-import { SIZES, SPECIES, sexLabel, sizeCodeLabel, sizeLabel, speciesLabel } from "../pets/labels"
+import { SIZES, sexLabel, sizeCodeLabel, sizeLabel } from "../pets/labels"
 import Sel from "./pet-record-sel"
 
 export type PetDataTabEvents = Pick<
@@ -86,7 +86,7 @@ export function PetDataTabScreen(props: { scope: PetDataTabState; send: PetDataT
           <Select
             class={Sel.formSpan4}
             label={t("pets.data.species")}
-            options={SPECIES.map((id) => ({ value: id, label: speciesLabel(id) }))}
+            options={(s.speciesOptions ?? []).map((species) => ({ value: species.id ?? "", label: species.name ?? "" }))}
             value={s.speciesId}
             onChange={(value) => send.onSyncSpecies(value)}
             disabled={s.readOnly}

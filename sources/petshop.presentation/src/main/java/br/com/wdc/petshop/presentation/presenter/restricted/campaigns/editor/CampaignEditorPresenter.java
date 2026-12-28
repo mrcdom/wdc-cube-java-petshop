@@ -12,7 +12,6 @@ import br.com.wdc.petshop.api.campaign.CampaignAudienceCount;
 import br.com.wdc.petshop.api.campaign.CampaignCreate;
 import br.com.wdc.petshop.api.campaign.CampaignDelete;
 import br.com.wdc.petshop.api.campaign.CampaignGet;
-import br.com.wdc.petshop.api.campaign.CampaignStructs;
 import br.com.wdc.petshop.api.campaign.CampaignStructs.Audience;
 import br.com.wdc.petshop.api.campaign.CampaignStructs.CampaignFields;
 import br.com.wdc.petshop.api.campaign.CampaignStructs.CampaignRow;
@@ -27,6 +26,7 @@ import br.com.wdc.petshop.presentation.presenter.restricted.campaigns.CampaignsK
 import br.com.wdc.petshop.presentation.presenter.restricted.campaigns.CampaignsPresenter;
 import br.com.wdc.petshop.presentation.presenter.restricted.campaigns.CampaignsScope.UnitName;
 import br.com.wdc.petshop.presentation.presenter.restricted.campaigns.editor.CampaignEditorScope.Recipient;
+import br.com.wdc.petshop.presentation.presenter.restricted.structs.SpeciesOption;
 
 /**
  * A campaign's editor, in a dialog over the list. The campaign and the tab go in the address; what is half typed does
@@ -79,6 +79,10 @@ public class CampaignEditorPresenter extends AbstractCubePresenter<PetshopApplic
                             .stream()
                             .map(unit -> new UnitName(unit.id(), unit.name()))
                             .toList());
+            s.speciesOptions.set(this.app.species()
+                    .stream()
+                    .map(SpeciesOption::of)
+                    .toList());
         }
         s.tab.set(keys.tab());
         s.campaignId.set(keys.campaign());
@@ -196,7 +200,7 @@ public class CampaignEditorPresenter extends AbstractCubePresenter<PetshopApplic
     }
 
     private void onSpecies(String species) {
-        this.scope.species.set(CampaignStructs.SPECIES.contains(species) ? species : null);
+        this.scope.species.set(species != null && this.app.species(species) != null ? species : null);
     }
 
     private void onUnit(Long unitId) {

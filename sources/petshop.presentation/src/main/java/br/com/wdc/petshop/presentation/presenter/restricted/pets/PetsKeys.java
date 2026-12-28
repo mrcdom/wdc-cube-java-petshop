@@ -1,7 +1,5 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.pets;
 
-import java.util.List;
-
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.CubePlace;
 import br.com.wdc.petshop.api.pet.PetStructs.AnimalSize;
@@ -18,10 +16,6 @@ public class PetsKeys extends RestrictedKeys {
     public static final String PREFIX = "pe";
 
     public static final CubePlace PLACE = RestrictedKeys.PLACE.child("pets", PetsPresenter::new);
-
-    /** The species the filter offers. */
-    public static final List<String> SPECIES = List.of("dog", "cat", "bird", "rodent", "reptile", "fish");
-
 
     /** The longest search. */
     public static final int MAX_SEARCH = 80;
@@ -66,10 +60,10 @@ public class PetsKeys extends RestrictedKeys {
         return this;
     }
 
-    /** One of {@link #SPECIES}; {@code null} for every one. */
+    /** A species the pet shop has; {@code null} for every one. */
     public String species() {
         var species = intent().getParameterAsString(P.SPECIES, null);
-        return species != null && SPECIES.contains(species) ? species : null;
+        return species != null && this.app.species(species.strip()) != null ? species.strip() : null;
     }
 
     public PetsKeys withSpecies(String species) {

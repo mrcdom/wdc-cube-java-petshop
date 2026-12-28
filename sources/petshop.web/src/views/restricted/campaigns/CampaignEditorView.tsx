@@ -18,7 +18,7 @@ import {
 } from "@root/components/ui"
 import { formatNumber } from "@root/format"
 import { t, tm } from "@root/i18n"
-import { SITUATIONS, SPECIES, STATUS_TONES, audienceSituationLabel, situationLabel, speciesLabel, statusLabel } from "./labels"
+import { SITUATIONS, STATUS_TONES, audienceSituationLabel, situationLabel, statusLabel } from "./labels"
 import Sel from "./campaigns-sel"
 import { CampaignEditorTab } from "@root/generated/contract/presenter/restricted/campaigns/editor/CampaignEditorTab"
 
@@ -143,7 +143,7 @@ export function CampaignEditorScreen(props: { scope: CampaignEditorState; send: 
               <Select
                 class={Sel.formSpan4}
                 label={t("campaigns.editor.species")}
-                options={[{ value: ANY, label: t("campaigns.editor.allSpecies") }, ...SPECIES.map((id) => ({ value: id, label: speciesLabel(id) }))]}
+                options={[{ value: ANY, label: t("campaigns.editor.allSpecies") }, ...(s.speciesOptions ?? []).map((species) => ({ value: species.id ?? "", label: species.name ?? "" }))]}
                 value={s.species ?? ANY}
                 onChange={(value) => send.onSpecies(value === ANY ? "" : value)}
                 disabled={readOnly()}

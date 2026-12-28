@@ -282,12 +282,6 @@ export type MessageKey =
   | "campaigns.situation.active"
   | "campaigns.situation.debtor"
   | "campaigns.situation.inactive"
-  | "campaigns.species.bird"
-  | "campaigns.species.cat"
-  | "campaigns.species.dog"
-  | "campaigns.species.fish"
-  | "campaigns.species.reptile"
-  | "campaigns.species.rodent"
   | "campaigns.status.draft"
   | "campaigns.status.scheduled"
   | "campaigns.status.sent"
@@ -754,12 +748,6 @@ export type MessageKey =
   | "pets.sizes.m"
   | "pets.sizes.s"
   | "pets.sizes.xl"
-  | "pets.species.bird"
-  | "pets.species.cat"
-  | "pets.species.dog"
-  | "pets.species.fish"
-  | "pets.species.reptile"
-  | "pets.species.rodent"
   | "pets.srd"
   | "pets.summary.labels.allergies"
   | "pets.summary.labels.birth"
@@ -2004,12 +1992,6 @@ const TEXTS: Partial<Record<Language, Record<string, string>>> = {
     "campaigns.situation.active": "Active",
     "campaigns.situation.debtor": "With outstanding balance",
     "campaigns.situation.inactive": "Inactive (no visit in 6 months)",
-    "campaigns.species.bird": "Birds",
-    "campaigns.species.cat": "Cats",
-    "campaigns.species.dog": "Dogs",
-    "campaigns.species.fish": "Fish",
-    "campaigns.species.reptile": "Reptiles",
-    "campaigns.species.rodent": "Rodents and rabbits",
     "campaigns.status.draft": "Draft",
     "campaigns.status.scheduled": "Scheduled",
     "campaigns.status.sent": "Sent",
@@ -2476,12 +2458,6 @@ const TEXTS: Partial<Record<Language, Record<string, string>>> = {
     "pets.sizes.m": "Medium",
     "pets.sizes.s": "Small",
     "pets.sizes.xl": "Giant",
-    "pets.species.bird": "Bird",
-    "pets.species.cat": "Cat",
-    "pets.species.dog": "Dog",
-    "pets.species.fish": "Fish",
-    "pets.species.reptile": "Reptile",
-    "pets.species.rodent": "Rodents and rabbits",
     "pets.srd": "Mixed breed",
     "pets.summary.labels.allergies": "Allergies",
     "pets.summary.labels.birth": "Birth",

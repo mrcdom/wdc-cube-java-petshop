@@ -1,6 +1,5 @@
 package br.com.wdc.petshop.api.campaign;
 
-import java.util.List;
 import java.util.Set;
 
 import br.com.wdc.framework.api.ApiError;
@@ -22,9 +21,6 @@ public final class CampaignStructs {
 
     /** Who writes campaigns. */
     public static final Set<Profile> WRITERS = Set.of(Profile.MANAGER);
-
-    /** The species an audience takes. */
-    public static final List<String> SPECIES = List.of("dog", "cat", "bird", "rodent", "reptile", "fish");
 
     /** The most customers an audience's sample brings. */
     public static final int SAMPLE = 50;
@@ -105,14 +101,14 @@ public final class CampaignStructs {
     /**
      * Who a campaign goes to: the customers each part narrows it to; none set, every customer
      *
-     * @param speciesId of the customers with a pet of this species (SPECIES); null: of any
+     * @param speciesId of the customers with a pet of this species (SpeciesQuery); null: of any
      * @param unitId of the customers of this unit; null: of any
      * @param marketing only of the customers who opted in to the e-mails
      * @param situation of the customers in this situation on the day it is worked out; null: in any
      */
     @Schema(description = "Who a campaign goes to: the customers each part narrows it to; none set, every customer")
     public record Audience(
-            @Schema(description = "Of the customers with a pet of this species (SPECIES); null: of any") String speciesId,
+            @Schema(description = "Of the customers with a pet of this species (SpeciesQuery); null: of any") String speciesId,
             @Schema(description = "Of the customers of this unit; null: of any") Long unitId,
             @Schema(description = "Only of the customers who opted in to the e-mails") Boolean marketing,
             @Schema(description = "Of the customers in this situation on the day it is worked out; null: in any")
