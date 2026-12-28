@@ -26,15 +26,6 @@ public final class SalesReportGet implements ApiAction<SalesReportGet.Outcome> {
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
-    /**
-     * What it answers.
-     *
-     * @param report the report
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(SalesReport report, ApiTiming timing) {
-    }
-
     private final Long unitId;
 
     private final String period;
@@ -53,13 +44,13 @@ public final class SalesReportGet implements ApiAction<SalesReportGet.Outcome> {
         return new SalesReportGet(unitId, period);
     }
 
+    public Long unitId() {
+        return unitId;
+    }
+
     /** today, 7d, 30d, month, 90d or 6m; 30d when absent. */
     public SalesReportGet withPeriod(String period) {
         return new SalesReportGet(unitId, period);
-    }
-
-    public Long unitId() {
-        return unitId;
     }
 
     public String period() {
@@ -71,38 +62,13 @@ public final class SalesReportGet implements ApiAction<SalesReportGet.Outcome> {
         return CONTRACT;
     }
 
-    /** {@code GET /reports/sales}. */
-    public static final class Contract extends ActionContract<SalesReportGet, SalesReport, Outcome> {
-
-        private final ActionParam<Long> unitId = query("unit", ParamType.LONG,
-                "The unit; every one of the user's when absent").atLeast(1);
-        private final ActionParam<String> period = query("period", ParamType.STRING,
-                "today, 7d, 30d, month, 90d or 6m; 30d when absent");
-
-        private Contract() {
-            super(HttpMethod.GET, "/reports/sales", "report",
-                    "The paid sales of a period",
-                    ActionAnswer.of(SalesReport.CODEC, SalesReport.class),
-                    ReportStructs.Error.UNIT_NOT_YOURS);
-        }
-
-        @Override
-        protected void write(ActionRequest request, SalesReportGet action) {
-            request.set(this.unitId, action.unitId());
-            request.set(this.period, action.period());
-        }
-
-        @Override
-        protected SalesReportGet read(ActionRequest request) {
-            return new SalesReportGet()
-                    .withUnitId(request.get(this.unitId))
-                    .withPeriod(request.get(this.period));
-        }
-
-        @Override
-        protected Outcome outcome(ApiReply<SalesReport> reply) {
-            return new Outcome(reply.body(), reply.timing());
-        }
+    /**
+     * What it answers.
+     *
+     * @param report the report
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(SalesReport report, ApiTiming timing) {
     }
 
     /**
@@ -164,6 +130,7 @@ public final class SalesReportGet implements ApiAction<SalesReportGet.Outcome> {
             }
         };
     }
+
     /**
      * A unit of the revenue by day
      *
@@ -210,6 +177,7 @@ public final class SalesReportGet implements ApiAction<SalesReportGet.Outcome> {
             }
         };
     }
+
     /**
      * A day's paid revenue at each unit
      *
@@ -256,6 +224,7 @@ public final class SalesReportGet implements ApiAction<SalesReportGet.Outcome> {
             }
         };
     }
+
     /**
      * A payment method's paid revenue
      *
@@ -302,6 +271,7 @@ public final class SalesReportGet implements ApiAction<SalesReportGet.Outcome> {
             }
         };
     }
+
     /**
      * A seller's paid sales
      *
@@ -359,5 +329,39 @@ public final class SalesReportGet implements ApiAction<SalesReportGet.Outcome> {
                 return new SellerTotal(sellerId, name, amount, count);
             }
         };
+    }
+
+    /** {@code GET /reports/sales}. */
+    public static final class Contract extends ActionContract<SalesReportGet, SalesReport, Outcome> {
+
+        private final ActionParam<Long> unitId = query("unit", ParamType.LONG,
+                "The unit; every one of the user's when absent").atLeast(1);
+        private final ActionParam<String> period = query("period", ParamType.STRING,
+                "today, 7d, 30d, month, 90d or 6m; 30d when absent");
+
+        private Contract() {
+            super(HttpMethod.GET, "/reports/sales", "report",
+                    "The paid sales of a period",
+                    ActionAnswer.of(SalesReport.CODEC, SalesReport.class),
+                    ReportStructs.Error.UNIT_NOT_YOURS);
+        }
+
+        @Override
+        protected void write(ActionRequest request, SalesReportGet action) {
+            request.set(this.unitId, action.unitId());
+            request.set(this.period, action.period());
+        }
+
+        @Override
+        protected SalesReportGet read(ActionRequest request) {
+            return new SalesReportGet()
+                    .withUnitId(request.get(this.unitId))
+                    .withPeriod(request.get(this.period));
+        }
+
+        @Override
+        protected Outcome outcome(ApiReply<SalesReport> reply) {
+            return new Outcome(reply.body(), reply.timing());
+        }
     }
 }

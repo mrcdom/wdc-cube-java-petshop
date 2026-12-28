@@ -17,15 +17,6 @@ public final class UserGet implements ApiAction<UserGet.Outcome> {
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
-    /**
-     * What it answers.
-     *
-     * @param user the user
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(UserRow user, ApiTiming timing) {
-    }
-
     private final Long userId;
 
     public UserGet() {
@@ -48,6 +39,15 @@ public final class UserGet implements ApiAction<UserGet.Outcome> {
     @Override
     public Contract contract() {
         return CONTRACT;
+    }
+
+    /**
+     * What it answers.
+     *
+     * @param user the user
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(UserRow user, ApiTiming timing) {
     }
 
     /** {@code GET /users/{userId}}. */

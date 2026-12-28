@@ -23,15 +23,6 @@ public final class PedigreeGet implements ApiAction<PedigreeGet.Outcome> {
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
-    /**
-     * What it answers.
-     *
-     * @param pedigree the pedigree
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(Pedigree pedigree, ApiTiming timing) {
-    }
-
     private final Long petId;
 
     public PedigreeGet() {
@@ -56,33 +47,13 @@ public final class PedigreeGet implements ApiAction<PedigreeGet.Outcome> {
         return CONTRACT;
     }
 
-    /** {@code GET /pets/{petId}/pedigree}. */
-    public static final class Contract extends ActionContract<PedigreeGet, Pedigree, Outcome> {
-
-        private final ActionParam<Long> petId = path("petId", ParamType.LONG, "The pet");
-
-        private Contract() {
-            super(HttpMethod.GET, "/pets/{petId}/pedigree", "pet",
-                    "A pet's pedigree",
-                    ActionAnswer.of(Pedigree.CODEC, Pedigree.class),
-                    PetStructs.Error.PET_NOT_FOUND);
-        }
-
-        @Override
-        protected void write(ActionRequest request, PedigreeGet action) {
-            request.set(this.petId, action.petId());
-        }
-
-        @Override
-        protected PedigreeGet read(ActionRequest request) {
-            return new PedigreeGet()
-                    .withPetId(request.get(this.petId));
-        }
-
-        @Override
-        protected Outcome outcome(ApiReply<Pedigree> reply) {
-            return new Outcome(reply.body(), reply.timing());
-        }
+    /**
+     * What it answers.
+     *
+     * @param pedigree the pedigree
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(Pedigree pedigree, ApiTiming timing) {
     }
 
     /**
@@ -278,5 +249,34 @@ public final class PedigreeGet implements ApiAction<PedigreeGet.Outcome> {
                 return new PedigreeChild(id, name, sex, birth, mainPhotoId);
             }
         };
+    }
+
+    /** {@code GET /pets/{petId}/pedigree}. */
+    public static final class Contract extends ActionContract<PedigreeGet, Pedigree, Outcome> {
+
+        private final ActionParam<Long> petId = path("petId", ParamType.LONG, "The pet");
+
+        private Contract() {
+            super(HttpMethod.GET, "/pets/{petId}/pedigree", "pet",
+                    "A pet's pedigree",
+                    ActionAnswer.of(Pedigree.CODEC, Pedigree.class),
+                    PetStructs.Error.PET_NOT_FOUND);
+        }
+
+        @Override
+        protected void write(ActionRequest request, PedigreeGet action) {
+            request.set(this.petId, action.petId());
+        }
+
+        @Override
+        protected PedigreeGet read(ActionRequest request) {
+            return new PedigreeGet()
+                    .withPetId(request.get(this.petId));
+        }
+
+        @Override
+        protected Outcome outcome(ApiReply<Pedigree> reply) {
+            return new Outcome(reply.body(), reply.timing());
+        }
     }
 }

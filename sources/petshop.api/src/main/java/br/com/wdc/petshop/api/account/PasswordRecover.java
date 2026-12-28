@@ -23,14 +23,6 @@ public final class PasswordRecover implements ApiAction<PasswordRecover.Outcome>
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
-    /**
-     * What it answers: no body.
-     *
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(ApiTiming timing) {
-    }
-
     private final String login;
 
     public PasswordRecover() {
@@ -55,33 +47,12 @@ public final class PasswordRecover implements ApiAction<PasswordRecover.Outcome>
         return CONTRACT;
     }
 
-    /** {@code POST /session/recover}, public. */
-    public static final class Contract extends ActionContract<PasswordRecover, Void, Outcome> {
-
-        private final ActionBody<Request> request = body(Request.CODEC, Request.class, "Whose password to recover");
-
-        private Contract() {
-            super(HttpMethod.POST, "/session/recover", "account",
-                    "Asks for the instructions to recover a password (simulated)", ActionAnswer.none());
-            describe("Answers the same whether or not the login names anyone; a missing login is an invalid input.");
-            markPublic();
-        }
-
-        @Override
-        protected void write(ActionRequest request, PasswordRecover action) {
-            request.setBody(this.request, new Request(action.login()));
-        }
-
-        @Override
-        protected PasswordRecover read(ActionRequest request) {
-            var received = request.body(this.request);
-            return new PasswordRecover().withLogin(received == null ? null : received.login());
-        }
-
-        @Override
-        protected Outcome outcome(ApiReply<Void> reply) {
-            return new Outcome(reply.timing());
-        }
+    /**
+     * What it answers: no body.
+     *
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(ApiTiming timing) {
     }
 
     /**
@@ -122,5 +93,34 @@ public final class PasswordRecover implements ApiAction<PasswordRecover.Outcome>
                 return new Request(login);
             }
         };
+    }
+
+    /** {@code POST /session/recover}, public. */
+    public static final class Contract extends ActionContract<PasswordRecover, Void, Outcome> {
+
+        private final ActionBody<Request> request = body(Request.CODEC, Request.class, "Whose password to recover");
+
+        private Contract() {
+            super(HttpMethod.POST, "/session/recover", "account",
+                    "Asks for the instructions to recover a password (simulated)", ActionAnswer.none());
+            describe("Answers the same whether or not the login names anyone; a missing login is an invalid input.");
+            markPublic();
+        }
+
+        @Override
+        protected void write(ActionRequest request, PasswordRecover action) {
+            request.setBody(this.request, new Request(action.login()));
+        }
+
+        @Override
+        protected PasswordRecover read(ActionRequest request) {
+            var received = request.body(this.request);
+            return new PasswordRecover().withLogin(received == null ? null : received.login());
+        }
+
+        @Override
+        protected Outcome outcome(ApiReply<Void> reply) {
+            return new Outcome(reply.timing());
+        }
     }
 }

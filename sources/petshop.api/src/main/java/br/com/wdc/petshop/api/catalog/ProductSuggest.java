@@ -26,15 +26,6 @@ public final class ProductSuggest implements ApiAction<ProductSuggest.Outcome> {
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
-    /**
-     * What it answers.
-     *
-     * @param suggestions the suggestions
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(List<Suggestion> suggestions, ApiTiming timing) {
-    }
-
     private final String search;
 
     private final Long unitId;
@@ -75,9 +66,17 @@ public final class ProductSuggest implements ApiAction<ProductSuggest.Outcome> {
         return new ProductSuggest(search, unitId, categoryId, tags, priceMin, priceMax, stock, active, supplierId);
     }
 
+    public String search() {
+        return search;
+    }
+
     /** The unit of the stock shown and filtered; every unit's, summed, when absent. */
     public ProductSuggest withUnitId(Long unitId) {
         return new ProductSuggest(search, unitId, categoryId, tags, priceMin, priceMax, stock, active, supplierId);
+    }
+
+    public Long unitId() {
+        return unitId;
     }
 
     /** Only the category's and its descendants'. */
@@ -85,9 +84,17 @@ public final class ProductSuggest implements ApiAction<ProductSuggest.Outcome> {
         return new ProductSuggest(search, unitId, categoryId, tags, priceMin, priceMax, stock, active, supplierId);
     }
 
+    public Long categoryId() {
+        return categoryId;
+    }
+
     /** Only the products with every tag. */
     public ProductSuggest withTags(List<String> tags) {
         return new ProductSuggest(search, unitId, categoryId, tags, priceMin, priceMax, stock, active, supplierId);
+    }
+
+    public List<String> tags() {
+        return tags;
     }
 
     /** Only from this price, in cents. */
@@ -95,9 +102,17 @@ public final class ProductSuggest implements ApiAction<ProductSuggest.Outcome> {
         return new ProductSuggest(search, unitId, categoryId, tags, priceMin, priceMax, stock, active, supplierId);
     }
 
+    public Integer priceMin() {
+        return priceMin;
+    }
+
     /** Only up to this price, in cents. */
     public ProductSuggest withPriceMax(Integer priceMax) {
         return new ProductSuggest(search, unitId, categoryId, tags, priceMin, priceMax, stock, active, supplierId);
+    }
+
+    public Integer priceMax() {
+        return priceMax;
     }
 
     /** Only this stock status: OK, LOW, OUT_OF_STOCK, or ALERT (low or out of stock). */
@@ -105,46 +120,22 @@ public final class ProductSuggest implements ApiAction<ProductSuggest.Outcome> {
         return new ProductSuggest(search, unitId, categoryId, tags, priceMin, priceMax, stock, active, supplierId);
     }
 
+    public String stock() {
+        return stock;
+    }
+
     /** Only the active (true) or the inactive (false); all when absent. */
     public ProductSuggest withActive(Boolean active) {
         return new ProductSuggest(search, unitId, categoryId, tags, priceMin, priceMax, stock, active, supplierId);
     }
 
+    public Boolean active() {
+        return active;
+    }
+
     /** Only the supplier's products. */
     public ProductSuggest withSupplierId(Long supplierId) {
         return new ProductSuggest(search, unitId, categoryId, tags, priceMin, priceMax, stock, active, supplierId);
-    }
-
-    public String search() {
-        return search;
-    }
-
-    public Long unitId() {
-        return unitId;
-    }
-
-    public Long categoryId() {
-        return categoryId;
-    }
-
-    public List<String> tags() {
-        return tags;
-    }
-
-    public Integer priceMin() {
-        return priceMin;
-    }
-
-    public Integer priceMax() {
-        return priceMax;
-    }
-
-    public String stock() {
-        return stock;
-    }
-
-    public Boolean active() {
-        return active;
     }
 
     public Long supplierId() {
@@ -154,6 +145,68 @@ public final class ProductSuggest implements ApiAction<ProductSuggest.Outcome> {
     @Override
     public Contract contract() {
         return CONTRACT;
+    }
+
+    /**
+     * What it answers.
+     *
+     * @param suggestions the suggestions
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(List<Suggestion> suggestions, ApiTiming timing) {
+    }
+
+    /**
+     * What the search box suggests: a product's name or a SKU
+     *
+     * @param kind NAME or SKU
+     * @param value the name, in the request's language, or the SKU
+     * @param count the products that hold it, under the filters
+     */
+    @Schema(description = "What the search box suggests: a product's name or a SKU")
+    public record Suggestion(
+            @Schema(description = "NAME or SKU") String kind,
+            @Schema(description = "The name, in the request's language, or the SKU") String value,
+            @Schema(description = "The products that hold it, under the filters") Integer count) {
+
+        public static final JsonCodec<Suggestion> CODEC = new JsonCodec<>() {
+            @Override
+            public void write(ExtensibleObjectOutput out, Suggestion value) {
+                if (value == null) {
+                    out.nullValue();
+                    return;
+                }
+                out.beginObject();
+                out.name("kind");
+                Codecs.STRING.write(out, value.kind);
+                out.name("value");
+                Codecs.STRING.write(out, value.value);
+                out.name("count");
+                Codecs.INT.write(out, value.count);
+                out.endObject();
+            }
+
+            @Override
+            public Suggestion read(ExtensibleObjectInput in) {
+                if (Codecs.isNull(in)) {
+                    return null;
+                }
+                String kind = null;
+                String value = null;
+                Integer count = null;
+                in.beginObject();
+                while (in.hasNext()) {
+                    switch (in.nextName()) {
+                    case "kind" -> kind = Codecs.STRING.read(in);
+                    case "value" -> value = Codecs.STRING.read(in);
+                    case "count" -> count = Codecs.INT.read(in);
+                    default -> in.skipValue();
+                    }
+                }
+                in.endObject();
+                return new Suggestion(kind, value, count);
+            }
+        };
     }
 
     /** {@code GET /products/suggest}. */
@@ -216,58 +269,5 @@ public final class ProductSuggest implements ApiAction<ProductSuggest.Outcome> {
         protected Outcome outcome(ApiReply<List<Suggestion>> reply) {
             return new Outcome(reply.body(), reply.timing());
         }
-    }
-
-    /**
-     * What the search box suggests: a product's name or a SKU
-     *
-     * @param kind NAME or SKU
-     * @param value the name, in the request's language, or the SKU
-     * @param count the products that hold it, under the filters
-     */
-    @Schema(description = "What the search box suggests: a product's name or a SKU")
-    public record Suggestion(
-            @Schema(description = "NAME or SKU") String kind,
-            @Schema(description = "The name, in the request's language, or the SKU") String value,
-            @Schema(description = "The products that hold it, under the filters") Integer count) {
-
-        public static final JsonCodec<Suggestion> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, Suggestion value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("kind");
-                Codecs.STRING.write(out, value.kind);
-                out.name("value");
-                Codecs.STRING.write(out, value.value);
-                out.name("count");
-                Codecs.INT.write(out, value.count);
-                out.endObject();
-            }
-
-            @Override
-            public Suggestion read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                String kind = null;
-                String value = null;
-                Integer count = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "kind" -> kind = Codecs.STRING.read(in);
-                    case "value" -> value = Codecs.STRING.read(in);
-                    case "count" -> count = Codecs.INT.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new Suggestion(kind, value, count);
-            }
-        };
     }
 }

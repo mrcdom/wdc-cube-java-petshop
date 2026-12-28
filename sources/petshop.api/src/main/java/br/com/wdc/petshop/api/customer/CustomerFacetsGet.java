@@ -26,15 +26,6 @@ public final class CustomerFacetsGet implements ApiAction<CustomerFacetsGet.Outc
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
-    /**
-     * What it answers.
-     *
-     * @param facets the counts
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(CustomerFacets facets, ApiTiming timing) {
-    }
-
     private final String search;
 
     private final String situation;
@@ -56,22 +47,22 @@ public final class CustomerFacetsGet implements ApiAction<CustomerFacetsGet.Outc
         return new CustomerFacetsGet(search, situation, unitId);
     }
 
+    public String search() {
+        return search;
+    }
+
     /** The list's situation: ACTIVE, INACTIVE or DEBTOR. */
     public CustomerFacetsGet withSituation(String situation) {
         return new CustomerFacetsGet(search, situation, unitId);
     }
 
+    public String situation() {
+        return situation;
+    }
+
     /** The list's unit. */
     public CustomerFacetsGet withUnitId(Long unitId) {
         return new CustomerFacetsGet(search, situation, unitId);
-    }
-
-    public String search() {
-        return search;
-    }
-
-    public String situation() {
-        return situation;
     }
 
     public Long unitId() {
@@ -83,39 +74,13 @@ public final class CustomerFacetsGet implements ApiAction<CustomerFacetsGet.Outc
         return CONTRACT;
     }
 
-    /** {@code GET /customers/facets}. */
-    public static final class Contract extends ActionContract<CustomerFacetsGet, CustomerFacets, Outcome> {
-
-        private final ActionParam<String> search = query("q", ParamType.STRING, "The words to find, as the list's");
-        private final ActionParam<String> situation = query("situation", ParamType.STRING,
-                "The list's situation: ACTIVE, INACTIVE or DEBTOR");
-        private final ActionParam<Long> unitId = query("unit", ParamType.LONG, "The list's unit").atLeast(1);
-
-        private Contract() {
-            super(HttpMethod.GET, "/customers/facets", "customer",
-                    "The counts of the customer list's panel",
-                    ActionAnswer.of(CustomerFacets.CODEC, CustomerFacets.class));
-        }
-
-        @Override
-        protected void write(ActionRequest request, CustomerFacetsGet action) {
-            request.set(this.search, action.search());
-            request.set(this.situation, action.situation());
-            request.set(this.unitId, action.unitId());
-        }
-
-        @Override
-        protected CustomerFacetsGet read(ActionRequest request) {
-            return new CustomerFacetsGet()
-                    .withSearch(request.get(this.search))
-                    .withSituation(request.get(this.situation))
-                    .withUnitId(request.get(this.unitId));
-        }
-
-        @Override
-        protected Outcome outcome(ApiReply<CustomerFacets> reply) {
-            return new Outcome(reply.body(), reply.timing());
-        }
+    /**
+     * What it answers.
+     *
+     * @param facets the counts
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(CustomerFacets facets, ApiTiming timing) {
     }
 
     /**
@@ -269,5 +234,40 @@ public final class CustomerFacetsGet implements ApiAction<CustomerFacetsGet.Outc
                 return new UnitCount(id, name, count);
             }
         };
+    }
+
+    /** {@code GET /customers/facets}. */
+    public static final class Contract extends ActionContract<CustomerFacetsGet, CustomerFacets, Outcome> {
+
+        private final ActionParam<String> search = query("q", ParamType.STRING, "The words to find, as the list's");
+        private final ActionParam<String> situation = query("situation", ParamType.STRING,
+                "The list's situation: ACTIVE, INACTIVE or DEBTOR");
+        private final ActionParam<Long> unitId = query("unit", ParamType.LONG, "The list's unit").atLeast(1);
+
+        private Contract() {
+            super(HttpMethod.GET, "/customers/facets", "customer",
+                    "The counts of the customer list's panel",
+                    ActionAnswer.of(CustomerFacets.CODEC, CustomerFacets.class));
+        }
+
+        @Override
+        protected void write(ActionRequest request, CustomerFacetsGet action) {
+            request.set(this.search, action.search());
+            request.set(this.situation, action.situation());
+            request.set(this.unitId, action.unitId());
+        }
+
+        @Override
+        protected CustomerFacetsGet read(ActionRequest request) {
+            return new CustomerFacetsGet()
+                    .withSearch(request.get(this.search))
+                    .withSituation(request.get(this.situation))
+                    .withUnitId(request.get(this.unitId));
+        }
+
+        @Override
+        protected Outcome outcome(ApiReply<CustomerFacets> reply) {
+            return new Outcome(reply.body(), reply.timing());
+        }
     }
 }

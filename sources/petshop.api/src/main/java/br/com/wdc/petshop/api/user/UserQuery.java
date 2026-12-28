@@ -21,6 +21,11 @@ public final class UserQuery implements ApiAction<UserQuery.Outcome> {
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
+    @Override
+    public Contract contract() {
+        return CONTRACT;
+    }
+
     /**
      * What it answers.
      *
@@ -28,36 +33,6 @@ public final class UserQuery implements ApiAction<UserQuery.Outcome> {
      * @param timing how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(List<UserRow> users, ApiTiming timing) {
-    }
-
-    @Override
-    public Contract contract() {
-        return CONTRACT;
-    }
-
-    /** {@code GET /users}. */
-    public static final class Contract extends ActionContract<UserQuery, List<UserRow>, Outcome> {
-
-
-        private Contract() {
-            super(HttpMethod.GET, "/users", "user",
-                    "The users",
-                    ActionAnswer.listOf(UserRow.CODEC, UserRow.class));
-        }
-
-        @Override
-        protected void write(ActionRequest request, UserQuery action) {
-        }
-
-        @Override
-        protected UserQuery read(ActionRequest request) {
-            return new UserQuery();
-        }
-
-        @Override
-        protected Outcome outcome(ApiReply<List<UserRow>> reply) {
-            return new Outcome(reply.body(), reply.timing());
-        }
     }
 
     /**
@@ -123,5 +98,30 @@ public final class UserQuery implements ApiAction<UserQuery.Outcome> {
                 return new UserRow(id, login, name, profile, unitIds);
             }
         };
+    }
+
+    /** {@code GET /users}. */
+    public static final class Contract extends ActionContract<UserQuery, List<UserRow>, Outcome> {
+
+
+        private Contract() {
+            super(HttpMethod.GET, "/users", "user",
+                    "The users",
+                    ActionAnswer.listOf(UserRow.CODEC, UserRow.class));
+        }
+
+        @Override
+        protected void write(ActionRequest request, UserQuery action) {
+        }
+
+        @Override
+        protected UserQuery read(ActionRequest request) {
+            return new UserQuery();
+        }
+
+        @Override
+        protected Outcome outcome(ApiReply<List<UserRow>> reply) {
+            return new Outcome(reply.body(), reply.timing());
+        }
     }
 }

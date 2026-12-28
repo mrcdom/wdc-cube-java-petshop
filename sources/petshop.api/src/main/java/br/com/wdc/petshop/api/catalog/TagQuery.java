@@ -17,6 +17,11 @@ public final class TagQuery implements ApiAction<TagQuery.Outcome> {
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
+    @Override
+    public Contract contract() {
+        return CONTRACT;
+    }
+
     /**
      * What it answers.
      *
@@ -24,11 +29,6 @@ public final class TagQuery implements ApiAction<TagQuery.Outcome> {
      * @param timing how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(List<TagCount> tags, ApiTiming timing) {
-    }
-
-    @Override
-    public Contract contract() {
-        return CONTRACT;
     }
 
     /** {@code GET /tags}. */

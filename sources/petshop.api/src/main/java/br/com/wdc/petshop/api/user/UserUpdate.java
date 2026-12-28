@@ -22,15 +22,6 @@ public final class UserUpdate implements ApiAction<UserUpdate.Outcome> {
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
-    /**
-     * What it answers.
-     *
-     * @param user the user as they now stand
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(UserRow user, ApiTiming timing) {
-    }
-
     private final Long userId;
 
     private final UserFields fields;
@@ -49,13 +40,13 @@ public final class UserUpdate implements ApiAction<UserUpdate.Outcome> {
         return new UserUpdate(userId, fields);
     }
 
+    public Long userId() {
+        return userId;
+    }
+
     /** What the save writes. */
     public UserUpdate withFields(UserFields fields) {
         return new UserUpdate(userId, fields);
-    }
-
-    public Long userId() {
-        return userId;
     }
 
     public UserFields fields() {
@@ -65,6 +56,15 @@ public final class UserUpdate implements ApiAction<UserUpdate.Outcome> {
     @Override
     public Contract contract() {
         return CONTRACT;
+    }
+
+    /**
+     * What it answers.
+     *
+     * @param user the user as they now stand
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(UserRow user, ApiTiming timing) {
     }
 
     /** {@code PUT /users/{userId}}. */

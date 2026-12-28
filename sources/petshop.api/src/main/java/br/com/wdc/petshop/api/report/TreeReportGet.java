@@ -17,15 +17,6 @@ public final class TreeReportGet implements ApiAction<TreeReportGet.Outcome> {
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
-    /**
-     * What it answers.
-     *
-     * @param tree the tree
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(ReportNode tree, ApiTiming timing) {
-    }
-
     private final String name;
 
     private final Long unitId;
@@ -47,22 +38,22 @@ public final class TreeReportGet implements ApiAction<TreeReportGet.Outcome> {
         return new TreeReportGet(name, unitId, period);
     }
 
+    public String name() {
+        return name;
+    }
+
     /** The unit; every one of the user's when absent. */
     public TreeReportGet withUnitId(Long unitId) {
         return new TreeReportGet(name, unitId, period);
     }
 
+    public Long unitId() {
+        return unitId;
+    }
+
     /** today, 7d, 30d, month, 90d or 6m; 30d when absent. */
     public TreeReportGet withPeriod(String period) {
         return new TreeReportGet(name, unitId, period);
-    }
-
-    public String name() {
-        return name;
-    }
-
-    public Long unitId() {
-        return unitId;
     }
 
     public String period() {
@@ -72,6 +63,15 @@ public final class TreeReportGet implements ApiAction<TreeReportGet.Outcome> {
     @Override
     public Contract contract() {
         return CONTRACT;
+    }
+
+    /**
+     * What it answers.
+     *
+     * @param tree the tree
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(ReportNode tree, ApiTiming timing) {
     }
 
     /** {@code GET /reports/trees/{name}}. */

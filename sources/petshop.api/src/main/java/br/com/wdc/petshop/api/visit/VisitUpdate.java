@@ -22,15 +22,6 @@ public final class VisitUpdate implements ApiAction<VisitUpdate.Outcome> {
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
-    /**
-     * What it answers.
-     *
-     * @param visit the visit as it now stands
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(VisitRow visit, ApiTiming timing) {
-    }
-
     private final Long visitId;
 
     private final VisitChanges changes;
@@ -49,13 +40,13 @@ public final class VisitUpdate implements ApiAction<VisitUpdate.Outcome> {
         return new VisitUpdate(visitId, changes);
     }
 
+    public Long visitId() {
+        return visitId;
+    }
+
     /** What it changes. */
     public VisitUpdate withChanges(VisitChanges changes) {
         return new VisitUpdate(visitId, changes);
-    }
-
-    public Long visitId() {
-        return visitId;
     }
 
     public VisitChanges changes() {
@@ -65,6 +56,15 @@ public final class VisitUpdate implements ApiAction<VisitUpdate.Outcome> {
     @Override
     public Contract contract() {
         return CONTRACT;
+    }
+
+    /**
+     * What it answers.
+     *
+     * @param visit the visit as it now stands
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(VisitRow visit, ApiTiming timing) {
     }
 
     /** {@code PATCH /visits/{visitId}}. */

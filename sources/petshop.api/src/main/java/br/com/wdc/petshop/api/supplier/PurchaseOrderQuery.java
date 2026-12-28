@@ -19,15 +19,6 @@ public final class PurchaseOrderQuery implements ApiAction<PurchaseOrderQuery.Ou
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
-    /**
-     * What it answers.
-     *
-     * @param orders the orders
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(List<OrderRow> orders, ApiTiming timing) {
-    }
-
     private final Long supplierId;
 
     public PurchaseOrderQuery() {
@@ -50,6 +41,15 @@ public final class PurchaseOrderQuery implements ApiAction<PurchaseOrderQuery.Ou
     @Override
     public Contract contract() {
         return CONTRACT;
+    }
+
+    /**
+     * What it answers.
+     *
+     * @param orders the orders
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(List<OrderRow> orders, ApiTiming timing) {
     }
 
     /** {@code GET /suppliers/{supplierId}/purchase-orders}. */

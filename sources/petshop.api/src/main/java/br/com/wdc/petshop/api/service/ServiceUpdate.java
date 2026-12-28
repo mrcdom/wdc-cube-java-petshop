@@ -19,20 +19,11 @@ import br.com.wdc.petshop.api.service.ServiceStructs.ServiceRow;
 /** Changes a service's registration (profile MANAGER): every field, as a registration writes them. */
 public final class ServiceUpdate implements ApiAction<ServiceUpdate.Outcome> {
 
-    /** How it goes over REST. */
-    public static final Contract CONTRACT = new Contract();
-
     /** Who may carry it out. */
     public static final Set<String> ROLES = ServiceStructs.WRITERS;
 
-    /**
-     * What it answers.
-     *
-     * @param service the service as it now stands
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(ServiceRow service, ApiTiming timing) {
-    }
+    /** How it goes over REST. */
+    public static final Contract CONTRACT = new Contract();
 
     private final Long serviceId;
 
@@ -52,13 +43,13 @@ public final class ServiceUpdate implements ApiAction<ServiceUpdate.Outcome> {
         return new ServiceUpdate(serviceId, fields);
     }
 
+    public Long serviceId() {
+        return serviceId;
+    }
+
     /** What the registration writes. */
     public ServiceUpdate withFields(ServiceFields fields) {
         return new ServiceUpdate(serviceId, fields);
-    }
-
-    public Long serviceId() {
-        return serviceId;
     }
 
     public ServiceFields fields() {
@@ -68,6 +59,15 @@ public final class ServiceUpdate implements ApiAction<ServiceUpdate.Outcome> {
     @Override
     public Contract contract() {
         return CONTRACT;
+    }
+
+    /**
+     * What it answers.
+     *
+     * @param service the service as it now stands
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(ServiceRow service, ApiTiming timing) {
     }
 
     /** {@code PUT /services/{serviceId}}. */

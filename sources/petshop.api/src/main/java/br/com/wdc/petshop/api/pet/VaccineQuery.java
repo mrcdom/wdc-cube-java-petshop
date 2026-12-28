@@ -19,15 +19,6 @@ public final class VaccineQuery implements ApiAction<VaccineQuery.Outcome> {
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
-    /**
-     * What it answers.
-     *
-     * @param vaccines the vaccines
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(List<VaccineRow> vaccines, ApiTiming timing) {
-    }
-
     private final Long petId;
 
     public VaccineQuery() {
@@ -50,6 +41,15 @@ public final class VaccineQuery implements ApiAction<VaccineQuery.Outcome> {
     @Override
     public Contract contract() {
         return CONTRACT;
+    }
+
+    /**
+     * What it answers.
+     *
+     * @param vaccines the vaccines
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(List<VaccineRow> vaccines, ApiTiming timing) {
     }
 
     /** {@code GET /pets/{petId}/vaccines}. */

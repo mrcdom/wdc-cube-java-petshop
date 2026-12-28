@@ -20,15 +20,6 @@ public final class FileCreate implements ApiAction<FileCreate.Outcome> {
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
-    /**
-     * What it answers.
-     *
-     * @param files the files stored, in the order sent
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(List<FileSummary> files, ApiTiming timing) {
-    }
-
     private final List<NewFile> files;
 
     public FileCreate() {
@@ -51,6 +42,15 @@ public final class FileCreate implements ApiAction<FileCreate.Outcome> {
     @Override
     public Contract contract() {
         return CONTRACT;
+    }
+
+    /**
+     * What it answers.
+     *
+     * @param files the files stored, in the order sent
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(List<FileSummary> files, ApiTiming timing) {
     }
 
     /** {@code POST /files}. */

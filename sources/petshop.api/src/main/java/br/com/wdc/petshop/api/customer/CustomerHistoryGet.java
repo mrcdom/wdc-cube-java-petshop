@@ -26,15 +26,6 @@ public final class CustomerHistoryGet implements ApiAction<CustomerHistoryGet.Ou
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
-    /**
-     * What it answers.
-     *
-     * @param history the visits and purchases
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(CustomerHistory history, ApiTiming timing) {
-    }
-
     private final Long customerId;
 
     public CustomerHistoryGet() {
@@ -59,33 +50,13 @@ public final class CustomerHistoryGet implements ApiAction<CustomerHistoryGet.Ou
         return CONTRACT;
     }
 
-    /** {@code GET /customers/{customerId}/history}. */
-    public static final class Contract extends ActionContract<CustomerHistoryGet, CustomerHistory, Outcome> {
-
-        private final ActionParam<Long> customerId = path("customerId", ParamType.LONG, "The customer");
-
-        private Contract() {
-            super(HttpMethod.GET, "/customers/{customerId}/history", "customer",
-                    "A customer's visits and purchases",
-                    ActionAnswer.of(CustomerHistory.CODEC, CustomerHistory.class),
-                    CustomerStructs.Error.CUSTOMER_NOT_FOUND);
-        }
-
-        @Override
-        protected void write(ActionRequest request, CustomerHistoryGet action) {
-            request.set(this.customerId, action.customerId());
-        }
-
-        @Override
-        protected CustomerHistoryGet read(ActionRequest request) {
-            return new CustomerHistoryGet()
-                    .withCustomerId(request.get(this.customerId));
-        }
-
-        @Override
-        protected Outcome outcome(ApiReply<CustomerHistory> reply) {
-            return new Outcome(reply.body(), reply.timing());
-        }
+    /**
+     * What it answers.
+     *
+     * @param history the visits and purchases
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(CustomerHistory history, ApiTiming timing) {
     }
 
     /**
@@ -282,5 +253,34 @@ public final class CustomerHistoryGet implements ApiAction<CustomerHistoryGet.Ou
                 return new HistorySale(id, at, status, total, itemCount, methods);
             }
         };
+    }
+
+    /** {@code GET /customers/{customerId}/history}. */
+    public static final class Contract extends ActionContract<CustomerHistoryGet, CustomerHistory, Outcome> {
+
+        private final ActionParam<Long> customerId = path("customerId", ParamType.LONG, "The customer");
+
+        private Contract() {
+            super(HttpMethod.GET, "/customers/{customerId}/history", "customer",
+                    "A customer's visits and purchases",
+                    ActionAnswer.of(CustomerHistory.CODEC, CustomerHistory.class),
+                    CustomerStructs.Error.CUSTOMER_NOT_FOUND);
+        }
+
+        @Override
+        protected void write(ActionRequest request, CustomerHistoryGet action) {
+            request.set(this.customerId, action.customerId());
+        }
+
+        @Override
+        protected CustomerHistoryGet read(ActionRequest request) {
+            return new CustomerHistoryGet()
+                    .withCustomerId(request.get(this.customerId));
+        }
+
+        @Override
+        protected Outcome outcome(ApiReply<CustomerHistory> reply) {
+            return new Outcome(reply.body(), reply.timing());
+        }
     }
 }

@@ -28,15 +28,6 @@ public final class CampaignAudience implements ApiAction<CampaignAudience.Outcom
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
-    /**
-     * What it answers.
-     *
-     * @param preview the audience
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(AudiencePreview preview, ApiTiming timing) {
-    }
-
     private final Long campaignId;
 
     private final AudienceFilter filter;
@@ -55,13 +46,13 @@ public final class CampaignAudience implements ApiAction<CampaignAudience.Outcom
         return new CampaignAudience(campaignId, filter);
     }
 
+    public Long campaignId() {
+        return campaignId;
+    }
+
     /** The audience to count. */
     public CampaignAudience withFilter(AudienceFilter filter) {
         return new CampaignAudience(campaignId, filter);
-    }
-
-    public Long campaignId() {
-        return campaignId;
     }
 
     public AudienceFilter filter() {
@@ -73,38 +64,13 @@ public final class CampaignAudience implements ApiAction<CampaignAudience.Outcom
         return CONTRACT;
     }
 
-    /** {@code POST /campaigns/{campaignId}/audience}. */
-    public static final class Contract extends ActionContract<CampaignAudience, AudiencePreview, Outcome> {
-
-        private final ActionParam<Long> campaignId = path("campaignId", ParamType.LONG, "The campaign");
-        private final ActionBody<AudienceFilter> filter = body(AudienceFilter.CODEC, AudienceFilter.class,
-                "The audience to count");
-
-        private Contract() {
-            super(HttpMethod.POST, "/campaigns/{campaignId}/audience", "campaign",
-                    "The customers an audience reaches",
-                    ActionAnswer.of(AudiencePreview.CODEC, AudiencePreview.class),
-                    CampaignStructs.Error.CAMPAIGN_NOT_FOUND,
-                    CampaignStructs.Error.INVALID_CONTENT);
-        }
-
-        @Override
-        protected void write(ActionRequest request, CampaignAudience action) {
-            request.set(this.campaignId, action.campaignId());
-            request.setBody(this.filter, action.filter());
-        }
-
-        @Override
-        protected CampaignAudience read(ActionRequest request) {
-            return new CampaignAudience()
-                    .withCampaignId(request.get(this.campaignId))
-                    .withFilter(request.body(this.filter));
-        }
-
-        @Override
-        protected Outcome outcome(ApiReply<AudiencePreview> reply) {
-            return new Outcome(reply.body(), reply.timing());
-        }
+    /**
+     * What it answers.
+     *
+     * @param preview the audience
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(AudiencePreview preview, ApiTiming timing) {
     }
 
     /**
@@ -147,6 +113,7 @@ public final class CampaignAudience implements ApiAction<CampaignAudience.Outcom
             }
         };
     }
+
     /**
      * How many customers an audience reaches, and the first of them
      *
@@ -198,5 +165,39 @@ public final class CampaignAudience implements ApiAction<CampaignAudience.Outcom
                 return new AudiencePreview(audienceFilter, total, sample);
             }
         };
+    }
+
+    /** {@code POST /campaigns/{campaignId}/audience}. */
+    public static final class Contract extends ActionContract<CampaignAudience, AudiencePreview, Outcome> {
+
+        private final ActionParam<Long> campaignId = path("campaignId", ParamType.LONG, "The campaign");
+        private final ActionBody<AudienceFilter> filter = body(AudienceFilter.CODEC, AudienceFilter.class,
+                "The audience to count");
+
+        private Contract() {
+            super(HttpMethod.POST, "/campaigns/{campaignId}/audience", "campaign",
+                    "The customers an audience reaches",
+                    ActionAnswer.of(AudiencePreview.CODEC, AudiencePreview.class),
+                    CampaignStructs.Error.CAMPAIGN_NOT_FOUND,
+                    CampaignStructs.Error.INVALID_CONTENT);
+        }
+
+        @Override
+        protected void write(ActionRequest request, CampaignAudience action) {
+            request.set(this.campaignId, action.campaignId());
+            request.setBody(this.filter, action.filter());
+        }
+
+        @Override
+        protected CampaignAudience read(ActionRequest request) {
+            return new CampaignAudience()
+                    .withCampaignId(request.get(this.campaignId))
+                    .withFilter(request.body(this.filter));
+        }
+
+        @Override
+        protected Outcome outcome(ApiReply<AudiencePreview> reply) {
+            return new Outcome(reply.body(), reply.timing());
+        }
     }
 }

@@ -23,15 +23,6 @@ public final class StateReportGet implements ApiAction<StateReportGet.Outcome> {
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
-    /**
-     * What it answers.
-     *
-     * @param states the states, by their two letters
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(List<StateRow> states, ApiTiming timing) {
-    }
-
     private final String period;
 
     public StateReportGet() {
@@ -56,33 +47,13 @@ public final class StateReportGet implements ApiAction<StateReportGet.Outcome> {
         return CONTRACT;
     }
 
-    /** {@code GET /reports/states}. */
-    public static final class Contract extends ActionContract<StateReportGet, List<StateRow>, Outcome> {
-
-        private final ActionParam<String> period = query("period", ParamType.STRING,
-                "today, 7d, 30d, month, 90d or 6m; 30d when absent");
-
-        private Contract() {
-            super(HttpMethod.GET, "/reports/states", "report",
-                    "The customers and revenue per state",
-                    ActionAnswer.listOf(StateRow.CODEC, StateRow.class));
-        }
-
-        @Override
-        protected void write(ActionRequest request, StateReportGet action) {
-            request.set(this.period, action.period());
-        }
-
-        @Override
-        protected StateReportGet read(ActionRequest request) {
-            return new StateReportGet()
-                    .withPeriod(request.get(this.period));
-        }
-
-        @Override
-        protected Outcome outcome(ApiReply<List<StateRow>> reply) {
-            return new Outcome(reply.body(), reply.timing());
-        }
+    /**
+     * What it answers.
+     *
+     * @param states the states, by their two letters
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(List<StateRow> states, ApiTiming timing) {
     }
 
     /**
@@ -136,5 +107,34 @@ public final class StateReportGet implements ApiAction<StateReportGet.Outcome> {
                 return new StateRow(state, customers, revenue);
             }
         };
+    }
+
+    /** {@code GET /reports/states}. */
+    public static final class Contract extends ActionContract<StateReportGet, List<StateRow>, Outcome> {
+
+        private final ActionParam<String> period = query("period", ParamType.STRING,
+                "today, 7d, 30d, month, 90d or 6m; 30d when absent");
+
+        private Contract() {
+            super(HttpMethod.GET, "/reports/states", "report",
+                    "The customers and revenue per state",
+                    ActionAnswer.listOf(StateRow.CODEC, StateRow.class));
+        }
+
+        @Override
+        protected void write(ActionRequest request, StateReportGet action) {
+            request.set(this.period, action.period());
+        }
+
+        @Override
+        protected StateReportGet read(ActionRequest request) {
+            return new StateReportGet()
+                    .withPeriod(request.get(this.period));
+        }
+
+        @Override
+        protected Outcome outcome(ApiReply<List<StateRow>> reply) {
+            return new Outcome(reply.body(), reply.timing());
+        }
     }
 }

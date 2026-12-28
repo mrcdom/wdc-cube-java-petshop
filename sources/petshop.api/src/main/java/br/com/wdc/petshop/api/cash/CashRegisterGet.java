@@ -17,15 +17,6 @@ public final class CashRegisterGet implements ApiAction<CashRegisterGet.Outcome>
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
-    /**
-     * What it answers.
-     *
-     * @param register the register
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(CashSummary register, ApiTiming timing) {
-    }
-
     private final Long registerId;
 
     public CashRegisterGet() {
@@ -48,6 +39,15 @@ public final class CashRegisterGet implements ApiAction<CashRegisterGet.Outcome>
     @Override
     public Contract contract() {
         return CONTRACT;
+    }
+
+    /**
+     * What it answers.
+     *
+     * @param register the register
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(CashSummary register, ApiTiming timing) {
     }
 
     /** {@code GET /cash-registers/{registerId}}. */

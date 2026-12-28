@@ -17,15 +17,6 @@ public final class UnitGet implements ApiAction<UnitGet.Outcome> {
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
-    /**
-     * What it answers.
-     *
-     * @param unit the unit
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(UnitDetail unit, ApiTiming timing) {
-    }
-
     private final Long unitId;
 
     public UnitGet() {
@@ -48,6 +39,15 @@ public final class UnitGet implements ApiAction<UnitGet.Outcome> {
     @Override
     public Contract contract() {
         return CONTRACT;
+    }
+
+    /**
+     * What it answers.
+     *
+     * @param unit the unit
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(UnitDetail unit, ApiTiming timing) {
     }
 
     /** {@code GET /units/{unitId}}. */

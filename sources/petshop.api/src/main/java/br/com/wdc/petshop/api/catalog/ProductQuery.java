@@ -24,9 +24,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
  */
 public final class ProductQuery implements ApiAction<ProductQuery.Outcome> {
 
-    /** How it goes over REST. */
-    public static final Contract CONTRACT = new Contract();
-
     /** How many rows a page has when the request does not say. */
     public static final int DEFAULT_SIZE = 25;
 
@@ -38,14 +35,8 @@ public final class ProductQuery implements ApiAction<ProductQuery.Outcome> {
             "stock",
             "supplierName", "active");
 
-    /**
-     * What it answers.
-     *
-     * @param page the page of products
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(ProductPage page, ApiTiming timing) {
-    }
+    /** How it goes over REST. */
+    public static final Contract CONTRACT = new Contract();
 
     private final String search;
 
@@ -104,10 +95,18 @@ public final class ProductQuery implements ApiAction<ProductQuery.Outcome> {
                 sku, sort, page, size);
     }
 
+    public String search() {
+        return search;
+    }
+
     /** The unit of the stock shown and filtered; every unit's, summed, when absent. */
     public ProductQuery withUnitId(Long unitId) {
         return new ProductQuery(search, unitId, categoryId, tags, priceMin, priceMax, stock, active, supplierId, name,
                 sku, sort, page, size);
+    }
+
+    public Long unitId() {
+        return unitId;
     }
 
     /** Only the category's and its descendants'. */
@@ -116,10 +115,18 @@ public final class ProductQuery implements ApiAction<ProductQuery.Outcome> {
                 sku, sort, page, size);
     }
 
+    public Long categoryId() {
+        return categoryId;
+    }
+
     /** Only the products with every tag. */
     public ProductQuery withTags(List<String> tags) {
         return new ProductQuery(search, unitId, categoryId, tags, priceMin, priceMax, stock, active, supplierId, name,
                 sku, sort, page, size);
+    }
+
+    public List<String> tags() {
+        return tags;
     }
 
     /** Only from this price, in cents. */
@@ -128,10 +135,18 @@ public final class ProductQuery implements ApiAction<ProductQuery.Outcome> {
                 sku, sort, page, size);
     }
 
+    public Integer priceMin() {
+        return priceMin;
+    }
+
     /** Only up to this price, in cents. */
     public ProductQuery withPriceMax(Integer priceMax) {
         return new ProductQuery(search, unitId, categoryId, tags, priceMin, priceMax, stock, active, supplierId, name,
                 sku, sort, page, size);
+    }
+
+    public Integer priceMax() {
+        return priceMax;
     }
 
     /** Only this stock status: OK, LOW, OUT_OF_STOCK, or ALERT (low or out of stock). */
@@ -140,10 +155,18 @@ public final class ProductQuery implements ApiAction<ProductQuery.Outcome> {
                 sku, sort, page, size);
     }
 
+    public String stock() {
+        return stock;
+    }
+
     /** Only the active (true) or the inactive (false); all when absent. */
     public ProductQuery withActive(Boolean active) {
         return new ProductQuery(search, unitId, categoryId, tags, priceMin, priceMax, stock, active, supplierId, name,
                 sku, sort, page, size);
+    }
+
+    public Boolean active() {
+        return active;
     }
 
     /** Only the supplier's products. */
@@ -152,10 +175,18 @@ public final class ProductQuery implements ApiAction<ProductQuery.Outcome> {
                 sku, sort, page, size);
     }
 
+    public Long supplierId() {
+        return supplierId;
+    }
+
     /** Only the products of exactly this name, as it reads in the request's language. */
     public ProductQuery withName(String name) {
         return new ProductQuery(search, unitId, categoryId, tags, priceMin, priceMax, stock, active, supplierId, name,
                 sku, sort, page, size);
+    }
+
+    public String name() {
+        return name;
     }
 
     /** Only the product of exactly this SKU. */
@@ -164,10 +195,18 @@ public final class ProductQuery implements ApiAction<ProductQuery.Outcome> {
                 sku, sort, page, size);
     }
 
+    public String sku() {
+        return sku;
+    }
+
     /** The order, each term field:asc or field:desc, the fields of SORT_FIELDS. */
     public ProductQuery withSort(List<String> sort) {
         return new ProductQuery(search, unitId, categoryId, tags, priceMin, priceMax, stock, active, supplierId, name,
                 sku, sort, page, size);
+    }
+
+    public List<String> sort() {
+        return sort;
     }
 
     /** The page, from 0; past the last, the last; 0 when absent. */
@@ -176,62 +215,14 @@ public final class ProductQuery implements ApiAction<ProductQuery.Outcome> {
                 sku, sort, page, size);
     }
 
+    public Integer page() {
+        return page;
+    }
+
     /** How many products a page has, 1 to 100; 25 when absent. */
     public ProductQuery withSize(Integer size) {
         return new ProductQuery(search, unitId, categoryId, tags, priceMin, priceMax, stock, active, supplierId, name,
                 sku, sort, page, size);
-    }
-
-    public String search() {
-        return search;
-    }
-
-    public Long unitId() {
-        return unitId;
-    }
-
-    public Long categoryId() {
-        return categoryId;
-    }
-
-    public List<String> tags() {
-        return tags;
-    }
-
-    public Integer priceMin() {
-        return priceMin;
-    }
-
-    public Integer priceMax() {
-        return priceMax;
-    }
-
-    public String stock() {
-        return stock;
-    }
-
-    public Boolean active() {
-        return active;
-    }
-
-    public Long supplierId() {
-        return supplierId;
-    }
-
-    public String name() {
-        return name;
-    }
-
-    public String sku() {
-        return sku;
-    }
-
-    public List<String> sort() {
-        return sort;
-    }
-
-    public Integer page() {
-        return page;
     }
 
     public Integer size() {
@@ -241,6 +232,74 @@ public final class ProductQuery implements ApiAction<ProductQuery.Outcome> {
     @Override
     public Contract contract() {
         return CONTRACT;
+    }
+
+    /**
+     * What it answers.
+     *
+     * @param page the page of products
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(ProductPage page, ApiTiming timing) {
+    }
+
+    /**
+     * A page of products
+     *
+     * @param items the products of the page
+     * @param page the page, from 0
+     * @param totalPages how many pages there are
+     * @param totalItems how many products there are
+     */
+    @Schema(description = "A page of products")
+    public record ProductPage(
+            @Schema(description = "The products of the page") List<ProductRow> items,
+            @Schema(description = "The page, from 0") Integer page,
+            @Schema(description = "How many pages there are") Integer totalPages,
+            @Schema(description = "How many products there are") Integer totalItems) {
+
+        public static final JsonCodec<ProductPage> CODEC = new JsonCodec<>() {
+            @Override
+            public void write(ExtensibleObjectOutput out, ProductPage value) {
+                if (value == null) {
+                    out.nullValue();
+                    return;
+                }
+                out.beginObject();
+                out.name("items");
+                Codecs.listOf(ProductRow.CODEC).write(out, value.items);
+                out.name("page");
+                Codecs.INT.write(out, value.page);
+                out.name("totalPages");
+                Codecs.INT.write(out, value.totalPages);
+                out.name("totalItems");
+                Codecs.INT.write(out, value.totalItems);
+                out.endObject();
+            }
+
+            @Override
+            public ProductPage read(ExtensibleObjectInput in) {
+                if (Codecs.isNull(in)) {
+                    return null;
+                }
+                List<ProductRow> items = List.of();
+                Integer page = null;
+                Integer totalPages = null;
+                Integer totalItems = null;
+                in.beginObject();
+                while (in.hasNext()) {
+                    switch (in.nextName()) {
+                    case "items" -> items = Codecs.listOf(ProductRow.CODEC).read(in);
+                    case "page" -> page = Codecs.INT.read(in);
+                    case "totalPages" -> totalPages = Codecs.INT.read(in);
+                    case "totalItems" -> totalItems = Codecs.INT.read(in);
+                    default -> in.skipValue();
+                    }
+                }
+                in.endObject();
+                return new ProductPage(items, page, totalPages, totalItems);
+            }
+        };
     }
 
     /** {@code GET /products}. */
@@ -324,64 +383,5 @@ public final class ProductQuery implements ApiAction<ProductQuery.Outcome> {
         protected Outcome outcome(ApiReply<ProductPage> reply) {
             return new Outcome(reply.body(), reply.timing());
         }
-    }
-
-    /**
-     * A page of products
-     *
-     * @param items the products of the page
-     * @param page the page, from 0
-     * @param totalPages how many pages there are
-     * @param totalItems how many products there are
-     */
-    @Schema(description = "A page of products")
-    public record ProductPage(
-            @Schema(description = "The products of the page") List<ProductRow> items,
-            @Schema(description = "The page, from 0") Integer page,
-            @Schema(description = "How many pages there are") Integer totalPages,
-            @Schema(description = "How many products there are") Integer totalItems) {
-
-        public static final JsonCodec<ProductPage> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, ProductPage value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("items");
-                Codecs.listOf(ProductRow.CODEC).write(out, value.items);
-                out.name("page");
-                Codecs.INT.write(out, value.page);
-                out.name("totalPages");
-                Codecs.INT.write(out, value.totalPages);
-                out.name("totalItems");
-                Codecs.INT.write(out, value.totalItems);
-                out.endObject();
-            }
-
-            @Override
-            public ProductPage read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                List<ProductRow> items = List.of();
-                Integer page = null;
-                Integer totalPages = null;
-                Integer totalItems = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "items" -> items = Codecs.listOf(ProductRow.CODEC).read(in);
-                    case "page" -> page = Codecs.INT.read(in);
-                    case "totalPages" -> totalPages = Codecs.INT.read(in);
-                    case "totalItems" -> totalItems = Codecs.INT.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new ProductPage(items, page, totalPages, totalItems);
-            }
-        };
     }
 }

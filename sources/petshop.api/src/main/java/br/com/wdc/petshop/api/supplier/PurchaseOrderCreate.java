@@ -25,20 +25,11 @@ import io.swagger.v3.oas.annotations.media.Schema;
 /** A draft purchase order to a supplier, for one of the user's units (profile MANAGER). */
 public final class PurchaseOrderCreate implements ApiAction<PurchaseOrderCreate.Outcome> {
 
-    /** How it goes over REST. */
-    public static final Contract CONTRACT = new Contract();
-
     /** Who may carry it out. */
     public static final Set<String> ROLES = SupplierStructs.WRITERS;
 
-    /**
-     * What it answers.
-     *
-     * @param order the order drafted
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(OrderRow order, ApiTiming timing) {
-    }
+    /** How it goes over REST. */
+    public static final Contract CONTRACT = new Contract();
 
     private final Long supplierId;
 
@@ -58,13 +49,13 @@ public final class PurchaseOrderCreate implements ApiAction<PurchaseOrderCreate.
         return new PurchaseOrderCreate(supplierId, order);
     }
 
+    public Long supplierId() {
+        return supplierId;
+    }
+
     /** The order. */
     public PurchaseOrderCreate withOrder(NewOrder order) {
         return new PurchaseOrderCreate(supplierId, order);
-    }
-
-    public Long supplierId() {
-        return supplierId;
     }
 
     public NewOrder order() {
@@ -76,41 +67,13 @@ public final class PurchaseOrderCreate implements ApiAction<PurchaseOrderCreate.
         return CONTRACT;
     }
 
-    /** {@code POST /suppliers/{supplierId}/purchase-orders}. */
-    public static final class Contract extends ActionContract<PurchaseOrderCreate, OrderRow, Outcome> {
-
-        private final ActionParam<Long> supplierId = path("supplierId", ParamType.LONG, "The supplier");
-        private final ActionBody<NewOrder> order = body(NewOrder.CODEC, NewOrder.class, "The order");
-
-        private Contract() {
-            super(HttpMethod.POST, "/suppliers/{supplierId}/purchase-orders", "supplier",
-                    "Drafts a purchase order (profile MANAGER)",
-                    ActionAnswer.of(OrderRow.CODEC, OrderRow.class),
-                    Api.Error.FORBIDDEN,
-                    SupplierStructs.Error.SUPPLIER_NOT_FOUND,
-                    SupplierStructs.Error.UNIT_MISSING,
-                    SupplierStructs.Error.PRODUCT_MISSING,
-                    SupplierStructs.Error.PRODUCT_NOT_OF_SUPPLIER,
-                    SupplierStructs.Error.INVALID_QUANTITY);
-        }
-
-        @Override
-        protected void write(ActionRequest request, PurchaseOrderCreate action) {
-            request.set(this.supplierId, action.supplierId());
-            request.setBody(this.order, action.order());
-        }
-
-        @Override
-        protected PurchaseOrderCreate read(ActionRequest request) {
-            return new PurchaseOrderCreate()
-                    .withSupplierId(request.get(this.supplierId))
-                    .withOrder(request.body(this.order));
-        }
-
-        @Override
-        protected Outcome outcome(ApiReply<OrderRow> reply) {
-            return new Outcome(reply.body(), reply.timing());
-        }
+    /**
+     * What it answers.
+     *
+     * @param order the order drafted
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(OrderRow order, ApiTiming timing) {
     }
 
     /**
@@ -158,5 +121,42 @@ public final class PurchaseOrderCreate implements ApiAction<PurchaseOrderCreate.
                 return new NewOrder(unitId, items);
             }
         };
+    }
+
+    /** {@code POST /suppliers/{supplierId}/purchase-orders}. */
+    public static final class Contract extends ActionContract<PurchaseOrderCreate, OrderRow, Outcome> {
+
+        private final ActionParam<Long> supplierId = path("supplierId", ParamType.LONG, "The supplier");
+        private final ActionBody<NewOrder> order = body(NewOrder.CODEC, NewOrder.class, "The order");
+
+        private Contract() {
+            super(HttpMethod.POST, "/suppliers/{supplierId}/purchase-orders", "supplier",
+                    "Drafts a purchase order (profile MANAGER)",
+                    ActionAnswer.of(OrderRow.CODEC, OrderRow.class),
+                    Api.Error.FORBIDDEN,
+                    SupplierStructs.Error.SUPPLIER_NOT_FOUND,
+                    SupplierStructs.Error.UNIT_MISSING,
+                    SupplierStructs.Error.PRODUCT_MISSING,
+                    SupplierStructs.Error.PRODUCT_NOT_OF_SUPPLIER,
+                    SupplierStructs.Error.INVALID_QUANTITY);
+        }
+
+        @Override
+        protected void write(ActionRequest request, PurchaseOrderCreate action) {
+            request.set(this.supplierId, action.supplierId());
+            request.setBody(this.order, action.order());
+        }
+
+        @Override
+        protected PurchaseOrderCreate read(ActionRequest request) {
+            return new PurchaseOrderCreate()
+                    .withSupplierId(request.get(this.supplierId))
+                    .withOrder(request.body(this.order));
+        }
+
+        @Override
+        protected Outcome outcome(ApiReply<OrderRow> reply) {
+            return new Outcome(reply.body(), reply.timing());
+        }
     }
 }

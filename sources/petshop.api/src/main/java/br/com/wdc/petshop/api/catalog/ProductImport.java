@@ -25,20 +25,11 @@ import io.swagger.v3.oas.annotations.media.Schema;
 public final class ProductImport
         implements ApiAction.Reporting<ProductImport.Outcome, ProductImport.ImportProgress> {
 
-    /** How it goes over REST. */
-    public static final Contract CONTRACT = new Contract();
-
     /** Who may carry it out. */
     public static final Set<String> ROLES = CatalogStructs.WRITERS;
 
-    /**
-     * What it answers.
-     *
-     * @param result what it did
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(ImportResult result, ApiTiming timing) {
-    }
+    /** How it goes over REST. */
+    public static final Contract CONTRACT = new Contract();
 
     private final ImportFile file;
 
@@ -64,36 +55,13 @@ public final class ProductImport
         return CONTRACT;
     }
 
-    /** {@code POST /products/import}. */
-    public static final class Contract extends ActionContract<ProductImport, ImportResult, Outcome> {
-
-        private final ActionBody<ImportFile> file = body(ImportFile.CODEC, ImportFile.class, "The spreadsheet");
-
-        private Contract() {
-            super(HttpMethod.POST, "/products/import", "catalog",
-                    "Imports products from a spreadsheet (profile MANAGER)",
-                    ActionAnswer.of(ImportResult.CODEC, ImportResult.class),
-                    Api.Error.FORBIDDEN,
-                    CatalogStructs.Error.FILE_EMPTY,
-                    CatalogStructs.Error.COLUMN_MISSING);
-            reports(ImportProgress.CODEC, ImportProgress.class, "How far the import got, line by line");
-        }
-
-        @Override
-        protected void write(ActionRequest request, ProductImport action) {
-            request.setBody(this.file, action.file());
-        }
-
-        @Override
-        protected ProductImport read(ActionRequest request) {
-            return new ProductImport()
-                    .withFile(request.body(this.file));
-        }
-
-        @Override
-        protected Outcome outcome(ApiReply<ImportResult> reply) {
-            return new Outcome(reply.body(), reply.timing());
-        }
+    /**
+     * What it answers.
+     *
+     * @param result what it did
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(ImportResult result, ApiTiming timing) {
     }
 
     /**
@@ -137,6 +105,7 @@ public final class ProductImport
             }
         };
     }
+
     /**
      * What an import did
      *
@@ -189,6 +158,7 @@ public final class ProductImport
             }
         };
     }
+
     /**
      * A line the import did not take
      *
@@ -235,6 +205,7 @@ public final class ProductImport
             }
         };
     }
+
     /**
      * How far an import got: what it reports, line by line
      *
@@ -280,5 +251,37 @@ public final class ProductImport
                 return new ImportProgress(rows, total);
             }
         };
+    }
+
+    /** {@code POST /products/import}. */
+    public static final class Contract extends ActionContract<ProductImport, ImportResult, Outcome> {
+
+        private final ActionBody<ImportFile> file = body(ImportFile.CODEC, ImportFile.class, "The spreadsheet");
+
+        private Contract() {
+            super(HttpMethod.POST, "/products/import", "catalog",
+                    "Imports products from a spreadsheet (profile MANAGER)",
+                    ActionAnswer.of(ImportResult.CODEC, ImportResult.class),
+                    Api.Error.FORBIDDEN,
+                    CatalogStructs.Error.FILE_EMPTY,
+                    CatalogStructs.Error.COLUMN_MISSING);
+            reports(ImportProgress.CODEC, ImportProgress.class, "How far the import got, line by line");
+        }
+
+        @Override
+        protected void write(ActionRequest request, ProductImport action) {
+            request.setBody(this.file, action.file());
+        }
+
+        @Override
+        protected ProductImport read(ActionRequest request) {
+            return new ProductImport()
+                    .withFile(request.body(this.file));
+        }
+
+        @Override
+        protected Outcome outcome(ApiReply<ImportResult> reply) {
+            return new Outcome(reply.body(), reply.timing());
+        }
     }
 }

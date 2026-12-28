@@ -28,15 +28,6 @@ public final class FreeSlotQuery implements ApiAction<FreeSlotQuery.Outcome> {
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
-    /**
-     * What it answers.
-     *
-     * @param slots the free times, by professional, then start
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(List<FreeSlot> slots, ApiTiming timing) {
-    }
-
     private final Long unitId;
 
     private final String date;
@@ -61,9 +52,17 @@ public final class FreeSlotQuery implements ApiAction<FreeSlotQuery.Outcome> {
         return new FreeSlotQuery(unitId, date, serviceIds, professionalId);
     }
 
+    public Long unitId() {
+        return unitId;
+    }
+
     /** The day, YYYY-MM-DD: today when absent. */
     public FreeSlotQuery withDate(String date) {
         return new FreeSlotQuery(unitId, date, serviceIds, professionalId);
+    }
+
+    public String date() {
+        return date;
     }
 
     /** The visit's services. */
@@ -71,21 +70,13 @@ public final class FreeSlotQuery implements ApiAction<FreeSlotQuery.Outcome> {
         return new FreeSlotQuery(unitId, date, serviceIds, professionalId);
     }
 
+    public List<Long> serviceIds() {
+        return serviceIds;
+    }
+
     /** Only the professional's. */
     public FreeSlotQuery withProfessionalId(Long professionalId) {
         return new FreeSlotQuery(unitId, date, serviceIds, professionalId);
-    }
-
-    public Long unitId() {
-        return unitId;
-    }
-
-    public String date() {
-        return date;
-    }
-
-    public List<Long> serviceIds() {
-        return serviceIds;
     }
 
     public Long professionalId() {
@@ -97,49 +88,13 @@ public final class FreeSlotQuery implements ApiAction<FreeSlotQuery.Outcome> {
         return CONTRACT;
     }
 
-    /** {@code GET /visits/free-slots}. */
-    public static final class Contract extends ActionContract<FreeSlotQuery, List<FreeSlot>, Outcome> {
-
-        private final ActionParam<Long> unitId = query("unit", ParamType.LONG,
-                "The unit: the user's first when absent").atLeast(1);
-        private final ActionParam<String> date = query("date", ParamType.STRING,
-                "The day, YYYY-MM-DD: today when absent");
-        private final ActionParam<List<Long>> serviceIds = queryList("services", ParamType.LONG,
-                "The visit's services");
-        private final ActionParam<Long> professionalId = query("professional", ParamType.LONG,
-                "Only the professional's").atLeast(1);
-
-        private Contract() {
-            super(HttpMethod.GET, "/visits/free-slots", "visit",
-                    "The free times for services on a day",
-                    ActionAnswer.listOf(FreeSlot.CODEC, FreeSlot.class),
-                    VisitStructs.Error.UNIT_NOT_YOURS,
-                    VisitStructs.Error.SERVICE_REQUIRED,
-                    VisitStructs.Error.SERVICE_MISSING,
-                    VisitStructs.Error.MIXED_PROFESSIONALS);
-        }
-
-        @Override
-        protected void write(ActionRequest request, FreeSlotQuery action) {
-            request.set(this.unitId, action.unitId());
-            request.set(this.date, action.date());
-            request.set(this.serviceIds, action.serviceIds());
-            request.set(this.professionalId, action.professionalId());
-        }
-
-        @Override
-        protected FreeSlotQuery read(ActionRequest request) {
-            return new FreeSlotQuery()
-                    .withUnitId(request.get(this.unitId))
-                    .withDate(request.get(this.date))
-                    .withServiceIds(request.get(this.serviceIds))
-                    .withProfessionalId(request.get(this.professionalId));
-        }
-
-        @Override
-        protected Outcome outcome(ApiReply<List<FreeSlot>> reply) {
-            return new Outcome(reply.body(), reply.timing());
-        }
+    /**
+     * What it answers.
+     *
+     * @param slots the free times, by professional, then start
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(List<FreeSlot> slots, ApiTiming timing) {
     }
 
     /**
@@ -199,5 +154,50 @@ public final class FreeSlotQuery implements ApiAction<FreeSlotQuery.Outcome> {
                 return new FreeSlot(professionalId, professionalName, start, end);
             }
         };
+    }
+
+    /** {@code GET /visits/free-slots}. */
+    public static final class Contract extends ActionContract<FreeSlotQuery, List<FreeSlot>, Outcome> {
+
+        private final ActionParam<Long> unitId = query("unit", ParamType.LONG,
+                "The unit: the user's first when absent").atLeast(1);
+        private final ActionParam<String> date = query("date", ParamType.STRING,
+                "The day, YYYY-MM-DD: today when absent");
+        private final ActionParam<List<Long>> serviceIds = queryList("services", ParamType.LONG,
+                "The visit's services");
+        private final ActionParam<Long> professionalId = query("professional", ParamType.LONG,
+                "Only the professional's").atLeast(1);
+
+        private Contract() {
+            super(HttpMethod.GET, "/visits/free-slots", "visit",
+                    "The free times for services on a day",
+                    ActionAnswer.listOf(FreeSlot.CODEC, FreeSlot.class),
+                    VisitStructs.Error.UNIT_NOT_YOURS,
+                    VisitStructs.Error.SERVICE_REQUIRED,
+                    VisitStructs.Error.SERVICE_MISSING,
+                    VisitStructs.Error.MIXED_PROFESSIONALS);
+        }
+
+        @Override
+        protected void write(ActionRequest request, FreeSlotQuery action) {
+            request.set(this.unitId, action.unitId());
+            request.set(this.date, action.date());
+            request.set(this.serviceIds, action.serviceIds());
+            request.set(this.professionalId, action.professionalId());
+        }
+
+        @Override
+        protected FreeSlotQuery read(ActionRequest request) {
+            return new FreeSlotQuery()
+                    .withUnitId(request.get(this.unitId))
+                    .withDate(request.get(this.date))
+                    .withServiceIds(request.get(this.serviceIds))
+                    .withProfessionalId(request.get(this.professionalId));
+        }
+
+        @Override
+        protected Outcome outcome(ApiReply<List<FreeSlot>> reply) {
+            return new Outcome(reply.body(), reply.timing());
+        }
     }
 }

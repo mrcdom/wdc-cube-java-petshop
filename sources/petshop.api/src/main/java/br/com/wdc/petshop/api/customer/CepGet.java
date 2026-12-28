@@ -21,15 +21,6 @@ public final class CepGet implements ApiAction<CepGet.Outcome> {
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
-    /**
-     * What it answers.
-     *
-     * @param address the CEP's address
-     * @param timing  how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(CepAddress address, ApiTiming timing) {
-    }
-
     private final String cep;
 
     public CepGet() {
@@ -54,31 +45,13 @@ public final class CepGet implements ApiAction<CepGet.Outcome> {
         return CONTRACT;
     }
 
-    /** {@code GET /cep/{cep}}. */
-    public static final class Contract extends ActionContract<CepGet, CepAddress, Outcome> {
-
-        private final ActionParam<String> cep = path("cep", ParamType.STRING, "The CEP, eight digits");
-
-        private Contract() {
-            super(HttpMethod.GET, "/cep/{cep}", "customer", "The address of a CEP and the chain's unit in its city",
-                    ActionAnswer.of(CepAddress.CODEC, CepAddress.class), CustomerStructs.Error.CEP_NOT_FOUND);
-            describe("A CEP outside the chain's ranges is not found.");
-        }
-
-        @Override
-        protected void write(ActionRequest request, CepGet action) {
-            request.set(cep, action.cep());
-        }
-
-        @Override
-        protected CepGet read(ActionRequest request) {
-            return new CepGet().withCep(request.get(cep));
-        }
-
-        @Override
-        protected Outcome outcome(ApiReply<CepAddress> reply) {
-            return new Outcome(reply.body(), reply.timing());
-        }
+    /**
+     * What it answers.
+     *
+     * @param address the CEP's address
+     * @param timing  how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(CepAddress address, ApiTiming timing) {
     }
 
     /**
@@ -150,5 +123,32 @@ public final class CepGet implements ApiAction<CepGet.Outcome> {
                 return new CepAddress(cep, street, district, city, state, unitId);
             }
         };
+    }
+
+    /** {@code GET /cep/{cep}}. */
+    public static final class Contract extends ActionContract<CepGet, CepAddress, Outcome> {
+
+        private final ActionParam<String> cep = path("cep", ParamType.STRING, "The CEP, eight digits");
+
+        private Contract() {
+            super(HttpMethod.GET, "/cep/{cep}", "customer", "The address of a CEP and the chain's unit in its city",
+                    ActionAnswer.of(CepAddress.CODEC, CepAddress.class), CustomerStructs.Error.CEP_NOT_FOUND);
+            describe("A CEP outside the chain's ranges is not found.");
+        }
+
+        @Override
+        protected void write(ActionRequest request, CepGet action) {
+            request.set(cep, action.cep());
+        }
+
+        @Override
+        protected CepGet read(ActionRequest request) {
+            return new CepGet().withCep(request.get(cep));
+        }
+
+        @Override
+        protected Outcome outcome(ApiReply<CepAddress> reply) {
+            return new Outcome(reply.body(), reply.timing());
+        }
     }
 }

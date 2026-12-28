@@ -26,15 +26,6 @@ public final class PetFacetsGet implements ApiAction<PetFacetsGet.Outcome> {
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
-    /**
-     * What it answers.
-     *
-     * @param facets the counts
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(PetFacets facets, ApiTiming timing) {
-    }
-
     private final String search;
 
     private final String speciesId;
@@ -60,9 +51,17 @@ public final class PetFacetsGet implements ApiAction<PetFacetsGet.Outcome> {
         return new PetFacetsGet(search, speciesId, animalSize, customerId);
     }
 
+    public String search() {
+        return search;
+    }
+
     /** Only those of the species. */
     public PetFacetsGet withSpeciesId(String speciesId) {
         return new PetFacetsGet(search, speciesId, animalSize, customerId);
+    }
+
+    public String speciesId() {
+        return speciesId;
     }
 
     /** Only those of the size: S, M, L or XL. */
@@ -70,21 +69,13 @@ public final class PetFacetsGet implements ApiAction<PetFacetsGet.Outcome> {
         return new PetFacetsGet(search, speciesId, animalSize, customerId);
     }
 
+    public String animalSize() {
+        return animalSize;
+    }
+
     /** Only the customer's. */
     public PetFacetsGet withCustomerId(Long customerId) {
         return new PetFacetsGet(search, speciesId, animalSize, customerId);
-    }
-
-    public String search() {
-        return search;
-    }
-
-    public String speciesId() {
-        return speciesId;
-    }
-
-    public String animalSize() {
-        return animalSize;
     }
 
     public Long customerId() {
@@ -96,44 +87,13 @@ public final class PetFacetsGet implements ApiAction<PetFacetsGet.Outcome> {
         return CONTRACT;
     }
 
-    /** {@code GET /pets/facets}. */
-    public static final class Contract extends ActionContract<PetFacetsGet, PetFacets, Outcome> {
-
-        private final ActionParam<String> search = query("q", ParamType.STRING,
-                "The words to find, each in the name, the customer's, the breed's or the species', accents aside");
-        private final ActionParam<String> speciesId = query("species", ParamType.STRING, "Only those of the species");
-        private final ActionParam<String> animalSize = query("animalSize", ParamType.STRING,
-                "Only those of the size: S, M, L or XL");
-        private final ActionParam<Long> customerId = query("customer", ParamType.LONG,
-                "Only the customer's").atLeast(1);
-
-        private Contract() {
-            super(HttpMethod.GET, "/pets/facets", "pet",
-                    "The counts of the pet list's panel",
-                    ActionAnswer.of(PetFacets.CODEC, PetFacets.class));
-        }
-
-        @Override
-        protected void write(ActionRequest request, PetFacetsGet action) {
-            request.set(this.search, action.search());
-            request.set(this.speciesId, action.speciesId());
-            request.set(this.animalSize, action.animalSize());
-            request.set(this.customerId, action.customerId());
-        }
-
-        @Override
-        protected PetFacetsGet read(ActionRequest request) {
-            return new PetFacetsGet()
-                    .withSearch(request.get(this.search))
-                    .withSpeciesId(request.get(this.speciesId))
-                    .withAnimalSize(request.get(this.animalSize))
-                    .withCustomerId(request.get(this.customerId));
-        }
-
-        @Override
-        protected Outcome outcome(ApiReply<PetFacets> reply) {
-            return new Outcome(reply.body(), reply.timing());
-        }
+    /**
+     * What it answers.
+     *
+     * @param facets the counts
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(PetFacets facets, ApiTiming timing) {
     }
 
     /**
@@ -287,5 +247,45 @@ public final class PetFacetsGet implements ApiAction<PetFacetsGet.Outcome> {
                 return new SizeCount(size, count);
             }
         };
+    }
+
+    /** {@code GET /pets/facets}. */
+    public static final class Contract extends ActionContract<PetFacetsGet, PetFacets, Outcome> {
+
+        private final ActionParam<String> search = query("q", ParamType.STRING,
+                "The words to find, each in the name, the customer's, the breed's or the species', accents aside");
+        private final ActionParam<String> speciesId = query("species", ParamType.STRING, "Only those of the species");
+        private final ActionParam<String> animalSize = query("animalSize", ParamType.STRING,
+                "Only those of the size: S, M, L or XL");
+        private final ActionParam<Long> customerId = query("customer", ParamType.LONG,
+                "Only the customer's").atLeast(1);
+
+        private Contract() {
+            super(HttpMethod.GET, "/pets/facets", "pet",
+                    "The counts of the pet list's panel",
+                    ActionAnswer.of(PetFacets.CODEC, PetFacets.class));
+        }
+
+        @Override
+        protected void write(ActionRequest request, PetFacetsGet action) {
+            request.set(this.search, action.search());
+            request.set(this.speciesId, action.speciesId());
+            request.set(this.animalSize, action.animalSize());
+            request.set(this.customerId, action.customerId());
+        }
+
+        @Override
+        protected PetFacetsGet read(ActionRequest request) {
+            return new PetFacetsGet()
+                    .withSearch(request.get(this.search))
+                    .withSpeciesId(request.get(this.speciesId))
+                    .withAnimalSize(request.get(this.animalSize))
+                    .withCustomerId(request.get(this.customerId));
+        }
+
+        @Override
+        protected Outcome outcome(ApiReply<PetFacets> reply) {
+            return new Outcome(reply.body(), reply.timing());
+        }
     }
 }

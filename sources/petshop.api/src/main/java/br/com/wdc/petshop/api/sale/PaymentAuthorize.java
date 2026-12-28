@@ -31,20 +31,11 @@ import io.swagger.v3.oas.annotations.media.Schema;
 public final class PaymentAuthorize
         implements ApiAction.Reporting<PaymentAuthorize.Outcome, PaymentAuthorize.Authorizing> {
 
-    /** How it goes over REST. */
-    public static final Contract CONTRACT = new Contract();
-
     /** Who may carry it out. */
     public static final Set<String> ROLES = SaleStructs.SELLERS;
 
-    /**
-     * What it answers.
-     *
-     * @param sale the sale paid
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(SaleDetail sale, ApiTiming timing) {
-    }
+    /** How it goes over REST. */
+    public static final Contract CONTRACT = new Contract();
 
     private final Long saleId;
 
@@ -64,13 +55,13 @@ public final class PaymentAuthorize
         return new PaymentAuthorize(saleId, payments);
     }
 
+    public Long saleId() {
+        return saleId;
+    }
+
     /** The payments. */
     public PaymentAuthorize withPayments(Payments payments) {
         return new PaymentAuthorize(saleId, payments);
-    }
-
-    public Long saleId() {
-        return saleId;
     }
 
     public Payments payments() {
@@ -80,6 +71,97 @@ public final class PaymentAuthorize
     @Override
     public Contract contract() {
         return CONTRACT;
+    }
+
+    /**
+     * What it answers.
+     *
+     * @param sale the sale paid
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(SaleDetail sale, ApiTiming timing) {
+    }
+
+    /**
+     * What a payment writes
+     *
+     * @param payments the payments: their sum is the total
+     */
+    @Schema(description = "What a payment writes")
+    public record Payments(
+            @Schema(description = "The payments: their sum is the total") List<Payment> payments) {
+
+        public static final JsonCodec<Payments> CODEC = new JsonCodec<>() {
+            @Override
+            public void write(ExtensibleObjectOutput out, Payments value) {
+                if (value == null) {
+                    out.nullValue();
+                    return;
+                }
+                out.beginObject();
+                out.name("payments");
+                Codecs.listOf(Payment.CODEC).write(out, value.payments);
+                out.endObject();
+            }
+
+            @Override
+            public Payments read(ExtensibleObjectInput in) {
+                if (Codecs.isNull(in)) {
+                    return null;
+                }
+                List<Payment> payments = List.of();
+                in.beginObject();
+                while (in.hasNext()) {
+                    switch (in.nextName()) {
+                    case "payments" -> payments = Codecs.listOf(Payment.CODEC).read(in);
+                    default -> in.skipValue();
+                    }
+                }
+                in.endObject();
+                return new Payments(payments);
+            }
+        };
+    }
+
+    /**
+     * How far the issuer's authorization got: what the payment reports while it waits
+     *
+     * @param percent from 0 to 100
+     */
+    @Schema(description = "How far the issuer's authorization got: what the payment reports while it waits")
+    public record Authorizing(
+            @Schema(description = "From 0 to 100") Integer percent) {
+
+        public static final JsonCodec<Authorizing> CODEC = new JsonCodec<>() {
+            @Override
+            public void write(ExtensibleObjectOutput out, Authorizing value) {
+                if (value == null) {
+                    out.nullValue();
+                    return;
+                }
+                out.beginObject();
+                out.name("percent");
+                Codecs.INT.write(out, value.percent);
+                out.endObject();
+            }
+
+            @Override
+            public Authorizing read(ExtensibleObjectInput in) {
+                if (Codecs.isNull(in)) {
+                    return null;
+                }
+                Integer percent = null;
+                in.beginObject();
+                while (in.hasNext()) {
+                    switch (in.nextName()) {
+                    case "percent" -> percent = Codecs.INT.read(in);
+                    default -> in.skipValue();
+                    }
+                }
+                in.endObject();
+                return new Authorizing(percent);
+            }
+        };
     }
 
     /** {@code POST /sales/{saleId}/payments}. */
@@ -123,86 +205,5 @@ public final class PaymentAuthorize
         protected Outcome outcome(ApiReply<SaleDetail> reply) {
             return new Outcome(reply.body(), reply.timing());
         }
-    }
-
-    /**
-     * What a payment writes
-     *
-     * @param payments the payments: their sum is the total
-     */
-    @Schema(description = "What a payment writes")
-    public record Payments(
-            @Schema(description = "The payments: their sum is the total") List<Payment> payments) {
-
-        public static final JsonCodec<Payments> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, Payments value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("payments");
-                Codecs.listOf(Payment.CODEC).write(out, value.payments);
-                out.endObject();
-            }
-
-            @Override
-            public Payments read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                List<Payment> payments = List.of();
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "payments" -> payments = Codecs.listOf(Payment.CODEC).read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new Payments(payments);
-            }
-        };
-    }
-    /**
-     * How far the issuer's authorization got: what the payment reports while it waits
-     *
-     * @param percent from 0 to 100
-     */
-    @Schema(description = "How far the issuer's authorization got: what the payment reports while it waits")
-    public record Authorizing(
-            @Schema(description = "From 0 to 100") Integer percent) {
-
-        public static final JsonCodec<Authorizing> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, Authorizing value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("percent");
-                Codecs.INT.write(out, value.percent);
-                out.endObject();
-            }
-
-            @Override
-            public Authorizing read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Integer percent = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "percent" -> percent = Codecs.INT.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new Authorizing(percent);
-            }
-        };
     }
 }

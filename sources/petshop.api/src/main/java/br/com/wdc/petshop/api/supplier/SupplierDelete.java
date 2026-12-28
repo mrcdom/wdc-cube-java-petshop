@@ -16,19 +16,11 @@ import br.com.wdc.framework.api.ParamType;
 /** Deletes a supplier with no products and no purchase orders (profile MANAGER). */
 public final class SupplierDelete implements ApiAction<SupplierDelete.Outcome> {
 
-    /** How it goes over REST. */
-    public static final Contract CONTRACT = new Contract();
-
     /** Who may carry it out. */
     public static final Set<String> ROLES = SupplierStructs.WRITERS;
 
-    /**
-     * What it answers: no body.
-     *
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(ApiTiming timing) {
-    }
+    /** How it goes over REST. */
+    public static final Contract CONTRACT = new Contract();
 
     private final Long supplierId;
 
@@ -52,6 +44,14 @@ public final class SupplierDelete implements ApiAction<SupplierDelete.Outcome> {
     @Override
     public Contract contract() {
         return CONTRACT;
+    }
+
+    /**
+     * What it answers: no body.
+     *
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(ApiTiming timing) {
     }
 
     /** {@code DELETE /suppliers/{supplierId}}. */

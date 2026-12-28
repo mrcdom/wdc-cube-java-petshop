@@ -19,15 +19,6 @@ public final class CashRegisterQuery implements ApiAction<CashRegisterQuery.Outc
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
-    /**
-     * What it answers.
-     *
-     * @param registers the registers
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(List<CashSummary> registers, ApiTiming timing) {
-    }
-
     private final Long unitId;
 
     private final String date;
@@ -46,13 +37,13 @@ public final class CashRegisterQuery implements ApiAction<CashRegisterQuery.Outc
         return new CashRegisterQuery(unitId, date);
     }
 
+    public Long unitId() {
+        return unitId;
+    }
+
     /** Only the register of the day, YYYY-MM-DD. */
     public CashRegisterQuery withDate(String date) {
         return new CashRegisterQuery(unitId, date);
-    }
-
-    public Long unitId() {
-        return unitId;
     }
 
     public String date() {
@@ -62,6 +53,15 @@ public final class CashRegisterQuery implements ApiAction<CashRegisterQuery.Outc
     @Override
     public Contract contract() {
         return CONTRACT;
+    }
+
+    /**
+     * What it answers.
+     *
+     * @param registers the registers
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(List<CashSummary> registers, ApiTiming timing) {
     }
 
     /** {@code GET /cash-registers}. */

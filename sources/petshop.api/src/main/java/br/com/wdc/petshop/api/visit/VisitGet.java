@@ -17,15 +17,6 @@ public final class VisitGet implements ApiAction<VisitGet.Outcome> {
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
-    /**
-     * What it answers.
-     *
-     * @param visit the visit
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(VisitRow visit, ApiTiming timing) {
-    }
-
     private final Long visitId;
 
     public VisitGet() {
@@ -48,6 +39,15 @@ public final class VisitGet implements ApiAction<VisitGet.Outcome> {
     @Override
     public Contract contract() {
         return CONTRACT;
+    }
+
+    /**
+     * What it answers.
+     *
+     * @param visit the visit
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(VisitRow visit, ApiTiming timing) {
     }
 
     /** {@code GET /visits/{visitId}}. */

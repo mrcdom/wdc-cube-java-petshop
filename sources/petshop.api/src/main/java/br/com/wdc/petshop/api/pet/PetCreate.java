@@ -17,20 +17,11 @@ import br.com.wdc.petshop.api.pet.PetStructs.PetRow;
 /** Registers a pet (profiles MANAGER, RECEPTIONIST or VETERINARIAN): with no photos; they come apart. */
 public final class PetCreate implements ApiAction<PetCreate.Outcome> {
 
-    /** How it goes over REST. */
-    public static final Contract CONTRACT = new Contract();
-
     /** Who may carry it out. */
     public static final Set<String> ROLES = PetStructs.WRITERS;
 
-    /**
-     * What it answers.
-     *
-     * @param pet the pet registered
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(PetRow pet, ApiTiming timing) {
-    }
+    /** How it goes over REST. */
+    public static final Contract CONTRACT = new Contract();
 
     private final PetFields fields;
 
@@ -54,6 +45,15 @@ public final class PetCreate implements ApiAction<PetCreate.Outcome> {
     @Override
     public Contract contract() {
         return CONTRACT;
+    }
+
+    /**
+     * What it answers.
+     *
+     * @param pet the pet registered
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(PetRow pet, ApiTiming timing) {
     }
 
     /** {@code POST /pets}. */

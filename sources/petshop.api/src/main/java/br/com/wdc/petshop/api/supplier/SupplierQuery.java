@@ -24,9 +24,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
  */
 public final class SupplierQuery implements ApiAction<SupplierQuery.Outcome> {
 
-    /** How it goes over REST. */
-    public static final Contract CONTRACT = new Contract();
-
     /** How many rows a page has when the request does not say. */
     public static final int DEFAULT_SIZE = 25;
 
@@ -37,14 +34,8 @@ public final class SupplierQuery implements ApiAction<SupplierQuery.Outcome> {
     public static final List<String> SORT_FIELDS = List.of("id", "name", "cnpj", "leadDays", "productCount",
             "openOrders");
 
-    /**
-     * What it answers.
-     *
-     * @param page the page of suppliers
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(SupplierPage page, ApiTiming timing) {
-    }
+    /** How it goes over REST. */
+    public static final Contract CONTRACT = new Contract();
 
     private final String search;
 
@@ -70,9 +61,17 @@ public final class SupplierQuery implements ApiAction<SupplierQuery.Outcome> {
         return new SupplierQuery(search, sort, page, size);
     }
 
+    public String search() {
+        return search;
+    }
+
     /** The order, each term field:asc or field:desc, the fields of SORT_FIELDS. */
     public SupplierQuery withSort(List<String> sort) {
         return new SupplierQuery(search, sort, page, size);
+    }
+
+    public List<String> sort() {
+        return sort;
     }
 
     /** The page, from 0; past the last, the last; 0 when absent. */
@@ -80,21 +79,13 @@ public final class SupplierQuery implements ApiAction<SupplierQuery.Outcome> {
         return new SupplierQuery(search, sort, page, size);
     }
 
+    public Integer page() {
+        return page;
+    }
+
     /** How many rows a page has, 1 to 100; 25 when absent. */
     public SupplierQuery withSize(Integer size) {
         return new SupplierQuery(search, sort, page, size);
-    }
-
-    public String search() {
-        return search;
-    }
-
-    public List<String> sort() {
-        return sort;
-    }
-
-    public Integer page() {
-        return page;
     }
 
     public Integer size() {
@@ -106,47 +97,13 @@ public final class SupplierQuery implements ApiAction<SupplierQuery.Outcome> {
         return CONTRACT;
     }
 
-    /** {@code GET /suppliers}. */
-    public static final class Contract extends ActionContract<SupplierQuery, SupplierPage, Outcome> {
-
-        private final ActionParam<String> search = query("q", ParamType.STRING,
-                "The words to find, each in the name, the CNPJ or a contact, accents aside");
-        private final ActionParam<List<String>> sort = queryList("sort", ParamType.STRING,
-                "The order, each term field:asc or field:desc, the fields of SORT_FIELDS");
-        private final ActionParam<Integer> page = query("page", ParamType.INT,
-                "The page, from 0; past the last, the last; 0 when absent").atLeast(0);
-        private final ActionParam<Integer> size = query("size", ParamType.INT,
-                "How many rows a page has, 1 to 100; 25 when absent")
-                .atLeast(1)
-                .atMost(MAX_SIZE);
-
-        private Contract() {
-            super(HttpMethod.GET, "/suppliers", "supplier",
-                    "A page of suppliers, with the search",
-                    ActionAnswer.of(SupplierPage.CODEC, SupplierPage.class));
-        }
-
-        @Override
-        protected void write(ActionRequest request, SupplierQuery action) {
-            request.set(this.search, action.search());
-            request.set(this.sort, action.sort());
-            request.set(this.page, action.page());
-            request.set(this.size, action.size());
-        }
-
-        @Override
-        protected SupplierQuery read(ActionRequest request) {
-            return new SupplierQuery()
-                    .withSearch(request.get(this.search))
-                    .withSort(request.get(this.sort))
-                    .withPage(request.get(this.page))
-                    .withSize(request.get(this.size));
-        }
-
-        @Override
-        protected Outcome outcome(ApiReply<SupplierPage> reply) {
-            return new Outcome(reply.body(), reply.timing());
-        }
+    /**
+     * What it answers.
+     *
+     * @param page the page of suppliers
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(SupplierPage page, ApiTiming timing) {
     }
 
     /**
@@ -206,5 +163,48 @@ public final class SupplierQuery implements ApiAction<SupplierQuery.Outcome> {
                 return new SupplierPage(items, page, totalPages, totalItems);
             }
         };
+    }
+
+    /** {@code GET /suppliers}. */
+    public static final class Contract extends ActionContract<SupplierQuery, SupplierPage, Outcome> {
+
+        private final ActionParam<String> search = query("q", ParamType.STRING,
+                "The words to find, each in the name, the CNPJ or a contact, accents aside");
+        private final ActionParam<List<String>> sort = queryList("sort", ParamType.STRING,
+                "The order, each term field:asc or field:desc, the fields of SORT_FIELDS");
+        private final ActionParam<Integer> page = query("page", ParamType.INT,
+                "The page, from 0; past the last, the last; 0 when absent").atLeast(0);
+        private final ActionParam<Integer> size = query("size", ParamType.INT,
+                "How many rows a page has, 1 to 100; 25 when absent")
+                .atLeast(1)
+                .atMost(MAX_SIZE);
+
+        private Contract() {
+            super(HttpMethod.GET, "/suppliers", "supplier",
+                    "A page of suppliers, with the search",
+                    ActionAnswer.of(SupplierPage.CODEC, SupplierPage.class));
+        }
+
+        @Override
+        protected void write(ActionRequest request, SupplierQuery action) {
+            request.set(this.search, action.search());
+            request.set(this.sort, action.sort());
+            request.set(this.page, action.page());
+            request.set(this.size, action.size());
+        }
+
+        @Override
+        protected SupplierQuery read(ActionRequest request) {
+            return new SupplierQuery()
+                    .withSearch(request.get(this.search))
+                    .withSort(request.get(this.sort))
+                    .withPage(request.get(this.page))
+                    .withSize(request.get(this.size));
+        }
+
+        @Override
+        protected Outcome outcome(ApiReply<SupplierPage> reply) {
+            return new Outcome(reply.body(), reply.timing());
+        }
     }
 }

@@ -28,20 +28,11 @@ import io.swagger.v3.oas.annotations.media.Schema;
  */
 public final class SaleUpdate implements ApiAction<SaleUpdate.Outcome> {
 
-    /** How it goes over REST. */
-    public static final Contract CONTRACT = new Contract();
-
     /** Who may carry it out. */
     public static final Set<String> ROLES = SaleStructs.CANCELLERS;
 
-    /**
-     * What it answers.
-     *
-     * @param sale the sale as it now stands
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(SaleDetail sale, ApiTiming timing) {
-    }
+    /** How it goes over REST. */
+    public static final Contract CONTRACT = new Contract();
 
     private final Long saleId;
 
@@ -61,13 +52,13 @@ public final class SaleUpdate implements ApiAction<SaleUpdate.Outcome> {
         return new SaleUpdate(saleId, changes);
     }
 
+    public Long saleId() {
+        return saleId;
+    }
+
     /** The changes. */
     public SaleUpdate withChanges(SaleChanges changes) {
         return new SaleUpdate(saleId, changes);
-    }
-
-    public Long saleId() {
-        return saleId;
     }
 
     public SaleChanges changes() {
@@ -79,44 +70,13 @@ public final class SaleUpdate implements ApiAction<SaleUpdate.Outcome> {
         return CONTRACT;
     }
 
-    /** {@code PATCH /sales/{saleId}}. */
-    public static final class Contract extends ActionContract<SaleUpdate, SaleDetail, Outcome> {
-
-        private final ActionParam<Long> saleId = path("saleId", ParamType.LONG, "The sale");
-        private final ActionBody<SaleChanges> changes = body(SaleChanges.CODEC, SaleChanges.class, "The changes");
-
-        private Contract() {
-            super(HttpMethod.PATCH, "/sales/{saleId}", "sale",
-                    "Changes a sale (profiles MANAGER, RECEPTIONIST or CASHIER)",
-                    ActionAnswer.of(SaleDetail.CODEC, SaleDetail.class),
-                    Api.Error.FORBIDDEN,
-                    SaleStructs.Error.SALE_NOT_FOUND,
-                    SaleStructs.Error.ALREADY_CANCELLED,
-                    SaleStructs.Error.CANCEL_MANAGER_ONLY,
-                    SaleStructs.Error.DRAFT_ONLY,
-                    SaleStructs.Error.CUSTOMER_MISSING,
-                    SaleStructs.Error.PRODUCT_MISSING,
-                    SaleStructs.Error.SERVICE_MISSING,
-                    SaleStructs.Error.DISCOUNT_TOO_HIGH);
-        }
-
-        @Override
-        protected void write(ActionRequest request, SaleUpdate action) {
-            request.set(this.saleId, action.saleId());
-            request.setBody(this.changes, action.changes());
-        }
-
-        @Override
-        protected SaleUpdate read(ActionRequest request) {
-            return new SaleUpdate()
-                    .withSaleId(request.get(this.saleId))
-                    .withChanges(request.body(this.changes));
-        }
-
-        @Override
-        protected Outcome outcome(ApiReply<SaleDetail> reply) {
-            return new Outcome(reply.body(), reply.timing());
-        }
+    /**
+     * What it answers.
+     *
+     * @param sale the sale as it now stands
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(SaleDetail sale, ApiTiming timing) {
     }
 
     /**
@@ -172,6 +132,7 @@ public final class SaleUpdate implements ApiAction<SaleUpdate.Outcome> {
             }
         };
     }
+
     /**
      * The customer a draft is for
      *
@@ -211,5 +172,45 @@ public final class SaleUpdate implements ApiAction<SaleUpdate.Outcome> {
                 return new CustomerChoice(id);
             }
         };
+    }
+
+    /** {@code PATCH /sales/{saleId}}. */
+    public static final class Contract extends ActionContract<SaleUpdate, SaleDetail, Outcome> {
+
+        private final ActionParam<Long> saleId = path("saleId", ParamType.LONG, "The sale");
+        private final ActionBody<SaleChanges> changes = body(SaleChanges.CODEC, SaleChanges.class, "The changes");
+
+        private Contract() {
+            super(HttpMethod.PATCH, "/sales/{saleId}", "sale",
+                    "Changes a sale (profiles MANAGER, RECEPTIONIST or CASHIER)",
+                    ActionAnswer.of(SaleDetail.CODEC, SaleDetail.class),
+                    Api.Error.FORBIDDEN,
+                    SaleStructs.Error.SALE_NOT_FOUND,
+                    SaleStructs.Error.ALREADY_CANCELLED,
+                    SaleStructs.Error.CANCEL_MANAGER_ONLY,
+                    SaleStructs.Error.DRAFT_ONLY,
+                    SaleStructs.Error.CUSTOMER_MISSING,
+                    SaleStructs.Error.PRODUCT_MISSING,
+                    SaleStructs.Error.SERVICE_MISSING,
+                    SaleStructs.Error.DISCOUNT_TOO_HIGH);
+        }
+
+        @Override
+        protected void write(ActionRequest request, SaleUpdate action) {
+            request.set(this.saleId, action.saleId());
+            request.setBody(this.changes, action.changes());
+        }
+
+        @Override
+        protected SaleUpdate read(ActionRequest request) {
+            return new SaleUpdate()
+                    .withSaleId(request.get(this.saleId))
+                    .withChanges(request.body(this.changes));
+        }
+
+        @Override
+        protected Outcome outcome(ApiReply<SaleDetail> reply) {
+            return new Outcome(reply.body(), reply.timing());
+        }
     }
 }

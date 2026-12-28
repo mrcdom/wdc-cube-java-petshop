@@ -25,20 +25,11 @@ import br.com.wdc.petshop.api.pet.PetStructs.PetRow;
  */
 public final class PetPhotoCreate implements ApiAction<PetPhotoCreate.Outcome> {
 
-    /** How it goes over REST. */
-    public static final Contract CONTRACT = new Contract();
-
     /** Who may carry it out. */
     public static final Set<String> ROLES = PetStructs.PHOTOGRAPHERS;
 
-    /**
-     * What it answers.
-     *
-     * @param pet the pet with its new photos
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(PetRow pet, ApiTiming timing) {
-    }
+    /** How it goes over REST. */
+    public static final Contract CONTRACT = new Contract();
 
     private final Long petId;
 
@@ -58,13 +49,13 @@ public final class PetPhotoCreate implements ApiAction<PetPhotoCreate.Outcome> {
         return new PetPhotoCreate(petId, files);
     }
 
+    public Long petId() {
+        return petId;
+    }
+
     /** The photos. */
     public PetPhotoCreate withFiles(List<NewFile> files) {
         return new PetPhotoCreate(petId, files);
-    }
-
-    public Long petId() {
-        return petId;
     }
 
     public List<NewFile> files() {
@@ -74,6 +65,15 @@ public final class PetPhotoCreate implements ApiAction<PetPhotoCreate.Outcome> {
     @Override
     public Contract contract() {
         return CONTRACT;
+    }
+
+    /**
+     * What it answers.
+     *
+     * @param pet the pet with its new photos
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(PetRow pet, ApiTiming timing) {
     }
 
     /** {@code POST /pets/{petId}/photos}. */

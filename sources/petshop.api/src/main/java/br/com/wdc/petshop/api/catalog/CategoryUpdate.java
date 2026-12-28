@@ -26,20 +26,11 @@ import io.swagger.v3.oas.annotations.media.Schema;
  */
 public final class CategoryUpdate implements ApiAction<CategoryUpdate.Outcome> {
 
-    /** How it goes over REST. */
-    public static final Contract CONTRACT = new Contract();
-
     /** Who may carry it out. */
     public static final Set<String> ROLES = CatalogStructs.WRITERS;
 
-    /**
-     * What it answers.
-     *
-     * @param categories the categories as they now stand
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(List<CategoryRow> categories, ApiTiming timing) {
-    }
+    /** How it goes over REST. */
+    public static final Contract CONTRACT = new Contract();
 
     private final CategoryModel model;
 
@@ -65,39 +56,13 @@ public final class CategoryUpdate implements ApiAction<CategoryUpdate.Outcome> {
         return CONTRACT;
     }
 
-    /** {@code PUT /categories}. */
-    public static final class Contract extends ActionContract<CategoryUpdate, List<CategoryRow>, Outcome> {
-
-        private final ActionBody<CategoryModel> model = body(CategoryModel.CODEC, CategoryModel.class, "The model");
-
-        private Contract() {
-            super(HttpMethod.PUT, "/categories", "catalog",
-                    "Saves the category model (profile MANAGER)",
-                    ActionAnswer.listOf(CategoryRow.CODEC, CategoryRow.class),
-                    Api.Error.FORBIDDEN,
-                    CatalogStructs.Error.INVALID_CATEGORY,
-                    CatalogStructs.Error.CATEGORY_IDS_REPEATED,
-                    CatalogStructs.Error.PARENT_MISSING,
-                    CatalogStructs.Error.RELATION_MISSING,
-                    CatalogStructs.Error.CYCLE,
-                    CatalogStructs.Error.CATEGORY_IN_USE);
-        }
-
-        @Override
-        protected void write(ActionRequest request, CategoryUpdate action) {
-            request.setBody(this.model, action.model());
-        }
-
-        @Override
-        protected CategoryUpdate read(ActionRequest request) {
-            return new CategoryUpdate()
-                    .withModel(request.body(this.model));
-        }
-
-        @Override
-        protected Outcome outcome(ApiReply<List<CategoryRow>> reply) {
-            return new Outcome(reply.body(), reply.timing());
-        }
+    /**
+     * What it answers.
+     *
+     * @param categories the categories as they now stand
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(List<CategoryRow> categories, ApiTiming timing) {
     }
 
     /**
@@ -139,5 +104,40 @@ public final class CategoryUpdate implements ApiAction<CategoryUpdate.Outcome> {
                 return new CategoryModel(categories);
             }
         };
+    }
+
+    /** {@code PUT /categories}. */
+    public static final class Contract extends ActionContract<CategoryUpdate, List<CategoryRow>, Outcome> {
+
+        private final ActionBody<CategoryModel> model = body(CategoryModel.CODEC, CategoryModel.class, "The model");
+
+        private Contract() {
+            super(HttpMethod.PUT, "/categories", "catalog",
+                    "Saves the category model (profile MANAGER)",
+                    ActionAnswer.listOf(CategoryRow.CODEC, CategoryRow.class),
+                    Api.Error.FORBIDDEN,
+                    CatalogStructs.Error.INVALID_CATEGORY,
+                    CatalogStructs.Error.CATEGORY_IDS_REPEATED,
+                    CatalogStructs.Error.PARENT_MISSING,
+                    CatalogStructs.Error.RELATION_MISSING,
+                    CatalogStructs.Error.CYCLE,
+                    CatalogStructs.Error.CATEGORY_IN_USE);
+        }
+
+        @Override
+        protected void write(ActionRequest request, CategoryUpdate action) {
+            request.setBody(this.model, action.model());
+        }
+
+        @Override
+        protected CategoryUpdate read(ActionRequest request) {
+            return new CategoryUpdate()
+                    .withModel(request.body(this.model));
+        }
+
+        @Override
+        protected Outcome outcome(ApiReply<List<CategoryRow>> reply) {
+            return new Outcome(reply.body(), reply.timing());
+        }
     }
 }

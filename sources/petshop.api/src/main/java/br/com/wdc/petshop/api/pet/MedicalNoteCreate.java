@@ -25,15 +25,6 @@ public final class MedicalNoteCreate implements ApiAction<MedicalNoteCreate.Outc
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
-    /**
-     * What it answers.
-     *
-     * @param note the note written
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(MedicalNoteRow note, ApiTiming timing) {
-    }
-
     private final Long petId;
 
     private final NewMedicalNote note;
@@ -52,13 +43,13 @@ public final class MedicalNoteCreate implements ApiAction<MedicalNoteCreate.Outc
         return new MedicalNoteCreate(petId, note);
     }
 
+    public Long petId() {
+        return petId;
+    }
+
     /** The note. */
     public MedicalNoteCreate withNote(NewMedicalNote note) {
         return new MedicalNoteCreate(petId, note);
-    }
-
-    public Long petId() {
-        return petId;
     }
 
     public NewMedicalNote note() {
@@ -70,39 +61,13 @@ public final class MedicalNoteCreate implements ApiAction<MedicalNoteCreate.Outc
         return CONTRACT;
     }
 
-    /** {@code POST /pets/{petId}/medical-notes}. */
-    public static final class Contract extends ActionContract<MedicalNoteCreate, MedicalNoteRow, Outcome> {
-
-        private final ActionParam<Long> petId = path("petId", ParamType.LONG, "The pet");
-        private final ActionBody<NewMedicalNote> note = body(NewMedicalNote.CODEC, NewMedicalNote.class, "The note");
-
-        private Contract() {
-            super(HttpMethod.POST, "/pets/{petId}/medical-notes", "pet",
-                    "Writes in a pet's medical record (profiles VETERINARIAN or MANAGER)",
-                    ActionAnswer.of(MedicalNoteRow.CODEC, MedicalNoteRow.class),
-                    PetStructs.Error.VET_ONLY,
-                    PetStructs.Error.PET_NOT_FOUND,
-                    PetStructs.Error.INVALID_NOTE,
-                    PetStructs.Error.ATTACHMENT_MISSING);
-        }
-
-        @Override
-        protected void write(ActionRequest request, MedicalNoteCreate action) {
-            request.set(this.petId, action.petId());
-            request.setBody(this.note, action.note());
-        }
-
-        @Override
-        protected MedicalNoteCreate read(ActionRequest request) {
-            return new MedicalNoteCreate()
-                    .withPetId(request.get(this.petId))
-                    .withNote(request.body(this.note));
-        }
-
-        @Override
-        protected Outcome outcome(ApiReply<MedicalNoteRow> reply) {
-            return new Outcome(reply.body(), reply.timing());
-        }
+    /**
+     * What it answers.
+     *
+     * @param note the note written
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(MedicalNoteRow note, ApiTiming timing) {
     }
 
     /**
@@ -150,5 +115,40 @@ public final class MedicalNoteCreate implements ApiAction<MedicalNoteCreate.Outc
                 return new NewMedicalNote(html, attachmentIds);
             }
         };
+    }
+
+    /** {@code POST /pets/{petId}/medical-notes}. */
+    public static final class Contract extends ActionContract<MedicalNoteCreate, MedicalNoteRow, Outcome> {
+
+        private final ActionParam<Long> petId = path("petId", ParamType.LONG, "The pet");
+        private final ActionBody<NewMedicalNote> note = body(NewMedicalNote.CODEC, NewMedicalNote.class, "The note");
+
+        private Contract() {
+            super(HttpMethod.POST, "/pets/{petId}/medical-notes", "pet",
+                    "Writes in a pet's medical record (profiles VETERINARIAN or MANAGER)",
+                    ActionAnswer.of(MedicalNoteRow.CODEC, MedicalNoteRow.class),
+                    PetStructs.Error.VET_ONLY,
+                    PetStructs.Error.PET_NOT_FOUND,
+                    PetStructs.Error.INVALID_NOTE,
+                    PetStructs.Error.ATTACHMENT_MISSING);
+        }
+
+        @Override
+        protected void write(ActionRequest request, MedicalNoteCreate action) {
+            request.set(this.petId, action.petId());
+            request.setBody(this.note, action.note());
+        }
+
+        @Override
+        protected MedicalNoteCreate read(ActionRequest request) {
+            return new MedicalNoteCreate()
+                    .withPetId(request.get(this.petId))
+                    .withNote(request.body(this.note));
+        }
+
+        @Override
+        protected Outcome outcome(ApiReply<MedicalNoteRow> reply) {
+            return new Outcome(reply.body(), reply.timing());
+        }
     }
 }

@@ -24,9 +24,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
  */
 public final class CustomerQuery implements ApiAction<CustomerQuery.Outcome> {
 
-    /** How it goes over REST. */
-    public static final Contract CONTRACT = new Contract();
-
     /** How many customers a page has when the request does not say. */
     public static final int DEFAULT_SIZE = 25;
 
@@ -37,14 +34,8 @@ public final class CustomerQuery implements ApiAction<CustomerQuery.Outcome> {
     public static final List<String> SORT_FIELDS = List.of("id", "name", "cpf", "createdAt", "balance", "petCount",
             "unitName", "situation");
 
-    /**
-     * What it answers.
-     *
-     * @param page the page of customers
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(CustomerPage page, ApiTiming timing) {
-    }
+    /** How it goes over REST. */
+    public static final Contract CONTRACT = new Contract();
 
     private final String search;
 
@@ -76,9 +67,17 @@ public final class CustomerQuery implements ApiAction<CustomerQuery.Outcome> {
         return new CustomerQuery(search, situation, unitId, sort, page, size);
     }
 
+    public String search() {
+        return search;
+    }
+
     /** Only those in the situation today: ACTIVE, INACTIVE or DEBTOR. */
     public CustomerQuery withSituation(String situation) {
         return new CustomerQuery(search, situation, unitId, sort, page, size);
+    }
+
+    public String situation() {
+        return situation;
     }
 
     /** Only those registered at the unit. */
@@ -86,9 +85,17 @@ public final class CustomerQuery implements ApiAction<CustomerQuery.Outcome> {
         return new CustomerQuery(search, situation, unitId, sort, page, size);
     }
 
+    public Long unitId() {
+        return unitId;
+    }
+
     /** The order, each term field:asc or field:desc, the fields of SORT_FIELDS; by name when none. */
     public CustomerQuery withSort(List<String> sort) {
         return new CustomerQuery(search, situation, unitId, sort, page, size);
+    }
+
+    public List<String> sort() {
+        return sort;
     }
 
     /** The page, from 0; past the last, the last; 0 when absent. */
@@ -96,29 +103,13 @@ public final class CustomerQuery implements ApiAction<CustomerQuery.Outcome> {
         return new CustomerQuery(search, situation, unitId, sort, page, size);
     }
 
+    public Integer page() {
+        return page;
+    }
+
     /** How many customers a page has, 1 to 100; 25 when absent. */
     public CustomerQuery withSize(Integer size) {
         return new CustomerQuery(search, situation, unitId, sort, page, size);
-    }
-
-    public String search() {
-        return search;
-    }
-
-    public String situation() {
-        return situation;
-    }
-
-    public Long unitId() {
-        return unitId;
-    }
-
-    public List<String> sort() {
-        return sort;
-    }
-
-    public Integer page() {
-        return page;
     }
 
     public Integer size() {
@@ -130,55 +121,13 @@ public final class CustomerQuery implements ApiAction<CustomerQuery.Outcome> {
         return CONTRACT;
     }
 
-    /** {@code GET /customers}. */
-    public static final class Contract extends ActionContract<CustomerQuery, CustomerPage, Outcome> {
-
-        private final ActionParam<String> search = query("q", ParamType.STRING,
-                "The words to find, each in the name, the CPF, the e-mail or a phone, accents and case aside");
-        private final ActionParam<String> situation = query("situation", ParamType.STRING,
-                "Only those in the situation today: ACTIVE, INACTIVE or DEBTOR");
-        private final ActionParam<Long> unitId = query("unit", ParamType.LONG,
-                "Only those registered at the unit").atLeast(1);
-        private final ActionParam<List<String>> sort = queryList("sort", ParamType.STRING,
-                "The order, each term field:asc or field:desc, the fields of SORT_FIELDS; by name when none");
-        private final ActionParam<Integer> page = query("page", ParamType.INT,
-                "The page, from 0; past the last, the last; 0 when absent").atLeast(0);
-        private final ActionParam<Integer> size = query("size", ParamType.INT,
-                "How many customers a page has, 1 to 100; 25 when absent")
-                .atLeast(1)
-                .atMost(MAX_SIZE);
-
-        private Contract() {
-            super(HttpMethod.GET, "/customers", "customer",
-                    "A page of customers, with the search, the situation and the unit",
-                    ActionAnswer.of(CustomerPage.CODEC, CustomerPage.class));
-        }
-
-        @Override
-        protected void write(ActionRequest request, CustomerQuery action) {
-            request.set(this.search, action.search());
-            request.set(this.situation, action.situation());
-            request.set(this.unitId, action.unitId());
-            request.set(this.sort, action.sort());
-            request.set(this.page, action.page());
-            request.set(this.size, action.size());
-        }
-
-        @Override
-        protected CustomerQuery read(ActionRequest request) {
-            return new CustomerQuery()
-                    .withSearch(request.get(this.search))
-                    .withSituation(request.get(this.situation))
-                    .withUnitId(request.get(this.unitId))
-                    .withSort(request.get(this.sort))
-                    .withPage(request.get(this.page))
-                    .withSize(request.get(this.size));
-        }
-
-        @Override
-        protected Outcome outcome(ApiReply<CustomerPage> reply) {
-            return new Outcome(reply.body(), reply.timing());
-        }
+    /**
+     * What it answers.
+     *
+     * @param page the page of customers
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(CustomerPage page, ApiTiming timing) {
     }
 
     /**
@@ -238,5 +187,56 @@ public final class CustomerQuery implements ApiAction<CustomerQuery.Outcome> {
                 return new CustomerPage(items, page, totalPages, totalItems);
             }
         };
+    }
+
+    /** {@code GET /customers}. */
+    public static final class Contract extends ActionContract<CustomerQuery, CustomerPage, Outcome> {
+
+        private final ActionParam<String> search = query("q", ParamType.STRING,
+                "The words to find, each in the name, the CPF, the e-mail or a phone, accents and case aside");
+        private final ActionParam<String> situation = query("situation", ParamType.STRING,
+                "Only those in the situation today: ACTIVE, INACTIVE or DEBTOR");
+        private final ActionParam<Long> unitId = query("unit", ParamType.LONG,
+                "Only those registered at the unit").atLeast(1);
+        private final ActionParam<List<String>> sort = queryList("sort", ParamType.STRING,
+                "The order, each term field:asc or field:desc, the fields of SORT_FIELDS; by name when none");
+        private final ActionParam<Integer> page = query("page", ParamType.INT,
+                "The page, from 0; past the last, the last; 0 when absent").atLeast(0);
+        private final ActionParam<Integer> size = query("size", ParamType.INT,
+                "How many customers a page has, 1 to 100; 25 when absent")
+                .atLeast(1)
+                .atMost(MAX_SIZE);
+
+        private Contract() {
+            super(HttpMethod.GET, "/customers", "customer",
+                    "A page of customers, with the search, the situation and the unit",
+                    ActionAnswer.of(CustomerPage.CODEC, CustomerPage.class));
+        }
+
+        @Override
+        protected void write(ActionRequest request, CustomerQuery action) {
+            request.set(this.search, action.search());
+            request.set(this.situation, action.situation());
+            request.set(this.unitId, action.unitId());
+            request.set(this.sort, action.sort());
+            request.set(this.page, action.page());
+            request.set(this.size, action.size());
+        }
+
+        @Override
+        protected CustomerQuery read(ActionRequest request) {
+            return new CustomerQuery()
+                    .withSearch(request.get(this.search))
+                    .withSituation(request.get(this.situation))
+                    .withUnitId(request.get(this.unitId))
+                    .withSort(request.get(this.sort))
+                    .withPage(request.get(this.page))
+                    .withSize(request.get(this.size));
+        }
+
+        @Override
+        protected Outcome outcome(ApiReply<CustomerPage> reply) {
+            return new Outcome(reply.body(), reply.timing());
+        }
     }
 }

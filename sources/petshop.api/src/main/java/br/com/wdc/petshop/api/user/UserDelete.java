@@ -16,19 +16,11 @@ import br.com.wdc.framework.api.ParamType;
 /** Deletes a user (profile MANAGER): never oneself, nor a professional with visits ahead. */
 public final class UserDelete implements ApiAction<UserDelete.Outcome> {
 
-    /** How it goes over REST. */
-    public static final Contract CONTRACT = new Contract();
-
     /** Who may carry it out. */
     public static final Set<String> ROLES = UserStructs.WRITERS;
 
-    /**
-     * What it answers: no body.
-     *
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(ApiTiming timing) {
-    }
+    /** How it goes over REST. */
+    public static final Contract CONTRACT = new Contract();
 
     private final Long userId;
 
@@ -52,6 +44,14 @@ public final class UserDelete implements ApiAction<UserDelete.Outcome> {
     @Override
     public Contract contract() {
         return CONTRACT;
+    }
+
+    /**
+     * What it answers: no body.
+     *
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(ApiTiming timing) {
     }
 
     /** {@code DELETE /users/{userId}}. */

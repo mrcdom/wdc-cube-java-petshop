@@ -25,6 +25,11 @@ public final class ProfileQuery implements ApiAction<ProfileQuery.Outcome> {
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
+    @Override
+    public Contract contract() {
+        return CONTRACT;
+    }
+
     /**
      * What it answers.
      *
@@ -169,11 +174,6 @@ public final class ProfileQuery implements ApiAction<ProfileQuery.Outcome> {
                 return new UnitSummary(id, name, city, state);
             }
         };
-    }
-
-    @Override
-    public Contract contract() {
-        return CONTRACT;
     }
 
     /** {@code GET /profile}. */

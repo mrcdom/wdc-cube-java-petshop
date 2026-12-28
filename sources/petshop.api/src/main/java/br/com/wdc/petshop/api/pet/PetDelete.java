@@ -19,19 +19,11 @@ import br.com.wdc.framework.api.ParamType;
  */
 public final class PetDelete implements ApiAction<PetDelete.Outcome> {
 
-    /** How it goes over REST. */
-    public static final Contract CONTRACT = new Contract();
-
     /** Who may carry it out. */
     public static final Set<String> ROLES = PetStructs.DELETERS;
 
-    /**
-     * What it answers: no body.
-     *
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(ApiTiming timing) {
-    }
+    /** How it goes over REST. */
+    public static final Contract CONTRACT = new Contract();
 
     private final Long petId;
 
@@ -55,6 +47,14 @@ public final class PetDelete implements ApiAction<PetDelete.Outcome> {
     @Override
     public Contract contract() {
         return CONTRACT;
+    }
+
+    /**
+     * What it answers: no body.
+     *
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(ApiTiming timing) {
     }
 
     /** {@code DELETE /pets/{petId}}. */

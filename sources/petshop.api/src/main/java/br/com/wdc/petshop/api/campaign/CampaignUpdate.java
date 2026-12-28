@@ -19,20 +19,11 @@ import br.com.wdc.petshop.api.campaign.CampaignStructs.CampaignRow;
 /** Saves a campaign not sent (profile MANAGER): every field; scheduled, its audience's recipients fixed again. */
 public final class CampaignUpdate implements ApiAction<CampaignUpdate.Outcome> {
 
-    /** How it goes over REST. */
-    public static final Contract CONTRACT = new Contract();
-
     /** Who may carry it out. */
     public static final Set<String> ROLES = CampaignStructs.WRITERS;
 
-    /**
-     * What it answers.
-     *
-     * @param campaign the campaign as it now stands
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(CampaignRow campaign, ApiTiming timing) {
-    }
+    /** How it goes over REST. */
+    public static final Contract CONTRACT = new Contract();
 
     private final Long campaignId;
 
@@ -52,13 +43,13 @@ public final class CampaignUpdate implements ApiAction<CampaignUpdate.Outcome> {
         return new CampaignUpdate(campaignId, fields);
     }
 
+    public Long campaignId() {
+        return campaignId;
+    }
+
     /** What the save writes. */
     public CampaignUpdate withFields(CampaignFields fields) {
         return new CampaignUpdate(campaignId, fields);
-    }
-
-    public Long campaignId() {
-        return campaignId;
     }
 
     public CampaignFields fields() {
@@ -68,6 +59,15 @@ public final class CampaignUpdate implements ApiAction<CampaignUpdate.Outcome> {
     @Override
     public Contract contract() {
         return CONTRACT;
+    }
+
+    /**
+     * What it answers.
+     *
+     * @param campaign the campaign as it now stands
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(CampaignRow campaign, ApiTiming timing) {
     }
 
     /** {@code PUT /campaigns/{campaignId}}. */

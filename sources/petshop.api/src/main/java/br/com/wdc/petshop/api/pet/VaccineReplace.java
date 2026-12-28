@@ -24,20 +24,11 @@ import br.com.wdc.petshop.api.pet.PetStructs.VaccineRow;
  */
 public final class VaccineReplace implements ApiAction<VaccineReplace.Outcome> {
 
-    /** How it goes over REST. */
-    public static final Contract CONTRACT = new Contract();
-
     /** Who may carry it out. */
     public static final Set<String> ROLES = PetStructs.WRITERS;
 
-    /**
-     * What it answers.
-     *
-     * @param vaccines the vaccines as they now stand, the most recent first
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(List<VaccineRow> vaccines, ApiTiming timing) {
-    }
+    /** How it goes over REST. */
+    public static final Contract CONTRACT = new Contract();
 
     private final Long petId;
 
@@ -57,13 +48,13 @@ public final class VaccineReplace implements ApiAction<VaccineReplace.Outcome> {
         return new VaccineReplace(petId, vaccines);
     }
 
+    public Long petId() {
+        return petId;
+    }
+
     /** The whole list. */
     public VaccineReplace withVaccines(List<VaccineFields> vaccines) {
         return new VaccineReplace(petId, vaccines);
-    }
-
-    public Long petId() {
-        return petId;
     }
 
     public List<VaccineFields> vaccines() {
@@ -73,6 +64,15 @@ public final class VaccineReplace implements ApiAction<VaccineReplace.Outcome> {
     @Override
     public Contract contract() {
         return CONTRACT;
+    }
+
+    /**
+     * What it answers.
+     *
+     * @param vaccines the vaccines as they now stand, the most recent first
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(List<VaccineRow> vaccines, ApiTiming timing) {
     }
 
     /** {@code PUT /pets/{petId}/vaccines}. */

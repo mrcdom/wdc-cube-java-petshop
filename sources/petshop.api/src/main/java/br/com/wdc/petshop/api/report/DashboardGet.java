@@ -29,15 +29,6 @@ public final class DashboardGet implements ApiAction<DashboardGet.Outcome> {
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
-    /**
-     * What it answers.
-     *
-     * @param dashboard the dashboard
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(Dashboard dashboard, ApiTiming timing) {
-    }
-
     private final Long unitId;
 
     private final String period;
@@ -56,13 +47,13 @@ public final class DashboardGet implements ApiAction<DashboardGet.Outcome> {
         return new DashboardGet(unitId, period);
     }
 
+    public Long unitId() {
+        return unitId;
+    }
+
     /** today, 7d, 30d, month, 90d or 6m; 30d when absent. */
     public DashboardGet withPeriod(String period) {
         return new DashboardGet(unitId, period);
-    }
-
-    public Long unitId() {
-        return unitId;
     }
 
     public String period() {
@@ -74,38 +65,13 @@ public final class DashboardGet implements ApiAction<DashboardGet.Outcome> {
         return CONTRACT;
     }
 
-    /** {@code GET /dashboard}. */
-    public static final class Contract extends ActionContract<DashboardGet, Dashboard, Outcome> {
-
-        private final ActionParam<Long> unitId = query("unit", ParamType.LONG,
-                "The unit; every one of the user's when absent").atLeast(1);
-        private final ActionParam<String> period = query("period", ParamType.STRING,
-                "today, 7d, 30d, month, 90d or 6m; 30d when absent");
-
-        private Contract() {
-            super(HttpMethod.GET, "/dashboard", "report",
-                    "The dashboard",
-                    ActionAnswer.of(Dashboard.CODEC, Dashboard.class),
-                    ReportStructs.Error.UNIT_NOT_YOURS);
-        }
-
-        @Override
-        protected void write(ActionRequest request, DashboardGet action) {
-            request.set(this.unitId, action.unitId());
-            request.set(this.period, action.period());
-        }
-
-        @Override
-        protected DashboardGet read(ActionRequest request) {
-            return new DashboardGet()
-                    .withUnitId(request.get(this.unitId))
-                    .withPeriod(request.get(this.period));
-        }
-
-        @Override
-        protected Outcome outcome(ApiReply<Dashboard> reply) {
-            return new Outcome(reply.body(), reply.timing());
-        }
+    /**
+     * What it answers.
+     *
+     * @param dashboard the dashboard
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(Dashboard dashboard, ApiTiming timing) {
     }
 
     /**
@@ -202,6 +168,7 @@ public final class DashboardGet implements ApiAction<DashboardGet.Outcome> {
             }
         };
     }
+
     /**
      * Today's visits by how they stand
      *
@@ -266,6 +233,7 @@ public final class DashboardGet implements ApiAction<DashboardGet.Outcome> {
             }
         };
     }
+
     /**
      * Today's paid sales
      *
@@ -318,6 +286,7 @@ public final class DashboardGet implements ApiAction<DashboardGet.Outcome> {
             }
         };
     }
+
     /**
      * The month's goal
      *
@@ -364,6 +333,7 @@ public final class DashboardGet implements ApiAction<DashboardGet.Outcome> {
             }
         };
     }
+
     /**
      * A day's paid sales
      *
@@ -416,6 +386,7 @@ public final class DashboardGet implements ApiAction<DashboardGet.Outcome> {
             }
         };
     }
+
     /**
      * A best seller of the period
      *
@@ -480,6 +451,7 @@ public final class DashboardGet implements ApiAction<DashboardGet.Outcome> {
             }
         };
     }
+
     /**
      * A campaign on air, with its banner
      *
@@ -532,6 +504,7 @@ public final class DashboardGet implements ApiAction<DashboardGet.Outcome> {
             }
         };
     }
+
     /**
      * The stock's alerts
      *
@@ -577,5 +550,39 @@ public final class DashboardGet implements ApiAction<DashboardGet.Outcome> {
                 return new Alerts(lowStock, expiring);
             }
         };
+    }
+
+    /** {@code GET /dashboard}. */
+    public static final class Contract extends ActionContract<DashboardGet, Dashboard, Outcome> {
+
+        private final ActionParam<Long> unitId = query("unit", ParamType.LONG,
+                "The unit; every one of the user's when absent").atLeast(1);
+        private final ActionParam<String> period = query("period", ParamType.STRING,
+                "today, 7d, 30d, month, 90d or 6m; 30d when absent");
+
+        private Contract() {
+            super(HttpMethod.GET, "/dashboard", "report",
+                    "The dashboard",
+                    ActionAnswer.of(Dashboard.CODEC, Dashboard.class),
+                    ReportStructs.Error.UNIT_NOT_YOURS);
+        }
+
+        @Override
+        protected void write(ActionRequest request, DashboardGet action) {
+            request.set(this.unitId, action.unitId());
+            request.set(this.period, action.period());
+        }
+
+        @Override
+        protected DashboardGet read(ActionRequest request) {
+            return new DashboardGet()
+                    .withUnitId(request.get(this.unitId))
+                    .withPeriod(request.get(this.period));
+        }
+
+        @Override
+        protected Outcome outcome(ApiReply<Dashboard> reply) {
+            return new Outcome(reply.body(), reply.timing());
+        }
     }
 }

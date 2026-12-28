@@ -21,20 +21,11 @@ import io.swagger.v3.oas.annotations.media.Schema;
 /** Deletes a product with no sales, with its stock (profile MANAGER); one with sales is only deactivated. */
 public final class ProductDelete implements ApiAction<ProductDelete.Outcome> {
 
-    /** How it goes over REST. */
-    public static final Contract CONTRACT = new Contract();
-
     /** Who may carry it out. */
     public static final Set<String> ROLES = CatalogStructs.WRITERS;
 
-    /**
-     * What it answers.
-     *
-     * @param result what it did
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(Deleted result, ApiTiming timing) {
-    }
+    /** How it goes over REST. */
+    public static final Contract CONTRACT = new Contract();
 
     private final Long productId;
 
@@ -60,34 +51,13 @@ public final class ProductDelete implements ApiAction<ProductDelete.Outcome> {
         return CONTRACT;
     }
 
-    /** {@code DELETE /products/{productId}}. */
-    public static final class Contract extends ActionContract<ProductDelete, Deleted, Outcome> {
-
-        private final ActionParam<Long> productId = path("productId", ParamType.LONG, "The product");
-
-        private Contract() {
-            super(HttpMethod.DELETE, "/products/{productId}", "catalog",
-                    "Deletes a product (profile MANAGER)",
-                    ActionAnswer.of(Deleted.CODEC, Deleted.class),
-                    Api.Error.FORBIDDEN,
-                    CatalogStructs.Error.PRODUCT_NOT_FOUND);
-        }
-
-        @Override
-        protected void write(ActionRequest request, ProductDelete action) {
-            request.set(this.productId, action.productId());
-        }
-
-        @Override
-        protected ProductDelete read(ActionRequest request) {
-            return new ProductDelete()
-                    .withProductId(request.get(this.productId));
-        }
-
-        @Override
-        protected Outcome outcome(ApiReply<Deleted> reply) {
-            return new Outcome(reply.body(), reply.timing());
-        }
+    /**
+     * What it answers.
+     *
+     * @param result what it did
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(Deleted result, ApiTiming timing) {
     }
 
     /**
@@ -129,5 +99,35 @@ public final class ProductDelete implements ApiAction<ProductDelete.Outcome> {
                 return new Deleted(deactivated);
             }
         };
+    }
+
+    /** {@code DELETE /products/{productId}}. */
+    public static final class Contract extends ActionContract<ProductDelete, Deleted, Outcome> {
+
+        private final ActionParam<Long> productId = path("productId", ParamType.LONG, "The product");
+
+        private Contract() {
+            super(HttpMethod.DELETE, "/products/{productId}", "catalog",
+                    "Deletes a product (profile MANAGER)",
+                    ActionAnswer.of(Deleted.CODEC, Deleted.class),
+                    Api.Error.FORBIDDEN,
+                    CatalogStructs.Error.PRODUCT_NOT_FOUND);
+        }
+
+        @Override
+        protected void write(ActionRequest request, ProductDelete action) {
+            request.set(this.productId, action.productId());
+        }
+
+        @Override
+        protected ProductDelete read(ActionRequest request) {
+            return new ProductDelete()
+                    .withProductId(request.get(this.productId));
+        }
+
+        @Override
+        protected Outcome outcome(ApiReply<Deleted> reply) {
+            return new Outcome(reply.body(), reply.timing());
+        }
     }
 }

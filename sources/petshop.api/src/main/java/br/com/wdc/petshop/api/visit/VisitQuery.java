@@ -19,15 +19,6 @@ public final class VisitQuery implements ApiAction<VisitQuery.Outcome> {
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
-    /**
-     * What it answers.
-     *
-     * @param visits the visits
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(List<VisitRow> visits, ApiTiming timing) {
-    }
-
     private final Long unitId;
 
     private final String from;
@@ -59,9 +50,17 @@ public final class VisitQuery implements ApiAction<VisitQuery.Outcome> {
         return new VisitQuery(unitId, from, to, professionalId, category, statuses);
     }
 
+    public Long unitId() {
+        return unitId;
+    }
+
     /** The first day, YYYY-MM-DD: today when absent. */
     public VisitQuery withFrom(String from) {
         return new VisitQuery(unitId, from, to, professionalId, category, statuses);
+    }
+
+    public String from() {
+        return from;
     }
 
     /** The last day, YYYY-MM-DD: the first when absent. */
@@ -69,9 +68,17 @@ public final class VisitQuery implements ApiAction<VisitQuery.Outcome> {
         return new VisitQuery(unitId, from, to, professionalId, category, statuses);
     }
 
+    public String to() {
+        return to;
+    }
+
     /** Only the professional's. */
     public VisitQuery withProfessionalId(Long professionalId) {
         return new VisitQuery(unitId, from, to, professionalId, category, statuses);
+    }
+
+    public Long professionalId() {
+        return professionalId;
     }
 
     /** Only those whose first service is of the category. */
@@ -79,29 +86,13 @@ public final class VisitQuery implements ApiAction<VisitQuery.Outcome> {
         return new VisitQuery(unitId, from, to, professionalId, category, statuses);
     }
 
+    public String category() {
+        return category;
+    }
+
     /** Only those in the statuses. */
     public VisitQuery withStatuses(List<String> statuses) {
         return new VisitQuery(unitId, from, to, professionalId, category, statuses);
-    }
-
-    public Long unitId() {
-        return unitId;
-    }
-
-    public String from() {
-        return from;
-    }
-
-    public String to() {
-        return to;
-    }
-
-    public Long professionalId() {
-        return professionalId;
-    }
-
-    public String category() {
-        return category;
     }
 
     public List<String> statuses() {
@@ -111,6 +102,15 @@ public final class VisitQuery implements ApiAction<VisitQuery.Outcome> {
     @Override
     public Contract contract() {
         return CONTRACT;
+    }
+
+    /**
+     * What it answers.
+     *
+     * @param visits the visits
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(List<VisitRow> visits, ApiTiming timing) {
     }
 
     /** {@code GET /visits}. */

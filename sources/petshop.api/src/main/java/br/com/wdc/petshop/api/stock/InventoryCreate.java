@@ -24,20 +24,11 @@ import io.swagger.v3.oas.annotations.media.Schema;
  */
 public final class InventoryCreate implements ApiAction<InventoryCreate.Outcome> {
 
-    /** How it goes over REST. */
-    public static final Contract CONTRACT = new Contract();
-
     /** Who may carry it out. */
     public static final Set<String> ROLES = StockStructs.MANAGERS;
 
-    /**
-     * What it answers.
-     *
-     * @param result how many it adjusted
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(Adjusted result, ApiTiming timing) {
-    }
+    /** How it goes over REST. */
+    public static final Contract CONTRACT = new Contract();
 
     private final Inventory inventory;
 
@@ -63,36 +54,13 @@ public final class InventoryCreate implements ApiAction<InventoryCreate.Outcome>
         return CONTRACT;
     }
 
-    /** {@code POST /stock/counts}. */
-    public static final class Contract extends ActionContract<InventoryCreate, Adjusted, Outcome> {
-
-        private final ActionBody<Inventory> inventory = body(Inventory.CODEC, Inventory.class, "The count");
-
-        private Contract() {
-            super(HttpMethod.POST, "/stock/counts", "stock",
-                    "Applies an inventory count (profile MANAGER)",
-                    ActionAnswer.of(Adjusted.CODEC, Adjusted.class),
-                    Api.Error.FORBIDDEN,
-                    StockStructs.Error.UNIT_NOT_YOURS,
-                    StockStructs.Error.NO_STOCK,
-                    StockStructs.Error.INVALID_QUANTITY);
-        }
-
-        @Override
-        protected void write(ActionRequest request, InventoryCreate action) {
-            request.setBody(this.inventory, action.inventory());
-        }
-
-        @Override
-        protected InventoryCreate read(ActionRequest request) {
-            return new InventoryCreate()
-                    .withInventory(request.body(this.inventory));
-        }
-
-        @Override
-        protected Outcome outcome(ApiReply<Adjusted> reply) {
-            return new Outcome(reply.body(), reply.timing());
-        }
+    /**
+     * What it answers.
+     *
+     * @param result how many it adjusted
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(Adjusted result, ApiTiming timing) {
     }
 
     /**
@@ -141,6 +109,7 @@ public final class InventoryCreate implements ApiAction<InventoryCreate.Outcome>
             }
         };
     }
+
     /**
      * A product counted
      *
@@ -187,6 +156,7 @@ public final class InventoryCreate implements ApiAction<InventoryCreate.Outcome>
             }
         };
     }
+
     /**
      * What an inventory count adjusted
      *
@@ -226,5 +196,37 @@ public final class InventoryCreate implements ApiAction<InventoryCreate.Outcome>
                 return new Adjusted(adjusted);
             }
         };
+    }
+
+    /** {@code POST /stock/counts}. */
+    public static final class Contract extends ActionContract<InventoryCreate, Adjusted, Outcome> {
+
+        private final ActionBody<Inventory> inventory = body(Inventory.CODEC, Inventory.class, "The count");
+
+        private Contract() {
+            super(HttpMethod.POST, "/stock/counts", "stock",
+                    "Applies an inventory count (profile MANAGER)",
+                    ActionAnswer.of(Adjusted.CODEC, Adjusted.class),
+                    Api.Error.FORBIDDEN,
+                    StockStructs.Error.UNIT_NOT_YOURS,
+                    StockStructs.Error.NO_STOCK,
+                    StockStructs.Error.INVALID_QUANTITY);
+        }
+
+        @Override
+        protected void write(ActionRequest request, InventoryCreate action) {
+            request.setBody(this.inventory, action.inventory());
+        }
+
+        @Override
+        protected InventoryCreate read(ActionRequest request) {
+            return new InventoryCreate()
+                    .withInventory(request.body(this.inventory));
+        }
+
+        @Override
+        protected Outcome outcome(ApiReply<Adjusted> reply) {
+            return new Outcome(reply.body(), reply.timing());
+        }
     }
 }

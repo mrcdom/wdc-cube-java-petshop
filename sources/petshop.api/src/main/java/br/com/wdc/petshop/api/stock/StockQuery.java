@@ -23,15 +23,6 @@ public final class StockQuery implements ApiAction<StockQuery.Outcome> {
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
-    /**
-     * What it answers.
-     *
-     * @param rows the rows
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(List<StockRow> rows, ApiTiming timing) {
-    }
-
     private final Long unitId;
 
     private final Boolean alert;
@@ -53,22 +44,22 @@ public final class StockQuery implements ApiAction<StockQuery.Outcome> {
         return new StockQuery(unitId, alert, categoryId);
     }
 
+    public Long unitId() {
+        return unitId;
+    }
+
     /** Only the alerts. */
     public StockQuery withAlert(Boolean alert) {
         return new StockQuery(unitId, alert, categoryId);
     }
 
+    public Boolean alert() {
+        return alert;
+    }
+
     /** Only the category's and its descendants'. */
     public StockQuery withCategoryId(Long categoryId) {
         return new StockQuery(unitId, alert, categoryId);
-    }
-
-    public Long unitId() {
-        return unitId;
-    }
-
-    public Boolean alert() {
-        return alert;
     }
 
     public Long categoryId() {
@@ -78,6 +69,15 @@ public final class StockQuery implements ApiAction<StockQuery.Outcome> {
     @Override
     public Contract contract() {
         return CONTRACT;
+    }
+
+    /**
+     * What it answers.
+     *
+     * @param rows the rows
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(List<StockRow> rows, ApiTiming timing) {
     }
 
     /** {@code GET /stock}. */

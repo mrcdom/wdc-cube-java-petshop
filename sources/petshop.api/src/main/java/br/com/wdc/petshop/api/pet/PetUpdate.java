@@ -22,20 +22,11 @@ import br.com.wdc.petshop.api.pet.PetStructs.PetRow;
  */
 public final class PetUpdate implements ApiAction<PetUpdate.Outcome> {
 
-    /** How it goes over REST. */
-    public static final Contract CONTRACT = new Contract();
-
     /** Who may carry it out. */
     public static final Set<String> ROLES = PetStructs.WRITERS;
 
-    /**
-     * What it answers.
-     *
-     * @param pet the pet as it now stands
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(PetRow pet, ApiTiming timing) {
-    }
+    /** How it goes over REST. */
+    public static final Contract CONTRACT = new Contract();
 
     private final Long petId;
 
@@ -55,13 +46,13 @@ public final class PetUpdate implements ApiAction<PetUpdate.Outcome> {
         return new PetUpdate(petId, fields);
     }
 
+    public Long petId() {
+        return petId;
+    }
+
     /** What the registration writes. */
     public PetUpdate withFields(PetFields fields) {
         return new PetUpdate(petId, fields);
-    }
-
-    public Long petId() {
-        return petId;
     }
 
     public PetFields fields() {
@@ -71,6 +62,15 @@ public final class PetUpdate implements ApiAction<PetUpdate.Outcome> {
     @Override
     public Contract contract() {
         return CONTRACT;
+    }
+
+    /**
+     * What it answers.
+     *
+     * @param pet the pet as it now stands
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(PetRow pet, ApiTiming timing) {
     }
 
     /** {@code PUT /pets/{petId}}. */

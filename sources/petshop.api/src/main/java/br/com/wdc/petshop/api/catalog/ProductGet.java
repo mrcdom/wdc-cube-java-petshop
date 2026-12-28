@@ -17,15 +17,6 @@ public final class ProductGet implements ApiAction<ProductGet.Outcome> {
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
-    /**
-     * What it answers.
-     *
-     * @param product the product
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(ProductDetail product, ApiTiming timing) {
-    }
-
     private final Long productId;
 
     public ProductGet() {
@@ -48,6 +39,15 @@ public final class ProductGet implements ApiAction<ProductGet.Outcome> {
     @Override
     public Contract contract() {
         return CONTRACT;
+    }
+
+    /**
+     * What it answers.
+     *
+     * @param product the product
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(ProductDetail product, ApiTiming timing) {
     }
 
     /** {@code GET /products/{productId}}. */

@@ -22,20 +22,11 @@ import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductRow;
  */
 public final class ProductUpdate implements ApiAction<ProductUpdate.Outcome> {
 
-    /** How it goes over REST. */
-    public static final Contract CONTRACT = new Contract();
-
     /** Who may carry it out. */
     public static final Set<String> ROLES = CatalogStructs.WRITERS;
 
-    /**
-     * What it answers.
-     *
-     * @param product the product as it now stands
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(ProductRow product, ApiTiming timing) {
-    }
+    /** How it goes over REST. */
+    public static final Contract CONTRACT = new Contract();
 
     private final Long productId;
 
@@ -55,13 +46,13 @@ public final class ProductUpdate implements ApiAction<ProductUpdate.Outcome> {
         return new ProductUpdate(productId, fields);
     }
 
+    public Long productId() {
+        return productId;
+    }
+
     /** What the registration writes. */
     public ProductUpdate withFields(ProductFields fields) {
         return new ProductUpdate(productId, fields);
-    }
-
-    public Long productId() {
-        return productId;
     }
 
     public ProductFields fields() {
@@ -71,6 +62,15 @@ public final class ProductUpdate implements ApiAction<ProductUpdate.Outcome> {
     @Override
     public Contract contract() {
         return CONTRACT;
+    }
+
+    /**
+     * What it answers.
+     *
+     * @param product the product as it now stands
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(ProductRow product, ApiTiming timing) {
     }
 
     /** {@code PUT /products/{productId}}. */

@@ -23,20 +23,11 @@ import io.swagger.v3.oas.annotations.media.Schema;
 /** A withdrawal or a top-up of an open register's cash (profiles MANAGER or CASHIER). */
 public final class CashMovementCreate implements ApiAction<CashMovementCreate.Outcome> {
 
-    /** How it goes over REST. */
-    public static final Contract CONTRACT = new Contract();
-
     /** Who may carry it out. */
     public static final Set<String> ROLES = CashStructs.OPERATORS;
 
-    /**
-     * What it answers.
-     *
-     * @param register the register as it now stands
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(CashSummary register, ApiTiming timing) {
-    }
+    /** How it goes over REST. */
+    public static final Contract CONTRACT = new Contract();
 
     private final Long registerId;
 
@@ -56,13 +47,13 @@ public final class CashMovementCreate implements ApiAction<CashMovementCreate.Ou
         return new CashMovementCreate(registerId, movement);
     }
 
+    public Long registerId() {
+        return registerId;
+    }
+
     /** The movement. */
     public CashMovementCreate withMovement(NewMovement movement) {
         return new CashMovementCreate(registerId, movement);
-    }
-
-    public Long registerId() {
-        return registerId;
     }
 
     public NewMovement movement() {
@@ -74,40 +65,13 @@ public final class CashMovementCreate implements ApiAction<CashMovementCreate.Ou
         return CONTRACT;
     }
 
-    /** {@code POST /cash-registers/{registerId}/movements}. */
-    public static final class Contract extends ActionContract<CashMovementCreate, CashSummary, Outcome> {
-
-        private final ActionParam<Long> registerId = path("registerId", ParamType.LONG, "The register");
-        private final ActionBody<NewMovement> movement = body(NewMovement.CODEC, NewMovement.class, "The movement");
-
-        private Contract() {
-            super(HttpMethod.POST, "/cash-registers/{registerId}/movements", "cash",
-                    "Moves a register's cash (profiles MANAGER or CASHIER)",
-                    ActionAnswer.of(CashSummary.CODEC, CashSummary.class),
-                    Api.Error.FORBIDDEN,
-                    CashStructs.Error.REGISTER_NOT_FOUND,
-                    CashStructs.Error.ALREADY_CLOSED,
-                    CashStructs.Error.INVALID_AMOUNT,
-                    CashStructs.Error.WITHDRAWAL_TOO_HIGH);
-        }
-
-        @Override
-        protected void write(ActionRequest request, CashMovementCreate action) {
-            request.set(this.registerId, action.registerId());
-            request.setBody(this.movement, action.movement());
-        }
-
-        @Override
-        protected CashMovementCreate read(ActionRequest request) {
-            return new CashMovementCreate()
-                    .withRegisterId(request.get(this.registerId))
-                    .withMovement(request.body(this.movement));
-        }
-
-        @Override
-        protected Outcome outcome(ApiReply<CashSummary> reply) {
-            return new Outcome(reply.body(), reply.timing());
-        }
+    /**
+     * What it answers.
+     *
+     * @param register the register as it now stands
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(CashSummary register, ApiTiming timing) {
     }
 
     /**
@@ -161,5 +125,41 @@ public final class CashMovementCreate implements ApiAction<CashMovementCreate.Ou
                 return new NewMovement(kind, amount, note);
             }
         };
+    }
+
+    /** {@code POST /cash-registers/{registerId}/movements}. */
+    public static final class Contract extends ActionContract<CashMovementCreate, CashSummary, Outcome> {
+
+        private final ActionParam<Long> registerId = path("registerId", ParamType.LONG, "The register");
+        private final ActionBody<NewMovement> movement = body(NewMovement.CODEC, NewMovement.class, "The movement");
+
+        private Contract() {
+            super(HttpMethod.POST, "/cash-registers/{registerId}/movements", "cash",
+                    "Moves a register's cash (profiles MANAGER or CASHIER)",
+                    ActionAnswer.of(CashSummary.CODEC, CashSummary.class),
+                    Api.Error.FORBIDDEN,
+                    CashStructs.Error.REGISTER_NOT_FOUND,
+                    CashStructs.Error.ALREADY_CLOSED,
+                    CashStructs.Error.INVALID_AMOUNT,
+                    CashStructs.Error.WITHDRAWAL_TOO_HIGH);
+        }
+
+        @Override
+        protected void write(ActionRequest request, CashMovementCreate action) {
+            request.set(this.registerId, action.registerId());
+            request.setBody(this.movement, action.movement());
+        }
+
+        @Override
+        protected CashMovementCreate read(ActionRequest request) {
+            return new CashMovementCreate()
+                    .withRegisterId(request.get(this.registerId))
+                    .withMovement(request.body(this.movement));
+        }
+
+        @Override
+        protected Outcome outcome(ApiReply<CashSummary> reply) {
+            return new Outcome(reply.body(), reply.timing());
+        }
     }
 }

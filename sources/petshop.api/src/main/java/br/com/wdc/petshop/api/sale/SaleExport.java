@@ -21,20 +21,11 @@ import io.swagger.v3.oas.annotations.media.Schema;
 /** Every sale of the query, in its order, up to {@link #MOST}: what an export writes. The same filters as the list. */
 public final class SaleExport implements ApiAction<SaleExport.Outcome> {
 
-    /** How it goes over REST. */
-    public static final Contract CONTRACT = new Contract();
-
     /** The most sales an export brings. */
     public static final int MOST = 20_000;
 
-    /**
-     * What it answers.
-     *
-     * @param rows the sales
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(SalesExport rows, ApiTiming timing) {
-    }
+    /** How it goes over REST. */
+    public static final Contract CONTRACT = new Contract();
 
     private final Long unitId;
 
@@ -79,9 +70,17 @@ public final class SaleExport implements ApiAction<SaleExport.Outcome> {
         return new SaleExport(unitId, period, from, to, sellerId, method, status, customerId, search, sort);
     }
 
+    public Long unitId() {
+        return unitId;
+    }
+
     /** A period ending today: today, 7d, 30d, month, 90d or 6m. */
     public SaleExport withPeriod(String period) {
         return new SaleExport(unitId, period, from, to, sellerId, method, status, customerId, search, sort);
+    }
+
+    public String period() {
+        return period;
     }
 
     /** The first day, YYYY-MM-DD; prevails over the period. */
@@ -89,9 +88,17 @@ public final class SaleExport implements ApiAction<SaleExport.Outcome> {
         return new SaleExport(unitId, period, from, to, sellerId, method, status, customerId, search, sort);
     }
 
+    public String from() {
+        return from;
+    }
+
     /** The last day, YYYY-MM-DD. */
     public SaleExport withTo(String to) {
         return new SaleExport(unitId, period, from, to, sellerId, method, status, customerId, search, sort);
+    }
+
+    public String to() {
+        return to;
     }
 
     /** Only the seller's. */
@@ -99,9 +106,17 @@ public final class SaleExport implements ApiAction<SaleExport.Outcome> {
         return new SaleExport(unitId, period, from, to, sellerId, method, status, customerId, search, sort);
     }
 
+    public Long sellerId() {
+        return sellerId;
+    }
+
     /** Only those paid with the method. */
     public SaleExport withMethod(String method) {
         return new SaleExport(unitId, period, from, to, sellerId, method, status, customerId, search, sort);
+    }
+
+    public String method() {
+        return method;
     }
 
     /** Only those of the status; every one but drafts when absent. */
@@ -109,9 +124,17 @@ public final class SaleExport implements ApiAction<SaleExport.Outcome> {
         return new SaleExport(unitId, period, from, to, sellerId, method, status, customerId, search, sort);
     }
 
+    public String status() {
+        return status;
+    }
+
     /** Only the customer's. */
     public SaleExport withCustomerId(Long customerId) {
         return new SaleExport(unitId, period, from, to, sellerId, method, status, customerId, search, sort);
+    }
+
+    public Long customerId() {
+        return customerId;
     }
 
     /** The words to find, each in the number, the customer's or the seller's name. */
@@ -119,45 +142,13 @@ public final class SaleExport implements ApiAction<SaleExport.Outcome> {
         return new SaleExport(unitId, period, from, to, sellerId, method, status, customerId, search, sort);
     }
 
+    public String search() {
+        return search;
+    }
+
     /** The order, each term field:asc or field:desc of SORT_FIELDS; newest first when none. */
     public SaleExport withSort(List<String> sort) {
         return new SaleExport(unitId, period, from, to, sellerId, method, status, customerId, search, sort);
-    }
-
-    public Long unitId() {
-        return unitId;
-    }
-
-    public String period() {
-        return period;
-    }
-
-    public String from() {
-        return from;
-    }
-
-    public String to() {
-        return to;
-    }
-
-    public Long sellerId() {
-        return sellerId;
-    }
-
-    public String method() {
-        return method;
-    }
-
-    public String status() {
-        return status;
-    }
-
-    public Long customerId() {
-        return customerId;
-    }
-
-    public String search() {
-        return search;
     }
 
     public List<String> sort() {
@@ -167,6 +158,68 @@ public final class SaleExport implements ApiAction<SaleExport.Outcome> {
     @Override
     public Contract contract() {
         return CONTRACT;
+    }
+
+    /**
+     * What it answers.
+     *
+     * @param rows the sales
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(SalesExport rows, ApiTiming timing) {
+    }
+
+    /**
+     * Every sale of a query, up to the most an export brings
+     *
+     * @param items the sales, in the order asked
+     * @param total how many the query has
+     * @param sum the paid ones' total, before the search, in cents
+     */
+    @Schema(description = "Every sale of a query, up to the most an export brings")
+    public record SalesExport(
+            @Schema(description = "The sales, in the order asked") List<SaleSummary> items,
+            @Schema(description = "How many the query has") Integer total,
+            @Schema(description = "The paid ones' total, before the search, in cents") Integer sum) {
+
+        public static final JsonCodec<SalesExport> CODEC = new JsonCodec<>() {
+            @Override
+            public void write(ExtensibleObjectOutput out, SalesExport value) {
+                if (value == null) {
+                    out.nullValue();
+                    return;
+                }
+                out.beginObject();
+                out.name("items");
+                Codecs.listOf(SaleSummary.CODEC).write(out, value.items);
+                out.name("total");
+                Codecs.INT.write(out, value.total);
+                out.name("sum");
+                Codecs.INT.write(out, value.sum);
+                out.endObject();
+            }
+
+            @Override
+            public SalesExport read(ExtensibleObjectInput in) {
+                if (Codecs.isNull(in)) {
+                    return null;
+                }
+                List<SaleSummary> items = List.of();
+                Integer total = null;
+                Integer sum = null;
+                in.beginObject();
+                while (in.hasNext()) {
+                    switch (in.nextName()) {
+                    case "items" -> items = Codecs.listOf(SaleSummary.CODEC).read(in);
+                    case "total" -> total = Codecs.INT.read(in);
+                    case "sum" -> sum = Codecs.INT.read(in);
+                    default -> in.skipValue();
+                    }
+                }
+                in.endObject();
+                return new SalesExport(items, total, sum);
+            }
+        };
     }
 
     /** {@code GET /sales/export}. */
@@ -230,58 +283,5 @@ public final class SaleExport implements ApiAction<SaleExport.Outcome> {
         protected Outcome outcome(ApiReply<SalesExport> reply) {
             return new Outcome(reply.body(), reply.timing());
         }
-    }
-
-    /**
-     * Every sale of a query, up to the most an export brings
-     *
-     * @param items the sales, in the order asked
-     * @param total how many the query has
-     * @param sum the paid ones' total, before the search, in cents
-     */
-    @Schema(description = "Every sale of a query, up to the most an export brings")
-    public record SalesExport(
-            @Schema(description = "The sales, in the order asked") List<SaleSummary> items,
-            @Schema(description = "How many the query has") Integer total,
-            @Schema(description = "The paid ones' total, before the search, in cents") Integer sum) {
-
-        public static final JsonCodec<SalesExport> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, SalesExport value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("items");
-                Codecs.listOf(SaleSummary.CODEC).write(out, value.items);
-                out.name("total");
-                Codecs.INT.write(out, value.total);
-                out.name("sum");
-                Codecs.INT.write(out, value.sum);
-                out.endObject();
-            }
-
-            @Override
-            public SalesExport read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                List<SaleSummary> items = List.of();
-                Integer total = null;
-                Integer sum = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "items" -> items = Codecs.listOf(SaleSummary.CODEC).read(in);
-                    case "total" -> total = Codecs.INT.read(in);
-                    case "sum" -> sum = Codecs.INT.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new SalesExport(items, total, sum);
-            }
-        };
     }
 }

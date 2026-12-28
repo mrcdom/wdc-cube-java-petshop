@@ -17,20 +17,11 @@ import br.com.wdc.petshop.api.supplier.SupplierStructs.SupplierRow;
 /** Registers a supplier (profile MANAGER): a valid CNPJ no other supplier has. */
 public final class SupplierCreate implements ApiAction<SupplierCreate.Outcome> {
 
-    /** How it goes over REST. */
-    public static final Contract CONTRACT = new Contract();
-
     /** Who may carry it out. */
     public static final Set<String> ROLES = SupplierStructs.WRITERS;
 
-    /**
-     * What it answers.
-     *
-     * @param supplier the supplier registered
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(SupplierRow supplier, ApiTiming timing) {
-    }
+    /** How it goes over REST. */
+    public static final Contract CONTRACT = new Contract();
 
     private final SupplierFields fields;
 
@@ -54,6 +45,15 @@ public final class SupplierCreate implements ApiAction<SupplierCreate.Outcome> {
     @Override
     public Contract contract() {
         return CONTRACT;
+    }
+
+    /**
+     * What it answers.
+     *
+     * @param supplier the supplier registered
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(SupplierRow supplier, ApiTiming timing) {
     }
 
     /** {@code POST /suppliers}. */

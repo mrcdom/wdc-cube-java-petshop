@@ -20,20 +20,11 @@ import br.com.wdc.petshop.api.visit.VisitStructs.VisitRow;
  */
 public final class VisitCreate implements ApiAction<VisitCreate.Outcome> {
 
-    /** How it goes over REST. */
-    public static final Contract CONTRACT = new Contract();
-
     /** Who may carry it out. */
     public static final Set<String> ROLES = VisitStructs.BOOKERS;
 
-    /**
-     * What it answers.
-     *
-     * @param visit the visit booked
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(VisitRow visit, ApiTiming timing) {
-    }
+    /** How it goes over REST. */
+    public static final Contract CONTRACT = new Contract();
 
     private final NewVisit visit;
 
@@ -57,6 +48,15 @@ public final class VisitCreate implements ApiAction<VisitCreate.Outcome> {
     @Override
     public Contract contract() {
         return CONTRACT;
+    }
+
+    /**
+     * What it answers.
+     *
+     * @param visit the visit booked
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(VisitRow visit, ApiTiming timing) {
     }
 
     /** {@code POST /visits}. */

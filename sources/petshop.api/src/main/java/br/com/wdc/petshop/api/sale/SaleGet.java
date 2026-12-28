@@ -17,15 +17,6 @@ public final class SaleGet implements ApiAction<SaleGet.Outcome> {
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
-    /**
-     * What it answers.
-     *
-     * @param sale the sale
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(SaleDetail sale, ApiTiming timing) {
-    }
-
     private final Long saleId;
 
     public SaleGet() {
@@ -48,6 +39,15 @@ public final class SaleGet implements ApiAction<SaleGet.Outcome> {
     @Override
     public Contract contract() {
         return CONTRACT;
+    }
+
+    /**
+     * What it answers.
+     *
+     * @param sale the sale
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(SaleDetail sale, ApiTiming timing) {
     }
 
     /** {@code GET /sales/{saleId}}. */

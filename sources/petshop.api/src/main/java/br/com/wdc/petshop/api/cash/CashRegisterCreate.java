@@ -21,20 +21,11 @@ import io.swagger.v3.oas.annotations.media.Schema;
 /** Opens today's register of a unit (profiles MANAGER or CASHIER): one a day. */
 public final class CashRegisterCreate implements ApiAction<CashRegisterCreate.Outcome> {
 
-    /** How it goes over REST. */
-    public static final Contract CONTRACT = new Contract();
-
     /** Who may carry it out. */
     public static final Set<String> ROLES = CashStructs.OPERATORS;
 
-    /**
-     * What it answers.
-     *
-     * @param register the register opened
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(CashSummary register, ApiTiming timing) {
-    }
+    /** How it goes over REST. */
+    public static final Contract CONTRACT = new Contract();
 
     private final NewRegister register;
 
@@ -60,36 +51,13 @@ public final class CashRegisterCreate implements ApiAction<CashRegisterCreate.Ou
         return CONTRACT;
     }
 
-    /** {@code POST /cash-registers}. */
-    public static final class Contract extends ActionContract<CashRegisterCreate, CashSummary, Outcome> {
-
-        private final ActionBody<NewRegister> register = body(NewRegister.CODEC, NewRegister.class, "The register");
-
-        private Contract() {
-            super(HttpMethod.POST, "/cash-registers", "cash",
-                    "Opens today's register (profiles MANAGER or CASHIER)",
-                    ActionAnswer.of(CashSummary.CODEC, CashSummary.class),
-                    Api.Error.FORBIDDEN,
-                    CashStructs.Error.UNIT_NOT_YOURS,
-                    CashStructs.Error.ALREADY_OPEN,
-                    CashStructs.Error.INVALID_AMOUNT);
-        }
-
-        @Override
-        protected void write(ActionRequest request, CashRegisterCreate action) {
-            request.setBody(this.register, action.register());
-        }
-
-        @Override
-        protected CashRegisterCreate read(ActionRequest request) {
-            return new CashRegisterCreate()
-                    .withRegister(request.body(this.register));
-        }
-
-        @Override
-        protected Outcome outcome(ApiReply<CashSummary> reply) {
-            return new Outcome(reply.body(), reply.timing());
-        }
+    /**
+     * What it answers.
+     *
+     * @param register the register opened
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(CashSummary register, ApiTiming timing) {
     }
 
     /**
@@ -137,5 +105,37 @@ public final class CashRegisterCreate implements ApiAction<CashRegisterCreate.Ou
                 return new NewRegister(unitId, opening);
             }
         };
+    }
+
+    /** {@code POST /cash-registers}. */
+    public static final class Contract extends ActionContract<CashRegisterCreate, CashSummary, Outcome> {
+
+        private final ActionBody<NewRegister> register = body(NewRegister.CODEC, NewRegister.class, "The register");
+
+        private Contract() {
+            super(HttpMethod.POST, "/cash-registers", "cash",
+                    "Opens today's register (profiles MANAGER or CASHIER)",
+                    ActionAnswer.of(CashSummary.CODEC, CashSummary.class),
+                    Api.Error.FORBIDDEN,
+                    CashStructs.Error.UNIT_NOT_YOURS,
+                    CashStructs.Error.ALREADY_OPEN,
+                    CashStructs.Error.INVALID_AMOUNT);
+        }
+
+        @Override
+        protected void write(ActionRequest request, CashRegisterCreate action) {
+            request.setBody(this.register, action.register());
+        }
+
+        @Override
+        protected CashRegisterCreate read(ActionRequest request) {
+            return new CashRegisterCreate()
+                    .withRegister(request.body(this.register));
+        }
+
+        @Override
+        protected Outcome outcome(ApiReply<CashSummary> reply) {
+            return new Outcome(reply.body(), reply.timing());
+        }
     }
 }

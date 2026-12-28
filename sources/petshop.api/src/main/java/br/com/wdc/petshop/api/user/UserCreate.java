@@ -17,20 +17,11 @@ import br.com.wdc.petshop.api.user.UserStructs.UserFields;
 /** Registers a user (profile MANAGER): a login no one has; without a password, the demonstration's. */
 public final class UserCreate implements ApiAction<UserCreate.Outcome> {
 
-    /** How it goes over REST. */
-    public static final Contract CONTRACT = new Contract();
-
     /** Who may carry it out. */
     public static final Set<String> ROLES = UserStructs.WRITERS;
 
-    /**
-     * What it answers.
-     *
-     * @param user the user registered
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(UserRow user, ApiTiming timing) {
-    }
+    /** How it goes over REST. */
+    public static final Contract CONTRACT = new Contract();
 
     private final UserFields fields;
 
@@ -54,6 +45,15 @@ public final class UserCreate implements ApiAction<UserCreate.Outcome> {
     @Override
     public Contract contract() {
         return CONTRACT;
+    }
+
+    /**
+     * What it answers.
+     *
+     * @param user the user registered
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(UserRow user, ApiTiming timing) {
     }
 
     /** {@code POST /users}. */

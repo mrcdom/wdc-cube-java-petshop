@@ -19,15 +19,6 @@ public final class CampaignQuery implements ApiAction<CampaignQuery.Outcome> {
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
-    /**
-     * What it answers.
-     *
-     * @param campaigns the campaigns
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(List<CampaignSummary> campaigns, ApiTiming timing) {
-    }
-
     private final String status;
 
     public CampaignQuery() {
@@ -50,6 +41,15 @@ public final class CampaignQuery implements ApiAction<CampaignQuery.Outcome> {
     @Override
     public Contract contract() {
         return CONTRACT;
+    }
+
+    /**
+     * What it answers.
+     *
+     * @param campaigns the campaigns
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(List<CampaignSummary> campaigns, ApiTiming timing) {
     }
 
     /** {@code GET /campaigns}. */

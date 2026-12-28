@@ -19,20 +19,11 @@ import br.com.wdc.petshop.api.unit.UnitStructs.UnitFields;
 /** Saves one of the user's units (profile MANAGER): its name, goal, hours and holidays. */
 public final class UnitUpdate implements ApiAction<UnitUpdate.Outcome> {
 
-    /** How it goes over REST. */
-    public static final Contract CONTRACT = new Contract();
-
     /** Who may carry it out. */
     public static final Set<String> ROLES = UnitStructs.WRITERS;
 
-    /**
-     * What it answers.
-     *
-     * @param unit the unit as it now stands
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(UnitDetail unit, ApiTiming timing) {
-    }
+    /** How it goes over REST. */
+    public static final Contract CONTRACT = new Contract();
 
     private final Long unitId;
 
@@ -52,13 +43,13 @@ public final class UnitUpdate implements ApiAction<UnitUpdate.Outcome> {
         return new UnitUpdate(unitId, fields);
     }
 
+    public Long unitId() {
+        return unitId;
+    }
+
     /** What the save writes. */
     public UnitUpdate withFields(UnitFields fields) {
         return new UnitUpdate(unitId, fields);
-    }
-
-    public Long unitId() {
-        return unitId;
     }
 
     public UnitFields fields() {
@@ -68,6 +59,15 @@ public final class UnitUpdate implements ApiAction<UnitUpdate.Outcome> {
     @Override
     public Contract contract() {
         return CONTRACT;
+    }
+
+    /**
+     * What it answers.
+     *
+     * @param unit the unit as it now stands
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(UnitDetail unit, ApiTiming timing) {
     }
 
     /** {@code PUT /units/{unitId}}. */

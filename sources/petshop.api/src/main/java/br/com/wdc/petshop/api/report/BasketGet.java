@@ -26,15 +26,6 @@ public final class BasketGet implements ApiAction<BasketGet.Outcome> {
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
-    /**
-     * What it answers.
-     *
-     * @param graph the basket
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(BasketGraph graph, ApiTiming timing) {
-    }
-
     private final Long unitId;
 
     private final String period;
@@ -56,22 +47,22 @@ public final class BasketGet implements ApiAction<BasketGet.Outcome> {
         return new BasketGet(unitId, period, productId);
     }
 
+    public Long unitId() {
+        return unitId;
+    }
+
     /** today, 7d, 30d, month, 90d or 6m; 90d when absent. */
     public BasketGet withPeriod(String period) {
         return new BasketGet(unitId, period, productId);
     }
 
+    public String period() {
+        return period;
+    }
+
     /** The center product; the one on the most item lines when absent. */
     public BasketGet withProductId(Long productId) {
         return new BasketGet(unitId, period, productId);
-    }
-
-    public Long unitId() {
-        return unitId;
-    }
-
-    public String period() {
-        return period;
     }
 
     public Long productId() {
@@ -83,43 +74,13 @@ public final class BasketGet implements ApiAction<BasketGet.Outcome> {
         return CONTRACT;
     }
 
-    /** {@code GET /reports/bought-together}. */
-    public static final class Contract extends ActionContract<BasketGet, BasketGraph, Outcome> {
-
-        private final ActionParam<Long> unitId = query("unit", ParamType.LONG,
-                "The unit; every one of the user's when absent").atLeast(1);
-        private final ActionParam<String> period = query("period", ParamType.STRING,
-                "today, 7d, 30d, month, 90d or 6m; 90d when absent");
-        private final ActionParam<Long> productId = query("product", ParamType.LONG,
-                "The center product; the one on the most item lines when absent").atLeast(1);
-
-        private Contract() {
-            super(HttpMethod.GET, "/reports/bought-together", "report",
-                    "The products bought together with one",
-                    ActionAnswer.of(BasketGraph.CODEC, BasketGraph.class),
-                    ReportStructs.Error.PRODUCT_NOT_FOUND,
-                    ReportStructs.Error.UNIT_NOT_YOURS);
-        }
-
-        @Override
-        protected void write(ActionRequest request, BasketGet action) {
-            request.set(this.unitId, action.unitId());
-            request.set(this.period, action.period());
-            request.set(this.productId, action.productId());
-        }
-
-        @Override
-        protected BasketGet read(ActionRequest request) {
-            return new BasketGet()
-                    .withUnitId(request.get(this.unitId))
-                    .withPeriod(request.get(this.period))
-                    .withProductId(request.get(this.productId));
-        }
-
-        @Override
-        protected Outcome outcome(ApiReply<BasketGraph> reply) {
-            return new Outcome(reply.body(), reply.timing());
-        }
+    /**
+     * What it answers.
+     *
+     * @param graph the basket
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(BasketGraph graph, ApiTiming timing) {
     }
 
     /**
@@ -168,6 +129,7 @@ public final class BasketGet implements ApiAction<BasketGet.Outcome> {
             }
         };
     }
+
     /**
      * A product of the basket
      *
@@ -220,6 +182,7 @@ public final class BasketGet implements ApiAction<BasketGet.Outcome> {
             }
         };
     }
+
     /**
      * A product sold with the center one
      *
@@ -271,5 +234,44 @@ public final class BasketGet implements ApiAction<BasketGet.Outcome> {
                 return new BasketLink(source, target, weight);
             }
         };
+    }
+
+    /** {@code GET /reports/bought-together}. */
+    public static final class Contract extends ActionContract<BasketGet, BasketGraph, Outcome> {
+
+        private final ActionParam<Long> unitId = query("unit", ParamType.LONG,
+                "The unit; every one of the user's when absent").atLeast(1);
+        private final ActionParam<String> period = query("period", ParamType.STRING,
+                "today, 7d, 30d, month, 90d or 6m; 90d when absent");
+        private final ActionParam<Long> productId = query("product", ParamType.LONG,
+                "The center product; the one on the most item lines when absent").atLeast(1);
+
+        private Contract() {
+            super(HttpMethod.GET, "/reports/bought-together", "report",
+                    "The products bought together with one",
+                    ActionAnswer.of(BasketGraph.CODEC, BasketGraph.class),
+                    ReportStructs.Error.PRODUCT_NOT_FOUND,
+                    ReportStructs.Error.UNIT_NOT_YOURS);
+        }
+
+        @Override
+        protected void write(ActionRequest request, BasketGet action) {
+            request.set(this.unitId, action.unitId());
+            request.set(this.period, action.period());
+            request.set(this.productId, action.productId());
+        }
+
+        @Override
+        protected BasketGet read(ActionRequest request) {
+            return new BasketGet()
+                    .withUnitId(request.get(this.unitId))
+                    .withPeriod(request.get(this.period))
+                    .withProductId(request.get(this.productId));
+        }
+
+        @Override
+        protected Outcome outcome(ApiReply<BasketGraph> reply) {
+            return new Outcome(reply.body(), reply.timing());
+        }
     }
 }

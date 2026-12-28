@@ -17,20 +17,11 @@ import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductRow;
 /** Registers a product (profile MANAGER): a new SKU, and no stock at every unit. */
 public final class ProductCreate implements ApiAction<ProductCreate.Outcome> {
 
-    /** How it goes over REST. */
-    public static final Contract CONTRACT = new Contract();
-
     /** Who may carry it out. */
     public static final Set<String> ROLES = CatalogStructs.WRITERS;
 
-    /**
-     * What it answers.
-     *
-     * @param product the product registered
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(ProductRow product, ApiTiming timing) {
-    }
+    /** How it goes over REST. */
+    public static final Contract CONTRACT = new Contract();
 
     private final ProductFields fields;
 
@@ -54,6 +45,15 @@ public final class ProductCreate implements ApiAction<ProductCreate.Outcome> {
     @Override
     public Contract contract() {
         return CONTRACT;
+    }
+
+    /**
+     * What it answers.
+     *
+     * @param product the product registered
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(ProductRow product, ApiTiming timing) {
     }
 
     /** {@code POST /products}. */

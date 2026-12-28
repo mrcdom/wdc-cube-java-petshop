@@ -23,20 +23,11 @@ import io.swagger.v3.oas.annotations.media.Schema;
 /** Saves the price table (profile MANAGER): each service's prices for the four sizes, at once. */
 public final class ServicePriceUpdate implements ApiAction<ServicePriceUpdate.Outcome> {
 
-    /** How it goes over REST. */
-    public static final Contract CONTRACT = new Contract();
-
     /** Who may carry it out. */
     public static final Set<String> ROLES = ServiceStructs.WRITERS;
 
-    /**
-     * What it answers.
-     *
-     * @param services the services changed, as they now stand
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(List<ServiceRow> services, ApiTiming timing) {
-    }
+    /** How it goes over REST. */
+    public static final Contract CONTRACT = new Contract();
 
     private final PriceTable table;
 
@@ -62,35 +53,13 @@ public final class ServicePriceUpdate implements ApiAction<ServicePriceUpdate.Ou
         return CONTRACT;
     }
 
-    /** {@code PATCH /services/prices}. */
-    public static final class Contract extends ActionContract<ServicePriceUpdate, List<ServiceRow>, Outcome> {
-
-        private final ActionBody<PriceTable> table = body(PriceTable.CODEC, PriceTable.class, "The prices");
-
-        private Contract() {
-            super(HttpMethod.PATCH, "/services/prices", "service",
-                    "Saves the price table (profile MANAGER)",
-                    ActionAnswer.listOf(ServiceRow.CODEC, ServiceRow.class),
-                    Api.Error.FORBIDDEN,
-                    ServiceStructs.Error.SERVICE_NOT_FOUND,
-                    ServiceStructs.Error.INVALID_PRICES);
-        }
-
-        @Override
-        protected void write(ActionRequest request, ServicePriceUpdate action) {
-            request.setBody(this.table, action.table());
-        }
-
-        @Override
-        protected ServicePriceUpdate read(ActionRequest request) {
-            return new ServicePriceUpdate()
-                    .withTable(request.body(this.table));
-        }
-
-        @Override
-        protected Outcome outcome(ApiReply<List<ServiceRow>> reply) {
-            return new Outcome(reply.body(), reply.timing());
-        }
+    /**
+     * What it answers.
+     *
+     * @param services the services changed, as they now stand
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(List<ServiceRow> services, ApiTiming timing) {
     }
 
     /**
@@ -132,5 +101,36 @@ public final class ServicePriceUpdate implements ApiAction<ServicePriceUpdate.Ou
                 return new PriceTable(services);
             }
         };
+    }
+
+    /** {@code PATCH /services/prices}. */
+    public static final class Contract extends ActionContract<ServicePriceUpdate, List<ServiceRow>, Outcome> {
+
+        private final ActionBody<PriceTable> table = body(PriceTable.CODEC, PriceTable.class, "The prices");
+
+        private Contract() {
+            super(HttpMethod.PATCH, "/services/prices", "service",
+                    "Saves the price table (profile MANAGER)",
+                    ActionAnswer.listOf(ServiceRow.CODEC, ServiceRow.class),
+                    Api.Error.FORBIDDEN,
+                    ServiceStructs.Error.SERVICE_NOT_FOUND,
+                    ServiceStructs.Error.INVALID_PRICES);
+        }
+
+        @Override
+        protected void write(ActionRequest request, ServicePriceUpdate action) {
+            request.setBody(this.table, action.table());
+        }
+
+        @Override
+        protected ServicePriceUpdate read(ActionRequest request) {
+            return new ServicePriceUpdate()
+                    .withTable(request.body(this.table));
+        }
+
+        @Override
+        protected Outcome outcome(ApiReply<List<ServiceRow>> reply) {
+            return new Outcome(reply.body(), reply.timing());
+        }
     }
 }

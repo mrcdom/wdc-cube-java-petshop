@@ -24,20 +24,11 @@ import io.swagger.v3.oas.annotations.media.Schema;
  */
 public final class StockMovementCreate implements ApiAction<StockMovementCreate.Outcome> {
 
-    /** How it goes over REST. */
-    public static final Contract CONTRACT = new Contract();
-
     /** Who may carry it out. */
     public static final Set<String> ROLES = StockStructs.MOVERS;
 
-    /**
-     * What it answers.
-     *
-     * @param level the stock as it now stands
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(LevelRow level, ApiTiming timing) {
-    }
+    /** How it goes over REST. */
+    public static final Contract CONTRACT = new Contract();
 
     private final NewMovement movement;
 
@@ -63,39 +54,13 @@ public final class StockMovementCreate implements ApiAction<StockMovementCreate.
         return CONTRACT;
     }
 
-    /** {@code POST /stock/movements}. */
-    public static final class Contract extends ActionContract<StockMovementCreate, LevelRow, Outcome> {
-
-        private final ActionBody<NewMovement> movement = body(NewMovement.CODEC, NewMovement.class, "The movement");
-
-        private Contract() {
-            super(HttpMethod.POST, "/stock/movements", "stock",
-                    "Moves a product's stock (profiles MANAGER, RECEPTIONIST or CASHIER)",
-                    ActionAnswer.of(LevelRow.CODEC, LevelRow.class),
-                    Api.Error.FORBIDDEN,
-                    StockStructs.Error.UNIT_NOT_YOURS,
-                    StockStructs.Error.PRODUCT_NOT_FOUND,
-                    StockStructs.Error.LEVEL_NOT_FOUND,
-                    StockStructs.Error.SHORT,
-                    StockStructs.Error.QUANTITY_ZERO,
-                    StockStructs.Error.INVALID_QUANTITY);
-        }
-
-        @Override
-        protected void write(ActionRequest request, StockMovementCreate action) {
-            request.setBody(this.movement, action.movement());
-        }
-
-        @Override
-        protected StockMovementCreate read(ActionRequest request) {
-            return new StockMovementCreate()
-                    .withMovement(request.body(this.movement));
-        }
-
-        @Override
-        protected Outcome outcome(ApiReply<LevelRow> reply) {
-            return new Outcome(reply.body(), reply.timing());
-        }
+    /**
+     * What it answers.
+     *
+     * @param level the stock as it now stands
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(LevelRow level, ApiTiming timing) {
     }
 
     /**
@@ -156,5 +121,40 @@ public final class StockMovementCreate implements ApiAction<StockMovementCreate.
                 return new NewMovement(unitId, productId, kind, quantity);
             }
         };
+    }
+
+    /** {@code POST /stock/movements}. */
+    public static final class Contract extends ActionContract<StockMovementCreate, LevelRow, Outcome> {
+
+        private final ActionBody<NewMovement> movement = body(NewMovement.CODEC, NewMovement.class, "The movement");
+
+        private Contract() {
+            super(HttpMethod.POST, "/stock/movements", "stock",
+                    "Moves a product's stock (profiles MANAGER, RECEPTIONIST or CASHIER)",
+                    ActionAnswer.of(LevelRow.CODEC, LevelRow.class),
+                    Api.Error.FORBIDDEN,
+                    StockStructs.Error.UNIT_NOT_YOURS,
+                    StockStructs.Error.PRODUCT_NOT_FOUND,
+                    StockStructs.Error.LEVEL_NOT_FOUND,
+                    StockStructs.Error.SHORT,
+                    StockStructs.Error.QUANTITY_ZERO,
+                    StockStructs.Error.INVALID_QUANTITY);
+        }
+
+        @Override
+        protected void write(ActionRequest request, StockMovementCreate action) {
+            request.setBody(this.movement, action.movement());
+        }
+
+        @Override
+        protected StockMovementCreate read(ActionRequest request) {
+            return new StockMovementCreate()
+                    .withMovement(request.body(this.movement));
+        }
+
+        @Override
+        protected Outcome outcome(ApiReply<LevelRow> reply) {
+            return new Outcome(reply.body(), reply.timing());
+        }
     }
 }

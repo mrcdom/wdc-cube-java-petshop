@@ -24,15 +24,6 @@ public final class MedicalNoteQuery implements ApiAction<MedicalNoteQuery.Outcom
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
-    /**
-     * What it answers.
-     *
-     * @param notes the notes
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(List<MedicalNoteRow> notes, ApiTiming timing) {
-    }
-
     private final Long petId;
 
     public MedicalNoteQuery() {
@@ -57,33 +48,13 @@ public final class MedicalNoteQuery implements ApiAction<MedicalNoteQuery.Outcom
         return CONTRACT;
     }
 
-    /** {@code GET /pets/{petId}/medical-notes}. */
-    public static final class Contract extends ActionContract<MedicalNoteQuery, List<MedicalNoteRow>, Outcome> {
-
-        private final ActionParam<Long> petId = path("petId", ParamType.LONG, "The pet");
-
-        private Contract() {
-            super(HttpMethod.GET, "/pets/{petId}/medical-notes", "pet",
-                    "A pet's medical notes",
-                    ActionAnswer.listOf(MedicalNoteRow.CODEC, MedicalNoteRow.class),
-                    PetStructs.Error.PET_NOT_FOUND);
-        }
-
-        @Override
-        protected void write(ActionRequest request, MedicalNoteQuery action) {
-            request.set(this.petId, action.petId());
-        }
-
-        @Override
-        protected MedicalNoteQuery read(ActionRequest request) {
-            return new MedicalNoteQuery()
-                    .withPetId(request.get(this.petId));
-        }
-
-        @Override
-        protected Outcome outcome(ApiReply<List<MedicalNoteRow>> reply) {
-            return new Outcome(reply.body(), reply.timing());
-        }
+    /**
+     * What it answers.
+     *
+     * @param notes the notes
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(List<MedicalNoteRow> notes, ApiTiming timing) {
     }
 
     /**
@@ -161,5 +132,34 @@ public final class MedicalNoteQuery implements ApiAction<MedicalNoteQuery.Outcom
                 return new MedicalNoteRow(id, petId, date, vetId, vetName, html, attachments);
             }
         };
+    }
+
+    /** {@code GET /pets/{petId}/medical-notes}. */
+    public static final class Contract extends ActionContract<MedicalNoteQuery, List<MedicalNoteRow>, Outcome> {
+
+        private final ActionParam<Long> petId = path("petId", ParamType.LONG, "The pet");
+
+        private Contract() {
+            super(HttpMethod.GET, "/pets/{petId}/medical-notes", "pet",
+                    "A pet's medical notes",
+                    ActionAnswer.listOf(MedicalNoteRow.CODEC, MedicalNoteRow.class),
+                    PetStructs.Error.PET_NOT_FOUND);
+        }
+
+        @Override
+        protected void write(ActionRequest request, MedicalNoteQuery action) {
+            request.set(this.petId, action.petId());
+        }
+
+        @Override
+        protected MedicalNoteQuery read(ActionRequest request) {
+            return new MedicalNoteQuery()
+                    .withPetId(request.get(this.petId));
+        }
+
+        @Override
+        protected Outcome outcome(ApiReply<List<MedicalNoteRow>> reply) {
+            return new Outcome(reply.body(), reply.timing());
+        }
     }
 }

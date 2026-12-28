@@ -17,20 +17,11 @@ import br.com.wdc.petshop.api.service.ServiceStructs.ServiceRow;
 /** Registers a service (profile MANAGER); with no color, its category's. */
 public final class ServiceCreate implements ApiAction<ServiceCreate.Outcome> {
 
-    /** How it goes over REST. */
-    public static final Contract CONTRACT = new Contract();
-
     /** Who may carry it out. */
     public static final Set<String> ROLES = ServiceStructs.WRITERS;
 
-    /**
-     * What it answers.
-     *
-     * @param service the service registered
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(ServiceRow service, ApiTiming timing) {
-    }
+    /** How it goes over REST. */
+    public static final Contract CONTRACT = new Contract();
 
     private final ServiceFields fields;
 
@@ -54,6 +45,15 @@ public final class ServiceCreate implements ApiAction<ServiceCreate.Outcome> {
     @Override
     public Contract contract() {
         return CONTRACT;
+    }
+
+    /**
+     * What it answers.
+     *
+     * @param service the service registered
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(ServiceRow service, ApiTiming timing) {
     }
 
     /** {@code POST /services}. */

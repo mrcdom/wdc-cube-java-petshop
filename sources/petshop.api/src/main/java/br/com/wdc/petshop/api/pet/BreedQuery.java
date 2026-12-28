@@ -23,15 +23,6 @@ public final class BreedQuery implements ApiAction<BreedQuery.Outcome> {
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
-    /**
-     * What it answers.
-     *
-     * @param breeds the breeds
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(List<BreedRow> breeds, ApiTiming timing) {
-    }
-
     private final String speciesId;
 
     public BreedQuery() {
@@ -56,32 +47,13 @@ public final class BreedQuery implements ApiAction<BreedQuery.Outcome> {
         return CONTRACT;
     }
 
-    /** {@code GET /breeds}. */
-    public static final class Contract extends ActionContract<BreedQuery, List<BreedRow>, Outcome> {
-
-        private final ActionParam<String> speciesId = query("species", ParamType.STRING, "Only those of the species");
-
-        private Contract() {
-            super(HttpMethod.GET, "/breeds", "pet",
-                    "The breeds",
-                    ActionAnswer.listOf(BreedRow.CODEC, BreedRow.class));
-        }
-
-        @Override
-        protected void write(ActionRequest request, BreedQuery action) {
-            request.set(this.speciesId, action.speciesId());
-        }
-
-        @Override
-        protected BreedQuery read(ActionRequest request) {
-            return new BreedQuery()
-                    .withSpeciesId(request.get(this.speciesId));
-        }
-
-        @Override
-        protected Outcome outcome(ApiReply<List<BreedRow>> reply) {
-            return new Outcome(reply.body(), reply.timing());
-        }
+    /**
+     * What it answers.
+     *
+     * @param breeds the breeds
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(List<BreedRow> breeds, ApiTiming timing) {
     }
 
     /**
@@ -153,5 +125,33 @@ public final class BreedQuery implements ApiAction<BreedQuery.Outcome> {
                 return new BreedRow(id, speciesId, group, name, size, petCount);
             }
         };
+    }
+
+    /** {@code GET /breeds}. */
+    public static final class Contract extends ActionContract<BreedQuery, List<BreedRow>, Outcome> {
+
+        private final ActionParam<String> speciesId = query("species", ParamType.STRING, "Only those of the species");
+
+        private Contract() {
+            super(HttpMethod.GET, "/breeds", "pet",
+                    "The breeds",
+                    ActionAnswer.listOf(BreedRow.CODEC, BreedRow.class));
+        }
+
+        @Override
+        protected void write(ActionRequest request, BreedQuery action) {
+            request.set(this.speciesId, action.speciesId());
+        }
+
+        @Override
+        protected BreedQuery read(ActionRequest request) {
+            return new BreedQuery()
+                    .withSpeciesId(request.get(this.speciesId));
+        }
+
+        @Override
+        protected Outcome outcome(ApiReply<List<BreedRow>> reply) {
+            return new Outcome(reply.body(), reply.timing());
+        }
     }
 }

@@ -19,15 +19,6 @@ public final class VisitEventCreate implements ApiAction<VisitEventCreate.Outcom
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
-    /**
-     * What it answers.
-     *
-     * @param visit the visit in its new status
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(VisitRow visit, ApiTiming timing) {
-    }
-
     private final Long visitId;
 
     private final VisitEventFields event;
@@ -46,13 +37,13 @@ public final class VisitEventCreate implements ApiAction<VisitEventCreate.Outcom
         return new VisitEventCreate(visitId, event);
     }
 
+    public Long visitId() {
+        return visitId;
+    }
+
     /** The new status and its note. */
     public VisitEventCreate withEvent(VisitEventFields event) {
         return new VisitEventCreate(visitId, event);
-    }
-
-    public Long visitId() {
-        return visitId;
     }
 
     public VisitEventFields event() {
@@ -62,6 +53,15 @@ public final class VisitEventCreate implements ApiAction<VisitEventCreate.Outcom
     @Override
     public Contract contract() {
         return CONTRACT;
+    }
+
+    /**
+     * What it answers.
+     *
+     * @param visit the visit in its new status
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(VisitRow visit, ApiTiming timing) {
     }
 
     /** {@code POST /visits/{visitId}/events}. */

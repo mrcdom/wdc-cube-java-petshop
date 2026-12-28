@@ -26,20 +26,11 @@ import io.swagger.v3.oas.annotations.media.Schema;
  */
 public final class CashRegisterClose implements ApiAction<CashRegisterClose.Outcome> {
 
-    /** How it goes over REST. */
-    public static final Contract CONTRACT = new Contract();
-
     /** Who may carry it out. */
     public static final Set<String> ROLES = CashStructs.OPERATORS;
 
-    /**
-     * What it answers.
-     *
-     * @param register the register closed
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(CashSummary register, ApiTiming timing) {
-    }
+    /** How it goes over REST. */
+    public static final Contract CONTRACT = new Contract();
 
     private final Long registerId;
 
@@ -59,13 +50,13 @@ public final class CashRegisterClose implements ApiAction<CashRegisterClose.Outc
         return new CashRegisterClose(registerId, closing);
     }
 
+    public Long registerId() {
+        return registerId;
+    }
+
     /** The closing. */
     public CashRegisterClose withClosing(Closing closing) {
         return new CashRegisterClose(registerId, closing);
-    }
-
-    public Long registerId() {
-        return registerId;
     }
 
     public Closing closing() {
@@ -77,40 +68,13 @@ public final class CashRegisterClose implements ApiAction<CashRegisterClose.Outc
         return CONTRACT;
     }
 
-    /** {@code POST /cash-registers/{registerId}/closing}. */
-    public static final class Contract extends ActionContract<CashRegisterClose, CashSummary, Outcome> {
-
-        private final ActionParam<Long> registerId = path("registerId", ParamType.LONG, "The register");
-        private final ActionBody<Closing> closing = body(Closing.CODEC, Closing.class, "The closing");
-
-        private Contract() {
-            super(HttpMethod.POST, "/cash-registers/{registerId}/closing", "cash",
-                    "Closes a register (profiles MANAGER or CASHIER)",
-                    ActionAnswer.of(CashSummary.CODEC, CashSummary.class),
-                    Api.Error.FORBIDDEN,
-                    CashStructs.Error.REGISTER_NOT_FOUND,
-                    CashStructs.Error.ALREADY_CLOSED,
-                    CashStructs.Error.INVALID_AMOUNT,
-                    CashStructs.Error.DRAFT_SALES);
-        }
-
-        @Override
-        protected void write(ActionRequest request, CashRegisterClose action) {
-            request.set(this.registerId, action.registerId());
-            request.setBody(this.closing, action.closing());
-        }
-
-        @Override
-        protected CashRegisterClose read(ActionRequest request) {
-            return new CashRegisterClose()
-                    .withRegisterId(request.get(this.registerId))
-                    .withClosing(request.body(this.closing));
-        }
-
-        @Override
-        protected Outcome outcome(ApiReply<CashSummary> reply) {
-            return new Outcome(reply.body(), reply.timing());
-        }
+    /**
+     * What it answers.
+     *
+     * @param register the register closed
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(CashSummary register, ApiTiming timing) {
     }
 
     /**
@@ -158,5 +122,41 @@ public final class CashRegisterClose implements ApiAction<CashRegisterClose.Outc
                 return new Closing(counted, force);
             }
         };
+    }
+
+    /** {@code POST /cash-registers/{registerId}/closing}. */
+    public static final class Contract extends ActionContract<CashRegisterClose, CashSummary, Outcome> {
+
+        private final ActionParam<Long> registerId = path("registerId", ParamType.LONG, "The register");
+        private final ActionBody<Closing> closing = body(Closing.CODEC, Closing.class, "The closing");
+
+        private Contract() {
+            super(HttpMethod.POST, "/cash-registers/{registerId}/closing", "cash",
+                    "Closes a register (profiles MANAGER or CASHIER)",
+                    ActionAnswer.of(CashSummary.CODEC, CashSummary.class),
+                    Api.Error.FORBIDDEN,
+                    CashStructs.Error.REGISTER_NOT_FOUND,
+                    CashStructs.Error.ALREADY_CLOSED,
+                    CashStructs.Error.INVALID_AMOUNT,
+                    CashStructs.Error.DRAFT_SALES);
+        }
+
+        @Override
+        protected void write(ActionRequest request, CashRegisterClose action) {
+            request.set(this.registerId, action.registerId());
+            request.setBody(this.closing, action.closing());
+        }
+
+        @Override
+        protected CashRegisterClose read(ActionRequest request) {
+            return new CashRegisterClose()
+                    .withRegisterId(request.get(this.registerId))
+                    .withClosing(request.body(this.closing));
+        }
+
+        @Override
+        protected Outcome outcome(ApiReply<CashSummary> reply) {
+            return new Outcome(reply.body(), reply.timing());
+        }
     }
 }

@@ -24,20 +24,11 @@ import io.swagger.v3.oas.annotations.media.Schema;
  */
 public final class SaleCreate implements ApiAction<SaleCreate.Outcome> {
 
-    /** How it goes over REST. */
-    public static final Contract CONTRACT = new Contract();
-
     /** Who may carry it out. */
     public static final Set<String> ROLES = SaleStructs.SELLERS;
 
-    /**
-     * What it answers.
-     *
-     * @param sale the draft
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(SaleDetail sale, ApiTiming timing) {
-    }
+    /** How it goes over REST. */
+    public static final Contract CONTRACT = new Contract();
 
     private final NewSale sale;
 
@@ -63,35 +54,13 @@ public final class SaleCreate implements ApiAction<SaleCreate.Outcome> {
         return CONTRACT;
     }
 
-    /** {@code POST /sales}. */
-    public static final class Contract extends ActionContract<SaleCreate, SaleDetail, Outcome> {
-
-        private final ActionBody<NewSale> sale = body(NewSale.CODEC, NewSale.class, "The draft");
-
-        private Contract() {
-            super(HttpMethod.POST, "/sales", "sale",
-                    "Opens a draft (profiles MANAGER, RECEPTIONIST or CASHIER)",
-                    ActionAnswer.of(SaleDetail.CODEC, SaleDetail.class),
-                    Api.Error.FORBIDDEN,
-                    SaleStructs.Error.UNIT_NOT_YOURS,
-                    SaleStructs.Error.CUSTOMER_MISSING);
-        }
-
-        @Override
-        protected void write(ActionRequest request, SaleCreate action) {
-            request.setBody(this.sale, action.sale());
-        }
-
-        @Override
-        protected SaleCreate read(ActionRequest request) {
-            return new SaleCreate()
-                    .withSale(request.body(this.sale));
-        }
-
-        @Override
-        protected Outcome outcome(ApiReply<SaleDetail> reply) {
-            return new Outcome(reply.body(), reply.timing());
-        }
+    /**
+     * What it answers.
+     *
+     * @param sale the draft
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(SaleDetail sale, ApiTiming timing) {
     }
 
     /**
@@ -139,5 +108,36 @@ public final class SaleCreate implements ApiAction<SaleCreate.Outcome> {
                 return new NewSale(unitId, customerId);
             }
         };
+    }
+
+    /** {@code POST /sales}. */
+    public static final class Contract extends ActionContract<SaleCreate, SaleDetail, Outcome> {
+
+        private final ActionBody<NewSale> sale = body(NewSale.CODEC, NewSale.class, "The draft");
+
+        private Contract() {
+            super(HttpMethod.POST, "/sales", "sale",
+                    "Opens a draft (profiles MANAGER, RECEPTIONIST or CASHIER)",
+                    ActionAnswer.of(SaleDetail.CODEC, SaleDetail.class),
+                    Api.Error.FORBIDDEN,
+                    SaleStructs.Error.UNIT_NOT_YOURS,
+                    SaleStructs.Error.CUSTOMER_MISSING);
+        }
+
+        @Override
+        protected void write(ActionRequest request, SaleCreate action) {
+            request.setBody(this.sale, action.sale());
+        }
+
+        @Override
+        protected SaleCreate read(ActionRequest request) {
+            return new SaleCreate()
+                    .withSale(request.body(this.sale));
+        }
+
+        @Override
+        protected Outcome outcome(ApiReply<SaleDetail> reply) {
+            return new Outcome(reply.body(), reply.timing());
+        }
     }
 }

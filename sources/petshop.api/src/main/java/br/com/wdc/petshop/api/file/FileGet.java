@@ -16,15 +16,6 @@ public final class FileGet implements ApiAction<FileGet.Outcome> {
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
-    /**
-     * What it answers.
-     *
-     * @param content the bytes
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(byte[] content, ApiTiming timing) {
-    }
-
     private final Long fileId;
 
     public FileGet() {
@@ -47,6 +38,15 @@ public final class FileGet implements ApiAction<FileGet.Outcome> {
     @Override
     public Contract contract() {
         return CONTRACT;
+    }
+
+    /**
+     * What it answers.
+     *
+     * @param content the bytes
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(byte[] content, ApiTiming timing) {
     }
 
     /** {@code GET /files/{fileId}}. */

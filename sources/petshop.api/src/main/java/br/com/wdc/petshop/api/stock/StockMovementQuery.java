@@ -19,15 +19,6 @@ public final class StockMovementQuery implements ApiAction<StockMovementQuery.Ou
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
-    /**
-     * What it answers.
-     *
-     * @param movements the movements
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(List<MovementRow> movements, ApiTiming timing) {
-    }
-
     private final Long unitId;
 
     private final Long productId;
@@ -46,13 +37,13 @@ public final class StockMovementQuery implements ApiAction<StockMovementQuery.Ou
         return new StockMovementQuery(unitId, productId);
     }
 
+    public Long unitId() {
+        return unitId;
+    }
+
     /** Only the product's. */
     public StockMovementQuery withProductId(Long productId) {
         return new StockMovementQuery(unitId, productId);
-    }
-
-    public Long unitId() {
-        return unitId;
     }
 
     public Long productId() {
@@ -62,6 +53,15 @@ public final class StockMovementQuery implements ApiAction<StockMovementQuery.Ou
     @Override
     public Contract contract() {
         return CONTRACT;
+    }
+
+    /**
+     * What it answers.
+     *
+     * @param movements the movements
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(List<MovementRow> movements, ApiTiming timing) {
     }
 
     /** {@code GET /stock/movements}. */

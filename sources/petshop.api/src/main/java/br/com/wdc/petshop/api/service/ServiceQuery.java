@@ -22,15 +22,6 @@ public final class ServiceQuery implements ApiAction<ServiceQuery.Outcome> {
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
-    /**
-     * What it answers.
-     *
-     * @param services the services
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(List<ServiceRow> services, ApiTiming timing) {
-    }
-
     private final String category;
 
     public ServiceQuery() {
@@ -53,6 +44,15 @@ public final class ServiceQuery implements ApiAction<ServiceQuery.Outcome> {
     @Override
     public Contract contract() {
         return CONTRACT;
+    }
+
+    /**
+     * What it answers.
+     *
+     * @param services the services
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(List<ServiceRow> services, ApiTiming timing) {
     }
 
     /** {@code GET /services}. */

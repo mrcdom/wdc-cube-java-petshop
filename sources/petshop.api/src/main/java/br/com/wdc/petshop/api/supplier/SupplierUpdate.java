@@ -19,20 +19,11 @@ import br.com.wdc.petshop.api.supplier.SupplierStructs.SupplierRow;
 /** Changes a supplier's registration: every field, as a creation writes them (profile MANAGER). */
 public final class SupplierUpdate implements ApiAction<SupplierUpdate.Outcome> {
 
-    /** How it goes over REST. */
-    public static final Contract CONTRACT = new Contract();
-
     /** Who may carry it out. */
     public static final Set<String> ROLES = SupplierStructs.WRITERS;
 
-    /**
-     * What it answers.
-     *
-     * @param supplier the supplier as it now stands
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(SupplierRow supplier, ApiTiming timing) {
-    }
+    /** How it goes over REST. */
+    public static final Contract CONTRACT = new Contract();
 
     private final Long supplierId;
 
@@ -52,13 +43,13 @@ public final class SupplierUpdate implements ApiAction<SupplierUpdate.Outcome> {
         return new SupplierUpdate(supplierId, fields);
     }
 
+    public Long supplierId() {
+        return supplierId;
+    }
+
     /** What the registration writes. */
     public SupplierUpdate withFields(SupplierFields fields) {
         return new SupplierUpdate(supplierId, fields);
-    }
-
-    public Long supplierId() {
-        return supplierId;
     }
 
     public SupplierFields fields() {
@@ -68,6 +59,15 @@ public final class SupplierUpdate implements ApiAction<SupplierUpdate.Outcome> {
     @Override
     public Contract contract() {
         return CONTRACT;
+    }
+
+    /**
+     * What it answers.
+     *
+     * @param supplier the supplier as it now stands
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(SupplierRow supplier, ApiTiming timing) {
     }
 
     /** {@code PUT /suppliers/{supplierId}}. */

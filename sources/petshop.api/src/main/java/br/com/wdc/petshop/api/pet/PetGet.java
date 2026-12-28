@@ -17,15 +17,6 @@ public final class PetGet implements ApiAction<PetGet.Outcome> {
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
-    /**
-     * What it answers.
-     *
-     * @param pet the pet
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(PetRow pet, ApiTiming timing) {
-    }
-
     private final Long petId;
 
     public PetGet() {
@@ -48,6 +39,15 @@ public final class PetGet implements ApiAction<PetGet.Outcome> {
     @Override
     public Contract contract() {
         return CONTRACT;
+    }
+
+    /**
+     * What it answers.
+     *
+     * @param pet the pet
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(PetRow pet, ApiTiming timing) {
     }
 
     /** {@code GET /pets/{petId}}. */

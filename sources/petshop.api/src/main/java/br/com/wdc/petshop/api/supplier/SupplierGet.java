@@ -17,15 +17,6 @@ public final class SupplierGet implements ApiAction<SupplierGet.Outcome> {
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
-    /**
-     * What it answers.
-     *
-     * @param supplier the supplier
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(SupplierRow supplier, ApiTiming timing) {
-    }
-
     private final Long supplierId;
 
     public SupplierGet() {
@@ -48,6 +39,15 @@ public final class SupplierGet implements ApiAction<SupplierGet.Outcome> {
     @Override
     public Contract contract() {
         return CONTRACT;
+    }
+
+    /**
+     * What it answers.
+     *
+     * @param supplier the supplier
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(SupplierRow supplier, ApiTiming timing) {
     }
 
     /** {@code GET /suppliers/{supplierId}}. */

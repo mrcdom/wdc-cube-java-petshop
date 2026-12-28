@@ -23,20 +23,11 @@ import io.swagger.v3.oas.annotations.media.Schema;
 /** Changes a product's level at a unit (profile MANAGER): its minimum, batch and expiry. */
 public final class StockLevelUpdate implements ApiAction<StockLevelUpdate.Outcome> {
 
-    /** How it goes over REST. */
-    public static final Contract CONTRACT = new Contract();
-
     /** Who may carry it out. */
     public static final Set<String> ROLES = StockStructs.MANAGERS;
 
-    /**
-     * What it answers.
-     *
-     * @param level the level as it now stands
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(LevelRow level, ApiTiming timing) {
-    }
+    /** How it goes over REST. */
+    public static final Contract CONTRACT = new Contract();
 
     private final Long productId;
 
@@ -59,22 +50,22 @@ public final class StockLevelUpdate implements ApiAction<StockLevelUpdate.Outcom
         return new StockLevelUpdate(productId, unitId, changes);
     }
 
+    public Long productId() {
+        return productId;
+    }
+
     /** The unit: one of the user's. */
     public StockLevelUpdate withUnitId(Long unitId) {
         return new StockLevelUpdate(productId, unitId, changes);
     }
 
+    public Long unitId() {
+        return unitId;
+    }
+
     /** The changes. */
     public StockLevelUpdate withChanges(LevelChanges changes) {
         return new StockLevelUpdate(productId, unitId, changes);
-    }
-
-    public Long productId() {
-        return productId;
-    }
-
-    public Long unitId() {
-        return unitId;
     }
 
     public LevelChanges changes() {
@@ -86,42 +77,13 @@ public final class StockLevelUpdate implements ApiAction<StockLevelUpdate.Outcom
         return CONTRACT;
     }
 
-    /** {@code PUT /stock/{productId}/{unitId}}. */
-    public static final class Contract extends ActionContract<StockLevelUpdate, LevelRow, Outcome> {
-
-        private final ActionParam<Long> productId = path("productId", ParamType.LONG, "The product");
-        private final ActionParam<Long> unitId = path("unitId", ParamType.LONG, "The unit: one of the user's");
-        private final ActionBody<LevelChanges> changes = body(LevelChanges.CODEC, LevelChanges.class, "The changes");
-
-        private Contract() {
-            super(HttpMethod.PUT, "/stock/{productId}/{unitId}", "stock",
-                    "Changes a product's level (profile MANAGER)",
-                    ActionAnswer.of(LevelRow.CODEC, LevelRow.class),
-                    Api.Error.FORBIDDEN,
-                    StockStructs.Error.UNIT_NOT_YOURS,
-                    StockStructs.Error.LEVEL_NOT_FOUND,
-                    StockStructs.Error.INVALID_LEVEL);
-        }
-
-        @Override
-        protected void write(ActionRequest request, StockLevelUpdate action) {
-            request.set(this.productId, action.productId());
-            request.set(this.unitId, action.unitId());
-            request.setBody(this.changes, action.changes());
-        }
-
-        @Override
-        protected StockLevelUpdate read(ActionRequest request) {
-            return new StockLevelUpdate()
-                    .withProductId(request.get(this.productId))
-                    .withUnitId(request.get(this.unitId))
-                    .withChanges(request.body(this.changes));
-        }
-
-        @Override
-        protected Outcome outcome(ApiReply<LevelRow> reply) {
-            return new Outcome(reply.body(), reply.timing());
-        }
+    /**
+     * What it answers.
+     *
+     * @param level the level as it now stands
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(LevelRow level, ApiTiming timing) {
     }
 
     /**
@@ -175,5 +137,43 @@ public final class StockLevelUpdate implements ApiAction<StockLevelUpdate.Outcom
                 return new LevelChanges(minimum, batch, expires);
             }
         };
+    }
+
+    /** {@code PUT /stock/{productId}/{unitId}}. */
+    public static final class Contract extends ActionContract<StockLevelUpdate, LevelRow, Outcome> {
+
+        private final ActionParam<Long> productId = path("productId", ParamType.LONG, "The product");
+        private final ActionParam<Long> unitId = path("unitId", ParamType.LONG, "The unit: one of the user's");
+        private final ActionBody<LevelChanges> changes = body(LevelChanges.CODEC, LevelChanges.class, "The changes");
+
+        private Contract() {
+            super(HttpMethod.PUT, "/stock/{productId}/{unitId}", "stock",
+                    "Changes a product's level (profile MANAGER)",
+                    ActionAnswer.of(LevelRow.CODEC, LevelRow.class),
+                    Api.Error.FORBIDDEN,
+                    StockStructs.Error.UNIT_NOT_YOURS,
+                    StockStructs.Error.LEVEL_NOT_FOUND,
+                    StockStructs.Error.INVALID_LEVEL);
+        }
+
+        @Override
+        protected void write(ActionRequest request, StockLevelUpdate action) {
+            request.set(this.productId, action.productId());
+            request.set(this.unitId, action.unitId());
+            request.setBody(this.changes, action.changes());
+        }
+
+        @Override
+        protected StockLevelUpdate read(ActionRequest request) {
+            return new StockLevelUpdate()
+                    .withProductId(request.get(this.productId))
+                    .withUnitId(request.get(this.unitId))
+                    .withChanges(request.body(this.changes));
+        }
+
+        @Override
+        protected Outcome outcome(ApiReply<LevelRow> reply) {
+            return new Outcome(reply.body(), reply.timing());
+        }
     }
 }

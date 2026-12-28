@@ -21,6 +21,11 @@ public final class SpeciesQuery implements ApiAction<SpeciesQuery.Outcome> {
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
+    @Override
+    public Contract contract() {
+        return CONTRACT;
+    }
+
     /**
      * What it answers.
      *
@@ -28,36 +33,6 @@ public final class SpeciesQuery implements ApiAction<SpeciesQuery.Outcome> {
      * @param timing how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(List<SpeciesRow> species, ApiTiming timing) {
-    }
-
-    @Override
-    public Contract contract() {
-        return CONTRACT;
-    }
-
-    /** {@code GET /species}. */
-    public static final class Contract extends ActionContract<SpeciesQuery, List<SpeciesRow>, Outcome> {
-
-
-        private Contract() {
-            super(HttpMethod.GET, "/species", "pet",
-                    "The species",
-                    ActionAnswer.listOf(SpeciesRow.CODEC, SpeciesRow.class));
-        }
-
-        @Override
-        protected void write(ActionRequest request, SpeciesQuery action) {
-        }
-
-        @Override
-        protected SpeciesQuery read(ActionRequest request) {
-            return new SpeciesQuery();
-        }
-
-        @Override
-        protected Outcome outcome(ApiReply<List<SpeciesRow>> reply) {
-            return new Outcome(reply.body(), reply.timing());
-        }
     }
 
     /**
@@ -117,5 +92,30 @@ public final class SpeciesQuery implements ApiAction<SpeciesQuery.Outcome> {
                 return new SpeciesRow(id, name, breedCount, petCount);
             }
         };
+    }
+
+    /** {@code GET /species}. */
+    public static final class Contract extends ActionContract<SpeciesQuery, List<SpeciesRow>, Outcome> {
+
+
+        private Contract() {
+            super(HttpMethod.GET, "/species", "pet",
+                    "The species",
+                    ActionAnswer.listOf(SpeciesRow.CODEC, SpeciesRow.class));
+        }
+
+        @Override
+        protected void write(ActionRequest request, SpeciesQuery action) {
+        }
+
+        @Override
+        protected SpeciesQuery read(ActionRequest request) {
+            return new SpeciesQuery();
+        }
+
+        @Override
+        protected Outcome outcome(ApiReply<List<SpeciesRow>> reply) {
+            return new Outcome(reply.body(), reply.timing());
+        }
     }
 }

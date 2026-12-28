@@ -23,15 +23,6 @@ public final class ReferralsGet implements ApiAction<ReferralsGet.Outcome> {
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
-    /**
-     * What it answers.
-     *
-     * @param graph the network
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(ReferralGraph graph, ApiTiming timing) {
-    }
-
     private final Long unitId;
 
     public ReferralsGet() {
@@ -56,34 +47,13 @@ public final class ReferralsGet implements ApiAction<ReferralsGet.Outcome> {
         return CONTRACT;
     }
 
-    /** {@code GET /reports/referrals}. */
-    public static final class Contract extends ActionContract<ReferralsGet, ReferralGraph, Outcome> {
-
-        private final ActionParam<Long> unitId = query("unit", ParamType.LONG,
-                "The unit; every one of the user's when absent").atLeast(1);
-
-        private Contract() {
-            super(HttpMethod.GET, "/reports/referrals", "report",
-                    "The referrals' network",
-                    ActionAnswer.of(ReferralGraph.CODEC, ReferralGraph.class),
-                    ReportStructs.Error.UNIT_NOT_YOURS);
-        }
-
-        @Override
-        protected void write(ActionRequest request, ReferralsGet action) {
-            request.set(this.unitId, action.unitId());
-        }
-
-        @Override
-        protected ReferralsGet read(ActionRequest request) {
-            return new ReferralsGet()
-                    .withUnitId(request.get(this.unitId));
-        }
-
-        @Override
-        protected Outcome outcome(ApiReply<ReferralGraph> reply) {
-            return new Outcome(reply.body(), reply.timing());
-        }
+    /**
+     * What it answers.
+     *
+     * @param graph the network
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(ReferralGraph graph, ApiTiming timing) {
     }
 
     /**
@@ -132,6 +102,7 @@ public final class ReferralsGet implements ApiAction<ReferralsGet.Outcome> {
             }
         };
     }
+
     /**
      * A customer in the referrals' network
      *
@@ -190,6 +161,7 @@ public final class ReferralsGet implements ApiAction<ReferralsGet.Outcome> {
             }
         };
     }
+
     /**
      * Who referred whom
      *
@@ -235,5 +207,35 @@ public final class ReferralsGet implements ApiAction<ReferralsGet.Outcome> {
                 return new Link(source, target);
             }
         };
+    }
+
+    /** {@code GET /reports/referrals}. */
+    public static final class Contract extends ActionContract<ReferralsGet, ReferralGraph, Outcome> {
+
+        private final ActionParam<Long> unitId = query("unit", ParamType.LONG,
+                "The unit; every one of the user's when absent").atLeast(1);
+
+        private Contract() {
+            super(HttpMethod.GET, "/reports/referrals", "report",
+                    "The referrals' network",
+                    ActionAnswer.of(ReferralGraph.CODEC, ReferralGraph.class),
+                    ReportStructs.Error.UNIT_NOT_YOURS);
+        }
+
+        @Override
+        protected void write(ActionRequest request, ReferralsGet action) {
+            request.set(this.unitId, action.unitId());
+        }
+
+        @Override
+        protected ReferralsGet read(ActionRequest request) {
+            return new ReferralsGet()
+                    .withUnitId(request.get(this.unitId));
+        }
+
+        @Override
+        protected Outcome outcome(ApiReply<ReferralGraph> reply) {
+            return new Outcome(reply.body(), reply.timing());
+        }
     }
 }

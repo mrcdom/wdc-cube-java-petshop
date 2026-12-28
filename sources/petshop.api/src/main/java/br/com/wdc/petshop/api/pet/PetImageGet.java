@@ -19,15 +19,6 @@ public final class PetImageGet implements ApiAction<PetImageGet.Outcome> {
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
-    /**
-     * What it answers.
-     *
-     * @param image the SVG
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(byte[] image, ApiTiming timing) {
-    }
-
     private final Long petId;
 
     private final Integer variant;
@@ -46,13 +37,13 @@ public final class PetImageGet implements ApiAction<PetImageGet.Outcome> {
         return new PetImageGet(petId, variant);
     }
 
+    public Long petId() {
+        return petId;
+    }
+
     /** The drawing's variant; 0 when absent. */
     public PetImageGet withVariant(Integer variant) {
         return new PetImageGet(petId, variant);
-    }
-
-    public Long petId() {
-        return petId;
     }
 
     public Integer variant() {
@@ -62,6 +53,15 @@ public final class PetImageGet implements ApiAction<PetImageGet.Outcome> {
     @Override
     public Contract contract() {
         return CONTRACT;
+    }
+
+    /**
+     * What it answers.
+     *
+     * @param image the SVG
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(byte[] image, ApiTiming timing) {
     }
 
     /** {@code GET /pets/{petId}/portrait}. */

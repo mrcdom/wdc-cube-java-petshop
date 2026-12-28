@@ -28,20 +28,11 @@ import io.swagger.v3.oas.annotations.media.Schema;
  */
 public final class PurchaseOrderUpdate implements ApiAction<PurchaseOrderUpdate.Outcome> {
 
-    /** How it goes over REST. */
-    public static final Contract CONTRACT = new Contract();
-
     /** Who may carry it out. */
     public static final Set<String> ROLES = SupplierStructs.WRITERS;
 
-    /**
-     * What it answers.
-     *
-     * @param order the order as it now stands
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(OrderRow order, ApiTiming timing) {
-    }
+    /** How it goes over REST. */
+    public static final Contract CONTRACT = new Contract();
 
     private final Long supplierId;
 
@@ -64,22 +55,22 @@ public final class PurchaseOrderUpdate implements ApiAction<PurchaseOrderUpdate.
         return new PurchaseOrderUpdate(supplierId, orderId, changes);
     }
 
+    public Long supplierId() {
+        return supplierId;
+    }
+
     /** The order. */
     public PurchaseOrderUpdate withOrderId(Long orderId) {
         return new PurchaseOrderUpdate(supplierId, orderId, changes);
     }
 
+    public Long orderId() {
+        return orderId;
+    }
+
     /** The changes. */
     public PurchaseOrderUpdate withChanges(OrderChanges changes) {
         return new PurchaseOrderUpdate(supplierId, orderId, changes);
-    }
-
-    public Long supplierId() {
-        return supplierId;
-    }
-
-    public Long orderId() {
-        return orderId;
     }
 
     public OrderChanges changes() {
@@ -91,46 +82,13 @@ public final class PurchaseOrderUpdate implements ApiAction<PurchaseOrderUpdate.
         return CONTRACT;
     }
 
-    /** {@code PUT /suppliers/{supplierId}/purchase-orders/{orderId}}. */
-    public static final class Contract extends ActionContract<PurchaseOrderUpdate, OrderRow, Outcome> {
-
-        private final ActionParam<Long> supplierId = path("supplierId", ParamType.LONG, "The supplier");
-        private final ActionParam<Long> orderId = path("orderId", ParamType.LONG, "The order");
-        private final ActionBody<OrderChanges> changes = body(OrderChanges.CODEC, OrderChanges.class, "The changes");
-
-        private Contract() {
-            super(HttpMethod.PUT, "/suppliers/{supplierId}/purchase-orders/{orderId}", "supplier",
-                    "Changes a purchase order (profile MANAGER)",
-                    ActionAnswer.of(OrderRow.CODEC, OrderRow.class),
-                    Api.Error.FORBIDDEN,
-                    SupplierStructs.Error.SUPPLIER_NOT_FOUND,
-                    SupplierStructs.Error.ORDER_NOT_FOUND,
-                    SupplierStructs.Error.ORDER_BACK,
-                    SupplierStructs.Error.ORDER_ITEMS,
-                    SupplierStructs.Error.PRODUCT_MISSING,
-                    SupplierStructs.Error.PRODUCT_NOT_OF_SUPPLIER,
-                    SupplierStructs.Error.INVALID_QUANTITY);
-        }
-
-        @Override
-        protected void write(ActionRequest request, PurchaseOrderUpdate action) {
-            request.set(this.supplierId, action.supplierId());
-            request.set(this.orderId, action.orderId());
-            request.setBody(this.changes, action.changes());
-        }
-
-        @Override
-        protected PurchaseOrderUpdate read(ActionRequest request) {
-            return new PurchaseOrderUpdate()
-                    .withSupplierId(request.get(this.supplierId))
-                    .withOrderId(request.get(this.orderId))
-                    .withChanges(request.body(this.changes));
-        }
-
-        @Override
-        protected Outcome outcome(ApiReply<OrderRow> reply) {
-            return new Outcome(reply.body(), reply.timing());
-        }
+    /**
+     * What it answers.
+     *
+     * @param order the order as it now stands
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(OrderRow order, ApiTiming timing) {
     }
 
     /**
@@ -179,5 +137,47 @@ public final class PurchaseOrderUpdate implements ApiAction<PurchaseOrderUpdate.
                 return new OrderChanges(status, items);
             }
         };
+    }
+
+    /** {@code PUT /suppliers/{supplierId}/purchase-orders/{orderId}}. */
+    public static final class Contract extends ActionContract<PurchaseOrderUpdate, OrderRow, Outcome> {
+
+        private final ActionParam<Long> supplierId = path("supplierId", ParamType.LONG, "The supplier");
+        private final ActionParam<Long> orderId = path("orderId", ParamType.LONG, "The order");
+        private final ActionBody<OrderChanges> changes = body(OrderChanges.CODEC, OrderChanges.class, "The changes");
+
+        private Contract() {
+            super(HttpMethod.PUT, "/suppliers/{supplierId}/purchase-orders/{orderId}", "supplier",
+                    "Changes a purchase order (profile MANAGER)",
+                    ActionAnswer.of(OrderRow.CODEC, OrderRow.class),
+                    Api.Error.FORBIDDEN,
+                    SupplierStructs.Error.SUPPLIER_NOT_FOUND,
+                    SupplierStructs.Error.ORDER_NOT_FOUND,
+                    SupplierStructs.Error.ORDER_BACK,
+                    SupplierStructs.Error.ORDER_ITEMS,
+                    SupplierStructs.Error.PRODUCT_MISSING,
+                    SupplierStructs.Error.PRODUCT_NOT_OF_SUPPLIER,
+                    SupplierStructs.Error.INVALID_QUANTITY);
+        }
+
+        @Override
+        protected void write(ActionRequest request, PurchaseOrderUpdate action) {
+            request.set(this.supplierId, action.supplierId());
+            request.set(this.orderId, action.orderId());
+            request.setBody(this.changes, action.changes());
+        }
+
+        @Override
+        protected PurchaseOrderUpdate read(ActionRequest request) {
+            return new PurchaseOrderUpdate()
+                    .withSupplierId(request.get(this.supplierId))
+                    .withOrderId(request.get(this.orderId))
+                    .withChanges(request.body(this.changes));
+        }
+
+        @Override
+        protected Outcome outcome(ApiReply<OrderRow> reply) {
+            return new Outcome(reply.body(), reply.timing());
+        }
     }
 }

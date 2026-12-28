@@ -16,15 +16,6 @@ public final class SaleReceiptGet implements ApiAction<SaleReceiptGet.Outcome> {
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
-    /**
-     * What it answers.
-     *
-     * @param receipt the HTML, in UTF-8
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(byte[] receipt, ApiTiming timing) {
-    }
-
     private final Long saleId;
 
     public SaleReceiptGet() {
@@ -47,6 +38,15 @@ public final class SaleReceiptGet implements ApiAction<SaleReceiptGet.Outcome> {
     @Override
     public Contract contract() {
         return CONTRACT;
+    }
+
+    /**
+     * What it answers.
+     *
+     * @param receipt the HTML, in UTF-8
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(byte[] receipt, ApiTiming timing) {
     }
 
     /** {@code GET /sales/{saleId}/receipt}. */

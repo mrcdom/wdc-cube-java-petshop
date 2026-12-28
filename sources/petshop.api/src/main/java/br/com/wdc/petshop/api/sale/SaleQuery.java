@@ -21,23 +21,14 @@ import io.swagger.v3.oas.annotations.media.Schema;
 /** A page of the sales of the user's units, with the paid ones' sum. */
 public final class SaleQuery implements ApiAction<SaleQuery.Outcome> {
 
-    /** How it goes over REST. */
-    public static final Contract CONTRACT = new Contract();
-
     /** How many rows a page has when the request does not say. */
     public static final int DEFAULT_SIZE = 25;
 
     /** The most rows a page has. */
     public static final int MAX_SIZE = 100;
 
-    /**
-     * What it answers.
-     *
-     * @param page the page of sales
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(SalesPage page, ApiTiming timing) {
-    }
+    /** How it goes over REST. */
+    public static final Contract CONTRACT = new Contract();
 
     private final Long unitId;
 
@@ -88,9 +79,17 @@ public final class SaleQuery implements ApiAction<SaleQuery.Outcome> {
         return new SaleQuery(unitId, period, from, to, sellerId, method, status, customerId, search, sort, page, size);
     }
 
+    public Long unitId() {
+        return unitId;
+    }
+
     /** A period ending today: today, 7d, 30d, month, 90d or 6m. */
     public SaleQuery withPeriod(String period) {
         return new SaleQuery(unitId, period, from, to, sellerId, method, status, customerId, search, sort, page, size);
+    }
+
+    public String period() {
+        return period;
     }
 
     /** The first day, YYYY-MM-DD; prevails over the period. */
@@ -98,9 +97,17 @@ public final class SaleQuery implements ApiAction<SaleQuery.Outcome> {
         return new SaleQuery(unitId, period, from, to, sellerId, method, status, customerId, search, sort, page, size);
     }
 
+    public String from() {
+        return from;
+    }
+
     /** The last day, YYYY-MM-DD. */
     public SaleQuery withTo(String to) {
         return new SaleQuery(unitId, period, from, to, sellerId, method, status, customerId, search, sort, page, size);
+    }
+
+    public String to() {
+        return to;
     }
 
     /** Only the seller's. */
@@ -108,9 +115,17 @@ public final class SaleQuery implements ApiAction<SaleQuery.Outcome> {
         return new SaleQuery(unitId, period, from, to, sellerId, method, status, customerId, search, sort, page, size);
     }
 
+    public Long sellerId() {
+        return sellerId;
+    }
+
     /** Only those paid with the method. */
     public SaleQuery withMethod(String method) {
         return new SaleQuery(unitId, period, from, to, sellerId, method, status, customerId, search, sort, page, size);
+    }
+
+    public String method() {
+        return method;
     }
 
     /** Only those of the status; every one but drafts when absent. */
@@ -118,9 +133,17 @@ public final class SaleQuery implements ApiAction<SaleQuery.Outcome> {
         return new SaleQuery(unitId, period, from, to, sellerId, method, status, customerId, search, sort, page, size);
     }
 
+    public String status() {
+        return status;
+    }
+
     /** Only the customer's. */
     public SaleQuery withCustomerId(Long customerId) {
         return new SaleQuery(unitId, period, from, to, sellerId, method, status, customerId, search, sort, page, size);
+    }
+
+    public Long customerId() {
+        return customerId;
     }
 
     /** The words to find, each in the number, the customer's or the seller's name. */
@@ -128,9 +151,17 @@ public final class SaleQuery implements ApiAction<SaleQuery.Outcome> {
         return new SaleQuery(unitId, period, from, to, sellerId, method, status, customerId, search, sort, page, size);
     }
 
+    public String search() {
+        return search;
+    }
+
     /** The order, each term field:asc or field:desc of SORT_FIELDS; newest first when none. */
     public SaleQuery withSort(List<String> sort) {
         return new SaleQuery(unitId, period, from, to, sellerId, method, status, customerId, search, sort, page, size);
+    }
+
+    public List<String> sort() {
+        return sort;
     }
 
     /** The page, from 0; past the last, the last; 0 when absent. */
@@ -138,53 +169,13 @@ public final class SaleQuery implements ApiAction<SaleQuery.Outcome> {
         return new SaleQuery(unitId, period, from, to, sellerId, method, status, customerId, search, sort, page, size);
     }
 
+    public Integer page() {
+        return page;
+    }
+
     /** How many rows a page has, 1 to 100; 25 when absent. */
     public SaleQuery withSize(Integer size) {
         return new SaleQuery(unitId, period, from, to, sellerId, method, status, customerId, search, sort, page, size);
-    }
-
-    public Long unitId() {
-        return unitId;
-    }
-
-    public String period() {
-        return period;
-    }
-
-    public String from() {
-        return from;
-    }
-
-    public String to() {
-        return to;
-    }
-
-    public Long sellerId() {
-        return sellerId;
-    }
-
-    public String method() {
-        return method;
-    }
-
-    public String status() {
-        return status;
-    }
-
-    public Long customerId() {
-        return customerId;
-    }
-
-    public String search() {
-        return search;
-    }
-
-    public List<String> sort() {
-        return sort;
-    }
-
-    public Integer page() {
-        return page;
     }
 
     public Integer size() {
@@ -194,6 +185,80 @@ public final class SaleQuery implements ApiAction<SaleQuery.Outcome> {
     @Override
     public Contract contract() {
         return CONTRACT;
+    }
+
+    /**
+     * What it answers.
+     *
+     * @param page the page of sales
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(SalesPage page, ApiTiming timing) {
+    }
+
+    /**
+     * A page of sales, with the paid ones' sum
+     *
+     * @param items the sales of the page
+     * @param page the page, from 0
+     * @param totalPages how many pages there are
+     * @param totalItems how many sales there are
+     * @param sum the paid ones' total, every page's, before the search, in cents
+     */
+    @Schema(description = "A page of sales, with the paid ones' sum")
+    public record SalesPage(
+            @Schema(description = "The sales of the page") List<SaleSummary> items,
+            @Schema(description = "The page, from 0") Integer page,
+            @Schema(description = "How many pages there are") Integer totalPages,
+            @Schema(description = "How many sales there are") Integer totalItems,
+            @Schema(description = "The paid ones' total, every page's, before the search, in cents") Integer sum) {
+
+        public static final JsonCodec<SalesPage> CODEC = new JsonCodec<>() {
+            @Override
+            public void write(ExtensibleObjectOutput out, SalesPage value) {
+                if (value == null) {
+                    out.nullValue();
+                    return;
+                }
+                out.beginObject();
+                out.name("items");
+                Codecs.listOf(SaleSummary.CODEC).write(out, value.items);
+                out.name("page");
+                Codecs.INT.write(out, value.page);
+                out.name("totalPages");
+                Codecs.INT.write(out, value.totalPages);
+                out.name("totalItems");
+                Codecs.INT.write(out, value.totalItems);
+                out.name("sum");
+                Codecs.INT.write(out, value.sum);
+                out.endObject();
+            }
+
+            @Override
+            public SalesPage read(ExtensibleObjectInput in) {
+                if (Codecs.isNull(in)) {
+                    return null;
+                }
+                List<SaleSummary> items = List.of();
+                Integer page = null;
+                Integer totalPages = null;
+                Integer totalItems = null;
+                Integer sum = null;
+                in.beginObject();
+                while (in.hasNext()) {
+                    switch (in.nextName()) {
+                    case "items" -> items = Codecs.listOf(SaleSummary.CODEC).read(in);
+                    case "page" -> page = Codecs.INT.read(in);
+                    case "totalPages" -> totalPages = Codecs.INT.read(in);
+                    case "totalItems" -> totalItems = Codecs.INT.read(in);
+                    case "sum" -> sum = Codecs.INT.read(in);
+                    default -> in.skipValue();
+                    }
+                }
+                in.endObject();
+                return new SalesPage(items, page, totalPages, totalItems, sum);
+            }
+        };
     }
 
     /** {@code GET /sales}. */
@@ -267,70 +332,5 @@ public final class SaleQuery implements ApiAction<SaleQuery.Outcome> {
         protected Outcome outcome(ApiReply<SalesPage> reply) {
             return new Outcome(reply.body(), reply.timing());
         }
-    }
-
-    /**
-     * A page of sales, with the paid ones' sum
-     *
-     * @param items the sales of the page
-     * @param page the page, from 0
-     * @param totalPages how many pages there are
-     * @param totalItems how many sales there are
-     * @param sum the paid ones' total, every page's, before the search, in cents
-     */
-    @Schema(description = "A page of sales, with the paid ones' sum")
-    public record SalesPage(
-            @Schema(description = "The sales of the page") List<SaleSummary> items,
-            @Schema(description = "The page, from 0") Integer page,
-            @Schema(description = "How many pages there are") Integer totalPages,
-            @Schema(description = "How many sales there are") Integer totalItems,
-            @Schema(description = "The paid ones' total, every page's, before the search, in cents") Integer sum) {
-
-        public static final JsonCodec<SalesPage> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, SalesPage value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("items");
-                Codecs.listOf(SaleSummary.CODEC).write(out, value.items);
-                out.name("page");
-                Codecs.INT.write(out, value.page);
-                out.name("totalPages");
-                Codecs.INT.write(out, value.totalPages);
-                out.name("totalItems");
-                Codecs.INT.write(out, value.totalItems);
-                out.name("sum");
-                Codecs.INT.write(out, value.sum);
-                out.endObject();
-            }
-
-            @Override
-            public SalesPage read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                List<SaleSummary> items = List.of();
-                Integer page = null;
-                Integer totalPages = null;
-                Integer totalItems = null;
-                Integer sum = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "items" -> items = Codecs.listOf(SaleSummary.CODEC).read(in);
-                    case "page" -> page = Codecs.INT.read(in);
-                    case "totalPages" -> totalPages = Codecs.INT.read(in);
-                    case "totalItems" -> totalItems = Codecs.INT.read(in);
-                    case "sum" -> sum = Codecs.INT.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new SalesPage(items, page, totalPages, totalItems, sum);
-            }
-        };
     }
 }

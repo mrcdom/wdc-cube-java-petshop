@@ -17,20 +17,11 @@ import br.com.wdc.petshop.api.campaign.CampaignStructs.CampaignRow;
 /** Registers a campaign (profile MANAGER): a draft, or scheduled with its audience's recipients fixed. */
 public final class CampaignCreate implements ApiAction<CampaignCreate.Outcome> {
 
-    /** How it goes over REST. */
-    public static final Contract CONTRACT = new Contract();
-
     /** Who may carry it out. */
     public static final Set<String> ROLES = CampaignStructs.WRITERS;
 
-    /**
-     * What it answers.
-     *
-     * @param campaign the campaign registered
-     * @param timing how long the server took to carry it out, and the call as a whole
-     */
-    public record Outcome(CampaignRow campaign, ApiTiming timing) {
-    }
+    /** How it goes over REST. */
+    public static final Contract CONTRACT = new Contract();
 
     private final CampaignFields fields;
 
@@ -54,6 +45,15 @@ public final class CampaignCreate implements ApiAction<CampaignCreate.Outcome> {
     @Override
     public Contract contract() {
         return CONTRACT;
+    }
+
+    /**
+     * What it answers.
+     *
+     * @param campaign the campaign registered
+     * @param timing how long the server took to carry it out, and the call as a whole
+     */
+    public record Outcome(CampaignRow campaign, ApiTiming timing) {
     }
 
     /** {@code POST /campaigns}. */
