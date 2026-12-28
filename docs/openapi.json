@@ -3,51 +3,69 @@
   "info" : {
     "title" : "Patas & Cia API",
     "description" : "The pet shop's actions: each one a use case at a route of its own under `/api`, for the user the token names. Every client calls them: the remote views' presentation inside the server, and anyone else over HTTP.\n\n**Errors.** Every failure answers its status with `{\"code\", \"message\", \"params\"}` (`ApiErrorBody`); `code` is `subject.NAME` or one of the common ones (`api.*`). Each operation lists the ones it may answer.\n\n**Security.** Every action requires `Authorization: Bearer <accessToken>`, but the session's, which give it (`POST /api/auth/challenge`, then `POST /api/auth/login`).\n\n**Language and time zone.** Send `Accept-Language` and `X-Time-Zone`: texts and days follow them (`en-US`, `pt-BR`, `it-IT`).\n",
+    "license" : {
+      "name" : "MIT",
+      "url" : "https://opensource.org/license/mit"
+    },
     "version" : "1.0.0"
   },
   "servers" : [ {
     "url" : "/api"
   } ],
   "tags" : [ {
-    "name" : "account"
+    "name" : "account",
+    "description" : "The account's door: a forgotten password."
   }, {
-    "name" : "campaign"
+    "name" : "campaign",
+    "description" : "The e-mail campaigns: their content, audience and scheduling."
   }, {
-    "name" : "cash"
+    "name" : "cash",
+    "description" : "The cash registers: opening, withdrawals and closing."
   }, {
     "name" : "catalog",
-    "description" : "The products, with their stock."
+    "description" : "The products, their categories, tags and import."
   }, {
     "name" : "customer",
     "description" : "The customers, and the CEP directory their addresses come from."
   }, {
-    "name" : "file"
+    "name" : "file",
+    "description" : "The stored files: uploads and downloads."
   }, {
-    "name" : "pet"
+    "name" : "pet",
+    "description" : "The pets: their records, vaccines, medical notes and photos; the species and breeds."
   }, {
     "name" : "profile",
     "description" : "Who is signed in: the profile, the avatar, the units."
   }, {
-    "name" : "report"
+    "name" : "report",
+    "description" : "The reports and the dashboard: the numbers of a period."
   }, {
-    "name" : "sale"
+    "name" : "sale",
+    "description" : "The sales: the point of sale, the payments, the receipts."
   }, {
-    "name" : "service"
+    "name" : "service",
+    "description" : "The services and their prices by size."
   }, {
     "name" : "session",
     "description" : "Signing in (SCRAM-SHA-256), resuming, renewing and ending a session."
   }, {
-    "name" : "stock"
+    "name" : "stock",
+    "description" : "The stock: its levels by store, its movements and counts."
   }, {
-    "name" : "supplier"
+    "name" : "supplier",
+    "description" : "The suppliers and their purchase orders."
   }, {
-    "name" : "task"
+    "name" : "task",
+    "description" : "An action carried out in the background, asked with Prefer: respond-async."
   }, {
-    "name" : "unit"
+    "name" : "unit",
+    "description" : "The chain's stores: their details, hours and holidays."
   }, {
-    "name" : "user"
+    "name" : "user",
+    "description" : "The staff: the users, their profiles and stores."
   }, {
-    "name" : "visit"
+    "name" : "visit",
+    "description" : "The schedule: the visits, the professionals' free times, the stores' opening hours."
   } ],
   "paths" : {
     "/auth/challenge" : {

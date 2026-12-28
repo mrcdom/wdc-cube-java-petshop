@@ -5,6 +5,7 @@ import java.nio.file.Path;
 import java.util.List;
 
 import io.swagger.v3.oas.models.info.Info;
+import io.swagger.v3.oas.models.info.License;
 
 import br.com.wdc.framework.codegen.GenerateDesignTokens;
 import br.com.wdc.framework.codegen.GenerateJooqSchema;
@@ -94,6 +95,8 @@ public final class PetshopCodegen {
                 .withInfo(new Info()
                         .title("Patas & Cia API")
                         .version("1.0.0")
+                        .license(new License().name("MIT")
+                                .url("https://opensource.org/license/mit"))
                         .description("""
                                 The pet shop's actions: each one a use case at a route of its own under `/api`, for \
                                 the user the token names. Every client calls them: the remote views' presentation \
@@ -109,9 +112,23 @@ public final class PetshopCodegen {
                                 **Language and time zone.** Send `Accept-Language` and `X-Time-Zone`: texts and days \
                                 follow them (`en-US`, `pt-BR`, `it-IT`).
                                 """))
+                .withTag("account", "The account's door: a forgotten password.")
                 .withTag("profile", "Who is signed in: the profile, the avatar, the units.")
+                .withTag("unit", "The chain's stores: their details, hours and holidays.")
+                .withTag("user", "The staff: the users, their profiles and stores.")
                 .withTag("customer", "The customers, and the CEP directory their addresses come from.")
-                .withTag("catalog", "The products, with their stock.")
+                .withTag("pet", "The pets: their records, vaccines, medical notes and photos; the species and breeds.")
+                .withTag("visit", "The schedule: the visits, the professionals' free times, the stores' opening hours.")
+                .withTag("service", "The services and their prices by size.")
+                .withTag("catalog", "The products, their categories, tags and import.")
+                .withTag("stock", "The stock: its levels by store, its movements and counts.")
+                .withTag("supplier", "The suppliers and their purchase orders.")
+                .withTag("sale", "The sales: the point of sale, the payments, the receipts.")
+                .withTag("cash", "The cash registers: opening, withdrawals and closing.")
+                .withTag("campaign", "The e-mail campaigns: their content, audience and scheduling.")
+                .withTag("report", "The reports and the dashboard: the numbers of a period.")
+                .withTag("file", "The stored files: uploads and downloads.")
+                .withTag("task", "An action carried out in the background, asked with Prefer: respond-async.")
                 .withTag("session", "Signing in (SCRAM-SHA-256), resuming, renewing and ending a session.");
     }
 
