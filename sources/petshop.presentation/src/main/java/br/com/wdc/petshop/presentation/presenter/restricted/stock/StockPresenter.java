@@ -1,0 +1,375 @@
+package br.com.wdc.petshop.presentation.presenter.restricted.stock;
+
+import java.text.Collator;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+import java.util.function.Function;
+
+import br.com.wdc.framework.api.ApiException;
+import br.com.wdc.framework.cube.AbstractCubePresenter;
+import br.com.wdc.framework.cube.CubeIntent;
+import br.com.wdc.framework.cube.Delivery;
+import br.com.wdc.petshop.api.stock.StockQuery;
+import br.com.wdc.petshop.api.stock.StockStructs.StockRow;
+import br.com.wdc.petshop.i18n.Messages;
+import br.com.wdc.petshop.presentation.ApiErrorMessages;
+import br.com.wdc.petshop.presentation.PetshopApplication;
+import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
+import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedPresenter;
+import br.com.wdc.petshop.presentation.presenter.restricted.Section;
+import br.com.wdc.petshop.presentation.presenter.restricted.stock.StockScope.Group;
+import br.com.wdc.petshop.presentation.presenter.restricted.stock.StockScope.Row;
+import br.com.wdc.petshop.presentation.presenter.restricted.stock.count.StockCountKeys;
+import br.com.wdc.petshop.presentation.presenter.restricted.stock.movement.StockMovementKeys;
+
+/**
+ * The stock of the unit being worked in. Its rows (thousands) are read whole and kept here, and the screen gets a page
+ * of them (pet shop D40): filtered by the alerts and the search, sorted, grouped by category or supplier (the groups
+ * first in the order, their sums over all their rows), all in the address. The figures are the unit's. The movement's
+ * and the count's dialogs, over it, tell it of a change; back from them, the list stands.
+ */
+public class StockPresenter extends AbstractCubePresenter<PetshopApplication, StockScope> {
+
+    /** Rows per page. */
+    public static final int PAGE_SIZE = 50;
+
+    private RestrictedPresenter shell;
+
+    /** The unit of the rows at hand (or on their way). */
+    private Long loadedFor;
+
+    /** The unit's rows, once they come. */
+    private List<StockRow> all;
+
+    private record Loaded(Long unitId, List<StockRow> rows) {
+    }
+
+    private final Delivery<Loaded> load = this.<Loaded>delivery(this::loaded, this::loadFailed);
+
+    public StockPresenter(PetshopApplication app) {
+        super(app, new StockScope());
+        var s = this.scope;
+        s.onGroup.bind(this::onGroup);
+        s.onAlerts.bind(this::onAlerts);
+        s.onSearch.bind(this::onSearch);
+        s.onSort.bind(this::onSort);
+        s.onPage.bind(this::onPage);
+        s.onMove.bind(this::onMove);
+        s.onNewMovement.bind(this::onNewMovement);
+        s.onCount.bind(this::onCount);
+        s.onRefresh.bind(this::onRefresh);
+    }
+
+    @Override
+    public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
+        var keys = new StockKeys(this.app, intent);
+        this.shell = new RestrictedKeys(this.app, intent).owner();
+        if (!this.shell.allowEntry(Section.STOCK, intent)) {
+            return false;
+        }
+        var unitId = this.shell.unitId();
+        this.scope.unitName.set(unitNameOf(this.app, unitId));
+        show(new StockWhere(keys.group(), keys.alerts(), keys.search(), keys.page(), keys.sort()));
+        keys.showInParent(this.scope);
+        if (!deepest) {
+            keys.withScreen(this);
+        }
+        if (!Objects.equals(unitId, this.loadedFor)) {
+            reload();
+        } else if (this.all != null) {
+            showPage();
+        }
+        return true;
+    }
+
+    @Override
+    public void publishParameters(CubeIntent intent) {
+        var where = where();
+        new StockKeys(this.app, intent).withGroup(where.group())
+                .withAlerts(where.alerts())
+                .withSearch(where.search())
+                .withPage(where.page())
+                .withSort(where.sort());
+    }
+
+    /** The stock changed (a movement, a count): it is read again. */
+    public void refresh() {
+        reload();
+    }
+
+    /** The name of one of the user's units; empty when it is none. */
+    public static String unitNameOf(PetshopApplication app, Long unitId) {
+        var profile = app.getProfile();
+        return profile == null ? ""
+                : profile.units()
+                        .stream()
+                        .filter(unit -> Objects.equals(unit.id(), unitId))
+                        .map(unit -> unit.name())
+                        .findFirst()
+                        .orElse("");
+    }
+
+    // :: Events
+
+    private void onGroup(String group) {
+        var chosen = StockKeys.groupOf(group);
+        var where = where();
+        if (!Objects.equals(chosen, where.group())) {
+            moveTo(new StockWhere(chosen, where.alerts(), where.search(), 1, where.sort()));
+        }
+    }
+
+    private void onAlerts(Integer chosen) {
+        var alerts = chosen != null && chosen == 1;
+        var where = where();
+        if (alerts != where.alerts()) {
+            moveTo(new StockWhere(where.group(), alerts, where.search(), 1, where.sort()));
+        }
+    }
+
+    private void onSearch(String text) {
+        var search = StockKeys.searchOf(text);
+        var where = where();
+        if (!search.equals(where.search())) {
+            moveTo(new StockWhere(where.group(), where.alerts(), search, 1, where.sort()));
+        }
+    }
+
+    private void onSort(String terms) {
+        var sort = StockKeys.sortOf(terms);
+        var where = where();
+        if (!sort.equals(where.sort())) {
+            moveTo(new StockWhere(where.group(), where.alerts(), where.search(), 1, sort));
+        }
+    }
+
+    private void onPage(Integer page) {
+        var where = where();
+        var to = page == null ? 1 : Math.min(Math.max(1, page), pages(this.scope.total.get()));
+        if (to != where.page()) {
+            moveTo(where.onPage(to));
+        }
+    }
+
+    private void onMove(Long productId, String kind) {
+        if (productId != null) {
+            new StockMovementKeys(this.app).withProduct(productId)
+                    .withKind(kind)
+                    .flip();
+        }
+    }
+
+    private void onNewMovement() {
+        new StockMovementKeys(this.app).flip();
+    }
+
+    private void onCount() {
+        new StockCountKeys(this.app).flip();
+    }
+
+    private void onRefresh() {
+        reload();
+    }
+
+    // :: State
+
+    private StockWhere where() {
+        var s = this.scope;
+        var sort = s.sort.get()
+                .equals(StockKeys.DEFAULT_SORT) ? List.<String>of() : s.sort.get();
+        return new StockWhere(s.group.get(), Boolean.TRUE.equals(s.alerts.get()), s.search.get(), s.page.get(), sort);
+    }
+
+    private void show(StockWhere where) {
+        var s = this.scope;
+        s.group.set(where.group());
+        s.alerts.set(where.alerts());
+        s.search.set(where.search());
+        s.page.set(where.page());
+        s.sort.set(where.sort()
+                .isEmpty() ? StockKeys.DEFAULT_SORT : where.sort());
+    }
+
+    private void moveTo(StockWhere where) {
+        show(where);
+        if (this.all != null) {
+            showPage();
+        }
+        this.app.updateHistory();
+    }
+
+    private static int pages(int total) {
+        return Math.max(1, (total + PAGE_SIZE - 1) / PAGE_SIZE);
+    }
+
+    // :: Loading
+
+    private void reload() {
+        var unitId = this.shell == null ? null : this.shell.unitId();
+        this.loadedFor = unitId;
+        this.scope.loading.set(true);
+        this.load.start(() -> new Loaded(unitId, this.app.actions()
+                .run(new StockQuery().withUnitId(unitId))
+                .rows()));
+    }
+
+    private void loaded(Loaded loaded) {
+        var s = this.scope;
+        var rows = loaded.rows();
+        this.all = rows;
+        s.loading.set(false);
+        s.error.clear();
+        s.productCount.set(rows.size());
+        s.totalValue.set(rows.stream()
+                .mapToInt(StockRow::value)
+                .sum());
+        s.alertCount.set((int) rows.stream()
+                .filter(row -> !"OK".equals(row.status()))
+                .count());
+        s.zeroCount.set((int) rows.stream()
+                .filter(row -> "OUT_OF_STOCK".equals(row.status()))
+                .count());
+        var asked = s.page.get();
+        showPage();
+        // past the last page: the last, the address set right in place
+        if (!Objects.equals(asked, s.page.get())) {
+            this.app.replaceHistoryEntry();
+        }
+    }
+
+    private void loadFailed(Exception caught) {
+        this.loadedFor = null;
+        this.scope.loading.set(false);
+        if (caught instanceof ApiException refused && ApiErrorMessages.isTheRequests(refused)) {
+            this.scope.error.set(1, ApiErrorMessages.of(refused));
+        } else {
+            this.scope.error.set(2, Messages.stockLoadFailed());
+        }
+    }
+
+    /** The list the address asks for, its sums, and the page of it, past the last one the last. */
+    private void showPage() {
+        var s = this.scope;
+        var where = where();
+        var search = where.search()
+                .toLowerCase(Locale.ROOT);
+        var listed = this.all.stream()
+                .filter(row -> !where.alerts() || !"OK".equals(row.status()))
+                .filter(row -> search.isEmpty() || holds(row, search))
+                .sorted(order(where))
+                .toList();
+        s.total.set(listed.size());
+        s.sumQuantity.set(listed.stream()
+                .mapToInt(StockRow::quantity)
+                .sum());
+        s.sumShortage.set(listed.stream()
+                .mapToInt(StockPresenter::shortageOf)
+                .sum());
+        s.sumValue.set(listed.stream()
+                .mapToInt(StockRow::value)
+                .sum());
+        var page = Math.min(where.page(), pages(listed.size()));
+        s.page.set(page);
+        var from = (page - 1) * PAGE_SIZE;
+        var shown = listed.subList(Math.min(from, listed.size()), Math.min(from + PAGE_SIZE, listed.size()));
+        var groupOf = groupOf(where.group());
+        s.rows.set(shown.stream()
+                .map(row -> rowOf(row, groupOf == null ? null : groupOf.apply(row)))
+                .toList());
+        var groups = new LinkedHashMap<String, Group>();
+        if (groupOf != null) {
+            shown.forEach(row -> groups.putIfAbsent(groupOf.apply(row), null));
+            for (var name : List.copyOf(groups.keySet())) {
+                var members = listed.stream()
+                        .filter(row -> name.equals(groupOf.apply(row)))
+                        .toList();
+                groups.put(name, new Group(name, members.size(), members.stream()
+                        .mapToInt(StockRow::quantity)
+                        .sum(),
+                        members.stream()
+                                .mapToInt(StockPresenter::shortageOf)
+                                .sum(),
+                        members.stream()
+                                .mapToInt(StockRow::value)
+                                .sum()));
+            }
+        }
+        s.groups.set(List.copyOf(groups.values()));
+    }
+
+    private static boolean holds(StockRow row, String search) {
+        return lower(row.sku()).contains(search) || lower(row.productName()).contains(search) || lower(row
+                .categoryName()).contains(search) || lower(row.supplierName()).contains(search);
+    }
+
+    private static String lower(String text) {
+        return text == null ? "" : text.toLowerCase(Locale.ROOT);
+    }
+
+    private static Function<StockRow, String> groupOf(String group) {
+        if ("category".equals(group)) {
+            return row -> row.categoryName() == null ? "" : row.categoryName();
+        }
+        if ("supplier".equals(group)) {
+            return row -> row.supplierName() == null ? "" : row.supplierName();
+        }
+        return null;
+    }
+
+    /** The group's first, then the terms asked, then the product's key. */
+    private Comparator<StockRow> order(StockWhere where) {
+        var collator = Collator.getInstance(Locale.forLanguageTag(this.app.clientLocale()
+                .language()));
+        collator.setStrength(Collator.SECONDARY);
+        Comparator<StockRow> order = (a, b) -> 0;
+        var groupOf = groupOf(where.group());
+        if (groupOf != null) {
+            order = order.thenComparing(groupOf, collator);
+        }
+        for (var term : where.sort()
+                .isEmpty() ? StockKeys.DEFAULT_SORT : where.sort()) {
+            var parts = term.split(":");
+            var by = by(parts[0], collator);
+            order = order.thenComparing(parts[1].equals("desc") ? by.reversed() : by);
+        }
+        return order.thenComparing(StockRow::productId);
+    }
+
+    private static final List<String> SEVERITY = List.of("OK", "LOW", "OUT_OF_STOCK");
+
+    private static Comparator<StockRow> by(String field, Collator collator) {
+        return switch (field) {
+            case "sku" -> Comparator.comparing(row -> lower(row.sku()));
+            case "categoryName" -> Comparator.comparing(row -> text(row.categoryName()), collator);
+            case "supplierName" -> Comparator.comparing(row -> text(row.supplierName()), collator);
+            case "quantity" -> Comparator.comparingInt(StockRow::quantity);
+            case "minimum" -> Comparator.comparingInt(StockRow::minimum);
+            case "shortage" -> Comparator.comparingInt(StockPresenter::shortageOf);
+            case "status" -> Comparator.comparingInt(row -> SEVERITY.indexOf(row.status()));
+            case "cost" -> Comparator.comparingInt(StockRow::cost);
+            case "value" -> Comparator.comparingInt(StockRow::value);
+            case "batch" -> Comparator.comparing(row -> text(row.batch()), collator);
+            // never expiring, last
+            case "expires" -> Comparator.comparing(row -> row.expires() == null ? "9999-99-99" : row.expires());
+            default -> Comparator.comparing(row -> text(row.productName()), collator);
+        };
+    }
+
+    private static String text(String value) {
+        return value == null ? "" : value;
+    }
+
+    static int shortageOf(StockRow row) {
+        return Math.max(0, row.minimum() - row.quantity());
+    }
+
+    private static Row rowOf(StockRow row, String group) {
+        return new Row(row.productId(), row.sku(), row.productName(), row.categoryName(), row.supplierName(), row
+                .quantity(), row.minimum(), shortageOf(row), row.status(), row.cost(), row.value(), row.batch(), row
+                        .expires(),
+                group);
+    }
+}

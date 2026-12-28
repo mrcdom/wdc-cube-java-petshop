@@ -79,6 +79,16 @@ import { PosPaymentView } from "./restricted/pos/PosPaymentView"
 import { PosReceiptView } from "./restricted/pos/PosReceiptView"
 import { CashView } from "./restricted/cash/CashView"
 import { CashWithdrawalView } from "./restricted/cash/CashWithdrawalView"
+import { ServicesEmitter } from "@root/generated/contract/presenter/restricted/services/ServicesScope"
+import { ServiceNewEmitter } from "@root/generated/contract/presenter/restricted/services/newservice/ServiceNewScope"
+import { StockEmitter } from "@root/generated/contract/presenter/restricted/stock/StockScope"
+import { StockMovementEmitter } from "@root/generated/contract/presenter/restricted/stock/movement/StockMovementScope"
+import { StockCountEmitter } from "@root/generated/contract/presenter/restricted/stock/count/StockCountScope"
+import { ServicesView } from "./restricted/services/ServicesView"
+import { ServiceNewView } from "./restricted/services/ServiceNewView"
+import { StockView } from "./restricted/stock/StockView"
+import { StockMovementView } from "./restricted/stock/StockMovementView"
+import { StockCountView } from "./restricted/stock/StockCountView"
 import { CashClosingView } from "./restricted/cash/CashClosingView"
 
 export type Registration = { emitter: { readonly CLASS_ID: string }; view: Component<ViewProps> }
@@ -111,6 +121,11 @@ export const VIEWS: Registration[] = [
   { emitter: CashEmitter, view: CashView },
   { emitter: CashWithdrawalEmitter, view: CashWithdrawalView },
   { emitter: CashClosingEmitter, view: CashClosingView },
+  { emitter: ServicesEmitter, view: ServicesView },
+  { emitter: ServiceNewEmitter, view: ServiceNewView },
+  { emitter: StockEmitter, view: StockView },
+  { emitter: StockMovementEmitter, view: StockMovementView },
+  { emitter: StockCountEmitter, view: StockCountView },
   { emitter: CustomerPetsTabEmitter, view: CustomerPetsTabView },
   { emitter: CustomerHistoryTabEmitter, view: CustomerHistoryTabView },
   { emitter: CustomerDeleteEmitter, view: CustomerDeleteView },

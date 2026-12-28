@@ -1,0 +1,410 @@
+package br.com.wdc.petshop.presentation.presenter.restricted.services;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+
+import br.com.wdc.framework.api.ApiException;
+import br.com.wdc.framework.cube.AbstractCubePresenter;
+import br.com.wdc.framework.cube.CubeIntent;
+import br.com.wdc.framework.cube.Delivery;
+import br.com.wdc.petshop.api.service.ServiceCategoryQuery;
+import br.com.wdc.petshop.api.service.ServicePriceUpdate;
+import br.com.wdc.petshop.api.service.ServicePriceUpdate.PriceTable;
+import br.com.wdc.petshop.api.service.ServiceQuery;
+import br.com.wdc.petshop.api.service.ServiceStructs;
+import br.com.wdc.petshop.api.service.ServiceStructs.CategoryRow;
+import br.com.wdc.petshop.api.service.ServiceStructs.ServiceFields;
+import br.com.wdc.petshop.api.service.ServiceStructs.ServicePrices;
+import br.com.wdc.petshop.api.service.ServiceStructs.ServiceRow;
+import br.com.wdc.petshop.api.service.ServiceStructs.SizePrice;
+import br.com.wdc.petshop.api.service.ServiceUpdate;
+import br.com.wdc.petshop.i18n.Messages;
+import br.com.wdc.petshop.presentation.ApiErrorMessages;
+import br.com.wdc.petshop.presentation.MoneyText;
+import br.com.wdc.petshop.presentation.PetshopApplication;
+import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
+import br.com.wdc.petshop.presentation.presenter.restricted.Section;
+import br.com.wdc.petshop.presentation.presenter.restricted.services.ServicesScope.Row;
+import br.com.wdc.petshop.presentation.presenter.restricted.services.ServicesScope.Tab;
+import br.com.wdc.petshop.presentation.presenter.restricted.services.newservice.ServiceNewKeys;
+
+/**
+ * The services' price table: the catalog read once, a tab per category (in the address), the cells edited one by one
+ * and kept pending here, across the tabs, until saved at once (the durations service by service, the prices in one
+ * table); the adjustment by a percentage of the tab on show, rounded to R$ 0.10. The new service's dialog, over it,
+ * tells it of a service registered: the catalog is read again, the pending changes kept.
+ */
+public class ServicesPresenter extends AbstractCubePresenter<PetshopApplication, ServicesScope> {
+
+    /** The services' categories, in their order. */
+    public static final List<String> CATEGORIES = List.of("BATH", "GROOMING", "BATH_GROOMING", "BEAUTY_CARE",
+            "CONSULTATION", "VACCINATION", "BOARDING");
+
+    /** The sizes, from the smallest. */
+    public static final List<String> SIZES = ServiceStructs.SIZES;
+
+    /** The field of the duration; the others are the sizes. */
+    public static final String MINUTES = "minutes";
+
+    /** The shortest and the longest a service takes. */
+    public static final int MIN_MINUTES = 5;
+
+    public static final int MAX_MINUTES = 720;
+
+    /** The adjustment's range, in percent. */
+    public static final int MIN_ADJUST = -50;
+
+    public static final int MAX_ADJUST = 100;
+
+    /** A change not yet saved: the duration, the prices of some sizes. */
+    private record Edit(Integer minutes, Map<String, Integer> prices) {
+
+        boolean isEmpty() {
+            return this.minutes == null && this.prices.isEmpty();
+        }
+
+        int cells() {
+            return (this.minutes == null ? 0 : 1) + this.prices.size();
+        }
+    }
+
+    private record Loaded(List<ServiceRow> services, List<CategoryRow> categories) {
+    }
+
+    /** The catalog, once it comes. */
+    private List<ServiceRow> services;
+
+    private List<CategoryRow> categories = List.of();
+
+    /** The changes not yet saved, by service, in the order made. */
+    private Map<Long, Edit> edits = new LinkedHashMap<>();
+
+    private final Delivery<Loaded> load = this.<Loaded>delivery(this::loaded, this::loadFailed);
+
+    public ServicesPresenter(PetshopApplication app) {
+        super(app, new ServicesScope());
+        var s = this.scope;
+        s.onCategory.bind(this::onCategory);
+        s.onEditCell.bind(this::onEditCell);
+        s.onSyncAdjust.bind(this::onSyncAdjust);
+        s.onAdjust.bind(this::onAdjust);
+        s.onSave.bind(this::onSave);
+        s.onDiscard.bind(this::onDiscard);
+        s.onNew.bind(this::onNew);
+        s.onRetry.bind(this::onRetry);
+    }
+
+    @Override
+    public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
+        var keys = new ServicesKeys(this.app, intent);
+        if (!new RestrictedKeys(this.app, intent).owner()
+                .allowEntry(Section.SERVICES, intent)) {
+            return false;
+        }
+        this.scope.category.set(keys.category());
+        if (this.services != null) {
+            showRows();
+        }
+        keys.showInParent(this.scope);
+        if (!deepest) {
+            keys.withScreen(this);
+        }
+        // back from the dialog: the table at hand holds
+        if (initialization) {
+            reload();
+        }
+        return true;
+    }
+
+    @Override
+    public void publishParameters(CubeIntent intent) {
+        new ServicesKeys(this.app, intent).withCategory(this.scope.category.get());
+    }
+
+    /** A service was registered: the catalog is read again, the pending changes kept. */
+    public void refresh() {
+        reload();
+    }
+
+    /** The categories, once they came (the new service's dialog offers them). */
+    public List<CategoryRow> categories() {
+        return this.categories;
+    }
+
+    // :: Events
+
+    private void onCategory(String code) {
+        var category = ServicesKeys.categoryOf(code == null || code.isEmpty() ? null : code);
+        if (!Objects.equals(category, this.scope.category.get())) {
+            this.scope.category.set(category);
+            showRows();
+            this.app.updateHistory();
+        }
+    }
+
+    private void onEditCell(Long serviceId, String field, String value) {
+        var service = serviceOf(serviceId);
+        if (service == null || field == null) {
+            return;
+        }
+        var edit = this.edits.getOrDefault(service.id(), new Edit(null, Map.of()));
+        if (MINUTES.equals(field)) {
+            Integer minutes;
+            try {
+                minutes = new BigDecimal(value == null ? "" : value.trim()
+                        .replace(',', '.')).setScale(0, RoundingMode.HALF_UP)
+                        .intValueExact();
+            } catch (ArithmeticException | NumberFormatException wrong) {
+                return;
+            }
+            if (minutes < MIN_MINUTES || minutes > MAX_MINUTES) {
+                this.scope.notice.set(Messages.servicesMinutesRange());
+                return;
+            }
+            edit = new Edit(minutes.equals(service.minutes()) ? null : minutes, edit.prices());
+        } else if (SIZES.contains(field)) {
+            var cents = MoneyText.centsOf(value);
+            if (cents == null || cents < 0 || cents > MAX_CENTS) {
+                return;
+            }
+            var prices = new LinkedHashMap<>(edit.prices());
+            if (cents.equals(priceOf(service, field))) {
+                prices.remove(field);
+            } else {
+                prices.put(field, cents);
+            }
+            edit = new Edit(edit.minutes(), Map.copyOf(prices));
+        } else {
+            return;
+        }
+        setEdit(service.id(), edit);
+        this.scope.notice.set(null);
+        showRows();
+    }
+
+    private void onSyncAdjust(String typed) {
+        this.scope.adjust.setSilently(typed == null ? "" : typed);
+    }
+
+    private void onAdjust() {
+        var percent = adjustPercent(this.scope.adjust.get());
+        if (percent == null) {
+            this.scope.notice.set(Messages.servicesAdjustInvalid());
+            return;
+        }
+        var factor = BigDecimal.ONE.add(percent.movePointLeft(2));
+        var shown = visible();
+        for (var service : shown) {
+            var edit = this.edits.getOrDefault(service.id(), new Edit(null, Map.of()));
+            var prices = new LinkedHashMap<String, Integer>();
+            for (var size : SIZES) {
+                var base = edit.prices()
+                        .getOrDefault(size, priceOf(service, size));
+                // to R$ 0.10, as a counter's price table
+                var adjusted = new BigDecimal(base).multiply(factor)
+                        .divide(BigDecimal.TEN, 0, RoundingMode.HALF_UP)
+                        .intValue() * 10;
+                var cents = Math.min(adjusted, MAX_CENTS);
+                if (cents != priceOf(service, size)) {
+                    prices.put(size, cents);
+                }
+            }
+            setEdit(service.id(), new Edit(edit.minutes(), Map.copyOf(prices)));
+        }
+        this.scope.notice.set(Messages.servicesAdjusted(percent.stripTrailingZeros()
+                .toPlainString(), shown.size()));
+        showRows();
+    }
+
+    /** Every change, in every tab: the durations service by service, then the prices in one table. */
+    private void onSave() {
+        if (this.edits.isEmpty()) {
+            return;
+        }
+        var actions = this.app.actions();
+        var table = new ArrayList<ServicePrices>();
+        try {
+            for (var entry : this.edits.entrySet()) {
+                var service = serviceOf(entry.getKey());
+                if (service == null) {
+                    continue;
+                }
+                var edit = entry.getValue();
+                if (edit.minutes() != null) {
+                    actions.run(new ServiceUpdate().withServiceId(service.id())
+                            .withFields(new ServiceFields(service.category(), service.name(), edit.minutes(), service
+                                    .prices(), service.color())));
+                }
+                if (!edit.prices()
+                        .isEmpty()) {
+                    table.add(new ServicePrices(service.id(), SIZES.stream()
+                            .map(size -> new SizePrice(size, edit.prices()
+                                    .getOrDefault(size, priceOf(service, size))))
+                            .toList()));
+                }
+            }
+            if (!table.isEmpty()) {
+                actions.run(new ServicePriceUpdate().withTable(new PriceTable(List.copyOf(table))));
+            }
+        } catch (ApiException refused) {
+            if (!ApiErrorMessages.isTheRequests(refused)) {
+                throw refused;
+            }
+            this.scope.notice.set(ApiErrorMessages.of(refused));
+            return;
+        }
+        var count = this.edits.size();
+        this.edits = new LinkedHashMap<>();
+        this.services = actions.run(new ServiceQuery())
+                .services();
+        showTabs();
+        showRows();
+        this.scope.notice.set(Messages.servicesSaved(count));
+    }
+
+    private void onDiscard() {
+        this.edits = new LinkedHashMap<>();
+        this.scope.notice.set(null);
+        showRows();
+    }
+
+    private void onNew() {
+        new ServiceNewKeys(this.app).flip();
+    }
+
+    private void onRetry() {
+        reload();
+    }
+
+    // :: Loading
+
+    private void reload() {
+        this.scope.loading.set(true);
+        this.load.start(() -> new Loaded(this.app.actions()
+                .run(new ServiceQuery())
+                .services(),
+                this.app.actions()
+                        .run(new ServiceCategoryQuery())
+                        .categories()));
+    }
+
+    private void loaded(Loaded loaded) {
+        this.services = loaded.services();
+        this.categories = loaded.categories();
+        // a service no longer there takes its changes along
+        this.edits.keySet()
+                .removeIf(id -> serviceOf(id) == null);
+        this.scope.loading.set(false);
+        this.scope.error.clear();
+        showTabs();
+        showRows();
+    }
+
+    private void loadFailed(Exception caught) {
+        this.scope.loading.set(false);
+        this.scope.error.set(1, caught instanceof ApiException refused ? ApiErrorMessages.of(refused)
+                : Messages.servicesLoadFailed());
+    }
+
+    // :: State
+
+    /** The largest price, in cents (R$ 100,000.00). */
+    static final int MAX_CENTS = 10_000_000;
+
+    /** The percentage typed, when it is one: {@value #MIN_ADJUST} to {@value #MAX_ADJUST}, not 0. */
+    static BigDecimal adjustPercent(String typed) {
+        try {
+            var percent = new BigDecimal(typed == null ? "" : typed.trim()
+                    .replace(',', '.'));
+            return percent.signum() != 0 && percent.compareTo(BigDecimal.valueOf(MIN_ADJUST)) >= 0 && percent
+                    .compareTo(BigDecimal.valueOf(MAX_ADJUST)) <= 0 ? percent : null;
+        } catch (NumberFormatException wrong) {
+            return null;
+        }
+    }
+
+    private ServiceRow serviceOf(Long serviceId) {
+        if (this.services == null || serviceId == null) {
+            return null;
+        }
+        return this.services.stream()
+                .filter(service -> service.id()
+                        .equals(serviceId))
+                .findFirst()
+                .orElse(null);
+    }
+
+    private static int priceOf(ServiceRow service, String size) {
+        return service.prices()
+                .stream()
+                .filter(price -> size.equals(price.size()))
+                .map(price -> price.cents())
+                .findFirst()
+                .orElse(0);
+    }
+
+    private List<ServiceRow> visible() {
+        var category = this.scope.category.get();
+        return this.services == null ? List.of()
+                : this.services.stream()
+                        .filter(service -> category == null || category.equals(service.category()))
+                        .toList();
+    }
+
+    private void setEdit(long serviceId, Edit edit) {
+        if (edit.isEmpty()) {
+            this.edits.remove(serviceId);
+        } else {
+            this.edits.put(serviceId, edit);
+        }
+    }
+
+    private void showTabs() {
+        var tabs = new ArrayList<Tab>();
+        tabs.add(new Tab(null, null, this.services.size()));
+        for (var category : this.categories) {
+            tabs.add(new Tab(category.id(), category.color(), (int) this.services.stream()
+                    .filter(service -> category.id()
+                            .equals(service.category()))
+                    .count()));
+        }
+        this.scope.tabs.set(List.copyOf(tabs));
+    }
+
+    private void showRows() {
+        this.scope.rows.set(visible().stream()
+                .map(service -> rowOf(service, this.edits.get(service.id())))
+                .toList());
+        this.scope.pendingCount.set(this.edits.values()
+                .stream()
+                .mapToInt(Edit::cells)
+                .sum());
+        this.scope.pendingServices.set(this.edits.size());
+    }
+
+    private static Row rowOf(ServiceRow service, Edit edit) {
+        var changed = new ArrayList<String>();
+        var minutes = service.minutes();
+        if (edit != null && edit.minutes() != null) {
+            minutes = edit.minutes();
+            changed.add(MINUTES);
+        }
+        var prices = new ArrayList<Integer>();
+        for (var size : SIZES) {
+            var cents = edit == null ? null
+                    : edit.prices()
+                            .get(size);
+            if (cents != null) {
+                changed.add(size);
+            }
+            prices.add(cents != null ? cents : priceOf(service, size));
+        }
+        return new Row(service.id(), service.name(), service.category(), service.color(), minutes, List.copyOf(
+                prices), List.copyOf(changed));
+    }
+}

@@ -1289,6 +1289,13 @@ export type MessageKey =
   | "services.adjusted"
   | "services.all"
   | "services.categories"
+  | "services.category.bath"
+  | "services.category.bathGrooming"
+  | "services.category.beautyCare"
+  | "services.category.boarding"
+  | "services.category.consultation"
+  | "services.category.grooming"
+  | "services.category.vaccination"
   | "services.cellOf"
   | "services.changes"
   | "services.colCategory"
@@ -2905,6 +2912,13 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "services.adjusted": "{percent}% adjustment applied to the {count} services shown (not saved).",
     "services.all": "All",
     "services.categories": "Categories",
+    "services.category.bath": "Bath",
+    "services.category.bathGrooming": "Bath and grooming",
+    "services.category.beautyCare": "Beauty care",
+    "services.category.boarding": "Boarding",
+    "services.category.consultation": "Consultation",
+    "services.category.grooming": "Grooming",
+    "services.category.vaccination": "Vaccine",
     "services.cellOf": "{label} for {name}",
     "services.changes": "{count, plural, one {1 change} other {# changes}}",
     "services.colCategory": "Category",
@@ -4511,6 +4525,13 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "services.adjusted": "Adeguamento del {percent}% applicato ai {count} servizi mostrati (non salvato).",
     "services.all": "Tutti",
     "services.categories": "Categorie",
+    "services.category.bath": "Bagno",
+    "services.category.bathGrooming": "Bagno e toelettatura",
+    "services.category.beautyCare": "Estetica",
+    "services.category.boarding": "Pensione",
+    "services.category.consultation": "Visita",
+    "services.category.grooming": "Toelettatura",
+    "services.category.vaccination": "Vaccino",
     "services.cellOf": "{label} di {name}",
     "services.changes": "{count, plural, one {1 modifica} other {# modifiche}}",
     "services.colCategory": "Categoria",
@@ -6117,6 +6138,13 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "services.adjusted": "Reajuste de {percent}% aplicado aos {count} serviços à mostra (não gravado).",
     "services.all": "Todos",
     "services.categories": "Categorias",
+    "services.category.bath": "Banho",
+    "services.category.bathGrooming": "Banho e tosa",
+    "services.category.beautyCare": "Estética",
+    "services.category.boarding": "Hospedagem",
+    "services.category.consultation": "Consulta",
+    "services.category.grooming": "Tosa",
+    "services.category.vaccination": "Vacina",
     "services.cellOf": "{label} de {name}",
     "services.changes": "{count, plural, =1 {1 alteração} other {# alterações}}",
     "services.colCategory": "Categoria",

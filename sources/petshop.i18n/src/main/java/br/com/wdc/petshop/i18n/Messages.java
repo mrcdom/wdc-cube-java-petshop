@@ -6413,6 +6413,41 @@ public final class Messages {
         return Message.of(PetshopMessages.SERVICES_CATEGORIES);
     }
 
+    /** Bath */
+    public static Message servicesCategoryBath() {
+        return Message.of(PetshopMessages.SERVICES_CATEGORY_BATH);
+    }
+
+    /** Bath and grooming */
+    public static Message servicesCategoryBathGrooming() {
+        return Message.of(PetshopMessages.SERVICES_CATEGORY_BATH_GROOMING);
+    }
+
+    /** Beauty care */
+    public static Message servicesCategoryBeautyCare() {
+        return Message.of(PetshopMessages.SERVICES_CATEGORY_BEAUTY_CARE);
+    }
+
+    /** Boarding */
+    public static Message servicesCategoryBoarding() {
+        return Message.of(PetshopMessages.SERVICES_CATEGORY_BOARDING);
+    }
+
+    /** Consultation */
+    public static Message servicesCategoryConsultation() {
+        return Message.of(PetshopMessages.SERVICES_CATEGORY_CONSULTATION);
+    }
+
+    /** Grooming */
+    public static Message servicesCategoryGrooming() {
+        return Message.of(PetshopMessages.SERVICES_CATEGORY_GROOMING);
+    }
+
+    /** Vaccine */
+    public static Message servicesCategoryVaccination() {
+        return Message.of(PetshopMessages.SERVICES_CATEGORY_VACCINATION);
+    }
+
     /** &#123;label&#125; for &#123;name&#125; */
     public static Message servicesCellOf(Object label, Object name) {
         return Message.of(PetshopMessages.SERVICES_CELL_OF, "label", label, "name", name);

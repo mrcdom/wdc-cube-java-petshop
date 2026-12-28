@@ -49,6 +49,8 @@ export type DataGridProps<T> = {
    * updates the rows in place, instead of deleting and redrawing them all.
    */
   rowKey?: (row: T) => string | number;
+  /** A row's own class (a group's heading, among the rows it groups). */
+  rowClass?: (row: T) => string | undefined;
 };
 
 /** Next sort state when clicking a header: ascending → descending → unsorted. */
@@ -126,7 +128,7 @@ export function DataGrid<T extends RowData>(props: DataGridProps<T>): Element {
         <For each={table().getRowModel().rows} keyed={keyOf}>
           {(row) => (
             <div
-              class={['grid-row', props.onRowClick && 'grid-row-click']}
+              class={['grid-row', props.onRowClick && 'grid-row-click', props.rowClass?.(row().original as T)]}
               role="row"
               tabindex={props.onRowClick ? 0 : undefined}
               onClick={() => props.onRowClick?.(row().original as T)}
