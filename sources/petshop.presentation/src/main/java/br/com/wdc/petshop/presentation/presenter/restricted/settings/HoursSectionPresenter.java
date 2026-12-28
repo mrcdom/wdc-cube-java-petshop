@@ -34,14 +34,26 @@ final class HoursSectionPresenter extends SettingsSectionPresenter<HoursSectionS
     private HoursSectionPresenter(SettingsPresenter owner, HoursSectionScope s) {
         super(owner, s, new SectionState(s.loading, s.ready, s.error, s.onRetry, s.message, s.messageIsError,
                 s.saving));
-        s.onSyncOpen.bind((weekday, on) -> change(weekday, day -> new DayRow(day.weekday, on != null && on == 1,
-                day.start, day.end), false));
-        s.onSyncStart.bind((weekday, time) -> change(weekday, day -> new DayRow(day.weekday, day.open, time == null
-                ? "" : time, day.end), true));
-        s.onSyncEnd.bind((weekday, time) -> change(weekday, day -> new DayRow(day.weekday, day.open, day.start,
-                time == null ? "" : time), true));
+        s.onSyncOpen.bind(this::onSyncOpen);
+        s.onSyncStart.bind(this::onSyncStart);
+        s.onSyncEnd.bind(this::onSyncEnd);
         s.onToggleHoliday.bind(this::onToggleHoliday);
         s.onSave.bind(this::onSave);
+    }
+
+    private void onSyncOpen(Integer weekday, Integer on) {
+        change(weekday, day -> new DayRow(day.weekday, on != null && on == 1,
+                day.start, day.end), false);
+    }
+
+    private void onSyncStart(Integer weekday, String time) {
+        change(weekday, day -> new DayRow(day.weekday, day.open, time == null
+                ? "" : time, day.end), true);
+    }
+
+    private void onSyncEnd(Integer weekday, String time) {
+        change(weekday, day -> new DayRow(day.weekday, day.open, day.start,
+                time == null ? "" : time), true);
     }
 
     @Override

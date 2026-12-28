@@ -39,7 +39,11 @@ abstract class SettingsSectionPresenter<S extends Scope, D>
         super(owner, scope);
         this.state = state;
         state.onRetry()
-                .bind(this::reload);
+                .bind(this::onRetry);
+    }
+
+    private void onRetry() {
+        reload();
     }
 
     /** The section came on show: it loads what it lacks. */

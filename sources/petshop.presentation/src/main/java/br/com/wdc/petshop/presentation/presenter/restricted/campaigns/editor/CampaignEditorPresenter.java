@@ -49,21 +49,18 @@ public class CampaignEditorPresenter extends AbstractCubePresenter<PetshopApplic
     public CampaignEditorPresenter(PetshopApplication app) {
         super(app, new CampaignEditorScope());
         var s = this.scope;
-        s.onClose.bind(() -> new CampaignsKeys(this.app).flipReplacing());
+        s.onClose.bind(this::onClose);
         s.onSelectTab.bind(this::onSelectTab);
-        s.onSyncSubject.bind(text -> s.subject.setSilently(text == null ? "" : text));
-        s.onSyncHtml.bind(html -> s.html.setSilently(html == null ? "" : html));
-        s.onSpecies.bind(species -> s.species.set(CampaignStructs.SPECIES.contains(species) ? species : null));
-        s.onUnit.bind(unitId -> s.unitId.set(s.units.get()
-                .stream()
-                .anyMatch(unit -> unit.id.equals(unitId)) ? unitId : null));
-        s.onSituation.bind(situation -> s.situation.set(situation != null && CampaignStructs.SITUATIONS.contains(
-                situation) ? situation : null));
-        s.onMarketing.bind(on -> s.marketing.set(on != null && on == 1));
+        s.onSyncSubject.bind(this::onSyncSubject);
+        s.onSyncHtml.bind(this::onSyncHtml);
+        s.onSpecies.bind(this::onSpecies);
+        s.onUnit.bind(this::onUnit);
+        s.onSituation.bind(this::onSituation);
+        s.onMarketing.bind(this::onMarketing);
         s.onCalculate.bind(this::onCalculate);
         s.onToggleTest.bind(this::onToggleTest);
-        s.onSave.bind(() -> save("DRAFT"));
-        s.onSchedule.bind(() -> save("SCHEDULED"));
+        s.onSave.bind(this::onSave);
+        s.onSchedule.bind(this::onSchedule);
         s.onDelete.bind(this::onDelete);
         s.onSendTest.bind(this::onSendTest);
     }
@@ -217,6 +214,45 @@ public class CampaignEditorPresenter extends AbstractCubePresenter<PetshopApplic
     }
 
     // :: Events
+
+    private void onClose() {
+        new CampaignsKeys(this.app).flipReplacing();
+    }
+
+    private void onSyncSubject(String text) {
+        this.scope.subject.setSilently(text == null ? "" : text);
+    }
+
+    private void onSyncHtml(String html) {
+        this.scope.html.setSilently(html == null ? "" : html);
+    }
+
+    private void onSpecies(String species) {
+        this.scope.species.set(CampaignStructs.SPECIES.contains(species) ? species : null);
+    }
+
+    private void onUnit(Long unitId) {
+        this.scope.unitId.set(this.scope.units.get()
+                .stream()
+                .anyMatch(unit -> unit.id.equals(unitId)) ? unitId : null);
+    }
+
+    private void onSituation(String situation) {
+        this.scope.situation.set(situation != null && CampaignStructs.SITUATIONS.contains(
+                situation) ? situation : null);
+    }
+
+    private void onMarketing(Integer on) {
+        this.scope.marketing.set(on != null && on == 1);
+    }
+
+    private void onSave() {
+        save("DRAFT");
+    }
+
+    private void onSchedule() {
+        save("SCHEDULED");
+    }
 
     /** The tab: no stop of its own for Back (written over the editor's entry). */
     private void onSelectTab(String tab) {

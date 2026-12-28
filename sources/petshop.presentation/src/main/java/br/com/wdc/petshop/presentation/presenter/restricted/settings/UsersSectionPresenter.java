@@ -20,14 +20,20 @@ final class UsersSectionPresenter extends SettingsSectionPresenter<UsersSectionS
     private UsersSectionPresenter(SettingsPresenter owner, UsersSectionScope s) {
         super(owner, s, new SectionState(s.loading, s.ready, s.error, s.onRetry, s.message, s.messageIsError,
                 s.saving));
-        s.onOpenUser.bind(id -> {
-            if (id != null && id > 0) {
-                new SettingsUserKeys(this.app).withUser(id)
-                        .flip();
-            }
-        });
-        s.onNewUser.bind(() -> new SettingsUserKeys(this.app).withUser(null)
-                .flip());
+        s.onOpenUser.bind(this::onOpenUser);
+        s.onNewUser.bind(this::onNewUser);
+    }
+
+    private void onOpenUser(Long id) {
+        if (id != null && id > 0) {
+            new SettingsUserKeys(this.app).withUser(id)
+                    .flip();
+        }
+    }
+
+    private void onNewUser() {
+        new SettingsUserKeys(this.app).withUser(null)
+                .flip();
     }
 
     @Override

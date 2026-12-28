@@ -43,7 +43,7 @@ public class BreedsPresenter extends AbstractCubePresenter<PetshopApplication, B
         var s = this.scope;
         s.onFocusBreed.bind(this::onFocusBreed);
         s.onFocusNode.bind(this::onFocusNode);
-        s.onRetry.bind(this::reload);
+        s.onRetry.bind(this::onRetry);
     }
 
     @Override
@@ -69,6 +69,10 @@ public class BreedsPresenter extends AbstractCubePresenter<PetshopApplication, B
     }
 
     // :: Events
+
+    private void onRetry() {
+        reload();
+    }
 
     private void onFocusBreed(Long breedId) {
         if (this.taxonomy == null || breedId == null || breedId.equals(this.scope.breedId.get()) || this.taxonomy

@@ -28,7 +28,11 @@ public class CustomerNewPresenter extends AbstractCubePresenter<PetshopApplicati
         this.scope.form.set(this.form.scope);
         this.scope.onClose.bind(this::onClose);
         this.form.scope.onSave.bind(this::onSave);
-        this.form.scope.onCancel.bind(this::onClose);
+        this.form.scope.onCancel.bind(this::onCancel);
+    }
+
+    private void onCancel() {
+        onClose();
     }
 
     @Override

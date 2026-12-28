@@ -35,9 +35,17 @@ public class CampaignsPresenter extends AbstractCubePresenter<PetshopApplication
         super(app, new CampaignsScope());
         var s = this.scope;
         s.onFilter.bind(this::onFilter);
-        s.onNew.bind(() -> new CampaignEditorKeys(this.app).flip());
+        s.onNew.bind(this::onNew);
         s.onOpen.bind(this::onOpen);
-        s.onRetry.bind(this::reload);
+        s.onRetry.bind(this::onRetry);
+    }
+
+    private void onNew() {
+        new CampaignEditorKeys(this.app).flip();
+    }
+
+    private void onRetry() {
+        reload();
     }
 
     @Override

@@ -18,7 +18,11 @@ public class TourPresenter extends ChildPresenter<PetshopApplication, Restricted
     public TourPresenter(RestrictedPresenter owner) {
         super(owner, new TourScope());
         this.scope.onPage.bind(this::onPage);
-        this.scope.onClose.bind(this.owner::closeTour);
+        this.scope.onClose.bind(this::onClose);
+    }
+
+    private void onClose() {
+        this.owner.closeTour();
     }
 
     /** Shows {@code page} (brought into range) in {@code modalSlot}. */

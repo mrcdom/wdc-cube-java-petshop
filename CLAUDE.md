@@ -130,6 +130,10 @@ curl localhost:8080/health/ready
   The view or presenter that builds a key from a code applies the same rule.
 - **Plural.** pt-BR writes one as `=1 {…}`, because CLDR puts 0 in Portuguese's `one`. Inside a plural, the number is
   `#`.
+- **Events** (framework ADR 0045): a scope's event is bound to the presenter's method of its name,
+  `scope.onXxx.bind(this::onXxx)`, never to a lambda or to a method named otherwise (a retry that reloads is
+  `onRetry() { reload(); }`). A row's event, which names no row, hands its row to that method:
+  `item.onSelect.bind(() -> onSelect(section))`. `EventBindingTest` guards it.
 - **Styles and classes** (ADR 0007, the framework's React shell): one SCSS per module beside its views, BEM with
   the `ps-` prefix (`ps-pets__card-photo`, `ps-btn--primary`), nested with `&__`/`&--`, silent `//` comments. A view
   takes every class from its module's `xxx-sel.ts` (`class={Sel.cardPhoto}`, `class={[Sel.flexCol, Sel.gap12]}`),

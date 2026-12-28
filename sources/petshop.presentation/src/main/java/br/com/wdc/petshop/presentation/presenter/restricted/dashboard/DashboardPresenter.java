@@ -51,8 +51,8 @@ public class DashboardPresenter extends AbstractCubePresenter<PetshopApplication
         var s = this.scope;
         s.periodPicker.set(this.picker.scope);
         s.onAddCard.bind(this::onAddCard);
-        s.onResetCards.bind(() -> arrange(DashboardKeys.CARDS));
-        s.onRetry.bind(this::reload);
+        s.onResetCards.bind(this::onResetCards);
+        s.onRetry.bind(this::onRetry);
     }
 
     @Override
@@ -81,6 +81,14 @@ public class DashboardPresenter extends AbstractCubePresenter<PetshopApplication
     }
 
     // :: Events
+
+    private void onResetCards() {
+        arrange(DashboardKeys.CARDS);
+    }
+
+    private void onRetry() {
+        reload();
+    }
 
     private void onPeriod(Period period) {
         this.period = period;

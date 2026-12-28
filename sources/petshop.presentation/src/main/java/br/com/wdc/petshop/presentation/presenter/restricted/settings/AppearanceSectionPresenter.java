@@ -19,17 +19,43 @@ final class AppearanceSectionPresenter extends SettingsSectionPresenter<Appearan
     private AppearanceSectionPresenter(SettingsPresenter owner, AppearanceSectionScope s) {
         super(owner, s, new SectionState(s.loading, s.ready, s.error, s.onRetry, s.message, s.messageIsError,
                 s.saving));
-        s.onTheme.bind(value -> s.theme.set(Appearances.THEMES.contains(value) ? value : s.theme.get()));
-        s.onDensity.bind(value -> s.density.set(Appearances.DENSITIES.contains(value) ? value : s.density.get()));
-        s.onFontSize.bind(value -> s.fontSize.set(Appearances.FONT_SIZES.contains(value) ? value : s.fontSize.get()));
-        s.onFontFamily.bind(value -> s.fontFamily.set(Appearances.FONT_FAMILIES.contains(value) ? value
-                : s.fontFamily.get()));
-        s.onLanguage.bind(value -> s.language.set(Appearances.LANGUAGES.contains(value) ? value : s.language.get()));
-        s.onApply.bind(() -> apply(chosen()));
-        s.onReset.bind(() -> {
-            fill(Appearances.DEFAULT);
-            apply(Appearances.DEFAULT);
-        });
+        s.onTheme.bind(this::onTheme);
+        s.onDensity.bind(this::onDensity);
+        s.onFontSize.bind(this::onFontSize);
+        s.onFontFamily.bind(this::onFontFamily);
+        s.onLanguage.bind(this::onLanguage);
+        s.onApply.bind(this::onApply);
+        s.onReset.bind(this::onReset);
+    }
+
+    private void onTheme(String value) {
+        this.scope.theme.set(Appearances.THEMES.contains(value) ? value : this.scope.theme.get());
+    }
+
+    private void onDensity(String value) {
+        this.scope.density.set(Appearances.DENSITIES.contains(value) ? value : this.scope.density.get());
+    }
+
+    private void onFontSize(Integer value) {
+        this.scope.fontSize.set(Appearances.FONT_SIZES.contains(value) ? value : this.scope.fontSize.get());
+    }
+
+    private void onFontFamily(String value) {
+        this.scope.fontFamily.set(Appearances.FONT_FAMILIES.contains(value) ? value
+                : this.scope.fontFamily.get());
+    }
+
+    private void onLanguage(String value) {
+        this.scope.language.set(Appearances.LANGUAGES.contains(value) ? value : this.scope.language.get());
+    }
+
+    private void onApply() {
+        apply(chosen());
+    }
+
+    private void onReset() {
+        fill(Appearances.DEFAULT);
+        apply(Appearances.DEFAULT);
     }
 
     /** Nothing to ask: the one applied, at once. */

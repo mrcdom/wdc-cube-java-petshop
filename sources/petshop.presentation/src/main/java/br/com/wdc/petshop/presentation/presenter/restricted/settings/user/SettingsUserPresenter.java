@@ -44,23 +44,45 @@ public class SettingsUserPresenter extends AbstractCubePresenter<PetshopApplicat
     public SettingsUserPresenter(PetshopApplication app) {
         super(app, new SettingsUserScope());
         var s = this.scope;
-        s.onClose.bind(() -> new SettingsKeys(this.app).flipReplacing());
-        s.onSyncName.bind(text -> s.name.setSilently(text == null ? "" : text));
-        s.onSyncLogin.bind(text -> s.login.setSilently(text == null ? ""
-                : text.strip()
-                        .toLowerCase(java.util.Locale.ROOT)));
-        s.onSyncPassword.bind(text -> s.password.setSilently(text == null ? "" : text));
-        s.onProfile.bind(profile -> {
-            if (UserStructs.PROFILES.contains(profile) && !Boolean.TRUE.equals(s.isSelf.get())) {
-                s.profile.set(profile);
-            }
-        });
-        s.onUnit.bind((unitId, on) -> s.units.set(s.units.get()
-                .stream()
-                .map(unit -> unit.id.equals(unitId) ? new UnitCheck(unit.id, unit.name, on != null && on == 1) : unit)
-                .toList()));
+        s.onClose.bind(this::onClose);
+        s.onSyncName.bind(this::onSyncName);
+        s.onSyncLogin.bind(this::onSyncLogin);
+        s.onSyncPassword.bind(this::onSyncPassword);
+        s.onProfile.bind(this::onProfile);
+        s.onUnit.bind(this::onUnit);
         s.onSave.bind(this::onSave);
         s.onDelete.bind(this::onDelete);
+    }
+
+    private void onClose() {
+        new SettingsKeys(this.app).flipReplacing();
+    }
+
+    private void onSyncName(String text) {
+        this.scope.name.setSilently(text == null ? "" : text);
+    }
+
+    private void onSyncLogin(String text) {
+        this.scope.login.setSilently(text == null ? ""
+                : text.strip()
+                .toLowerCase(java.util.Locale.ROOT));
+    }
+
+    private void onSyncPassword(String text) {
+        this.scope.password.setSilently(text == null ? "" : text);
+    }
+
+    private void onProfile(String profile) {
+        if (UserStructs.PROFILES.contains(profile) && !Boolean.TRUE.equals(this.scope.isSelf.get())) {
+            this.scope.profile.set(profile);
+        }
+    }
+
+    private void onUnit(Long unitId, Integer on) {
+        this.scope.units.set(this.scope.units.get()
+                .stream()
+                .map(unit -> unit.id.equals(unitId) ? new UnitCheck(unit.id, unit.name, on != null && on == 1) : unit)
+                .toList());
     }
 
     @Override

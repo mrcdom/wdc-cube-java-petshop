@@ -214,8 +214,13 @@ public class RestrictedPresenter extends AbstractCubePresenter<PetshopApplicatio
         var item = new NavItemScope();
         item.icon.set(section.id());
         item.label.set(section.label());
-        item.onSelect.bind(() -> this.app.flip(section.place(), new RestrictedKeys(this.app).intent()));
+        // the row's event names no section: the binding tells it which
+        item.onSelect.bind(() -> onSelect(section));
         return item;
+    }
+
+    private void onSelect(Section section) {
+        this.app.flip(section.place(), new RestrictedKeys(this.app).intent());
     }
 
     /** The menu marks {@code section} as the one on show. */

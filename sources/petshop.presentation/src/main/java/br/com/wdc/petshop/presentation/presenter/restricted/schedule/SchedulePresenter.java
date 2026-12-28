@@ -70,7 +70,7 @@ public class SchedulePresenter extends AbstractCubePresenter<PetshopApplication,
         s.onPickProfessional.bind(this::onPickProfessional);
         s.onPickKind.bind(this::onPickKind);
         s.onNew.bind(this::onNew);
-        s.onRefresh.bind(this::refresh);
+        s.onRefresh.bind(this::onRefresh);
         s.onToggleReminders.bind(this::onToggleReminders);
         s.onOpen.bind(this::onOpen);
         s.onAdvance.bind(this::onAdvance);
@@ -155,6 +155,10 @@ public class SchedulePresenter extends AbstractCubePresenter<PetshopApplication,
     }
 
     // :: Events
+
+    private void onRefresh() {
+        refresh();
+    }
 
     private void onPickDate(String text) {
         var date = ScheduleKeys.dayOf(text);

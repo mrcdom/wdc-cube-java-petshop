@@ -22,9 +22,17 @@ final class UnitSectionPresenter extends SettingsSectionPresenter<UnitSectionSco
     private UnitSectionPresenter(SettingsPresenter owner, UnitSectionScope s) {
         super(owner, s, new SectionState(s.loading, s.ready, s.error, s.onRetry, s.message, s.messageIsError,
                 s.saving));
-        s.onSyncName.bind(text -> s.name.setSilently(text == null ? "" : text));
-        s.onSyncGoal.bind(text -> s.goal.setSilently(text == null ? "" : text));
+        s.onSyncName.bind(this::onSyncName);
+        s.onSyncGoal.bind(this::onSyncGoal);
         s.onSave.bind(this::onSave);
+    }
+
+    private void onSyncName(String text) {
+        this.scope.name.setSilently(text == null ? "" : text);
+    }
+
+    private void onSyncGoal(String text) {
+        this.scope.goal.setSilently(text == null ? "" : text);
     }
 
     @Override

@@ -46,11 +46,23 @@ abstract class DashboardCard<S extends Scope> extends ChildPresenter<PetshopAppl
         this.id = id;
         this.frame = frame;
         frame.onMoveUp()
-                .bind(() -> owner.move(id, -1));
+                .bind(this::onMoveUp);
         frame.onMoveDown()
-                .bind(() -> owner.move(id, 1));
+                .bind(this::onMoveDown);
         frame.onRemove()
-                .bind(() -> owner.remove(id));
+                .bind(this::onRemove);
+    }
+
+    private void onMoveUp() {
+        this.owner.move(this.id, -1);
+    }
+
+    private void onMoveDown() {
+        this.owner.move(this.id, 1);
+    }
+
+    private void onRemove() {
+        this.owner.remove(this.id);
     }
 
     /** Shows the figures. */
@@ -83,13 +95,20 @@ abstract class DashboardCard<S extends Scope> extends ChildPresenter<PetshopAppl
 
         private Schedule(DashboardPresenter owner, ScheduleCardScope s) {
             super(owner, "schedule", s, new Frame(s.first, s.last, s.loading, s.onMoveUp, s.onMoveDown, s.onRemove));
-            s.onOpenSchedule.bind(() -> new ScheduleKeys(this.app).flip());
-            s.onOpenVisit.bind(visitId -> {
-                if (visitId != null) {
-                    new ScheduleVisitKeys(this.app).withVisit(visitId)
-                            .flip();
-                }
-            });
+            s.onOpenSchedule.bind(this::onOpenSchedule);
+            s.onOpenVisit.bind(this::onOpenVisit);
+        }
+
+        private void onOpenSchedule() {
+            new ScheduleKeys(this.app).flip();
+        }
+
+        private void onOpenVisit(Long visitId) {
+            if (visitId != null) {
+                new ScheduleVisitKeys(this.app).withVisit(visitId)
+                        .flip();
+            }
+            
         }
 
         @Override
@@ -124,7 +143,11 @@ abstract class DashboardCard<S extends Scope> extends ChildPresenter<PetshopAppl
 
         private Sales(DashboardPresenter owner, SalesCardScope s) {
             super(owner, "sales", s, new Frame(s.first, s.last, s.loading, s.onMoveUp, s.onMoveDown, s.onRemove));
-            s.onOpenSales.bind(() -> new SalesKeys(this.app).flip());
+            s.onOpenSales.bind(this::onOpenSales);
+        }
+
+        private void onOpenSales() {
+            new SalesKeys(this.app).flip();
         }
 
         @Override
@@ -173,8 +196,12 @@ abstract class DashboardCard<S extends Scope> extends ChildPresenter<PetshopAppl
 
         private Campaigns(DashboardPresenter owner, CampaignsCardScope s) {
             super(owner, "campaigns", s, new Frame(s.first, s.last, s.loading, s.onMoveUp, s.onMoveDown, s.onRemove));
-            s.onOpenCampaign.bind(campaignId -> new CampaignEditorKeys(this.app).withCampaign(campaignId)
-                    .flip());
+            s.onOpenCampaign.bind(this::onOpenCampaign);
+        }
+
+        private void onOpenCampaign(Long campaignId) {
+            new CampaignEditorKeys(this.app).withCampaign(campaignId)
+                    .flip();
         }
 
         @Override
@@ -202,12 +229,15 @@ abstract class DashboardCard<S extends Scope> extends ChildPresenter<PetshopAppl
 
         private Products(DashboardPresenter owner, ProductsCardScope s) {
             super(owner, "products", s, new Frame(s.first, s.last, s.loading, s.onMoveUp, s.onMoveDown, s.onRemove));
-            s.onOpenProduct.bind(productId -> {
-                if (productId != null) {
-                    new ProductDetailKeys(this.app).withProduct(productId)
-                            .flip();
-                }
-            });
+            s.onOpenProduct.bind(this::onOpenProduct);
+        }
+
+        private void onOpenProduct(Long productId) {
+            if (productId != null) {
+                new ProductDetailKeys(this.app).withProduct(productId)
+                        .flip();
+            }
+            
         }
 
         @Override
@@ -246,8 +276,12 @@ abstract class DashboardCard<S extends Scope> extends ChildPresenter<PetshopAppl
 
         private Alerts(DashboardPresenter owner, AlertsCardScope s) {
             super(owner, "alerts", s, new Frame(s.first, s.last, s.loading, s.onMoveUp, s.onMoveDown, s.onRemove));
-            s.onOpenStock.bind(() -> new StockKeys(this.app).withAlerts(true)
-                    .flip());
+            s.onOpenStock.bind(this::onOpenStock);
+        }
+
+        private void onOpenStock() {
+            new StockKeys(this.app).withAlerts(true)
+                    .flip();
         }
 
         @Override
