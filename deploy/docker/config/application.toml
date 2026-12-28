@@ -1,0 +1,16 @@
+# The pet shop's configuration inside its container (deploy/docker/Dockerfile): the compose database. What
+# work/config/application.toml documents holds here too; application.local.toml, mounted next to it, goes over it.
+
+[database]
+url = "jdbc:postgresql://db:5432/petshop"
+username = "postgres"
+password = "petshop"
+
+[server]
+# port = 8080
+# behind a proxy that ends TLS: its address here, and requireTls = true
+# trustedProxies = ["10.0.0.1"]
+# requireTls = false
+
+[security]
+# jwt.secret = "..."   # unset, the server makes its own in config/jwt.secret: the sessions end when the container goes

@@ -1,0 +1,6 @@
+# Only what deploy/docker/Dockerfile copies
+*
+!deploy/docker/config/
+!work/config/logback.xml
+!work/frontend/
+!sources/petshop.backend/target/petshop.backend-1.0.0.jar

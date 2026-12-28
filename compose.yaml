@@ -3,6 +3,11 @@
 #   docker compose up -d db
 #
 # work/config/application.toml points at it. `docker compose down -v` drops the data.
+#
+# With the profile `server`, the server too, on 127.0.0.1:8080 (PETSHOP_PORT), as built on the host
+# (deploy/docker/Dockerfile says how):
+#
+#   docker compose --profile server up -d --build
 name: petshop-java
 
 services:
@@ -21,6 +26,17 @@ services:
       interval: 2s
       timeout: 3s
       retries: 30
+
+  server:
+    profiles: [server]
+    build:
+      context: .
+      dockerfile: deploy/docker/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - '127.0.0.1:${PETSHOP_PORT:-8080}:8080'
 
 volumes:
   pgdata:
