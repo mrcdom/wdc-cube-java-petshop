@@ -105,7 +105,7 @@ public class SaleDetailPresenter extends AbstractCubePresenter<PetshopApplicatio
         try {
             changed = this.app.actions()
                     .run(new SaleUpdate().withSaleId(saleId)
-                            .withChanges(new SaleChanges("CANCELLED")))
+                            .withChanges(new SaleChanges("CANCELLED", null, null)))
                     .sale();
         } catch (ApiException refused) {
             if (ApiErrorMessages.isTheRequests(refused)) {

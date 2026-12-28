@@ -11,6 +11,8 @@
   "tags" : [ {
     "name" : "account"
   }, {
+    "name" : "cash"
+  }, {
     "name" : "catalog",
     "description" : "The products, with their stock."
   }, {
@@ -25,6 +27,8 @@
     "description" : "Who is signed in: the profile, the avatar, the units."
   }, {
     "name" : "sale"
+  }, {
+    "name" : "service"
   }, {
     "name" : "session",
     "description" : "Signing in (SCRAM-SHA-256), resuming, renewing and ending a session."
@@ -509,6 +513,537 @@
           },
           "401" : {
             "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/cash-registers" : {
+      "get" : {
+        "tags" : [ "cash" ],
+        "summary" : "A unit's registers",
+        "operationId" : "CashRegisterQuery",
+        "parameters" : [ {
+          "name" : "unit",
+          "in" : "query",
+          "description" : "The unit: one of the user's; their first when absent",
+          "schema" : {
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "date",
+          "in" : "query",
+          "description" : "Only the register of the day, YYYY-MM-DD",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CashSummary"
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`cash.UNIT_NOT_YOURS`: The unit is not one of the user's.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      },
+      "post" : {
+        "tags" : [ "cash" ],
+        "summary" : "Opens today's register (profiles MANAGER or CASHIER)",
+        "operationId" : "CashRegisterCreate",
+        "requestBody" : {
+          "description" : "The register",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NewRegister"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CashSummary"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`cash.INVALID_AMOUNT`: An amount out of range.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`api.FORBIDDEN`: You may not do this.\n\n`cash.UNIT_NOT_YOURS`: The unit is not one of the user's.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "`cash.ALREADY_OPEN`: Today's register is open already.\n\n`api.IN_PROGRESS`: A copy of this request is still being carried out. Send it again later.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/cash-registers/{registerId}" : {
+      "get" : {
+        "tags" : [ "cash" ],
+        "summary" : "A register",
+        "operationId" : "CashRegisterGet",
+        "parameters" : [ {
+          "name" : "registerId",
+          "in" : "path",
+          "description" : "The register",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CashSummary"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "`cash.REGISTER_NOT_FOUND`: No such cash register.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/cash-registers/{registerId}/closing" : {
+      "post" : {
+        "tags" : [ "cash" ],
+        "summary" : "Closes a register (profiles MANAGER or CASHIER)",
+        "operationId" : "CashRegisterClose",
+        "parameters" : [ {
+          "name" : "registerId",
+          "in" : "path",
+          "description" : "The register",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "description" : "The closing",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Closing"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CashSummary"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`cash.INVALID_AMOUNT`: An amount out of range.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`api.FORBIDDEN`: You may not do this.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "`cash.REGISTER_NOT_FOUND`: No such cash register.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "`cash.ALREADY_CLOSED`: The register is closed already.\n\n`cash.DRAFT_SALES`: The day has draft sales.\n\n`api.IN_PROGRESS`: A copy of this request is still being carried out. Send it again later.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/cash-registers/{registerId}/movements" : {
+      "post" : {
+        "tags" : [ "cash" ],
+        "summary" : "Moves a register's cash (profiles MANAGER or CASHIER)",
+        "operationId" : "CashMovementCreate",
+        "parameters" : [ {
+          "name" : "registerId",
+          "in" : "path",
+          "description" : "The register",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "description" : "The movement",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NewMovement"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CashSummary"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`cash.INVALID_AMOUNT`: An amount out of range.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`api.FORBIDDEN`: You may not do this.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "`cash.REGISTER_NOT_FOUND`: No such cash register.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "`cash.ALREADY_CLOSED`: The register is closed already.\n\n`cash.WITHDRAWAL_TOO_HIGH`: The withdrawal is more than the drawer holds.\n\n`api.IN_PROGRESS`: A copy of this request is still being carried out. Send it again later.",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -3271,6 +3806,105 @@
         "security" : [ {
           "bearer" : [ ]
         } ]
+      },
+      "post" : {
+        "tags" : [ "sale" ],
+        "summary" : "Opens a draft (profiles MANAGER, RECEPTIONIST or CASHIER)",
+        "operationId" : "SaleCreate",
+        "requestBody" : {
+          "description" : "The draft",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NewSale"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SaleDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`sale.CUSTOMER_MISSING`: The customer does not exist.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`api.FORBIDDEN`: You may not do this.\n\n`sale.UNIT_NOT_YOURS`: The unit is not one of the user's.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "`api.IN_PROGRESS`: A copy of this request is still being carried out. Send it again later.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
       }
     },
     "/sales/export" : {
@@ -3567,7 +4201,7 @@
             }
           },
           "400" : {
-            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "description" : "`sale.CUSTOMER_MISSING`: The customer does not exist.\n\n`sale.PRODUCT_MISSING`: The product does not exist or is not sold.\n\n`sale.SERVICE_MISSING`: The service does not exist.\n\n`sale.DISCOUNT_TOO_HIGH`: A discount is more than its item.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -3607,7 +4241,138 @@
             }
           },
           "409" : {
-            "description" : "`sale.ALREADY_CANCELLED`: The sale is already cancelled.\n\n`api.IN_PROGRESS`: A copy of this request is still being carried out. Send it again later.",
+            "description" : "`sale.ALREADY_CANCELLED`: The sale is already cancelled.\n\n`sale.DRAFT_ONLY`: Only a draft changes.\n\n`api.IN_PROGRESS`: A copy of this request is still being carried out. Send it again later.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/sales/{saleId}/payments" : {
+      "post" : {
+        "tags" : [ "sale" ],
+        "summary" : "Pays a draft (profiles MANAGER, RECEPTIONIST or CASHIER)",
+        "operationId" : "PaymentAuthorize",
+        "parameters" : [ {
+          "name" : "saleId",
+          "in" : "path",
+          "description" : "The sale",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "description" : "The payments",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Payments"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SaleDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`sale.INSTALLMENTS_CREDIT`: Installments only on credit.\n\n`sale.PAYMENT_REQUIRED`: The payment is missing.\n\n`sale.PAYMENT_SUM`: The payments' sum is not the total.\n\n`sale.CREDIT_NEEDS_CUSTOMER`: Store credit needs the customer.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "402" : {
+            "description" : "`sale.CARD_DECLINED`: The card was declined.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`api.FORBIDDEN`: You may not do this.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "`sale.SALE_NOT_FOUND`: No such sale.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "`sale.ALREADY_CLOSED`: The sale is paid or cancelled already.\n\n`sale.NO_ITEMS`: The sale has no items.\n\n`sale.REGISTER_CLOSED`: No cash register is open today at the unit.\n\n`sale.STOCK_SHORT`: Not enough stock of an item.\n\n`api.IN_PROGRESS`: A copy of this request is still being carried out. Send it again later.",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -3699,6 +4464,69 @@
           },
           "404" : {
             "description" : "`sale.SALE_NOT_FOUND`: No such sale.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/services" : {
+      "get" : {
+        "tags" : [ "service" ],
+        "summary" : "The services",
+        "operationId" : "ServiceQuery",
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ServiceRow"
+                  }
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -4906,6 +5734,74 @@
         },
         "description" : "A breed, with its pet count"
       },
+      "CashSummary" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "description" : "The register's key",
+            "format" : "int64"
+          },
+          "unitId" : {
+            "type" : "integer",
+            "description" : "Its unit",
+            "format" : "int64"
+          },
+          "unitName" : {
+            "type" : "string",
+            "description" : "Its unit's name"
+          },
+          "date" : {
+            "type" : "string",
+            "description" : "Its day, YYYY-MM-DD"
+          },
+          "opening" : {
+            "type" : "integer",
+            "description" : "The change it opened with, in cents",
+            "format" : "int32"
+          },
+          "movements" : {
+            "type" : "array",
+            "description" : "Its withdrawals and top-ups, in their order",
+            "items" : {
+              "$ref" : "#/components/schemas/Movement"
+            }
+          },
+          "closing" : {
+            "type" : "integer",
+            "description" : "What was counted at the closing, in cents; null while open",
+            "format" : "int32"
+          },
+          "difference" : {
+            "type" : "integer",
+            "description" : "Counted less expected, in cents; null while open",
+            "format" : "int32"
+          },
+          "saleCount" : {
+            "type" : "integer",
+            "description" : "The sales paid at it",
+            "format" : "int32"
+          },
+          "byMethod" : {
+            "type" : "array",
+            "description" : "What each method brought in, in the methods' order",
+            "items" : {
+              "$ref" : "#/components/schemas/MethodTotal"
+            }
+          },
+          "cashSales" : {
+            "type" : "integer",
+            "description" : "What the sales brought in cash, in cents",
+            "format" : "int32"
+          },
+          "expected" : {
+            "type" : "integer",
+            "description" : "The cash the drawer should hold: the opening, plus the cash sales and the top-ups, less the withdrawals",
+            "format" : "int32"
+          }
+        },
+        "description" : "A unit's cash register of a day, with the day's totals"
+      },
       "CepAddress" : {
         "type" : "object",
         "properties" : {
@@ -4960,6 +5856,21 @@
         },
         "description" : "The server's challenge for a user's SCRAM-SHA-256 sign-in: a single-use nonce and the parameters of the user's verifier, so the client derives the same key. An unknown user gets made-up parameters, the same every time"
       },
+      "Closing" : {
+        "type" : "object",
+        "properties" : {
+          "counted" : {
+            "type" : "integer",
+            "description" : "The cash counted, in cents",
+            "format" : "int32"
+          },
+          "force" : {
+            "type" : "boolean",
+            "description" : "Closes even with draft sales on the day; null: no"
+          }
+        },
+        "description" : "What a closing writes"
+      },
       "Contact" : {
         "type" : "object",
         "properties" : {
@@ -4995,6 +5906,17 @@
           }
         },
         "description" : "A user's answer to the challenge: the proof that they know the password, which itself never leaves the client"
+      },
+      "CustomerChoice" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "description" : "The customer; null: none",
+            "format" : "int64"
+          }
+        },
+        "description" : "The customer a draft is for"
       },
       "CustomerFacets" : {
         "type" : "object",
@@ -5329,6 +6251,44 @@
         },
         "description" : "A note of a pet's medical record"
       },
+      "MethodTotal" : {
+        "type" : "object",
+        "properties" : {
+          "method" : {
+            "type" : "string",
+            "description" : "CASH, PIX, DEBIT, CREDIT or ON_ACCOUNT"
+          },
+          "amount" : {
+            "type" : "integer",
+            "description" : "In cents",
+            "format" : "int32"
+          }
+        },
+        "description" : "What a method brought in"
+      },
+      "Movement" : {
+        "type" : "object",
+        "properties" : {
+          "kind" : {
+            "type" : "string",
+            "description" : "WITHDRAWAL or TOP_UP"
+          },
+          "amount" : {
+            "type" : "integer",
+            "description" : "In cents",
+            "format" : "int32"
+          },
+          "at" : {
+            "type" : "string",
+            "description" : "When, YYYY-MM-DDTHH:MM"
+          },
+          "note" : {
+            "type" : "string",
+            "description" : "What it was for; empty for nothing said"
+          }
+        },
+        "description" : "A movement of a register's cash"
+      },
       "NewFile" : {
         "type" : "object",
         "properties" : {
@@ -5366,6 +6326,25 @@
         },
         "description" : "What a note writes"
       },
+      "NewMovement" : {
+        "type" : "object",
+        "properties" : {
+          "kind" : {
+            "type" : "string",
+            "description" : "WITHDRAWAL or TOP_UP"
+          },
+          "amount" : {
+            "type" : "integer",
+            "description" : "In cents, 1 to R$ 100,000.00; a withdrawal, up to the cash expected",
+            "format" : "int32"
+          },
+          "note" : {
+            "type" : "string",
+            "description" : "What it is for, up to 200 letters; null: nothing said"
+          }
+        },
+        "description" : "What a movement writes"
+      },
       "NewOrder" : {
         "type" : "object",
         "properties" : {
@@ -5383,6 +6362,38 @@
           }
         },
         "description" : "What a new purchase order writes"
+      },
+      "NewRegister" : {
+        "type" : "object",
+        "properties" : {
+          "unitId" : {
+            "type" : "integer",
+            "description" : "The unit: one of the user's",
+            "format" : "int64"
+          },
+          "opening" : {
+            "type" : "integer",
+            "description" : "The change, 0 to R$ 100,000.00, in cents",
+            "format" : "int32"
+          }
+        },
+        "description" : "What opening a register writes"
+      },
+      "NewSale" : {
+        "type" : "object",
+        "properties" : {
+          "unitId" : {
+            "type" : "integer",
+            "description" : "The unit it is made at: one of the user's",
+            "format" : "int64"
+          },
+          "customerId" : {
+            "type" : "integer",
+            "description" : "Its customer; null: none",
+            "format" : "int64"
+          }
+        },
+        "description" : "What a new draft writes"
       },
       "OrderChanges" : {
         "type" : "object",
@@ -5511,6 +6522,19 @@
           }
         },
         "description" : "A payment of a sale"
+      },
+      "Payments" : {
+        "type" : "object",
+        "properties" : {
+          "payments" : {
+            "type" : "array",
+            "description" : "The payments: their sum is the total",
+            "items" : {
+              "$ref" : "#/components/schemas/Payment"
+            }
+          }
+        },
+        "description" : "What a payment writes"
       },
       "Pedigree" : {
         "type" : "object",
@@ -5876,6 +6900,10 @@
             "type" : "string",
             "description" : "The SKU"
           },
+          "ean" : {
+            "type" : "string",
+            "description" : "The barcode (EAN-13); empty for none"
+          },
           "name" : {
             "type" : "string",
             "description" : "The name, in the request's language"
@@ -5903,6 +6931,10 @@
             "type" : "integer",
             "description" : "Its supplier",
             "format" : "int64"
+          },
+          "categoryName" : {
+            "type" : "string",
+            "description" : "Its category's name, in the request's language"
           }
         },
         "description" : "A product as a list shows it"
@@ -5960,10 +6992,23 @@
         "properties" : {
           "status" : {
             "type" : "string",
-            "description" : "CANCELLED: a draft discarded, or a paid sale refunded"
+            "description" : "CANCELLED: a draft discarded, or a paid sale refunded; null: no cancellation"
+          },
+          "items" : {
+            "type" : "array",
+            "description" : "A draft's items, the whole list; null: the same",
+            "items" : {
+              "$ref" : "#/components/schemas/SaleItemInput"
+            }
+          },
+          "customer" : {
+            "description" : "A draft's customer; null: the same",
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/CustomerChoice"
+            } ]
           }
         },
-        "description" : "What a change of a sale writes"
+        "description" : "What a change of a sale writes; a field left null stays as it is"
       },
       "SaleDetail" : {
         "type" : "object",
@@ -6022,6 +7067,35 @@
           }
         },
         "description" : "An item of a sale"
+      },
+      "SaleItemInput" : {
+        "type" : "object",
+        "properties" : {
+          "kind" : {
+            "type" : "string",
+            "description" : "PRODUCT or SERVICE"
+          },
+          "refId" : {
+            "type" : "integer",
+            "description" : "The product or the service",
+            "format" : "int64"
+          },
+          "quantity" : {
+            "type" : "integer",
+            "description" : "How many, 1 to 999",
+            "format" : "int32"
+          },
+          "discount" : {
+            "type" : "integer",
+            "description" : "The discount, in cents; null: none",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "string",
+            "description" : "A service's size (S, M, L or XL), whose price it takes; null: the price it had at the same position, or M's"
+          }
+        },
+        "description" : "An item a draft writes: its price is the catalog's"
       },
       "SaleSummary" : {
         "type" : "object",
@@ -6149,6 +7223,41 @@
         },
         "description" : "A page of sales, with the paid ones' sum"
       },
+      "ServiceRow" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "description" : "The service's key",
+            "format" : "int64"
+          },
+          "category" : {
+            "type" : "string",
+            "description" : "BATH, GROOMING, BATH_GROOMING, BEAUTY_CARE, CONSULTATION, VACCINATION or BOARDING"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "Its name, in the request's language"
+          },
+          "minutes" : {
+            "type" : "integer",
+            "description" : "How long it takes",
+            "format" : "int32"
+          },
+          "prices" : {
+            "type" : "array",
+            "description" : "Its price for each size, from the smallest",
+            "items" : {
+              "$ref" : "#/components/schemas/SizePrice"
+            }
+          },
+          "color" : {
+            "type" : "string",
+            "description" : "Its color on the schedule, #rrggbb"
+          }
+        },
+        "description" : "A service of the catalog"
+      },
       "SessionToken" : {
         "type" : "object",
         "properties" : {
@@ -6242,6 +7351,21 @@
           }
         },
         "description" : "How many pets a size has"
+      },
+      "SizePrice" : {
+        "type" : "object",
+        "properties" : {
+          "size" : {
+            "type" : "string",
+            "description" : "S, M, L or XL"
+          },
+          "cents" : {
+            "type" : "integer",
+            "description" : "The price, in cents",
+            "format" : "int32"
+          }
+        },
+        "description" : "A service's price for a size"
       },
       "SpeciesCount" : {
         "type" : "object",

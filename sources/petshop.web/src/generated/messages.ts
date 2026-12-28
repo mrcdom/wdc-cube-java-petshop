@@ -30,6 +30,13 @@ export type MessageKey =
   | "apiError.api.sessionExpired"
   | "apiError.api.tooManyRequests"
   | "apiError.api.unavailable"
+  | "apiError.cash.alreadyClosed"
+  | "apiError.cash.alreadyOpen"
+  | "apiError.cash.draftSales"
+  | "apiError.cash.invalidAmount"
+  | "apiError.cash.registerNotFound"
+  | "apiError.cash.unitNotYours"
+  | "apiError.cash.withdrawalTooHigh"
   | "apiError.customer.cepNotFound"
   | "apiError.customer.cpfTaken"
   | "apiError.customer.customerInUse"
@@ -66,8 +73,22 @@ export type MessageKey =
   | "apiError.pet.vaccineNotOfPet"
   | "apiError.pet.vetOnly"
   | "apiError.sale.alreadyCancelled"
+  | "apiError.sale.alreadyClosed"
   | "apiError.sale.cancelManagerOnly"
+  | "apiError.sale.cardDeclined"
+  | "apiError.sale.creditNeedsCustomer"
+  | "apiError.sale.customerMissing"
+  | "apiError.sale.discountTooHigh"
+  | "apiError.sale.draftOnly"
+  | "apiError.sale.installmentsCredit"
+  | "apiError.sale.noItems"
+  | "apiError.sale.paymentRequired"
+  | "apiError.sale.paymentSum"
+  | "apiError.sale.productMissing"
+  | "apiError.sale.registerClosed"
   | "apiError.sale.saleNotFound"
+  | "apiError.sale.serviceMissing"
+  | "apiError.sale.stockShort"
   | "apiError.sale.unitNotYours"
   | "apiError.session.invalidCredentials"
   | "apiError.supplier.cnpjInvalid"
@@ -1610,6 +1631,13 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "apiError.api.sessionExpired": "Your session ended. Sign in again to continue.",
     "apiError.api.tooManyRequests": "Too many requests. Wait a moment and try again.",
     "apiError.api.unavailable": "The service is unavailable now. Try again in a moment.",
+    "apiError.cash.alreadyClosed": "The cash register has already been closed.",
+    "apiError.cash.alreadyOpen": "Today's cash register has already been opened at this store.",
+    "apiError.cash.draftSales": "There {count, plural, one {is # draft sale} other {are # draft sales}}; finish them or send \"force\": true.",
+    "apiError.cash.invalidAmount": "Invalid amount.",
+    "apiError.cash.registerNotFound": "Cash register does not exist.",
+    "apiError.cash.unitNotYours": "The store is not one of yours.",
+    "apiError.cash.withdrawalTooHigh": "The withdrawal exceeds the cash in the drawer.",
     "apiError.customer.cepNotFound": "The ZIP code (CEP) is not in the chain's ranges.",
     "apiError.customer.cpfTaken": "An owner with this CPF already exists.",
     "apiError.customer.customerInUse": "The owner has appointments or purchases on record and cannot be deleted.",
@@ -1646,8 +1674,22 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "apiError.pet.vaccineNotOfPet": "Vaccine {id} does not belong to this pet.",
     "apiError.pet.vetOnly": "Only veterinarians write in the medical record.",
     "apiError.sale.alreadyCancelled": "The sale is already cancelled.",
+    "apiError.sale.alreadyClosed": "The sale has already been paid or cancelled.",
     "apiError.sale.cancelManagerOnly": "Only the manager can cancel a paid sale.",
+    "apiError.sale.cardDeclined": "Card declined by the issuer (simulation: amount ending in 13 cents).",
+    "apiError.sale.creditNeedsCustomer": "A sale on store credit requires the customer.",
+    "apiError.sale.customerMissing": "Customer does not exist.",
+    "apiError.sale.discountTooHigh": "Discount is greater than the item amount.",
+    "apiError.sale.draftOnly": "Only a draft sale can be changed.",
+    "apiError.sale.installmentsCredit": "Installments only with credit card.",
+    "apiError.sale.noItems": "The sale has no items.",
+    "apiError.sale.paymentRequired": "Enter the payment.",
+    "apiError.sale.paymentSum": "The sum of the payments ({paid}) differs from the total ({total}).",
+    "apiError.sale.productMissing": "Product does not exist or is inactive.",
+    "apiError.sale.registerClosed": "There is no open cash register today at this store. Open the cash register before receiving payments.",
     "apiError.sale.saleNotFound": "Sale does not exist.",
+    "apiError.sale.serviceMissing": "Service does not exist.",
+    "apiError.sale.stockShort": "Insufficient stock of \"{item}\" ({quantity} available).",
     "apiError.sale.unitNotYours": "The store is not one of yours.",
     "apiError.session.invalidCredentials": "The username or the password is wrong.",
     "apiError.supplier.cnpjInvalid": "Invalid CNPJ.",
@@ -3180,6 +3222,13 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "apiError.api.sessionExpired": "La sessione è terminata. Accedi di nuovo per continuare.",
     "apiError.api.tooManyRequests": "Troppe richieste. Attendi un momento e riprova.",
     "apiError.api.unavailable": "Il servizio non è disponibile ora. Riprova tra un momento.",
+    "apiError.cash.alreadyClosed": "La cassa è già stata chiusa.",
+    "apiError.cash.alreadyOpen": "La cassa di oggi è già stata aperta in questo negozio.",
+    "apiError.cash.draftSales": "{count, plural, one {C’è # vendita in bozza; finalizzala} other {Ci sono # vendite in bozza; finalizzale}} o invia \"force\": true.",
+    "apiError.cash.invalidAmount": "Importo non valido.",
+    "apiError.cash.registerNotFound": "Cassa inesistente.",
+    "apiError.cash.unitNotYours": "Il negozio non è uno dei tuoi.",
+    "apiError.cash.withdrawalTooHigh": "Il prelievo supera il contante nel cassetto.",
     "apiError.customer.cepNotFound": "Il CAP (CEP) non è nelle zone della catena.",
     "apiError.customer.cpfTaken": "Esiste già un proprietario con questo CPF.",
     "apiError.customer.customerInUse": "Il proprietario ha appuntamenti o acquisti registrati e non può essere eliminato.",
@@ -3216,8 +3265,22 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "apiError.pet.vaccineNotOfPet": "Il vaccino {id} non è di questo animale.",
     "apiError.pet.vetOnly": "Solo i veterinari scrivono nella cartella clinica.",
     "apiError.sale.alreadyCancelled": "La vendita è già annullata.",
+    "apiError.sale.alreadyClosed": "La vendita è già stata pagata o annullata.",
     "apiError.sale.cancelManagerOnly": "Solo il responsabile annulla una vendita pagata.",
+    "apiError.sale.cardDeclined": "Carta rifiutata dal circuito (simulazione: importo che termina con 13 centesimi).",
+    "apiError.sale.creditNeedsCustomer": "La vendita a credito richiede il cliente.",
+    "apiError.sale.customerMissing": "Cliente inesistente.",
+    "apiError.sale.discountTooHigh": "Sconto maggiore dell’importo dell’articolo.",
+    "apiError.sale.draftOnly": "Solo la vendita in bozza può essere modificata.",
+    "apiError.sale.installmentsCredit": "Rateizzazione solo con carta di credito.",
+    "apiError.sale.noItems": "La vendita non ha articoli.",
+    "apiError.sale.paymentRequired": "Inserisci il pagamento.",
+    "apiError.sale.paymentSum": "La somma dei pagamenti ({paid}) è diversa dal totale ({total}).",
+    "apiError.sale.productMissing": "Prodotto inesistente o inattivo.",
+    "apiError.sale.registerClosed": "Oggi non c’è una cassa aperta in questo negozio. Apri la cassa prima di incassare.",
     "apiError.sale.saleNotFound": "Vendita inesistente.",
+    "apiError.sale.serviceMissing": "Servizio inesistente.",
+    "apiError.sale.stockShort": "Magazzino insufficiente per \"{item}\" (disponibili {quantity}).",
     "apiError.sale.unitNotYours": "Il negozio non è uno dei tuoi.",
     "apiError.session.invalidCredentials": "Utente o password errati.",
     "apiError.supplier.cnpjInvalid": "CNPJ non valido.",
@@ -4750,6 +4813,13 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "apiError.api.sessionExpired": "A sua sessão terminou. Entre de novo para continuar.",
     "apiError.api.tooManyRequests": "Pedidos demais. Aguarde um instante e tente de novo.",
     "apiError.api.unavailable": "O serviço está indisponível agora. Tente de novo em instantes.",
+    "apiError.cash.alreadyClosed": "O caixa já foi fechado.",
+    "apiError.cash.alreadyOpen": "O caixa de hoje já foi aberto nesta unidade.",
+    "apiError.cash.draftSales": "{count, plural, =1 {Há # venda em rascunho; finalize-a} other {Há # vendas em rascunho; finalize-as}} ou envie \"force\": true.",
+    "apiError.cash.invalidAmount": "Valor inválido.",
+    "apiError.cash.registerNotFound": "Caixa inexistente.",
+    "apiError.cash.unitNotYours": "A unidade não é uma das suas.",
+    "apiError.cash.withdrawalTooHigh": "A sangria passa do dinheiro na gaveta.",
     "apiError.customer.cepNotFound": "O CEP não está nas faixas da rede.",
     "apiError.customer.cpfTaken": "Já existe um tutor com este CPF.",
     "apiError.customer.customerInUse": "O tutor tem atendimentos ou compras registrados e não pode ser excluído.",
@@ -4786,8 +4856,22 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "apiError.pet.vaccineNotOfPet": "Vacina {id} não é deste pet.",
     "apiError.pet.vetOnly": "Só veterinários escrevem no prontuário.",
     "apiError.sale.alreadyCancelled": "A venda já está cancelada.",
+    "apiError.sale.alreadyClosed": "A venda já foi paga ou cancelada.",
     "apiError.sale.cancelManagerOnly": "Só o gerente cancela uma venda paga.",
+    "apiError.sale.cardDeclined": "Cartão recusado pela operadora (simulação: valor terminado em 13 centavos).",
+    "apiError.sale.creditNeedsCustomer": "Venda fiado exige o cliente.",
+    "apiError.sale.customerMissing": "Cliente inexistente.",
+    "apiError.sale.discountTooHigh": "Desconto maior que o valor do item.",
+    "apiError.sale.draftOnly": "Só a venda em rascunho pode ser alterada.",
+    "apiError.sale.installmentsCredit": "Parcelamento só no crédito.",
+    "apiError.sale.noItems": "A venda não tem itens.",
+    "apiError.sale.paymentRequired": "Informe o pagamento.",
+    "apiError.sale.paymentSum": "A soma dos pagamentos ({paid}) difere do total ({total}).",
+    "apiError.sale.productMissing": "Produto inexistente ou inativo.",
+    "apiError.sale.registerClosed": "Não há caixa aberto hoje nesta unidade. Abra o caixa antes de receber.",
     "apiError.sale.saleNotFound": "Venda inexistente.",
+    "apiError.sale.serviceMissing": "Serviço inexistente.",
+    "apiError.sale.stockShort": "Estoque insuficiente de \"{item}\" (há {quantity}).",
     "apiError.sale.unitNotYours": "A unidade não é uma das suas.",
     "apiError.session.invalidCredentials": "O usuário ou a senha estão errados.",
     "apiError.supplier.cnpjInvalid": "CNPJ inválido.",

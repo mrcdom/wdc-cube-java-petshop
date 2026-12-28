@@ -15,8 +15,11 @@ import io.swagger.v3.oas.annotations.media.Schema;
  */
 public final class SaleStructs {
 
+    /** Who sells: opens, changes, pays and cancels drafts. */
+    public static final Set<String> SELLERS = Set.of("MANAGER", "RECEPTIONIST", "CASHIER");
+
     /** Who cancels sales: a draft; a paid sale only {@link #REFUNDERS}. */
-    public static final Set<String> CANCELLERS = Set.of("MANAGER", "RECEPTIONIST", "CASHIER");
+    public static final Set<String> CANCELLERS = SELLERS;
 
     /** Who refunds a paid sale. */
     public static final Set<String> REFUNDERS = Set.of("MANAGER");
@@ -51,7 +54,49 @@ public final class SaleStructs {
         ALREADY_CANCELLED(409, "The sale is already cancelled."),
 
         /** A refund by someone not a manager. */
-        CANCEL_MANAGER_ONLY(403, "Only a manager refunds a paid sale.");
+        CANCEL_MANAGER_ONLY(403, "Only a manager refunds a paid sale."),
+
+        /** A customer that does not exist. */
+        CUSTOMER_MISSING(400, "The customer does not exist."),
+
+        /** A product that does not exist, or is inactive. */
+        PRODUCT_MISSING(400, "The product does not exist or is not sold."),
+
+        /** A service that does not exist. */
+        SERVICE_MISSING(400, "The service does not exist."),
+
+        /** A discount over the item's price times its quantity. */
+        DISCOUNT_TOO_HIGH(400, "A discount is more than its item."),
+
+        /** Items or the customer changed outside a draft. */
+        DRAFT_ONLY(409, "Only a draft changes."),
+
+        /** A payment of a sale no longer a draft. */
+        ALREADY_CLOSED(409, "The sale is paid or cancelled already."),
+
+        /** A payment of a sale with no items. */
+        NO_ITEMS(409, "The sale has no items."),
+
+        /** Installments with a method other than credit. */
+        INSTALLMENTS_CREDIT(400, "Installments only on credit."),
+
+        /** A payment with no payments. */
+        PAYMENT_REQUIRED(400, "The payment is missing."),
+
+        /** Payments whose sum is not the total (its params {@code paid} and {@code total}). */
+        PAYMENT_SUM(400, "The payments' sum is not the total."),
+
+        /** Store credit for a sale with no customer. */
+        CREDIT_NEEDS_CUSTOMER(400, "Store credit needs the customer."),
+
+        /** A payment with no register open today at the unit. */
+        REGISTER_CLOSED(409, "No cash register is open today at the unit."),
+
+        /** An item short of stock (its params {@code item} and {@code quantity}). */
+        STOCK_SHORT(409, "Not enough stock of an item."),
+
+        /** A card declined by the issuer (the demo: an amount ending in 13 cents). */
+        CARD_DECLINED(402, "The card was declined.");
 
         private final int status;
 
@@ -366,6 +411,72 @@ public final class SaleStructs {
                 }
                 in.endObject();
                 return new SaleItemDetail(kind, refId, name, quantity, price, discount, subtotal);
+            }
+        };
+    }
+
+    /**
+     * An item a draft writes: its price is the catalog's
+     *
+     * @param kind PRODUCT or SERVICE
+     * @param refId the product or the service
+     * @param quantity how many, 1 to 999
+     * @param discount the discount, in cents; null: none
+     * @param size A service's size (S, M, L or XL),
+             whose price it takes; null: the price it had at the same position, or M's
+     */
+    @Schema(description = "An item a draft writes: its price is the catalog's")
+    public record SaleItemInput(
+            @Schema(description = "PRODUCT or SERVICE") String kind,
+            @Schema(description = "The product or the service") Long refId,
+            @Schema(description = "How many, 1 to 999") Integer quantity,
+            @Schema(description = "The discount, in cents; null: none") Integer discount,
+            @Schema(description = "A service's size (S, M, L or XL), whose price it takes; null: the price it had at the same position, or M's") String size) {
+
+        public static final JsonCodec<SaleItemInput> CODEC = new JsonCodec<>() {
+            @Override
+            public void write(ExtensibleObjectOutput out, SaleItemInput value) {
+                if (value == null) {
+                    out.nullValue();
+                    return;
+                }
+                out.beginObject();
+                out.name("kind");
+                Codecs.STRING.write(out, value.kind);
+                out.name("refId");
+                Codecs.LONG.write(out, value.refId);
+                out.name("quantity");
+                Codecs.INT.write(out, value.quantity);
+                out.name("discount");
+                Codecs.INT.write(out, value.discount);
+                out.name("size");
+                Codecs.STRING.write(out, value.size);
+                out.endObject();
+            }
+
+            @Override
+            public SaleItemInput read(ExtensibleObjectInput in) {
+                if (Codecs.isNull(in)) {
+                    return null;
+                }
+                String kind = null;
+                Long refId = null;
+                Integer quantity = null;
+                Integer discount = null;
+                String size = null;
+                in.beginObject();
+                while (in.hasNext()) {
+                    switch (in.nextName()) {
+                    case "kind" -> kind = Codecs.STRING.read(in);
+                    case "refId" -> refId = Codecs.LONG.read(in);
+                    case "quantity" -> quantity = Codecs.INT.read(in);
+                    case "discount" -> discount = Codecs.INT.read(in);
+                    case "size" -> size = Codecs.STRING.read(in);
+                    default -> in.skipValue();
+                    }
+                }
+                in.endObject();
+                return new SaleItemInput(kind, refId, quantity, discount, size);
             }
         };
     }

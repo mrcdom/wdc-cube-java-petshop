@@ -6,6 +6,11 @@ import java.util.stream.Stream;
 import br.com.wdc.framework.api.ActionContract;
 import br.com.wdc.framework.api.session.SessionApi;
 import br.com.wdc.petshop.api.account.PasswordRecover;
+import br.com.wdc.petshop.api.cash.CashMovementCreate;
+import br.com.wdc.petshop.api.cash.CashRegisterClose;
+import br.com.wdc.petshop.api.cash.CashRegisterCreate;
+import br.com.wdc.petshop.api.cash.CashRegisterGet;
+import br.com.wdc.petshop.api.cash.CashRegisterQuery;
 import br.com.wdc.petshop.api.catalog.ProductQuery;
 import br.com.wdc.petshop.api.customer.CepGet;
 import br.com.wdc.petshop.api.customer.CustomerCreate;
@@ -33,11 +38,14 @@ import br.com.wdc.petshop.api.pet.SpeciesQuery;
 import br.com.wdc.petshop.api.pet.VaccineQuery;
 import br.com.wdc.petshop.api.pet.VaccineReplace;
 import br.com.wdc.petshop.api.profile.ProfileQuery;
+import br.com.wdc.petshop.api.sale.PaymentAuthorize;
+import br.com.wdc.petshop.api.sale.SaleCreate;
 import br.com.wdc.petshop.api.sale.SaleExport;
 import br.com.wdc.petshop.api.sale.SaleGet;
 import br.com.wdc.petshop.api.sale.SaleQuery;
 import br.com.wdc.petshop.api.sale.SaleReceiptGet;
 import br.com.wdc.petshop.api.sale.SaleUpdate;
+import br.com.wdc.petshop.api.service.ServiceQuery;
 import br.com.wdc.petshop.api.supplier.PurchaseOrderCreate;
 import br.com.wdc.petshop.api.supplier.PurchaseOrderQuery;
 import br.com.wdc.petshop.api.supplier.PurchaseOrderUpdate;
@@ -93,7 +101,15 @@ public final class PetshopApi {
             SaleGet.CONTRACT,
             SaleUpdate.CONTRACT,
             SaleReceiptGet.CONTRACT,
-            UserQuery.CONTRACT), SessionApi.ALL.stream())
+            UserQuery.CONTRACT,
+            SaleCreate.CONTRACT,
+            PaymentAuthorize.CONTRACT,
+            ServiceQuery.CONTRACT,
+            CashRegisterQuery.CONTRACT,
+            CashRegisterGet.CONTRACT,
+            CashRegisterCreate.CONTRACT,
+            CashMovementCreate.CONTRACT,
+            CashRegisterClose.CONTRACT), SessionApi.ALL.stream())
             .<ActionContract<?, ?, ?>>map(contract -> contract)
             .toList();
 

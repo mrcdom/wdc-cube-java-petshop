@@ -9,6 +9,7 @@ import br.com.wdc.petshop.api.catalog.ProductQuery.ProductRow;
 import br.com.wdc.petshop.api.impl.Pages;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
 import br.com.wdc.petshop.domain.SortTerm;
+import br.com.wdc.petshop.domain.category.Category;
 import br.com.wdc.petshop.domain.product.Product;
 import br.com.wdc.petshop.domain.product.ProductCriteria;
 import br.com.wdc.petshop.domain.product.ProductRepository;
@@ -33,17 +34,23 @@ public final class ProductQueryImpl implements ApiImpl<ProductQuery, ProductPage
         var rows = products.fetch(criteria.withProjection(new Product()
                 .withId(pv.i64)
                 .withSku(pv.str)
+                .withEan(pv.str)
                 .withName(pv.str)
                 .withPrice(pv.i32)
                 .withCost(pv.i32)
                 .withStock(pv.i32)
                 .withActive(pv.bool)
-                .withSupplier(new Supplier().withId(pv.i64))), pages.offset(), pages.size())
+                .withSupplier(new Supplier().withId(pv.i64))
+                .withCategory(new Category().withId(pv.i64)
+                        .withName(pv.str))), pages.offset(), pages.size())
                 .stream()
-                .map(product -> new ProductRow(product.id(), product.sku(), product.name(), product.price(), product.cost(), product
-                        .stock(), product.active(),
-                        product.supplier()
-                                .id()))
+                .map(product -> new ProductRow(product.id(), product.sku(), product.ean() == null ? "" : product.ean(),
+                        product.name(), product.price(), product.cost(), product.stock(), product.active(), product
+                                .supplier()
+                                .id(),
+                        product.category() == null || product.category()
+                                .name() == null ? "" : product.category()
+                                        .name()))
                 .toList();
         return new ProductPage(rows, pages.page(), pages.totalPages(), total);
     }

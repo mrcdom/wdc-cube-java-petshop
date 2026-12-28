@@ -19,11 +19,12 @@ import br.com.wdc.framework.api.ParamType;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleDetail;
+import br.com.wdc.petshop.api.sale.SaleStructs.SaleItemInput;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
- * Changes a sale (profiles MANAGER, RECEPTIONIST or CASHIER): cancels it; a paid sale, refunded by a manager alone,
- * gives its products back to the stock and its store credit back to the customer.
+ * Changes a sale (profiles MANAGER, RECEPTIONIST or CASHIER): a draft's items and customer, or cancels it; a paid
+ * sale, refunded by a manager alone, gives its products back to the stock and its store credit back to the customer.
  */
 public final class SaleUpdate implements ApiAction<SaleUpdate.Outcome> {
 
@@ -91,7 +92,12 @@ public final class SaleUpdate implements ApiAction<SaleUpdate.Outcome> {
                     Api.Error.FORBIDDEN,
                     SaleStructs.Error.SALE_NOT_FOUND,
                     SaleStructs.Error.ALREADY_CANCELLED,
-                    SaleStructs.Error.CANCEL_MANAGER_ONLY);
+                    SaleStructs.Error.CANCEL_MANAGER_ONLY,
+                    SaleStructs.Error.DRAFT_ONLY,
+                    SaleStructs.Error.CUSTOMER_MISSING,
+                    SaleStructs.Error.PRODUCT_MISSING,
+                    SaleStructs.Error.SERVICE_MISSING,
+                    SaleStructs.Error.DISCOUNT_TOO_HIGH);
         }
 
         @Override
@@ -114,13 +120,18 @@ public final class SaleUpdate implements ApiAction<SaleUpdate.Outcome> {
     }
 
     /**
-     * What a change of a sale writes
+     * What a change of a sale writes; a field left null stays as it is
      *
-     * @param status CANCELLED: a draft discarded, or a paid sale refunded
+     * @param status CANCELLED: a draft discarded, or a paid sale refunded; null: no cancellation
+     * @param items A draft's items, the whole list; null: the same
+     * @param customer A draft's customer; null: the same
      */
-    @Schema(description = "What a change of a sale writes")
+    @Schema(description = "What a change of a sale writes; a field left null stays as it is")
     public record SaleChanges(
-            @Schema(description = "CANCELLED: a draft discarded, or a paid sale refunded") String status) {
+            @Schema(description = "CANCELLED: a draft discarded, or a paid sale refunded; null: no cancellation")
+                    String status,
+            @Schema(description = "A draft's items, the whole list; null: the same") List<SaleItemInput> items,
+            @Schema(description = "A draft's customer; null: the same") CustomerChoice customer) {
 
         public static final JsonCodec<SaleChanges> CODEC = new JsonCodec<>() {
             @Override
@@ -132,6 +143,10 @@ public final class SaleUpdate implements ApiAction<SaleUpdate.Outcome> {
                 out.beginObject();
                 out.name("status");
                 Codecs.STRING.write(out, value.status);
+                out.name("items");
+                Codecs.listOf(SaleItemInput.CODEC).write(out, value.items);
+                out.name("customer");
+                CustomerChoice.CODEC.write(out, value.customer);
                 out.endObject();
             }
 
@@ -141,15 +156,59 @@ public final class SaleUpdate implements ApiAction<SaleUpdate.Outcome> {
                     return null;
                 }
                 String status = null;
+                List<SaleItemInput> items = List.of();
+                CustomerChoice customer = null;
                 in.beginObject();
                 while (in.hasNext()) {
                     switch (in.nextName()) {
                     case "status" -> status = Codecs.STRING.read(in);
+                    case "items" -> items = Codecs.listOf(SaleItemInput.CODEC).read(in);
+                    case "customer" -> customer = CustomerChoice.CODEC.read(in);
                     default -> in.skipValue();
                     }
                 }
                 in.endObject();
-                return new SaleChanges(status);
+                return new SaleChanges(status, items, customer);
+            }
+        };
+    }
+    /**
+     * The customer a draft is for
+     *
+     * @param id the customer; null: none
+     */
+    @Schema(description = "The customer a draft is for")
+    public record CustomerChoice(
+            @Schema(description = "The customer; null: none") Long id) {
+
+        public static final JsonCodec<CustomerChoice> CODEC = new JsonCodec<>() {
+            @Override
+            public void write(ExtensibleObjectOutput out, CustomerChoice value) {
+                if (value == null) {
+                    out.nullValue();
+                    return;
+                }
+                out.beginObject();
+                out.name("id");
+                Codecs.LONG.write(out, value.id);
+                out.endObject();
+            }
+
+            @Override
+            public CustomerChoice read(ExtensibleObjectInput in) {
+                if (Codecs.isNull(in)) {
+                    return null;
+                }
+                Long id = null;
+                in.beginObject();
+                while (in.hasNext()) {
+                    switch (in.nextName()) {
+                    case "id" -> id = Codecs.LONG.read(in);
+                    default -> in.skipValue();
+                    }
+                }
+                in.endObject();
+                return new CustomerChoice(id);
             }
         };
     }

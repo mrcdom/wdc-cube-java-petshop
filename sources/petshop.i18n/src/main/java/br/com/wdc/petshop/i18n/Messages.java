@@ -118,6 +118,41 @@ public final class Messages {
         return Message.of(PetshopMessages.API_ERROR_API_UNAVAILABLE);
     }
 
+    /** The cash register has already been closed. */
+    public static Message apiErrorCashAlreadyClosed() {
+        return Message.of(PetshopMessages.API_ERROR_CASH_ALREADY_CLOSED);
+    }
+
+    /** Today's cash register has already been opened at this store. */
+    public static Message apiErrorCashAlreadyOpen() {
+        return Message.of(PetshopMessages.API_ERROR_CASH_ALREADY_OPEN);
+    }
+
+    /** There &#123;count, plural, one &#123;is # draft sale&#125; other &#123;are # draft sales&#125;&#125;; finish them or send "force": true. */
+    public static Message apiErrorCashDraftSales(Number count) {
+        return Message.of(PetshopMessages.API_ERROR_CASH_DRAFT_SALES, "count", Message.number(count));
+    }
+
+    /** Invalid amount. */
+    public static Message apiErrorCashInvalidAmount() {
+        return Message.of(PetshopMessages.API_ERROR_CASH_INVALID_AMOUNT);
+    }
+
+    /** Cash register does not exist. */
+    public static Message apiErrorCashRegisterNotFound() {
+        return Message.of(PetshopMessages.API_ERROR_CASH_REGISTER_NOT_FOUND);
+    }
+
+    /** The store is not one of yours. */
+    public static Message apiErrorCashUnitNotYours() {
+        return Message.of(PetshopMessages.API_ERROR_CASH_UNIT_NOT_YOURS);
+    }
+
+    /** The withdrawal exceeds the cash in the drawer. */
+    public static Message apiErrorCashWithdrawalTooHigh() {
+        return Message.of(PetshopMessages.API_ERROR_CASH_WITHDRAWAL_TOO_HIGH);
+    }
+
     /** The ZIP code (CEP) is not in the chain's ranges. */
     public static Message apiErrorCustomerCepNotFound() {
         return Message.of(PetshopMessages.API_ERROR_CUSTOMER_CEP_NOT_FOUND);
@@ -298,14 +333,84 @@ public final class Messages {
         return Message.of(PetshopMessages.API_ERROR_SALE_ALREADY_CANCELLED);
     }
 
+    /** The sale has already been paid or cancelled. */
+    public static Message apiErrorSaleAlreadyClosed() {
+        return Message.of(PetshopMessages.API_ERROR_SALE_ALREADY_CLOSED);
+    }
+
     /** Only the manager can cancel a paid sale. */
     public static Message apiErrorSaleCancelManagerOnly() {
         return Message.of(PetshopMessages.API_ERROR_SALE_CANCEL_MANAGER_ONLY);
     }
 
+    /** Card declined by the issuer (simulation: amount ending in 13 cents). */
+    public static Message apiErrorSaleCardDeclined() {
+        return Message.of(PetshopMessages.API_ERROR_SALE_CARD_DECLINED);
+    }
+
+    /** A sale on store credit requires the customer. */
+    public static Message apiErrorSaleCreditNeedsCustomer() {
+        return Message.of(PetshopMessages.API_ERROR_SALE_CREDIT_NEEDS_CUSTOMER);
+    }
+
+    /** Customer does not exist. */
+    public static Message apiErrorSaleCustomerMissing() {
+        return Message.of(PetshopMessages.API_ERROR_SALE_CUSTOMER_MISSING);
+    }
+
+    /** Discount is greater than the item amount. */
+    public static Message apiErrorSaleDiscountTooHigh() {
+        return Message.of(PetshopMessages.API_ERROR_SALE_DISCOUNT_TOO_HIGH);
+    }
+
+    /** Only a draft sale can be changed. */
+    public static Message apiErrorSaleDraftOnly() {
+        return Message.of(PetshopMessages.API_ERROR_SALE_DRAFT_ONLY);
+    }
+
+    /** Installments only with credit card. */
+    public static Message apiErrorSaleInstallmentsCredit() {
+        return Message.of(PetshopMessages.API_ERROR_SALE_INSTALLMENTS_CREDIT);
+    }
+
+    /** The sale has no items. */
+    public static Message apiErrorSaleNoItems() {
+        return Message.of(PetshopMessages.API_ERROR_SALE_NO_ITEMS);
+    }
+
+    /** Enter the payment. */
+    public static Message apiErrorSalePaymentRequired() {
+        return Message.of(PetshopMessages.API_ERROR_SALE_PAYMENT_REQUIRED);
+    }
+
+    /** The sum of the payments (&#123;paid&#125;) differs from the total (&#123;total&#125;). */
+    public static Message apiErrorSalePaymentSum(Object paid, Object total) {
+        return Message.of(PetshopMessages.API_ERROR_SALE_PAYMENT_SUM, "paid", paid, "total", total);
+    }
+
+    /** Product does not exist or is inactive. */
+    public static Message apiErrorSaleProductMissing() {
+        return Message.of(PetshopMessages.API_ERROR_SALE_PRODUCT_MISSING);
+    }
+
+    /** There is no open cash register today at this store. Open the cash register before receiving payments. */
+    public static Message apiErrorSaleRegisterClosed() {
+        return Message.of(PetshopMessages.API_ERROR_SALE_REGISTER_CLOSED);
+    }
+
     /** Sale does not exist. */
     public static Message apiErrorSaleSaleNotFound() {
         return Message.of(PetshopMessages.API_ERROR_SALE_SALE_NOT_FOUND);
+    }
+
+    /** Service does not exist. */
+    public static Message apiErrorSaleServiceMissing() {
+        return Message.of(PetshopMessages.API_ERROR_SALE_SERVICE_MISSING);
+    }
+
+    /** Insufficient stock of "&#123;item&#125;" (&#123;quantity&#125; available). */
+    public static Message apiErrorSaleStockShort(Object item, Object quantity) {
+        return Message.of(PetshopMessages.API_ERROR_SALE_STOCK_SHORT, "item", item, "quantity", quantity);
     }
 
     /** The store is not one of yours. */

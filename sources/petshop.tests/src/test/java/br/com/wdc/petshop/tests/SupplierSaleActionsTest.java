@@ -376,7 +376,7 @@ public class SupplierSaleActionsTest {
 
         assertFails(SaleStructs.Error.CANCEL_MANAGER_ONLY, () -> as("elisa").run(new SaleUpdate().withSaleId(onAccount
                 .id())
-                .withChanges(new SaleChanges("CANCELLED"))));
+                .withChanges(new SaleChanges("CANCELLED", null, null))));
 
         Map<Long, Integer> before = new HashMap<>();
         Map<Long, Integer> sold = new HashMap<>();
@@ -396,7 +396,7 @@ public class SupplierSaleActionsTest {
                 .balance();
 
         var refunded = as("ana").run(new SaleUpdate().withSaleId(onAccount.id())
-                .withChanges(new SaleChanges("CANCELLED")))
+                .withChanges(new SaleChanges("CANCELLED", null, null)))
                 .sale();
         assertEquals("CANCELLED", refunded.sale()
                 .status());
@@ -408,9 +408,9 @@ public class SupplierSaleActionsTest {
                 .intValue());
         assertFails(SaleStructs.Error.ALREADY_CANCELLED, () -> this.app.actions()
                 .run(new SaleUpdate().withSaleId(onAccount.id())
-                        .withChanges(new SaleChanges("CANCELLED"))));
+                        .withChanges(new SaleChanges("CANCELLED", null, null))));
         assertFails(Api.Error.FORBIDDEN, () -> as("carla").run(new SaleUpdate().withSaleId(onAccount.id())
-                .withChanges(new SaleChanges("CANCELLED"))));
+                .withChanges(new SaleChanges("CANCELLED", null, null))));
     }
 
     // :: Users

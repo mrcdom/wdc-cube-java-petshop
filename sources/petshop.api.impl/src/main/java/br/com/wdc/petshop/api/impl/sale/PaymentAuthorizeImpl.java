@@ -1,0 +1,170 @@
+package br.com.wdc.petshop.api.impl.sale;
+
+import java.text.NumberFormat;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.Currency;
+import java.util.Locale;
+import java.util.Map;
+
+import br.com.wdc.framework.api.ApiException;
+import br.com.wdc.framework.api.server.ApiContext;
+import br.com.wdc.framework.api.server.ApiImpl;
+import br.com.wdc.framework.domain.exception.InvalidRequestException;
+import br.com.wdc.framework.domain.projection.ProjectionValues;
+import br.com.wdc.petshop.api.impl.PetshopAmbients;
+import br.com.wdc.petshop.api.impl.cash.CashRows;
+import br.com.wdc.petshop.api.impl.stock.StockMoves;
+import br.com.wdc.petshop.api.sale.PaymentAuthorize;
+import br.com.wdc.petshop.api.sale.SaleStructs;
+import br.com.wdc.petshop.api.sale.SaleStructs.Payment;
+import br.com.wdc.petshop.api.sale.SaleStructs.SaleDetail;
+import br.com.wdc.petshop.domain.cashregister.CashRegister;
+import br.com.wdc.petshop.domain.customer.Customer;
+import br.com.wdc.petshop.domain.customer.CustomerRepository;
+import br.com.wdc.petshop.domain.sale.PaymentMethod;
+import br.com.wdc.petshop.domain.sale.Sale;
+import br.com.wdc.petshop.domain.sale.SaleItemKind;
+import br.com.wdc.petshop.domain.sale.SalePayment;
+import br.com.wdc.petshop.domain.sale.SaleRepository;
+import br.com.wdc.petshop.domain.sale.SaleStatus;
+import br.com.wdc.petshop.domain.stocklevel.StockLevelKey;
+import br.com.wdc.petshop.domain.stocklevel.StockLevelRepository;
+import br.com.wdc.petshop.domain.stockmovement.StockMovementKind;
+
+/**
+ * Pays a draft, as the TypeScript pet shop does, in one transaction: the payments (installments on credit alone, 1 to
+ * 12) add up to the total; store credit needs the customer; the unit's register is open today; the stock has every
+ * product. The products leave the stock (a movement out each), the store credit goes to the customer's balance, and the
+ * sale is paid at the register, now. A card whose amount ends in 13 cents is declined (the demo's issuer): nothing is
+ * written. The issuer's wait is not here: the point of sale shows it (pet shop D39).
+ */
+public final class PaymentAuthorizeImpl implements ApiImpl<PaymentAuthorize, SaleDetail> {
+
+    /** The most installments on credit. */
+    static final int MAX_INSTALLMENTS = 12;
+
+    @Override
+    public SaleDetail run(PaymentAuthorize action, ApiContext context) {
+        context.requireRole(PaymentAuthorize.ROLES);
+        var ambient = PetshopAmbients.of(context);
+        var sales = SaleRepository.BEAN.get()
+                .with(ambient);
+        var pv = ProjectionValues.INSTANCE;
+        var sale = SaleRows.find(sales, action.saleId(), SaleRows.detailProjection(sales)
+                .withCashRegister(new CashRegister().withId(pv.i64)), context);
+        if (sale.status() != SaleStatus.DRAFT) {
+            throw new ApiException(SaleStructs.Error.ALREADY_CLOSED);
+        }
+        if (sale.items() == null || sale.items()
+                .isEmpty()) {
+            throw new ApiException(SaleStructs.Error.NO_ITEMS);
+        }
+        var payments = new ArrayList<SalePayment>();
+        var asked = action.payments() == null || action.payments()
+                .payments() == null ? java.util.List.<Payment>of()
+                        : action.payments()
+                                .payments();
+        for (var payment : asked) {
+            PaymentMethod method;
+            try {
+                method = PaymentMethod.valueOf(payment.method());
+            } catch (IllegalArgumentException | NullPointerException wrong) {
+                throw new InvalidRequestException("method: one of " + SaleStructs.METHODS);
+            }
+            var amount = payment.amount();
+            if (amount == null || amount < 1) {
+                throw new InvalidRequestException("amount: at least 1 cent");
+            }
+            var installments = payment.installments() == null ? 1 : payment.installments();
+            if (installments < 1 || installments > MAX_INSTALLMENTS) {
+                throw new InvalidRequestException("installments: 1 to " + MAX_INSTALLMENTS);
+            }
+            if (installments > 1 && method != PaymentMethod.CREDIT) {
+                throw new ApiException(SaleStructs.Error.INSTALLMENTS_CREDIT);
+            }
+            payments.add(new SalePayment().withMethod(method)
+                    .withAmount(amount)
+                    .withInstallments(installments));
+        }
+        if (payments.isEmpty()) {
+            throw new ApiException(SaleStructs.Error.PAYMENT_REQUIRED);
+        }
+        var paid = payments.stream()
+                .mapToInt(SalePayment::amount)
+                .sum();
+        if (paid != sale.total()) {
+            throw new ApiException(SaleStructs.Error.PAYMENT_SUM, Map.of("paid", money(paid, context), "total", money(
+                    sale.total(), context)));
+        }
+        var customers = CustomerRepository.BEAN.get()
+                .with(ambient);
+        var balance = new Customer().withId(pv.i64)
+                .withBalance(pv.i32);
+        var customer = sale.customer() == null || sale.customer()
+                .id() == null ? null
+                        : customers.fetchById(sale.customer()
+                                .id(), balance);
+        var onAccount = payments.stream()
+                .filter(payment -> payment.method() == PaymentMethod.ON_ACCOUNT)
+                .mapToInt(SalePayment::amount)
+                .sum();
+        if (onAccount > 0 && customer == null) {
+            throw new ApiException(SaleStructs.Error.CREDIT_NEEDS_CUSTOMER);
+        }
+        var unitId = sale.unit()
+                .id();
+        var registerId = CashRows.openRegisterOf(unitId, context.today(), ambient);
+        if (registerId == null) {
+            throw new ApiException(SaleStructs.Error.REGISTER_CLOSED);
+        }
+        var levels = StockLevelRepository.BEAN.get()
+                .with(ambient);
+        for (var item : sale.items()) {
+            if (item.kind() != SaleItemKind.PRODUCT) {
+                continue;
+            }
+            var level = levels.fetchById(new StockLevelKey(item.refId(), unitId), null);
+            var available = level == null ? 0 : level.quantity();
+            if (available < item.quantity()) {
+                throw new ApiException(SaleStructs.Error.STOCK_SHORT, Map.of("item", SaleRows.nameOf(item), "quantity",
+                        String.valueOf(available)));
+            }
+        }
+        // the demo's issuer: a card whose amount ends in 13 cents is declined, and nothing is written
+        if (payments.stream()
+                .anyMatch(payment -> (payment.method() == PaymentMethod.CREDIT || payment
+                        .method() == PaymentMethod.DEBIT) && payment.amount() % 100 == 13)) {
+            throw new ApiException(SaleStructs.Error.CARD_DECLINED);
+        }
+        for (var item : sale.items()) {
+            if (item.kind() == SaleItemKind.PRODUCT) {
+                StockMoves.move(item.refId(), unitId, StockMovementKind.OUT, -item.quantity(), context, ambient);
+            }
+        }
+        if (onAccount > 0) {
+            customers.update(new Customer().withId(customer.id())
+                    .withBalance(customer.balance() - onAccount), customer, balance);
+        }
+        sales.update(new Sale().withId(sale.id())
+                .withStatus(SaleStatus.PAID)
+                .withPayments(java.util.List.copyOf(payments))
+                .withCashRegister(new CashRegister().withId(registerId))
+                .withAt(LocalDateTime.now(context.clock())
+                        .truncatedTo(ChronoUnit.SECONDS)), sale, new Sale().withStatus(SaleStatus.DRAFT)
+                                .withPayments(pv.singletonList(new SalePayment().withMethod(PaymentMethod.CASH)
+                                        .withAmount(pv.i32)
+                                        .withInstallments(pv.i32), null))
+                                .withCashRegister(new CashRegister().withId(pv.i64))
+                                .withAt(LocalDateTime.MIN));
+        return SaleRows.detailOf(sales.fetchById(sale.id(), SaleRows.detailProjection(sales)));
+    }
+
+    /** An amount in reais, in the request's language: the text of an error's param. */
+    private static String money(int cents, ApiContext context) {
+        var format = NumberFormat.getCurrencyInstance(Locale.forLanguageTag(context.language()));
+        format.setCurrency(Currency.getInstance("BRL"));
+        return format.format(cents / 100.0);
+    }
+}

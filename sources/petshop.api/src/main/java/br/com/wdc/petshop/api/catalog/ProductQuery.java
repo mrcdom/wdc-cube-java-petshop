@@ -239,23 +239,27 @@ public final class ProductQuery implements ApiAction<ProductQuery.Outcome> {
      *
      * @param id the product's key
      * @param sku the SKU
+     * @param ean the barcode (EAN-13); empty for none
      * @param name the name, in the request's language
      * @param price the price, in cents
      * @param cost the cost, in cents
      * @param stock the stock: of the unit asked, or of every unit
      * @param active whether it is sold
      * @param supplierId its supplier
+     * @param categoryName its category's name, in the request's language
      */
     @Schema(description = "A product as a list shows it")
     public record ProductRow(
             @Schema(description = "The product's key") Long id,
             @Schema(description = "The SKU") String sku,
+            @Schema(description = "The barcode (EAN-13); empty for none") String ean,
             @Schema(description = "The name, in the request's language") String name,
             @Schema(description = "The price, in cents") Integer price,
             @Schema(description = "The cost, in cents") Integer cost,
             @Schema(description = "The stock: of the unit asked, or of every unit") Integer stock,
             @Schema(description = "Whether it is sold") Boolean active,
-            @Schema(description = "Its supplier") Long supplierId) {
+            @Schema(description = "Its supplier") Long supplierId,
+            @Schema(description = "Its category's name, in the request's language") String categoryName) {
 
         public static final JsonCodec<ProductRow> CODEC = new JsonCodec<>() {
             @Override
@@ -269,6 +273,8 @@ public final class ProductQuery implements ApiAction<ProductQuery.Outcome> {
                 Codecs.LONG.write(out, value.id);
                 out.name("sku");
                 Codecs.STRING.write(out, value.sku);
+                out.name("ean");
+                Codecs.STRING.write(out, value.ean);
                 out.name("name");
                 Codecs.STRING.write(out, value.name);
                 out.name("price");
@@ -281,6 +287,8 @@ public final class ProductQuery implements ApiAction<ProductQuery.Outcome> {
                 Codecs.BOOLEAN.write(out, value.active);
                 out.name("supplierId");
                 Codecs.LONG.write(out, value.supplierId);
+                out.name("categoryName");
+                Codecs.STRING.write(out, value.categoryName);
                 out.endObject();
             }
 
@@ -291,28 +299,32 @@ public final class ProductQuery implements ApiAction<ProductQuery.Outcome> {
                 }
                 Long id = null;
                 String sku = null;
+                String ean = null;
                 String name = null;
                 Integer price = null;
                 Integer cost = null;
                 Integer stock = null;
                 Boolean active = null;
                 Long supplierId = null;
+                String categoryName = null;
                 in.beginObject();
                 while (in.hasNext()) {
                     switch (in.nextName()) {
                     case "id" -> id = Codecs.LONG.read(in);
                     case "sku" -> sku = Codecs.STRING.read(in);
+                    case "ean" -> ean = Codecs.STRING.read(in);
                     case "name" -> name = Codecs.STRING.read(in);
                     case "price" -> price = Codecs.INT.read(in);
                     case "cost" -> cost = Codecs.INT.read(in);
                     case "stock" -> stock = Codecs.INT.read(in);
                     case "active" -> active = Codecs.BOOLEAN.read(in);
                     case "supplierId" -> supplierId = Codecs.LONG.read(in);
+                    case "categoryName" -> categoryName = Codecs.STRING.read(in);
                     default -> in.skipValue();
                     }
                 }
                 in.endObject();
-                return new ProductRow(id, sku, name, price, cost, stock, active, supplierId);
+                return new ProductRow(id, sku, ean, name, price, cost, stock, active, supplierId, categoryName);
             }
         };
     }
