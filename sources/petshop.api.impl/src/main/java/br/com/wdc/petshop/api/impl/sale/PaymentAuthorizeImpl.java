@@ -7,19 +7,23 @@ import java.util.ArrayList;
 import java.util.Currency;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.ThreadLocalRandom;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
+import br.com.wdc.framework.commons.concurrent.ProgressSink;
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
+import br.com.wdc.petshop.api.impl.Pace;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
 import br.com.wdc.petshop.api.impl.cash.CashRows;
 import br.com.wdc.petshop.api.impl.stock.StockMoves;
+import br.com.wdc.petshop.api.sale.PaymentAuthorize.Authorizing;
 import br.com.wdc.petshop.api.sale.PaymentAuthorize;
-import br.com.wdc.petshop.api.sale.SaleStructs;
 import br.com.wdc.petshop.api.sale.SaleStructs.Payment;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleDetail;
+import br.com.wdc.petshop.api.sale.SaleStructs;
 import br.com.wdc.petshop.domain.cashregister.CashRegister;
 import br.com.wdc.petshop.domain.customer.Customer;
 import br.com.wdc.petshop.domain.customer.CustomerRepository;
@@ -38,12 +42,17 @@ import br.com.wdc.petshop.domain.stockmovement.StockMovementKind;
  * 12) add up to the total; store credit needs the customer; the unit's register is open today; the stock has every
  * product. The products leave the stock (a movement out each), the store credit goes to the customer's balance, and the
  * sale is paid at the register, now. A card whose amount ends in 13 cents is declined (the demo's issuer): nothing is
- * written. The issuer's wait is not here: the point of sale shows it (pet shop D39).
+ * written. Before it writes, it waits for the demo's issuer (a card a while, anything else a moment), reporting how far
+ * the wait got, with nothing written yet; a caller who no longer wants the answer cuts the wait short, and the sale is
+ * paid all the same, as the TypeScript pet shop's (pet shop D41).
  */
 public final class PaymentAuthorizeImpl implements ApiImpl<PaymentAuthorize, SaleDetail> {
 
     /** The most installments on credit. */
     static final int MAX_INSTALLMENTS = 12;
+
+    /** How often the wait reports, in milliseconds. */
+    static final int STEP = 100;
 
     @Override
     public SaleDetail run(PaymentAuthorize action, ApiContext context) {
@@ -132,6 +141,9 @@ public final class PaymentAuthorizeImpl implements ApiImpl<PaymentAuthorize, Sal
                         String.valueOf(available)));
             }
         }
+        var card = payments.stream()
+                .anyMatch(payment -> payment.method() == PaymentMethod.CREDIT || payment.method() == PaymentMethod.DEBIT);
+        awaitIssuer(card, context.progress(action));
         // the demo's issuer: a card whose amount ends in 13 cents is declined, and nothing is written
         if (payments.stream()
                 .anyMatch(payment -> (payment.method() == PaymentMethod.CREDIT || payment
@@ -159,6 +171,22 @@ public final class PaymentAuthorizeImpl implements ApiImpl<PaymentAuthorize, Sal
                                 .withCashRegister(new CashRegister().withId(pv.i64))
                                 .withAt(LocalDateTime.MIN));
         return SaleRows.detailOf(sales.fetchById(sale.id(), SaleRows.detailProjection(sales)));
+    }
+
+    /** The demo's issuer: a card takes 1.8 to 3.5 seconds, anything else half a second, at the demo's pace. */
+    private static void awaitIssuer(boolean card, ProgressSink<Authorizing> progress) {
+        var duration = Pace.millis(card ? 1800 + ThreadLocalRandom.current()
+                .nextInt(1700) : 500);
+        try {
+            for (var elapsed = 0L; elapsed < duration && progress.wanted(); elapsed += STEP) {
+                progress.report(new Authorizing((int) (100 * elapsed / duration)));
+                Thread.sleep(Math.min(STEP, duration - elapsed));
+            }
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread()
+                    .interrupt();
+        }
+        progress.report(new Authorizing(100));
     }
 
     /** An amount in reais, in the request's language: the text of an error's param. */

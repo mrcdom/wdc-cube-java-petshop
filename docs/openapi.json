@@ -37,6 +37,8 @@
   }, {
     "name" : "supplier"
   }, {
+    "name" : "task"
+  }, {
     "name" : "user"
   } ],
   "paths" : {
@@ -4445,6 +4447,14 @@
             "type" : "integer",
             "format" : "int64"
           }
+        }, {
+          "name" : "Prefer",
+          "in" : "header",
+          "description" : "`respond-async` answers at once, `202`, with a task to follow at `Location`: its reports while it runs, then this answer",
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "respond-async" ]
+          }
         } ],
         "requestBody" : {
           "description" : "The payments",
@@ -4472,6 +4482,24 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/SaleDetail"
+                }
+              }
+            }
+          },
+          "202" : {
+            "description" : "Asked with `Prefer: respond-async`: the task to follow",
+            "headers" : {
+              "Location" : {
+                "description" : "Where the task is followed",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaymentAuthorizeTask"
                 }
               }
             }
@@ -6735,6 +6763,103 @@
         } ]
       }
     },
+    "/tasks/{task}" : {
+      "get" : {
+        "tags" : [ "task" ],
+        "summary" : "Follows a task",
+        "description" : "While it runs, `202` with its last report; once done, the answer of its action, as it would have come without `Prefer`, kept for 2 minutes",
+        "operationId" : "TaskFollow",
+        "parameters" : [ {
+          "name" : "task",
+          "in" : "path",
+          "description" : "The task's id, from the answer that started it",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "202" : {
+            "description" : "Still running",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "oneOf" : [ {
+                    "$ref" : "#/components/schemas/PaymentAuthorizeTask"
+                  } ]
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "api.SESSION_EXPIRED",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "No such task of the caller's (or no longer kept): api.NOT_FOUND",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        }, { } ]
+      },
+      "delete" : {
+        "tags" : [ "task" ],
+        "summary" : "Says a task is no longer wanted",
+        "description" : "Its action is told it is no longer wanted, and may stop; a task already done is dropped",
+        "operationId" : "TaskStop",
+        "parameters" : [ {
+          "name" : "task",
+          "in" : "path",
+          "description" : "The task's id, from the answer that started it",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Done; no answer"
+          },
+          "401" : {
+            "description" : "api.SESSION_EXPIRED",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "No such task of the caller's (or no longer kept): api.NOT_FOUND",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        }, { } ]
+      }
+    },
     "/users" : {
       "get" : {
         "tags" : [ "user" ],
@@ -6833,6 +6958,17 @@
           }
         },
         "description" : "What an inventory count adjusted"
+      },
+      "Authorizing" : {
+        "type" : "object",
+        "properties" : {
+          "percent" : {
+            "type" : "integer",
+            "description" : "From 0 to 100",
+            "format" : "int32"
+          }
+        },
+        "description" : "How far the issuer's authorization got: what the payment reports while it waits"
       },
       "BreedRow" : {
         "type" : "object",
@@ -7819,6 +7955,24 @@
           }
         },
         "description" : "A payment of a sale"
+      },
+      "PaymentAuthorizeTask" : {
+        "required" : [ "progress", "task" ],
+        "type" : "object",
+        "properties" : {
+          "task" : {
+            "type" : "string",
+            "description" : "The task's id"
+          },
+          "progress" : {
+            "description" : "How far the issuer's authorization got; null for none yet",
+            "nullable" : true,
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/Authorizing"
+            } ]
+          }
+        },
+        "description" : "A task of PaymentAuthorize: its id, and its last report"
       },
       "Payments" : {
         "type" : "object",

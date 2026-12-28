@@ -2,7 +2,6 @@ package br.com.wdc.petshop.presentation.presenter.restricted.pos.payment;
 
 import java.util.List;
 import java.util.Objects;
-import java.util.concurrent.ThreadLocalRandom;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.cube.AbstractCubePresenter;
@@ -10,6 +9,7 @@ import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
 import br.com.wdc.framework.cube.ScopeSlot;
 import br.com.wdc.petshop.api.sale.PaymentAuthorize;
+import br.com.wdc.petshop.api.sale.PaymentAuthorize.Authorizing;
 import br.com.wdc.petshop.api.sale.PaymentAuthorize.Payments;
 import br.com.wdc.petshop.api.sale.SaleGet;
 import br.com.wdc.petshop.api.sale.SaleStructs;
@@ -18,7 +18,6 @@ import br.com.wdc.petshop.api.sale.SaleStructs.SaleDetail;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.MoneyText;
-import br.com.wdc.petshop.presentation.Pace;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.RootKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.pos.PosKeys;
@@ -28,9 +27,9 @@ import br.com.wdc.petshop.presentation.presenter.restricted.pos.receipt.PosRecei
 
 /**
  * The payment of the point of sale's draft, in a dialog over the cart; the method goes to the address. Confirming runs
- * the payment off the turn: the server decides it at once (paid, or the card declined), then the dialog shows the
- * issuer's wait, the demo's (pet shop D39), its progress coming to the scope as it goes; paid, the receipt opens in place
- * of the dialog. A reload with the sale paid opens the receipt too; a card declined stays here, the cart as it was.
+ * the payment off the turn: the action waits for the demo's issuer and reports how far it got, the reports coming to
+ * the scope as they go (pet shop D41), then decides (paid, or the card declined); paid, the receipt opens in place of
+ * the dialog. A reload with the sale paid opens the receipt too; a card declined stays here, the cart as it was.
  */
 public class PosPaymentPresenter extends AbstractCubePresenter<PetshopApplication, PosPaymentScope> {
 
@@ -39,9 +38,6 @@ public class PosPaymentPresenter extends AbstractCubePresenter<PetshopApplicatio
 
     /** The smallest installment, in cents. */
     public static final int MIN_INSTALLMENT = 1000;
-
-    /** How often the wait reports, in milliseconds. */
-    static final int STEP = 100;
 
     /** The modal layer, from the level above on each trip: the release takes the dialog away. */
     private ScopeSlot modalSlot;
@@ -138,30 +134,21 @@ public class PosPaymentPresenter extends AbstractCubePresenter<PetshopApplicatio
         }
         var installments = "CREDIT".equals(method) ? s.installments.get() : 1;
         var amount = s.total.get();
-        var card = "CREDIT".equals(method) || "DEBIT".equals(method);
         s.error.set(null);
         s.progress.set(0.0);
         s.authorizing.set(true);
         enable();
         this.payment.start(progress -> {
-            Outcome outcome;
             try {
-                outcome = new Outcome(this.app.actions()
+                // the issuer's wait is the action's: its reports come as the delivery's own
+                return new Outcome(this.app.actions()
                         .run(new PaymentAuthorize().withSaleId(saleId)
-                                .withPayments(new Payments(List.of(new Payment(method, amount, installments)))))
+                                .withPayments(new Payments(List.of(new Payment(method, amount, installments)))),
+                                progress.from(PosPaymentPresenter::fractionOf))
                         .sale(), null);
             } catch (ApiException refused) {
-                outcome = new Outcome(null, refused);
+                return new Outcome(null, refused);
             }
-            // the issuer's wait, the demo's: a card takes a while, anything else a moment
-            var duration = Pace.millis(card ? 1800 + ThreadLocalRandom.current()
-                    .nextInt(1700) : 500);
-            for (var elapsed = 0L; elapsed < duration && progress.wanted(); elapsed += STEP) {
-                progress.report(Math.min(1.0, (double) elapsed / duration));
-                Thread.sleep(Math.min(STEP, duration - elapsed));
-            }
-            progress.report(1.0);
-            return outcome;
         });
     }
 
@@ -173,6 +160,11 @@ public class PosPaymentPresenter extends AbstractCubePresenter<PetshopApplicatio
     }
 
     // :: The payment
+
+    /** How far the issuer got, as the progress bar's fraction. */
+    static Double fractionOf(Authorizing authorizing) {
+        return authorizing.percent() == null ? 0.0 : authorizing.percent() / 100.0;
+    }
 
     private void progressed(Double progress) {
         this.scope.progress.set(progress);

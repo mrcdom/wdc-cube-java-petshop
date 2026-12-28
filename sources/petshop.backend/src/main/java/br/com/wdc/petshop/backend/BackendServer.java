@@ -8,6 +8,7 @@ import javax.sql.DataSource;
 import br.com.wdc.framework.api.security.CryptoProvider;
 import br.com.wdc.framework.api.security.JceCryptoProvider;
 import br.com.wdc.framework.api.server.ApiDispatcher;
+import br.com.wdc.framework.api.server.ApiTasks;
 import br.com.wdc.framework.api.server.javalin.JavalinApiRoutes;
 import br.com.wdc.framework.commons.concurrent.ScheduledExecutor;
 import br.com.wdc.framework.commons.concurrent.ThreadScheduledExecutor;
@@ -93,7 +94,10 @@ public final class BackendServer {
                 Duration.ofDays(config.getInt("security.refresh.token.ttl.days", 7)), scheduler, this.cleanUp);
         var signInsPerMinute = config.getInt("security.auth.requestsPerMinute", 60);
         var registry = PetshopApiImpls.start(() -> signInsPerMinute, this.cleanUp);
-        var dispatcher = new ApiDispatcher(registry);
+        // an action that reports, asked with Prefer: respond-async, becomes a task the client follows
+        var tasks = new ApiTasks(scheduler);
+        this.cleanUp.push(tasks::close);
+        var dispatcher = new ApiDispatcher(registry, tasks);
         var openApi = PetshopCodegen.openApiJson();
         var proxies = new TrustedProxies(config.getList("server.trustedProxies"));
         var remoteHost = PetshopRemoteHost.create(config, PetshopConfig.getJwtSecret(), PetshopConfig.getFrontendDir(),

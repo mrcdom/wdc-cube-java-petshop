@@ -25,10 +25,11 @@ import io.swagger.v3.oas.annotations.media.Schema;
 /**
  * Pays a draft (profiles MANAGER, RECEPTIONIST or CASHIER): the payments add up to its total, the unit's cash register
  * is open today, the stock has every product. The products leave the stock, the store credit goes to the customer's
- * balance, and the sale is paid, at the register, now. A card is declined in the demo when its amount ends in 13 cents:
- * nothing is written.
+ * balance, and the sale is paid, at the register, now. Before writing it waits for the demo's issuer, reporting how far
+ * it got; a card is declined in the demo when its amount ends in 13 cents: nothing is written.
  */
-public final class PaymentAuthorize implements ApiAction<PaymentAuthorize.Outcome> {
+public final class PaymentAuthorize
+        implements ApiAction.Reporting<PaymentAuthorize.Outcome, PaymentAuthorize.Authorizing> {
 
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
@@ -102,6 +103,7 @@ public final class PaymentAuthorize implements ApiAction<PaymentAuthorize.Outcom
                     SaleStructs.Error.REGISTER_CLOSED,
                     SaleStructs.Error.STOCK_SHORT,
                     SaleStructs.Error.CARD_DECLINED);
+            reports(Authorizing.CODEC, Authorizing.class, "How far the issuer's authorization got");
         }
 
         @Override
@@ -160,6 +162,46 @@ public final class PaymentAuthorize implements ApiAction<PaymentAuthorize.Outcom
                 }
                 in.endObject();
                 return new Payments(payments);
+            }
+        };
+    }
+    /**
+     * How far the issuer's authorization got: what the payment reports while it waits
+     *
+     * @param percent from 0 to 100
+     */
+    @Schema(description = "How far the issuer's authorization got: what the payment reports while it waits")
+    public record Authorizing(
+            @Schema(description = "From 0 to 100") Integer percent) {
+
+        public static final JsonCodec<Authorizing> CODEC = new JsonCodec<>() {
+            @Override
+            public void write(ExtensibleObjectOutput out, Authorizing value) {
+                if (value == null) {
+                    out.nullValue();
+                    return;
+                }
+                out.beginObject();
+                out.name("percent");
+                Codecs.INT.write(out, value.percent);
+                out.endObject();
+            }
+
+            @Override
+            public Authorizing read(ExtensibleObjectInput in) {
+                if (Codecs.isNull(in)) {
+                    return null;
+                }
+                Integer percent = null;
+                in.beginObject();
+                while (in.hasNext()) {
+                    switch (in.nextName()) {
+                    case "percent" -> percent = Codecs.INT.read(in);
+                    default -> in.skipValue();
+                    }
+                }
+                in.endObject();
+                return new Authorizing(percent);
             }
         };
     }

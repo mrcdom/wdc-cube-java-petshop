@@ -1,4 +1,4 @@
-package br.com.wdc.petshop.presentation;
+package br.com.wdc.petshop.api.impl;
 
 /**
  * The demo's pace: how long the waits it acts out take (the card issuer authorizing a payment). A test sets it to 0,

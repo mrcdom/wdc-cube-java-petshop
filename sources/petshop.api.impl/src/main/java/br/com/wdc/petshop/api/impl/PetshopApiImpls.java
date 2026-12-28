@@ -12,6 +12,7 @@ import br.com.wdc.framework.api.server.ApiAuthenticator;
 import br.com.wdc.framework.api.server.ApiLocales;
 import br.com.wdc.framework.api.server.ApiRegistry;
 import br.com.wdc.framework.api.server.LocalActionRunner;
+import br.com.wdc.framework.commons.concurrent.ProgressSink;
 import br.com.wdc.framework.auth.api.SessionApiImpls;
 import br.com.wdc.framework.commons.locale.ClientLocale;
 import br.com.wdc.framework.commons.util.Defer;
@@ -105,9 +106,18 @@ public final class PetshopApiImpls {
         return new ActionRunner() {
             @Override
             public <O> O run(ApiAction<O> action) {
+                return local().run(action);
+            }
+
+            /** The action's reports go on to the sink: the default would drop them. */
+            @Override
+            public <O, P> O run(ApiAction.Reporting<O, P> action, ProgressSink<? super P> progress) {
+                return local().run(action, progress);
+            }
+
+            private LocalActionRunner local() {
                 var registry = Objects.requireNonNull(REGISTRY.get(), "The pet shop's actions have not started");
-                return new LocalActionRunner(registry.invoker(), session, throughCodecs, clientAddress, locale).run(
-                        action);
+                return new LocalActionRunner(registry.invoker(), session, throughCodecs, clientAddress, locale);
             }
         };
     }

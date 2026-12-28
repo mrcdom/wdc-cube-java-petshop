@@ -6,6 +6,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.After;
@@ -17,30 +18,31 @@ import br.com.wdc.framework.api.ActionRunner;
 import br.com.wdc.framework.api.Api;
 import br.com.wdc.framework.api.ApiError;
 import br.com.wdc.framework.api.ApiException;
-import br.com.wdc.petshop.api.cash.CashMovementCreate;
 import br.com.wdc.petshop.api.cash.CashMovementCreate.NewMovement;
-import br.com.wdc.petshop.api.cash.CashRegisterClose;
+import br.com.wdc.petshop.api.cash.CashMovementCreate;
 import br.com.wdc.petshop.api.cash.CashRegisterClose.Closing;
-import br.com.wdc.petshop.api.cash.CashRegisterCreate;
+import br.com.wdc.petshop.api.cash.CashRegisterClose;
 import br.com.wdc.petshop.api.cash.CashRegisterCreate.NewRegister;
+import br.com.wdc.petshop.api.cash.CashRegisterCreate;
 import br.com.wdc.petshop.api.cash.CashRegisterGet;
 import br.com.wdc.petshop.api.cash.CashRegisterQuery;
-import br.com.wdc.petshop.api.cash.CashStructs;
 import br.com.wdc.petshop.api.cash.CashStructs.CashSummary;
-import br.com.wdc.petshop.api.catalog.ProductQuery;
+import br.com.wdc.petshop.api.cash.CashStructs;
 import br.com.wdc.petshop.api.catalog.ProductQuery.ProductRow;
+import br.com.wdc.petshop.api.catalog.ProductQuery;
 import br.com.wdc.petshop.api.customer.CustomerQuery;
-import br.com.wdc.petshop.api.sale.PaymentAuthorize;
+import br.com.wdc.petshop.api.impl.Pace;
 import br.com.wdc.petshop.api.sale.PaymentAuthorize.Payments;
-import br.com.wdc.petshop.api.sale.SaleCreate;
+import br.com.wdc.petshop.api.sale.PaymentAuthorize;
 import br.com.wdc.petshop.api.sale.SaleCreate.NewSale;
-import br.com.wdc.petshop.api.sale.SaleStructs;
+import br.com.wdc.petshop.api.sale.SaleCreate;
 import br.com.wdc.petshop.api.sale.SaleStructs.Payment;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleDetail;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleItemInput;
-import br.com.wdc.petshop.api.sale.SaleUpdate;
+import br.com.wdc.petshop.api.sale.SaleStructs;
 import br.com.wdc.petshop.api.sale.SaleUpdate.CustomerChoice;
 import br.com.wdc.petshop.api.sale.SaleUpdate.SaleChanges;
+import br.com.wdc.petshop.api.sale.SaleUpdate;
 import br.com.wdc.petshop.api.service.ServiceQuery;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServiceRow;
 import br.com.wdc.petshop.domain.customer.CustomerRepository;
@@ -64,10 +66,13 @@ public class PosCashActionsTest {
     @BeforeClass
     public static void startServer() throws Exception {
         server = new TestServer();
+        // the issuer's wait passes at once
+        Pace.set(0);
     }
 
     @AfterClass
     public static void stopServer() throws Exception {
+        Pace.set(1);
         server.close();
     }
 
@@ -403,5 +408,68 @@ public class PosCashActionsTest {
                 .balance()
                 .intValue());
         assertEquals(stock - 1, stockOf(product.id(), OTHER));
+    }
+
+    // :: The issuer's wait, reported
+
+    @Test
+    public void aCardPayment_reportsTheIssuersWait_inTheProcess_andOverRest() {
+        var ana = as("ana");
+        if (ana.run(new CashRegisterQuery().withUnitId(OTHER)
+                .withDate(java.time.LocalDate.now()
+                        .toString()))
+                .registers()
+                .isEmpty()) {
+            ana.run(new CashRegisterCreate().withRegister(new NewRegister(OTHER, 10_000)));
+        }
+        var product = productWithStock(ana, OTHER, 2);
+        // a total not ending in 13 cents: the card is not declined
+        var discount = product.price() % 100 == 13 ? 1 : null;
+        Pace.set(0.05);
+        try {
+            var local = draft(ana, OTHER, null);
+            var total = items(ana, local.sale()
+                    .id(), new SaleItemInput("PRODUCT", product.id(), 1, discount, null)).sale()
+                            .total();
+            var reports = new ArrayList<Integer>();
+            var paid = ana.run(new PaymentAuthorize().withSaleId(local.sale()
+                    .id())
+                    .withPayments(new Payments(List.of(new Payment("DEBIT", total, 1)))), report -> reports.add(report
+                            .percent()));
+            assertEquals("PAID", paid.sale()
+                    .sale()
+                    .status());
+            assertFalse(reports.isEmpty());
+            assertEquals("the wait's end", 100, reports.get(reports.size() - 1)
+                    .intValue());
+            for (var i = 1; i < reports.size(); i++) {
+                assertTrue(reports.toString(), reports.get(i - 1) <= reports.get(i));
+            }
+
+            // over REST the payment is a task the runner follows: its reports, merged, and the answer
+            var rest = server.clientSession();
+            try {
+                rest.signIn("ana", "petshop");
+                var sale = draft(rest.actions(), OTHER, null);
+                total = items(rest.actions(), sale.sale()
+                        .id(), new SaleItemInput("PRODUCT", product.id(), 1, discount, null)).sale()
+                                .total();
+                var followed = new ArrayList<Integer>();
+                var overRest = rest.actions()
+                        .run(new PaymentAuthorize().withSaleId(sale.sale()
+                                .id())
+                                .withPayments(new Payments(List.of(new Payment("CREDIT", total, 2)))),
+                                report -> followed.add(report.percent()));
+                assertEquals("PAID", overRest.sale()
+                        .sale()
+                        .status());
+                assertTrue(followed.toString(), followed.stream()
+                        .allMatch(percent -> percent >= 0 && percent <= 100));
+            } finally {
+                rest.signOut();
+            }
+        } finally {
+            Pace.set(0);
+        }
     }
 }
