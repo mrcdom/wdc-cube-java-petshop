@@ -37,7 +37,29 @@ export type MessageKey =
   | "apiError.cash.registerNotFound"
   | "apiError.cash.unitNotYours"
   | "apiError.cash.withdrawalTooHigh"
+  | "apiError.catalog.categoryEmpty"
+  | "apiError.catalog.categoryIdsRepeated"
+  | "apiError.catalog.categoryInUse"
+  | "apiError.catalog.categoryMissing"
+  | "apiError.catalog.categoryNotLeaf"
+  | "apiError.catalog.columnMissing"
+  | "apiError.catalog.cycle"
+  | "apiError.catalog.eanInvalid"
+  | "apiError.catalog.eanTaken"
+  | "apiError.catalog.fileEmpty"
+  | "apiError.catalog.invalidCategory"
+  | "apiError.catalog.invalidName"
+  | "apiError.catalog.invalidPrice"
+  | "apiError.catalog.nameEmpty"
+  | "apiError.catalog.parentMissing"
+  | "apiError.catalog.priceEmpty"
+  | "apiError.catalog.priceInvalid"
+  | "apiError.catalog.priceRange"
   | "apiError.catalog.productNotFound"
+  | "apiError.catalog.relationMissing"
+  | "apiError.catalog.skuMissing"
+  | "apiError.catalog.supplierMissing"
+  | "apiError.catalog.tagInvalid"
   | "apiError.customer.cepNotFound"
   | "apiError.customer.cpfTaken"
   | "apiError.customer.customerInUse"
@@ -1660,7 +1682,29 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "apiError.cash.registerNotFound": "Cash register does not exist.",
     "apiError.cash.unitNotYours": "The store is not one of yours.",
     "apiError.cash.withdrawalTooHigh": "The withdrawal exceeds the cash in the drawer.",
+    "apiError.catalog.categoryEmpty": "Empty category.",
+    "apiError.catalog.categoryIdsRepeated": "Repeated category ids.",
+    "apiError.catalog.categoryInUse": "Category {id} has products and cannot be removed.",
+    "apiError.catalog.categoryMissing": "Category does not exist.",
+    "apiError.catalog.categoryNotLeaf": "Choose a leaf category (without subcategories).",
+    "apiError.catalog.columnMissing": "Required column missing: {column}.",
+    "apiError.catalog.cycle": "Cycle in the category tree ({name}).",
+    "apiError.catalog.eanInvalid": "Invalid EAN-13.",
+    "apiError.catalog.eanTaken": "A product with this EAN already exists.",
+    "apiError.catalog.fileEmpty": "Empty file.",
+    "apiError.catalog.invalidCategory": "A category has a name of 1 to 60 letters, and its relations are \"is a\" or \"compatible with\".",
+    "apiError.catalog.invalidName": "The name has 1 to 120 letters.",
+    "apiError.catalog.invalidPrice": "Price and cost go from 0 to R$ 100,000.00.",
+    "apiError.catalog.nameEmpty": "Empty name.",
+    "apiError.catalog.parentMissing": "Parent category {id} does not exist.",
+    "apiError.catalog.priceEmpty": "Empty price.",
+    "apiError.catalog.priceInvalid": "Invalid price.",
+    "apiError.catalog.priceRange": "Invalid price range: the start is past the end.",
     "apiError.catalog.productNotFound": "Product not found.",
+    "apiError.catalog.relationMissing": "Relation to a nonexistent category ({id}).",
+    "apiError.catalog.skuMissing": "SKU {sku} does not exist.",
+    "apiError.catalog.supplierMissing": "Supplier does not exist.",
+    "apiError.catalog.tagInvalid": "Invalid tag: \"{tag}\" (use lowercase letters, numbers and hyphens).",
     "apiError.customer.cepNotFound": "The ZIP code (CEP) is not in the chain's ranges.",
     "apiError.customer.cpfTaken": "An owner with this CPF already exists.",
     "apiError.customer.customerInUse": "The owner has appointments or purchases on record and cannot be deleted.",
@@ -3273,7 +3317,29 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "apiError.cash.registerNotFound": "Cassa inesistente.",
     "apiError.cash.unitNotYours": "Il negozio non è uno dei tuoi.",
     "apiError.cash.withdrawalTooHigh": "Il prelievo supera il contante nel cassetto.",
+    "apiError.catalog.categoryEmpty": "Categoria vuota.",
+    "apiError.catalog.categoryIdsRepeated": "Id di categoria ripetuti.",
+    "apiError.catalog.categoryInUse": "La categoria {id} ha prodotti e non può essere rimossa.",
+    "apiError.catalog.categoryMissing": "Categoria inesistente.",
+    "apiError.catalog.categoryNotLeaf": "Scegli una categoria finale (senza sottocategorie).",
+    "apiError.catalog.columnMissing": "Colonna obbligatoria mancante: {column}.",
+    "apiError.catalog.cycle": "Ciclo nell’albero delle categorie ({name}).",
+    "apiError.catalog.eanInvalid": "EAN-13 non valido.",
+    "apiError.catalog.eanTaken": "Esiste già un prodotto con questo EAN.",
+    "apiError.catalog.fileEmpty": "File vuoto.",
+    "apiError.catalog.invalidCategory": "Una categoria ha un nome da 1 a 60 lettere, e le sue relazioni sono \"è un\" o \"compatibile con\".",
+    "apiError.catalog.invalidName": "Il nome ha da 1 a 120 lettere.",
+    "apiError.catalog.invalidPrice": "Prezzo e costo vanno da 0 a R$ 100.000,00.",
+    "apiError.catalog.nameEmpty": "Nome vuoto.",
+    "apiError.catalog.parentMissing": "La categoria padre {id} non esiste.",
+    "apiError.catalog.priceEmpty": "Prezzo vuoto.",
+    "apiError.catalog.priceInvalid": "Prezzo non valido.",
+    "apiError.catalog.priceRange": "Fascia di prezzo non valida: l’inizio supera la fine.",
     "apiError.catalog.productNotFound": "Prodotto non trovato.",
+    "apiError.catalog.relationMissing": "Relazione con una categoria inesistente ({id}).",
+    "apiError.catalog.skuMissing": "Lo SKU {sku} non esiste.",
+    "apiError.catalog.supplierMissing": "Fornitore inesistente.",
+    "apiError.catalog.tagInvalid": "Tag non valido: \"{tag}\" (usa lettere minuscole, numeri e trattino).",
     "apiError.customer.cepNotFound": "Il CAP (CEP) non è nelle zone della catena.",
     "apiError.customer.cpfTaken": "Esiste già un proprietario con questo CPF.",
     "apiError.customer.customerInUse": "Il proprietario ha appuntamenti o acquisti registrati e non può essere eliminato.",
@@ -4886,7 +4952,29 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "apiError.cash.registerNotFound": "Caixa inexistente.",
     "apiError.cash.unitNotYours": "A unidade não é uma das suas.",
     "apiError.cash.withdrawalTooHigh": "A sangria passa do dinheiro na gaveta.",
+    "apiError.catalog.categoryEmpty": "Categoria vazia.",
+    "apiError.catalog.categoryIdsRepeated": "Ids de categoria repetidos.",
+    "apiError.catalog.categoryInUse": "A categoria {id} tem produtos e não pode sair.",
+    "apiError.catalog.categoryMissing": "Categoria inexistente.",
+    "apiError.catalog.categoryNotLeaf": "Escolha uma categoria final (sem subcategorias).",
+    "apiError.catalog.columnMissing": "Coluna obrigatória ausente: {column}.",
+    "apiError.catalog.cycle": "Ciclo na árvore de categorias ({name}).",
+    "apiError.catalog.eanInvalid": "EAN-13 inválido.",
+    "apiError.catalog.eanTaken": "Já existe um produto com este EAN.",
+    "apiError.catalog.fileEmpty": "Arquivo vazio.",
+    "apiError.catalog.invalidCategory": "Uma categoria tem nome de 1 a 60 letras, e suas relações são \"é um\" ou \"compatível com\".",
+    "apiError.catalog.invalidName": "O nome tem de 1 a 120 letras.",
+    "apiError.catalog.invalidPrice": "Preço e custo vão de 0 a R$ 100.000,00.",
+    "apiError.catalog.nameEmpty": "Nome vazio.",
+    "apiError.catalog.parentMissing": "Categoria pai {id} não existe.",
+    "apiError.catalog.priceEmpty": "Preço vazio.",
+    "apiError.catalog.priceInvalid": "Preço inválido.",
+    "apiError.catalog.priceRange": "Faixa de preço inválida: o início passa do fim.",
     "apiError.catalog.productNotFound": "Produto não encontrado.",
+    "apiError.catalog.relationMissing": "Relação para categoria inexistente ({id}).",
+    "apiError.catalog.skuMissing": "SKU {sku} não existe.",
+    "apiError.catalog.supplierMissing": "Fornecedor inexistente.",
+    "apiError.catalog.tagInvalid": "Tag inválida: \"{tag}\" (use letras minúsculas, números e hífen).",
     "apiError.customer.cepNotFound": "O CEP não está nas faixas da rede.",
     "apiError.customer.cpfTaken": "Já existe um tutor com este CPF.",
     "apiError.customer.customerInUse": "O tutor tem atendimentos ou compras registrados e não pode ser excluído.",

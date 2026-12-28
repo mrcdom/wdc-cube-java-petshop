@@ -3,6 +3,7 @@ package br.com.wdc.petshop.domain.product;
 import java.util.concurrent.atomic.AtomicReference;
 
 import br.com.wdc.framework.domain.projection.ProjectionValues;
+import br.com.wdc.framework.domain.repository.DistinctValuesRepository;
 import br.com.wdc.framework.domain.repository.Repository;
 import br.com.wdc.petshop.domain.AmbientRepository;
 import br.com.wdc.petshop.domain.category.Category;
@@ -12,10 +13,12 @@ import br.com.wdc.petshop.domain.supplier.Supplier;
  * The products. The name and the line are translated. The tags are owned: an insert writes them, an update rewrites
  * them when projected and changed, a delete takes them along. The stock levels are a relation the stock writes; the
  * stock and the minimum are derived (read-only), summed over the ambient's stock unit (none: every unit). A delete
- * needs a criterion, and keeps a product that still has stock levels.
+ * needs a criterion, and keeps a product that still has stock levels. The distinct values of {@code name} (in the
+ * ambient's language), {@code sku}, {@code categoryId} (the products' own category) and {@code tags} (each tag of
+ * theirs) are read under a criteria: what the list's panel and its search box offer.
  */
-public interface ProductRepository
-        extends Repository<Product, ProductCriteria, Long>, AmbientRepository<ProductRepository> {
+public interface ProductRepository extends Repository<Product, ProductCriteria, Long>, AmbientRepository<ProductRepository>,
+        DistinctValuesRepository<ProductCriteria> {
 
     AtomicReference<ProductRepository> BEAN = new AtomicReference<>();
 

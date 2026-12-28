@@ -5,6 +5,7 @@ import static br.com.wdc.petshop.persistence.scheme.Tables.EN_CATEGORY;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_PRODUCT;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_PRODUCT_TAG;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_STOCK_LEVEL;
+import static br.com.wdc.petshop.persistence.scheme.Tables.EN_SUPPLIER;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -18,6 +19,7 @@ import org.jooq.SortField;
 import org.jooq.impl.DSL;
 
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
+import br.com.wdc.framework.domain.repository.DistinctValues;
 import br.com.wdc.framework.domain.repository.Repository;
 import br.com.wdc.framework.domain.repository.RowCap;
 import br.com.wdc.framework.jooq.CriterionTranslator;
@@ -137,6 +139,23 @@ public class ProductRepositoryImpl extends AmbientRepositoryImpl implements Prod
                 .otherwise(DSL.inline(StockStatus.OK.name()));
     }
 
+    /** The name of the product's category, in the ambient's language. */
+    static Field<String> categoryNameOf(EnProduct t, QueryContext ctx) {
+        var c = EN_CATEGORY.as("order_c");
+        return DSL.field(DSL.select(CategoryRepositoryImpl.nameOf(c)
+                .read(ctx))
+                .from(c)
+                .where(c.ID.eq(t.CATEGORY_ID)));
+    }
+
+    /** The name of the product's supplier. */
+    static Field<String> supplierNameOf(EnProduct t) {
+        var s = EN_SUPPLIER.as("order_s");
+        return DSL.field(DSL.select(s.NAME)
+                .from(s)
+                .where(s.ID.eq(t.SUPPLIER_ID)));
+    }
+
     /** The terms asked for, the tie broken by the key; by key when none is. */
     public static List<SortField<?>> orderingOf(EnProduct t, Object criteria, QueryContext ctx) {
         var fields = new ArrayList<SortField<?>>();
@@ -145,7 +164,11 @@ public class ProductRepositoryImpl extends AmbientRepositoryImpl implements Prod
                 var descending = term.descending();
                 fields.addAll(switch (term.field()) {
                 case ID -> TextOrder.plain(t.ID, descending);
+                case SKU -> TextOrder.plain(t.SKU, descending);
                 case NAME -> TextOrder.of(nameOf(t).read(ctx), ctx.ambient(PetshopAmbient.class), descending);
+                case CATEGORY_NAME -> TextOrder.of(categoryNameOf(t, ctx), ctx.ambient(PetshopAmbient.class),
+                        descending);
+                case SUPPLIER_NAME -> TextOrder.of(supplierNameOf(t), ctx.ambient(PetshopAmbient.class), descending);
                 case PRICE -> TextOrder.plain(t.PRICE, descending);
                 case COST -> TextOrder.plain(t.COST, descending);
                 case STOCK -> TextOrder.plain(stockOf(t, ctx), descending);
@@ -199,6 +222,54 @@ public class ProductRepositoryImpl extends AmbientRepositoryImpl implements Prod
                         step.offset(offset);
                     }
                 }));
+    }
+
+    /**
+     * {@code name} and {@code sku} as the mapping reads them; {@code categoryId} and {@code tags} grouped here (a key
+     * of a relation, the values of an owned list), by the same rule ({@link DistinctValues#answer}).
+     */
+    @Override
+    public DistinctValues distinctValues(String field, ProductCriteria criteria, DistinctValues.Options options) {
+        if ("name".equals(field) || "sku".equals(field)) {
+            return QUERY.withAmbient(ambient())
+                    .distinctValues(field, (t, ctx) -> new ApplyConditions(t, ctx).apply(criteria), options);
+        }
+        var checked = DistinctValues.check(options);
+        if (checked.text() != null || checked.label() != null) {
+            throw new InvalidRequestException("distinct values of en_product." + field + " take no text and no label");
+        }
+        var dsl = dsl();
+        var where = new ApplyConditions(EN_PRODUCT, queryContext(dsl)).apply(criteria);
+        var count = DSL.count();
+        var candidates = DistinctValues.candidates(checked.limit());
+        org.jooq.Result<? extends org.jooq.Record2<?, Integer>> rows;
+        if ("categoryId".equals(field)) {
+            rows = dsl.select(EN_PRODUCT.CATEGORY_ID, count)
+                    .from(EN_PRODUCT)
+                    .where(where)
+                    .groupBy(EN_PRODUCT.CATEGORY_ID)
+                    .orderBy(count.desc(), EN_PRODUCT.CATEGORY_ID)
+                    .limit(candidates)
+                    .fetch();
+        } else if ("tags".equals(field)) {
+            var g = EN_PRODUCT_TAG.as("values_tag");
+            rows = dsl.select(g.TAG, count)
+                    .from(g)
+                    .where(g.PRODUCT_ID.in(DSL.select(EN_PRODUCT.ID)
+                            .from(EN_PRODUCT)
+                            .where(where)))
+                    .groupBy(g.TAG)
+                    .orderBy(count.desc(), g.TAG)
+                    .limit(candidates)
+                    .fetch();
+        } else {
+            throw new InvalidRequestException("distinct values: en_product." + field + " is not read this way");
+        }
+        var values = rows.stream()
+                .filter(row -> checked.blank() || row.value1() != null)
+                .map(row -> new DistinctValues.Value(row.value1(), row.value2(), null))
+                .toList();
+        return DistinctValues.answer(values, checked, rows.size() >= candidates, false);
     }
 
     @Override

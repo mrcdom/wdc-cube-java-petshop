@@ -12,7 +12,7 @@ import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
 import br.com.wdc.petshop.api.catalog.ProductQuery;
-import br.com.wdc.petshop.api.catalog.ProductQuery.ProductRow;
+import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductRow;
 import br.com.wdc.petshop.api.sale.SaleCreate;
 import br.com.wdc.petshop.api.sale.SaleCreate.NewSale;
 import br.com.wdc.petshop.api.sale.SaleGet;

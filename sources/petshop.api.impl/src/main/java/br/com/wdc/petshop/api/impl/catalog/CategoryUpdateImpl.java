@@ -1,0 +1,176 @@
+package br.com.wdc.petshop.api.impl.catalog;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+
+import br.com.wdc.framework.api.ApiException;
+import br.com.wdc.framework.api.server.ApiContext;
+import br.com.wdc.framework.api.server.ApiImpl;
+import br.com.wdc.framework.domain.projection.ProjectionValues;
+import br.com.wdc.petshop.api.catalog.CatalogStructs;
+import br.com.wdc.petshop.api.catalog.CatalogStructs.CategoryFields;
+import br.com.wdc.petshop.api.catalog.CatalogStructs.CategoryRow;
+import br.com.wdc.petshop.api.catalog.CategoryQuery;
+import br.com.wdc.petshop.api.catalog.CategoryUpdate;
+import br.com.wdc.petshop.api.impl.PetshopAmbients;
+import br.com.wdc.petshop.domain.category.Category;
+import br.com.wdc.petshop.domain.category.CategoryAttribute;
+import br.com.wdc.petshop.domain.category.CategoryCriteria;
+import br.com.wdc.petshop.domain.category.CategoryRelation;
+import br.com.wdc.petshop.domain.category.CategoryRelationKind;
+import br.com.wdc.petshop.domain.category.CategoryRepository;
+
+/**
+ * Saves the whole category model, as the TypeScript pet shop does: each category's name (1 to 60, in the request's
+ * language), attributes and relations checked; the keys once; the parents and the relations' targets in the model; no
+ * cycle; no category with products left out. The new ones are written parents first, then every one's fields and
+ * relations, then the ones left out go, the deepest first.
+ */
+public final class CategoryUpdateImpl implements ApiImpl<CategoryUpdate, List<CategoryRow>> {
+
+    /** The longest name. */
+    static final int MAX_NAME = 60;
+
+    @Override
+    public List<CategoryRow> run(CategoryUpdate action, ApiContext context) {
+        context.requireRole(CategoryUpdate.ROLES);
+        var ambient = PetshopAmbients.of(context);
+        var model = action.model() == null || action.model()
+                .categories() == null ? List.<CategoryFields>of()
+                        : action.model()
+                                .categories();
+        var byId = check(model);
+        var before = Categories.read(ambient);
+        for (var category : before.all()) {
+            if (!byId.containsKey(category.id()) && category.productCount() != null && category.productCount() > 0) {
+                throw new ApiException(CatalogStructs.Error.CATEGORY_IN_USE, Map.of("id", String.valueOf(category
+                        .id())));
+            }
+        }
+        var repository = CategoryRepository.BEAN.get()
+                .with(ambient);
+        var depth = new HashMap<Long, Integer>();
+        model.forEach(fields -> depth.put(fields.id(), depthOf(fields.id(), byId)));
+        // the new ones, parents first, with no relations yet: their targets may be new too
+        model.stream()
+                .filter(fields -> before.of(fields.id()) == null)
+                .sorted(Comparator.comparingInt(fields -> depth.get(fields.id())))
+                .forEach(fields -> repository.insert(new Category().withId(fields.id())
+                        .withParent(fields.parentId() == null ? null : new Category().withId(fields.parentId()))
+                        .withName(fields.name()
+                                .strip())
+                        .withAttributes(List.of())
+                        .withRelations(List.of())));
+        var projection = projection();
+        for (var fields : model) {
+            var current = repository.fetchById(fields.id(), projection);
+            repository.update(beanOf(fields), current, projection);
+        }
+        // the ones left out, the deepest first: a child before its parent
+        var gone = before.all()
+                .stream()
+                .filter(category -> !byId.containsKey(category.id()))
+                .sorted(Comparator.comparingInt((Category category) -> before.pathOf(category.id())
+                        .size())
+                        .reversed())
+                .toList();
+        for (var category : gone) {
+            repository.delete(new CategoryCriteria().withCategoryId(category.id()));
+        }
+        var saved = new CategoryQueryImpl().run(new CategoryQuery(), context);
+        var order = new HashMap<Long, Integer>();
+        for (var i = 0; i < model.size(); i++) {
+            order.put(model.get(i)
+                    .id(), i);
+        }
+        return saved.stream()
+                .filter(row -> order.containsKey(row.id()))
+                .sorted(Comparator.comparingInt(row -> order.get(row.id())))
+                .toList();
+    }
+
+    /** The model checked: its categories by key. */
+    static Map<Long, CategoryFields> check(List<CategoryFields> model) {
+        var byId = new HashMap<Long, CategoryFields>();
+        for (var fields : model) {
+            var name = fields == null || fields.name() == null ? "" : fields.name()
+                    .strip();
+            if (fields == null || fields.id() == null || fields.id() < 1 || name.isEmpty() || name
+                    .length() > MAX_NAME) {
+                throw new ApiException(CatalogStructs.Error.INVALID_CATEGORY);
+            }
+            for (var relation : fields.relations() == null ? List.<CatalogStructs.Relation>of() : fields.relations()) {
+                if (relation == null || !CatalogStructs.RELATION_KINDS.contains(relation.kind())) {
+                    throw new ApiException(CatalogStructs.Error.INVALID_CATEGORY);
+                }
+            }
+            if (byId.put(fields.id(), fields) != null) {
+                throw new ApiException(CatalogStructs.Error.CATEGORY_IDS_REPEATED);
+            }
+        }
+        for (var fields : model) {
+            if (fields.parentId() != null && !byId.containsKey(fields.parentId())) {
+                throw new ApiException(CatalogStructs.Error.PARENT_MISSING, Map.of("id", String.valueOf(fields
+                        .parentId())));
+            }
+            for (var relation : fields.relations() == null ? List.<CatalogStructs.Relation>of() : fields.relations()) {
+                if (!byId.containsKey(relation.targetId())) {
+                    throw new ApiException(CatalogStructs.Error.RELATION_MISSING, Map.of("id", String.valueOf(relation
+                            .targetId())));
+                }
+            }
+            var seen = new HashSet<Long>();
+            for (var at = fields.id(); at != null; at = byId.get(at)
+                    .parentId()) {
+                if (!seen.add(at)) {
+                    throw new ApiException(CatalogStructs.Error.CYCLE, Map.of("name", fields.name()
+                            .strip()));
+                }
+            }
+        }
+        return byId;
+    }
+
+    private static int depthOf(Long id, Map<Long, CategoryFields> byId) {
+        var depth = 0;
+        for (var at = byId.get(id); at != null && at.parentId() != null; at = byId.get(at.parentId())) {
+            depth++;
+        }
+        return depth;
+    }
+
+    private static Category projection() {
+        var pv = ProjectionValues.INSTANCE;
+        return new Category().withId(pv.i64)
+                .withParent(new Category().withId(pv.i64))
+                .withName(pv.str)
+                .withAttributes(pv.singletonList(new CategoryAttribute().withName(pv.str), null))
+                .withRelations(pv.singletonList(new CategoryRelation().withKind(CategoryRelationKind.IS_A)
+                        .withTarget(new Category().withId(pv.i64)), null));
+    }
+
+    private static Category beanOf(CategoryFields fields) {
+        var attributes = new ArrayList<CategoryAttribute>();
+        for (var name : fields.attributes() == null ? List.<String>of() : fields.attributes()) {
+            if (name != null && !name.isBlank()) {
+                attributes.add(new CategoryAttribute().withName(name.strip()));
+            }
+        }
+        return new Category().withId(fields.id())
+                .withParent(fields.parentId() == null ? null : new Category().withId(fields.parentId()))
+                .withName(fields.name()
+                        .strip())
+                .withAttributes(List.copyOf(attributes))
+                .withRelations((fields.relations() == null ? List.<CatalogStructs.Relation>of() : fields.relations())
+                        .stream()
+                        .filter(Objects::nonNull)
+                        .map(relation -> new CategoryRelation().withKind(CategoryRelationKind.valueOf(relation.kind()))
+                                .withTarget(new Category().withId(relation.targetId())))
+                        .toList());
+    }
+}

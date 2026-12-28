@@ -8,6 +8,7 @@ import br.com.wdc.framework.commons.function.ThrowingConsumer;
 import br.com.wdc.framework.cube.AbstractPresenter;
 import br.com.wdc.framework.cube.ChildPresenter;
 import br.com.wdc.framework.cube.Delivery;
+import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductRow;
 import br.com.wdc.petshop.api.catalog.ProductQuery;
 import br.com.wdc.petshop.api.catalog.ProductQuery.ProductPage;
 import br.com.wdc.petshop.presentation.PetshopApplication;
@@ -52,7 +53,7 @@ public class ProductPickerPresenter
     private final Map<Long, ProductOption> offered = new HashMap<>();
 
     /** The rows the searches brought, by key: what an owner reads beyond the option (the cost). */
-    private final Map<Long, ProductQuery.ProductRow> rows = new HashMap<>();
+    private final Map<Long, ProductRow> rows = new HashMap<>();
 
     private final Delivery<Found> search = this.<Found>delivery(this::found, this::searchFailed)
             .complementary();
@@ -88,7 +89,7 @@ public class ProductPickerPresenter
     }
 
     /** The row a search brought for the product; {@code null} when none did. */
-    public ProductQuery.ProductRow rowOf(Long productId) {
+    public ProductRow rowOf(Long productId) {
         return productId == null ? null : this.rows.get(productId);
     }
 

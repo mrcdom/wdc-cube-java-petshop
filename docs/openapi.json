@@ -1143,6 +1143,108 @@
         "security" : [ {
           "bearer" : [ ]
         } ]
+      },
+      "put" : {
+        "tags" : [ "catalog" ],
+        "summary" : "Saves the category model (profile MANAGER)",
+        "operationId" : "CategoryUpdate",
+        "requestBody" : {
+          "description" : "The model",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CategoryModel"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CategoryRow"
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`catalog.INVALID_CATEGORY`: A category's name has 1 to 60 letters, a relation is IS_A or COMPATIBLE_WITH.\n\n`catalog.CATEGORY_IDS_REPEATED`: A category's key is repeated.\n\n`catalog.PARENT_MISSING`: A parent is not in the model.\n\n`catalog.RELATION_MISSING`: A relation's target is not in the model.\n\n`catalog.CYCLE`: The tree has a cycle.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`api.FORBIDDEN`: You may not do this.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "`catalog.CATEGORY_IN_USE`: A category with products stays.\n\n`api.IN_PROGRESS`: A copy of this request is still being carried out. Send it again later.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
       }
     },
     "/cep/{cep}" : {
@@ -3517,7 +3619,7 @@
     "/products" : {
       "get" : {
         "tags" : [ "catalog" ],
-        "summary" : "A page of products, by name",
+        "summary" : "A page of products, with the filters",
         "operationId" : "ProductQuery",
         "parameters" : [ {
           "name" : "q",
@@ -3529,11 +3631,62 @@
         }, {
           "name" : "unit",
           "in" : "query",
-          "description" : "The unit whose stock the rows show; every unit's, summed, when absent",
+          "description" : "The unit of the stock shown and filtered; every unit's, summed, when absent",
           "schema" : {
             "minimum" : 1,
             "type" : "integer",
             "format" : "int64"
+          }
+        }, {
+          "name" : "category",
+          "in" : "query",
+          "description" : "Only the category's and its descendants'",
+          "schema" : {
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "tags",
+          "in" : "query",
+          "description" : "Only the products with every tag",
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "name" : "priceMin",
+          "in" : "query",
+          "description" : "Only from this price, in cents",
+          "schema" : {
+            "minimum" : 0,
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "priceMax",
+          "in" : "query",
+          "description" : "Only up to this price, in cents",
+          "schema" : {
+            "minimum" : 0,
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "stock",
+          "in" : "query",
+          "description" : "Only this stock status: OK, LOW, OUT_OF_STOCK, or ALERT (low or out of stock)",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "active",
+          "in" : "query",
+          "description" : "Only the active (true) or the inactive (false); all when absent",
+          "schema" : {
+            "type" : "boolean"
           }
         }, {
           "name" : "supplier",
@@ -3545,11 +3698,28 @@
             "format" : "int64"
           }
         }, {
-          "name" : "active",
+          "name" : "name",
           "in" : "query",
-          "description" : "Only the active (true) or the inactive (false); all when absent",
+          "description" : "Only the products of exactly this name, as it reads in the request's language",
           "schema" : {
-            "type" : "boolean"
+            "type" : "string"
+          }
+        }, {
+          "name" : "sku",
+          "in" : "query",
+          "description" : "Only the product of exactly this SKU",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "sort",
+          "in" : "query",
+          "description" : "The order, each term field:asc or field:desc, the fields of SORT_FIELDS",
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
           }
         }, {
           "name" : "page",
@@ -3591,7 +3761,545 @@
             }
           },
           "400" : {
-            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "description" : "`catalog.PRICE_RANGE`: A price range's start is not past its end.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      },
+      "post" : {
+        "tags" : [ "catalog" ],
+        "summary" : "Registers a product (profile MANAGER)",
+        "operationId" : "ProductCreate",
+        "requestBody" : {
+          "description" : "What the registration writes",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ProductFields"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProductRow"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`catalog.INVALID_NAME`: A name has 1 to 120 letters.\n\n`catalog.INVALID_PRICE`: A price or cost is 0 to R$ 100,000.00.\n\n`catalog.CATEGORY_MISSING`: No such category.\n\n`catalog.CATEGORY_NOT_LEAF`: A product's category has no subcategories.\n\n`catalog.EAN_INVALID`: An EAN-13 with a wrong check digit.\n\n`catalog.SUPPLIER_MISSING`: No such supplier.\n\n`catalog.TAG_INVALID`: A tag has lowercase letters, digits, - and _.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`api.FORBIDDEN`: You may not do this.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "`catalog.EAN_TAKEN`: Another product has the EAN.\n\n`api.IN_PROGRESS`: A copy of this request is still being carried out. Send it again later.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/products/facets" : {
+      "get" : {
+        "tags" : [ "catalog" ],
+        "summary" : "The facets of the product list",
+        "operationId" : "ProductFacetsGet",
+        "parameters" : [ {
+          "name" : "q",
+          "in" : "query",
+          "description" : "The words to find, each in the name, the SKU, the EAN or the category, accents and case aside",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "unit",
+          "in" : "query",
+          "description" : "The unit of the stock shown and filtered; every unit's, summed, when absent",
+          "schema" : {
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "category",
+          "in" : "query",
+          "description" : "Only the category's and its descendants'",
+          "schema" : {
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "tags",
+          "in" : "query",
+          "description" : "Only the products with every tag",
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "name" : "priceMin",
+          "in" : "query",
+          "description" : "Only from this price, in cents",
+          "schema" : {
+            "minimum" : 0,
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "priceMax",
+          "in" : "query",
+          "description" : "Only up to this price, in cents",
+          "schema" : {
+            "minimum" : 0,
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "stock",
+          "in" : "query",
+          "description" : "Only this stock status: OK, LOW, OUT_OF_STOCK, or ALERT (low or out of stock)",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "active",
+          "in" : "query",
+          "description" : "Only the active (true) or the inactive (false); all when absent",
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "name" : "supplier",
+          "in" : "query",
+          "description" : "Only the supplier's products",
+          "schema" : {
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "name",
+          "in" : "query",
+          "description" : "Only the products of exactly this name, as it reads in the request's language",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "sku",
+          "in" : "query",
+          "description" : "Only the product of exactly this SKU",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProductFacets"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`catalog.PRICE_RANGE`: A price range's start is not past its end.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/products/import" : {
+      "post" : {
+        "tags" : [ "catalog" ],
+        "summary" : "Imports products from a spreadsheet (profile MANAGER)",
+        "operationId" : "ProductImport",
+        "parameters" : [ {
+          "name" : "Prefer",
+          "in" : "header",
+          "description" : "`respond-async` answers at once, `202`, with a task to follow at `Location`: its reports while it runs, then this answer",
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "respond-async" ]
+          }
+        } ],
+        "requestBody" : {
+          "description" : "The spreadsheet",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ImportFile"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ImportResult"
+                }
+              }
+            }
+          },
+          "202" : {
+            "description" : "Asked with `Prefer: respond-async`: the task to follow",
+            "headers" : {
+              "Location" : {
+                "description" : "Where the task is followed",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProductImportTask"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`catalog.FILE_EMPTY`: The spreadsheet is empty.\n\n`catalog.COLUMN_MISSING`: The spreadsheet lacks a column.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`api.FORBIDDEN`: You may not do this.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "`api.IN_PROGRESS`: A copy of this request is still being carried out. Send it again later.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/products/suggest" : {
+      "get" : {
+        "tags" : [ "catalog" ],
+        "summary" : "The suggestions of the product search box",
+        "operationId" : "ProductSuggest",
+        "parameters" : [ {
+          "name" : "q",
+          "in" : "query",
+          "description" : "The words to find, each in the name, the SKU, the EAN or the category, accents and case aside",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "unit",
+          "in" : "query",
+          "description" : "The unit of the stock shown and filtered; every unit's, summed, when absent",
+          "schema" : {
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "category",
+          "in" : "query",
+          "description" : "Only the category's and its descendants'",
+          "schema" : {
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "tags",
+          "in" : "query",
+          "description" : "Only the products with every tag",
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "name" : "priceMin",
+          "in" : "query",
+          "description" : "Only from this price, in cents",
+          "schema" : {
+            "minimum" : 0,
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "priceMax",
+          "in" : "query",
+          "description" : "Only up to this price, in cents",
+          "schema" : {
+            "minimum" : 0,
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "stock",
+          "in" : "query",
+          "description" : "Only this stock status: OK, LOW, OUT_OF_STOCK, or ALERT (low or out of stock)",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "active",
+          "in" : "query",
+          "description" : "Only the active (true) or the inactive (false); all when absent",
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "name" : "supplier",
+          "in" : "query",
+          "description" : "Only the supplier's products",
+          "schema" : {
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/Suggestion"
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`catalog.PRICE_RANGE`: A price range's start is not past its end.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -3692,6 +4400,233 @@
           },
           "404" : {
             "description" : "`catalog.PRODUCT_NOT_FOUND`: No such product.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      },
+      "put" : {
+        "tags" : [ "catalog" ],
+        "summary" : "Changes a product (profile MANAGER)",
+        "operationId" : "ProductUpdate",
+        "parameters" : [ {
+          "name" : "productId",
+          "in" : "path",
+          "description" : "The product",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "description" : "What the registration writes",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ProductFields"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProductRow"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`catalog.INVALID_NAME`: A name has 1 to 120 letters.\n\n`catalog.INVALID_PRICE`: A price or cost is 0 to R$ 100,000.00.\n\n`catalog.CATEGORY_MISSING`: No such category.\n\n`catalog.CATEGORY_NOT_LEAF`: A product's category has no subcategories.\n\n`catalog.EAN_INVALID`: An EAN-13 with a wrong check digit.\n\n`catalog.SUPPLIER_MISSING`: No such supplier.\n\n`catalog.TAG_INVALID`: A tag has lowercase letters, digits, - and _.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`api.FORBIDDEN`: You may not do this.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "`catalog.PRODUCT_NOT_FOUND`: No such product.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "`catalog.EAN_TAKEN`: Another product has the EAN.\n\n`api.IN_PROGRESS`: A copy of this request is still being carried out. Send it again later.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      },
+      "delete" : {
+        "tags" : [ "catalog" ],
+        "summary" : "Deletes a product (profile MANAGER)",
+        "operationId" : "ProductDelete",
+        "parameters" : [ {
+          "name" : "productId",
+          "in" : "path",
+          "description" : "The product",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Deleted"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`api.FORBIDDEN`: You may not do this.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "`catalog.PRODUCT_NOT_FOUND`: No such product.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "`api.IN_PROGRESS`: A copy of this request is still being carried out. Send it again later.",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -6763,6 +7698,69 @@
         } ]
       }
     },
+    "/tags" : {
+      "get" : {
+        "tags" : [ "catalog" ],
+        "summary" : "The tags in use",
+        "operationId" : "TagQuery",
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/TagCount"
+                  }
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
     "/tasks/{task}" : {
       "get" : {
         "tags" : [ "task" ],
@@ -6785,6 +7783,8 @@
               "application/json" : {
                 "schema" : {
                   "oneOf" : [ {
+                    "$ref" : "#/components/schemas/ProductImportTask"
+                  }, {
                     "$ref" : "#/components/schemas/PaymentAuthorizeTask"
                   } ]
                 }
@@ -7069,6 +8069,69 @@
           }
         },
         "description" : "A unit's cash register of a day, with the day's totals"
+      },
+      "CategoryCount" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "description" : "The category",
+            "format" : "int64"
+          },
+          "count" : {
+            "type" : "integer",
+            "description" : "Its own products, not its descendants'",
+            "format" : "int32"
+          }
+        },
+        "description" : "A category's own products"
+      },
+      "CategoryFields" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "description" : "Its key: a new one for a category the model adds",
+            "format" : "int64"
+          },
+          "parentId" : {
+            "type" : "integer",
+            "description" : "Its parent; null for a root",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "Its name, 1 to 60 letters, in the request's language"
+          },
+          "attributes" : {
+            "type" : "array",
+            "description" : "The attributes its products have",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "relations" : {
+            "type" : "array",
+            "description" : "Its relations, in their order",
+            "items" : {
+              "$ref" : "#/components/schemas/Relation"
+            }
+          }
+        },
+        "description" : "A category as the model saves it"
+      },
+      "CategoryModel" : {
+        "type" : "object",
+        "properties" : {
+          "categories" : {
+            "type" : "array",
+            "description" : "Every category; one left out is removed",
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryFields"
+            }
+          }
+        },
+        "description" : "The whole category model"
       },
       "CategoryRow" : {
         "type" : "object",
@@ -7435,6 +8498,16 @@
         },
         "description" : "A customer, with their unit's name, their pet count and their situation today"
       },
+      "Deleted" : {
+        "type" : "object",
+        "properties" : {
+          "deactivated" : {
+            "type" : "boolean",
+            "description" : "It had sales: it was only deactivated"
+          }
+        },
+        "description" : "What a product's deletion did"
+      },
       "FileSummary" : {
         "type" : "object",
         "properties" : {
@@ -7533,6 +8606,70 @@
           }
         },
         "description" : "A visit of one of the customer's pets"
+      },
+      "ImportError" : {
+        "type" : "object",
+        "properties" : {
+          "line" : {
+            "type" : "integer",
+            "description" : "Its number in the file, from 1",
+            "format" : "int32"
+          },
+          "message" : {
+            "type" : "string",
+            "description" : "Why, in the request's language"
+          }
+        },
+        "description" : "A line the import did not take"
+      },
+      "ImportFile" : {
+        "type" : "object",
+        "properties" : {
+          "csv" : {
+            "type" : "string",
+            "description" : "A header (sku;name;category;price;cost;supplier;ean;tags) and products"
+          }
+        },
+        "description" : "A spreadsheet of products"
+      },
+      "ImportProgress" : {
+        "type" : "object",
+        "properties" : {
+          "rows" : {
+            "type" : "integer",
+            "description" : "The lines done",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "description" : "The lines there are",
+            "format" : "int32"
+          }
+        },
+        "description" : "How far an import got: what it reports, line by line"
+      },
+      "ImportResult" : {
+        "type" : "object",
+        "properties" : {
+          "created" : {
+            "type" : "integer",
+            "description" : "The products it registered",
+            "format" : "int32"
+          },
+          "updated" : {
+            "type" : "integer",
+            "description" : "The products it changed",
+            "format" : "int32"
+          },
+          "errors" : {
+            "type" : "array",
+            "description" : "The lines it did not take",
+            "items" : {
+              "$ref" : "#/components/schemas/ImportError"
+            }
+          }
+        },
+        "description" : "What an import did"
       },
       "Inventory" : {
         "type" : "object",
@@ -8311,6 +9448,27 @@
         },
         "description" : "A pet, with its customer's, species' and breed's names"
       },
+      "PriceCount" : {
+        "type" : "object",
+        "properties" : {
+          "min" : {
+            "type" : "integer",
+            "description" : "From, in cents",
+            "format" : "int32"
+          },
+          "max" : {
+            "type" : "integer",
+            "description" : "To, in cents",
+            "format" : "int32"
+          },
+          "count" : {
+            "type" : "integer",
+            "description" : "Its products",
+            "format" : "int32"
+          }
+        },
+        "description" : "A price range's products"
+      },
       "PriceTable" : {
         "type" : "object",
         "properties" : {
@@ -8418,6 +9576,108 @@
         },
         "description" : "A product, with its category, supplier and stock at each unit"
       },
+      "ProductFacets" : {
+        "type" : "object",
+        "properties" : {
+          "total" : {
+            "type" : "integer",
+            "description" : "The products every filter selects",
+            "format" : "int32"
+          },
+          "categories" : {
+            "type" : "array",
+            "description" : "Each category's own products; one with none is absent",
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryCount"
+            }
+          },
+          "tags" : {
+            "type" : "array",
+            "description" : "Each tag's products, the most first; one with none is absent",
+            "items" : {
+              "$ref" : "#/components/schemas/TagCount"
+            }
+          },
+          "stock" : {
+            "type" : "array",
+            "description" : "Each stock filter's, in the order of STOCK_FILTERS",
+            "items" : {
+              "$ref" : "#/components/schemas/StockCount"
+            }
+          },
+          "prices" : {
+            "type" : "array",
+            "description" : "Each of the PRICE_BUCKETS, in its order",
+            "items" : {
+              "$ref" : "#/components/schemas/PriceCount"
+            }
+          }
+        },
+        "description" : "What each choice of the list's panel gives, each counted without its own filter"
+      },
+      "ProductFields" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "description" : "Its name, 1 to 120 letters, in the request's language"
+          },
+          "ean" : {
+            "type" : "string",
+            "description" : "Its barcode (EAN-13); empty for none"
+          },
+          "categoryId" : {
+            "type" : "integer",
+            "description" : "Its category: one with no subcategories",
+            "format" : "int64"
+          },
+          "supplierId" : {
+            "type" : "integer",
+            "description" : "Its supplier",
+            "format" : "int64"
+          },
+          "tags" : {
+            "type" : "array",
+            "description" : "Its tags: lowercase letters, digits, - and _, up to 32",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "price" : {
+            "type" : "integer",
+            "description" : "Its price, in cents, 0 to R$ 100,000.00",
+            "format" : "int32"
+          },
+          "cost" : {
+            "type" : "integer",
+            "description" : "Its cost, in cents, likewise",
+            "format" : "int32"
+          },
+          "active" : {
+            "type" : "boolean",
+            "description" : "Whether it is sold; true when absent"
+          }
+        },
+        "description" : "What a product's registration writes: every field"
+      },
+      "ProductImportTask" : {
+        "required" : [ "progress", "task" ],
+        "type" : "object",
+        "properties" : {
+          "task" : {
+            "type" : "string",
+            "description" : "The task's id"
+          },
+          "progress" : {
+            "description" : "How far the import got, line by line; null for none yet",
+            "nullable" : true,
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/ImportProgress"
+            } ]
+          }
+        },
+        "description" : "A task of ProductImport: its id, and its last report"
+      },
       "ProductLevel" : {
         "type" : "object",
         "properties" : {
@@ -8493,46 +9753,82 @@
           },
           "sku" : {
             "type" : "string",
-            "description" : "The SKU"
+            "description" : "Its SKU"
           },
           "ean" : {
             "type" : "string",
-            "description" : "The barcode (EAN-13); empty for none"
+            "description" : "Its barcode (EAN-13); empty for none"
           },
           "name" : {
             "type" : "string",
-            "description" : "The name, in the request's language"
+            "description" : "Its name, in the request's language"
+          },
+          "line" : {
+            "type" : "string",
+            "description" : "Its kind and brand, the short name; empty for none"
+          },
+          "categoryId" : {
+            "type" : "integer",
+            "description" : "Its category",
+            "format" : "int64"
+          },
+          "categoryName" : {
+            "type" : "string",
+            "description" : "Its category's name, in the request's language"
+          },
+          "categoryPath" : {
+            "type" : "array",
+            "description" : "The names from the root to its category",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "tags" : {
+            "type" : "array",
+            "description" : "Its tags",
+            "items" : {
+              "type" : "string"
+            }
           },
           "price" : {
             "type" : "integer",
-            "description" : "The price, in cents",
+            "description" : "Its price, in cents",
             "format" : "int32"
           },
           "cost" : {
             "type" : "integer",
-            "description" : "The cost, in cents",
+            "description" : "Its cost, in cents",
             "format" : "int32"
-          },
-          "stock" : {
-            "type" : "integer",
-            "description" : "The stock: of the unit asked, or of every unit",
-            "format" : "int32"
-          },
-          "active" : {
-            "type" : "boolean",
-            "description" : "Whether it is sold"
           },
           "supplierId" : {
             "type" : "integer",
             "description" : "Its supplier",
             "format" : "int64"
           },
-          "categoryName" : {
+          "supplierName" : {
             "type" : "string",
-            "description" : "Its category's name, in the request's language"
+            "description" : "Its supplier's name"
+          },
+          "active" : {
+            "type" : "boolean",
+            "description" : "Whether it is sold"
+          },
+          "stock" : {
+            "type" : "integer",
+            "description" : "Its stock at the unit asked for, or at every unit",
+            "format" : "int32"
+          },
+          "minimum" : {
+            "type" : "integer",
+            "description" : "Its minimum, likewise",
+            "format" : "int32"
+          },
+          "stockStatus" : {
+            "type" : "string",
+            "description" : "OK, LOW or OUT_OF_STOCK, likewise"
           }
         },
-        "description" : "A product as a list shows it"
+        "description" : "A product of the list, with its category, supplier and stock"
       },
       "Profile" : {
         "type" : "object",
@@ -9068,6 +10364,21 @@
         },
         "description" : "A species, with its breed and pet counts"
       },
+      "StockCount" : {
+        "type" : "object",
+        "properties" : {
+          "status" : {
+            "type" : "string",
+            "description" : "OK, LOW, OUT_OF_STOCK or ALERT"
+          },
+          "count" : {
+            "type" : "integer",
+            "description" : "Its products",
+            "format" : "int32"
+          }
+        },
+        "description" : "A stock filter's products"
+      },
       "StockRow" : {
         "type" : "object",
         "properties" : {
@@ -9146,6 +10457,25 @@
           }
         },
         "description" : "A product's stock at a unit, with the product's data"
+      },
+      "Suggestion" : {
+        "type" : "object",
+        "properties" : {
+          "kind" : {
+            "type" : "string",
+            "description" : "NAME or SKU"
+          },
+          "value" : {
+            "type" : "string",
+            "description" : "The name, in the request's language, or the SKU"
+          },
+          "count" : {
+            "type" : "integer",
+            "description" : "The products that hold it, under the filters",
+            "format" : "int32"
+          }
+        },
+        "description" : "What the search box suggests: a product's name or a SKU"
       },
       "SupplierFields" : {
         "type" : "object",
@@ -9241,6 +10571,21 @@
           }
         },
         "description" : "A supplier, with its product and open order counts"
+      },
+      "TagCount" : {
+        "type" : "object",
+        "properties" : {
+          "tag" : {
+            "type" : "string",
+            "description" : "The tag"
+          },
+          "count" : {
+            "type" : "integer",
+            "description" : "Its products",
+            "format" : "int32"
+          }
+        },
+        "description" : "A tag's products"
       },
       "Tokens" : {
         "type" : "object",

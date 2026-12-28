@@ -20,7 +20,7 @@ import br.com.wdc.framework.cube.ConfirmScope;
 import br.com.wdc.petshop.api.cash.CashRegisterCreate.NewRegister;
 import br.com.wdc.petshop.api.cash.CashRegisterCreate;
 import br.com.wdc.petshop.api.cash.CashRegisterQuery;
-import br.com.wdc.petshop.api.catalog.ProductQuery.ProductRow;
+import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductRow;
 import br.com.wdc.petshop.api.catalog.ProductQuery;
 import br.com.wdc.petshop.api.impl.Pace;
 import br.com.wdc.petshop.api.sale.SaleCreate.NewSale;

@@ -28,7 +28,7 @@ import br.com.wdc.petshop.api.cash.CashRegisterGet;
 import br.com.wdc.petshop.api.cash.CashRegisterQuery;
 import br.com.wdc.petshop.api.cash.CashStructs.CashSummary;
 import br.com.wdc.petshop.api.cash.CashStructs;
-import br.com.wdc.petshop.api.catalog.ProductQuery.ProductRow;
+import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductRow;
 import br.com.wdc.petshop.api.catalog.ProductQuery;
 import br.com.wdc.petshop.api.customer.CustomerQuery;
 import br.com.wdc.petshop.api.impl.Pace;

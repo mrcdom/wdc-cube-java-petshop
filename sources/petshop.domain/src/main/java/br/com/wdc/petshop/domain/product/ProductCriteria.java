@@ -250,8 +250,13 @@ public class ProductCriteria implements Criteria {
      */
     public enum Field {
         ID,
+        SKU,
         /** The name in the ambient's language, in its order; an empty one last. */
         NAME,
+        /** The category's name in the ambient's language, in its order. */
+        CATEGORY_NAME,
+        /** The supplier's name, in the ambient's order. */
+        SUPPLIER_NAME,
         PRICE,
         COST,
         /** The sum of the levels (of the ambient's stock unit). */

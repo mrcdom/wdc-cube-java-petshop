@@ -153,9 +153,119 @@ public final class Messages {
         return Message.of(PetshopMessages.API_ERROR_CASH_WITHDRAWAL_TOO_HIGH);
     }
 
+    /** Empty category. */
+    public static Message apiErrorCatalogCategoryEmpty() {
+        return Message.of(PetshopMessages.API_ERROR_CATALOG_CATEGORY_EMPTY);
+    }
+
+    /** Repeated category ids. */
+    public static Message apiErrorCatalogCategoryIdsRepeated() {
+        return Message.of(PetshopMessages.API_ERROR_CATALOG_CATEGORY_IDS_REPEATED);
+    }
+
+    /** Category &#123;id&#125; has products and cannot be removed. */
+    public static Message apiErrorCatalogCategoryInUse(Object id) {
+        return Message.of(PetshopMessages.API_ERROR_CATALOG_CATEGORY_IN_USE, "id", id);
+    }
+
+    /** Category does not exist. */
+    public static Message apiErrorCatalogCategoryMissing() {
+        return Message.of(PetshopMessages.API_ERROR_CATALOG_CATEGORY_MISSING);
+    }
+
+    /** Choose a leaf category (without subcategories). */
+    public static Message apiErrorCatalogCategoryNotLeaf() {
+        return Message.of(PetshopMessages.API_ERROR_CATALOG_CATEGORY_NOT_LEAF);
+    }
+
+    /** Required column missing: &#123;column&#125;. */
+    public static Message apiErrorCatalogColumnMissing(Object column) {
+        return Message.of(PetshopMessages.API_ERROR_CATALOG_COLUMN_MISSING, "column", column);
+    }
+
+    /** Cycle in the category tree (&#123;name&#125;). */
+    public static Message apiErrorCatalogCycle(Object name) {
+        return Message.of(PetshopMessages.API_ERROR_CATALOG_CYCLE, "name", name);
+    }
+
+    /** Invalid EAN-13. */
+    public static Message apiErrorCatalogEanInvalid() {
+        return Message.of(PetshopMessages.API_ERROR_CATALOG_EAN_INVALID);
+    }
+
+    /** A product with this EAN already exists. */
+    public static Message apiErrorCatalogEanTaken() {
+        return Message.of(PetshopMessages.API_ERROR_CATALOG_EAN_TAKEN);
+    }
+
+    /** Empty file. */
+    public static Message apiErrorCatalogFileEmpty() {
+        return Message.of(PetshopMessages.API_ERROR_CATALOG_FILE_EMPTY);
+    }
+
+    /** A category has a name of 1 to 60 letters, and its relations are "is a" or "compatible with". */
+    public static Message apiErrorCatalogInvalidCategory() {
+        return Message.of(PetshopMessages.API_ERROR_CATALOG_INVALID_CATEGORY);
+    }
+
+    /** The name has 1 to 120 letters. */
+    public static Message apiErrorCatalogInvalidName() {
+        return Message.of(PetshopMessages.API_ERROR_CATALOG_INVALID_NAME);
+    }
+
+    /** Price and cost go from 0 to R$ 100,000.00. */
+    public static Message apiErrorCatalogInvalidPrice() {
+        return Message.of(PetshopMessages.API_ERROR_CATALOG_INVALID_PRICE);
+    }
+
+    /** Empty name. */
+    public static Message apiErrorCatalogNameEmpty() {
+        return Message.of(PetshopMessages.API_ERROR_CATALOG_NAME_EMPTY);
+    }
+
+    /** Parent category &#123;id&#125; does not exist. */
+    public static Message apiErrorCatalogParentMissing(Object id) {
+        return Message.of(PetshopMessages.API_ERROR_CATALOG_PARENT_MISSING, "id", id);
+    }
+
+    /** Empty price. */
+    public static Message apiErrorCatalogPriceEmpty() {
+        return Message.of(PetshopMessages.API_ERROR_CATALOG_PRICE_EMPTY);
+    }
+
+    /** Invalid price. */
+    public static Message apiErrorCatalogPriceInvalid() {
+        return Message.of(PetshopMessages.API_ERROR_CATALOG_PRICE_INVALID);
+    }
+
+    /** Invalid price range: the start is past the end. */
+    public static Message apiErrorCatalogPriceRange() {
+        return Message.of(PetshopMessages.API_ERROR_CATALOG_PRICE_RANGE);
+    }
+
     /** Product not found. */
     public static Message apiErrorCatalogProductNotFound() {
         return Message.of(PetshopMessages.API_ERROR_CATALOG_PRODUCT_NOT_FOUND);
+    }
+
+    /** Relation to a nonexistent category (&#123;id&#125;). */
+    public static Message apiErrorCatalogRelationMissing(Object id) {
+        return Message.of(PetshopMessages.API_ERROR_CATALOG_RELATION_MISSING, "id", id);
+    }
+
+    /** SKU &#123;sku&#125; does not exist. */
+    public static Message apiErrorCatalogSkuMissing(Object sku) {
+        return Message.of(PetshopMessages.API_ERROR_CATALOG_SKU_MISSING, "sku", sku);
+    }
+
+    /** Supplier does not exist. */
+    public static Message apiErrorCatalogSupplierMissing() {
+        return Message.of(PetshopMessages.API_ERROR_CATALOG_SUPPLIER_MISSING);
+    }
+
+    /** Invalid tag: "&#123;tag&#125;" (use lowercase letters, numbers and hyphens). */
+    public static Message apiErrorCatalogTagInvalid(Object tag) {
+        return Message.of(PetshopMessages.API_ERROR_CATALOG_TAG_INVALID, "tag", tag);
     }
 
     /** The ZIP code (CEP) is not in the chain's ranges. */

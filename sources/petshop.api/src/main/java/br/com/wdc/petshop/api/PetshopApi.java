@@ -5,6 +5,7 @@ import java.util.stream.Stream;
 
 import br.com.wdc.framework.api.ActionContract;
 import br.com.wdc.framework.api.session.SessionApi;
+
 import br.com.wdc.petshop.api.account.PasswordRecover;
 import br.com.wdc.petshop.api.cash.CashMovementCreate;
 import br.com.wdc.petshop.api.cash.CashRegisterClose;
@@ -12,8 +13,16 @@ import br.com.wdc.petshop.api.cash.CashRegisterCreate;
 import br.com.wdc.petshop.api.cash.CashRegisterGet;
 import br.com.wdc.petshop.api.cash.CashRegisterQuery;
 import br.com.wdc.petshop.api.catalog.CategoryQuery;
+import br.com.wdc.petshop.api.catalog.CategoryUpdate;
+import br.com.wdc.petshop.api.catalog.ProductCreate;
+import br.com.wdc.petshop.api.catalog.ProductDelete;
+import br.com.wdc.petshop.api.catalog.ProductFacetsGet;
 import br.com.wdc.petshop.api.catalog.ProductGet;
+import br.com.wdc.petshop.api.catalog.ProductImport;
 import br.com.wdc.petshop.api.catalog.ProductQuery;
+import br.com.wdc.petshop.api.catalog.ProductSuggest;
+import br.com.wdc.petshop.api.catalog.ProductUpdate;
+import br.com.wdc.petshop.api.catalog.TagQuery;
 import br.com.wdc.petshop.api.customer.CepGet;
 import br.com.wdc.petshop.api.customer.CustomerCreate;
 import br.com.wdc.petshop.api.customer.CustomerDelete;
@@ -131,7 +140,15 @@ public final class PetshopApi {
             InventoryCreate.CONTRACT,
             StockLevelUpdate.CONTRACT,
             CategoryQuery.CONTRACT,
-            ProductGet.CONTRACT), SessionApi.ALL.stream())
+            ProductGet.CONTRACT,
+            ProductFacetsGet.CONTRACT,
+            ProductSuggest.CONTRACT,
+            TagQuery.CONTRACT,
+            ProductCreate.CONTRACT,
+            ProductUpdate.CONTRACT,
+            ProductDelete.CONTRACT,
+            ProductImport.CONTRACT,
+            CategoryUpdate.CONTRACT), SessionApi.ALL.stream())
             .<ActionContract<?, ?, ?>>map(contract -> contract)
             .toList();
 

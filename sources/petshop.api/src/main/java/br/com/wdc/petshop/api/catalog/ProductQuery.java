@@ -15,28 +15,33 @@ import br.com.wdc.framework.api.JsonCodec;
 import br.com.wdc.framework.api.ParamType;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
+import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductRow;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
- * A page of products, by name in the request's language: those every word of the search finds in their name, SKU,
- * EAN or category, of a supplier or of every one, active or not, with the stock of a unit or of every one. The list's
- * other filters and orders come with the products' screen (pet shop D30).
+ * A page of products: those the filters select, with their stock at a unit or at every unit, in the order asked (by
+ * name when none is).
  */
 public final class ProductQuery implements ApiAction<ProductQuery.Outcome> {
 
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
-    /** How many products a page has when the request does not say. */
+    /** How many rows a page has when the request does not say. */
     public static final int DEFAULT_SIZE = 25;
 
-    /** The most products a page has. */
+    /** The most rows a page has. */
     public static final int MAX_SIZE = 100;
+
+    /** The fields the list sorts by. */
+    public static final List<String> SORT_FIELDS = List.of("id", "sku", "name", "categoryName", "price", "cost",
+            "stock",
+            "supplierName", "active");
 
     /**
      * What it answers.
      *
-     * @param page   the page of products
+     * @param page the page of products
      * @param timing how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(ProductPage page, ApiTiming timing) {
@@ -46,55 +51,135 @@ public final class ProductQuery implements ApiAction<ProductQuery.Outcome> {
 
     private final Long unitId;
 
-    private final Long supplierId;
+    private final Long categoryId;
+
+    private final List<String> tags;
+
+    private final Integer priceMin;
+
+    private final Integer priceMax;
+
+    private final String stock;
 
     private final Boolean active;
+
+    private final Long supplierId;
+
+    private final String name;
+
+    private final String sku;
+
+    private final List<String> sort;
 
     private final Integer page;
 
     private final Integer size;
 
     public ProductQuery() {
-        this(null, null, null, null, null, null);
+        this(null, null, null, null, null, null, null, null, null, null, null, null, null, null);
     }
 
-    private ProductQuery(String search, Long unitId, Long supplierId, Boolean active, Integer page, Integer size) {
+    private ProductQuery(String search, Long unitId, Long categoryId, List<String> tags, Integer priceMin,
+            Integer priceMax, String stock, Boolean active, Long supplierId, String name, String sku,
+                    List<String> sort, Integer page, Integer size) {
         this.search = search;
         this.unitId = unitId;
-        this.supplierId = supplierId;
+        this.categoryId = categoryId;
+        this.tags = tags;
+        this.priceMin = priceMin;
+        this.priceMax = priceMax;
+        this.stock = stock;
         this.active = active;
+        this.supplierId = supplierId;
+        this.name = name;
+        this.sku = sku;
+        this.sort = sort;
         this.page = page;
         this.size = size;
     }
 
     /** The words to find, each in the name, the SKU, the EAN or the category, accents and case aside. */
     public ProductQuery withSearch(String search) {
-        return new ProductQuery(search, unitId, supplierId, active, page, size);
+        return new ProductQuery(search, unitId, categoryId, tags, priceMin, priceMax, stock, active, supplierId, name,
+                sku, sort, page, size);
     }
 
-    /** The unit whose stock the rows show; none: every unit's, summed. */
+    /** The unit of the stock shown and filtered; every unit's, summed, when absent. */
     public ProductQuery withUnitId(Long unitId) {
-        return new ProductQuery(search, unitId, supplierId, active, page, size);
+        return new ProductQuery(search, unitId, categoryId, tags, priceMin, priceMax, stock, active, supplierId, name,
+                sku, sort, page, size);
+    }
+
+    /** Only the category's and its descendants'. */
+    public ProductQuery withCategoryId(Long categoryId) {
+        return new ProductQuery(search, unitId, categoryId, tags, priceMin, priceMax, stock, active, supplierId, name,
+                sku, sort, page, size);
+    }
+
+    /** Only the products with every tag. */
+    public ProductQuery withTags(List<String> tags) {
+        return new ProductQuery(search, unitId, categoryId, tags, priceMin, priceMax, stock, active, supplierId, name,
+                sku, sort, page, size);
+    }
+
+    /** Only from this price, in cents. */
+    public ProductQuery withPriceMin(Integer priceMin) {
+        return new ProductQuery(search, unitId, categoryId, tags, priceMin, priceMax, stock, active, supplierId, name,
+                sku, sort, page, size);
+    }
+
+    /** Only up to this price, in cents. */
+    public ProductQuery withPriceMax(Integer priceMax) {
+        return new ProductQuery(search, unitId, categoryId, tags, priceMin, priceMax, stock, active, supplierId, name,
+                sku, sort, page, size);
+    }
+
+    /** Only this stock status: OK, LOW, OUT_OF_STOCK, or ALERT (low or out of stock). */
+    public ProductQuery withStock(String stock) {
+        return new ProductQuery(search, unitId, categoryId, tags, priceMin, priceMax, stock, active, supplierId, name,
+                sku, sort, page, size);
+    }
+
+    /** Only the active (true) or the inactive (false); all when absent. */
+    public ProductQuery withActive(Boolean active) {
+        return new ProductQuery(search, unitId, categoryId, tags, priceMin, priceMax, stock, active, supplierId, name,
+                sku, sort, page, size);
     }
 
     /** Only the supplier's products. */
     public ProductQuery withSupplierId(Long supplierId) {
-        return new ProductQuery(search, unitId, supplierId, active, page, size);
+        return new ProductQuery(search, unitId, categoryId, tags, priceMin, priceMax, stock, active, supplierId, name,
+                sku, sort, page, size);
     }
 
-    /** Only the active ({@code true}) or the inactive ({@code false}); none: all. */
-    public ProductQuery withActive(Boolean active) {
-        return new ProductQuery(search, unitId, supplierId, active, page, size);
+    /** Only the products of exactly this name, as it reads in the request's language. */
+    public ProductQuery withName(String name) {
+        return new ProductQuery(search, unitId, categoryId, tags, priceMin, priceMax, stock, active, supplierId, name,
+                sku, sort, page, size);
     }
 
-    /** The page, from 0; past the last, the last. */
+    /** Only the product of exactly this SKU. */
+    public ProductQuery withSku(String sku) {
+        return new ProductQuery(search, unitId, categoryId, tags, priceMin, priceMax, stock, active, supplierId, name,
+                sku, sort, page, size);
+    }
+
+    /** The order, each term field:asc or field:desc, the fields of SORT_FIELDS. */
+    public ProductQuery withSort(List<String> sort) {
+        return new ProductQuery(search, unitId, categoryId, tags, priceMin, priceMax, stock, active, supplierId, name,
+                sku, sort, page, size);
+    }
+
+    /** The page, from 0; past the last, the last; 0 when absent. */
     public ProductQuery withPage(Integer page) {
-        return new ProductQuery(search, unitId, supplierId, active, page, size);
+        return new ProductQuery(search, unitId, categoryId, tags, priceMin, priceMax, stock, active, supplierId, name,
+                sku, sort, page, size);
     }
 
-    /** How many products a page has. */
+    /** How many products a page has, 1 to 100; 25 when absent. */
     public ProductQuery withSize(Integer size) {
-        return new ProductQuery(search, unitId, supplierId, active, page, size);
+        return new ProductQuery(search, unitId, categoryId, tags, priceMin, priceMax, stock, active, supplierId, name,
+                sku, sort, page, size);
     }
 
     public String search() {
@@ -105,12 +190,44 @@ public final class ProductQuery implements ApiAction<ProductQuery.Outcome> {
         return unitId;
     }
 
-    public Long supplierId() {
-        return supplierId;
+    public Long categoryId() {
+        return categoryId;
+    }
+
+    public List<String> tags() {
+        return tags;
+    }
+
+    public Integer priceMin() {
+        return priceMin;
+    }
+
+    public Integer priceMax() {
+        return priceMax;
+    }
+
+    public String stock() {
+        return stock;
     }
 
     public Boolean active() {
         return active;
+    }
+
+    public Long supplierId() {
+        return supplierId;
+    }
+
+    public String name() {
+        return name;
+    }
+
+    public String sku() {
+        return sku;
+    }
+
+    public List<String> sort() {
+        return sort;
     }
 
     public Integer page() {
@@ -126,47 +243,81 @@ public final class ProductQuery implements ApiAction<ProductQuery.Outcome> {
         return CONTRACT;
     }
 
-    /** {@code GET /products?q=&unit=&supplier=&active=&page=&size=}. */
+    /** {@code GET /products}. */
     public static final class Contract extends ActionContract<ProductQuery, ProductPage, Outcome> {
 
         private final ActionParam<String> search = query("q", ParamType.STRING,
                 "The words to find, each in the name, the SKU, the EAN or the category, accents and case aside");
         private final ActionParam<Long> unitId = query("unit", ParamType.LONG,
-                "The unit whose stock the rows show; every unit's, summed, when absent").atLeast(1);
-        private final ActionParam<Long> supplierId = query("supplier", ParamType.LONG, "Only the supplier's products")
-                .atLeast(1);
+                "The unit of the stock shown and filtered; every unit's, summed, when absent").atLeast(1);
+        private final ActionParam<Long> categoryId = query("category", ParamType.LONG,
+                "Only the category's and its descendants'").atLeast(1);
+        private final ActionParam<List<String>> tags = queryList("tags", ParamType.STRING,
+                "Only the products with every tag");
+        private final ActionParam<Integer> priceMin = query("priceMin", ParamType.INT,
+                "Only from this price, in cents").atLeast(0);
+        private final ActionParam<Integer> priceMax = query("priceMax", ParamType.INT,
+                "Only up to this price, in cents").atLeast(0);
+        private final ActionParam<String> stock = query("stock", ParamType.STRING,
+                "Only this stock status: OK, LOW, OUT_OF_STOCK, or ALERT (low or out of stock)");
         private final ActionParam<Boolean> active = query("active", ParamType.BOOLEAN,
                 "Only the active (true) or the inactive (false); all when absent");
+        private final ActionParam<Long> supplierId = query("supplier", ParamType.LONG,
+                "Only the supplier's products").atLeast(1);
+        private final ActionParam<String> name = query("name", ParamType.STRING,
+                "Only the products of exactly this name, as it reads in the request's language");
+        private final ActionParam<String> sku = query("sku", ParamType.STRING, "Only the product of exactly this SKU");
+        private final ActionParam<List<String>> sort = queryList("sort", ParamType.STRING,
+                "The order, each term field:asc or field:desc, the fields of SORT_FIELDS");
         private final ActionParam<Integer> page = query("page", ParamType.INT,
                 "The page, from 0; past the last, the last; 0 when absent").atLeast(0);
         private final ActionParam<Integer> size = query("size", ParamType.INT,
-                "How many products a page has, 1 to " + MAX_SIZE + "; " + DEFAULT_SIZE + " when absent")
+                "How many products a page has, 1 to 100; 25 when absent")
                 .atLeast(1)
                 .atMost(MAX_SIZE);
 
         private Contract() {
-            super(HttpMethod.GET, "/products", "catalog", "A page of products, by name",
-                    ActionAnswer.of(ProductPage.CODEC, ProductPage.class));
+            super(HttpMethod.GET, "/products", "catalog",
+                    "A page of products, with the filters",
+                    ActionAnswer.of(ProductPage.CODEC, ProductPage.class),
+                    CatalogStructs.Error.PRICE_RANGE);
         }
 
         @Override
         protected void write(ActionRequest request, ProductQuery action) {
-            request.set(search, action.search());
-            request.set(unitId, action.unitId());
-            request.set(supplierId, action.supplierId());
-            request.set(active, action.active());
-            request.set(page, action.page());
-            request.set(size, action.size());
+            request.set(this.search, action.search());
+            request.set(this.unitId, action.unitId());
+            request.set(this.categoryId, action.categoryId());
+            request.set(this.tags, action.tags());
+            request.set(this.priceMin, action.priceMin());
+            request.set(this.priceMax, action.priceMax());
+            request.set(this.stock, action.stock());
+            request.set(this.active, action.active());
+            request.set(this.supplierId, action.supplierId());
+            request.set(this.name, action.name());
+            request.set(this.sku, action.sku());
+            request.set(this.sort, action.sort());
+            request.set(this.page, action.page());
+            request.set(this.size, action.size());
         }
 
         @Override
         protected ProductQuery read(ActionRequest request) {
-            return new ProductQuery().withSearch(request.get(search))
-                    .withUnitId(request.get(unitId))
-                    .withSupplierId(request.get(supplierId))
-                    .withActive(request.get(active))
-                    .withPage(request.get(page))
-                    .withSize(request.get(size));
+            return new ProductQuery()
+                    .withSearch(request.get(this.search))
+                    .withUnitId(request.get(this.unitId))
+                    .withCategoryId(request.get(this.categoryId))
+                    .withTags(request.get(this.tags))
+                    .withPriceMin(request.get(this.priceMin))
+                    .withPriceMax(request.get(this.priceMax))
+                    .withStock(request.get(this.stock))
+                    .withActive(request.get(this.active))
+                    .withSupplierId(request.get(this.supplierId))
+                    .withName(request.get(this.name))
+                    .withSku(request.get(this.sku))
+                    .withSort(request.get(this.sort))
+                    .withPage(request.get(this.page))
+                    .withSize(request.get(this.size));
         }
 
         @Override
@@ -230,101 +381,6 @@ public final class ProductQuery implements ApiAction<ProductQuery.Outcome> {
                 }
                 in.endObject();
                 return new ProductPage(items, page, totalPages, totalItems);
-            }
-        };
-    }
-
-    /**
-     * A product as a list shows it
-     *
-     * @param id the product's key
-     * @param sku the SKU
-     * @param ean the barcode (EAN-13); empty for none
-     * @param name the name, in the request's language
-     * @param price the price, in cents
-     * @param cost the cost, in cents
-     * @param stock the stock: of the unit asked, or of every unit
-     * @param active whether it is sold
-     * @param supplierId its supplier
-     * @param categoryName its category's name, in the request's language
-     */
-    @Schema(description = "A product as a list shows it")
-    public record ProductRow(
-            @Schema(description = "The product's key") Long id,
-            @Schema(description = "The SKU") String sku,
-            @Schema(description = "The barcode (EAN-13); empty for none") String ean,
-            @Schema(description = "The name, in the request's language") String name,
-            @Schema(description = "The price, in cents") Integer price,
-            @Schema(description = "The cost, in cents") Integer cost,
-            @Schema(description = "The stock: of the unit asked, or of every unit") Integer stock,
-            @Schema(description = "Whether it is sold") Boolean active,
-            @Schema(description = "Its supplier") Long supplierId,
-            @Schema(description = "Its category's name, in the request's language") String categoryName) {
-
-        public static final JsonCodec<ProductRow> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, ProductRow value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("id");
-                Codecs.LONG.write(out, value.id);
-                out.name("sku");
-                Codecs.STRING.write(out, value.sku);
-                out.name("ean");
-                Codecs.STRING.write(out, value.ean);
-                out.name("name");
-                Codecs.STRING.write(out, value.name);
-                out.name("price");
-                Codecs.INT.write(out, value.price);
-                out.name("cost");
-                Codecs.INT.write(out, value.cost);
-                out.name("stock");
-                Codecs.INT.write(out, value.stock);
-                out.name("active");
-                Codecs.BOOLEAN.write(out, value.active);
-                out.name("supplierId");
-                Codecs.LONG.write(out, value.supplierId);
-                out.name("categoryName");
-                Codecs.STRING.write(out, value.categoryName);
-                out.endObject();
-            }
-
-            @Override
-            public ProductRow read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Long id = null;
-                String sku = null;
-                String ean = null;
-                String name = null;
-                Integer price = null;
-                Integer cost = null;
-                Integer stock = null;
-                Boolean active = null;
-                Long supplierId = null;
-                String categoryName = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "id" -> id = Codecs.LONG.read(in);
-                    case "sku" -> sku = Codecs.STRING.read(in);
-                    case "ean" -> ean = Codecs.STRING.read(in);
-                    case "name" -> name = Codecs.STRING.read(in);
-                    case "price" -> price = Codecs.INT.read(in);
-                    case "cost" -> cost = Codecs.INT.read(in);
-                    case "stock" -> stock = Codecs.INT.read(in);
-                    case "active" -> active = Codecs.BOOLEAN.read(in);
-                    case "supplierId" -> supplierId = Codecs.LONG.read(in);
-                    case "categoryName" -> categoryName = Codecs.STRING.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new ProductRow(id, sku, ean, name, price, cost, stock, active, supplierId, categoryName);
             }
         };
     }
