@@ -96,6 +96,11 @@ curl localhost:8080/health/ready
   (`petshop_test_<random>`) and drop it at the end. `PETSHOP_TEST_PG_URL`, `PETSHOP_TEST_PG_USER` and
   `PETSHOP_TEST_PG_PASSWORD` point them elsewhere. Without a server they fail, and say how to start one; they are
   never skipped.
+- **End to end:** `cd sources/petshop.web && pnpm e2e` (Playwright, `e2e/`): the global setup starts the fat JAR on a
+  database of its own (`petshop_e2e_<random>`) and drops it after; it needs the Maven build and `pnpm build` first.
+  `PETSHOP_E2E_URL` points them at a running server instead.
+- **The demonstration's data again:** `./work/bin/restore-data.sh` (the server stopped; `--yes` skips the question), or
+  the JAR's `--restore-data` (`DBRestore`). A server's operation, never a screen's (D54).
 - **The web client:** `cd sources/petshop.web && pnpm install && pnpm build` (into `work/frontend/remote.web`, served
   at `/remote.web/`); `pnpm typecheck`; `pnpm dev` (port 5183, proxying `/api` and `/dispatcher` to
   `PETSHOP_SERVER`, `http://127.0.0.1:8080` by default). The bridges need the vendor clone's install:
