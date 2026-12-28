@@ -188,6 +188,7 @@ public final class PetshopMessages {
     public static final String BREEDS_IN_GROUP_VALUE = "breeds.inGroupValue";
     public static final String BREEDS_IN_SPECIES = "breeds.inSpecies";
     public static final String BREEDS_IN_SPECIES_VALUE = "breeds.inSpeciesValue";
+    public static final String BREEDS_LOAD_FAILED = "breeds.loadFailed";
     public static final String BREEDS_LOADING = "breeds.loading";
     public static final String BREEDS_PATH = "breeds.path";
     public static final String BREEDS_PETS = "breeds.pets";
@@ -1698,5052 +1699,10420 @@ public final class PetshopMessages {
     public static final String TOUR_START = "tour.start";
     public static final String TOUR_TITLE = "tour.title";
 
-    private static final Map<String, Map<String, String>> TEXTS = new HashMap<String, Map<String, String>>();
+    /** The first word of the keys of this catalog: a module's namespace is none of them. */
+    private static final String[] NAMESPACES = { "account", "apiError", "appearance", "breeds", "campaigns", "cash", "common", "components", "connection", "customers", "dashboard", "error", "format", "pets", "pos", "products", "profiles", "receipt", "reports", "root", "sales", "schedule", "sections", "services", "settings", "shell", "stock", "suppliers", "tour" };
 
-    static {
-        Map<String, String> enus = new HashMap<String, String>();
-        enus.put(ACCOUNT_BACK, "Back to sign in");
-        enus.put(ACCOUNT_DEMO_HINT, "Demo \u2014 password for everyone: <b>{password}</b>. Users: {users}.");
-        enus.put(ACCOUNT_FORGOT, "Forgot my password");
-        enus.put(ACCOUNT_FORGOT_SUBTITLE, "Enter your username to receive the instructions.");
-        enus.put(ACCOUNT_PASSWORD, "Password");
-        enus.put(ACCOUNT_SEND, "Send instructions");
-        enus.put(ACCOUNT_SENDING, "Sending\u2026");
-        enus.put(ACCOUNT_SENT, "If {login} exists, the instructions were sent to the registered e-mail (simulated).");
-        enus.put(ACCOUNT_SIGN_IN, "Sign in");
-        enus.put(ACCOUNT_SIGN_IN_SUBTITLE, "Store system. Sign in to continue.");
-        enus.put(ACCOUNT_SIGNING_IN, "Signing in\u2026");
-        enus.put(ACCOUNT_USER, "Username");
-        enus.put(API_ERROR_API_FORBIDDEN, "You may not do this.");
-        enus.put(API_ERROR_API_IN_PROGRESS, "This request is still being carried out. Try again in a moment.");
-        enus.put(API_ERROR_API_INTERNAL, "Something went wrong on the server.");
-        enus.put(API_ERROR_API_INVALID_INPUT, "The request has an invalid value.");
-        enus.put(API_ERROR_API_METHOD_NOT_ALLOWED, "The server does not take this request this way.");
-        enus.put(API_ERROR_API_NOT_FOUND, "The server does not know this request.");
-        enus.put(API_ERROR_API_SESSION_EXPIRED, "Your session ended. Sign in again to continue.");
-        enus.put(API_ERROR_API_TOO_MANY_REQUESTS, "Too many requests. Wait a moment and try again.");
-        enus.put(API_ERROR_API_UNAVAILABLE, "The service is unavailable now. Try again in a moment.");
-        enus.put(API_ERROR_CASH_ALREADY_CLOSED, "The cash register has already been closed.");
-        enus.put(API_ERROR_CASH_ALREADY_OPEN, "Today's cash register has already been opened at this store.");
-        enus.put(API_ERROR_CASH_DRAFT_SALES, "There {count, plural, one {is # draft sale} other {are # draft sales}}; finish them or send \"force\": true.");
-        enus.put(API_ERROR_CASH_INVALID_AMOUNT, "Invalid amount.");
-        enus.put(API_ERROR_CASH_REGISTER_NOT_FOUND, "Cash register does not exist.");
-        enus.put(API_ERROR_CASH_UNIT_NOT_YOURS, "The store is not one of yours.");
-        enus.put(API_ERROR_CASH_WITHDRAWAL_TOO_HIGH, "The withdrawal exceeds the cash in the drawer.");
-        enus.put(API_ERROR_CATALOG_CATEGORY_EMPTY, "Empty category.");
-        enus.put(API_ERROR_CATALOG_CATEGORY_IDS_REPEATED, "Repeated category ids.");
-        enus.put(API_ERROR_CATALOG_CATEGORY_IN_USE, "Category {id} has products and cannot be removed.");
-        enus.put(API_ERROR_CATALOG_CATEGORY_MISSING, "Category does not exist.");
-        enus.put(API_ERROR_CATALOG_CATEGORY_NOT_LEAF, "Choose a leaf category (without subcategories).");
-        enus.put(API_ERROR_CATALOG_COLUMN_MISSING, "Required column missing: {column}.");
-        enus.put(API_ERROR_CATALOG_CYCLE, "Cycle in the category tree ({name}).");
-        enus.put(API_ERROR_CATALOG_EAN_INVALID, "Invalid EAN-13.");
-        enus.put(API_ERROR_CATALOG_EAN_TAKEN, "A product with this EAN already exists.");
-        enus.put(API_ERROR_CATALOG_FILE_EMPTY, "Empty file.");
-        enus.put(API_ERROR_CATALOG_INVALID_CATEGORY, "A category has a name of 1 to 60 letters, and its relations are \"is a\" or \"compatible with\".");
-        enus.put(API_ERROR_CATALOG_INVALID_NAME, "The name has 1 to 120 letters.");
-        enus.put(API_ERROR_CATALOG_INVALID_PRICE, "Price and cost go from 0 to R$ 100,000.00.");
-        enus.put(API_ERROR_CATALOG_NAME_EMPTY, "Empty name.");
-        enus.put(API_ERROR_CATALOG_PARENT_MISSING, "Parent category {id} does not exist.");
-        enus.put(API_ERROR_CATALOG_PRICE_EMPTY, "Empty price.");
-        enus.put(API_ERROR_CATALOG_PRICE_INVALID, "Invalid price.");
-        enus.put(API_ERROR_CATALOG_PRICE_RANGE, "Invalid price range: the start is past the end.");
-        enus.put(API_ERROR_CATALOG_PRODUCT_NOT_FOUND, "Product not found.");
-        enus.put(API_ERROR_CATALOG_RELATION_MISSING, "Relation to a nonexistent category ({id}).");
-        enus.put(API_ERROR_CATALOG_SKU_MISSING, "SKU {sku} does not exist.");
-        enus.put(API_ERROR_CATALOG_SUPPLIER_MISSING, "Supplier does not exist.");
-        enus.put(API_ERROR_CATALOG_TAG_INVALID, "Invalid tag: \"{tag}\" (use lowercase letters, numbers and hyphens).");
-        enus.put(API_ERROR_CUSTOMER_CEP_NOT_FOUND, "The ZIP code (CEP) is not in the chain's ranges.");
-        enus.put(API_ERROR_CUSTOMER_CPF_TAKEN, "An owner with this CPF already exists.");
-        enus.put(API_ERROR_CUSTOMER_CUSTOMER_IN_USE, "The owner has appointments or purchases on record and cannot be deleted.");
-        enus.put(API_ERROR_CUSTOMER_CUSTOMER_NOT_FOUND, "Owner not found.");
-        enus.put(API_ERROR_CUSTOMER_INVALID_CEP, "ZIP code must have 8 digits.");
-        enus.put(API_ERROR_CUSTOMER_INVALID_CPF, "Invalid CPF.");
-        enus.put(API_ERROR_CUSTOMER_INVALID_EMAIL, "Email in the form name@domain.com.");
-        enus.put(API_ERROR_CUSTOMER_INVALID_NAME, "The name has 3 to 80 letters.");
-        enus.put(API_ERROR_CUSTOMER_INVALID_PHONE, "Invalid phone number: {phone}.");
-        enus.put(API_ERROR_CUSTOMER_PHONE_REQUIRED, "Enter at least one phone number.");
-        enus.put(API_ERROR_CUSTOMER_REFERRER_MISSING, "The referrer does not exist.");
-        enus.put(API_ERROR_CUSTOMER_UNIT_MISSING, "Store does not exist.");
-        enus.put(API_ERROR_FILE_BAD_TYPE, "File type not accepted: {type}.");
-        enus.put(API_ERROR_FILE_FILE_NOT_FOUND, "File not found.");
-        enus.put(API_ERROR_FILE_NO_FILE, "No file was sent.");
-        enus.put(API_ERROR_FILE_TOO_LARGE, "\"{name}\" exceeds 5 MB.");
-        enus.put(API_ERROR_PET_ATTACHMENT_MISSING, "Attachment {id} does not exist.");
-        enus.put(API_ERROR_PET_BREED_NOT_OF_SPECIES, "The breed does not belong to the chosen species.");
-        enus.put(API_ERROR_PET_CUSTOMER_MISSING, "Owner does not exist.");
-        enus.put(API_ERROR_PET_INVALID_BIRTH, "Birth date is in the future.");
-        enus.put(API_ERROR_PET_INVALID_NAME, "The name has 1 to 40 letters.");
-        enus.put(API_ERROR_PET_INVALID_NOTE, "The note is empty or too long.");
-        enus.put(API_ERROR_PET_INVALID_SEX, "Sex is male or female.");
-        enus.put(API_ERROR_PET_INVALID_SIZE, "Size is S, M, L or XL.");
-        enus.put(API_ERROR_PET_INVALID_VACCINE, "A vaccine has a name (up to 60 letters), a date and a batch of up to 30.");
-        enus.put(API_ERROR_PET_INVALID_WEIGHT, "A weighing has a date and 1 g to 200 kg.");
-        enus.put(API_ERROR_PET_PARENT_INVALID, "Invalid {parent, select, father {father} other {mother}}: must be a pet of the same species and of sex {sex}.");
-        enus.put(API_ERROR_PET_PET_IN_USE, "The pet has appointments on record and cannot be deleted.");
-        enus.put(API_ERROR_PET_PET_NOT_FOUND, "Pet not found.");
-        enus.put(API_ERROR_PET_PHOTO_NOT_OF_PET, "A photo does not belong to this pet.");
-        enus.put(API_ERROR_PET_SPECIES_MISSING, "Species does not exist.");
-        enus.put(API_ERROR_PET_TEXT_TOO_LONG, "{field, select, coat {The coat has up to 40 letters.} other {The allergies have up to 200 letters.}}");
-        enus.put(API_ERROR_PET_VACCINE_NEXT_BEFORE, "The next dose cannot be before the vaccination.");
-        enus.put(API_ERROR_PET_VACCINE_NOT_OF_PET, "Vaccine {id} does not belong to this pet.");
-        enus.put(API_ERROR_PET_VET_ONLY, "Only veterinarians write in the medical record.");
-        enus.put(API_ERROR_SALE_ALREADY_CANCELLED, "The sale is already cancelled.");
-        enus.put(API_ERROR_SALE_ALREADY_CLOSED, "The sale has already been paid or cancelled.");
-        enus.put(API_ERROR_SALE_CANCEL_MANAGER_ONLY, "Only the manager can cancel a paid sale.");
-        enus.put(API_ERROR_SALE_CARD_DECLINED, "Card declined by the issuer (simulation: amount ending in 13 cents).");
-        enus.put(API_ERROR_SALE_CREDIT_NEEDS_CUSTOMER, "A sale on store credit requires the customer.");
-        enus.put(API_ERROR_SALE_CUSTOMER_MISSING, "Customer does not exist.");
-        enus.put(API_ERROR_SALE_DISCOUNT_TOO_HIGH, "Discount is greater than the item amount.");
-        enus.put(API_ERROR_SALE_DRAFT_ONLY, "Only a draft sale can be changed.");
-        enus.put(API_ERROR_SALE_INSTALLMENTS_CREDIT, "Installments only with credit card.");
-        enus.put(API_ERROR_SALE_NO_ITEMS, "The sale has no items.");
-        enus.put(API_ERROR_SALE_PAYMENT_REQUIRED, "Enter the payment.");
-        enus.put(API_ERROR_SALE_PAYMENT_SUM, "The sum of the payments ({paid}) differs from the total ({total}).");
-        enus.put(API_ERROR_SALE_PRODUCT_MISSING, "Product does not exist or is inactive.");
-        enus.put(API_ERROR_SALE_REGISTER_CLOSED, "There is no open cash register today at this store. Open the cash register before receiving payments.");
-        enus.put(API_ERROR_SALE_SALE_NOT_FOUND, "Sale does not exist.");
-        enus.put(API_ERROR_SALE_SERVICE_MISSING, "Service does not exist.");
-        enus.put(API_ERROR_SALE_STOCK_SHORT, "Insufficient stock of \"{item}\" ({quantity} available).");
-        enus.put(API_ERROR_SALE_UNIT_NOT_YOURS, "The store is not one of yours.");
-        enus.put(API_ERROR_SERVICE_INVALID_CATEGORY, "Unknown service category.");
-        enus.put(API_ERROR_SERVICE_INVALID_COLOR, "A color is written #rrggbb.");
-        enus.put(API_ERROR_SERVICE_INVALID_MINUTES, "A service takes 5 to 720 minutes.");
-        enus.put(API_ERROR_SERVICE_INVALID_NAME, "The name has 1 to 60 letters.");
-        enus.put(API_ERROR_SERVICE_INVALID_PRICES, "Enter a price for each size, up to R$ 100,000.00.");
-        enus.put(API_ERROR_SERVICE_SERVICE_NOT_FOUND, "Service not found.");
-        enus.put(API_ERROR_SESSION_INVALID_CREDENTIALS, "The username or the password is wrong.");
-        enus.put(API_ERROR_STOCK_INVALID_LEVEL, "The minimum is not negative, the batch has up to 20 letters and the expiry is a date.");
-        enus.put(API_ERROR_STOCK_INVALID_QUANTITY, "Invalid quantity.");
-        enus.put(API_ERROR_STOCK_LEVEL_NOT_FOUND, "Stock not found.");
-        enus.put(API_ERROR_STOCK_NO_STOCK, "Product {id} has no stock at this store.");
-        enus.put(API_ERROR_STOCK_PRODUCT_NOT_FOUND, "Product not found.");
-        enus.put(API_ERROR_STOCK_QUANTITY_ZERO, "Quantity cannot be zero.");
-        enus.put(API_ERROR_STOCK_SHORT, "Insufficient stock ({quantity} available).");
-        enus.put(API_ERROR_STOCK_UNIT_NOT_YOURS, "The store is not one of yours.");
-        enus.put(API_ERROR_SUPPLIER_CNPJ_INVALID, "Invalid CNPJ.");
-        enus.put(API_ERROR_SUPPLIER_CNPJ_TAKEN, "A supplier with this CNPJ already exists.");
-        enus.put(API_ERROR_SUPPLIER_INVALID_CONTACT, "A contact has a name of 1 to 60 letters.");
-        enus.put(API_ERROR_SUPPLIER_INVALID_LEAD_DAYS, "The lead time is 0 to 120 days.");
-        enus.put(API_ERROR_SUPPLIER_INVALID_NAME, "The name has 1 to 80 letters.");
-        enus.put(API_ERROR_SUPPLIER_INVALID_QUANTITY, "A quantity is 1 to 100,000 and a cost is not negative.");
-        enus.put(API_ERROR_SUPPLIER_ORDER_BACK, "The order cannot go back to a previous status.");
-        enus.put(API_ERROR_SUPPLIER_ORDER_ITEMS, "Only a draft can have its items changed.");
-        enus.put(API_ERROR_SUPPLIER_ORDER_NOT_FOUND, "Purchase order does not exist.");
-        enus.put(API_ERROR_SUPPLIER_PRODUCT_MISSING, "Product does not exist.");
-        enus.put(API_ERROR_SUPPLIER_PRODUCT_NOT_OF_SUPPLIER, "\"{name}\" is not from this supplier.");
-        enus.put(API_ERROR_SUPPLIER_SUPPLIER_IN_USE, "The supplier has products or orders and cannot be deleted.");
-        enus.put(API_ERROR_SUPPLIER_SUPPLIER_NOT_FOUND, "Supplier does not exist.");
-        enus.put(API_ERROR_SUPPLIER_UNIT_MISSING, "The store is not one of yours.");
-        enus.put(API_ERROR_VISIT_CLOSED, "The store is closed on this day.");
-        enus.put(API_ERROR_VISIT_INVALID_NOTES, "Text too long.");
-        enus.put(API_ERROR_VISIT_INVALID_START, "Invalid start.");
-        enus.put(API_ERROR_VISIT_INVALID_STATUS, "Unknown status.");
-        enus.put(API_ERROR_VISIT_MIXED_PROFESSIONALS, "The chosen services are done by different professionals; schedule them separately.");
-        enus.put(API_ERROR_VISIT_MOVE_STATUS, "Only scheduled or confirmed appointments can be moved.");
-        enus.put(API_ERROR_VISIT_NOT_PROVIDED, "{professional} does not provide {service}.");
-        enus.put(API_ERROR_VISIT_NOT_WORKING, "{professional} does not work at this store on {date}.");
-        enus.put(API_ERROR_VISIT_OUTSIDE_HOURS, "Outside the store opening hours.");
-        enus.put(API_ERROR_VISIT_OVERLAP, "Conflict: {professional} already has an appointment from {start} to {end}.");
-        enus.put(API_ERROR_VISIT_PAST, "Cannot schedule in the past.");
-        enus.put(API_ERROR_VISIT_PET_MISSING, "Pet does not exist.");
-        enus.put(API_ERROR_VISIT_PROFESSIONAL_MISSING, "Professional does not exist.");
-        enus.put(API_ERROR_VISIT_RANGE_MAX, "Maximum range of {days} days.");
-        enus.put(API_ERROR_VISIT_RANGE_ORDER, "The end of the range is before its start.");
-        enus.put(API_ERROR_VISIT_SERVICE_MISSING, "Service does not exist.");
-        enus.put(API_ERROR_VISIT_SERVICE_REQUIRED, "Choose at least one service.");
-        enus.put(API_ERROR_VISIT_TRANSITION, "This appointment cannot go to that status.");
-        enus.put(API_ERROR_VISIT_UNIT_NOT_YOURS, "You do not work at this store.");
-        enus.put(API_ERROR_VISIT_VISIT_NOT_FOUND, "Appointment not found.");
-        enus.put(APPEARANCE_DENSITY_COMFORTABLE, "Comfortable (default)");
-        enus.put(APPEARANCE_DENSITY_COMPACT, "Compact");
-        enus.put(APPEARANCE_PX, "{size} px");
-        enus.put(APPEARANCE_THEME_DARK, "Dark");
-        enus.put(APPEARANCE_THEME_LIGHT, "Light (default)");
-        enus.put(APPEARANCE_THEME_SYSTEM, "System");
-        enus.put(APPEARANCE_THEME_FAMILY, "Theme default");
-        enus.put(APPEARANCE_THEME_FONT, "Theme default");
-        enus.put(BREEDS_CHART_LABEL, "Radial tree centered on {name}");
-        enus.put(BREEDS_FOCUS, "Breed in focus");
-        enus.put(BREEDS_GROUP, "Group");
-        enus.put(BREEDS_HINT, "Click a node to bring it to the center; the path above goes back.");
-        enus.put(BREEDS_IN_GROUP, "In the group");
-        enus.put(BREEDS_IN_GROUP_VALUE, "{pets} pets");
-        enus.put(BREEDS_IN_SPECIES, "In the species");
-        enus.put(BREEDS_IN_SPECIES_VALUE, "{share}% of pets");
-        enus.put(BREEDS_LOADING, "Loading breeds\u2026");
-        enus.put(BREEDS_PATH, "Path");
-        enus.put(BREEDS_PETS, "Registered pets");
-        enus.put(BREEDS_PICK, "Choose a breed in the tree or in the chart.");
-        enus.put(BREEDS_RETRY, "Try again");
-        enus.put(BREEDS_ROOT, "Species");
-        enus.put(BREEDS_SPECIES, "Species");
-        enus.put(BREEDS_SUMMARY, "{species} species, {breeds} breeds and {pets} registered pets");
-        enus.put(BREEDS_TITLE, "Breeds");
-        enus.put(BREEDS_TOOLTIP, "{name}: {pets} pets");
-        enus.put(BREEDS_TREE, "Species and breeds");
-        enus.put(CAMPAIGNS_AUDIENCE_ALL_OWNERS, "All owners");
-        enus.put(CAMPAIGNS_AUDIENCE_MARKETING_ONLY, "email opt-in only");
-        enus.put(CAMPAIGNS_AUDIENCE_UNIT, "store {id}");
-        enus.put(CAMPAIGNS_EDITOR_ALL_SPECIES, "All species");
-        enus.put(CAMPAIGNS_EDITOR_ALL_UNITS, "All stores");
-        enus.put(CAMPAIGNS_EDITOR_ANY_SITUATION, "Any status");
-        enus.put(CAMPAIGNS_EDITOR_AUDIENCE_TOTAL, "{count, plural, one {1 owner receives this campaign.} other {{total} owners receive this campaign.}}");
-        enus.put(CAMPAIGNS_EDITOR_BODY, "Email body");
-        enus.put(CAMPAIGNS_EDITOR_BODY_PLACEHOLDER, "Write the campaign email\u2026");
-        enus.put(CAMPAIGNS_EDITOR_CALCULATE, "Calculate");
-        enus.put(CAMPAIGNS_EDITOR_CALCULATING, "Calculating\u2026");
-        enus.put(CAMPAIGNS_EDITOR_CHOOSE_AUDIENCE, "Choose the audience and click Calculate.");
-        enus.put(CAMPAIGNS_EDITOR_CLOSE, "Close");
-        enus.put(CAMPAIGNS_EDITOR_COL_EMAIL, "Email");
-        enus.put(CAMPAIGNS_EDITOR_COL_OWNER, "Owner");
-        enus.put(CAMPAIGNS_EDITOR_COL_PETS, "Pets");
-        enus.put(CAMPAIGNS_EDITOR_COL_SITUATION, "Status");
-        enus.put(CAMPAIGNS_EDITOR_COL_TEST, "Test");
-        enus.put(CAMPAIGNS_EDITOR_COL_UNIT, "Store");
-        enus.put(CAMPAIGNS_EDITOR_CONFIRM_DELETE, "Confirm deletion");
-        enus.put(CAMPAIGNS_EDITOR_DELETE, "Delete");
-        enus.put(CAMPAIGNS_EDITOR_DELETE_QUESTION, "Delete the campaign \"{subject}\"?");
-        enus.put(CAMPAIGNS_EDITOR_DRAFT_SAVED, "Draft saved.");
-        enus.put(CAMPAIGNS_EDITOR_EMAIL, "Email");
-        enus.put(CAMPAIGNS_EDITOR_KEEP, "Keep");
-        enus.put(CAMPAIGNS_EDITOR_LOADING, "Loading\u2026");
-        enus.put(CAMPAIGNS_EDITOR_MARKETING, "Only those who accept emails");
-        enus.put(CAMPAIGNS_EDITOR_NEW_HTML, "<h2>Email title</h2><p>Write your message to the owners here.</p>");
-        enus.put(CAMPAIGNS_EDITOR_NEW_TITLE, "New campaign");
-        enus.put(CAMPAIGNS_EDITOR_OWNER_SITUATION, "Owner status");
-        enus.put(CAMPAIGNS_EDITOR_PICK_TEST, "Check in the sample who receives the test.");
-        enus.put(CAMPAIGNS_EDITOR_PREVIEW, "Email preview");
-        enus.put(CAMPAIGNS_EDITOR_READ_ONLY, "Campaign sent: read only.");
-        enus.put(CAMPAIGNS_EDITOR_SAMPLE, "Audience sample");
-        enus.put(CAMPAIGNS_EDITOR_SAMPLE_HINT, "Audience sample. Check who receives the test email.");
-        enus.put(CAMPAIGNS_EDITOR_SAVE_DRAFT, "Save draft");
-        enus.put(CAMPAIGNS_EDITOR_SAVE_FIRST, "Save the draft to calculate the audience.");
-        enus.put(CAMPAIGNS_EDITOR_SAVING, "Saving\u2026");
-        enus.put(CAMPAIGNS_EDITOR_SCHEDULE, "Schedule sending");
-        enus.put(CAMPAIGNS_EDITOR_SCHEDULED, "Campaign scheduled for {total} owners.");
-        enus.put(CAMPAIGNS_EDITOR_SEND_TEST, "Send test");
-        enus.put(CAMPAIGNS_EDITOR_SEND_TEST_HINT, "Check who receives the test in the Audience tab");
-        enus.put(CAMPAIGNS_EDITOR_SPECIES, "Species");
-        enus.put(CAMPAIGNS_EDITOR_SUBJECT, "Title");
-        enus.put(CAMPAIGNS_EDITOR_TAB_AUDIENCE, "Audience");
-        enus.put(CAMPAIGNS_EDITOR_TAB_CONTENT, "Content");
-        enus.put(CAMPAIGNS_EDITOR_TAB_PREVIEW, "Preview");
-        enus.put(CAMPAIGNS_EDITOR_TABS, "Campaign parts");
-        enus.put(CAMPAIGNS_EDITOR_TEST_FOR, "Send the test to {name}");
-        enus.put(CAMPAIGNS_EDITOR_TEST_SENT, "{count, plural, one {Test email sent to 1 owner (simulated).} other {Test email sent to # owners (simulated).}}");
-        enus.put(CAMPAIGNS_EDITOR_TITLE_OF, "Campaign: {title}");
-        enus.put(CAMPAIGNS_EDITOR_TITLE_TOO_SHORT, "Give the campaign a title (3 letters or more).");
-        enus.put(CAMPAIGNS_EDITOR_UNIT, "Store");
-        enus.put(CAMPAIGNS_LIST_COUNT, "{count, plural, one {1 campaign} other {# campaigns}}");
-        enus.put(CAMPAIGNS_LIST_EMPTY, "No campaigns with this status.");
-        enus.put(CAMPAIGNS_LIST_LOADING, "Loading\u2026");
-        enus.put(CAMPAIGNS_LIST_NEW_CAMPAIGN, "New campaign");
-        enus.put(CAMPAIGNS_LIST_PENDING_AUDIENCE, "audience calculated when scheduling");
-        enus.put(CAMPAIGNS_LIST_RECIPIENTS, "{count, plural, one {1 recipient} other {{total} recipients}}");
-        enus.put(CAMPAIGNS_LIST_RETRY, "Try again");
-        enus.put(CAMPAIGNS_LIST_STATUS_LABEL, "Status");
-        enus.put(CAMPAIGNS_SITUATION_ACTIVE, "Active");
-        enus.put(CAMPAIGNS_SITUATION_DEBTOR, "With outstanding balance");
-        enus.put(CAMPAIGNS_SITUATION_INACTIVE, "Inactive (no visit in 6 months)");
-        enus.put(CAMPAIGNS_SPECIES_BIRD, "Birds");
-        enus.put(CAMPAIGNS_SPECIES_CAT, "Cats");
-        enus.put(CAMPAIGNS_SPECIES_DOG, "Dogs");
-        enus.put(CAMPAIGNS_SPECIES_FISH, "Fish");
-        enus.put(CAMPAIGNS_SPECIES_REPTILE, "Reptiles");
-        enus.put(CAMPAIGNS_SPECIES_RODENT, "Rodents and rabbits");
-        enus.put(CAMPAIGNS_STATUS_DRAFT, "Draft");
-        enus.put(CAMPAIGNS_STATUS_SCHEDULED, "Scheduled");
-        enus.put(CAMPAIGNS_STATUS_SENT, "Sent");
-        enus.put(CAMPAIGNS_STATUS_FILTER_ALL, "All");
-        enus.put(CAMPAIGNS_STATUS_FILTER_DRAFT, "Drafts");
-        enus.put(CAMPAIGNS_STATUS_FILTER_SCHEDULED, "Scheduled");
-        enus.put(CAMPAIGNS_STATUS_FILTER_SENT, "Sent");
-        enus.put(CAMPAIGNS_TITLE, "Campaigns");
-        enus.put(CASH_BY_METHOD, "Received by method");
-        enus.put(CASH_CASH_SALES, "Cash sales");
-        enus.put(CASH_CLOSE_REGISTER, "Close the cash register");
-        enus.put(CASH_CLOSED, "Closed");
-        enus.put(CASH_CLOSING_ACK_FIRST, "Confirm the discrepancy before moving on.");
-        enus.put(CASH_CLOSING_ACKNOWLEDGE, "I checked the count and want to record the difference.");
-        enus.put(CASH_CLOSING_BACK, "Back");
-        enus.put(CASH_CLOSING_CLEAR, "Reset count");
-        enus.put(CASH_CLOSING_CLOSING, "Closing\u2026");
-        enus.put(CASH_CLOSING_COUNTED, "Counted");
-        enus.put(CASH_CLOSING_COUNTED_PREFIX, "Counted:");
-        enus.put(CASH_CLOSING_EXPECTED_DRAWER, "Expected in the drawer");
-        enus.put(CASH_CLOSING_FORCE, "Close anyway.");
-        enus.put(CASH_CLOSING_LOADING, "Loading\u2026");
-        enus.put(CASH_CLOSING_MATCHES, "The cash counted matches the expected amount.");
-        enus.put(CASH_CLOSING_MISSING, "{amount} short in the drawer.");
-        enus.put(CASH_CLOSING_NEXT, "Next");
-        enus.put(CASH_CLOSING_NO_REGISTER, "There is no open cash register today at this store: it was not opened or is already closed.");
-        enus.put(CASH_CLOSING_OTHER_METHODS, "Received by other methods");
-        enus.put(CASH_CLOSING_STEP_CHECK, "Check");
-        enus.put(CASH_CLOSING_STEP_CONFIRM, "Confirmation");
-        enus.put(CASH_CLOSING_STEP_COUNT, "Count");
-        enus.put(CASH_CLOSING_STEP_DIFFERENCE, "Discrepancy");
-        enus.put(CASH_CLOSING_STEPS_LABEL, "Closing steps");
-        enus.put(CASH_CLOSING_SURPLUS, "{amount} over in the drawer.");
-        enus.put(CASH_CLOSING_TITLE, "Cash register closing");
-        enus.put(CASH_COL_AMOUNT, "Amount");
-        enus.put(CASH_COL_COUNTED, "Counted");
-        enus.put(CASH_COL_DAY, "Day");
-        enus.put(CASH_COL_DIFFERENCE, "Difference");
-        enus.put(CASH_COL_EXPECTED, "Expected");
-        enus.put(CASH_COL_KIND, "Type");
-        enus.put(CASH_COL_NOTE, "Note");
-        enus.put(CASH_COL_OPENING, "Opening");
-        enus.put(CASH_COL_SALES, "Sales");
-        enus.put(CASH_COL_STATUS, "Status");
-        enus.put(CASH_COL_TIME, "Time");
-        enus.put(CASH_COUNTED_AT_CLOSING, "Counted at closing");
-        enus.put(CASH_DAY, "Day");
-        enus.put(CASH_DAY_STEPS, "Steps of the day");
-        enus.put(CASH_DIFFERENCE, "Difference");
-        enus.put(CASH_DRAWER, "Drawer");
-        enus.put(CASH_EXPECTED, "Expected");
-        enus.put(CASH_LAST30, "Last 30 days");
-        enus.put(CASH_MOVEMENT_TOP_UP, "Top-up");
-        enus.put(CASH_MOVEMENT_WITHDRAWAL, "Withdrawal");
-        enus.put(CASH_MOVEMENT_BUTTON, "Withdrawal / top-up");
-        enus.put(CASH_MOVEMENTS, "Withdrawals and top-ups");
-        enus.put(CASH_NO_DIFFERENCE, "no difference");
-        enus.put(CASH_NO_HISTORY, "No cash registers in recent days.");
-        enus.put(CASH_NO_MOVEMENTS, "No movements on this day.");
-        enus.put(CASH_OPEN, "Open");
-        enus.put(CASH_OPEN_REGISTER, "Open the cash register");
-        enus.put(CASH_OPENING, "Opening\u2026");
-        enus.put(CASH_OPENING_CHANGE, "Opening (change)");
-        enus.put(CASH_OPENING_REQUIRED, "Enter the opening amount (the change in the drawer).");
-        enus.put(CASH_OPENING_VALUE, "Opening amount (R$)");
-        enus.put(CASH_RETRY, "Try again");
-        enus.put(CASH_SALES, "{count, plural, one {# sale} other {# sales}}");
-        enus.put(CASH_STATUS_CLOSED, "Cash register closed");
-        enus.put(CASH_STATUS_NONE_THIS_DAY, "No cash register on this day");
-        enus.put(CASH_STATUS_NOT_OPEN_TODAY, "Cash register not opened yet today");
-        enus.put(CASH_STATUS_OPEN, "Cash register open");
-        enus.put(CASH_STEPS_CLOSE_CAPTION, "Close the cash register");
-        enus.put(CASH_STEPS_CLOSE_TEXT, "At the end of the day, count bills and coins and check them against the expected amount.");
-        enus.put(CASH_STEPS_OPEN_CAPTION, "Open the cash register");
-        enus.put(CASH_STEPS_OPEN_TEXT, "Count the change left in the drawer and enter the opening amount.");
-        enus.put(CASH_STEPS_RECEIVE_CAPTION, "Receive and move cash");
-        enus.put(CASH_STEPS_RECEIVE_TEXT, "POS sales come in here. Remove excess cash (withdrawal) or add change (top-up).");
-        enus.put(CASH_SUPPLIES, "Top-ups");
-        enus.put(CASH_TODAY, "{day} (today)");
-        enus.put(CASH_TODAY_BUTTON, "Today");
-        enus.put(CASH_TOTAL, "Total");
-        enus.put(CASH_WITHDRAWAL_AFTER, "After: {amount}");
-        enus.put(CASH_WITHDRAWAL_AMOUNT, "Amount (R$)");
-        enus.put(CASH_WITHDRAWAL_AMOUNT_PLACEHOLDER, "0.00");
-        enus.put(CASH_WITHDRAWAL_DRAWER, "In the drawer now: {amount}");
-        enus.put(CASH_WITHDRAWAL_KIND, "Type");
-        enus.put(CASH_WITHDRAWAL_KIND_SUPPLY, "Top-up (add change)");
-        enus.put(CASH_WITHDRAWAL_KIND_WITHDRAWAL, "Withdrawal (take out)");
-        enus.put(CASH_WITHDRAWAL_NO_REGISTER, "There is no open cash register today at this store.");
-        enus.put(CASH_WITHDRAWAL_NOTE, "Note");
-        enus.put(CASH_WITHDRAWAL_SAVE, "Save");
-        enus.put(CASH_WITHDRAWAL_SAVING, "Saving\u2026");
-        enus.put(CASH_WITHDRAWAL_TITLE, "Withdrawal or top-up");
-        enus.put(CASH_WITHDRAWAL_TOO_BIG, "The withdrawal exceeds the cash in the drawer.");
-        enus.put(CASH_WITHDRAWALS, "Withdrawals");
-        enus.put(COMMON_BRAND, "Patas & Cia");
-        enus.put(COMMON_CANCEL, "Cancel");
-        enus.put(COMMON_CLOSE, "Close");
-        enus.put(COMMON_NO, "no");
-        enus.put(COMMON_NOTICE, "Notice");
-        enus.put(COMMON_SAVE, "Save");
-        enus.put(COMMON_YES, "yes");
-        enus.put(COMPONENTS_ADDRESS_CEP, "ZIP code (CEP)");
-        enus.put(COMPONENTS_ADDRESS_CEP_DIGITS, "The ZIP code has 8 digits.");
-        enus.put(COMPONENTS_ADDRESS_CEP_NOT_FOUND, "ZIP code not found: check it or fill in the address by hand.");
-        enus.put(COMPONENTS_ADDRESS_COMPLEMENT, "Address line 2 ({length}/{max})");
-        enus.put(COMPONENTS_ADDRESS_COMPLEMENT_HINT, "apt, building, landmark");
-        enus.put(COMPONENTS_ADDRESS_DISTRICT, "Neighborhood");
-        enus.put(COMPONENTS_ADDRESS_LOOKING, "Looking up the ZIP code\u2026");
-        enus.put(COMPONENTS_ADDRESS_NUMBER, "Number");
-        enus.put(COMPONENTS_ADDRESS_NUMBER_REQUIRED, "Enter the number (or \"s/n\").");
-        enus.put(COMPONENTS_ADDRESS_STREET, "Street");
-        enus.put(COMPONENTS_ADDRESS_STREET_REQUIRED, "Enter the street.");
-        enus.put(COMPONENTS_CUSTOMER_PICKER_CAPTION, "Owner");
-        enus.put(COMPONENTS_CUSTOMER_PICKER_EMPTY, "name, CPF or phone");
-        enus.put(COMPONENTS_GRAPH_FIT, "Fit to screen");
-        enus.put(COMPONENTS_GRAPH_LINK, "Link");
-        enus.put(COMPONENTS_GRAPH_LINKING, "Linking\u2026");
-        enus.put(COMPONENTS_GRAPH_NEW_NAME, "New name");
-        enus.put(COMPONENTS_GRAPH_ZOOM_IN, "Zoom in");
-        enus.put(COMPONENTS_GRAPH_ZOOM_OUT, "Zoom out");
-        enus.put(COMPONENTS_PERIOD_ARIA, "Period");
-        enus.put(COMPONENTS_PERIOD_DAYS30, "Last 30 days");
-        enus.put(COMPONENTS_PERIOD_DAYS7, "Last 7 days");
-        enus.put(COMPONENTS_PERIOD_DAYS90, "Last 90 days");
-        enus.put(COMPONENTS_PERIOD_MONTH, "This month");
-        enus.put(COMPONENTS_PERIOD_MONTHS6, "Last 6 months");
-        enus.put(COMPONENTS_PERIOD_TODAY, "Today");
-        enus.put(COMPONENTS_PET_CARD_OWNER, "Owner: {name}");
-        enus.put(COMPONENTS_PRODUCT_PICKER_CAPTION, "Product");
-        enus.put(COMPONENTS_PRODUCT_PICKER_CHOSEN, "Selected: {label}");
-        enus.put(COMPONENTS_PRODUCT_PICKER_OPTION, "{sku} \u00b7 {name} \u00b7 {price} \u00b7 {stock} pcs");
-        enus.put(COMPONENTS_PRODUCT_PICKER_PLACEHOLDER, "Name, SKU or barcode");
-        enus.put(COMPONENTS_RICH_BOLD, "Bold");
-        enus.put(COMPONENTS_RICH_CLEAR_FORMAT, "Clear formatting");
-        enus.put(COMPONENTS_RICH_HEADING, "Heading");
-        enus.put(COMPONENTS_RICH_IMAGE, "Image (address)");
-        enus.put(COMPONENTS_RICH_IMAGE_PROMPT, "Image address");
-        enus.put(COMPONENTS_RICH_ITALIC, "Italic");
-        enus.put(COMPONENTS_RICH_LINK, "Link");
-        enus.put(COMPONENTS_RICH_LINK_PROMPT, "Link address");
-        enus.put(COMPONENTS_RICH_LIST, "List");
-        enus.put(COMPONENTS_RICH_ORDERED_LIST, "Numbered list");
-        enus.put(COMPONENTS_RICH_QUOTE, "Quote");
-        enus.put(COMPONENTS_RICH_SOURCE, "Show source (HTML)");
-        enus.put(COMPONENTS_RICH_STRIKE, "Strikethrough");
-        enus.put(COMPONENTS_RICH_TABLE, "3\u00d73 table");
-        enus.put(COMPONENTS_RICH_TEXT, "Text");
-        enus.put(COMPONENTS_RICH_TOOLBAR, "Formatting");
-        enus.put(COMPONENTS_RICH_UNDERLINE, "Underline");
-        enus.put(COMPONENTS_START_FAILED, "The pet shop could not start: {error}");
-        enus.put(COMPONENTS_START_IN_USE_TEXT, "The data lives in the browser itself and only one tab can use it at a time.");
-        enus.put(COMPONENTS_START_IN_USE_TITLE, "The pet shop is open in another tab");
-        enus.put(COMPONENTS_START_NO_SERVICE_WORKER, "This browser has no service worker support.");
-        enus.put(COMPONENTS_START_SW_NOT_CONTROLLING, "The service worker did not take over the page.");
-        enus.put(COMPONENTS_START_TAKEN_OVER_TEXT, "This tab closed the data so the other one can use it.");
-        enus.put(COMPONENTS_START_TAKEN_OVER_TITLE, "The pet shop moved to another tab");
-        enus.put(COMPONENTS_START_USE_HERE, "Use it in this tab");
-        enus.put(COMPONENTS_UI_CLEAR, "Clear");
-        enus.put(COMPONENTS_UI_EDIT_CELL, "{label}: {display}. Double-click to edit");
-        enus.put(COMPONENTS_UI_FILTER, "Filter");
-        enus.put(COMPONENTS_UI_FILTER_COLUMN, "Filter {column}");
-        enus.put(COMPONENTS_UI_FIRST_PAGE, "First page");
-        enus.put(COMPONENTS_UI_LAST_PAGE, "Last page");
-        enus.put(COMPONENTS_UI_LOADING, "Loading\u2026");
-        enus.put(COMPONENTS_UI_MAXIMUM, "Maximum");
-        enus.put(COMPONENTS_UI_MINIMUM, "Minimum");
-        enus.put(COMPONENTS_UI_NEXT_MONTH, "Next month");
-        enus.put(COMPONENTS_UI_NEXT_PAGE, "Next page");
-        enus.put(COMPONENTS_UI_NO_ROWS_PASS_FILTERS, "No rows match the filters.");
-        enus.put(COMPONENTS_UI_NO_VALUE, "(no value)");
-        enus.put(COMPONENTS_UI_NO_VIEW, "Could not open:");
-        enus.put(COMPONENTS_UI_NO_VIEW_FOR, "no view registered for {name}.");
-        enus.put(COMPONENTS_UI_NOT_FOUND, "Nothing found.");
-        enus.put(COMPONENTS_UI_OK, "OK");
-        enus.put(COMPONENTS_UI_PAGE_OF, "Page {page} of {pages}");
-        enus.put(COMPONENTS_UI_PAGE_RANGE, "{from}\u2013{to} of {total}");
-        enus.put(COMPONENTS_UI_PAGINATION, "Pagination");
-        enus.put(COMPONENTS_UI_PREVIOUS_MONTH, "Previous month");
-        enus.put(COMPONENTS_UI_PREVIOUS_PAGE, "Previous page");
-        enus.put(COMPONENTS_UI_RETRY, "Try again");
-        enus.put(COMPONENTS_UI_TOO_BIG, "Too large: {files}.");
-        enus.put(COMPONENTS_UI_TOTAL, "Total ({count})");
-        enus.put(CONNECTION_INSECURE_PAGE, "This page needs a secure connection (HTTPS) to work.");
-        enus.put(CONNECTION_NOT_CONNECTED, "Not connected.");
-        enus.put(CONNECTION_OUTDATED_PAGE, "This page is out of date. Reload it to continue.");
-        enus.put(CONNECTION_RECONNECTING_IN_MINUTES, "Reconnecting in {minutes,number} min {seconds,number} s\u2026");
-        enus.put(CONNECTION_RECONNECTING_IN_SECONDS, "Reconnecting in {seconds,number} s\u2026");
-        enus.put(CONNECTION_RECONNECTING_NOW, "Reconnecting now\u2026");
-        enus.put(CONNECTION_REPLACED_PAGE, "This page was opened in another tab or window. Reload it to continue here.");
-        enus.put(CONNECTION_RETRY_NOW, "Retry now");
-        enus.put(CONNECTION_STARTING, "Opening the store\u2026");
-        enus.put(CUSTOMERS_COLUMNS_BALANCE, "Balance");
-        enus.put(CUSTOMERS_COLUMNS_CPF, "CPF");
-        enus.put(CUSTOMERS_COLUMNS_EMAIL, "Email");
-        enus.put(CUSTOMERS_COLUMNS_NAME, "Name");
-        enus.put(CUSTOMERS_COLUMNS_PETS, "Pets");
-        enus.put(CUSTOMERS_COLUMNS_PHONE, "Phone");
-        enus.put(CUSTOMERS_COLUMNS_SITUATION, "Status");
-        enus.put(CUSTOMERS_COLUMNS_UNIT, "Store");
-        enus.put(CUSTOMERS_DELETE_CONFIRM, "Delete");
-        enus.put(CUSTOMERS_DELETE_DELETING, "Deleting\u2026");
-        enus.put(CUSTOMERS_DELETE_NOT_ALLOWED, "Your profile cannot delete owners.");
-        enus.put(CUSTOMERS_DELETE_QUESTION, "Delete {who}{pets, plural, =0 {} =1 { and their pet} other { and their # pets}}? The pets\u2019 vaccines and medical records are deleted too. This cannot be undone.");
-        enus.put(CUSTOMERS_DELETE_THIS_CUSTOMER, "this owner");
-        enus.put(CUSTOMERS_DELETE_TITLE, "Delete owner");
-        enus.put(CUSTOMERS_DETAIL_ACCEPTS_OFFERS, "Accepts offers");
-        enus.put(CUSTOMERS_DETAIL_BACK, "Back to list");
-        enus.put(CUSTOMERS_DETAIL_BALANCE, "Balance {amount}");
-        enus.put(CUSTOMERS_DETAIL_DELETE, "Delete");
-        enus.put(CUSTOMERS_DETAIL_LOAD_FAILED, "Could not load the owner. {reason}");
-        enus.put(CUSTOMERS_DETAIL_MISSING, "Owner not given in the address.");
-        enus.put(CUSTOMERS_DETAIL_NOT_FOUND, "This owner does not exist (maybe it was deleted).");
-        enus.put(CUSTOMERS_DETAIL_PET_ORIGIN, "Owner record");
-        enus.put(CUSTOMERS_DETAIL_SINCE, "customer since {date}");
-        enus.put(CUSTOMERS_DETAIL_TABS_DATA, "Details");
-        enus.put(CUSTOMERS_DETAIL_TABS_HISTORY, "History");
-        enus.put(CUSTOMERS_DETAIL_TABS_PETS, "Pets");
-        enus.put(CUSTOMERS_DETAIL_TABS_ARIA, "Record sections");
-        enus.put(CUSTOMERS_DETAIL_UNIT, "Store {name}");
-        enus.put(CUSTOMERS_FORM_ADDRESS, "Address");
-        enus.put(CUSTOMERS_FORM_CPF, "CPF");
-        enus.put(CUSTOMERS_FORM_CPF_INVALID, "Invalid CPF: check the digits.");
-        enus.put(CUSTOMERS_FORM_CPF_LENGTH, "The CPF has 11 digits.");
-        enus.put(CUSTOMERS_FORM_CPF_REQUIRED, "Enter the CPF.");
-        enus.put(CUSTOMERS_FORM_EMAIL, "Email");
-        enus.put(CUSTOMERS_FORM_EMAIL_INVALID, "Email in the form name@domain.com.");
-        enus.put(CUSTOMERS_FORM_FULL_NAME, "Full name");
-        enus.put(CUSTOMERS_FORM_IDENTIFICATION, "Identification");
-        enus.put(CUSTOMERS_FORM_MARKETING, "Accepts receiving offers");
-        enus.put(CUSTOMERS_FORM_NAME_REQUIRED, "Enter the name.");
-        enus.put(CUSTOMERS_FORM_NAME_SHORT, "The name has at least 3 letters.");
-        enus.put(CUSTOMERS_FORM_PHONE, "Phone");
-        enus.put(CUSTOMERS_FORM_PHONE2, "Other phone");
-        enus.put(CUSTOMERS_FORM_PHONE_INVALID, "Phone with area code: 10 or 11 digits.");
-        enus.put(CUSTOMERS_FORM_PHONE_REQUIRED, "Enter a phone number.");
-        enus.put(CUSTOMERS_FORM_REFERRED_BY, "Referred by");
-        enus.put(CUSTOMERS_FORM_REFERRER_EMPTY, "who referred them (optional)");
-        enus.put(CUSTOMERS_FORM_RELATIONSHIP, "Relationship");
-        enus.put(CUSTOMERS_FORM_UNIT, "Store");
-        enus.put(CUSTOMERS_HISTORY_COLUMNS_AMOUNT, "Amount");
-        enus.put(CUSTOMERS_HISTORY_COLUMNS_DATE, "Date");
-        enus.put(CUSTOMERS_HISTORY_COLUMNS_DESCRIPTION, "Description");
-        enus.put(CUSTOMERS_HISTORY_COLUMNS_KIND, "Type");
-        enus.put(CUSTOMERS_HISTORY_COLUMNS_SITUATION, "Status");
-        enus.put(CUSTOMERS_HISTORY_EMPTY, "No purchases or appointments.");
-        enus.put(CUSTOMERS_HISTORY_GRID_ARIA, "History");
-        enus.put(CUSTOMERS_HISTORY_ITEMS, "{count, plural, =1 {1 item} other {# items}}");
-        enus.put(CUSTOMERS_HISTORY_LAST_VISIT, "last appointment");
-        enus.put(CUSTOMERS_HISTORY_LOAD_FAILED, "Could not load the history. {reason}");
-        enus.put(CUSTOMERS_HISTORY_METHODS_CASH, "cash");
-        enus.put(CUSTOMERS_HISTORY_METHODS_CREDIT, "credit");
-        enus.put(CUSTOMERS_HISTORY_METHODS_DEBIT, "debit");
-        enus.put(CUSTOMERS_HISTORY_METHODS_ON_ACCOUNT, "on credit");
-        enus.put(CUSTOMERS_HISTORY_METHODS_PIX, "Pix");
-        enus.put(CUSTOMERS_HISTORY_SALE, "Purchase");
-        enus.put(CUSTOMERS_HISTORY_SALE_STATUS_CANCELLED, "Canceled");
-        enus.put(CUSTOMERS_HISTORY_SALE_STATUS_DRAFT, "Open");
-        enus.put(CUSTOMERS_HISTORY_SALE_STATUS_PAID, "Paid");
-        enus.put(CUSTOMERS_HISTORY_SPENT, "in paid purchases");
-        enus.put(CUSTOMERS_HISTORY_VISIT, "Appointment");
-        enus.put(CUSTOMERS_HISTORY_VISIT_STATUS_CANCELLED, "Canceled");
-        enus.put(CUSTOMERS_HISTORY_VISIT_STATUS_CONFIRMED, "Confirmed");
-        enus.put(CUSTOMERS_HISTORY_VISIT_STATUS_IN_PROGRESS, "In progress");
-        enus.put(CUSTOMERS_HISTORY_VISIT_STATUS_PICKED_UP, "Picked up");
-        enus.put(CUSTOMERS_HISTORY_VISIT_STATUS_READY, "Ready");
-        enus.put(CUSTOMERS_HISTORY_VISIT_STATUS_SCHEDULED, "Scheduled");
-        enus.put(CUSTOMERS_HISTORY_VISITS, "appointments");
-        enus.put(CUSTOMERS_LIST_ALL_STATUSES, "All statuses");
-        enus.put(CUSTOMERS_LIST_ALL_UNITS, "All stores");
-        enus.put(CUSTOMERS_LIST_CLEAR_FILTERS, "Clear filters");
-        enus.put(CUSTOMERS_LIST_COUNT, "{count, plural, =1 {1 owner} other {{total} owners}}");
-        enus.put(CUSTOMERS_LIST_EMPTY, "No owners registered.");
-        enus.put(CUSTOMERS_LIST_EMPTY_FILTERED, "No owners match these filters.");
-        enus.put(CUSTOMERS_LIST_GRID_ARIA, "Owners");
-        enus.put(CUSTOMERS_LIST_LOAD_FAILED, "Could not load the owners. {reason}");
-        enus.put(CUSTOMERS_LIST_NEW, "New owner");
-        enus.put(CUSTOMERS_LIST_ROW_HINT, "Click a row to open the record");
-        enus.put(CUSTOMERS_LIST_SEARCH_PLACEHOLDER, "Search by name, CPF, email or phone (Enter)");
-        enus.put(CUSTOMERS_LIST_STATUS_ARIA, "Status");
-        enus.put(CUSTOMERS_LIST_UNIT_ARIA, "Store");
-        enus.put(CUSTOMERS_LIST_WITH_COUNT, "{label} ({qty})");
-        enus.put(CUSTOMERS_LOADING, "Loading\u2026");
-        enus.put(CUSTOMERS_PETS_TAB_COUNT, "{count, plural, =0 {No pets} =1 {1 pet} other {# pets}}");
-        enus.put(CUSTOMERS_PETS_TAB_LOAD_FAILED, "Could not load the pets. {reason}");
-        enus.put(CUSTOMERS_PETS_TAB_NEW_PET, "Register pet");
-        enus.put(CUSTOMERS_RETRY, "Try again");
-        enus.put(CUSTOMERS_SAVING, "Saving\u2026");
-        enus.put(CUSTOMERS_SITUATIONS_ACTIVE, "Active");
-        enus.put(CUSTOMERS_SITUATIONS_DEBTOR, "In debt");
-        enus.put(CUSTOMERS_SITUATIONS_INACTIVE, "Inactive");
-        enus.put(CUSTOMERS_STATUSES_ACTIVE, "Active");
-        enus.put(CUSTOMERS_STATUSES_DEBTOR, "In debt");
-        enus.put(CUSTOMERS_STATUSES_INACTIVE, "Inactive");
-        enus.put(CUSTOMERS_TITLE, "Owners");
-        enus.put(DASHBOARD_ADD_CARD, "Add card");
-        enus.put(DASHBOARD_ALERTS_EXPIRING, "{count, plural, one {# batch expires within 30 days} other {# batches expire within 30 days}}");
-        enus.put(DASHBOARD_ALERTS_LOW_STOCK, "{count, plural, one {# product below minimum} other {# products below minimum}}");
-        enus.put(DASHBOARD_ALERTS_OK, "Stock is in order.");
-        enus.put(DASHBOARD_ALERTS_OPEN, "Open stock");
-        enus.put(DASHBOARD_CAMPAIGNS_CAROUSEL, "carousel");
-        enus.put(DASHBOARD_CAMPAIGNS_EMPTY, "No live campaigns.");
-        enus.put(DASHBOARD_CAMPAIGNS_SHOW, "Show {title}");
-        enus.put(DASHBOARD_CARDS_ALERTS, "Stock alerts");
-        enus.put(DASHBOARD_CARDS_CAMPAIGNS, "Live campaigns");
-        enus.put(DASHBOARD_CARDS_GOALS, "Monthly goal");
-        enus.put(DASHBOARD_CARDS_PRODUCTS, "Best sellers");
-        enus.put(DASHBOARD_CARDS_SALES, "Revenue");
-        enus.put(DASHBOARD_CARDS_SCHEDULE, "Today\u2019s appointments");
-        enus.put(DASHBOARD_EMPTY, "No cards on the dashboard. Use \"Add card\".");
-        enus.put(DASHBOARD_GOAL_ACHIEVED_OF, "{achieved} of {monthly}");
-        enus.put(DASHBOARD_GOAL_CONGRATS, "Congratulations, team!");
-        enus.put(DASHBOARD_GOAL_OF_GOAL, "{percent}% of goal");
-        enus.put(DASHBOARD_GOAL_REACHED, "Goal reached: {percent}%");
-        enus.put(DASHBOARD_GOAL_REMAINING, "{money} to go");
-        enus.put(DASHBOARD_LOADING, "Loading the indicators...");
-        enus.put(DASHBOARD_MOVE_DOWN, "Move {title} down");
-        enus.put(DASHBOARD_MOVE_UP, "Move {title} up");
-        enus.put(DASHBOARD_PRODUCTS_EMPTY, "No sales in the period.");
-        enus.put(DASHBOARD_PRODUCTS_HINT, "{name}: {quantity} units \u00b7 {money}");
-        enus.put(DASHBOARD_REMOVE, "Remove {title} from the dashboard");
-        enus.put(DASHBOARD_RESET_CARDS, "Restore cards");
-        enus.put(DASHBOARD_RETRY, "Try again");
-        enus.put(DASHBOARD_SALES_ARIA, "Daily revenue, {period}: {total}");
-        enus.put(DASHBOARD_SALES_HINT, "{label}: {money} in {count, plural, one {# sale} other {# sales}}");
-        enus.put(DASHBOARD_SALES_OPEN, "See sales");
-        enus.put(DASHBOARD_SALES_THOUSANDS, "{value}K");
-        enus.put(DASHBOARD_SALES_TICKET, "average ticket");
-        enus.put(DASHBOARD_SALES_TODAY, "today, in {count} sales");
-        enus.put(DASHBOARD_SCHEDULE_NEXT, "Next");
-        enus.put(DASHBOARD_SCHEDULE_NOTHING_MORE, "Nothing else today.");
-        enus.put(DASHBOARD_SCHEDULE_OCCUPANCY, "occupancy");
-        enus.put(DASHBOARD_SCHEDULE_OCCUPANCY_ARIA, "Staff occupancy: {percent}%");
-        enus.put(DASHBOARD_SCHEDULE_OPEN, "Open the schedule");
-        enus.put(DASHBOARD_SCHEDULE_STATUS, "{done} done \u00b7 {inProgress} in progress \u00b7 {upcoming} upcoming \u00b7 {cancelled} canceled");
-        enus.put(DASHBOARD_SCHEDULE_TOTAL, "{count} appointments");
-        enus.put(DASHBOARD_SUBTITLE, "Indicators for {date}");
-        enus.put(DASHBOARD_TITLE, "Dashboard");
-        enus.put(ERROR_CONNECTION, "Could not reach the server. Check your connection.");
-        enus.put(ERROR_DATABASE_OFFLINE, "The database is offline. Wait a moment and try again.");
-        enus.put(ERROR_SIGNIN_SESSION_ENDED, "Your session ended. Sign in again to continue.");
-        enus.put(ERROR_SIGNIN_TOO_MANY, "Too many failed sign-ins. Try again later.");
-        enus.put(ERROR_SIGNIN_TOO_MANY_SECONDS, "Too many failed sign-ins. Try again in {seconds,number} s.");
-        enus.put(ERROR_SIGNIN_UNRECOGNIZED, "Username or password not recognized.");
-        enus.put(ERROR_UNEXPECTED, "An unexpected error occurred.");
-        enus.put(ERROR_UNEXPECTED_WITH_CAUSE, "An unexpected error occurred: {cause}");
-        enus.put(FORMAT_DATE, "MM/dd/yyyy");
-        enus.put(FORMAT_DATE_TIME, "MM/dd/yyyy h:mm a");
-        enus.put(FORMAT_DAYS, "{count, plural, one {# day} other {# days}}");
-        enus.put(FORMAT_DECIMAL_SEPARATOR, ".");
-        enus.put(FORMAT_GROUP_SEPARATOR, ",");
-        enus.put(FORMAT_MONTHS, "{count, plural, one {# month} other {# months}}");
-        enus.put(FORMAT_RANGE, "{min} to {max}");
-        enus.put(FORMAT_YEARS, "{count, plural, one {# year} other {# years}}");
-        enus.put(PETS_AGE_UNKNOWN, "unknown age");
-        enus.put(PETS_DATA_ALLERGIES, "Allergies and care ({count}/{max})");
-        enus.put(PETS_DATA_BIRTH, "Birth");
-        enus.put(PETS_DATA_BIRTH_FUTURE, "The birth date cannot be in the future.");
-        enus.put(PETS_DATA_BREED, "Breed");
-        enus.put(PETS_DATA_BREED_LOADING, "Breed (loading\u2026)");
-        enus.put(PETS_DATA_CHOOSE, "Choose");
-        enus.put(PETS_DATA_COAT, "Coat");
-        enus.put(PETS_DATA_IDENTIFICATION, "Identification");
-        enus.put(PETS_DATA_NAME, "Name");
-        enus.put(PETS_DATA_NAME_REQUIRED, "Enter the pet\u2019s name.");
-        enus.put(PETS_DATA_NEUTERED, "Neutered");
-        enus.put(PETS_DATA_NO_BREED, "Mixed breed");
-        enus.put(PETS_DATA_OWNER, "Owner");
-        enus.put(PETS_DATA_OWNER_REQUIRED, "Choose the owner.");
-        enus.put(PETS_DATA_REGISTER, "Register");
-        enus.put(PETS_DATA_SEX, "Sex");
-        enus.put(PETS_DATA_SIZE, "Size");
-        enus.put(PETS_DATA_SIZE_OPTION, "{label} ({code})");
-        enus.put(PETS_DATA_SPECIES, "Species");
-        enus.put(PETS_DATA_SPECIES_REQUIRED, "Choose the species.");
-        enus.put(PETS_DISCARD, "Discard");
-        enus.put(PETS_KG, "{value} kg");
-        enus.put(PETS_LIST_ALL_SIZES, "All");
-        enus.put(PETS_LIST_ALL_SPECIES, "All species");
-        enus.put(PETS_LIST_CARDS, "Cards");
-        enus.put(PETS_LIST_CLEAR, "Clear");
-        enus.put(PETS_LIST_COLUMNS_DETAIL, "Sex and age");
-        enus.put(PETS_LIST_COLUMNS_KIND, "Species and breed");
-        enus.put(PETS_LIST_COLUMNS_NAME, "Name");
-        enus.put(PETS_LIST_COLUMNS_OWNER, "Owner");
-        enus.put(PETS_LIST_COLUMNS_SIZE, "Size");
-        enus.put(PETS_LIST_COUNT, "{count, plural, =1 {1 pet} other {{total} pets}}");
-        enus.put(PETS_LIST_EMPTY, "No pets registered.");
-        enus.put(PETS_LIST_EMPTY_FILTERED, "No pets match these filters.");
-        enus.put(PETS_LIST_GRID, "Grid");
-        enus.put(PETS_LIST_GRID_ARIA, "Pets");
-        enus.put(PETS_LIST_GRID_EMPTY, "No pets.");
-        enus.put(PETS_LIST_LOAD_FAILED, "Could not load the pets. {reason}");
-        enus.put(PETS_LIST_NEW_PET, "Register pet");
-        enus.put(PETS_LIST_SEARCH_PLACEHOLDER, "Search by name, owner or breed (Enter)");
-        enus.put(PETS_LIST_SIZE, "Size");
-        enus.put(PETS_LIST_SPECIES_ARIA, "Species");
-        enus.put(PETS_LIST_VIEW_ARIA, "Display mode");
-        enus.put(PETS_LIST_WITH_COUNT, "{label} ({qty})");
-        enus.put(PETS_LOADING, "Loading\u2026");
-        enus.put(PETS_NEWBORN, "newborn");
-        enus.put(PETS_NOTES_ARIA, "Note");
-        enus.put(PETS_NOTES_ATTACHMENT, "Attachment {n}");
-        enus.put(PETS_NOTES_ATTACHMENTS_EMPTY, "Attachments of this note");
-        enus.put(PETS_NOTES_COUNT, "{count, plural, =1 {1 note} other {# notes}}");
-        enus.put(PETS_NOTES_DROP, "Drop test results here (PDF or image), or click to choose.");
-        enus.put(PETS_NOTES_LOAD_FAILED, "Could not load the medical record. {reason}");
-        enus.put(PETS_NOTES_NEW_NOTE, "New note");
-        enus.put(PETS_NOTES_PLACEHOLDER, "Complaint, clinical exam, treatment\u2026");
-        enus.put(PETS_NOTES_REMOVE_ATTACHMENT, "Remove {name}");
-        enus.put(PETS_NOTES_SAVE, "Save note");
-        enus.put(PETS_NOTES_SAVING, "Saving\u2026");
-        enus.put(PETS_NOTES_TITLE, "Notes");
-        enus.put(PETS_PEDIGREE_CHILDREN, "Offspring");
-        enus.put(PETS_PEDIGREE_KNOWN, "{count} known");
-        enus.put(PETS_PEDIGREE_LOAD_FAILED, "Could not load the pedigree. {reason}");
-        enus.put(PETS_PEDIGREE_NO_CHILDREN, "none recorded");
-        enus.put(PETS_PEDIGREE_NONE_KNOWN, "no ancestors recorded");
-        enus.put(PETS_PEDIGREE_ROLES_FATHER, "Sire");
-        enus.put(PETS_PEDIGREE_ROLES_FATHER_FATHER, "Paternal grandsire");
-        enus.put(PETS_PEDIGREE_ROLES_FATHER_MOTHER, "Paternal granddam");
-        enus.put(PETS_PEDIGREE_ROLES_GREAT_GRANDFATHER, "Great-grandsire");
-        enus.put(PETS_PEDIGREE_ROLES_GREAT_GRANDMOTHER, "Great-granddam");
-        enus.put(PETS_PEDIGREE_ROLES_MOTHER, "Dam");
-        enus.put(PETS_PEDIGREE_ROLES_MOTHER_FATHER, "Maternal grandsire");
-        enus.put(PETS_PEDIGREE_ROLES_MOTHER_MOTHER, "Maternal granddam");
-        enus.put(PETS_PEDIGREE_TITLE, "Ancestors");
-        enus.put(PETS_PEDIGREE_UNKNOWN, "Unknown");
-        enus.put(PETS_PHOTOS_COUNT, "{count, plural, =0 {No photos uploaded} =1 {1 photo} other {# photos}}");
-        enus.put(PETS_PHOTOS_DROP, "Drop photos here, or click to choose (up to 5 MB each).");
-        enus.put(PETS_PHOTOS_GENERATED, "Generated portrait (no photo uploaded)");
-        enus.put(PETS_PHOTOS_MAIN, "Main photo");
-        enus.put(PETS_PHOTOS_NOT_LOADED, "The pet has not been loaded yet.");
-        enus.put(PETS_PHOTOS_PRINCIPAL, "Main");
-        enus.put(PETS_PHOTOS_REMOVE, "Remove photo");
-        enus.put(PETS_PHOTOS_SENT, "Uploaded photos");
-        enus.put(PETS_RECORD_BACK, "Back");
-        enus.put(PETS_RECORD_LOAD_FAILED, "Could not load the pet. {reason}");
-        enus.put(PETS_RECORD_NEUTERED, "neutered");
-        enus.put(PETS_RECORD_NEW_PET, "New pet");
-        enus.put(PETS_RECORD_NOT_FOUND, "This pet does not exist (maybe it was deleted).");
-        enus.put(PETS_RECORD_OWNER, "Owner");
-        enus.put(PETS_RECORD_PET, "Pet");
-        enus.put(PETS_RECORD_SIZE, "{size} size");
-        enus.put(PETS_RECORD_TABS_DATA, "Details");
-        enus.put(PETS_RECORD_TABS_MEDICAL_NOTES, "Medical record");
-        enus.put(PETS_RECORD_TABS_PEDIGREE, "Pedigree");
-        enus.put(PETS_RECORD_TABS_PHOTOS, "Photos");
-        enus.put(PETS_RECORD_TABS_SUMMARY, "Summary");
-        enus.put(PETS_RECORD_TABS_VACCINES, "Vaccines");
-        enus.put(PETS_RECORD_TABS_WEIGHT, "Weight");
-        enus.put(PETS_RECORD_TABS_ARIA, "Pet record sections");
-        enus.put(PETS_RETRY, "Try again");
-        enus.put(PETS_SAVING, "Saving\u2026");
-        enus.put(PETS_SENDING, "Uploading\u2026");
-        enus.put(PETS_SEXES_F, "Female");
-        enus.put(PETS_SEXES_M, "Male");
-        enus.put(PETS_SIZE_CODES_L, "L");
-        enus.put(PETS_SIZE_CODES_M, "M");
-        enus.put(PETS_SIZE_CODES_S, "S");
-        enus.put(PETS_SIZE_CODES_XL, "XL");
-        enus.put(PETS_SIZES_L, "Large");
-        enus.put(PETS_SIZES_M, "Medium");
-        enus.put(PETS_SIZES_S, "Small");
-        enus.put(PETS_SIZES_XL, "Giant");
-        enus.put(PETS_SPECIES_BIRD, "Bird");
-        enus.put(PETS_SPECIES_CAT, "Cat");
-        enus.put(PETS_SPECIES_DOG, "Dog");
-        enus.put(PETS_SPECIES_FISH, "Fish");
-        enus.put(PETS_SPECIES_REPTILE, "Reptile");
-        enus.put(PETS_SPECIES_RODENT, "Rodents and rabbits");
-        enus.put(PETS_SRD, "Mixed breed");
-        enus.put(PETS_SUMMARY_LABELS_ALLERGIES, "Allergies");
-        enus.put(PETS_SUMMARY_LABELS_BIRTH, "Birth");
-        enus.put(PETS_SUMMARY_LABELS_BREED, "Breed");
-        enus.put(PETS_SUMMARY_LABELS_COAT, "Coat");
-        enus.put(PETS_SUMMARY_LABELS_OWNER, "Owner");
-        enus.put(PETS_SUMMARY_LABELS_SEX, "Sex");
-        enus.put(PETS_SUMMARY_LABELS_SIZE, "Size");
-        enus.put(PETS_SUMMARY_LABELS_SPECIES, "Species");
-        enus.put(PETS_SUMMARY_LABELS_WEIGHT, "Weight");
-        enus.put(PETS_SUMMARY_NEUTERED, " (neutered)");
-        enus.put(PETS_SUMMARY_NEXT, "Next vaccine: ");
-        enus.put(PETS_SUMMARY_NEXT_AT, "{name} on {date}");
-        enus.put(PETS_SUMMARY_NO_ALLERGIES, "none reported");
-        enus.put(PETS_SUMMARY_NO_BREED, "Mixed breed");
-        enus.put(PETS_SUMMARY_NO_PENDING, "no pending doses");
-        enus.put(PETS_SUMMARY_NO_VACCINES, "no vaccines recorded");
-        enus.put(PETS_SUMMARY_NO_WEIGHT, "not weighed");
-        enus.put(PETS_SUMMARY_OVERDUE, "Vaccine overdue: ");
-        enus.put(PETS_SUMMARY_PHOTO_OF, "Photo of {name}");
-        enus.put(PETS_SUMMARY_UNKNOWN, "unknown");
-        enus.put(PETS_SUMMARY_VACCINES_FAILED, "could not check the vaccines");
-        enus.put(PETS_SUMMARY_WEIGHT_AT, "{weight} on {date}");
-        enus.put(PETS_TITLE, "Pets");
-        enus.put(PETS_VACCINES_ADD, "Add vaccine");
-        enus.put(PETS_VACCINES_APPLY, "Apply");
-        enus.put(PETS_VACCINES_COLUMNS_BATCH, "Batch");
-        enus.put(PETS_VACCINES_COLUMNS_DATE, "Given");
-        enus.put(PETS_VACCINES_COLUMNS_NAME, "Vaccine");
-        enus.put(PETS_VACCINES_COLUMNS_NEXT, "Next dose");
-        enus.put(PETS_VACCINES_COLUMNS_STATUS, "Status");
-        enus.put(PETS_VACCINES_COUNT, "{count, plural, =1 {1 vaccine} other {# vaccines}}");
-        enus.put(PETS_VACCINES_DATE_REQUIRED, "Enter the date it was given.");
-        enus.put(PETS_VACCINES_EDIT, "Edit {name}");
-        enus.put(PETS_VACCINES_EMPTY, "No vaccines recorded.");
-        enus.put(PETS_VACCINES_GRID_ARIA, "Vaccines");
-        enus.put(PETS_VACCINES_HINT, "Add with \"Add vaccine\"; edit with the pencil. The card is only saved with \"Save vaccine card\".");
-        enus.put(PETS_VACCINES_INCLUDE, "Add");
-        enus.put(PETS_VACCINES_LOAD_FAILED, "Could not load the vaccines. {reason}");
-        enus.put(PETS_VACCINES_NAME_REQUIRED, "Enter the vaccine.");
-        enus.put(PETS_VACCINES_NEXT_BEFORE, "The next dose cannot be before the one given.");
-        enus.put(PETS_VACCINES_OVERDUE, "{count, plural, =1 {1 dose overdue} other {# doses overdue}}");
-        enus.put(PETS_VACCINES_REMOVE, "Delete {name}");
-        enus.put(PETS_VACCINES_SAVE, "Save vaccine card");
-        enus.put(PETS_VACCINES_STATUS_DUE_SOON, "Dose due soon");
-        enus.put(PETS_VACCINES_STATUS_NO_BOOSTER, "No booster");
-        enus.put(PETS_VACCINES_STATUS_OVERDUE, "Dose overdue");
-        enus.put(PETS_VACCINES_STATUS_UP_TO_DATE, "Up to date");
-        enus.put(PETS_VACCINES_STATUS_AT, "{status} ({date})");
-        enus.put(PETS_WEIGHT_CHART_ARIA, "Weight over time");
-        enus.put(PETS_WEIGHT_COLUMNS_DATE, "Date");
-        enus.put(PETS_WEIGHT_COLUMNS_DELTA, "Change");
-        enus.put(PETS_WEIGHT_COLUMNS_WEIGHT, "Weight");
-        enus.put(PETS_WEIGHT_CURRENT, "Current weight: ");
-        enus.put(PETS_WEIGHT_CURRENT_NONE, "No weighings");
-        enus.put(PETS_WEIGHT_DATE, "Date");
-        enus.put(PETS_WEIGHT_DATE_REQUIRED, "Enter the date.");
-        enus.put(PETS_WEIGHT_EMPTY, "No weighings.");
-        enus.put(PETS_WEIGHT_GRID_ARIA, "Weighings");
-        enus.put(PETS_WEIGHT_KG, "Weight (kg)");
-        enus.put(PETS_WEIGHT_KG_INVALID, "Weight in kilograms, between 0 and 200 (e.g. 12.5).");
-        enus.put(PETS_WEIGHT_KG_PLACEHOLDER, "e.g. 12.5");
-        enus.put(PETS_WEIGHT_KG_REQUIRED, "Enter the weight.");
-        enus.put(PETS_WEIGHT_NEW_TITLE, "New weighing");
-        enus.put(PETS_WEIGHT_NONE, "No weighings yet.");
-        enus.put(PETS_WEIGHT_REGISTER, "Record weighing");
-        enus.put(PETS_WEIGHT_REGISTERING, "Recording\u2026");
-        enus.put(PETS_WEIGHT_REMOVE, "Delete weighing of {date}");
-        enus.put(PETS_WEIGHT_SERIES, "Weight");
-        enus.put(POS_ADD, "Add");
-        enus.put(POS_ALREADY_CLOSED, "Sale #{id} is already {status}. Start a new sale.");
-        enus.put(POS_CART, "Cart");
-        enus.put(POS_CART_EMPTY, "Search for an item or use a shortcut.");
-        enus.put(POS_CHECKOUT, "Take payment");
-        enus.put(POS_COL_DISCOUNT, "Discount (R$)");
-        enus.put(POS_COL_ITEM, "Item");
-        enus.put(POS_COL_KIND, "Type");
-        enus.put(POS_COL_PRICE, "Price");
-        enus.put(POS_COL_QTY, "Qty");
-        enus.put(POS_COL_SUBTOTAL, "Subtotal");
-        enus.put(POS_CUSTOMER, "Customer: {name}");
-        enus.put(POS_DISCARD, "Discard");
-        enus.put(POS_DISCARD_FAILED, "Could not discard: {message}");
-        enus.put(POS_DISCARD_TEXT, "The items in the cart will be lost.");
-        enus.put(POS_DISCARD_TITLE, "Discard the sale?");
-        enus.put(POS_DISCOUNT_OF, "Discount on {name}");
-        enus.put(POS_DISCOUNT_TOO_BIG, "The discount on \"{name}\" exceeds the item\u2019s value.");
-        enus.put(POS_DISCOUNTS, "Discounts");
-        enus.put(POS_EMPTY_CART, "Empty cart");
-        enus.put(POS_GROSS, "Gross");
-        enus.put(POS_IN_STOCK, "{count} in stock");
-        enus.put(POS_ITEMS, "{count, plural, one {# item} other {# items}}");
-        enus.put(POS_ITEMS_CARD, "Items");
-        enus.put(POS_KEEP, "Keep");
-        enus.put(POS_NEW_SALE, "New sale");
-        enus.put(POS_NO_CUSTOMER, "No customer identified");
-        enus.put(POS_NO_STOCK, "out of stock");
-        enus.put(POS_NOTHING_FOUND, "Nothing found.");
-        enus.put(POS_OUT_OF_STOCK, "\"{name}\" is out of stock at this store.");
-        enus.put(POS_PAYMENT_AUTH_CARD, "Authorizing {amount} on the card");
-        enus.put(POS_PAYMENT_AUTH_OTHER, "Recording the payment of {amount}");
-        enus.put(POS_PAYMENT_BACK, "Back to cart");
-        enus.put(POS_PAYMENT_CHANGE, "Change: {amount}");
-        enus.put(POS_PAYMENT_CHOOSE_METHOD, "Choose the payment method.");
-        enus.put(POS_PAYMENT_CONFIRM, "Confirm payment");
-        enus.put(POS_PAYMENT_CONFIRMING, "Confirming the transaction\u2026");
-        enus.put(POS_PAYMENT_CONNECTING, "Connecting to the card processor\u2026");
-        enus.put(POS_PAYMENT_INFORM_RECEIVED, "Enter the amount received.");
-        enus.put(POS_PAYMENT_INSTALLMENT, "{count}x of {amount} interest-free");
-        enus.put(POS_PAYMENT_INSTALLMENTS, "Installments");
-        enus.put(POS_PAYMENT_LOADING, "Loading\u2026");
-        enus.put(POS_PAYMENT_METHOD, "Method");
-        enus.put(POS_PAYMENT_MISSING, "{amount} short");
-        enus.put(POS_PAYMENT_NEEDS_CUSTOMER, "A sale on credit requires the customer: identify them in the POS.");
-        enus.put(POS_PAYMENT_NO_SALE, "There is no open sale to receive. Go back to the POS and add the items.");
-        enus.put(POS_PAYMENT_NOT_RECEIVABLE, "Sale #{id} is {status}: there is nothing to receive.");
-        enus.put(POS_PAYMENT_RECEIVED, "Amount received (R$)");
-        enus.put(POS_PAYMENT_RECEIVED_LESS, "The amount received is less than the total.");
-        enus.put(POS_PAYMENT_RECEIVED_PLACEHOLDER, "0.00");
-        enus.put(POS_PAYMENT_TITLE, "Payment");
-        enus.put(POS_PAYMENT_UP_FRONT, "Single payment \u00b7 {total}");
-        enus.put(POS_PAYMENT_WAITING, "Waiting for authorization\u2026");
-        enus.put(POS_QUANTITY_OF, "Quantity of {name}");
-        enus.put(POS_RECEIPT_GENERATING, "Generating the receipt\u2026");
-        enus.put(POS_RECEIPT_NEW_SALE, "New sale");
-        enus.put(POS_RECEIPT_NO_SALE, "No sale given in the address.");
-        enus.put(POS_RECEIPT_PRINT, "Print");
-        enus.put(POS_RECEIPT_TITLE, "Receipt");
-        enus.put(POS_RECEIPT_TITLE_OF, "Receipt for sale #{id}");
-        enus.put(POS_REMOVE_OF, "Remove {name}");
-        enus.put(POS_RETRY, "Try again");
-        enus.put(POS_SALE_NUMBER, "Sale #{id}");
-        enus.put(POS_SEARCH_FAILED, "Search failed: {message}");
-        enus.put(POS_SEARCH_LABEL, "Search product or service (F2)");
-        enus.put(POS_SEARCH_PLACEHOLDER, "Name, SKU\u2026");
-        enus.put(POS_SERVICE_DETAIL, "Service \u00b7 {minutes} min \u00b7 size {size}");
-        enus.put(POS_SHORTCUTS, "Service shortcuts");
-        enus.put(POS_SIZE, "Size");
-        enus.put(POS_TOTAL, "Total");
-        enus.put(PRODUCTS_ACTIVE, "Active");
-        enus.put(PRODUCTS_CATEGORIES_ADD_CHILD, "New subcategory");
-        enus.put(PRODUCTS_CATEGORIES_ADD_ROOT, "+ Top-level category");
-        enus.put(PRODUCTS_CATEGORIES_ALREADY_RELATED, "\u201c{from}\u201d is already related to \u201c{to}\u201d.");
-        enus.put(PRODUCTS_CATEGORIES_ARRANGE, "Arrange as a tree");
-        enus.put(PRODUCTS_CATEGORIES_ATTRIBUTES, "Attributes");
-        enus.put(PRODUCTS_CATEGORIES_ATTRIBUTES_HINT, "One per line (e.g. weight, flavor).");
-        enus.put(PRODUCTS_CATEGORIES_ATTRIBUTES_OF, "Attributes: {list}");
-        enus.put(PRODUCTS_CATEGORIES_BACK, "Back");
-        enus.put(PRODUCTS_CATEGORIES_CANNOT_DELETE, "Cannot delete \u201c{name}\u201d. {hint}");
-        enus.put(PRODUCTS_CATEGORIES_CLEAN, "Catalog model");
-        enus.put(PRODUCTS_CATEGORIES_CONTAINS, "contains");
-        enus.put(PRODUCTS_CATEGORIES_DELETE, "Delete");
-        enus.put(PRODUCTS_CATEGORIES_DIRTY, "Model with unsaved changes");
-        enus.put(PRODUCTS_CATEGORIES_DISCARD, "Discard");
-        enus.put(PRODUCTS_CATEGORIES_FOCUS, "Category in focus");
-        enus.put(PRODUCTS_CATEGORIES_FOCUS_LABEL, "{name} \u00b7 {count}");
-        enus.put(PRODUCTS_CATEGORIES_GRAPH, "Category graph");
-        enus.put(PRODUCTS_CATEGORIES_GRAPH_HINT, "With \"Link\" on, drag from one category to another to relate them; without it, dragging moves. Double-click renames; right-click opens the menu.");
-        enus.put(PRODUCTS_CATEGORIES_GRAPH_VIEWS, "What the graph shows");
-        enus.put(PRODUCTS_CATEGORIES_HINT_CHILDREN, "It has subcategories: delete them first.");
-        enus.put(PRODUCTS_CATEGORIES_HINT_PRODUCTS, "It has products: move them to another category first.");
-        enus.put(PRODUCTS_CATEGORIES_LOAD_FAILED, "Could not load the categories.");
-        enus.put(PRODUCTS_CATEGORIES_MENU_ADD_CHILD, "New subcategory");
-        enus.put(PRODUCTS_CATEGORIES_MENU_DELETE, "Delete");
-        enus.put(PRODUCTS_CATEGORIES_MENU_FOCUS, "Bring into focus");
-        enus.put(PRODUCTS_CATEGORIES_MENU_PRODUCTS, "See the products");
-        enus.put(PRODUCTS_CATEGORIES_NAME, "Name");
-        enus.put(PRODUCTS_CATEGORIES_NEW_CATEGORY, "New category");
-        enus.put(PRODUCTS_CATEGORIES_NO_FOCUS, "No category in focus");
-        enus.put(PRODUCTS_CATEGORIES_NO_NAME, "(no name)");
-        enus.put(PRODUCTS_CATEGORIES_NO_RELATIONS, "None. In the graph, turn on \"Link\" and drag from one category to another.");
-        enus.put(PRODUCTS_CATEGORIES_PARENT, "Inside");
-        enus.put(PRODUCTS_CATEGORIES_RELATION_CREATED, "Relation created: {from} {relation} {to}.");
-        enus.put(PRODUCTS_CATEGORIES_RELATIONS_COMPATIBLE_WITH, "compatible with");
-        enus.put(PRODUCTS_CATEGORIES_RELATIONS_IS_A, "is a");
-        enus.put(PRODUCTS_CATEGORIES_RELATIONS_TITLE, "Relations");
-        enus.put(PRODUCTS_CATEGORIES_REMOVE_RELATION, "Remove the relation {label}");
-        enus.put(PRODUCTS_CATEGORIES_SAVE, "Save model");
-        enus.put(PRODUCTS_CATEGORIES_SAVED, "Category model saved.");
-        enus.put(PRODUCTS_CATEGORIES_SAVING, "Saving\u2026");
-        enus.put(PRODUCTS_CATEGORIES_SHOW_PRODUCTS, "See products");
-        enus.put(PRODUCTS_CATEGORIES_TITLE, "Categories");
-        enus.put(PRODUCTS_CATEGORIES_TOP_LEVEL, "(top level)");
-        enus.put(PRODUCTS_CATEGORIES_TREE, "Tree");
-        enus.put(PRODUCTS_CATEGORIES_UNNAMED, "There is a category without a name.");
-        enus.put(PRODUCTS_CATEGORIES_VIEWS_ALL, "Whole catalog");
-        enus.put(PRODUCTS_CATEGORIES_VIEWS_BRANCH, "Branch in focus");
-        enus.put(PRODUCTS_COL_BATCH, "Batch");
-        enus.put(PRODUCTS_COL_CATEGORY, "Category");
-        enus.put(PRODUCTS_COL_EXPIRES, "Expires");
-        enus.put(PRODUCTS_COL_MINIMUM, "Minimum");
-        enus.put(PRODUCTS_COL_PRICE, "Price");
-        enus.put(PRODUCTS_COL_PRODUCT, "Product");
-        enus.put(PRODUCTS_COL_QUANTITY, "Quantity");
-        enus.put(PRODUCTS_COL_SKU, "SKU");
-        enus.put(PRODUCTS_COL_STATUS, "Status");
-        enus.put(PRODUCTS_COL_STOCK, "Stock");
-        enus.put(PRODUCTS_COL_SUPPLIER, "Supplier");
-        enus.put(PRODUCTS_COL_UNIT, "Store");
-        enus.put(PRODUCTS_COUNT, "{count, plural, one {1 product} other {{qty} products}}");
-        enus.put(PRODUCTS_DETAIL_ACTIVE_CHECK, "Active (shows in the POS)");
-        enus.put(PRODUCTS_DETAIL_BACK, "Back");
-        enus.put(PRODUCTS_DETAIL_CATEGORY, "Category");
-        enus.put(PRODUCTS_DETAIL_CATEGORY_REQUIRED, "Choose the category.");
-        enus.put(PRODUCTS_DETAIL_CHECK_FIELDS, "Check the highlighted fields.");
-        enus.put(PRODUCTS_DETAIL_CHOOSE, "Choose");
-        enus.put(PRODUCTS_DETAIL_CONFIRM_TEXT, "\u201c{name}\u201d leaves the catalog. Past sales keep its name.");
-        enus.put(PRODUCTS_DETAIL_CONFIRM_TITLE, "Delete the product?");
-        enus.put(PRODUCTS_DETAIL_COST, "Cost (R$)");
-        enus.put(PRODUCTS_DETAIL_COST_REQUIRED, "Enter the cost.");
-        enus.put(PRODUCTS_DETAIL_CREATED, "Product added with code {sku}.");
-        enus.put(PRODUCTS_DETAIL_DEACTIVATED, "The product has already been sold: it was deactivated instead of deleted.");
-        enus.put(PRODUCTS_DETAIL_DELETE, "Delete");
-        enus.put(PRODUCTS_DETAIL_DISCARD, "Discard");
-        enus.put(PRODUCTS_DETAIL_EAN, "EAN");
-        enus.put(PRODUCTS_DETAIL_EAN_INVALID, "Invalid EAN-13 (13 digits, with the check digit).");
-        enus.put(PRODUCTS_DETAIL_EAN_PLACEHOLDER, "13 digits");
-        enus.put(PRODUCTS_DETAIL_KEEP, "Keep");
-        enus.put(PRODUCTS_DETAIL_LEVELS, "Stock by store");
-        enus.put(PRODUCTS_DETAIL_MARGIN, "Margin");
-        enus.put(PRODUCTS_DETAIL_MONEY_PLACEHOLDER, "0.00");
-        enus.put(PRODUCTS_DETAIL_MOVE_STOCK, "Move stock");
-        enus.put(PRODUCTS_DETAIL_NAME, "Name");
-        enus.put(PRODUCTS_DETAIL_NAME_REQUIRED, "Enter the name.");
-        enus.put(PRODUCTS_DETAIL_NEW_PRODUCT, "New product");
-        enus.put(PRODUCTS_DETAIL_NO_LEVELS, "No stock recorded.");
-        enus.put(PRODUCTS_DETAIL_NOT_FOUND, "Product {id} does not exist (or was deleted).");
-        enus.put(PRODUCTS_DETAIL_OPEN_FAILED, "Could not open the product.");
-        enus.put(PRODUCTS_DETAIL_PRICE, "Price (R$)");
-        enus.put(PRODUCTS_DETAIL_PRICE_REQUIRED, "Enter the price.");
-        enus.put(PRODUCTS_DETAIL_PRODUCT, "Product");
-        enus.put(PRODUCTS_DETAIL_SAVE, "Save");
-        enus.put(PRODUCTS_DETAIL_SAVED, "Changes saved.");
-        enus.put(PRODUCTS_DETAIL_SAVING, "Saving\u2026");
-        enus.put(PRODUCTS_DETAIL_SECTIONS, "Product sections");
-        enus.put(PRODUCTS_DETAIL_STOCK_SUMMARY, "{qty} in stock \u00b7 {status}");
-        enus.put(PRODUCTS_DETAIL_SUPPLIER, "Supplier");
-        enus.put(PRODUCTS_DETAIL_SUPPLIER_REQUIRED, "Choose the supplier.");
-        enus.put(PRODUCTS_DETAIL_TABS_DATA, "Details");
-        enus.put(PRODUCTS_DETAIL_TABS_STOCK, "Stock by store");
-        enus.put(PRODUCTS_DETAIL_TAGS, "Tags");
-        enus.put(PRODUCTS_DETAIL_TAGS_HINT, "Comma-separated (dogs, premium).");
-        enus.put(PRODUCTS_IMPORT_ANOTHER, "Another spreadsheet");
-        enus.put(PRODUCTS_IMPORT_CANCELLED, "Import stopped: nothing it did was saved.");
-        enus.put(PRODUCTS_IMPORT_CLOSE_STOPS, "Closing stops the import, and nothing it did is saved.");
-        enus.put(PRODUCTS_IMPORT_COLUMNS_CATEGORY, "id of a leaf category");
-        enus.put(PRODUCTS_IMPORT_COLUMNS_COST, "in reais; empty: 60% of the price");
-        enus.put(PRODUCTS_IMPORT_COLUMNS_EAN, "valid EAN-13");
-        enus.put(PRODUCTS_IMPORT_COLUMNS_NAME, "up to 120 characters");
-        enus.put(PRODUCTS_IMPORT_COLUMNS_PRICE, "in reais (12,90)");
-        enus.put(PRODUCTS_IMPORT_COLUMNS_SKU, "existing code: updates the product; empty: adds it");
-        enus.put(PRODUCTS_IMPORT_COLUMNS_SUPPLIER, "supplier id");
-        enus.put(PRODUCTS_IMPORT_COLUMNS_TAGS, "separated by | (caes|premium)");
-        enus.put(PRODUCTS_IMPORT_CREATED, "{count, plural, one {# added} other {# added}}");
-        enus.put(PRODUCTS_IMPORT_DROP, "Drop the spreadsheet here, or click to choose");
-        enus.put(PRODUCTS_IMPORT_IMPORTING, "Importing {file}: {progress}%");
-        enus.put(PRODUCTS_IMPORT_INTRO, "The spreadsheet is a CSV (separated by semicolons or commas), with a header row and these columns:");
-        enus.put(PRODUCTS_IMPORT_KEEP_IMPORTING, "Close and keep importing");
-        enus.put(PRODUCTS_IMPORT_LINE, "Row {line}");
-        enus.put(PRODUCTS_IMPORT_NOT_FINISHED, "The import did not finish.");
-        enus.put(PRODUCTS_IMPORT_REJECTED, "{count, plural, one {# row rejected} other {# rows rejected}}");
-        enus.put(PRODUCTS_IMPORT_REJECTED_TITLE, "Rejected rows");
-        enus.put(PRODUCTS_IMPORT_SEND_FAILED, "Could not upload the spreadsheet.");
-        enus.put(PRODUCTS_IMPORT_SENDING, "Uploading {file}\u2026");
-        enus.put(PRODUCTS_IMPORT_STOP, "Stop the import");
-        enus.put(PRODUCTS_IMPORT_STOPPED, "Stopped tracking: the import continues on the server. The list will be refreshed.");
-        enus.put(PRODUCTS_IMPORT_TEMPLATE, "Download template");
-        enus.put(PRODUCTS_IMPORT_TEMPLATE_FILE, "products-template.csv");
-        enus.put(PRODUCTS_IMPORT_TITLE, "Import products from a spreadsheet");
-        enus.put(PRODUCTS_IMPORT_UPDATED, "{count, plural, one {# updated} other {# updated}}");
-        enus.put(PRODUCTS_IMPORT_WATCH_FAILED, "Could not track the import.");
-        enus.put(PRODUCTS_INACTIVE, "Inactive");
-        enus.put(PRODUCTS_LIST_ACTIVE_FILTERS, "Active filters");
-        enus.put(PRODUCTS_LIST_ADVANCED, "Advanced filters");
-        enus.put(PRODUCTS_LIST_ALL, "All");
-        enus.put(PRODUCTS_LIST_ALL_CATEGORIES, "All categories");
-        enus.put(PRODUCTS_LIST_CATEGORIES, "Categories");
-        enus.put(PRODUCTS_LIST_CATEGORY_FILTER, "Category {id}");
-        enus.put(PRODUCTS_LIST_CLEAR_FILTERS, "Clear filters");
-        enus.put(PRODUCTS_LIST_EMPTY, "No products match these filters.");
-        enus.put(PRODUCTS_LIST_IMPORT, "Import spreadsheet");
-        enus.put(PRODUCTS_LIST_LOAD_FAILED, "Could not load the products.");
-        enus.put(PRODUCTS_LIST_LOOKUPS_FAILED, "Could not load the categories and tags.");
-        enus.put(PRODUCTS_LIST_NAME_FILTER, "Name: {value}");
-        enus.put(PRODUCTS_LIST_NEW_PRODUCT, "New product");
-        enus.put(PRODUCTS_LIST_PAGE_SIZE, "Rows per page");
-        enus.put(PRODUCTS_LIST_PER_PAGE, "{count} per page");
-        enus.put(PRODUCTS_LIST_PRICE, "Price (R$)");
-        enus.put(PRODUCTS_LIST_PRICE_BUCKETS, "Price ranges");
-        enus.put(PRODUCTS_LIST_PRICE_UP_TO, "Up to {max}");
-        enus.put(PRODUCTS_LIST_REMOVE_FILTER, "Remove the filter {label}");
-        enus.put(PRODUCTS_LIST_SEARCH, "Search");
-        enus.put(PRODUCTS_LIST_SEARCH_PLACEHOLDER, "Name, SKU or EAN");
-        enus.put(PRODUCTS_LIST_SKU_FILTER, "SKU: {value}");
-        enus.put(PRODUCTS_LIST_STOCK, "Stock");
-        enus.put(PRODUCTS_LIST_STOCK_FILTER, "Stock: {label}");
-        enus.put(PRODUCTS_LIST_SUGGESTION_NAME, "Name");
-        enus.put(PRODUCTS_LIST_SUGGESTION_SKU, "SKU");
-        enus.put(PRODUCTS_LIST_SUGGESTIONS, "Suggestions");
-        enus.put(PRODUCTS_LIST_TAG_NONE, "No product with the other filters");
-        enus.put(PRODUCTS_LIST_TAGS, "Tags");
-        enus.put(PRODUCTS_LIST_UNIT_STOCK, " \u00b7 stock at store {name}");
-        enus.put(PRODUCTS_LIST_WITH_COUNT, "{label} ({qty})");
-        enus.put(PRODUCTS_STOCK_FILTERS_ALERT, "With alert (low or out)");
-        enus.put(PRODUCTS_STOCK_FILTERS_LOW, "Below minimum");
-        enus.put(PRODUCTS_STOCK_FILTERS_OK, "In stock");
-        enus.put(PRODUCTS_STOCK_FILTERS_OUT_OF_STOCK, "Out of stock");
-        enus.put(PRODUCTS_STOCK_STATUS_LOW, "Low");
-        enus.put(PRODUCTS_STOCK_STATUS_OK, "In stock");
-        enus.put(PRODUCTS_STOCK_STATUS_OUT_OF_STOCK, "Out of stock");
-        enus.put(PRODUCTS_TAG_COUNT, "{qty} products");
-        enus.put(PRODUCTS_TAGS_ADULTO, "Adult");
-        enus.put(PRODUCTS_TAGS_AVES, "Birds");
-        enus.put(PRODUCTS_TAGS_CAES, "Dogs");
-        enus.put(PRODUCTS_TAGS_CASTRADOS, "Neutered");
-        enus.put(PRODUCTS_TAGS_ECO, "Sustainable");
-        enus.put(PRODUCTS_TAGS_FILHOTE, "Puppy & kitten");
-        enus.put(PRODUCTS_TAGS_GATOS, "Cats");
-        enus.put(PRODUCTS_TAGS_GRAIN_FREE, "Grain free");
-        enus.put(PRODUCTS_TAGS_HIPOALERGENICO, "Hypoallergenic");
-        enus.put(PRODUCTS_TAGS_IMPORTADO, "Imported");
-        enus.put(PRODUCTS_TAGS_LANCAMENTO, "New");
-        enus.put(PRODUCTS_TAGS_NATURAL, "Natural");
-        enus.put(PRODUCTS_TAGS_PEIXES, "Fish");
-        enus.put(PRODUCTS_TAGS_PREMIUM, "Premium");
-        enus.put(PRODUCTS_TAGS_PROMOCAO, "On sale");
-        enus.put(PRODUCTS_TAGS_REPTEIS, "Reptiles");
-        enus.put(PRODUCTS_TAGS_ROEDORES, "Rodents");
-        enus.put(PRODUCTS_TAGS_SEM_CORANTES, "No artificial colors");
-        enus.put(PRODUCTS_TAGS_SENIOR, "Senior");
-        enus.put(PRODUCTS_TAGS_SUPER_PREMIUM, "Super premium");
-        enus.put(PRODUCTS_TITLE, "Products");
-        enus.put(PROFILES_CASHIER, "Cashier");
-        enus.put(PROFILES_GROOMER, "Grooming");
-        enus.put(PROFILES_MANAGER, "Manager");
-        enus.put(PROFILES_RECEPTIONIST, "Front desk");
-        enus.put(PROFILES_VETERINARIAN, "Veterinarian");
-        enus.put(RECEIPT_CANCELLED, "SALE CANCELLED");
-        enus.put(RECEIPT_CUSTOMER, "Customer: {name}");
-        enus.put(RECEIPT_DISCOUNT, "Disc.");
-        enus.put(RECEIPT_ITEM, "Item");
-        enus.put(RECEIPT_METHODS_CASH, "Cash");
-        enus.put(RECEIPT_METHODS_CREDIT, "Credit card");
-        enus.put(RECEIPT_METHODS_DEBIT, "Debit card");
-        enus.put(RECEIPT_METHODS_ON_ACCOUNT, "Store credit (customer account)");
-        enus.put(RECEIPT_METHODS_PIX, "Pix");
-        enus.put(RECEIPT_NO_FISCAL, "Not a tax document (demo).");
-        enus.put(RECEIPT_NUMBER, "Receipt no. {id}");
-        enus.put(RECEIPT_PRICE, "Price");
-        enus.put(RECEIPT_QUANTITY, "Qty.");
-        enus.put(RECEIPT_SELLER, "Seller: {name}");
-        enus.put(RECEIPT_SUBTOTAL, "Subtotal");
-        enus.put(RECEIPT_TITLE, "Receipt {id}");
-        enus.put(RECEIPT_TOTAL, "Total: {total}");
-        enus.put(REPORTS_BASKET_ARIA, "Products bought together with {name}");
-        enus.put(REPORTS_BASKET_HINT, "Click a product to put it in the center.");
-        enus.put(REPORTS_BASKET_TOGETHER, "{name}: {count} sales together");
-        enus.put(REPORTS_BASKET_WITH_CENTER, "Bought together with: {name}");
-        enus.put(REPORTS_CAPTIONS_CATALOG, "Sales by category and product in the period (the top 8 sellers in each category).");
-        enus.put(REPORTS_CAPTIONS_PETS, "Pets served in the period by species and breed.");
-        enus.put(REPORTS_CAPTIONS_STOCK, "Value tied up in stock (quantity \u00d7 cost) by category.");
-        enus.put(REPORTS_CAPTIONS_TOP, "The 5 highest-revenue products in each top-level category (up to 8, those that sold the most in the period); beside each category, how many customers bought in it.");
-        enus.put(REPORTS_COUNT_OWNERS, "{count, plural, one {# owner} other {# owners}}");
-        enus.put(REPORTS_COUNT_PEOPLE, "{count, plural, one {# person} other {# people}}");
-        enus.put(REPORTS_COUNT_PETS, "{count, plural, one {# pet} other {# pets}}");
-        enus.put(REPORTS_COUNT_REFERRALS, "{count, plural, one {# referral} other {# referrals}}");
-        enus.put(REPORTS_COUNT_SALES, "{count, plural, one {# sale} other {# sales}}");
-        enus.put(REPORTS_LOADING, "Loading the report\u2026");
-        enus.put(REPORTS_MONEY_THOUSANDS, "R${value}K");
-        enus.put(REPORTS_REFERRALS_GRAPH_ARIA, "Referral graph: {summary}");
-        enus.put(REPORTS_REFERRALS_NODE, "{name}: {count} referrals");
-        enus.put(REPORTS_REFERRALS_TOP, "Top referrers");
-        enus.put(REPORTS_REFERRALS_WHO, "Who referred whom");
-        enus.put(REPORTS_REFERRALS_SUMMARY, "{links} among {nodes}; the graph shows the {shown} in the largest networks");
-        enus.put(REPORTS_RETRY, "Try again");
-        enus.put(REPORTS_SALES_BY_UNIT, "Sales by store");
-        enus.put(REPORTS_SALES_BY_UNIT_ARIA, "Sales by store in the period: {total}");
-        enus.put(REPORTS_SALES_COUNT, "No. of sales");
-        enus.put(REPORTS_SALES_METHODS, "Payment methods");
-        enus.put(REPORTS_SALES_METHODS_ARIA, "Sales by payment method");
-        enus.put(REPORTS_SALES_METRIC, "Metric");
-        enus.put(REPORTS_SALES_REVENUE, "Revenue");
-        enus.put(REPORTS_SALES_SELLERS, "Sellers");
-        enus.put(REPORTS_SALES_SELLERS_ARIA, "Seller ranking");
-        enus.put(REPORTS_SERVICES_REVENUE, "Revenue: category \u2192 service \u2192 size");
-        enus.put(REPORTS_SERVICES_REVENUE_ARIA, "Service revenue: {total}");
-        enus.put(REPORTS_SERVICES_WEEKLY, "Appointments per week");
-        enus.put(REPORTS_SERVICES_WEEKLY_ARIA, "Appointments per week and category");
-        enus.put(REPORTS_TABS_BASKET, "Bought together");
-        enus.put(REPORTS_TABS_CATALOG, "Catalog");
-        enus.put(REPORTS_TABS_PETS, "Pets served");
-        enus.put(REPORTS_TABS_REFERRALS, "Referrals");
-        enus.put(REPORTS_TABS_SALES, "Sales");
-        enus.put(REPORTS_TABS_SERVICES, "Services");
-        enus.put(REPORTS_TABS_STOCK, "Stock");
-        enus.put(REPORTS_TABS_TOP, "Best sellers");
-        enus.put(REPORTS_TABS_UNITS, "Stores");
-        enus.put(REPORTS_THOUSANDS, "{value}K");
-        enus.put(REPORTS_TITLE, "Reports");
-        enus.put(REPORTS_TREE_DETAIL, "Detail");
-        enus.put(REPORTS_TREE_ICICLE, "Icicle of {name}");
-        enus.put(REPORTS_TREE_ICICLE_HINT, "Click a block to zoom in; click the top band to go back.");
-        enus.put(REPORTS_TREE_NAME, "Name");
-        enus.put(REPORTS_TREE_OPEN, "Expand {name}");
-        enus.put(REPORTS_TREE_PETS_HINT, "Click a sector to zoom in; click the center to go back.");
-        enus.put(REPORTS_TREE_SHARE, "Share");
-        enus.put(REPORTS_TREE_TREEMAP_HINT, "Click an area to drill down; the path below goes back.");
-        enus.put(REPORTS_TREE_VALUE, "Value");
-        enus.put(REPORTS_UNITS_CUSTOMERS, "Registered owners");
-        enus.put(REPORTS_UNITS_HIGHER, "higher");
-        enus.put(REPORTS_UNITS_LEGEND, "{metric}. States without a store are gray. Boundaries: IBGE.");
-        enus.put(REPORTS_UNITS_LOADING_MAP, "Loading the map\u2026");
-        enus.put(REPORTS_UNITS_LOWER, "lower");
-        enus.put(REPORTS_UNITS_MAP, "Map by state");
-        enus.put(REPORTS_UNITS_MAP_ARIA, "{metric} by state");
-        enus.put(REPORTS_UNITS_MAP_ERROR, "The map did not load: {error}");
-        enus.put(REPORTS_UNITS_MAP_METRIC, "Map metric");
-        enus.put(REPORTS_UNITS_NO_UNIT, "{name}: no store");
-        enus.put(REPORTS_UNITS_OWNERS, "{count} owners");
-        enus.put(REPORTS_UNITS_OWNERS_COLUMN, "Owners");
-        enus.put(REPORTS_UNITS_REVENUE, "Revenue");
-        enus.put(REPORTS_UNITS_REVENUE_IN_PERIOD, "Revenue in the period");
-        enus.put(REPORTS_UNITS_STATE, "State");
-        enus.put(REPORTS_UNITS_STATES, "States");
-        enus.put(ROOT_SESSION_ENDED, "Your session has ended. Sign in again to continue.");
-        enus.put(ROOT_SESSION_ENDED_TITLE, "Session ended");
-        enus.put(ROOT_SESSION_LOST, "Could not restore the session.");
-        enus.put(ROOT_UNEXPECTED_TITLE, "Something went wrong");
-        enus.put(SALES_ALL_METHODS, "All methods");
-        enus.put(SALES_ALL_SELLERS, "All sellers");
-        enus.put(SALES_COL_CUSTOMER, "Customer");
-        enus.put(SALES_COL_DATE, "Date");
-        enus.put(SALES_COL_DISCOUNT, "Discount");
-        enus.put(SALES_COL_ITEM, "Item");
-        enus.put(SALES_COL_ITEMS, "Items");
-        enus.put(SALES_COL_KIND, "Type");
-        enus.put(SALES_COL_NUMBER, "#");
-        enus.put(SALES_COL_PAYMENT, "Payment");
-        enus.put(SALES_COL_PRICE, "Price");
-        enus.put(SALES_COL_QTY, "Qty");
-        enus.put(SALES_COL_SELLER, "Seller");
-        enus.put(SALES_COL_STATUS, "Status");
-        enus.put(SALES_COL_SUBTOTAL, "Subtotal");
-        enus.put(SALES_COL_TOTAL, "Total");
-        enus.put(SALES_CSV_CUSTOMER, "Customer");
-        enus.put(SALES_CSV_DATE, "Date");
-        enus.put(SALES_CSV_ITEMS, "Items");
-        enus.put(SALES_CSV_METHODS, "Methods");
-        enus.put(SALES_CSV_NUMBER, "Number");
-        enus.put(SALES_CSV_SELLER, "Seller");
-        enus.put(SALES_CSV_STATUS, "Status");
-        enus.put(SALES_CSV_TOTAL, "Total (R$)");
-        enus.put(SALES_CSV_UNIT, "Store");
-        enus.put(SALES_CSV_FILE, "sales-{period}.csv");
-        enus.put(SALES_DETAIL_BACK_TO_SALE, "Back to the sale");
-        enus.put(SALES_DETAIL_CANCEL_SALE, "Cancel sale");
-        enus.put(SALES_DETAIL_CANCELLING, "Canceling\u2026");
-        enus.put(SALES_DETAIL_CUSTOMER, "Customer: {name}");
-        enus.put(SALES_DETAIL_ITEMS, "Items");
-        enus.put(SALES_DETAIL_NO_CUSTOMER, "Sale with no customer identified");
-        enus.put(SALES_DETAIL_NO_SALE, "No sale given in the address.");
-        enus.put(SALES_DETAIL_OPENING, "Opening\u2026");
-        enus.put(SALES_DETAIL_PRINT, "Print");
-        enus.put(SALES_DETAIL_RECEIPT, "Receipt");
-        enus.put(SALES_DETAIL_RETRY, "Try again");
-        enus.put(SALES_DETAIL_SELLER, "seller {name}");
-        enus.put(SALES_DETAIL_TITLE, "Sale");
-        enus.put(SALES_DETAIL_TITLE_OF, "Sale #{id}");
-        enus.put(SALES_DETAIL_VIEW_RECEIPT, "View receipt");
-        enus.put(SALES_EMPTY, "No sales in this period.");
-        enus.put(SALES_EXPORT_CSV, "Export CSV");
-        enus.put(SALES_EXPORT_DONE, "{count} sales exported.");
-        enus.put(SALES_EXPORT_FAILED, "Could not export: {message}");
-        enus.put(SALES_EXPORT_PARTIAL, "Exported {count} of {total} sales (export limit).");
-        enus.put(SALES_EXPORTING, "Exporting\u2026");
-        enus.put(SALES_KIND_PRODUCT, "Product");
-        enus.put(SALES_KIND_SERVICE, "Service");
-        enus.put(SALES_LOADING, "Loading\u2026");
-        enus.put(SALES_METHOD_CASH, "Cash");
-        enus.put(SALES_METHOD_CREDIT, "Credit");
-        enus.put(SALES_METHOD_DEBIT, "Debit");
-        enus.put(SALES_METHOD_ON_ACCOUNT, "On credit");
-        enus.put(SALES_METHOD_PIX, "Pix");
-        enus.put(SALES_PAYMENT, "{method} \u00b7 {total}");
-        enus.put(SALES_PAYMENT_INSTALLMENTS, "{method} {count}x of {amount} \u00b7 {total}");
-        enus.put(SALES_PAYMENT_LABEL, "Payment");
-        enus.put(SALES_PERIOD, "Period");
-        enus.put(SALES_SELLER, "Seller");
-        enus.put(SALES_STATUS_CANCELLED, "Canceled");
-        enus.put(SALES_STATUS_DRAFT, "Open");
-        enus.put(SALES_STATUS_PAID, "Paid");
-        enus.put(SALES_SUMMARY, "{count, plural, one {# sale} other {# sales}} \u00b7 {sum} received");
-        enus.put(SCHEDULE_ACTION_CANCELLED, "Cancel appointment");
-        enus.put(SCHEDULE_ACTION_CONFIRMED, "Confirm attendance");
-        enus.put(SCHEDULE_ACTION_IN_PROGRESS, "Start appointment");
-        enus.put(SCHEDULE_ACTION_PICKED_UP, "Hand over to owner");
-        enus.put(SCHEDULE_ACTION_READY, "Mark as ready");
-        enus.put(SCHEDULE_ACTION_SCHEDULED, "Reschedule");
-        enus.put(SCHEDULE_ALL_KINDS, "All types");
-        enus.put(SCHEDULE_ALL_PROFESSIONALS, "All professionals");
-        enus.put(SCHEDULE_BAR_DAY, "Day");
-        enus.put(SCHEDULE_BAR_NEW_VISIT, "New appointment");
-        enus.put(SCHEDULE_BAR_NEXT_DAY, "Next day");
-        enus.put(SCHEDULE_BAR_NEXT_WEEK, "Next week");
-        enus.put(SCHEDULE_BAR_PREV_DAY, "Previous day");
-        enus.put(SCHEDULE_BAR_PREV_WEEK, "Previous week");
-        enus.put(SCHEDULE_BAR_REFRESH, "Refresh");
-        enus.put(SCHEDULE_BAR_TODAY, "Today");
-        enus.put(SCHEDULE_BAR_VIEW_LABEL, "View");
-        enus.put(SCHEDULE_BAR_WEEK_VIEW, "Week");
-        enus.put(SCHEDULE_CANCELLED, "{count, plural, one {# canceled} other {# canceled}}");
-        enus.put(SCHEDULE_CARD_STATUS, "Status of {pet}");
-        enus.put(SCHEDULE_CLOSED, "closed");
-        enus.put(SCHEDULE_CLOSED_TITLE, "Closed");
-        enus.put(SCHEDULE_GUESTS, "{count} boarding");
-        enus.put(SCHEDULE_LOAD_FAILED, "Could not load the schedule.");
-        enus.put(SCHEDULE_LOADING, "Loading\u2026");
-        enus.put(SCHEDULE_LODGING_ARIA, "Boarding and daycare");
-        enus.put(SCHEDULE_LODGING_TITLE, "Boarding");
-        enus.put(SCHEDULE_MOVE_FAILED, "Could not reschedule");
-        enus.put(SCHEDULE_MOVED_NOTE, "Rescheduled from {from} to {to}.");
-        enus.put(SCHEDULE_NEW_BACK, "Back");
-        enus.put(SCHEDULE_NEW_BOOK, "Book");
-        enus.put(SCHEDULE_NEW_BOOKING, "Booking\u2026");
-        enus.put(SCHEDULE_NEW_CANCEL, "Cancel");
-        enus.put(SCHEDULE_NEW_CUSTOMER, "Owner");
-        enus.put(SCHEDULE_NEW_CUSTOMER_PLACEHOLDER, "Name, CPF or phone");
-        enus.put(SCHEDULE_NEW_DATE, "Date");
-        enus.put(SCHEDULE_NEW_FROM, "From");
-        enus.put(SCHEDULE_NEW_FROM_PLACEHOLDER, "hh:mm");
-        enus.put(SCHEDULE_NEW_LOADING_PETS, "Loading pets\u2026");
-        enus.put(SCHEDULE_NEW_NEXT, "Next");
-        enus.put(SCHEDULE_NEW_NO_PETS, "This owner has no registered pets.");
-        enus.put(SCHEDULE_NEW_NO_SERVICES, "No service chosen.");
-        enus.put(SCHEDULE_NEW_NO_SLOTS, "No open times on this date for these services.");
-        enus.put(SCHEDULE_NEW_NO_SLOTS_FILTERED, "No times with these filters.");
-        enus.put(SCHEDULE_NEW_NOTES, "Notes");
-        enus.put(SCHEDULE_NEW_ONE_TEAM, "Choose services from a single team ({teams}): book the others separately.");
-        enus.put(SCHEDULE_NEW_PET, "Pet");
-        enus.put(SCHEDULE_NEW_PET_SUMMARY, "{name} ({species}{breed}, size {size})");
-        enus.put(SCHEDULE_NEW_PICK_FUTURE, "Choose today or a future date.");
-        enus.put(SCHEDULE_NEW_PROFESSIONAL, "Professional");
-        enus.put(SCHEDULE_NEW_REVIEW, "Review and confirm");
-        enus.put(SCHEDULE_NEW_SEARCH_FAILED, "Could not search owners.");
-        enus.put(SCHEDULE_NEW_SEARCHING_SLOTS, "Looking for open times\u2026");
-        enus.put(SCHEDULE_NEW_SERVICES, "{count, plural, one {# service} other {# services}}");
-        enus.put(SCHEDULE_NEW_SLOTS, "{count, plural, one {# time} other {# times}}");
-        enus.put(SCHEDULE_NEW_SLOTS_FAILED, "Could not check the times.");
-        enus.put(SCHEDULE_NEW_STEPS_CONFIRM, "Confirmation");
-        enus.put(SCHEDULE_NEW_STEPS_CUSTOMER, "Owner");
-        enus.put(SCHEDULE_NEW_STEPS_PET, "Pet");
-        enus.put(SCHEDULE_NEW_STEPS_SERVICES, "Services");
-        enus.put(SCHEDULE_NEW_STEPS_TIME, "Time");
-        enus.put(SCHEDULE_NEW_STEPS_ARIA, "Steps");
-        enus.put(SCHEDULE_NEW_SUMMARY_CUSTOMER, "Owner");
-        enus.put(SCHEDULE_NEW_SUMMARY_PET, "Pet");
-        enus.put(SCHEDULE_NEW_SUMMARY_PRICE, "Estimated price");
-        enus.put(SCHEDULE_NEW_SUMMARY_PROFESSIONAL, "Professional");
-        enus.put(SCHEDULE_NEW_SUMMARY_SERVICES, "Services");
-        enus.put(SCHEDULE_NEW_SUMMARY_WHEN, "When");
-        enus.put(SCHEDULE_NEW_TITLE, "New appointment");
-        enus.put(SCHEDULE_NEW_TOO_LONG, "Text too long.");
-        enus.put(SCHEDULE_NEW_WHEN, "When?");
-        enus.put(SCHEDULE_NEW_WHICH_PET, "Which pet?");
-        enus.put(SCHEDULE_NEW_WHICH_SERVICES, "Which services?");
-        enus.put(SCHEDULE_NEW_WHO_CUSTOMER, "Who is the owner?");
-        enus.put(SCHEDULE_NEW_YOU_ARE_AT, "You are at");
-        enus.put(SCHEDULE_NO_PROFESSIONALS, "No professionals on this schedule.");
-        enus.put(SCHEDULE_REMINDERS, "Reminders");
-        enus.put(SCHEDULE_REMINDERS_COUNT, "Reminders ({count})");
-        enus.put(SCHEDULE_REMINDERS_PANEL_CLOSE, "Close reminders");
-        enus.put(SCHEDULE_REMINDERS_PANEL_CONFIRM, "Confirm");
-        enus.put(SCHEDULE_REMINDERS_PANEL_EMPTY, "Nothing to confirm.");
-        enus.put(SCHEDULE_REMINDERS_PANEL_NOTE, "Today and tomorrow, not yet confirmed.");
-        enus.put(SCHEDULE_RETRY, "Try again");
-        enus.put(SCHEDULE_SIDE_KIND, "Type");
-        enus.put(SCHEDULE_SIDE_KINDS, "Types");
-        enus.put(SCHEDULE_SIDE_PROFESSIONAL, "Professional");
-        enus.put(SCHEDULE_SIDE_STATUSES, "Statuses");
-        enus.put(SCHEDULE_STATUS_CANCELLED, "Canceled");
-        enus.put(SCHEDULE_STATUS_CONFIRMED, "Confirmed");
-        enus.put(SCHEDULE_STATUS_IN_PROGRESS, "In progress");
-        enus.put(SCHEDULE_STATUS_PICKED_UP, "Picked up");
-        enus.put(SCHEDULE_STATUS_READY, "Ready");
-        enus.put(SCHEDULE_STATUS_SCHEDULED, "Booked");
-        enus.put(SCHEDULE_STATUS_FAILED, "Status not changed");
-        enus.put(SCHEDULE_TEAM_AND, " and ");
-        enus.put(SCHEDULE_TEAM_GROOMER, "grooming");
-        enus.put(SCHEDULE_TEAM_RECEPTIONIST, "boarding");
-        enus.put(SCHEDULE_TEAM_VETERINARIAN, "veterinary");
-        enus.put(SCHEDULE_TITLE, "Schedule");
-        enus.put(SCHEDULE_VISIT_CLOSE, "Close");
-        enus.put(SCHEDULE_VISIT_CUSTOMER, "owner {name}");
-        enus.put(SCHEDULE_VISIT_NOT_FOUND, "Appointment #{id} does not exist.");
-        enus.put(SCHEDULE_VISIT_NOTES, "Notes");
-        enus.put(SCHEDULE_VISIT_OPEN_FAILED, "Could not open the appointment ({message}).");
-        enus.put(SCHEDULE_VISIT_PET_RECORD, "Pet record");
-        enus.put(SCHEDULE_VISIT_SAVE_NOTES, "Save notes");
-        enus.put(SCHEDULE_VISIT_TIMELINE, "Timeline");
-        enus.put(SCHEDULE_VISIT_TITLE, "Appointment");
-        enus.put(SCHEDULE_VISIT_TITLE_ID, "Appointment #{id}");
-        enus.put(SCHEDULE_VISITS, "{count, plural, one {# appointment} other {# appointments}}");
-        enus.put(SCHEDULE_WEEK_OTHER, "{month1} {d1}, {year1} \u2013 {month2} {d2}, {year2}");
-        enus.put(SCHEDULE_WEEK_SAME_MONTH, "{month} {d1} \u2013 {d2}, {year}");
-        enus.put(SCHEDULE_WEEK_SAME_YEAR, "{month1} {d1} \u2013 {month2} {d2}, {year}");
-        enus.put(SECTIONS_BREEDS, "Breeds");
-        enus.put(SECTIONS_CAMPAIGNS, "Campaigns");
-        enus.put(SECTIONS_CASH, "Cash register");
-        enus.put(SECTIONS_CUSTOMERS, "Owners");
-        enus.put(SECTIONS_DASHBOARD, "Dashboard");
-        enus.put(SECTIONS_PETS, "Pets");
-        enus.put(SECTIONS_POS, "POS");
-        enus.put(SECTIONS_PRODUCTS, "Products");
-        enus.put(SECTIONS_REPORTS, "Reports");
-        enus.put(SECTIONS_SALES, "Sales");
-        enus.put(SECTIONS_SCHEDULE, "Schedule");
-        enus.put(SECTIONS_SERVICES, "Services");
-        enus.put(SECTIONS_SETTINGS, "Settings");
-        enus.put(SECTIONS_STOCK, "Stock");
-        enus.put(SECTIONS_SUPPLIERS, "Suppliers");
-        enus.put(SERVICES_ADJUST, "Adjustment (%)");
-        enus.put(SERVICES_ADJUST_APPLY, "Apply to this tab");
-        enus.put(SERVICES_ADJUST_INVALID, "Enter an adjustment between -50% and 100%.");
-        enus.put(SERVICES_ADJUSTED, "{percent}% adjustment applied to the {count} services shown (not saved).");
-        enus.put(SERVICES_ALL, "All");
-        enus.put(SERVICES_CATEGORIES, "Categories");
-        enus.put(SERVICES_CATEGORY_BATH, "Bath");
-        enus.put(SERVICES_CATEGORY_BATH_GROOMING, "Bath and grooming");
-        enus.put(SERVICES_CATEGORY_BEAUTY_CARE, "Beauty care");
-        enus.put(SERVICES_CATEGORY_BOARDING, "Boarding");
-        enus.put(SERVICES_CATEGORY_CONSULTATION, "Consultation");
-        enus.put(SERVICES_CATEGORY_GROOMING, "Grooming");
-        enus.put(SERVICES_CATEGORY_VACCINATION, "Vaccine");
-        enus.put(SERVICES_CELL_OF, "{label} for {name}");
-        enus.put(SERVICES_CHANGES, "{count, plural, one {1 change} other {# changes}}");
-        enus.put(SERVICES_COL_CATEGORY, "Category");
-        enus.put(SERVICES_COL_MINUTES, "Duration");
-        enus.put(SERVICES_COL_SERVICE, "Service");
-        enus.put(SERVICES_COUNT, "{count, plural, one {1 service} other {# services}}");
-        enus.put(SERVICES_DISCARD, "Discard");
-        enus.put(SERVICES_EMPTY, "No services in this category.");
-        enus.put(SERVICES_FORM_CATEGORIES_FAILED, "Could not load the service categories.");
-        enus.put(SERVICES_FORM_CATEGORY, "Category");
-        enus.put(SERVICES_FORM_CATEGORY_REQUIRED, "Choose the category.");
-        enus.put(SERVICES_FORM_CHOOSE, "Choose");
-        enus.put(SERVICES_FORM_MINUTES, "Duration (min)");
-        enus.put(SERVICES_FORM_MINUTES_ERROR, "From 5 to 720 minutes.");
-        enus.put(SERVICES_FORM_NAME, "Name");
-        enus.put(SERVICES_FORM_NAME_REQUIRED, "Enter the name.");
-        enus.put(SERVICES_FORM_PRICE, "{size} (R$)");
-        enus.put(SERVICES_FORM_PRICE_PLACEHOLDER, "0.00");
-        enus.put(SERVICES_FORM_PRICE_REQUIRED, "Enter the price.");
-        enus.put(SERVICES_HINT, "Double-click a cell to edit. Changes stay pending until saved.");
-        enus.put(SERVICES_HOURS, "{hours}h");
-        enus.put(SERVICES_HOURS_MINUTES, "{hours}h {minutes}min");
-        enus.put(SERVICES_LOAD_FAILED, "Could not load the services.");
-        enus.put(SERVICES_MINUTES, "{minutes} min");
-        enus.put(SERVICES_MINUTES_RANGE, "The duration goes from 5 to 720 minutes.");
-        enus.put(SERVICES_NEW_SERVICE, "New service");
-        enus.put(SERVICES_SAVE, "Save");
-        enus.put(SERVICES_SAVED, "{count, plural, one {Changes to 1 service saved.} other {Changes to # services saved.}}");
-        enus.put(SERVICES_SAVING, "Saving\u2026");
-        enus.put(SERVICES_SIZE_PRICES_L, "Large price");
-        enus.put(SERVICES_SIZE_PRICES_M, "Medium price");
-        enus.put(SERVICES_SIZE_PRICES_S, "Small price");
-        enus.put(SERVICES_SIZE_PRICES_XL, "Giant price");
-        enus.put(SERVICES_SIZES_L, "Large");
-        enus.put(SERVICES_SIZES_M, "Medium");
-        enus.put(SERVICES_SIZES_S, "Small");
-        enus.put(SERVICES_SIZES_XL, "Giant");
-        enus.put(SERVICES_SUMMARY_PENDING, "{total} \u00b7 {changes} in {services}, not saved");
-        enus.put(SERVICES_TAB, "{name} ({count})");
-        enus.put(SERVICES_TITLE, "Services");
-        enus.put(SETTINGS_API_ANCHOR, "Anchor date");
-        enus.put(SETTINGS_API_BEHAVIOR, "API behavior");
-        enus.put(SETTINGS_API_CONFIRM, "All changes made in the demo will be undone. Continue?");
-        enus.put(SETTINGS_API_CONFIRM_ARIA, "Confirm restore");
-        enus.put(SETTINGS_API_DATA, "Demo data");
-        enus.put(SETTINGS_API_FAIL_RATE, "Failure rate");
-        enus.put(SETTINGS_API_FAILURES, "{percent}% of calls fail");
-        enus.put(SETTINGS_API_JOURNAL, "Journal");
-        enus.put(SETTINGS_API_JOURNAL_LABEL, "{count, plural, one {# change saved} other {{text} changes saved}}");
-        enus.put(SETTINGS_API_LATENCY, "Latency (ms)");
-        enus.put(SETTINGS_API_LATENCY_LABEL, "Responses between {min} and {max} ms");
-        enus.put(SETTINGS_API_NO_FAILURES, "No failures");
-        enus.put(SETTINGS_API_RESTORE, "Restore");
-        enus.put(SETTINGS_API_RESTORE_ASK, "Restore the data");
-        enus.put(SETTINGS_API_RESTORED, "Data restored (base generated in {ms} ms). Open screens show the new data when reloaded.");
-        enus.put(SETTINGS_API_RESTORING, "Restoring the data\u2026");
-        enus.put(SETTINGS_API_SAVED, "API settings saved: they apply to the next calls.");
-        enus.put(SETTINGS_APPEARANCE_APPLIED, "Appearance applied. It is saved in this browser.");
-        enus.put(SETTINGS_APPEARANCE_APPLY, "Apply");
-        enus.put(SETTINGS_APPEARANCE_DENSITY, "Density");
-        enus.put(SETTINGS_APPEARANCE_FONT, "Font");
-        enus.put(SETTINGS_APPEARANCE_FONT_SIZE, "Font size");
-        enus.put(SETTINGS_APPEARANCE_HINT, "Appearance is personal: it is saved in this browser and is not part of the address.");
-        enus.put(SETTINGS_APPEARANCE_LOCALE, "Component language");
-        enus.put(SETTINGS_APPEARANCE_RESET, "Restore defaults");
-        enus.put(SETTINGS_APPEARANCE_THEME, "Theme");
-        enus.put(SETTINGS_HOURS_CLOSES, "{day}: closes");
-        enus.put(SETTINGS_HOURS_HOLIDAYS, "Holidays");
-        enus.put(SETTINGS_HOURS_HOLIDAYS_HINT, "Click a day to mark or unmark it. The upcoming ones are listed below.");
-        enus.put(SETTINGS_HOURS_INVALID, "{day}: opening must be before closing (HH:MM).");
-        enus.put(SETTINGS_HOURS_OPEN, "Open");
-        enus.put(SETTINGS_HOURS_OPENS, "{day}: opens");
-        enus.put(SETTINGS_HOURS_REMOVE_HOLIDAY, "Remove the holiday {date}");
-        enus.put(SETTINGS_HOURS_SAVED, "Hours and holidays saved.");
-        enus.put(SETTINGS_HOURS_TITLE, "Opening hours");
-        enus.put(SETTINGS_HOURS_TO, "to");
-        enus.put(SETTINGS_HOURS_WEEKDAYS_D0, "Sunday");
-        enus.put(SETTINGS_HOURS_WEEKDAYS_D1, "Monday");
-        enus.put(SETTINGS_HOURS_WEEKDAYS_D2, "Tuesday");
-        enus.put(SETTINGS_HOURS_WEEKDAYS_D3, "Wednesday");
-        enus.put(SETTINGS_HOURS_WEEKDAYS_D4, "Thursday");
-        enus.put(SETTINGS_HOURS_WEEKDAYS_D5, "Friday");
-        enus.put(SETTINGS_HOURS_WEEKDAYS_D6, "Saturday");
-        enus.put(SETTINGS_SAVE, "Save");
-        enus.put(SETTINGS_SAVING, "Saving\u2026");
-        enus.put(SETTINGS_SECTION_API_LABEL, "Demo API");
-        enus.put(SETTINGS_SECTION_API_NOTE, "Simulated server latency and failures, and going back to the original data.");
-        enus.put(SETTINGS_SECTION_APPEARANCE_LABEL, "Appearance");
-        enus.put(SETTINGS_SECTION_APPEARANCE_NOTE, "Light or dark theme, density, font and component language. Saved in this browser.");
-        enus.put(SETTINGS_SECTION_HOURS_LABEL, "Hours and holidays");
-        enus.put(SETTINGS_SECTION_HOURS_NOTE, "When the store opens; holidays close the schedule.");
-        enus.put(SETTINGS_SECTION_UNIT_LABEL, "Store details");
-        enus.put(SETTINGS_SECTION_UNIT_NOTE, "Name, monthly sales goal and logo of the store selected at the top.");
-        enus.put(SETTINGS_SECTION_USERS_LABEL, "Users and profiles");
-        enus.put(SETTINGS_SECTION_USERS_NOTE, "Who signs in to the system and what each profile can access.");
-        enus.put(SETTINGS_SECTIONS_ARIA, "Sections");
-        enus.put(SETTINGS_UNIT_CITY, "City");
-        enus.put(SETTINGS_UNIT_FALLBACK, "Store {id}");
-        enus.put(SETTINGS_UNIT_GOAL, "Monthly goal (R$)");
-        enus.put(SETTINGS_UNIT_GOAL_INVALID, "The monthly goal must be an amount in reais.");
-        enus.put(SETTINGS_UNIT_LOGO_ALT, "Store logo");
-        enus.put(SETTINGS_UNIT_LOGO_CHOSEN, "Logo \"{name}\" selected. In the demo, the logo is not saved.");
-        enus.put(SETTINGS_UNIT_LOGO_DROP, "Change logo (PNG or SVG)");
-        enus.put(SETTINGS_UNIT_LOGO_FILE, "Selected: {name} (the demo does not save the file).");
-        enus.put(SETTINGS_UNIT_NAME, "Store name");
-        enus.put(SETTINGS_UNIT_NAME_REQUIRED, "Enter the store name.");
-        enus.put(SETTINGS_UNIT_SAVED, "Store details saved.");
-        enus.put(SETTINGS_UNIT_STATE, "State");
-        enus.put(SETTINGS_USER_CONFIRM, "Delete {name}? They will no longer be able to sign in.");
-        enus.put(SETTINGS_USER_CONFIRM_ARIA, "Confirm deletion");
-        enus.put(SETTINGS_USER_KEEP, "Keep");
-        enus.put(SETTINGS_USER_LOGIN, "Username");
-        enus.put(SETTINGS_USER_LOGIN_INVALID, "Username: 3 to 20 lowercase letters, digits, period or hyphen.");
-        enus.put(SETTINGS_USER_NAME, "Name");
-        enus.put(SETTINGS_USER_NAME_REQUIRED, "Enter the name (3 letters or more).");
-        enus.put(SETTINGS_USER_PASSWORD, "Password");
-        enus.put(SETTINGS_USER_PASSWORD_KEEP, "Leave blank to keep the current password.");
-        enus.put(SETTINGS_USER_PASSWORD_NEW, "At least 6 characters.");
-        enus.put(SETTINGS_USER_PASSWORD_SHORT, "The password needs 6 characters or more.");
-        enus.put(SETTINGS_USER_PROFILE, "Profile");
-        enus.put(SETTINGS_USER_PROFILE_REQUIRED, "Choose the profile.");
-        enus.put(SETTINGS_USER_REMOVE, "Delete");
-        enus.put(SETTINGS_USER_SAVED, "User saved.");
-        enus.put(SETTINGS_USER_THIS_USER, "this user");
-        enus.put(SETTINGS_USER_TITLE, "User: {name}");
-        enus.put(SETTINGS_USER_TITLE_NEW, "New user");
-        enus.put(SETTINGS_USER_UNIT_REQUIRED, "Check at least one store.");
-        enus.put(SETTINGS_USER_UNITS, "Stores");
-        enus.put(SETTINGS_USERS_ADD, "New user");
-        enus.put(SETTINGS_USERS_ARIA, "Users");
-        enus.put(SETTINGS_USERS_COUNT, "{count, plural, one {# user} other {# users}}");
-        enus.put(SETTINGS_USERS_LOGIN, "Username");
-        enus.put(SETTINGS_USERS_NAME, "Name");
-        enus.put(SETTINGS_USERS_PROFILE, "Profile");
-        enus.put(SETTINGS_USERS_UNITS, "Stores");
-        enus.put(SHELL_COLLAPSE_MENU, "Collapse the menu");
-        enus.put(SHELL_EXPAND_MENU, "Expand the menu");
-        enus.put(SHELL_PREVIOUS_UNIT, "previous");
-        enus.put(SHELL_SECTIONS, "Sections");
-        enus.put(SHELL_SIGN_OUT, "Sign out");
-        enus.put(SHELL_TOUR, "Tour");
-        enus.put(SHELL_UNIT, "Store");
-        enus.put(SHELL_UNIT_CHANGED, "You no longer work at the {unit} store; the app switched to your default store.");
-        enus.put(SHELL_UNIT_CHANGED_TITLE, "Store changed");
-        enus.put(STOCK_ACTIONS, "Actions");
-        enus.put(STOCK_ACTIONS_OF, "Actions for {name}");
-        enus.put(STOCK_ALERTS_ONLY, "Alerts only");
-        enus.put(STOCK_COL_BATCH, "Batch");
-        enus.put(STOCK_COL_CATEGORY, "Category");
-        enus.put(STOCK_COL_COST, "Cost");
-        enus.put(STOCK_COL_COUNTED, "Counted");
-        enus.put(STOCK_COL_DIFF, "Difference");
-        enus.put(STOCK_COL_EXPIRES, "Expires");
-        enus.put(STOCK_COL_MINIMUM, "Minimum");
-        enus.put(STOCK_COL_PRODUCT, "Product");
-        enus.put(STOCK_COL_QUANTITY, "Qty");
-        enus.put(STOCK_COL_SHORTAGE, "Short");
-        enus.put(STOCK_COL_SKU, "SKU");
-        enus.put(STOCK_COL_STATUS, "Status");
-        enus.put(STOCK_COL_SUPPLIER, "Supplier");
-        enus.put(STOCK_COL_SYSTEM, "System");
-        enus.put(STOCK_COL_VALUE, "Value");
-        enus.put(STOCK_COUNT, "Stock count");
-        enus.put(STOCK_COUNTING_ADJUSTED, "{count, plural, one {1 product adjusted.} other {# products adjusted.}}");
-        enus.put(STOCK_COUNTING_APPLY, "Apply adjustments");
-        enus.put(STOCK_COUNTING_APPLYING, "Applying\u2026");
-        enus.put(STOCK_COUNTING_BALANCE, "net {value} units");
-        enus.put(STOCK_COUNTING_CATEGORIES_FAILED, "Could not load the categories.");
-        enus.put(STOCK_COUNTING_CATEGORY, "Category");
-        enus.put(STOCK_COUNTING_CHOOSE, "Choose the category");
-        enus.put(STOCK_COUNTING_CHOOSE_CATEGORY, "Choose the category to count.");
-        enus.put(STOCK_COUNTING_CLEAR, "Clear");
-        enus.put(STOCK_COUNTING_COUNTED, "{counted} of {total} counted");
-        enus.put(STOCK_COUNTING_COUNTED_OF, "Counted for {name}");
-        enus.put(STOCK_COUNTING_DIVERGENCES, "{count, plural, one {1 discrepancy} other {# discrepancies}}");
-        enus.put(STOCK_COUNTING_EMPTY, "No products in this category.");
-        enus.put(STOCK_COUNTING_FILL, "Fill in the missing ones from the system");
-        enus.put(STOCK_COUNTING_GRID, "Count");
-        enus.put(STOCK_COUNTING_LEVELS_FAILED, "Could not load the stock for the category.");
-        enus.put(STOCK_EMPTY_ALERTS, "No products with alerts.");
-        enus.put(STOCK_EMPTY_UNIT, "No products in this store.");
-        enus.put(STOCK_GROUP_BY, "Group by");
-        enus.put(STOCK_GROUPINGS_CATEGORY, "Category");
-        enus.put(STOCK_GROUPINGS_SUPPLIER, "Supplier");
-        enus.put(STOCK_KPI_ALERTS, "below minimum or out of stock");
-        enus.put(STOCK_KPI_PRODUCTS, "products in the store");
-        enus.put(STOCK_KPI_VALUE, "stock value");
-        enus.put(STOCK_KPI_ZERO, "out of stock");
-        enus.put(STOCK_LOAD_FAILED, "Could not load the stock.");
-        enus.put(STOCK_MOVEMENT_CHANGE_PRODUCT, "Change product");
-        enus.put(STOCK_MOVEMENT_DIFF_CAPTION, "Difference (+/-)");
-        enus.put(STOCK_MOVEMENT_DIFF_ERROR, "A non-zero difference (may be negative).");
-        enus.put(STOCK_MOVEMENT_IN_STOCK, "{qty} in stock");
-        enus.put(STOCK_MOVEMENT_KIND, "Type");
-        enus.put(STOCK_MOVEMENT_KINDS_ADJUSTMENT, "Adjustment");
-        enus.put(STOCK_MOVEMENT_KINDS_IN, "Stock in");
-        enus.put(STOCK_MOVEMENT_KINDS_OUT, "Stock out");
-        enus.put(STOCK_MOVEMENT_LOAD_FAILED, "Could not load the product.");
-        enus.put(STOCK_MOVEMENT_LOADING, "Loading\u2026");
-        enus.put(STOCK_MOVEMENT_MINIMUM, "minimum {qty}");
-        enus.put(STOCK_MOVEMENT_NO_STOCK, "Not enough stock for that (there are {qty}).");
-        enus.put(STOCK_MOVEMENT_NOT_FOUND, "Product {id} does not exist.");
-        enus.put(STOCK_MOVEMENT_QUANTITY_CAPTION, "Quantity");
-        enus.put(STOCK_MOVEMENT_QUANTITY_ERROR, "A whole quantity greater than zero.");
-        enus.put(STOCK_MOVEMENT_RECENT, "Latest movements");
-        enus.put(STOCK_MOVEMENT_SAVE, "Save");
-        enus.put(STOCK_MOVEMENT_SAVING, "Saving\u2026");
-        enus.put(STOCK_MOVEMENT_TITLE, "Move stock");
-        enus.put(STOCK_NEW_MOVEMENT, "New movement");
-        enus.put(STOCK_NO_GROUPING, "No grouping");
-        enus.put(STOCK_OPEN_PRODUCT, "Open the product");
-        enus.put(STOCK_PRODUCTS, "{count, plural, one {1 product} other {{qty} products}}");
-        enus.put(STOCK_REFRESH, "Refresh");
-        enus.put(STOCK_SHOWN, "{count, plural, one {Showing 1 product} other {Showing {qty} products}}");
-        enus.put(STOCK_SHOWN_ALERTS, "{count, plural, one {Showing 1 product with an alert} other {Showing {qty} products with alerts}}");
-        enus.put(STOCK_TITLE, "Stock");
-        enus.put(STOCK_UNIT, "Store {name}");
-        enus.put(SUPPLIERS_DETAIL_ADD_CONTACT, "+ Contact");
-        enus.put(SUPPLIERS_DETAIL_BACK, "Back to list");
-        enus.put(SUPPLIERS_DETAIL_CHECK_FIELDS, "Check the highlighted fields.");
-        enus.put(SUPPLIERS_DETAIL_CNPJ, "CNPJ");
-        enus.put(SUPPLIERS_DETAIL_CNPJ_INVALID, "Invalid CNPJ.");
-        enus.put(SUPPLIERS_DETAIL_COL_DATE, "Date");
-        enus.put(SUPPLIERS_DETAIL_COL_ITEMS, "Items");
-        enus.put(SUPPLIERS_DETAIL_COL_ORDER, "Order");
-        enus.put(SUPPLIERS_DETAIL_COL_STATUS, "Status");
-        enus.put(SUPPLIERS_DETAIL_COL_TOTAL, "Total");
-        enus.put(SUPPLIERS_DETAIL_COMPANY, "Company");
-        enus.put(SUPPLIERS_DETAIL_CONTACT_NAME, "Contact name");
-        enus.put(SUPPLIERS_DETAIL_CONTACT_NAME_REQUIRED, "Every contact needs a name.");
-        enus.put(SUPPLIERS_DETAIL_CONTACTS, "Contacts");
-        enus.put(SUPPLIERS_DETAIL_CREATED, "Supplier added.");
-        enus.put(SUPPLIERS_DETAIL_DATA, "Details");
-        enus.put(SUPPLIERS_DETAIL_DELETE, "Delete");
-        enus.put(SUPPLIERS_DETAIL_DISCARD, "Discard");
-        enus.put(SUPPLIERS_DETAIL_EMAIL, "Email");
-        enus.put(SUPPLIERS_DETAIL_LEAD_DAYS, "Lead time (days)");
-        enus.put(SUPPLIERS_DETAIL_LEAD_RANGE, "From 0 to 120 days.");
-        enus.put(SUPPLIERS_DETAIL_LOADING, "Loading\u2026");
-        enus.put(SUPPLIERS_DETAIL_NAME, "Name");
-        enus.put(SUPPLIERS_DETAIL_NAME_REQUIRED, "Enter the name.");
-        enus.put(SUPPLIERS_DETAIL_NEW_ORDER, "New order");
-        enus.put(SUPPLIERS_DETAIL_NEW_RECORD, "New record");
-        enus.put(SUPPLIERS_DETAIL_NO_CONTACTS, "No contacts.");
-        enus.put(SUPPLIERS_DETAIL_NO_ORDERS, "No orders.");
-        enus.put(SUPPLIERS_DETAIL_NOT_FOUND, "Supplier {id} does not exist (or was deleted).");
-        enus.put(SUPPLIERS_DETAIL_OPEN_FAILED, "Could not open the supplier.");
-        enus.put(SUPPLIERS_DETAIL_ORDERS, "Purchase orders");
-        enus.put(SUPPLIERS_DETAIL_ORDERS_FAILED, "Could not load the orders.");
-        enus.put(SUPPLIERS_DETAIL_ORDERS_GRID, "Orders");
-        enus.put(SUPPLIERS_DETAIL_PHONE, "Phone");
-        enus.put(SUPPLIERS_DETAIL_REMOVE_CONTACT, "Remove contact");
-        enus.put(SUPPLIERS_DETAIL_SAVE, "Save");
-        enus.put(SUPPLIERS_DETAIL_SAVED, "Changes saved.");
-        enus.put(SUPPLIERS_DETAIL_SAVING, "Saving\u2026");
-        enus.put(SUPPLIERS_DETAIL_SUMMARY, "{products, plural, one {1 product} other {# products}} \u00b7 {open, plural, one {1 open order} other {# open orders}}");
-        enus.put(SUPPLIERS_LEAD_DAYS, "{count, plural, one {1 day} other {# days}}");
-        enus.put(SUPPLIERS_LIST_CLEAR_SEARCH, "Clear search");
-        enus.put(SUPPLIERS_LIST_COL_CNPJ, "CNPJ");
-        enus.put(SUPPLIERS_LIST_COL_CONTACT, "Contact");
-        enus.put(SUPPLIERS_LIST_COL_LEAD, "Lead time");
-        enus.put(SUPPLIERS_LIST_COL_OPEN, "Open");
-        enus.put(SUPPLIERS_LIST_COL_PHONE, "Phone");
-        enus.put(SUPPLIERS_LIST_COL_PRODUCTS, "Products");
-        enus.put(SUPPLIERS_LIST_COL_SUPPLIER, "Supplier");
-        enus.put(SUPPLIERS_LIST_EMPTY, "No suppliers.");
-        enus.put(SUPPLIERS_LIST_EMPTY_SEARCH, "No suppliers match this search.");
-        enus.put(SUPPLIERS_LIST_LOAD_FAILED, "Could not load the suppliers.");
-        enus.put(SUPPLIERS_LIST_SEARCH, "Search");
-        enus.put(SUPPLIERS_LIST_SEARCH_PLACEHOLDER, "Search by name, CNPJ or contact (Enter)");
-        enus.put(SUPPLIERS_NEW_SUPPLIER, "New supplier");
-        enus.put(SUPPLIERS_ORDER_ADD, "Add");
-        enus.put(SUPPLIERS_ORDER_CLOSE, "Close");
-        enus.put(SUPPLIERS_ORDER_COL_COST, "Cost");
-        enus.put(SUPPLIERS_ORDER_COL_PRODUCT, "Product");
-        enus.put(SUPPLIERS_ORDER_COL_QTY, "Qty");
-        enus.put(SUPPLIERS_ORDER_COL_SKU, "SKU");
-        enus.put(SUPPLIERS_ORDER_DRAFT_SAVED, "Draft saved.");
-        enus.put(SUPPLIERS_ORDER_ITEMS_GRID, "Order items");
-        enus.put(SUPPLIERS_ORDER_NEW_ORDER, "New order");
-        enus.put(SUPPLIERS_ORDER_NO_ITEMS, "No items.");
-        enus.put(SUPPLIERS_ORDER_NOT_OF_SUPPLIER, "Order {id} is not from this supplier (or does not exist).");
-        enus.put(SUPPLIERS_ORDER_OPEN_FAILED, "Could not open the order.");
-        enus.put(SUPPLIERS_ORDER_PICKER_CAPTION, "Supplier product");
-        enus.put(SUPPLIERS_ORDER_QUANTITY, "Quantity");
-        enus.put(SUPPLIERS_ORDER_QUANTITY_OF, "Quantity of {name}");
-        enus.put(SUPPLIERS_ORDER_RECEIVE, "Receive goods");
-        enus.put(SUPPLIERS_ORDER_RECEIVED, "Order received: the items were added to the store\u2019s stock.");
-        enus.put(SUPPLIERS_ORDER_REMOVE, "Remove {name}");
-        enus.put(SUPPLIERS_ORDER_SAVE_DRAFT, "Save draft");
-        enus.put(SUPPLIERS_ORDER_SEND, "Send to supplier");
-        enus.put(SUPPLIERS_ORDER_SENT, "Order sent to the supplier.");
-        enus.put(SUPPLIERS_ORDER_TITLE, "Purchase order");
-        enus.put(SUPPLIERS_ORDER_TITLE_OF, "Purchase order \u00b7 {name}");
-        enus.put(SUPPLIERS_ORDER_UNITS, "{count, plural, one {1 unit} other {# units}}");
-        enus.put(SUPPLIERS_ORDER_UNSAVED_DRAFT, "Draft (not saved)");
-        enus.put(SUPPLIERS_ORDER_STATUS_DRAFT, "Draft");
-        enus.put(SUPPLIERS_ORDER_STATUS_RECEIVED, "Received");
-        enus.put(SUPPLIERS_ORDER_STATUS_SENT, "Sent");
-        enus.put(SUPPLIERS_SUPPLIER, "Supplier");
-        enus.put(SUPPLIERS_TITLE, "Suppliers");
-        enus.put(SUPPLIERS_TOTAL, "{count, plural, one {1 supplier} other {# suppliers}}");
-        enus.put(TOUR_NEXT, "Next \u203a");
-        enus.put(TOUR_P1_A, "Grooming and vet appointment schedule, owner and pet records, POS, cash register, stock and reports \u2014 for all four stores in the chain.");
-        enus.put(TOUR_P1_B, "Choose the store at the top; the side menu shows only what your profile can access.");
-        enus.put(TOUR_P1_TITLE, "The whole store in one place");
-        enus.put(TOUR_P2_A, "See the day or the week by professional, drag an appointment to another time and follow the status of each pet.");
-        enus.put(TOUR_P2_TITLE, "Today\u2019s schedule");
-        enus.put(TOUR_P3_A, "The pet\u2019s record gathers vaccines, medical record, weigh-ins, photos and pedigree. The owner\u2019s, their pets and purchase history.");
-        enus.put(TOUR_P3_TITLE, "Owners and pets");
-        enus.put(TOUR_P4_A, "Sell products and completed services, take cash, Pix, card or store credit, and close the cash register checking the count.");
-        enus.put(TOUR_P4_TITLE, "POS and cash register");
-        enus.put(TOUR_P5_A, "Build your dashboard with the cards you want and share the link: it opens the same for whoever receives it.");
-        enus.put(TOUR_P5_B, "Reports show sales, services, stock and referrals in interactive charts.");
-        enus.put(TOUR_P5_TITLE, "Dashboard and reports");
-        enus.put(TOUR_P6_A, "In Settings \u203a Appearance, choose the theme (light or dark), the density, the font and the language of the components.");
-        enus.put(TOUR_P6_B, "In the demo API, simulate server slowness and failures, or go back to the original data.");
-        enus.put(TOUR_P6_TITLE, "Your way");
-        enus.put(TOUR_PAGE, "Page {page}");
-        enus.put(TOUR_PAGE_OF, "{page} of {count}");
-        enus.put(TOUR_PAGES, "Pages");
-        enus.put(TOUR_PREVIOUS, "\u2039 Previous");
-        enus.put(TOUR_START, "Get started");
-        enus.put(TOUR_TITLE, "Welcome to Patas & Cia");
-        TEXTS.put("en-US", enus);
-        Map<String, String> itit = new HashMap<String, String>();
-        itit.put(ACCOUNT_BACK, "Torna all\u2019accesso");
-        itit.put(ACCOUNT_DEMO_HINT, "Demo \u2014 password per tutti: <b>{password}</b>. Utenti: {users}.");
-        itit.put(ACCOUNT_FORGOT, "Ho dimenticato la password");
-        itit.put(ACCOUNT_FORGOT_SUBTITLE, "Inserisci l\u2019utente per ricevere le istruzioni.");
-        itit.put(ACCOUNT_PASSWORD, "Password");
-        itit.put(ACCOUNT_SEND, "Invia istruzioni");
-        itit.put(ACCOUNT_SENDING, "Invio in corso\u2026");
-        itit.put(ACCOUNT_SENT, "Se {login} esiste, le istruzioni sono state inviate all\u2019e-mail registrata (simulato).");
-        itit.put(ACCOUNT_SIGN_IN, "Accedi");
-        itit.put(ACCOUNT_SIGN_IN_SUBTITLE, "Gestionale dei negozi. Accedi per continuare.");
-        itit.put(ACCOUNT_SIGNING_IN, "Accesso in corso\u2026");
-        itit.put(ACCOUNT_USER, "Utente");
-        itit.put(API_ERROR_API_FORBIDDEN, "Non puoi farlo.");
-        itit.put(API_ERROR_API_IN_PROGRESS, "La richiesta \u00e8 ancora in corso. Riprova tra un momento.");
-        itit.put(API_ERROR_API_INTERNAL, "Qualcosa \u00e8 andato storto sul server.");
-        itit.put(API_ERROR_API_INVALID_INPUT, "La richiesta contiene un valore non valido.");
-        itit.put(API_ERROR_API_METHOD_NOT_ALLOWED, "Il server non accetta questa richiesta in questo modo.");
-        itit.put(API_ERROR_API_NOT_FOUND, "Il server non conosce questa richiesta.");
-        itit.put(API_ERROR_API_SESSION_EXPIRED, "La sessione \u00e8 terminata. Accedi di nuovo per continuare.");
-        itit.put(API_ERROR_API_TOO_MANY_REQUESTS, "Troppe richieste. Attendi un momento e riprova.");
-        itit.put(API_ERROR_API_UNAVAILABLE, "Il servizio non \u00e8 disponibile ora. Riprova tra un momento.");
-        itit.put(API_ERROR_CASH_ALREADY_CLOSED, "La cassa \u00e8 gi\u00e0 stata chiusa.");
-        itit.put(API_ERROR_CASH_ALREADY_OPEN, "La cassa di oggi \u00e8 gi\u00e0 stata aperta in questo negozio.");
-        itit.put(API_ERROR_CASH_DRAFT_SALES, "{count, plural, one {C\u2019\u00e8 # vendita in bozza; finalizzala} other {Ci sono # vendite in bozza; finalizzale}} o invia \"force\": true.");
-        itit.put(API_ERROR_CASH_INVALID_AMOUNT, "Importo non valido.");
-        itit.put(API_ERROR_CASH_REGISTER_NOT_FOUND, "Cassa inesistente.");
-        itit.put(API_ERROR_CASH_UNIT_NOT_YOURS, "Il negozio non \u00e8 uno dei tuoi.");
-        itit.put(API_ERROR_CASH_WITHDRAWAL_TOO_HIGH, "Il prelievo supera il contante nel cassetto.");
-        itit.put(API_ERROR_CATALOG_CATEGORY_EMPTY, "Categoria vuota.");
-        itit.put(API_ERROR_CATALOG_CATEGORY_IDS_REPEATED, "Id di categoria ripetuti.");
-        itit.put(API_ERROR_CATALOG_CATEGORY_IN_USE, "La categoria {id} ha prodotti e non pu\u00f2 essere rimossa.");
-        itit.put(API_ERROR_CATALOG_CATEGORY_MISSING, "Categoria inesistente.");
-        itit.put(API_ERROR_CATALOG_CATEGORY_NOT_LEAF, "Scegli una categoria finale (senza sottocategorie).");
-        itit.put(API_ERROR_CATALOG_COLUMN_MISSING, "Colonna obbligatoria mancante: {column}.");
-        itit.put(API_ERROR_CATALOG_CYCLE, "Ciclo nell\u2019albero delle categorie ({name}).");
-        itit.put(API_ERROR_CATALOG_EAN_INVALID, "EAN-13 non valido.");
-        itit.put(API_ERROR_CATALOG_EAN_TAKEN, "Esiste gi\u00e0 un prodotto con questo EAN.");
-        itit.put(API_ERROR_CATALOG_FILE_EMPTY, "File vuoto.");
-        itit.put(API_ERROR_CATALOG_INVALID_CATEGORY, "Una categoria ha un nome da 1 a 60 lettere, e le sue relazioni sono \"\u00e8 un\" o \"compatibile con\".");
-        itit.put(API_ERROR_CATALOG_INVALID_NAME, "Il nome ha da 1 a 120 lettere.");
-        itit.put(API_ERROR_CATALOG_INVALID_PRICE, "Prezzo e costo vanno da 0 a R$ 100.000,00.");
-        itit.put(API_ERROR_CATALOG_NAME_EMPTY, "Nome vuoto.");
-        itit.put(API_ERROR_CATALOG_PARENT_MISSING, "La categoria padre {id} non esiste.");
-        itit.put(API_ERROR_CATALOG_PRICE_EMPTY, "Prezzo vuoto.");
-        itit.put(API_ERROR_CATALOG_PRICE_INVALID, "Prezzo non valido.");
-        itit.put(API_ERROR_CATALOG_PRICE_RANGE, "Fascia di prezzo non valida: l\u2019inizio supera la fine.");
-        itit.put(API_ERROR_CATALOG_PRODUCT_NOT_FOUND, "Prodotto non trovato.");
-        itit.put(API_ERROR_CATALOG_RELATION_MISSING, "Relazione con una categoria inesistente ({id}).");
-        itit.put(API_ERROR_CATALOG_SKU_MISSING, "Lo SKU {sku} non esiste.");
-        itit.put(API_ERROR_CATALOG_SUPPLIER_MISSING, "Fornitore inesistente.");
-        itit.put(API_ERROR_CATALOG_TAG_INVALID, "Tag non valido: \"{tag}\" (usa lettere minuscole, numeri e trattino).");
-        itit.put(API_ERROR_CUSTOMER_CEP_NOT_FOUND, "Il CAP (CEP) non \u00e8 nelle zone della catena.");
-        itit.put(API_ERROR_CUSTOMER_CPF_TAKEN, "Esiste gi\u00e0 un proprietario con questo CPF.");
-        itit.put(API_ERROR_CUSTOMER_CUSTOMER_IN_USE, "Il proprietario ha appuntamenti o acquisti registrati e non pu\u00f2 essere eliminato.");
-        itit.put(API_ERROR_CUSTOMER_CUSTOMER_NOT_FOUND, "Proprietario non trovato.");
-        itit.put(API_ERROR_CUSTOMER_INVALID_CEP, "Il CAP deve avere 8 cifre.");
-        itit.put(API_ERROR_CUSTOMER_INVALID_CPF, "CPF non valido.");
-        itit.put(API_ERROR_CUSTOMER_INVALID_EMAIL, "Email nel formato nome@dominio.com.");
-        itit.put(API_ERROR_CUSTOMER_INVALID_NAME, "Il nome ha da 3 a 80 lettere.");
-        itit.put(API_ERROR_CUSTOMER_INVALID_PHONE, "Telefono non valido: {phone}.");
-        itit.put(API_ERROR_CUSTOMER_PHONE_REQUIRED, "Inserisci almeno un telefono.");
-        itit.put(API_ERROR_CUSTOMER_REFERRER_MISSING, "Chi ha segnalato non esiste.");
-        itit.put(API_ERROR_CUSTOMER_UNIT_MISSING, "Negozio inesistente.");
-        itit.put(API_ERROR_FILE_BAD_TYPE, "Tipo di file non accettato: {type}.");
-        itit.put(API_ERROR_FILE_FILE_NOT_FOUND, "File non trovato.");
-        itit.put(API_ERROR_FILE_NO_FILE, "Nessun file inviato.");
-        itit.put(API_ERROR_FILE_TOO_LARGE, "\"{name}\" supera 5 MB.");
-        itit.put(API_ERROR_PET_ATTACHMENT_MISSING, "L\u2019allegato {id} non esiste.");
-        itit.put(API_ERROR_PET_BREED_NOT_OF_SPECIES, "La razza non \u00e8 della specie scelta.");
-        itit.put(API_ERROR_PET_CUSTOMER_MISSING, "Proprietario inesistente.");
-        itit.put(API_ERROR_PET_INVALID_BIRTH, "Data di nascita nel futuro.");
-        itit.put(API_ERROR_PET_INVALID_NAME, "Il nome ha da 1 a 40 lettere.");
-        itit.put(API_ERROR_PET_INVALID_NOTE, "La nota \u00e8 vuota o troppo lunga.");
-        itit.put(API_ERROR_PET_INVALID_SEX, "Il sesso \u00e8 maschio o femmina.");
-        itit.put(API_ERROR_PET_INVALID_SIZE, "La taglia \u00e8 S, M, L o XL.");
-        itit.put(API_ERROR_PET_INVALID_VACCINE, "Un vaccino ha un nome (fino a 60 lettere), una data e un lotto fino a 30.");
-        itit.put(API_ERROR_PET_INVALID_WEIGHT, "Una pesata ha una data e da 1 g a 200 kg.");
-        itit.put(API_ERROR_PET_PARENT_INVALID, "{parent, select, father {Padre} other {Madre}} non valido: deve essere un animale della stessa specie e di sesso {sex}.");
-        itit.put(API_ERROR_PET_PET_IN_USE, "L\u2019animale ha appuntamenti registrati e non pu\u00f2 essere eliminato.");
-        itit.put(API_ERROR_PET_PET_NOT_FOUND, "Animale non trovato.");
-        itit.put(API_ERROR_PET_PHOTO_NOT_OF_PET, "Una foto non \u00e8 di questo animale.");
-        itit.put(API_ERROR_PET_SPECIES_MISSING, "Specie inesistente.");
-        itit.put(API_ERROR_PET_TEXT_TOO_LONG, "{field, select, coat {Il mantello ha fino a 40 lettere.} other {Le allergie hanno fino a 200 lettere.}}");
-        itit.put(API_ERROR_PET_VACCINE_NEXT_BEFORE, "La prossima dose non pu\u00f2 essere prima della somministrazione.");
-        itit.put(API_ERROR_PET_VACCINE_NOT_OF_PET, "Il vaccino {id} non \u00e8 di questo animale.");
-        itit.put(API_ERROR_PET_VET_ONLY, "Solo i veterinari scrivono nella cartella clinica.");
-        itit.put(API_ERROR_SALE_ALREADY_CANCELLED, "La vendita \u00e8 gi\u00e0 annullata.");
-        itit.put(API_ERROR_SALE_ALREADY_CLOSED, "La vendita \u00e8 gi\u00e0 stata pagata o annullata.");
-        itit.put(API_ERROR_SALE_CANCEL_MANAGER_ONLY, "Solo il responsabile annulla una vendita pagata.");
-        itit.put(API_ERROR_SALE_CARD_DECLINED, "Carta rifiutata dal circuito (simulazione: importo che termina con 13 centesimi).");
-        itit.put(API_ERROR_SALE_CREDIT_NEEDS_CUSTOMER, "La vendita a credito richiede il cliente.");
-        itit.put(API_ERROR_SALE_CUSTOMER_MISSING, "Cliente inesistente.");
-        itit.put(API_ERROR_SALE_DISCOUNT_TOO_HIGH, "Sconto maggiore dell\u2019importo dell\u2019articolo.");
-        itit.put(API_ERROR_SALE_DRAFT_ONLY, "Solo la vendita in bozza pu\u00f2 essere modificata.");
-        itit.put(API_ERROR_SALE_INSTALLMENTS_CREDIT, "Rateizzazione solo con carta di credito.");
-        itit.put(API_ERROR_SALE_NO_ITEMS, "La vendita non ha articoli.");
-        itit.put(API_ERROR_SALE_PAYMENT_REQUIRED, "Inserisci il pagamento.");
-        itit.put(API_ERROR_SALE_PAYMENT_SUM, "La somma dei pagamenti ({paid}) \u00e8 diversa dal totale ({total}).");
-        itit.put(API_ERROR_SALE_PRODUCT_MISSING, "Prodotto inesistente o inattivo.");
-        itit.put(API_ERROR_SALE_REGISTER_CLOSED, "Oggi non c\u2019\u00e8 una cassa aperta in questo negozio. Apri la cassa prima di incassare.");
-        itit.put(API_ERROR_SALE_SALE_NOT_FOUND, "Vendita inesistente.");
-        itit.put(API_ERROR_SALE_SERVICE_MISSING, "Servizio inesistente.");
-        itit.put(API_ERROR_SALE_STOCK_SHORT, "Magazzino insufficiente per \"{item}\" (disponibili {quantity}).");
-        itit.put(API_ERROR_SALE_UNIT_NOT_YOURS, "Il negozio non \u00e8 uno dei tuoi.");
-        itit.put(API_ERROR_SERVICE_INVALID_CATEGORY, "Categoria di servizio sconosciuta.");
-        itit.put(API_ERROR_SERVICE_INVALID_COLOR, "Un colore si scrive #rrggbb.");
-        itit.put(API_ERROR_SERVICE_INVALID_MINUTES, "Un servizio dura da 5 a 720 minuti.");
-        itit.put(API_ERROR_SERVICE_INVALID_NAME, "Il nome ha da 1 a 60 lettere.");
-        itit.put(API_ERROR_SERVICE_INVALID_PRICES, "Inserisci un prezzo per ogni taglia, fino a R$ 100.000,00.");
-        itit.put(API_ERROR_SERVICE_SERVICE_NOT_FOUND, "Servizio non trovato.");
-        itit.put(API_ERROR_SESSION_INVALID_CREDENTIALS, "Utente o password errati.");
-        itit.put(API_ERROR_STOCK_INVALID_LEVEL, "Il minimo non \u00e8 negativo, il lotto ha fino a 20 lettere e la scadenza \u00e8 una data.");
-        itit.put(API_ERROR_STOCK_INVALID_QUANTITY, "Quantit\u00e0 non valida.");
-        itit.put(API_ERROR_STOCK_LEVEL_NOT_FOUND, "Magazzino non trovato.");
-        itit.put(API_ERROR_STOCK_NO_STOCK, "Prodotto {id} senza magazzino in questo negozio.");
-        itit.put(API_ERROR_STOCK_PRODUCT_NOT_FOUND, "Prodotto non trovato.");
-        itit.put(API_ERROR_STOCK_QUANTITY_ZERO, "La quantit\u00e0 non pu\u00f2 essere zero.");
-        itit.put(API_ERROR_STOCK_SHORT, "Magazzino insufficiente (disponibili {quantity}).");
-        itit.put(API_ERROR_STOCK_UNIT_NOT_YOURS, "Il negozio non \u00e8 uno dei tuoi.");
-        itit.put(API_ERROR_SUPPLIER_CNPJ_INVALID, "CNPJ non valido.");
-        itit.put(API_ERROR_SUPPLIER_CNPJ_TAKEN, "Esiste gi\u00e0 un fornitore con questo CNPJ.");
-        itit.put(API_ERROR_SUPPLIER_INVALID_CONTACT, "Un contatto ha un nome da 1 a 60 lettere.");
-        itit.put(API_ERROR_SUPPLIER_INVALID_LEAD_DAYS, "Il tempo di consegna va da 0 a 120 giorni.");
-        itit.put(API_ERROR_SUPPLIER_INVALID_NAME, "Il nome ha da 1 a 80 lettere.");
-        itit.put(API_ERROR_SUPPLIER_INVALID_QUANTITY, "La quantit\u00e0 va da 1 a 100.000 e il costo non \u00e8 negativo.");
-        itit.put(API_ERROR_SUPPLIER_ORDER_BACK, "L\u2019ordine non pu\u00f2 tornare a uno stato precedente.");
-        itit.put(API_ERROR_SUPPLIER_ORDER_ITEMS, "Solo la bozza pu\u00f2 avere gli articoli modificati.");
-        itit.put(API_ERROR_SUPPLIER_ORDER_NOT_FOUND, "Ordine di acquisto inesistente.");
-        itit.put(API_ERROR_SUPPLIER_PRODUCT_MISSING, "Prodotto inesistente.");
-        itit.put(API_ERROR_SUPPLIER_PRODUCT_NOT_OF_SUPPLIER, "\"{name}\" non \u00e8 di questo fornitore.");
-        itit.put(API_ERROR_SUPPLIER_SUPPLIER_IN_USE, "Il fornitore ha prodotti o ordini e non pu\u00f2 essere eliminato.");
-        itit.put(API_ERROR_SUPPLIER_SUPPLIER_NOT_FOUND, "Fornitore inesistente.");
-        itit.put(API_ERROR_SUPPLIER_UNIT_MISSING, "Il negozio non \u00e8 uno dei tuoi.");
-        itit.put(API_ERROR_VISIT_CLOSED, "Il negozio \u00e8 chiuso in questo giorno.");
-        itit.put(API_ERROR_VISIT_INVALID_NOTES, "Testo troppo lungo.");
-        itit.put(API_ERROR_VISIT_INVALID_START, "Inizio non valido.");
-        itit.put(API_ERROR_VISIT_INVALID_STATUS, "Stato sconosciuto.");
-        itit.put(API_ERROR_VISIT_MIXED_PROFESSIONALS, "I servizi scelti sono di professionisti diversi; prenotali separatamente.");
-        itit.put(API_ERROR_VISIT_MOVE_STATUS, "Solo gli appuntamenti prenotati o confermati possono essere spostati.");
-        itit.put(API_ERROR_VISIT_NOT_PROVIDED, "{professional} non esegue {service}.");
-        itit.put(API_ERROR_VISIT_NOT_WORKING, "{professional} non lavora in questo negozio il {date}.");
-        itit.put(API_ERROR_VISIT_OUTSIDE_HOURS, "Fuori dall\u2019orario di apertura del negozio.");
-        itit.put(API_ERROR_VISIT_OVERLAP, "Conflitto: {professional} ha gi\u00e0 un appuntamento dalle {start} alle {end}.");
-        itit.put(API_ERROR_VISIT_PAST, "Non \u00e8 possibile prenotare nel passato.");
-        itit.put(API_ERROR_VISIT_PET_MISSING, "Animale inesistente.");
-        itit.put(API_ERROR_VISIT_PROFESSIONAL_MISSING, "Professionista inesistente.");
-        itit.put(API_ERROR_VISIT_RANGE_MAX, "Intervallo massimo di {days} giorni.");
-        itit.put(API_ERROR_VISIT_RANGE_ORDER, "La fine dell\u2019intervallo \u00e8 prima dell\u2019inizio.");
-        itit.put(API_ERROR_VISIT_SERVICE_MISSING, "Servizio inesistente.");
-        itit.put(API_ERROR_VISIT_SERVICE_REQUIRED, "Scegli almeno un servizio.");
-        itit.put(API_ERROR_VISIT_TRANSITION, "L\u2019appuntamento non pu\u00f2 passare a questo stato.");
-        itit.put(API_ERROR_VISIT_UNIT_NOT_YOURS, "Non lavori in questo negozio.");
-        itit.put(API_ERROR_VISIT_VISIT_NOT_FOUND, "Appuntamento non trovato.");
-        itit.put(APPEARANCE_DENSITY_COMFORTABLE, "Comoda (predefinita)");
-        itit.put(APPEARANCE_DENSITY_COMPACT, "Compatta");
-        itit.put(APPEARANCE_PX, "{size} px");
-        itit.put(APPEARANCE_THEME_DARK, "Scuro");
-        itit.put(APPEARANCE_THEME_LIGHT, "Chiaro (predefinito)");
-        itit.put(APPEARANCE_THEME_SYSTEM, "Quello di sistema");
-        itit.put(APPEARANCE_THEME_FAMILY, "Quella del tema");
-        itit.put(APPEARANCE_THEME_FONT, "Quella del tema");
-        itit.put(BREEDS_CHART_LABEL, "Albero radiale centrato su {name}");
-        itit.put(BREEDS_FOCUS, "Razza in evidenza");
-        itit.put(BREEDS_GROUP, "Gruppo");
-        itit.put(BREEDS_HINT, "Clicca su un nodo per portarlo al centro; il percorso sopra torna indietro.");
-        itit.put(BREEDS_IN_GROUP, "Nel gruppo");
-        itit.put(BREEDS_IN_GROUP_VALUE, "{pets} animali");
-        itit.put(BREEDS_IN_SPECIES, "Nella specie");
-        itit.put(BREEDS_IN_SPECIES_VALUE, "{share}% degli animali");
-        itit.put(BREEDS_LOADING, "Caricamento delle razze\u2026");
-        itit.put(BREEDS_PATH, "Percorso");
-        itit.put(BREEDS_PETS, "Animali registrati");
-        itit.put(BREEDS_PICK, "Scegli una razza nell\u2019albero o nel grafico.");
-        itit.put(BREEDS_RETRY, "Riprova");
-        itit.put(BREEDS_ROOT, "Specie");
-        itit.put(BREEDS_SPECIES, "Specie");
-        itit.put(BREEDS_SUMMARY, "{species} specie, {breeds} razze e {pets} animali registrati");
-        itit.put(BREEDS_TITLE, "Razze");
-        itit.put(BREEDS_TOOLTIP, "{name}: {pets} animali");
-        itit.put(BREEDS_TREE, "Specie e razze");
-        itit.put(CAMPAIGNS_AUDIENCE_ALL_OWNERS, "Tutti i proprietari");
-        itit.put(CAMPAIGNS_AUDIENCE_MARKETING_ONLY, "solo chi accetta e-mail");
-        itit.put(CAMPAIGNS_AUDIENCE_UNIT, "negozio {id}");
-        itit.put(CAMPAIGNS_EDITOR_ALL_SPECIES, "Tutte le specie");
-        itit.put(CAMPAIGNS_EDITOR_ALL_UNITS, "Tutti i negozi");
-        itit.put(CAMPAIGNS_EDITOR_ANY_SITUATION, "Qualsiasi stato");
-        itit.put(CAMPAIGNS_EDITOR_AUDIENCE_TOTAL, "{count, plural, one {1 proprietario riceve questa campagna.} other {{total} proprietari ricevono questa campagna.}}");
-        itit.put(CAMPAIGNS_EDITOR_BODY, "Corpo dell\u2019e-mail");
-        itit.put(CAMPAIGNS_EDITOR_BODY_PLACEHOLDER, "Scrivi l\u2019e-mail della campagna\u2026");
-        itit.put(CAMPAIGNS_EDITOR_CALCULATE, "Calcola");
-        itit.put(CAMPAIGNS_EDITOR_CALCULATING, "Calcolo\u2026");
-        itit.put(CAMPAIGNS_EDITOR_CHOOSE_AUDIENCE, "Scegli il pubblico e clicca su Calcola.");
-        itit.put(CAMPAIGNS_EDITOR_CLOSE, "Chiudi");
-        itit.put(CAMPAIGNS_EDITOR_COL_EMAIL, "E-mail");
-        itit.put(CAMPAIGNS_EDITOR_COL_OWNER, "Proprietario");
-        itit.put(CAMPAIGNS_EDITOR_COL_PETS, "Animali");
-        itit.put(CAMPAIGNS_EDITOR_COL_SITUATION, "Stato");
-        itit.put(CAMPAIGNS_EDITOR_COL_TEST, "Prova");
-        itit.put(CAMPAIGNS_EDITOR_COL_UNIT, "Negozio");
-        itit.put(CAMPAIGNS_EDITOR_CONFIRM_DELETE, "Conferma eliminazione");
-        itit.put(CAMPAIGNS_EDITOR_DELETE, "Elimina");
-        itit.put(CAMPAIGNS_EDITOR_DELETE_QUESTION, "Eliminare la campagna \"{subject}\"?");
-        itit.put(CAMPAIGNS_EDITOR_DRAFT_SAVED, "Bozza salvata.");
-        itit.put(CAMPAIGNS_EDITOR_EMAIL, "E-mail");
-        itit.put(CAMPAIGNS_EDITOR_KEEP, "Mantieni");
-        itit.put(CAMPAIGNS_EDITOR_LOADING, "Caricamento\u2026");
-        itit.put(CAMPAIGNS_EDITOR_MARKETING, "Solo chi accetta di ricevere e-mail");
-        itit.put(CAMPAIGNS_EDITOR_NEW_HTML, "<h2>Titolo dell\u2019e-mail</h2><p>Scrivi qui il messaggio per i proprietari.</p>");
-        itit.put(CAMPAIGNS_EDITOR_NEW_TITLE, "Nuova campagna");
-        itit.put(CAMPAIGNS_EDITOR_OWNER_SITUATION, "Stato del proprietario");
-        itit.put(CAMPAIGNS_EDITOR_PICK_TEST, "Segna nel campione chi riceve il test.");
-        itit.put(CAMPAIGNS_EDITOR_PREVIEW, "Anteprima dell\u2019e-mail");
-        itit.put(CAMPAIGNS_EDITOR_READ_ONLY, "Campagna inviata: sola lettura.");
-        itit.put(CAMPAIGNS_EDITOR_SAMPLE, "Campione del pubblico");
-        itit.put(CAMPAIGNS_EDITOR_SAMPLE_HINT, "Campione del pubblico. Segna chi riceve l\u2019invio di prova.");
-        itit.put(CAMPAIGNS_EDITOR_SAVE_DRAFT, "Salva bozza");
-        itit.put(CAMPAIGNS_EDITOR_SAVE_FIRST, "Salva la bozza per calcolare il pubblico.");
-        itit.put(CAMPAIGNS_EDITOR_SAVING, "Salvataggio\u2026");
-        itit.put(CAMPAIGNS_EDITOR_SCHEDULE, "Programma invio");
-        itit.put(CAMPAIGNS_EDITOR_SCHEDULED, "Campagna programmata per {total} proprietari.");
-        itit.put(CAMPAIGNS_EDITOR_SEND_TEST, "Invia prova");
-        itit.put(CAMPAIGNS_EDITOR_SEND_TEST_HINT, "Segna chi riceve la prova nella scheda Pubblico");
-        itit.put(CAMPAIGNS_EDITOR_SPECIES, "Specie");
-        itit.put(CAMPAIGNS_EDITOR_SUBJECT, "Titolo");
-        itit.put(CAMPAIGNS_EDITOR_TAB_AUDIENCE, "Pubblico");
-        itit.put(CAMPAIGNS_EDITOR_TAB_CONTENT, "Contenuto");
-        itit.put(CAMPAIGNS_EDITOR_TAB_PREVIEW, "Anteprima");
-        itit.put(CAMPAIGNS_EDITOR_TABS, "Parti della campagna");
-        itit.put(CAMPAIGNS_EDITOR_TEST_FOR, "Invia la prova a {name}");
-        itit.put(CAMPAIGNS_EDITOR_TEST_SENT, "{count, plural, one {E-mail di prova inviata a 1 proprietario (simulato).} other {E-mail di prova inviata a # proprietari (simulato).}}");
-        itit.put(CAMPAIGNS_EDITOR_TITLE_OF, "Campagna: {title}");
-        itit.put(CAMPAIGNS_EDITOR_TITLE_TOO_SHORT, "Dai un titolo alla campagna (3 lettere o pi\u00f9).");
-        itit.put(CAMPAIGNS_EDITOR_UNIT, "Negozio");
-        itit.put(CAMPAIGNS_LIST_COUNT, "{count, plural, one {1 campagna} other {# campagne}}");
-        itit.put(CAMPAIGNS_LIST_EMPTY, "Nessuna campagna in questo stato.");
-        itit.put(CAMPAIGNS_LIST_LOADING, "Caricamento\u2026");
-        itit.put(CAMPAIGNS_LIST_NEW_CAMPAIGN, "Nuova campagna");
-        itit.put(CAMPAIGNS_LIST_PENDING_AUDIENCE, "pubblico calcolato alla programmazione");
-        itit.put(CAMPAIGNS_LIST_RECIPIENTS, "{count, plural, one {1 destinatario} other {{total} destinatari}}");
-        itit.put(CAMPAIGNS_LIST_RETRY, "Riprova");
-        itit.put(CAMPAIGNS_LIST_STATUS_LABEL, "Stato");
-        itit.put(CAMPAIGNS_SITUATION_ACTIVE, "Attivi");
-        itit.put(CAMPAIGNS_SITUATION_DEBTOR, "Con saldo a debito");
-        itit.put(CAMPAIGNS_SITUATION_INACTIVE, "Inattivi (nessuna visita da 6 mesi)");
-        itit.put(CAMPAIGNS_SPECIES_BIRD, "Uccelli");
-        itit.put(CAMPAIGNS_SPECIES_CAT, "Gatti");
-        itit.put(CAMPAIGNS_SPECIES_DOG, "Cani");
-        itit.put(CAMPAIGNS_SPECIES_FISH, "Pesci");
-        itit.put(CAMPAIGNS_SPECIES_REPTILE, "Rettili");
-        itit.put(CAMPAIGNS_SPECIES_RODENT, "Roditori e conigli");
-        itit.put(CAMPAIGNS_STATUS_DRAFT, "Bozza");
-        itit.put(CAMPAIGNS_STATUS_SCHEDULED, "Programmata");
-        itit.put(CAMPAIGNS_STATUS_SENT, "Inviata");
-        itit.put(CAMPAIGNS_STATUS_FILTER_ALL, "Tutte");
-        itit.put(CAMPAIGNS_STATUS_FILTER_DRAFT, "Bozze");
-        itit.put(CAMPAIGNS_STATUS_FILTER_SCHEDULED, "Programmate");
-        itit.put(CAMPAIGNS_STATUS_FILTER_SENT, "Inviate");
-        itit.put(CAMPAIGNS_TITLE, "Campagne");
-        itit.put(CASH_BY_METHOD, "Incassato per metodo");
-        itit.put(CASH_CASH_SALES, "Vendite in contanti");
-        itit.put(CASH_CLOSE_REGISTER, "Chiudi la cassa");
-        itit.put(CASH_CLOSED, "Chiusa");
-        itit.put(CASH_CLOSING_ACK_FIRST, "Conferma la differenza prima di proseguire.");
-        itit.put(CASH_CLOSING_ACKNOWLEDGE, "Ho verificato il conteggio e voglio registrare la differenza.");
-        itit.put(CASH_CLOSING_BACK, "Indietro");
-        itit.put(CASH_CLOSING_CLEAR, "Azzera conteggio");
-        itit.put(CASH_CLOSING_CLOSING, "Chiusura\u2026");
-        itit.put(CASH_CLOSING_COUNTED, "Contato");
-        itit.put(CASH_CLOSING_COUNTED_PREFIX, "Contato:");
-        itit.put(CASH_CLOSING_EXPECTED_DRAWER, "Atteso nel cassetto");
-        itit.put(CASH_CLOSING_FORCE, "Chiudi comunque.");
-        itit.put(CASH_CLOSING_LOADING, "Caricamento\u2026");
-        itit.put(CASH_CLOSING_MATCHES, "Il contante contato corrisponde all\u2019atteso.");
-        itit.put(CASH_CLOSING_MISSING, "Mancano {amount} nel cassetto.");
-        itit.put(CASH_CLOSING_NEXT, "Avanti");
-        itit.put(CASH_CLOSING_NO_REGISTER, "Non c\u2019\u00e8 una cassa aperta oggi in questo negozio: non \u00e8 stata aperta o \u00e8 gi\u00e0 chiusa.");
-        itit.put(CASH_CLOSING_OTHER_METHODS, "Incassato con gli altri metodi");
-        itit.put(CASH_CLOSING_STEP_CHECK, "Verifica");
-        itit.put(CASH_CLOSING_STEP_CONFIRM, "Conferma");
-        itit.put(CASH_CLOSING_STEP_COUNT, "Conteggio");
-        itit.put(CASH_CLOSING_STEP_DIFFERENCE, "Differenza");
-        itit.put(CASH_CLOSING_STEPS_LABEL, "Passi della chiusura");
-        itit.put(CASH_CLOSING_SURPLUS, "Avanzano {amount} nel cassetto.");
-        itit.put(CASH_CLOSING_TITLE, "Chiusura della cassa");
-        itit.put(CASH_COL_AMOUNT, "Importo");
-        itit.put(CASH_COL_COUNTED, "Contato");
-        itit.put(CASH_COL_DAY, "Giorno");
-        itit.put(CASH_COL_DIFFERENCE, "Differenza");
-        itit.put(CASH_COL_EXPECTED, "Atteso");
-        itit.put(CASH_COL_KIND, "Tipo");
-        itit.put(CASH_COL_NOTE, "Nota");
-        itit.put(CASH_COL_OPENING, "Apertura");
-        itit.put(CASH_COL_SALES, "Vendite");
-        itit.put(CASH_COL_STATUS, "Stato");
-        itit.put(CASH_COL_TIME, "Ora");
-        itit.put(CASH_COUNTED_AT_CLOSING, "Contato alla chiusura");
-        itit.put(CASH_DAY, "Giorno");
-        itit.put(CASH_DAY_STEPS, "Passi della giornata");
-        itit.put(CASH_DIFFERENCE, "Differenza");
-        itit.put(CASH_DRAWER, "Cassetto");
-        itit.put(CASH_EXPECTED, "Atteso");
-        itit.put(CASH_LAST30, "Ultimi 30 giorni");
-        itit.put(CASH_MOVEMENT_TOP_UP, "Versamento");
-        itit.put(CASH_MOVEMENT_WITHDRAWAL, "Prelievo");
-        itit.put(CASH_MOVEMENT_BUTTON, "Prelievo / versamento");
-        itit.put(CASH_MOVEMENTS, "Prelievi e versamenti");
-        itit.put(CASH_NO_DIFFERENCE, "nessuna differenza");
-        itit.put(CASH_NO_HISTORY, "Nessuna cassa negli ultimi giorni.");
-        itit.put(CASH_NO_MOVEMENTS, "Nessun movimento in questo giorno.");
-        itit.put(CASH_OPEN, "Aperta");
-        itit.put(CASH_OPEN_REGISTER, "Apri la cassa");
-        itit.put(CASH_OPENING, "Apertura\u2026");
-        itit.put(CASH_OPENING_CHANGE, "Apertura (fondo cassa)");
-        itit.put(CASH_OPENING_REQUIRED, "Inserisci l\u2019importo di apertura (il fondo cassa nel cassetto).");
-        itit.put(CASH_OPENING_VALUE, "Importo di apertura (R$)");
-        itit.put(CASH_RETRY, "Riprova");
-        itit.put(CASH_SALES, "{count, plural, one {# vendita} other {# vendite}}");
-        itit.put(CASH_STATUS_CLOSED, "Cassa chiusa");
-        itit.put(CASH_STATUS_NONE_THIS_DAY, "Nessuna cassa in questo giorno");
-        itit.put(CASH_STATUS_NOT_OPEN_TODAY, "Cassa non ancora aperta oggi");
-        itit.put(CASH_STATUS_OPEN, "Cassa aperta");
-        itit.put(CASH_STEPS_CLOSE_CAPTION, "Chiudi la cassa");
-        itit.put(CASH_STEPS_CLOSE_TEXT, "A fine giornata, conta banconote e monete e confrontale con l\u2019atteso.");
-        itit.put(CASH_STEPS_OPEN_CAPTION, "Apri la cassa");
-        itit.put(CASH_STEPS_OPEN_TEXT, "Conta il fondo cassa nel cassetto e inserisci l\u2019importo di apertura.");
-        itit.put(CASH_STEPS_RECEIVE_CAPTION, "Incassa e movimenta");
-        itit.put(CASH_STEPS_RECEIVE_TEXT, "Le vendite del punto vendita entrano qui. Preleva il contante in eccesso (prelievo) o rinforza il resto (versamento).");
-        itit.put(CASH_SUPPLIES, "Versamenti");
-        itit.put(CASH_TODAY, "{day} (oggi)");
-        itit.put(CASH_TODAY_BUTTON, "Oggi");
-        itit.put(CASH_TOTAL, "Totale");
-        itit.put(CASH_WITHDRAWAL_AFTER, "Dopo: {amount}");
-        itit.put(CASH_WITHDRAWAL_AMOUNT, "Importo (R$)");
-        itit.put(CASH_WITHDRAWAL_AMOUNT_PLACEHOLDER, "0,00");
-        itit.put(CASH_WITHDRAWAL_DRAWER, "Nel cassetto ora: {amount}");
-        itit.put(CASH_WITHDRAWAL_KIND, "Tipo");
-        itit.put(CASH_WITHDRAWAL_KIND_SUPPLY, "Versamento (rinforzo del resto)");
-        itit.put(CASH_WITHDRAWAL_KIND_WITHDRAWAL, "Prelievo (ritiro)");
-        itit.put(CASH_WITHDRAWAL_NO_REGISTER, "Non c\u2019\u00e8 una cassa aperta oggi in questo negozio.");
-        itit.put(CASH_WITHDRAWAL_NOTE, "Nota");
-        itit.put(CASH_WITHDRAWAL_SAVE, "Salva");
-        itit.put(CASH_WITHDRAWAL_SAVING, "Salvataggio\u2026");
-        itit.put(CASH_WITHDRAWAL_TITLE, "Prelievo o versamento");
-        itit.put(CASH_WITHDRAWAL_TOO_BIG, "Il prelievo supera il contante nel cassetto.");
-        itit.put(CASH_WITHDRAWALS, "Prelievi");
-        itit.put(COMMON_BRAND, "Patas & Cia");
-        itit.put(COMMON_CANCEL, "Annulla");
-        itit.put(COMMON_CLOSE, "Chiudi");
-        itit.put(COMMON_NO, "no");
-        itit.put(COMMON_NOTICE, "Avviso");
-        itit.put(COMMON_SAVE, "Salva");
-        itit.put(COMMON_YES, "s\u00ec");
-        itit.put(COMPONENTS_ADDRESS_CEP, "CAP (CEP)");
-        itit.put(COMPONENTS_ADDRESS_CEP_DIGITS, "Il CAP ha 8 cifre.");
-        itit.put(COMPONENTS_ADDRESS_CEP_NOT_FOUND, "CAP non trovato: controllalo o compila l\u2019indirizzo a mano.");
-        itit.put(COMPONENTS_ADDRESS_COMPLEMENT, "Complemento ({length}/{max})");
-        itit.put(COMPONENTS_ADDRESS_COMPLEMENT_HINT, "interno, scala, riferimento");
-        itit.put(COMPONENTS_ADDRESS_DISTRICT, "Quartiere");
-        itit.put(COMPONENTS_ADDRESS_LOOKING, "Ricerca del CAP\u2026");
-        itit.put(COMPONENTS_ADDRESS_NUMBER, "Numero");
-        itit.put(COMPONENTS_ADDRESS_NUMBER_REQUIRED, "Indica il numero civico (o \"s/n\").");
-        itit.put(COMPONENTS_ADDRESS_STREET, "Via");
-        itit.put(COMPONENTS_ADDRESS_STREET_REQUIRED, "Indica la via.");
-        itit.put(COMPONENTS_CUSTOMER_PICKER_CAPTION, "Proprietario");
-        itit.put(COMPONENTS_CUSTOMER_PICKER_EMPTY, "nome, CPF o telefono");
-        itit.put(COMPONENTS_GRAPH_FIT, "Adatta allo schermo");
-        itit.put(COMPONENTS_GRAPH_LINK, "Collega");
-        itit.put(COMPONENTS_GRAPH_LINKING, "Collegamento\u2026");
-        itit.put(COMPONENTS_GRAPH_NEW_NAME, "Nuovo nome");
-        itit.put(COMPONENTS_GRAPH_ZOOM_IN, "Ingrandisci");
-        itit.put(COMPONENTS_GRAPH_ZOOM_OUT, "Riduci");
-        itit.put(COMPONENTS_PERIOD_ARIA, "Periodo");
-        itit.put(COMPONENTS_PERIOD_DAYS30, "Ultimi 30 giorni");
-        itit.put(COMPONENTS_PERIOD_DAYS7, "Ultimi 7 giorni");
-        itit.put(COMPONENTS_PERIOD_DAYS90, "Ultimi 90 giorni");
-        itit.put(COMPONENTS_PERIOD_MONTH, "Questo mese");
-        itit.put(COMPONENTS_PERIOD_MONTHS6, "Ultimi 6 mesi");
-        itit.put(COMPONENTS_PERIOD_TODAY, "Oggi");
-        itit.put(COMPONENTS_PET_CARD_OWNER, "Proprietario: {name}");
-        itit.put(COMPONENTS_PRODUCT_PICKER_CAPTION, "Prodotto");
-        itit.put(COMPONENTS_PRODUCT_PICKER_CHOSEN, "Scelto: {label}");
-        itit.put(COMPONENTS_PRODUCT_PICKER_OPTION, "{sku} \u00b7 {name} \u00b7 {price} \u00b7 {stock} pz");
-        itit.put(COMPONENTS_PRODUCT_PICKER_PLACEHOLDER, "Nome, SKU o codice a barre");
-        itit.put(COMPONENTS_RICH_BOLD, "Grassetto");
-        itit.put(COMPONENTS_RICH_CLEAR_FORMAT, "Rimuovi formattazione");
-        itit.put(COMPONENTS_RICH_HEADING, "Titolo");
-        itit.put(COMPONENTS_RICH_IMAGE, "Immagine (indirizzo)");
-        itit.put(COMPONENTS_RICH_IMAGE_PROMPT, "Indirizzo dell\u2019immagine");
-        itit.put(COMPONENTS_RICH_ITALIC, "Corsivo");
-        itit.put(COMPONENTS_RICH_LINK, "Link");
-        itit.put(COMPONENTS_RICH_LINK_PROMPT, "Indirizzo del link");
-        itit.put(COMPONENTS_RICH_LIST, "Elenco");
-        itit.put(COMPONENTS_RICH_ORDERED_LIST, "Elenco numerato");
-        itit.put(COMPONENTS_RICH_QUOTE, "Citazione");
-        itit.put(COMPONENTS_RICH_SOURCE, "Mostra sorgente (HTML)");
-        itit.put(COMPONENTS_RICH_STRIKE, "Barrato");
-        itit.put(COMPONENTS_RICH_TABLE, "Tabella 3\u00d73");
-        itit.put(COMPONENTS_RICH_TEXT, "Testo");
-        itit.put(COMPONENTS_RICH_TOOLBAR, "Formattazione");
-        itit.put(COMPONENTS_RICH_UNDERLINE, "Sottolineato");
-        itit.put(COMPONENTS_START_FAILED, "Il pet shop non \u00e8 riuscito ad avviarsi: {error}");
-        itit.put(COMPONENTS_START_IN_USE_TEXT, "I dati sono nel browser stesso e solo una scheda alla volta pu\u00f2 usarli.");
-        itit.put(COMPONENTS_START_IN_USE_TITLE, "Il pet shop \u00e8 aperto in un'altra scheda");
-        itit.put(COMPONENTS_START_NO_SERVICE_WORKER, "Questo browser non supporta il service worker.");
-        itit.put(COMPONENTS_START_SW_NOT_CONTROLLING, "Il service worker non ha preso il controllo della pagina.");
-        itit.put(COMPONENTS_START_TAKEN_OVER_TEXT, "Questa scheda ha chiuso i dati perch\u00e9 l'altra possa usarli.");
-        itit.put(COMPONENTS_START_TAKEN_OVER_TITLE, "Il pet shop \u00e8 passato a un'altra scheda");
-        itit.put(COMPONENTS_START_USE_HERE, "Usalo in questa scheda");
-        itit.put(COMPONENTS_UI_CLEAR, "Cancella");
-        itit.put(COMPONENTS_UI_EDIT_CELL, "{label}: {display}. Doppio clic per modificare");
-        itit.put(COMPONENTS_UI_FILTER, "Filtra");
-        itit.put(COMPONENTS_UI_FILTER_COLUMN, "Filtra {column}");
-        itit.put(COMPONENTS_UI_FIRST_PAGE, "Prima pagina");
-        itit.put(COMPONENTS_UI_LAST_PAGE, "Ultima pagina");
-        itit.put(COMPONENTS_UI_LOADING, "Caricamento\u2026");
-        itit.put(COMPONENTS_UI_MAXIMUM, "Massimo");
-        itit.put(COMPONENTS_UI_MINIMUM, "Minimo");
-        itit.put(COMPONENTS_UI_NEXT_MONTH, "Mese successivo");
-        itit.put(COMPONENTS_UI_NEXT_PAGE, "Pagina successiva");
-        itit.put(COMPONENTS_UI_NO_ROWS_PASS_FILTERS, "Nessuna riga corrisponde ai filtri.");
-        itit.put(COMPONENTS_UI_NO_VALUE, "(senza valore)");
-        itit.put(COMPONENTS_UI_NO_VIEW, "Non aperto:");
-        itit.put(COMPONENTS_UI_NO_VIEW_FOR, "nessuna view registrata per {name}.");
-        itit.put(COMPONENTS_UI_NOT_FOUND, "Nessun risultato.");
-        itit.put(COMPONENTS_UI_OK, "OK");
-        itit.put(COMPONENTS_UI_PAGE_OF, "Pagina {page} di {pages}");
-        itit.put(COMPONENTS_UI_PAGE_RANGE, "{from}\u2013{to} di {total}");
-        itit.put(COMPONENTS_UI_PAGINATION, "Paginazione");
-        itit.put(COMPONENTS_UI_PREVIOUS_MONTH, "Mese precedente");
-        itit.put(COMPONENTS_UI_PREVIOUS_PAGE, "Pagina precedente");
-        itit.put(COMPONENTS_UI_RETRY, "Riprova");
-        itit.put(COMPONENTS_UI_TOO_BIG, "Troppo grande: {files}.");
-        itit.put(COMPONENTS_UI_TOTAL, "Totale ({count})");
-        itit.put(CONNECTION_INSECURE_PAGE, "Questa pagina richiede una connessione sicura (HTTPS) per funzionare.");
-        itit.put(CONNECTION_NOT_CONNECTED, "Non connesso.");
-        itit.put(CONNECTION_OUTDATED_PAGE, "Questa pagina non \u00e8 aggiornata. Ricaricala per continuare.");
-        itit.put(CONNECTION_RECONNECTING_IN_MINUTES, "Riconnessione tra {minutes,number} min {seconds,number} s\u2026");
-        itit.put(CONNECTION_RECONNECTING_IN_SECONDS, "Riconnessione tra {seconds,number} s\u2026");
-        itit.put(CONNECTION_RECONNECTING_NOW, "Riconnessione in corso\u2026");
-        itit.put(CONNECTION_REPLACED_PAGE, "Questa pagina \u00e8 stata aperta in un'altra scheda o finestra. Ricaricala per continuare qui.");
-        itit.put(CONNECTION_RETRY_NOW, "Riprova ora");
-        itit.put(CONNECTION_STARTING, "Apertura del negozio\u2026");
-        itit.put(CUSTOMERS_COLUMNS_BALANCE, "Saldo");
-        itit.put(CUSTOMERS_COLUMNS_CPF, "CPF");
-        itit.put(CUSTOMERS_COLUMNS_EMAIL, "E-mail");
-        itit.put(CUSTOMERS_COLUMNS_NAME, "Nome");
-        itit.put(CUSTOMERS_COLUMNS_PETS, "Animali");
-        itit.put(CUSTOMERS_COLUMNS_PHONE, "Telefono");
-        itit.put(CUSTOMERS_COLUMNS_SITUATION, "Stato");
-        itit.put(CUSTOMERS_COLUMNS_UNIT, "Negozio");
-        itit.put(CUSTOMERS_DELETE_CONFIRM, "Elimina");
-        itit.put(CUSTOMERS_DELETE_DELETING, "Eliminazione\u2026");
-        itit.put(CUSTOMERS_DELETE_NOT_ALLOWED, "Il tuo profilo non pu\u00f2 eliminare proprietari.");
-        itit.put(CUSTOMERS_DELETE_QUESTION, "Eliminare {who}{pets, plural, =0 {} =1 { e il suo animale} other { e i suoi # animali}}? Anche vaccini e cartelle cliniche degli animali vengono eliminati. Non si pu\u00f2 annullare.");
-        itit.put(CUSTOMERS_DELETE_THIS_CUSTOMER, "questo proprietario");
-        itit.put(CUSTOMERS_DELETE_TITLE, "Elimina proprietario");
-        itit.put(CUSTOMERS_DETAIL_ACCEPTS_OFFERS, "Accetta offerte");
-        itit.put(CUSTOMERS_DETAIL_BACK, "Torna all\u2019elenco");
-        itit.put(CUSTOMERS_DETAIL_BALANCE, "Saldo {amount}");
-        itit.put(CUSTOMERS_DETAIL_DELETE, "Elimina");
-        itit.put(CUSTOMERS_DETAIL_LOAD_FAILED, "Impossibile caricare il proprietario. {reason}");
-        itit.put(CUSTOMERS_DETAIL_MISSING, "Proprietario non indicato nell\u2019indirizzo.");
-        itit.put(CUSTOMERS_DETAIL_NOT_FOUND, "Questo proprietario non esiste (forse \u00e8 stato eliminato).");
-        itit.put(CUSTOMERS_DETAIL_PET_ORIGIN, "Scheda del proprietario");
-        itit.put(CUSTOMERS_DETAIL_SINCE, "cliente dal {date}");
-        itit.put(CUSTOMERS_DETAIL_TABS_DATA, "Dati");
-        itit.put(CUSTOMERS_DETAIL_TABS_HISTORY, "Storico");
-        itit.put(CUSTOMERS_DETAIL_TABS_PETS, "Animali");
-        itit.put(CUSTOMERS_DETAIL_TABS_ARIA, "Sezioni della scheda");
-        itit.put(CUSTOMERS_DETAIL_UNIT, "Negozio {name}");
-        itit.put(CUSTOMERS_FORM_ADDRESS, "Indirizzo");
-        itit.put(CUSTOMERS_FORM_CPF, "CPF");
-        itit.put(CUSTOMERS_FORM_CPF_INVALID, "CPF non valido: controlla le cifre.");
-        itit.put(CUSTOMERS_FORM_CPF_LENGTH, "Il CPF ha 11 cifre.");
-        itit.put(CUSTOMERS_FORM_CPF_REQUIRED, "Inserisci il CPF.");
-        itit.put(CUSTOMERS_FORM_EMAIL, "E-mail");
-        itit.put(CUSTOMERS_FORM_EMAIL_INVALID, "E-mail nella forma nome@dominio.com.");
-        itit.put(CUSTOMERS_FORM_FULL_NAME, "Nome completo");
-        itit.put(CUSTOMERS_FORM_IDENTIFICATION, "Identificazione");
-        itit.put(CUSTOMERS_FORM_MARKETING, "Accetta di ricevere offerte");
-        itit.put(CUSTOMERS_FORM_NAME_REQUIRED, "Inserisci il nome.");
-        itit.put(CUSTOMERS_FORM_NAME_SHORT, "Il nome ha almeno 3 lettere.");
-        itit.put(CUSTOMERS_FORM_PHONE, "Telefono");
-        itit.put(CUSTOMERS_FORM_PHONE2, "Altro telefono");
-        itit.put(CUSTOMERS_FORM_PHONE_INVALID, "Telefono con prefisso: 10 o 11 cifre.");
-        itit.put(CUSTOMERS_FORM_PHONE_REQUIRED, "Inserisci un telefono.");
-        itit.put(CUSTOMERS_FORM_REFERRED_BY, "Segnalato da");
-        itit.put(CUSTOMERS_FORM_REFERRER_EMPTY, "chi l\u2019ha segnalato (facoltativo)");
-        itit.put(CUSTOMERS_FORM_RELATIONSHIP, "Relazione");
-        itit.put(CUSTOMERS_FORM_UNIT, "Negozio");
-        itit.put(CUSTOMERS_HISTORY_COLUMNS_AMOUNT, "Importo");
-        itit.put(CUSTOMERS_HISTORY_COLUMNS_DATE, "Data");
-        itit.put(CUSTOMERS_HISTORY_COLUMNS_DESCRIPTION, "Descrizione");
-        itit.put(CUSTOMERS_HISTORY_COLUMNS_KIND, "Tipo");
-        itit.put(CUSTOMERS_HISTORY_COLUMNS_SITUATION, "Stato");
-        itit.put(CUSTOMERS_HISTORY_EMPTY, "Nessun acquisto n\u00e9 appuntamento.");
-        itit.put(CUSTOMERS_HISTORY_GRID_ARIA, "Storico");
-        itit.put(CUSTOMERS_HISTORY_ITEMS, "{count, plural, =1 {1 articolo} other {# articoli}}");
-        itit.put(CUSTOMERS_HISTORY_LAST_VISIT, "ultimo appuntamento");
-        itit.put(CUSTOMERS_HISTORY_LOAD_FAILED, "Impossibile caricare lo storico. {reason}");
-        itit.put(CUSTOMERS_HISTORY_METHODS_CASH, "contanti");
-        itit.put(CUSTOMERS_HISTORY_METHODS_CREDIT, "credito");
-        itit.put(CUSTOMERS_HISTORY_METHODS_DEBIT, "debito");
-        itit.put(CUSTOMERS_HISTORY_METHODS_ON_ACCOUNT, "a credito");
-        itit.put(CUSTOMERS_HISTORY_METHODS_PIX, "Pix");
-        itit.put(CUSTOMERS_HISTORY_SALE, "Acquisto");
-        itit.put(CUSTOMERS_HISTORY_SALE_STATUS_CANCELLED, "Annullata");
-        itit.put(CUSTOMERS_HISTORY_SALE_STATUS_DRAFT, "Aperta");
-        itit.put(CUSTOMERS_HISTORY_SALE_STATUS_PAID, "Pagata");
-        itit.put(CUSTOMERS_HISTORY_SPENT, "in acquisti pagati");
-        itit.put(CUSTOMERS_HISTORY_VISIT, "Appuntamento");
-        itit.put(CUSTOMERS_HISTORY_VISIT_STATUS_CANCELLED, "Annullato");
-        itit.put(CUSTOMERS_HISTORY_VISIT_STATUS_CONFIRMED, "Confermato");
-        itit.put(CUSTOMERS_HISTORY_VISIT_STATUS_IN_PROGRESS, "In corso");
-        itit.put(CUSTOMERS_HISTORY_VISIT_STATUS_PICKED_UP, "Consegnato");
-        itit.put(CUSTOMERS_HISTORY_VISIT_STATUS_READY, "Pronto");
-        itit.put(CUSTOMERS_HISTORY_VISIT_STATUS_SCHEDULED, "Prenotato");
-        itit.put(CUSTOMERS_HISTORY_VISITS, "appuntamenti");
-        itit.put(CUSTOMERS_LIST_ALL_STATUSES, "Tutti gli stati");
-        itit.put(CUSTOMERS_LIST_ALL_UNITS, "Tutti i negozi");
-        itit.put(CUSTOMERS_LIST_CLEAR_FILTERS, "Azzera filtri");
-        itit.put(CUSTOMERS_LIST_COUNT, "{count, plural, =1 {1 proprietario} other {{total} proprietari}}");
-        itit.put(CUSTOMERS_LIST_EMPTY, "Nessun proprietario registrato.");
-        itit.put(CUSTOMERS_LIST_EMPTY_FILTERED, "Nessun proprietario con questi filtri.");
-        itit.put(CUSTOMERS_LIST_GRID_ARIA, "Proprietari");
-        itit.put(CUSTOMERS_LIST_LOAD_FAILED, "Impossibile caricare i proprietari. {reason}");
-        itit.put(CUSTOMERS_LIST_NEW, "Nuovo proprietario");
-        itit.put(CUSTOMERS_LIST_ROW_HINT, "Clicca su una riga per aprire la scheda");
-        itit.put(CUSTOMERS_LIST_SEARCH_PLACEHOLDER, "Cerca per nome, CPF, e-mail o telefono (Invio)");
-        itit.put(CUSTOMERS_LIST_STATUS_ARIA, "Stato");
-        itit.put(CUSTOMERS_LIST_UNIT_ARIA, "Negozio");
-        itit.put(CUSTOMERS_LIST_WITH_COUNT, "{label} ({qty})");
-        itit.put(CUSTOMERS_LOADING, "Caricamento\u2026");
-        itit.put(CUSTOMERS_PETS_TAB_COUNT, "{count, plural, =0 {Nessun animale} =1 {1 animale} other {# animali}}");
-        itit.put(CUSTOMERS_PETS_TAB_LOAD_FAILED, "Impossibile caricare gli animali. {reason}");
-        itit.put(CUSTOMERS_PETS_TAB_NEW_PET, "Registra animale");
-        itit.put(CUSTOMERS_RETRY, "Riprova");
-        itit.put(CUSTOMERS_SAVING, "Salvataggio\u2026");
-        itit.put(CUSTOMERS_SITUATIONS_ACTIVE, "Attivo");
-        itit.put(CUSTOMERS_SITUATIONS_DEBTOR, "Debitore");
-        itit.put(CUSTOMERS_SITUATIONS_INACTIVE, "Inattivo");
-        itit.put(CUSTOMERS_STATUSES_ACTIVE, "Attivi");
-        itit.put(CUSTOMERS_STATUSES_DEBTOR, "Debitori");
-        itit.put(CUSTOMERS_STATUSES_INACTIVE, "Inattivi");
-        itit.put(CUSTOMERS_TITLE, "Proprietari");
-        itit.put(DASHBOARD_ADD_CARD, "Aggiungi scheda");
-        itit.put(DASHBOARD_ALERTS_EXPIRING, "{count, plural, one {# lotto scade entro 30 giorni} other {# lotti scadono entro 30 giorni}}");
-        itit.put(DASHBOARD_ALERTS_LOW_STOCK, "{count, plural, one {# prodotto sotto il minimo} other {# prodotti sotto il minimo}}");
-        itit.put(DASHBOARD_ALERTS_OK, "Magazzino in ordine.");
-        itit.put(DASHBOARD_ALERTS_OPEN, "Apri il magazzino");
-        itit.put(DASHBOARD_CAMPAIGNS_CAROUSEL, "carosello");
-        itit.put(DASHBOARD_CAMPAIGNS_EMPTY, "Nessuna campagna attiva.");
-        itit.put(DASHBOARD_CAMPAIGNS_SHOW, "Mostra {title}");
-        itit.put(DASHBOARD_CARDS_ALERTS, "Avvisi di magazzino");
-        itit.put(DASHBOARD_CARDS_CAMPAIGNS, "Campagne attive");
-        itit.put(DASHBOARD_CARDS_GOALS, "Obiettivo del mese");
-        itit.put(DASHBOARD_CARDS_PRODUCTS, "Pi\u00f9 venduti");
-        itit.put(DASHBOARD_CARDS_SALES, "Fatturato");
-        itit.put(DASHBOARD_CARDS_SCHEDULE, "Appuntamenti di oggi");
-        itit.put(DASHBOARD_EMPTY, "Nessuna scheda nel cruscotto. Usa \"Aggiungi scheda\".");
-        itit.put(DASHBOARD_GOAL_ACHIEVED_OF, "{achieved} su {monthly}");
-        itit.put(DASHBOARD_GOAL_CONGRATS, "Complimenti alla squadra!");
-        itit.put(DASHBOARD_GOAL_OF_GOAL, "{percent}% dell\u2019obiettivo");
-        itit.put(DASHBOARD_GOAL_REACHED, "Obiettivo raggiunto: {percent}%");
-        itit.put(DASHBOARD_GOAL_REMAINING, "Mancano {money}");
-        itit.put(DASHBOARD_LOADING, "Caricamento degli indicatori...");
-        itit.put(DASHBOARD_MOVE_DOWN, "Sposta gi\u00f9 {title}");
-        itit.put(DASHBOARD_MOVE_UP, "Sposta su {title}");
-        itit.put(DASHBOARD_PRODUCTS_EMPTY, "Nessuna vendita nel periodo.");
-        itit.put(DASHBOARD_PRODUCTS_HINT, "{name}: {quantity} pz. \u00b7 {money}");
-        itit.put(DASHBOARD_REMOVE, "Togli {title} dal cruscotto");
-        itit.put(DASHBOARD_RESET_CARDS, "Ripristina schede");
-        itit.put(DASHBOARD_RETRY, "Riprova");
-        itit.put(DASHBOARD_SALES_ARIA, "Fatturato giornaliero, {period}: {total}");
-        itit.put(DASHBOARD_SALES_HINT, "{label}: {money} in {count, plural, one {# vendita} other {# vendite}}");
-        itit.put(DASHBOARD_SALES_OPEN, "Vedi vendite");
-        itit.put(DASHBOARD_SALES_THOUSANDS, "{value} mila");
-        itit.put(DASHBOARD_SALES_TICKET, "scontrino medio");
-        itit.put(DASHBOARD_SALES_TODAY, "oggi, in {count} vendite");
-        itit.put(DASHBOARD_SCHEDULE_NEXT, "Prossimi");
-        itit.put(DASHBOARD_SCHEDULE_NOTHING_MORE, "Nient\u2019altro per oggi.");
-        itit.put(DASHBOARD_SCHEDULE_OCCUPANCY, "occupazione");
-        itit.put(DASHBOARD_SCHEDULE_OCCUPANCY_ARIA, "Occupazione del personale: {percent}%");
-        itit.put(DASHBOARD_SCHEDULE_OPEN, "Apri l\u2019agenda");
-        itit.put(DASHBOARD_SCHEDULE_STATUS, "{done} conclusi \u00b7 {inProgress} in corso \u00b7 {upcoming} in arrivo \u00b7 {cancelled} annullati");
-        itit.put(DASHBOARD_SCHEDULE_TOTAL, "{count} appuntamenti");
-        itit.put(DASHBOARD_SUBTITLE, "Indicatori del {date}");
-        itit.put(DASHBOARD_TITLE, "Cruscotto");
-        itit.put(ERROR_CONNECTION, "Impossibile raggiungere il server. Controlla la connessione.");
-        itit.put(ERROR_DATABASE_OFFLINE, "Il database non \u00e8 disponibile. Attendi un momento e riprova.");
-        itit.put(ERROR_SIGNIN_SESSION_ENDED, "La sessione \u00e8 terminata. Accedi di nuovo per continuare.");
-        itit.put(ERROR_SIGNIN_TOO_MANY, "Troppi accessi falliti. Riprova pi\u00f9 tardi.");
-        itit.put(ERROR_SIGNIN_TOO_MANY_SECONDS, "Troppi accessi falliti. Riprova tra {seconds,number} s.");
-        itit.put(ERROR_SIGNIN_UNRECOGNIZED, "Utente o password non riconosciuti.");
-        itit.put(ERROR_UNEXPECTED, "Si \u00e8 verificato un errore imprevisto.");
-        itit.put(ERROR_UNEXPECTED_WITH_CAUSE, "Si \u00e8 verificato un errore imprevisto: {cause}");
-        itit.put(FORMAT_DATE, "dd/MM/yyyy");
-        itit.put(FORMAT_DATE_TIME, "dd/MM/yyyy HH:mm");
-        itit.put(FORMAT_DAYS, "{count, plural, one {# giorno} other {# giorni}}");
-        itit.put(FORMAT_DECIMAL_SEPARATOR, ",");
-        itit.put(FORMAT_GROUP_SEPARATOR, ".");
-        itit.put(FORMAT_MONTHS, "{count, plural, one {# mese} other {# mesi}}");
-        itit.put(FORMAT_RANGE, "da {min} a {max}");
-        itit.put(FORMAT_YEARS, "{count, plural, one {# anno} other {# anni}}");
-        itit.put(PETS_AGE_UNKNOWN, "et\u00e0 sconosciuta");
-        itit.put(PETS_DATA_ALLERGIES, "Allergie e cure ({count}/{max})");
-        itit.put(PETS_DATA_BIRTH, "Nascita");
-        itit.put(PETS_DATA_BIRTH_FUTURE, "La nascita non pu\u00f2 essere nel futuro.");
-        itit.put(PETS_DATA_BREED, "Razza");
-        itit.put(PETS_DATA_BREED_LOADING, "Razza (caricamento\u2026)");
-        itit.put(PETS_DATA_CHOOSE, "Scegli");
-        itit.put(PETS_DATA_COAT, "Mantello");
-        itit.put(PETS_DATA_IDENTIFICATION, "Identificazione");
-        itit.put(PETS_DATA_NAME, "Nome");
-        itit.put(PETS_DATA_NAME_REQUIRED, "Inserisci il nome dell\u2019animale.");
-        itit.put(PETS_DATA_NEUTERED, "Sterilizzato/a");
-        itit.put(PETS_DATA_NO_BREED, "Razza non definita (meticcio)");
-        itit.put(PETS_DATA_OWNER, "Proprietario");
-        itit.put(PETS_DATA_OWNER_REQUIRED, "Scegli il proprietario.");
-        itit.put(PETS_DATA_REGISTER, "Registra");
-        itit.put(PETS_DATA_SEX, "Sesso");
-        itit.put(PETS_DATA_SIZE, "Taglia");
-        itit.put(PETS_DATA_SIZE_OPTION, "{label} ({code})");
-        itit.put(PETS_DATA_SPECIES, "Specie");
-        itit.put(PETS_DATA_SPECIES_REQUIRED, "Scegli la specie.");
-        itit.put(PETS_DISCARD, "Scarta");
-        itit.put(PETS_KG, "{value} kg");
-        itit.put(PETS_LIST_ALL_SIZES, "Tutte");
-        itit.put(PETS_LIST_ALL_SPECIES, "Tutte le specie");
-        itit.put(PETS_LIST_CARDS, "Schede");
-        itit.put(PETS_LIST_CLEAR, "Azzera");
-        itit.put(PETS_LIST_COLUMNS_DETAIL, "Sesso ed et\u00e0");
-        itit.put(PETS_LIST_COLUMNS_KIND, "Specie e razza");
-        itit.put(PETS_LIST_COLUMNS_NAME, "Nome");
-        itit.put(PETS_LIST_COLUMNS_OWNER, "Proprietario");
-        itit.put(PETS_LIST_COLUMNS_SIZE, "Taglia");
-        itit.put(PETS_LIST_COUNT, "{count, plural, =1 {1 animale} other {{total} animali}}");
-        itit.put(PETS_LIST_EMPTY, "Nessun animale registrato.");
-        itit.put(PETS_LIST_EMPTY_FILTERED, "Nessun animale con questi filtri.");
-        itit.put(PETS_LIST_GRID, "Griglia");
-        itit.put(PETS_LIST_GRID_ARIA, "Animali");
-        itit.put(PETS_LIST_GRID_EMPTY, "Nessun animale.");
-        itit.put(PETS_LIST_LOAD_FAILED, "Impossibile caricare gli animali. {reason}");
-        itit.put(PETS_LIST_NEW_PET, "Registra animale");
-        itit.put(PETS_LIST_SEARCH_PLACEHOLDER, "Cerca per nome, proprietario o razza (Invio)");
-        itit.put(PETS_LIST_SIZE, "Taglia");
-        itit.put(PETS_LIST_SPECIES_ARIA, "Specie");
-        itit.put(PETS_LIST_VIEW_ARIA, "Modalit\u00e0 di visualizzazione");
-        itit.put(PETS_LIST_WITH_COUNT, "{label} ({qty})");
-        itit.put(PETS_LOADING, "Caricamento\u2026");
-        itit.put(PETS_NEWBORN, "neonato");
-        itit.put(PETS_NOTES_ARIA, "Annotazione");
-        itit.put(PETS_NOTES_ATTACHMENT, "Allegato {n}");
-        itit.put(PETS_NOTES_ATTACHMENTS_EMPTY, "Allegati di questa annotazione");
-        itit.put(PETS_NOTES_COUNT, "{count, plural, =1 {1 annotazione} other {# annotazioni}}");
-        itit.put(PETS_NOTES_DROP, "Trascina qui gli esami (PDF o immagine), o clicca per scegliere.");
-        itit.put(PETS_NOTES_LOAD_FAILED, "Impossibile caricare la cartella clinica. {reason}");
-        itit.put(PETS_NOTES_NEW_NOTE, "Nuova annotazione");
-        itit.put(PETS_NOTES_PLACEHOLDER, "Sintomi, esame clinico, terapia\u2026");
-        itit.put(PETS_NOTES_REMOVE_ATTACHMENT, "Rimuovi {name}");
-        itit.put(PETS_NOTES_SAVE, "Registra annotazione");
-        itit.put(PETS_NOTES_SAVING, "Registrazione\u2026");
-        itit.put(PETS_NOTES_TITLE, "Annotazioni");
-        itit.put(PETS_PEDIGREE_CHILDREN, "Figli");
-        itit.put(PETS_PEDIGREE_KNOWN, "{count} noti");
-        itit.put(PETS_PEDIGREE_LOAD_FAILED, "Impossibile caricare la genealogia. {reason}");
-        itit.put(PETS_PEDIGREE_NO_CHILDREN, "nessuno registrato");
-        itit.put(PETS_PEDIGREE_NONE_KNOWN, "nessun ascendente registrato");
-        itit.put(PETS_PEDIGREE_ROLES_FATHER, "Padre");
-        itit.put(PETS_PEDIGREE_ROLES_FATHER_FATHER, "Nonno paterno");
-        itit.put(PETS_PEDIGREE_ROLES_FATHER_MOTHER, "Nonna paterna");
-        itit.put(PETS_PEDIGREE_ROLES_GREAT_GRANDFATHER, "Bisnonno");
-        itit.put(PETS_PEDIGREE_ROLES_GREAT_GRANDMOTHER, "Bisnonna");
-        itit.put(PETS_PEDIGREE_ROLES_MOTHER, "Madre");
-        itit.put(PETS_PEDIGREE_ROLES_MOTHER_FATHER, "Nonno materno");
-        itit.put(PETS_PEDIGREE_ROLES_MOTHER_MOTHER, "Nonna materna");
-        itit.put(PETS_PEDIGREE_TITLE, "Ascendenti");
-        itit.put(PETS_PEDIGREE_UNKNOWN, "Sconosciuto");
-        itit.put(PETS_PHOTOS_COUNT, "{count, plural, =0 {Nessuna foto inviata} =1 {1 foto} other {# foto}}");
-        itit.put(PETS_PHOTOS_DROP, "Trascina qui le foto, o clicca per scegliere (fino a 5 MB ciascuna).");
-        itit.put(PETS_PHOTOS_GENERATED, "Ritratto generato (nessuna foto inviata)");
-        itit.put(PETS_PHOTOS_MAIN, "Foto principale");
-        itit.put(PETS_PHOTOS_NOT_LOADED, "L\u2019animale non \u00e8 stato ancora caricato.");
-        itit.put(PETS_PHOTOS_PRINCIPAL, "Principale");
-        itit.put(PETS_PHOTOS_REMOVE, "Rimuovi foto");
-        itit.put(PETS_PHOTOS_SENT, "Foto inviate");
-        itit.put(PETS_RECORD_BACK, "Indietro");
-        itit.put(PETS_RECORD_LOAD_FAILED, "Impossibile caricare l\u2019animale. {reason}");
-        itit.put(PETS_RECORD_NEUTERED, "sterilizzato");
-        itit.put(PETS_RECORD_NEW_PET, "Nuovo animale");
-        itit.put(PETS_RECORD_NOT_FOUND, "Questo animale non esiste (forse \u00e8 stato eliminato).");
-        itit.put(PETS_RECORD_OWNER, "Proprietario");
-        itit.put(PETS_RECORD_PET, "Animale");
-        itit.put(PETS_RECORD_SIZE, "taglia {size}");
-        itit.put(PETS_RECORD_TABS_DATA, "Dati");
-        itit.put(PETS_RECORD_TABS_MEDICAL_NOTES, "Cartella clinica");
-        itit.put(PETS_RECORD_TABS_PEDIGREE, "Genealogia");
-        itit.put(PETS_RECORD_TABS_PHOTOS, "Foto");
-        itit.put(PETS_RECORD_TABS_SUMMARY, "Riepilogo");
-        itit.put(PETS_RECORD_TABS_VACCINES, "Vaccini");
-        itit.put(PETS_RECORD_TABS_WEIGHT, "Peso");
-        itit.put(PETS_RECORD_TABS_ARIA, "Sezioni della scheda dell\u2019animale");
-        itit.put(PETS_RETRY, "Riprova");
-        itit.put(PETS_SAVING, "Salvataggio\u2026");
-        itit.put(PETS_SENDING, "Invio\u2026");
-        itit.put(PETS_SEXES_F, "Femmina");
-        itit.put(PETS_SEXES_M, "Maschio");
-        itit.put(PETS_SIZE_CODES_L, "L");
-        itit.put(PETS_SIZE_CODES_M, "M");
-        itit.put(PETS_SIZE_CODES_S, "S");
-        itit.put(PETS_SIZE_CODES_XL, "XL");
-        itit.put(PETS_SIZES_L, "Grande");
-        itit.put(PETS_SIZES_M, "Media");
-        itit.put(PETS_SIZES_S, "Piccola");
-        itit.put(PETS_SIZES_XL, "Gigante");
-        itit.put(PETS_SPECIES_BIRD, "Uccello");
-        itit.put(PETS_SPECIES_CAT, "Gatto");
-        itit.put(PETS_SPECIES_DOG, "Cane");
-        itit.put(PETS_SPECIES_FISH, "Pesce");
-        itit.put(PETS_SPECIES_REPTILE, "Rettile");
-        itit.put(PETS_SPECIES_RODENT, "Roditori e conigli");
-        itit.put(PETS_SRD, "Meticcio");
-        itit.put(PETS_SUMMARY_LABELS_ALLERGIES, "Allergie");
-        itit.put(PETS_SUMMARY_LABELS_BIRTH, "Nascita");
-        itit.put(PETS_SUMMARY_LABELS_BREED, "Razza");
-        itit.put(PETS_SUMMARY_LABELS_COAT, "Mantello");
-        itit.put(PETS_SUMMARY_LABELS_OWNER, "Proprietario");
-        itit.put(PETS_SUMMARY_LABELS_SEX, "Sesso");
-        itit.put(PETS_SUMMARY_LABELS_SIZE, "Taglia");
-        itit.put(PETS_SUMMARY_LABELS_SPECIES, "Specie");
-        itit.put(PETS_SUMMARY_LABELS_WEIGHT, "Peso");
-        itit.put(PETS_SUMMARY_NEUTERED, " (sterilizzato)");
-        itit.put(PETS_SUMMARY_NEXT, "Prossimo vaccino: ");
-        itit.put(PETS_SUMMARY_NEXT_AT, "{name} il {date}");
-        itit.put(PETS_SUMMARY_NO_ALLERGIES, "nessuna indicata");
-        itit.put(PETS_SUMMARY_NO_BREED, "Razza non definita");
-        itit.put(PETS_SUMMARY_NO_PENDING, "nessuna dose in sospeso");
-        itit.put(PETS_SUMMARY_NO_VACCINES, "nessun vaccino registrato");
-        itit.put(PETS_SUMMARY_NO_WEIGHT, "nessuna pesata");
-        itit.put(PETS_SUMMARY_OVERDUE, "Vaccino scaduto: ");
-        itit.put(PETS_SUMMARY_PHOTO_OF, "Foto di {name}");
-        itit.put(PETS_SUMMARY_UNKNOWN, "sconosciuta");
-        itit.put(PETS_SUMMARY_VACCINES_FAILED, "impossibile consultare i vaccini");
-        itit.put(PETS_SUMMARY_WEIGHT_AT, "{weight} il {date}");
-        itit.put(PETS_TITLE, "Animali");
-        itit.put(PETS_VACCINES_ADD, "Aggiungi vaccino");
-        itit.put(PETS_VACCINES_APPLY, "Applica");
-        itit.put(PETS_VACCINES_COLUMNS_BATCH, "Lotto");
-        itit.put(PETS_VACCINES_COLUMNS_DATE, "Somministrazione");
-        itit.put(PETS_VACCINES_COLUMNS_NAME, "Vaccino");
-        itit.put(PETS_VACCINES_COLUMNS_NEXT, "Prossima dose");
-        itit.put(PETS_VACCINES_COLUMNS_STATUS, "Stato");
-        itit.put(PETS_VACCINES_COUNT, "{count, plural, =1 {1 vaccino} other {# vaccini}}");
-        itit.put(PETS_VACCINES_DATE_REQUIRED, "Inserisci la data di somministrazione.");
-        itit.put(PETS_VACCINES_EDIT, "Modifica {name}");
-        itit.put(PETS_VACCINES_EMPTY, "Nessun vaccino registrato.");
-        itit.put(PETS_VACCINES_GRID_ARIA, "Vaccini");
-        itit.put(PETS_VACCINES_HINT, "Aggiungi con \"Aggiungi vaccino\"; modifica con la matita. Il libretto viene salvato solo con \"Salva libretto\".");
-        itit.put(PETS_VACCINES_INCLUDE, "Aggiungi");
-        itit.put(PETS_VACCINES_LOAD_FAILED, "Impossibile caricare i vaccini. {reason}");
-        itit.put(PETS_VACCINES_NAME_REQUIRED, "Inserisci il vaccino.");
-        itit.put(PETS_VACCINES_NEXT_BEFORE, "La prossima dose non pu\u00f2 essere prima della somministrazione.");
-        itit.put(PETS_VACCINES_OVERDUE, "{count, plural, =1 {1 dose scaduta} other {# dosi scadute}}");
-        itit.put(PETS_VACCINES_REMOVE, "Elimina {name}");
-        itit.put(PETS_VACCINES_SAVE, "Salva libretto");
-        itit.put(PETS_VACCINES_STATUS_DUE_SOON, "Dose imminente");
-        itit.put(PETS_VACCINES_STATUS_NO_BOOSTER, "Senza richiamo");
-        itit.put(PETS_VACCINES_STATUS_OVERDUE, "Dose scaduta");
-        itit.put(PETS_VACCINES_STATUS_UP_TO_DATE, "In regola");
-        itit.put(PETS_VACCINES_STATUS_AT, "{status} ({date})");
-        itit.put(PETS_WEIGHT_CHART_ARIA, "Andamento del peso");
-        itit.put(PETS_WEIGHT_COLUMNS_DATE, "Data");
-        itit.put(PETS_WEIGHT_COLUMNS_DELTA, "Variazione");
-        itit.put(PETS_WEIGHT_COLUMNS_WEIGHT, "Peso");
-        itit.put(PETS_WEIGHT_CURRENT, "Peso attuale: ");
-        itit.put(PETS_WEIGHT_CURRENT_NONE, "Nessuna pesata");
-        itit.put(PETS_WEIGHT_DATE, "Data");
-        itit.put(PETS_WEIGHT_DATE_REQUIRED, "Inserisci la data.");
-        itit.put(PETS_WEIGHT_EMPTY, "Nessuna pesata.");
-        itit.put(PETS_WEIGHT_GRID_ARIA, "Pesate");
-        itit.put(PETS_WEIGHT_KG, "Peso (kg)");
-        itit.put(PETS_WEIGHT_KG_INVALID, "Peso in chili, tra 0 e 200 (es.: 12,5).");
-        itit.put(PETS_WEIGHT_KG_PLACEHOLDER, "es.: 12,5");
-        itit.put(PETS_WEIGHT_KG_REQUIRED, "Inserisci il peso.");
-        itit.put(PETS_WEIGHT_NEW_TITLE, "Nuova pesata");
-        itit.put(PETS_WEIGHT_NONE, "Ancora nessuna pesata.");
-        itit.put(PETS_WEIGHT_REGISTER, "Registra pesata");
-        itit.put(PETS_WEIGHT_REGISTERING, "Registrazione\u2026");
-        itit.put(PETS_WEIGHT_REMOVE, "Elimina la pesata del {date}");
-        itit.put(PETS_WEIGHT_SERIES, "Peso");
-        itit.put(POS_ADD, "Aggiungi");
-        itit.put(POS_ALREADY_CLOSED, "La vendita n. {id} \u00e8 gi\u00e0 {status}. Inizia una nuova vendita.");
-        itit.put(POS_CART, "Carrello");
-        itit.put(POS_CART_EMPTY, "Cerca un articolo o usa una scorciatoia.");
-        itit.put(POS_CHECKOUT, "Incassa");
-        itit.put(POS_COL_DISCOUNT, "Sconto (R$)");
-        itit.put(POS_COL_ITEM, "Articolo");
-        itit.put(POS_COL_KIND, "Tipo");
-        itit.put(POS_COL_PRICE, "Prezzo");
-        itit.put(POS_COL_QTY, "Q.t\u00e0");
-        itit.put(POS_COL_SUBTOTAL, "Subtotale");
-        itit.put(POS_CUSTOMER, "Cliente: {name}");
-        itit.put(POS_DISCARD, "Annulla vendita");
-        itit.put(POS_DISCARD_FAILED, "Impossibile annullare: {message}");
-        itit.put(POS_DISCARD_TEXT, "Gli articoli del carrello andranno persi.");
-        itit.put(POS_DISCARD_TITLE, "Annullare la vendita?");
-        itit.put(POS_DISCOUNT_OF, "Sconto su {name}");
-        itit.put(POS_DISCOUNT_TOO_BIG, "Lo sconto su \"{name}\" supera il valore dell\u2019articolo.");
-        itit.put(POS_DISCOUNTS, "Sconti");
-        itit.put(POS_EMPTY_CART, "Carrello vuoto");
-        itit.put(POS_GROSS, "Lordo");
-        itit.put(POS_IN_STOCK, "{count} in magazzino");
-        itit.put(POS_ITEMS, "{count, plural, one {# articolo} other {# articoli}}");
-        itit.put(POS_ITEMS_CARD, "Articoli");
-        itit.put(POS_KEEP, "Mantieni");
-        itit.put(POS_NEW_SALE, "Nuova vendita");
-        itit.put(POS_NO_CUSTOMER, "Nessun cliente identificato");
-        itit.put(POS_NO_STOCK, "esaurito");
-        itit.put(POS_NOTHING_FOUND, "Nessun risultato.");
-        itit.put(POS_OUT_OF_STOCK, "\"{name}\" \u00e8 esaurito in questo negozio.");
-        itit.put(POS_PAYMENT_AUTH_CARD, "Autorizzazione di {amount} sulla carta");
-        itit.put(POS_PAYMENT_AUTH_OTHER, "Registrazione del pagamento di {amount}");
-        itit.put(POS_PAYMENT_BACK, "Torna al carrello");
-        itit.put(POS_PAYMENT_CHANGE, "Resto: {amount}");
-        itit.put(POS_PAYMENT_CHOOSE_METHOD, "Scegli il metodo di pagamento.");
-        itit.put(POS_PAYMENT_CONFIRM, "Conferma pagamento");
-        itit.put(POS_PAYMENT_CONFIRMING, "Conferma della transazione\u2026");
-        itit.put(POS_PAYMENT_CONNECTING, "Connessione al circuito\u2026");
-        itit.put(POS_PAYMENT_INFORM_RECEIVED, "Inserisci l\u2019importo ricevuto.");
-        itit.put(POS_PAYMENT_INSTALLMENT, "{count} rate da {amount} senza interessi");
-        itit.put(POS_PAYMENT_INSTALLMENTS, "Rate");
-        itit.put(POS_PAYMENT_LOADING, "Caricamento\u2026");
-        itit.put(POS_PAYMENT_METHOD, "Metodo");
-        itit.put(POS_PAYMENT_MISSING, "Mancano {amount}");
-        itit.put(POS_PAYMENT_NEEDS_CUSTOMER, "La vendita a credito richiede il cliente: identificalo nel punto vendita.");
-        itit.put(POS_PAYMENT_NO_SALE, "Non c\u2019\u00e8 una vendita aperta da incassare. Torna al punto vendita e aggiungi gli articoli.");
-        itit.put(POS_PAYMENT_NOT_RECEIVABLE, "La vendita n. {id} \u00e8 {status}: non c\u2019\u00e8 nulla da incassare.");
-        itit.put(POS_PAYMENT_RECEIVED, "Importo ricevuto (R$)");
-        itit.put(POS_PAYMENT_RECEIVED_LESS, "L\u2019importo ricevuto \u00e8 inferiore al totale.");
-        itit.put(POS_PAYMENT_RECEIVED_PLACEHOLDER, "0,00");
-        itit.put(POS_PAYMENT_TITLE, "Pagamento");
-        itit.put(POS_PAYMENT_UP_FRONT, "In un\u2019unica soluzione \u00b7 {total}");
-        itit.put(POS_PAYMENT_WAITING, "In attesa di autorizzazione\u2026");
-        itit.put(POS_QUANTITY_OF, "Quantit\u00e0 di {name}");
-        itit.put(POS_RECEIPT_GENERATING, "Generazione della ricevuta\u2026");
-        itit.put(POS_RECEIPT_NEW_SALE, "Nuova vendita");
-        itit.put(POS_RECEIPT_NO_SALE, "Nessuna vendita indicata nell\u2019indirizzo.");
-        itit.put(POS_RECEIPT_PRINT, "Stampa");
-        itit.put(POS_RECEIPT_TITLE, "Ricevuta");
-        itit.put(POS_RECEIPT_TITLE_OF, "Ricevuta della vendita n. {id}");
-        itit.put(POS_REMOVE_OF, "Togli {name}");
-        itit.put(POS_RETRY, "Riprova");
-        itit.put(POS_SALE_NUMBER, "Vendita n. {id}");
-        itit.put(POS_SEARCH_FAILED, "Ricerca non riuscita: {message}");
-        itit.put(POS_SEARCH_LABEL, "Cerca prodotto o servizio (F2)");
-        itit.put(POS_SEARCH_PLACEHOLDER, "Nome, SKU\u2026");
-        itit.put(POS_SERVICE_DETAIL, "Servizio \u00b7 {minutes} min \u00b7 taglia {size}");
-        itit.put(POS_SHORTCUTS, "Scorciatoie dei servizi");
-        itit.put(POS_SIZE, "Taglia");
-        itit.put(POS_TOTAL, "Totale");
-        itit.put(PRODUCTS_ACTIVE, "Attivo");
-        itit.put(PRODUCTS_CATEGORIES_ADD_CHILD, "Nuova sottocategoria");
-        itit.put(PRODUCTS_CATEGORIES_ADD_ROOT, "+ Categoria di primo livello");
-        itit.put(PRODUCTS_CATEGORIES_ALREADY_RELATED, "\u201c{from}\u201d ha gi\u00e0 una relazione con \u201c{to}\u201d.");
-        itit.put(PRODUCTS_CATEGORIES_ARRANGE, "Disponi ad albero");
-        itit.put(PRODUCTS_CATEGORIES_ATTRIBUTES, "Attributi");
-        itit.put(PRODUCTS_CATEGORIES_ATTRIBUTES_HINT, "Uno per riga (es.: peso, gusto).");
-        itit.put(PRODUCTS_CATEGORIES_ATTRIBUTES_OF, "Attributi: {list}");
-        itit.put(PRODUCTS_CATEGORIES_BACK, "Indietro");
-        itit.put(PRODUCTS_CATEGORIES_CANNOT_DELETE, "Impossibile eliminare \u201c{name}\u201d. {hint}");
-        itit.put(PRODUCTS_CATEGORIES_CLEAN, "Modello del catalogo");
-        itit.put(PRODUCTS_CATEGORIES_CONTAINS, "contiene");
-        itit.put(PRODUCTS_CATEGORIES_DELETE, "Elimina");
-        itit.put(PRODUCTS_CATEGORIES_DIRTY, "Modello con modifiche non salvate");
-        itit.put(PRODUCTS_CATEGORIES_DISCARD, "Annulla modifiche");
-        itit.put(PRODUCTS_CATEGORIES_FOCUS, "Categoria in primo piano");
-        itit.put(PRODUCTS_CATEGORIES_FOCUS_LABEL, "{name} \u00b7 {count}");
-        itit.put(PRODUCTS_CATEGORIES_GRAPH, "Grafo delle categorie");
-        itit.put(PRODUCTS_CATEGORIES_GRAPH_HINT, "Con \"Collega\" attivo, trascina da una categoria all\u2019altra per metterle in relazione; senza, trascinare sposta. Doppio clic rinomina; il tasto destro apre il menu.");
-        itit.put(PRODUCTS_CATEGORIES_GRAPH_VIEWS, "Cosa mostra il grafo");
-        itit.put(PRODUCTS_CATEGORIES_HINT_CHILDREN, "Ha sottocategorie: eliminale prima.");
-        itit.put(PRODUCTS_CATEGORIES_HINT_PRODUCTS, "Ha prodotti: spostali prima in un\u2019altra categoria.");
-        itit.put(PRODUCTS_CATEGORIES_LOAD_FAILED, "Impossibile caricare le categorie.");
-        itit.put(PRODUCTS_CATEGORIES_MENU_ADD_CHILD, "Nuova sottocategoria");
-        itit.put(PRODUCTS_CATEGORIES_MENU_DELETE, "Elimina");
-        itit.put(PRODUCTS_CATEGORIES_MENU_FOCUS, "Metti in primo piano");
-        itit.put(PRODUCTS_CATEGORIES_MENU_PRODUCTS, "Vedi i prodotti");
-        itit.put(PRODUCTS_CATEGORIES_NAME, "Nome");
-        itit.put(PRODUCTS_CATEGORIES_NEW_CATEGORY, "Nuova categoria");
-        itit.put(PRODUCTS_CATEGORIES_NO_FOCUS, "Nessuna categoria in primo piano");
-        itit.put(PRODUCTS_CATEGORIES_NO_NAME, "(senza nome)");
-        itit.put(PRODUCTS_CATEGORIES_NO_RELATIONS, "Nessuna. Nel grafo, attiva \"Collega\" e trascina da una categoria all\u2019altra.");
-        itit.put(PRODUCTS_CATEGORIES_PARENT, "Dentro");
-        itit.put(PRODUCTS_CATEGORIES_RELATION_CREATED, "Relazione creata: {from} {relation} {to}.");
-        itit.put(PRODUCTS_CATEGORIES_RELATIONS_COMPATIBLE_WITH, "compatibile con");
-        itit.put(PRODUCTS_CATEGORIES_RELATIONS_IS_A, "\u00e8 un");
-        itit.put(PRODUCTS_CATEGORIES_RELATIONS_TITLE, "Relazioni");
-        itit.put(PRODUCTS_CATEGORIES_REMOVE_RELATION, "Togli la relazione {label}");
-        itit.put(PRODUCTS_CATEGORIES_SAVE, "Salva il modello");
-        itit.put(PRODUCTS_CATEGORIES_SAVED, "Modello delle categorie salvato.");
-        itit.put(PRODUCTS_CATEGORIES_SAVING, "Salvataggio\u2026");
-        itit.put(PRODUCTS_CATEGORIES_SHOW_PRODUCTS, "Vedi prodotti");
-        itit.put(PRODUCTS_CATEGORIES_TITLE, "Categorie");
-        itit.put(PRODUCTS_CATEGORIES_TOP_LEVEL, "(primo livello)");
-        itit.put(PRODUCTS_CATEGORIES_TREE, "Albero");
-        itit.put(PRODUCTS_CATEGORIES_UNNAMED, "C\u2019\u00e8 una categoria senza nome.");
-        itit.put(PRODUCTS_CATEGORIES_VIEWS_ALL, "Catalogo intero");
-        itit.put(PRODUCTS_CATEGORIES_VIEWS_BRANCH, "Ramo in primo piano");
-        itit.put(PRODUCTS_COL_BATCH, "Lotto");
-        itit.put(PRODUCTS_COL_CATEGORY, "Categoria");
-        itit.put(PRODUCTS_COL_EXPIRES, "Scadenza");
-        itit.put(PRODUCTS_COL_MINIMUM, "Minimo");
-        itit.put(PRODUCTS_COL_PRICE, "Prezzo");
-        itit.put(PRODUCTS_COL_PRODUCT, "Prodotto");
-        itit.put(PRODUCTS_COL_QUANTITY, "Quantit\u00e0");
-        itit.put(PRODUCTS_COL_SKU, "SKU");
-        itit.put(PRODUCTS_COL_STATUS, "Stato");
-        itit.put(PRODUCTS_COL_STOCK, "Magazzino");
-        itit.put(PRODUCTS_COL_SUPPLIER, "Fornitore");
-        itit.put(PRODUCTS_COL_UNIT, "Negozio");
-        itit.put(PRODUCTS_COUNT, "{count, plural, one {1 prodotto} other {{qty} prodotti}}");
-        itit.put(PRODUCTS_DETAIL_ACTIVE_CHECK, "Attivo (compare nel punto vendita)");
-        itit.put(PRODUCTS_DETAIL_BACK, "Indietro");
-        itit.put(PRODUCTS_DETAIL_CATEGORY, "Categoria");
-        itit.put(PRODUCTS_DETAIL_CATEGORY_REQUIRED, "Scegli la categoria.");
-        itit.put(PRODUCTS_DETAIL_CHECK_FIELDS, "Controlla i campi evidenziati.");
-        itit.put(PRODUCTS_DETAIL_CHOOSE, "Scegli");
-        itit.put(PRODUCTS_DETAIL_CONFIRM_TEXT, "\u201c{name}\u201d esce dal catalogo. Le vendite passate mantengono il suo nome.");
-        itit.put(PRODUCTS_DETAIL_CONFIRM_TITLE, "Eliminare il prodotto?");
-        itit.put(PRODUCTS_DETAIL_COST, "Costo (R$)");
-        itit.put(PRODUCTS_DETAIL_COST_REQUIRED, "Indica il costo.");
-        itit.put(PRODUCTS_DETAIL_CREATED, "Prodotto aggiunto con il codice {sku}.");
-        itit.put(PRODUCTS_DETAIL_DEACTIVATED, "Il prodotto \u00e8 gi\u00e0 stato venduto: \u00e8 stato disattivato invece di essere eliminato.");
-        itit.put(PRODUCTS_DETAIL_DELETE, "Elimina");
-        itit.put(PRODUCTS_DETAIL_DISCARD, "Annulla modifiche");
-        itit.put(PRODUCTS_DETAIL_EAN, "EAN");
-        itit.put(PRODUCTS_DETAIL_EAN_INVALID, "EAN-13 non valido (13 cifre, con la cifra di controllo).");
-        itit.put(PRODUCTS_DETAIL_EAN_PLACEHOLDER, "13 cifre");
-        itit.put(PRODUCTS_DETAIL_KEEP, "Mantieni");
-        itit.put(PRODUCTS_DETAIL_LEVELS, "Magazzino per negozio");
-        itit.put(PRODUCTS_DETAIL_MARGIN, "Margine");
-        itit.put(PRODUCTS_DETAIL_MONEY_PLACEHOLDER, "0,00");
-        itit.put(PRODUCTS_DETAIL_MOVE_STOCK, "Movimenta magazzino");
-        itit.put(PRODUCTS_DETAIL_NAME, "Nome");
-        itit.put(PRODUCTS_DETAIL_NAME_REQUIRED, "Indica il nome.");
-        itit.put(PRODUCTS_DETAIL_NEW_PRODUCT, "Nuovo prodotto");
-        itit.put(PRODUCTS_DETAIL_NO_LEVELS, "Nessuna giacenza registrata.");
-        itit.put(PRODUCTS_DETAIL_NOT_FOUND, "Il prodotto {id} non esiste (o \u00e8 stato eliminato).");
-        itit.put(PRODUCTS_DETAIL_OPEN_FAILED, "Impossibile aprire il prodotto.");
-        itit.put(PRODUCTS_DETAIL_PRICE, "Prezzo (R$)");
-        itit.put(PRODUCTS_DETAIL_PRICE_REQUIRED, "Indica il prezzo.");
-        itit.put(PRODUCTS_DETAIL_PRODUCT, "Prodotto");
-        itit.put(PRODUCTS_DETAIL_SAVE, "Salva");
-        itit.put(PRODUCTS_DETAIL_SAVED, "Modifiche salvate.");
-        itit.put(PRODUCTS_DETAIL_SAVING, "Salvataggio\u2026");
-        itit.put(PRODUCTS_DETAIL_SECTIONS, "Sezioni del prodotto");
-        itit.put(PRODUCTS_DETAIL_STOCK_SUMMARY, "{qty} in magazzino \u00b7 {status}");
-        itit.put(PRODUCTS_DETAIL_SUPPLIER, "Fornitore");
-        itit.put(PRODUCTS_DETAIL_SUPPLIER_REQUIRED, "Scegli il fornitore.");
-        itit.put(PRODUCTS_DETAIL_TABS_DATA, "Dati");
-        itit.put(PRODUCTS_DETAIL_TABS_STOCK, "Magazzino per negozio");
-        itit.put(PRODUCTS_DETAIL_TAGS, "Tag");
-        itit.put(PRODUCTS_DETAIL_TAGS_HINT, "Separati da virgola (cani, premium).");
-        itit.put(PRODUCTS_IMPORT_ANOTHER, "Un altro foglio");
-        itit.put(PRODUCTS_IMPORT_CANCELLED, "Importazione interrotta: nulla di ci\u00f2 che ha fatto \u00e8 stato salvato.");
-        itit.put(PRODUCTS_IMPORT_CLOSE_STOPS, "Chiudere interrompe l\u2019importazione, e nulla di ci\u00f2 che ha fatto viene salvato.");
-        itit.put(PRODUCTS_IMPORT_COLUMNS_CATEGORY, "id di una categoria finale");
-        itit.put(PRODUCTS_IMPORT_COLUMNS_COST, "in reais; vuoto: 60% del prezzo");
-        itit.put(PRODUCTS_IMPORT_COLUMNS_EAN, "EAN-13 valido");
-        itit.put(PRODUCTS_IMPORT_COLUMNS_NAME, "fino a 120 caratteri");
-        itit.put(PRODUCTS_IMPORT_COLUMNS_PRICE, "in reais (12,90)");
-        itit.put(PRODUCTS_IMPORT_COLUMNS_SKU, "codice esistente: modifica il prodotto; vuoto: lo aggiunge");
-        itit.put(PRODUCTS_IMPORT_COLUMNS_SUPPLIER, "id del fornitore");
-        itit.put(PRODUCTS_IMPORT_COLUMNS_TAGS, "separati da | (caes|premium)");
-        itit.put(PRODUCTS_IMPORT_CREATED, "{count, plural, one {# aggiunto} other {# aggiunti}}");
-        itit.put(PRODUCTS_IMPORT_DROP, "Rilascia qui il foglio, o fai clic per sceglierlo");
-        itit.put(PRODUCTS_IMPORT_IMPORTING, "Importazione di {file}: {progress}%");
-        itit.put(PRODUCTS_IMPORT_INTRO, "Il foglio \u00e8 un CSV (separato da punto e virgola o virgola), con una riga di intestazione e queste colonne:");
-        itit.put(PRODUCTS_IMPORT_KEEP_IMPORTING, "Chiudi e lascia importare");
-        itit.put(PRODUCTS_IMPORT_LINE, "Riga {line}");
-        itit.put(PRODUCTS_IMPORT_NOT_FINISHED, "L\u2019importazione non \u00e8 terminata.");
-        itit.put(PRODUCTS_IMPORT_REJECTED, "{count, plural, one {# riga rifiutata} other {# righe rifiutate}}");
-        itit.put(PRODUCTS_IMPORT_REJECTED_TITLE, "Righe rifiutate");
-        itit.put(PRODUCTS_IMPORT_SEND_FAILED, "Impossibile inviare il foglio di calcolo.");
-        itit.put(PRODUCTS_IMPORT_SENDING, "Invio di {file}\u2026");
-        itit.put(PRODUCTS_IMPORT_STOP, "Interrompi l\u2019importazione");
-        itit.put(PRODUCTS_IMPORT_STOPPED, "Monitoraggio interrotto: l\u2019importazione continua sul server. L\u2019elenco verr\u00e0 aggiornato.");
-        itit.put(PRODUCTS_IMPORT_TEMPLATE, "Scarica il modello");
-        itit.put(PRODUCTS_IMPORT_TEMPLATE_FILE, "modello-prodotti.csv");
-        itit.put(PRODUCTS_IMPORT_TITLE, "Importa prodotti da foglio di calcolo");
-        itit.put(PRODUCTS_IMPORT_UPDATED, "{count, plural, one {# modificato} other {# modificati}}");
-        itit.put(PRODUCTS_IMPORT_WATCH_FAILED, "Impossibile seguire l\u2019importazione.");
-        itit.put(PRODUCTS_INACTIVE, "Inattivo");
-        itit.put(PRODUCTS_LIST_ACTIVE_FILTERS, "Filtri attivi");
-        itit.put(PRODUCTS_LIST_ADVANCED, "Filtri avanzati");
-        itit.put(PRODUCTS_LIST_ALL, "Tutti");
-        itit.put(PRODUCTS_LIST_ALL_CATEGORIES, "Tutte le categorie");
-        itit.put(PRODUCTS_LIST_CATEGORIES, "Categorie");
-        itit.put(PRODUCTS_LIST_CATEGORY_FILTER, "Categoria {id}");
-        itit.put(PRODUCTS_LIST_CLEAR_FILTERS, "Azzera i filtri");
-        itit.put(PRODUCTS_LIST_EMPTY, "Nessun prodotto con questi filtri.");
-        itit.put(PRODUCTS_LIST_IMPORT, "Importa foglio di calcolo");
-        itit.put(PRODUCTS_LIST_LOAD_FAILED, "Impossibile caricare i prodotti.");
-        itit.put(PRODUCTS_LIST_LOOKUPS_FAILED, "Impossibile caricare le categorie e i tag.");
-        itit.put(PRODUCTS_LIST_NAME_FILTER, "Nome: {value}");
-        itit.put(PRODUCTS_LIST_NEW_PRODUCT, "Nuovo prodotto");
-        itit.put(PRODUCTS_LIST_PAGE_SIZE, "Righe per pagina");
-        itit.put(PRODUCTS_LIST_PER_PAGE, "{count} per pagina");
-        itit.put(PRODUCTS_LIST_PRICE, "Prezzo (R$)");
-        itit.put(PRODUCTS_LIST_PRICE_BUCKETS, "Fasce di prezzo");
-        itit.put(PRODUCTS_LIST_PRICE_UP_TO, "Fino a {max}");
-        itit.put(PRODUCTS_LIST_REMOVE_FILTER, "Togli il filtro {label}");
-        itit.put(PRODUCTS_LIST_SEARCH, "Cerca");
-        itit.put(PRODUCTS_LIST_SEARCH_PLACEHOLDER, "Nome, SKU o EAN");
-        itit.put(PRODUCTS_LIST_SKU_FILTER, "SKU: {value}");
-        itit.put(PRODUCTS_LIST_STOCK, "Magazzino");
-        itit.put(PRODUCTS_LIST_STOCK_FILTER, "Magazzino: {label}");
-        itit.put(PRODUCTS_LIST_SUGGESTION_NAME, "Nome");
-        itit.put(PRODUCTS_LIST_SUGGESTION_SKU, "SKU");
-        itit.put(PRODUCTS_LIST_SUGGESTIONS, "Suggerimenti");
-        itit.put(PRODUCTS_LIST_TAG_NONE, "Nessun prodotto con gli altri filtri");
-        itit.put(PRODUCTS_LIST_TAGS, "Tag");
-        itit.put(PRODUCTS_LIST_UNIT_STOCK, " \u00b7 magazzino del negozio {name}");
-        itit.put(PRODUCTS_LIST_WITH_COUNT, "{label} ({qty})");
-        itit.put(PRODUCTS_STOCK_FILTERS_ALERT, "Con avviso (basso o esaurito)");
-        itit.put(PRODUCTS_STOCK_FILTERS_LOW, "Sotto il minimo");
-        itit.put(PRODUCTS_STOCK_FILTERS_OK, "Regolare");
-        itit.put(PRODUCTS_STOCK_FILTERS_OUT_OF_STOCK, "Esaurito");
-        itit.put(PRODUCTS_STOCK_STATUS_LOW, "Basso");
-        itit.put(PRODUCTS_STOCK_STATUS_OK, "Regolare");
-        itit.put(PRODUCTS_STOCK_STATUS_OUT_OF_STOCK, "Esaurito");
-        itit.put(PRODUCTS_TAG_COUNT, "{qty} prodotti");
-        itit.put(PRODUCTS_TAGS_ADULTO, "Adulto");
-        itit.put(PRODUCTS_TAGS_AVES, "Uccelli");
-        itit.put(PRODUCTS_TAGS_CAES, "Cani");
-        itit.put(PRODUCTS_TAGS_CASTRADOS, "Sterilizzati");
-        itit.put(PRODUCTS_TAGS_ECO, "Sostenibile");
-        itit.put(PRODUCTS_TAGS_FILHOTE, "Cuccioli");
-        itit.put(PRODUCTS_TAGS_GATOS, "Gatti");
-        itit.put(PRODUCTS_TAGS_GRAIN_FREE, "Senza cereali");
-        itit.put(PRODUCTS_TAGS_HIPOALERGENICO, "Ipoallergenico");
-        itit.put(PRODUCTS_TAGS_IMPORTADO, "Importato");
-        itit.put(PRODUCTS_TAGS_LANCAMENTO, "Novit\u00e0");
-        itit.put(PRODUCTS_TAGS_NATURAL, "Naturale");
-        itit.put(PRODUCTS_TAGS_PEIXES, "Pesci");
-        itit.put(PRODUCTS_TAGS_PREMIUM, "Premium");
-        itit.put(PRODUCTS_TAGS_PROMOCAO, "In offerta");
-        itit.put(PRODUCTS_TAGS_REPTEIS, "Rettili");
-        itit.put(PRODUCTS_TAGS_ROEDORES, "Roditori");
-        itit.put(PRODUCTS_TAGS_SEM_CORANTES, "Senza coloranti");
-        itit.put(PRODUCTS_TAGS_SENIOR, "Senior");
-        itit.put(PRODUCTS_TAGS_SUPER_PREMIUM, "Super premium");
-        itit.put(PRODUCTS_TITLE, "Prodotti");
-        itit.put(PROFILES_CASHIER, "Cassa");
-        itit.put(PROFILES_GROOMER, "Toelettatura");
-        itit.put(PROFILES_MANAGER, "Responsabile");
-        itit.put(PROFILES_RECEPTIONIST, "Reception");
-        itit.put(PROFILES_VETERINARIAN, "Veterinario");
-        itit.put(RECEIPT_CANCELLED, "VENDITA ANNULLATA");
-        itit.put(RECEIPT_CUSTOMER, "Cliente: {name}");
-        itit.put(RECEIPT_DISCOUNT, "Sconto");
-        itit.put(RECEIPT_ITEM, "Articolo");
-        itit.put(RECEIPT_METHODS_CASH, "Contanti");
-        itit.put(RECEIPT_METHODS_CREDIT, "Carta di credito");
-        itit.put(RECEIPT_METHODS_DEBIT, "Carta di debito");
-        itit.put(RECEIPT_METHODS_ON_ACCOUNT, "A credito (conto del cliente)");
-        itit.put(RECEIPT_METHODS_PIX, "Pix");
-        itit.put(RECEIPT_NO_FISCAL, "Documento senza valore fiscale (demo).");
-        itit.put(RECEIPT_NUMBER, "Ricevuta n. {id}");
-        itit.put(RECEIPT_PRICE, "Prezzo");
-        itit.put(RECEIPT_QUANTITY, "Qt\u00e0");
-        itit.put(RECEIPT_SELLER, "Venditore: {name}");
-        itit.put(RECEIPT_SUBTOTAL, "Subtotale");
-        itit.put(RECEIPT_TITLE, "Ricevuta {id}");
-        itit.put(RECEIPT_TOTAL, "Totale: {total}");
-        itit.put(REPORTS_BASKET_ARIA, "Prodotti acquistati insieme a {name}");
-        itit.put(REPORTS_BASKET_HINT, "Clicca un prodotto per metterlo al centro.");
-        itit.put(REPORTS_BASKET_TOGETHER, "{name}: {count} vendite insieme");
-        itit.put(REPORTS_BASKET_WITH_CENTER, "Acquistati insieme a: {name}");
-        itit.put(REPORTS_CAPTIONS_CATALOG, "Vendite per categoria e prodotto nel periodo (gli 8 pi\u00f9 venduti di ogni categoria).");
-        itit.put(REPORTS_CAPTIONS_PETS, "Animali serviti nel periodo per specie e razza.");
-        itit.put(REPORTS_CAPTIONS_STOCK, "Valore immobilizzato in magazzino (quantit\u00e0 \u00d7 costo) per categoria.");
-        itit.put(REPORTS_CAPTIONS_TOP, "I 5 prodotti con pi\u00f9 ricavi in ogni categoria principale (fino a 8, quelle che hanno venduto di pi\u00f9 nel periodo); accanto a ogni categoria, quanti clienti vi hanno comprato.");
-        itit.put(REPORTS_COUNT_OWNERS, "{count, plural, one {# proprietario} other {# proprietari}}");
-        itit.put(REPORTS_COUNT_PEOPLE, "{count, plural, one {# persona} other {# persone}}");
-        itit.put(REPORTS_COUNT_PETS, "{count, plural, one {# animale} other {# animali}}");
-        itit.put(REPORTS_COUNT_REFERRALS, "{count, plural, one {# segnalazione} other {# segnalazioni}}");
-        itit.put(REPORTS_COUNT_SALES, "{count, plural, one {# vendita} other {# vendite}}");
-        itit.put(REPORTS_LOADING, "Caricamento del report\u2026");
-        itit.put(REPORTS_MONEY_THOUSANDS, "R$ {value} mila");
-        itit.put(REPORTS_REFERRALS_GRAPH_ARIA, "Grafo delle segnalazioni: {summary}");
-        itit.put(REPORTS_REFERRALS_NODE, "{name}: {count} segnalazioni");
-        itit.put(REPORTS_REFERRALS_TOP, "Chi ha segnalato di pi\u00f9");
-        itit.put(REPORTS_REFERRALS_WHO, "Chi ha segnalato chi");
-        itit.put(REPORTS_REFERRALS_SUMMARY, "{links} tra {nodes}; nel grafo, le {shown} delle reti pi\u00f9 grandi");
-        itit.put(REPORTS_RETRY, "Riprova");
-        itit.put(REPORTS_SALES_BY_UNIT, "Vendite per negozio");
-        itit.put(REPORTS_SALES_BY_UNIT_ARIA, "Vendite per negozio nel periodo: {total}");
-        itit.put(REPORTS_SALES_COUNT, "N. di vendite");
-        itit.put(REPORTS_SALES_METHODS, "Metodi di pagamento");
-        itit.put(REPORTS_SALES_METHODS_ARIA, "Vendite per metodo di pagamento");
-        itit.put(REPORTS_SALES_METRIC, "Metrica");
-        itit.put(REPORTS_SALES_REVENUE, "Ricavi");
-        itit.put(REPORTS_SALES_SELLERS, "Venditori");
-        itit.put(REPORTS_SALES_SELLERS_ARIA, "Classifica dei venditori");
-        itit.put(REPORTS_SERVICES_REVENUE, "Ricavi: categoria \u2192 servizio \u2192 taglia");
-        itit.put(REPORTS_SERVICES_REVENUE_ARIA, "Ricavi dei servizi: {total}");
-        itit.put(REPORTS_SERVICES_WEEKLY, "Appuntamenti per settimana");
-        itit.put(REPORTS_SERVICES_WEEKLY_ARIA, "Appuntamenti per settimana e categoria");
-        itit.put(REPORTS_TABS_BASKET, "Acquistati insieme");
-        itit.put(REPORTS_TABS_CATALOG, "Catalogo");
-        itit.put(REPORTS_TABS_PETS, "Animali serviti");
-        itit.put(REPORTS_TABS_REFERRALS, "Segnalazioni");
-        itit.put(REPORTS_TABS_SALES, "Vendite");
-        itit.put(REPORTS_TABS_SERVICES, "Servizi");
-        itit.put(REPORTS_TABS_STOCK, "Magazzino");
-        itit.put(REPORTS_TABS_TOP, "Pi\u00f9 venduti");
-        itit.put(REPORTS_TABS_UNITS, "Negozi");
-        itit.put(REPORTS_THOUSANDS, "{value} mila");
-        itit.put(REPORTS_TITLE, "Report");
-        itit.put(REPORTS_TREE_DETAIL, "Dettaglio");
-        itit.put(REPORTS_TREE_ICICLE, "Icicle di {name}");
-        itit.put(REPORTS_TREE_ICICLE_HINT, "Clicca un blocco per ingrandire; clicca la fascia in alto per tornare.");
-        itit.put(REPORTS_TREE_NAME, "Nome");
-        itit.put(REPORTS_TREE_OPEN, "Apri {name}");
-        itit.put(REPORTS_TREE_PETS_HINT, "Clicca un settore per ingrandirlo; clicca il centro per tornare.");
-        itit.put(REPORTS_TREE_SHARE, "Quota");
-        itit.put(REPORTS_TREE_TREEMAP_HINT, "Clicca un\u2019area per entrare; il percorso in basso torna indietro.");
-        itit.put(REPORTS_TREE_VALUE, "Valore");
-        itit.put(REPORTS_UNITS_CUSTOMERS, "Proprietari registrati");
-        itit.put(REPORTS_UNITS_HIGHER, "maggiore");
-        itit.put(REPORTS_UNITS_LEGEND, "{metric}. Gli stati senza negozio sono in grigio. Confini: IBGE.");
-        itit.put(REPORTS_UNITS_LOADING_MAP, "Caricamento della mappa\u2026");
-        itit.put(REPORTS_UNITS_LOWER, "minore");
-        itit.put(REPORTS_UNITS_MAP, "Mappa per stato");
-        itit.put(REPORTS_UNITS_MAP_ARIA, "{metric} per stato");
-        itit.put(REPORTS_UNITS_MAP_ERROR, "La mappa non si \u00e8 caricata: {error}");
-        itit.put(REPORTS_UNITS_MAP_METRIC, "Metrica della mappa");
-        itit.put(REPORTS_UNITS_NO_UNIT, "{name}: nessun negozio");
-        itit.put(REPORTS_UNITS_OWNERS, "{count} proprietari");
-        itit.put(REPORTS_UNITS_OWNERS_COLUMN, "Proprietari");
-        itit.put(REPORTS_UNITS_REVENUE, "Fatturato");
-        itit.put(REPORTS_UNITS_REVENUE_IN_PERIOD, "Fatturato nel periodo");
-        itit.put(REPORTS_UNITS_STATE, "Stato");
-        itit.put(REPORTS_UNITS_STATES, "Stati");
-        itit.put(ROOT_SESSION_ENDED, "La tua sessione \u00e8 terminata. Accedi di nuovo per continuare.");
-        itit.put(ROOT_SESSION_ENDED_TITLE, "Sessione terminata");
-        itit.put(ROOT_SESSION_LOST, "Impossibile ripristinare la sessione.");
-        itit.put(ROOT_UNEXPECTED_TITLE, "Qualcosa \u00e8 andato storto");
-        itit.put(SALES_ALL_METHODS, "Tutti i metodi");
-        itit.put(SALES_ALL_SELLERS, "Tutti i venditori");
-        itit.put(SALES_COL_CUSTOMER, "Cliente");
-        itit.put(SALES_COL_DATE, "Data");
-        itit.put(SALES_COL_DISCOUNT, "Sconto");
-        itit.put(SALES_COL_ITEM, "Articolo");
-        itit.put(SALES_COL_ITEMS, "Articoli");
-        itit.put(SALES_COL_KIND, "Tipo");
-        itit.put(SALES_COL_NUMBER, "N.");
-        itit.put(SALES_COL_PAYMENT, "Pagamento");
-        itit.put(SALES_COL_PRICE, "Prezzo");
-        itit.put(SALES_COL_QTY, "Q.t\u00e0");
-        itit.put(SALES_COL_SELLER, "Venditore");
-        itit.put(SALES_COL_STATUS, "Stato");
-        itit.put(SALES_COL_SUBTOTAL, "Subtotale");
-        itit.put(SALES_COL_TOTAL, "Totale");
-        itit.put(SALES_CSV_CUSTOMER, "Cliente");
-        itit.put(SALES_CSV_DATE, "Data");
-        itit.put(SALES_CSV_ITEMS, "Articoli");
-        itit.put(SALES_CSV_METHODS, "Metodi");
-        itit.put(SALES_CSV_NUMBER, "Numero");
-        itit.put(SALES_CSV_SELLER, "Venditore");
-        itit.put(SALES_CSV_STATUS, "Stato");
-        itit.put(SALES_CSV_TOTAL, "Totale (R$)");
-        itit.put(SALES_CSV_UNIT, "Negozio");
-        itit.put(SALES_CSV_FILE, "vendite-{period}.csv");
-        itit.put(SALES_DETAIL_BACK_TO_SALE, "Torna alla vendita");
-        itit.put(SALES_DETAIL_CANCEL_SALE, "Annulla vendita");
-        itit.put(SALES_DETAIL_CANCELLING, "Annullamento\u2026");
-        itit.put(SALES_DETAIL_CUSTOMER, "Cliente: {name}");
-        itit.put(SALES_DETAIL_ITEMS, "Articoli");
-        itit.put(SALES_DETAIL_NO_CUSTOMER, "Vendita senza cliente identificato");
-        itit.put(SALES_DETAIL_NO_SALE, "Nessuna vendita indicata nell\u2019indirizzo.");
-        itit.put(SALES_DETAIL_OPENING, "Apertura\u2026");
-        itit.put(SALES_DETAIL_PRINT, "Stampa");
-        itit.put(SALES_DETAIL_RECEIPT, "Ricevuta");
-        itit.put(SALES_DETAIL_RETRY, "Riprova");
-        itit.put(SALES_DETAIL_SELLER, "venditore {name}");
-        itit.put(SALES_DETAIL_TITLE, "Vendita");
-        itit.put(SALES_DETAIL_TITLE_OF, "Vendita n. {id}");
-        itit.put(SALES_DETAIL_VIEW_RECEIPT, "Vedi ricevuta");
-        itit.put(SALES_EMPTY, "Nessuna vendita in questo periodo.");
-        itit.put(SALES_EXPORT_CSV, "Esporta CSV");
-        itit.put(SALES_EXPORT_DONE, "{count} vendite esportate.");
-        itit.put(SALES_EXPORT_FAILED, "Impossibile esportare: {message}");
-        itit.put(SALES_EXPORT_PARTIAL, "Esportate {count} di {total} vendite (limite dell\u2019esportazione).");
-        itit.put(SALES_EXPORTING, "Esportazione\u2026");
-        itit.put(SALES_KIND_PRODUCT, "Prodotto");
-        itit.put(SALES_KIND_SERVICE, "Servizio");
-        itit.put(SALES_LOADING, "Caricamento\u2026");
-        itit.put(SALES_METHOD_CASH, "Contanti");
-        itit.put(SALES_METHOD_CREDIT, "Carta di credito");
-        itit.put(SALES_METHOD_DEBIT, "Bancomat");
-        itit.put(SALES_METHOD_ON_ACCOUNT, "A credito");
-        itit.put(SALES_METHOD_PIX, "Pix");
-        itit.put(SALES_PAYMENT, "{method} \u00b7 {total}");
-        itit.put(SALES_PAYMENT_INSTALLMENTS, "{method} {count} rate da {amount} \u00b7 {total}");
-        itit.put(SALES_PAYMENT_LABEL, "Pagamento");
-        itit.put(SALES_PERIOD, "Periodo");
-        itit.put(SALES_SELLER, "Venditore");
-        itit.put(SALES_STATUS_CANCELLED, "Annullata");
-        itit.put(SALES_STATUS_DRAFT, "Aperta");
-        itit.put(SALES_STATUS_PAID, "Pagata");
-        itit.put(SALES_SUMMARY, "{count, plural, one {# vendita} other {# vendite}} \u00b7 {sum} incassati");
-        itit.put(SCHEDULE_ACTION_CANCELLED, "Annulla appuntamento");
-        itit.put(SCHEDULE_ACTION_CONFIRMED, "Conferma presenza");
-        itit.put(SCHEDULE_ACTION_IN_PROGRESS, "Inizia appuntamento");
-        itit.put(SCHEDULE_ACTION_PICKED_UP, "Consegna al proprietario");
-        itit.put(SCHEDULE_ACTION_READY, "Segna come pronto");
-        itit.put(SCHEDULE_ACTION_SCHEDULED, "Riprogramma");
-        itit.put(SCHEDULE_ALL_KINDS, "Tutti i tipi");
-        itit.put(SCHEDULE_ALL_PROFESSIONALS, "Tutti i professionisti");
-        itit.put(SCHEDULE_BAR_DAY, "Giorno");
-        itit.put(SCHEDULE_BAR_NEW_VISIT, "Nuovo appuntamento");
-        itit.put(SCHEDULE_BAR_NEXT_DAY, "Giorno successivo");
-        itit.put(SCHEDULE_BAR_NEXT_WEEK, "Settimana successiva");
-        itit.put(SCHEDULE_BAR_PREV_DAY, "Giorno precedente");
-        itit.put(SCHEDULE_BAR_PREV_WEEK, "Settimana precedente");
-        itit.put(SCHEDULE_BAR_REFRESH, "Aggiorna");
-        itit.put(SCHEDULE_BAR_TODAY, "Oggi");
-        itit.put(SCHEDULE_BAR_VIEW_LABEL, "Vista");
-        itit.put(SCHEDULE_BAR_WEEK_VIEW, "Settimana");
-        itit.put(SCHEDULE_CANCELLED, "{count, plural, one {# annullato} other {# annullati}}");
-        itit.put(SCHEDULE_CARD_STATUS, "Stato di {pet}");
-        itit.put(SCHEDULE_CLOSED, "chiuso");
-        itit.put(SCHEDULE_CLOSED_TITLE, "Chiuso");
-        itit.put(SCHEDULE_GUESTS, "{count} in pensione");
-        itit.put(SCHEDULE_LOAD_FAILED, "Impossibile caricare l\u2019agenda.");
-        itit.put(SCHEDULE_LOADING, "Caricamento\u2026");
-        itit.put(SCHEDULE_LODGING_ARIA, "Pensione e asilo");
-        itit.put(SCHEDULE_LODGING_TITLE, "Pensione");
-        itit.put(SCHEDULE_MOVE_FAILED, "Impossibile riprogrammare");
-        itit.put(SCHEDULE_MOVED_NOTE, "Spostato da {from} a {to}.");
-        itit.put(SCHEDULE_NEW_BACK, "Indietro");
-        itit.put(SCHEDULE_NEW_BOOK, "Prenota");
-        itit.put(SCHEDULE_NEW_BOOKING, "Prenotazione\u2026");
-        itit.put(SCHEDULE_NEW_CANCEL, "Annulla");
-        itit.put(SCHEDULE_NEW_CUSTOMER, "Proprietario");
-        itit.put(SCHEDULE_NEW_CUSTOMER_PLACEHOLDER, "Nome, CPF o telefono");
-        itit.put(SCHEDULE_NEW_DATE, "Data");
-        itit.put(SCHEDULE_NEW_FROM, "A partire da");
-        itit.put(SCHEDULE_NEW_FROM_PLACEHOLDER, "hh:mm");
-        itit.put(SCHEDULE_NEW_LOADING_PETS, "Caricamento degli animali\u2026");
-        itit.put(SCHEDULE_NEW_NEXT, "Avanti");
-        itit.put(SCHEDULE_NEW_NO_PETS, "Questo proprietario non ha animali registrati.");
-        itit.put(SCHEDULE_NEW_NO_SERVICES, "Nessun servizio scelto.");
-        itit.put(SCHEDULE_NEW_NO_SLOTS, "Nessun orario libero in questa data per questi servizi.");
-        itit.put(SCHEDULE_NEW_NO_SLOTS_FILTERED, "Nessun orario con questi filtri.");
-        itit.put(SCHEDULE_NEW_NOTES, "Note");
-        itit.put(SCHEDULE_NEW_ONE_TEAM, "Scegli servizi di un solo team ({teams}): prenota gli altri separatamente.");
-        itit.put(SCHEDULE_NEW_PET, "Animale");
-        itit.put(SCHEDULE_NEW_PET_SUMMARY, "{name} ({species}{breed}, taglia {size})");
-        itit.put(SCHEDULE_NEW_PICK_FUTURE, "Scegli oggi o una data futura.");
-        itit.put(SCHEDULE_NEW_PROFESSIONAL, "Professionista");
-        itit.put(SCHEDULE_NEW_REVIEW, "Controlla e conferma");
-        itit.put(SCHEDULE_NEW_SEARCH_FAILED, "Impossibile cercare i proprietari.");
-        itit.put(SCHEDULE_NEW_SEARCHING_SLOTS, "Ricerca di orari liberi\u2026");
-        itit.put(SCHEDULE_NEW_SERVICES, "{count, plural, one {# servizio} other {# servizi}}");
-        itit.put(SCHEDULE_NEW_SLOTS, "{count, plural, one {# orario} other {# orari}}");
-        itit.put(SCHEDULE_NEW_SLOTS_FAILED, "Impossibile consultare gli orari.");
-        itit.put(SCHEDULE_NEW_STEPS_CONFIRM, "Conferma");
-        itit.put(SCHEDULE_NEW_STEPS_CUSTOMER, "Proprietario");
-        itit.put(SCHEDULE_NEW_STEPS_PET, "Animale");
-        itit.put(SCHEDULE_NEW_STEPS_SERVICES, "Servizi");
-        itit.put(SCHEDULE_NEW_STEPS_TIME, "Orario");
-        itit.put(SCHEDULE_NEW_STEPS_ARIA, "Passi");
-        itit.put(SCHEDULE_NEW_SUMMARY_CUSTOMER, "Proprietario");
-        itit.put(SCHEDULE_NEW_SUMMARY_PET, "Animale");
-        itit.put(SCHEDULE_NEW_SUMMARY_PRICE, "Importo stimato");
-        itit.put(SCHEDULE_NEW_SUMMARY_PROFESSIONAL, "Professionista");
-        itit.put(SCHEDULE_NEW_SUMMARY_SERVICES, "Servizi");
-        itit.put(SCHEDULE_NEW_SUMMARY_WHEN, "Quando");
-        itit.put(SCHEDULE_NEW_TITLE, "Nuovo appuntamento");
-        itit.put(SCHEDULE_NEW_TOO_LONG, "Testo troppo lungo.");
-        itit.put(SCHEDULE_NEW_WHEN, "Quando?");
-        itit.put(SCHEDULE_NEW_WHICH_PET, "Quale animale?");
-        itit.put(SCHEDULE_NEW_WHICH_SERVICES, "Quali servizi?");
-        itit.put(SCHEDULE_NEW_WHO_CUSTOMER, "Chi \u00e8 il proprietario?");
-        itit.put(SCHEDULE_NEW_YOU_ARE_AT, "Sei a");
-        itit.put(SCHEDULE_NO_PROFESSIONALS, "Nessun professionista in questa agenda.");
-        itit.put(SCHEDULE_REMINDERS, "Promemoria");
-        itit.put(SCHEDULE_REMINDERS_COUNT, "Promemoria ({count})");
-        itit.put(SCHEDULE_REMINDERS_PANEL_CLOSE, "Chiudi i promemoria");
-        itit.put(SCHEDULE_REMINDERS_PANEL_CONFIRM, "Conferma");
-        itit.put(SCHEDULE_REMINDERS_PANEL_EMPTY, "Niente da confermare.");
-        itit.put(SCHEDULE_REMINDERS_PANEL_NOTE, "Oggi e domani, non ancora confermati.");
-        itit.put(SCHEDULE_RETRY, "Riprova");
-        itit.put(SCHEDULE_SIDE_KIND, "Tipo");
-        itit.put(SCHEDULE_SIDE_KINDS, "Tipi");
-        itit.put(SCHEDULE_SIDE_PROFESSIONAL, "Professionista");
-        itit.put(SCHEDULE_SIDE_STATUSES, "Stati");
-        itit.put(SCHEDULE_STATUS_CANCELLED, "Annullato");
-        itit.put(SCHEDULE_STATUS_CONFIRMED, "Confermato");
-        itit.put(SCHEDULE_STATUS_IN_PROGRESS, "In corso");
-        itit.put(SCHEDULE_STATUS_PICKED_UP, "Consegnato");
-        itit.put(SCHEDULE_STATUS_READY, "Pronto");
-        itit.put(SCHEDULE_STATUS_SCHEDULED, "Prenotato");
-        itit.put(SCHEDULE_STATUS_FAILED, "Stato non cambiato");
-        itit.put(SCHEDULE_TEAM_AND, " e ");
-        itit.put(SCHEDULE_TEAM_GROOMER, "toelettatura");
-        itit.put(SCHEDULE_TEAM_RECEPTIONIST, "pensione");
-        itit.put(SCHEDULE_TEAM_VETERINARIAN, "veterinaria");
-        itit.put(SCHEDULE_TITLE, "Agenda");
-        itit.put(SCHEDULE_VISIT_CLOSE, "Chiudi");
-        itit.put(SCHEDULE_VISIT_CUSTOMER, "proprietario {name}");
-        itit.put(SCHEDULE_VISIT_NOT_FOUND, "L\u2019appuntamento n. {id} non esiste.");
-        itit.put(SCHEDULE_VISIT_NOTES, "Note");
-        itit.put(SCHEDULE_VISIT_OPEN_FAILED, "Impossibile aprire l\u2019appuntamento ({message}).");
-        itit.put(SCHEDULE_VISIT_PET_RECORD, "Scheda dell\u2019animale");
-        itit.put(SCHEDULE_VISIT_SAVE_NOTES, "Salva note");
-        itit.put(SCHEDULE_VISIT_TIMELINE, "Cronologia");
-        itit.put(SCHEDULE_VISIT_TITLE, "Appuntamento");
-        itit.put(SCHEDULE_VISIT_TITLE_ID, "Appuntamento n. {id}");
-        itit.put(SCHEDULE_VISITS, "{count, plural, one {# appuntamento} other {# appuntamenti}}");
-        itit.put(SCHEDULE_WEEK_OTHER, "{d1} {month1} {year1} \u2013 {d2} {month2} {year2}");
-        itit.put(SCHEDULE_WEEK_SAME_MONTH, "{d1} \u2013 {d2} {month} {year}");
-        itit.put(SCHEDULE_WEEK_SAME_YEAR, "{d1} {month1} \u2013 {d2} {month2} {year}");
-        itit.put(SECTIONS_BREEDS, "Razze");
-        itit.put(SECTIONS_CAMPAIGNS, "Campagne");
-        itit.put(SECTIONS_CASH, "Cassa");
-        itit.put(SECTIONS_CUSTOMERS, "Proprietari");
-        itit.put(SECTIONS_DASHBOARD, "Cruscotto");
-        itit.put(SECTIONS_PETS, "Animali");
-        itit.put(SECTIONS_POS, "Punto vendita");
-        itit.put(SECTIONS_PRODUCTS, "Prodotti");
-        itit.put(SECTIONS_REPORTS, "Report");
-        itit.put(SECTIONS_SALES, "Vendite");
-        itit.put(SECTIONS_SCHEDULE, "Agenda");
-        itit.put(SECTIONS_SERVICES, "Servizi");
-        itit.put(SECTIONS_SETTINGS, "Impostazioni");
-        itit.put(SECTIONS_STOCK, "Magazzino");
-        itit.put(SECTIONS_SUPPLIERS, "Fornitori");
-        itit.put(SERVICES_ADJUST, "Adeguamento (%)");
-        itit.put(SERVICES_ADJUST_APPLY, "Applica a questa scheda");
-        itit.put(SERVICES_ADJUST_INVALID, "Indica un adeguamento tra -50% e 100%.");
-        itit.put(SERVICES_ADJUSTED, "Adeguamento del {percent}% applicato ai {count} servizi mostrati (non salvato).");
-        itit.put(SERVICES_ALL, "Tutti");
-        itit.put(SERVICES_CATEGORIES, "Categorie");
-        itit.put(SERVICES_CATEGORY_BATH, "Bagno");
-        itit.put(SERVICES_CATEGORY_BATH_GROOMING, "Bagno e toelettatura");
-        itit.put(SERVICES_CATEGORY_BEAUTY_CARE, "Estetica");
-        itit.put(SERVICES_CATEGORY_BOARDING, "Pensione");
-        itit.put(SERVICES_CATEGORY_CONSULTATION, "Visita");
-        itit.put(SERVICES_CATEGORY_GROOMING, "Toelettatura");
-        itit.put(SERVICES_CATEGORY_VACCINATION, "Vaccino");
-        itit.put(SERVICES_CELL_OF, "{label} di {name}");
-        itit.put(SERVICES_CHANGES, "{count, plural, one {1 modifica} other {# modifiche}}");
-        itit.put(SERVICES_COL_CATEGORY, "Categoria");
-        itit.put(SERVICES_COL_MINUTES, "Durata");
-        itit.put(SERVICES_COL_SERVICE, "Servizio");
-        itit.put(SERVICES_COUNT, "{count, plural, one {1 servizio} other {# servizi}}");
-        itit.put(SERVICES_DISCARD, "Annulla modifiche");
-        itit.put(SERVICES_EMPTY, "Nessun servizio in questa categoria.");
-        itit.put(SERVICES_FORM_CATEGORIES_FAILED, "Impossibile caricare le categorie di servizio.");
-        itit.put(SERVICES_FORM_CATEGORY, "Categoria");
-        itit.put(SERVICES_FORM_CATEGORY_REQUIRED, "Scegli la categoria.");
-        itit.put(SERVICES_FORM_CHOOSE, "Scegli");
-        itit.put(SERVICES_FORM_MINUTES, "Durata (min)");
-        itit.put(SERVICES_FORM_MINUTES_ERROR, "Da 5 a 720 minuti.");
-        itit.put(SERVICES_FORM_NAME, "Nome");
-        itit.put(SERVICES_FORM_NAME_REQUIRED, "Indica il nome.");
-        itit.put(SERVICES_FORM_PRICE, "{size} (R$)");
-        itit.put(SERVICES_FORM_PRICE_PLACEHOLDER, "0,00");
-        itit.put(SERVICES_FORM_PRICE_REQUIRED, "Indica il prezzo.");
-        itit.put(SERVICES_HINT, "Doppio clic su una cella per modificarla. Le modifiche restano in sospeso finch\u00e9 non salvi.");
-        itit.put(SERVICES_HOURS, "{hours}h");
-        itit.put(SERVICES_HOURS_MINUTES, "{hours}h {minutes}min");
-        itit.put(SERVICES_LOAD_FAILED, "Impossibile caricare i servizi.");
-        itit.put(SERVICES_MINUTES, "{minutes} min");
-        itit.put(SERVICES_MINUTES_RANGE, "La durata va da 5 a 720 minuti.");
-        itit.put(SERVICES_NEW_SERVICE, "Nuovo servizio");
-        itit.put(SERVICES_SAVE, "Salva");
-        itit.put(SERVICES_SAVED, "{count, plural, one {Modifiche a 1 servizio salvate.} other {Modifiche a # servizi salvate.}}");
-        itit.put(SERVICES_SAVING, "Salvataggio\u2026");
-        itit.put(SERVICES_SIZE_PRICES_L, "Prezzo taglia grande");
-        itit.put(SERVICES_SIZE_PRICES_M, "Prezzo taglia media");
-        itit.put(SERVICES_SIZE_PRICES_S, "Prezzo taglia piccola");
-        itit.put(SERVICES_SIZE_PRICES_XL, "Prezzo taglia gigante");
-        itit.put(SERVICES_SIZES_L, "Grande");
-        itit.put(SERVICES_SIZES_M, "Media");
-        itit.put(SERVICES_SIZES_S, "Piccola");
-        itit.put(SERVICES_SIZES_XL, "Gigante");
-        itit.put(SERVICES_SUMMARY_PENDING, "{total} \u00b7 {changes} su {services}, non salvate");
-        itit.put(SERVICES_TAB, "{name} ({count})");
-        itit.put(SERVICES_TITLE, "Servizi");
-        itit.put(SETTINGS_API_ANCHOR, "Data di riferimento");
-        itit.put(SETTINGS_API_BEHAVIOR, "Comportamento dell\u2019API");
-        itit.put(SETTINGS_API_CONFIRM, "Tutte le modifiche fatte nella demo saranno annullate. Continuare?");
-        itit.put(SETTINGS_API_CONFIRM_ARIA, "Conferma ripristino");
-        itit.put(SETTINGS_API_DATA, "Dati della demo");
-        itit.put(SETTINGS_API_FAIL_RATE, "Tasso di errore");
-        itit.put(SETTINGS_API_FAILURES, "Il {percent}% delle chiamate fallisce");
-        itit.put(SETTINGS_API_JOURNAL, "Registro");
-        itit.put(SETTINGS_API_JOURNAL_LABEL, "{count, plural, one {# modifica salvata} other {{text} modifiche salvate}}");
-        itit.put(SETTINGS_API_LATENCY, "Latenza (ms)");
-        itit.put(SETTINGS_API_LATENCY_LABEL, "Risposte tra {min} e {max} ms");
-        itit.put(SETTINGS_API_NO_FAILURES, "Nessun errore");
-        itit.put(SETTINGS_API_RESTORE, "Ripristina");
-        itit.put(SETTINGS_API_RESTORE_ASK, "Ripristina i dati");
-        itit.put(SETTINGS_API_RESTORED, "Dati ripristinati (base generata in {ms} ms). Le schermate aperte mostrano i dati nuovi quando le ricarichi.");
-        itit.put(SETTINGS_API_RESTORING, "Ripristino dei dati\u2026");
-        itit.put(SETTINGS_API_SAVED, "Configurazione dell\u2019API salvata: vale per le prossime chiamate.");
-        itit.put(SETTINGS_APPEARANCE_APPLIED, "Aspetto applicato. Resta salvato in questo browser.");
-        itit.put(SETTINGS_APPEARANCE_APPLY, "Applica");
-        itit.put(SETTINGS_APPEARANCE_DENSITY, "Densit\u00e0");
-        itit.put(SETTINGS_APPEARANCE_FONT, "Carattere");
-        itit.put(SETTINGS_APPEARANCE_FONT_SIZE, "Dimensione del carattere");
-        itit.put(SETTINGS_APPEARANCE_HINT, "L\u2019aspetto \u00e8 tuo: resta salvato in questo browser e non va nell\u2019indirizzo.");
-        itit.put(SETTINGS_APPEARANCE_LOCALE, "Lingua dei componenti");
-        itit.put(SETTINGS_APPEARANCE_RESET, "Ripristina predefiniti");
-        itit.put(SETTINGS_APPEARANCE_THEME, "Tema");
-        itit.put(SETTINGS_HOURS_CLOSES, "{day}: chiude");
-        itit.put(SETTINGS_HOURS_HOLIDAYS, "Festivit\u00e0");
-        itit.put(SETTINGS_HOURS_HOLIDAYS_HINT, "Clicca su un giorno per segnarlo o toglierlo. Sotto, le prossime.");
-        itit.put(SETTINGS_HOURS_INVALID, "{day}: l\u2019apertura deve precedere la chiusura (HH:MM).");
-        itit.put(SETTINGS_HOURS_OPEN, "Aperto");
-        itit.put(SETTINGS_HOURS_OPENS, "{day}: apre");
-        itit.put(SETTINGS_HOURS_REMOVE_HOLIDAY, "Togli la festivit\u00e0 {date}");
-        itit.put(SETTINGS_HOURS_SAVED, "Orari e festivit\u00e0 salvati.");
-        itit.put(SETTINGS_HOURS_TITLE, "Orario di apertura");
-        itit.put(SETTINGS_HOURS_TO, "alle");
-        itit.put(SETTINGS_HOURS_WEEKDAYS_D0, "Domenica");
-        itit.put(SETTINGS_HOURS_WEEKDAYS_D1, "Luned\u00ec");
-        itit.put(SETTINGS_HOURS_WEEKDAYS_D2, "Marted\u00ec");
-        itit.put(SETTINGS_HOURS_WEEKDAYS_D3, "Mercoled\u00ec");
-        itit.put(SETTINGS_HOURS_WEEKDAYS_D4, "Gioved\u00ec");
-        itit.put(SETTINGS_HOURS_WEEKDAYS_D5, "Venerd\u00ec");
-        itit.put(SETTINGS_HOURS_WEEKDAYS_D6, "Sabato");
-        itit.put(SETTINGS_SAVE, "Salva");
-        itit.put(SETTINGS_SAVING, "Salvataggio\u2026");
-        itit.put(SETTINGS_SECTION_API_LABEL, "API della demo");
-        itit.put(SETTINGS_SECTION_API_NOTE, "Latenza e errori simulati del server e il ritorno ai dati originali.");
-        itit.put(SETTINGS_SECTION_APPEARANCE_LABEL, "Aspetto");
-        itit.put(SETTINGS_SECTION_APPEARANCE_NOTE, "Tema chiaro o scuro, densit\u00e0, carattere e lingua dei componenti. Resta salvato in questo browser.");
-        itit.put(SETTINGS_SECTION_HOURS_LABEL, "Orari e festivit\u00e0");
-        itit.put(SETTINGS_SECTION_HOURS_NOTE, "Quando il negozio apre; le festivit\u00e0 chiudono l\u2019agenda.");
-        itit.put(SETTINGS_SECTION_UNIT_LABEL, "Dati del negozio");
-        itit.put(SETTINGS_SECTION_UNIT_NOTE, "Nome, obiettivo di vendita del mese e logo del negozio scelto in alto.");
-        itit.put(SETTINGS_SECTION_USERS_LABEL, "Utenti e profili");
-        itit.put(SETTINGS_SECTION_USERS_NOTE, "Chi accede al sistema e cosa vede ogni profilo.");
-        itit.put(SETTINGS_SECTIONS_ARIA, "Sezioni");
-        itit.put(SETTINGS_UNIT_CITY, "Citt\u00e0");
-        itit.put(SETTINGS_UNIT_FALLBACK, "Negozio {id}");
-        itit.put(SETTINGS_UNIT_GOAL, "Obiettivo mensile (R$)");
-        itit.put(SETTINGS_UNIT_GOAL_INVALID, "L\u2019obiettivo mensile deve essere un importo in reais.");
-        itit.put(SETTINGS_UNIT_LOGO_ALT, "Logo del negozio");
-        itit.put(SETTINGS_UNIT_LOGO_CHOSEN, "Logo \"{name}\" scelto. Nella demo il logo non viene salvato.");
-        itit.put(SETTINGS_UNIT_LOGO_DROP, "Cambia logo (PNG o SVG)");
-        itit.put(SETTINGS_UNIT_LOGO_FILE, "Scelto: {name} (la demo non salva il file).");
-        itit.put(SETTINGS_UNIT_NAME, "Nome del negozio");
-        itit.put(SETTINGS_UNIT_NAME_REQUIRED, "Indica il nome del negozio.");
-        itit.put(SETTINGS_UNIT_SAVED, "Dati del negozio salvati.");
-        itit.put(SETTINGS_UNIT_STATE, "Stato");
-        itit.put(SETTINGS_USER_CONFIRM, "Eliminare {name}? Non potr\u00e0 pi\u00f9 accedere.");
-        itit.put(SETTINGS_USER_CONFIRM_ARIA, "Conferma eliminazione");
-        itit.put(SETTINGS_USER_KEEP, "Mantieni");
-        itit.put(SETTINGS_USER_LOGIN, "Utente");
-        itit.put(SETTINGS_USER_LOGIN_INVALID, "Utente: da 3 a 20 lettere minuscole, cifre, punto o trattino.");
-        itit.put(SETTINGS_USER_NAME, "Nome");
-        itit.put(SETTINGS_USER_NAME_REQUIRED, "Indica il nome (3 lettere o pi\u00f9).");
-        itit.put(SETTINGS_USER_PASSWORD, "Password");
-        itit.put(SETTINGS_USER_PASSWORD_KEEP, "Lascia vuoto per mantenere la password attuale.");
-        itit.put(SETTINGS_USER_PASSWORD_NEW, "Minimo 6 caratteri.");
-        itit.put(SETTINGS_USER_PASSWORD_SHORT, "La password deve avere 6 caratteri o pi\u00f9.");
-        itit.put(SETTINGS_USER_PROFILE, "Profilo");
-        itit.put(SETTINGS_USER_PROFILE_REQUIRED, "Scegli il profilo.");
-        itit.put(SETTINGS_USER_REMOVE, "Elimina");
-        itit.put(SETTINGS_USER_SAVED, "Utente salvato.");
-        itit.put(SETTINGS_USER_THIS_USER, "questo utente");
-        itit.put(SETTINGS_USER_TITLE, "Utente: {name}");
-        itit.put(SETTINGS_USER_TITLE_NEW, "Nuovo utente");
-        itit.put(SETTINGS_USER_UNIT_REQUIRED, "Seleziona almeno un negozio.");
-        itit.put(SETTINGS_USER_UNITS, "Negozi");
-        itit.put(SETTINGS_USERS_ADD, "Nuovo utente");
-        itit.put(SETTINGS_USERS_ARIA, "Utenti");
-        itit.put(SETTINGS_USERS_COUNT, "{count, plural, one {# utente} other {# utenti}}");
-        itit.put(SETTINGS_USERS_LOGIN, "Utente");
-        itit.put(SETTINGS_USERS_NAME, "Nome");
-        itit.put(SETTINGS_USERS_PROFILE, "Profilo");
-        itit.put(SETTINGS_USERS_UNITS, "Negozi");
-        itit.put(SHELL_COLLAPSE_MENU, "Comprimi il menu");
-        itit.put(SHELL_EXPAND_MENU, "Espandi il menu");
-        itit.put(SHELL_PREVIOUS_UNIT, "precedente");
-        itit.put(SHELL_SECTIONS, "Sezioni");
-        itit.put(SHELL_SIGN_OUT, "Esci");
-        itit.put(SHELL_TOUR, "Tour");
-        itit.put(SHELL_UNIT, "Negozio");
-        itit.put(SHELL_UNIT_CHANGED, "Non lavori pi\u00f9 nel negozio {unit}; l\u2019app \u00e8 passata al tuo negozio predefinito.");
-        itit.put(SHELL_UNIT_CHANGED_TITLE, "Negozio cambiato");
-        itit.put(STOCK_ACTIONS, "Azioni");
-        itit.put(STOCK_ACTIONS_OF, "Azioni per {name}");
-        itit.put(STOCK_ALERTS_ONLY, "Solo con avviso");
-        itit.put(STOCK_COL_BATCH, "Lotto");
-        itit.put(STOCK_COL_CATEGORY, "Categoria");
-        itit.put(STOCK_COL_COST, "Costo");
-        itit.put(STOCK_COL_COUNTED, "Contato");
-        itit.put(STOCK_COL_DIFF, "Differenza");
-        itit.put(STOCK_COL_EXPIRES, "Scadenza");
-        itit.put(STOCK_COL_MINIMUM, "Minimo");
-        itit.put(STOCK_COL_PRODUCT, "Prodotto");
-        itit.put(STOCK_COL_QUANTITY, "Qt\u00e0");
-        itit.put(STOCK_COL_SHORTAGE, "Mancano");
-        itit.put(STOCK_COL_SKU, "SKU");
-        itit.put(STOCK_COL_STATUS, "Stato");
-        itit.put(STOCK_COL_SUPPLIER, "Fornitore");
-        itit.put(STOCK_COL_SYSTEM, "Sistema");
-        itit.put(STOCK_COL_VALUE, "Valore");
-        itit.put(STOCK_COUNT, "Inventario");
-        itit.put(STOCK_COUNTING_ADJUSTED, "{count, plural, one {1 prodotto rettificato.} other {# prodotti rettificati.}}");
-        itit.put(STOCK_COUNTING_APPLY, "Applica le rettifiche");
-        itit.put(STOCK_COUNTING_APPLYING, "Applicazione\u2026");
-        itit.put(STOCK_COUNTING_BALANCE, "saldo {value} pz.");
-        itit.put(STOCK_COUNTING_CATEGORIES_FAILED, "Impossibile caricare le categorie.");
-        itit.put(STOCK_COUNTING_CATEGORY, "Categoria");
-        itit.put(STOCK_COUNTING_CHOOSE, "Scegli la categoria");
-        itit.put(STOCK_COUNTING_CHOOSE_CATEGORY, "Scegli la categoria da contare.");
-        itit.put(STOCK_COUNTING_CLEAR, "Svuota");
-        itit.put(STOCK_COUNTING_COUNTED, "{counted} di {total} contati");
-        itit.put(STOCK_COUNTING_COUNTED_OF, "Contato per {name}");
-        itit.put(STOCK_COUNTING_DIVERGENCES, "{count, plural, one {1 differenza} other {# differenze}}");
-        itit.put(STOCK_COUNTING_EMPTY, "Nessun prodotto in questa categoria.");
-        itit.put(STOCK_COUNTING_FILL, "Completa quelli mancanti con il sistema");
-        itit.put(STOCK_COUNTING_GRID, "Conteggio");
-        itit.put(STOCK_COUNTING_LEVELS_FAILED, "Impossibile caricare il magazzino della categoria.");
-        itit.put(STOCK_EMPTY_ALERTS, "Nessun prodotto con avviso.");
-        itit.put(STOCK_EMPTY_UNIT, "Nessun prodotto in questo negozio.");
-        itit.put(STOCK_GROUP_BY, "Raggruppa per");
-        itit.put(STOCK_GROUPINGS_CATEGORY, "Categoria");
-        itit.put(STOCK_GROUPINGS_SUPPLIER, "Fornitore");
-        itit.put(STOCK_KPI_ALERTS, "sotto il minimo o esauriti");
-        itit.put(STOCK_KPI_PRODUCTS, "prodotti nel negozio");
-        itit.put(STOCK_KPI_VALUE, "valore immobilizzato");
-        itit.put(STOCK_KPI_ZERO, "esauriti");
-        itit.put(STOCK_LOAD_FAILED, "Impossibile caricare il magazzino.");
-        itit.put(STOCK_MOVEMENT_CHANGE_PRODUCT, "Cambia prodotto");
-        itit.put(STOCK_MOVEMENT_DIFF_CAPTION, "Differenza (+/-)");
-        itit.put(STOCK_MOVEMENT_DIFF_ERROR, "Differenza diversa da zero (pu\u00f2 essere negativa).");
-        itit.put(STOCK_MOVEMENT_IN_STOCK, "{qty} in magazzino");
-        itit.put(STOCK_MOVEMENT_KIND, "Tipo");
-        itit.put(STOCK_MOVEMENT_KINDS_ADJUSTMENT, "Rettifica");
-        itit.put(STOCK_MOVEMENT_KINDS_IN, "Carico");
-        itit.put(STOCK_MOVEMENT_KINDS_OUT, "Scarico");
-        itit.put(STOCK_MOVEMENT_LOAD_FAILED, "Impossibile caricare il prodotto.");
-        itit.put(STOCK_MOVEMENT_LOADING, "Caricamento\u2026");
-        itit.put(STOCK_MOVEMENT_MINIMUM, "minimo {qty}");
-        itit.put(STOCK_MOVEMENT_NO_STOCK, "Giacenza insufficiente (ce ne sono {qty}).");
-        itit.put(STOCK_MOVEMENT_NOT_FOUND, "Il prodotto {id} non esiste.");
-        itit.put(STOCK_MOVEMENT_QUANTITY_CAPTION, "Quantit\u00e0");
-        itit.put(STOCK_MOVEMENT_QUANTITY_ERROR, "Quantit\u00e0 intera maggiore di zero.");
-        itit.put(STOCK_MOVEMENT_RECENT, "Ultimi movimenti");
-        itit.put(STOCK_MOVEMENT_SAVE, "Salva");
-        itit.put(STOCK_MOVEMENT_SAVING, "Salvataggio\u2026");
-        itit.put(STOCK_MOVEMENT_TITLE, "Movimenta magazzino");
-        itit.put(STOCK_NEW_MOVEMENT, "Nuovo movimento");
-        itit.put(STOCK_NO_GROUPING, "Senza raggruppare");
-        itit.put(STOCK_OPEN_PRODUCT, "Apri il prodotto");
-        itit.put(STOCK_PRODUCTS, "{count, plural, one {1 prodotto} other {{qty} prodotti}}");
-        itit.put(STOCK_REFRESH, "Aggiorna");
-        itit.put(STOCK_SHOWN, "{count, plural, one {1 prodotto mostrato} other {{qty} prodotti mostrati}}");
-        itit.put(STOCK_SHOWN_ALERTS, "{count, plural, one {1 prodotto con avviso mostrato} other {{qty} prodotti con avviso mostrati}}");
-        itit.put(STOCK_TITLE, "Magazzino");
-        itit.put(STOCK_UNIT, "Negozio {name}");
-        itit.put(SUPPLIERS_DETAIL_ADD_CONTACT, "+ Contatto");
-        itit.put(SUPPLIERS_DETAIL_BACK, "Torna all\u2019elenco");
-        itit.put(SUPPLIERS_DETAIL_CHECK_FIELDS, "Controlla i campi evidenziati.");
-        itit.put(SUPPLIERS_DETAIL_CNPJ, "CNPJ");
-        itit.put(SUPPLIERS_DETAIL_CNPJ_INVALID, "CNPJ non valido.");
-        itit.put(SUPPLIERS_DETAIL_COL_DATE, "Data");
-        itit.put(SUPPLIERS_DETAIL_COL_ITEMS, "Articoli");
-        itit.put(SUPPLIERS_DETAIL_COL_ORDER, "Ordine");
-        itit.put(SUPPLIERS_DETAIL_COL_STATUS, "Stato");
-        itit.put(SUPPLIERS_DETAIL_COL_TOTAL, "Totale");
-        itit.put(SUPPLIERS_DETAIL_COMPANY, "Azienda");
-        itit.put(SUPPLIERS_DETAIL_CONTACT_NAME, "Nome del contatto");
-        itit.put(SUPPLIERS_DETAIL_CONTACT_NAME_REQUIRED, "Ogni contatto deve avere un nome.");
-        itit.put(SUPPLIERS_DETAIL_CONTACTS, "Contatti");
-        itit.put(SUPPLIERS_DETAIL_CREATED, "Fornitore aggiunto.");
-        itit.put(SUPPLIERS_DETAIL_DATA, "Dati");
-        itit.put(SUPPLIERS_DETAIL_DELETE, "Elimina");
-        itit.put(SUPPLIERS_DETAIL_DISCARD, "Annulla modifiche");
-        itit.put(SUPPLIERS_DETAIL_EMAIL, "E-mail");
-        itit.put(SUPPLIERS_DETAIL_LEAD_DAYS, "Consegna (giorni)");
-        itit.put(SUPPLIERS_DETAIL_LEAD_RANGE, "Da 0 a 120 giorni.");
-        itit.put(SUPPLIERS_DETAIL_LOADING, "Caricamento\u2026");
-        itit.put(SUPPLIERS_DETAIL_NAME, "Nome");
-        itit.put(SUPPLIERS_DETAIL_NAME_REQUIRED, "Inserisci il nome.");
-        itit.put(SUPPLIERS_DETAIL_NEW_ORDER, "Nuovo ordine");
-        itit.put(SUPPLIERS_DETAIL_NEW_RECORD, "Nuova scheda");
-        itit.put(SUPPLIERS_DETAIL_NO_CONTACTS, "Nessun contatto.");
-        itit.put(SUPPLIERS_DETAIL_NO_ORDERS, "Nessun ordine.");
-        itit.put(SUPPLIERS_DETAIL_NOT_FOUND, "Il fornitore {id} non esiste (o \u00e8 stato eliminato).");
-        itit.put(SUPPLIERS_DETAIL_OPEN_FAILED, "Impossibile aprire il fornitore.");
-        itit.put(SUPPLIERS_DETAIL_ORDERS, "Ordini di acquisto");
-        itit.put(SUPPLIERS_DETAIL_ORDERS_FAILED, "Impossibile caricare gli ordini.");
-        itit.put(SUPPLIERS_DETAIL_ORDERS_GRID, "Ordini");
-        itit.put(SUPPLIERS_DETAIL_PHONE, "Telefono");
-        itit.put(SUPPLIERS_DETAIL_REMOVE_CONTACT, "Rimuovi contatto");
-        itit.put(SUPPLIERS_DETAIL_SAVE, "Salva");
-        itit.put(SUPPLIERS_DETAIL_SAVED, "Modifiche salvate.");
-        itit.put(SUPPLIERS_DETAIL_SAVING, "Salvataggio\u2026");
-        itit.put(SUPPLIERS_DETAIL_SUMMARY, "{products, plural, one {1 prodotto} other {# prodotti}} \u00b7 {open, plural, one {1 ordine aperto} other {# ordini aperti}}");
-        itit.put(SUPPLIERS_LEAD_DAYS, "{count, plural, one {1 giorno} other {# giorni}}");
-        itit.put(SUPPLIERS_LIST_CLEAR_SEARCH, "Cancella ricerca");
-        itit.put(SUPPLIERS_LIST_COL_CNPJ, "CNPJ");
-        itit.put(SUPPLIERS_LIST_COL_CONTACT, "Contatto");
-        itit.put(SUPPLIERS_LIST_COL_LEAD, "Consegna");
-        itit.put(SUPPLIERS_LIST_COL_OPEN, "Aperti");
-        itit.put(SUPPLIERS_LIST_COL_PHONE, "Telefono");
-        itit.put(SUPPLIERS_LIST_COL_PRODUCTS, "Prodotti");
-        itit.put(SUPPLIERS_LIST_COL_SUPPLIER, "Fornitore");
-        itit.put(SUPPLIERS_LIST_EMPTY, "Nessun fornitore.");
-        itit.put(SUPPLIERS_LIST_EMPTY_SEARCH, "Nessun fornitore per questa ricerca.");
-        itit.put(SUPPLIERS_LIST_LOAD_FAILED, "Impossibile caricare i fornitori.");
-        itit.put(SUPPLIERS_LIST_SEARCH, "Cerca");
-        itit.put(SUPPLIERS_LIST_SEARCH_PLACEHOLDER, "Cerca per nome, CNPJ o contatto (Invio)");
-        itit.put(SUPPLIERS_NEW_SUPPLIER, "Nuovo fornitore");
-        itit.put(SUPPLIERS_ORDER_ADD, "Aggiungi");
-        itit.put(SUPPLIERS_ORDER_CLOSE, "Chiudi");
-        itit.put(SUPPLIERS_ORDER_COL_COST, "Costo");
-        itit.put(SUPPLIERS_ORDER_COL_PRODUCT, "Prodotto");
-        itit.put(SUPPLIERS_ORDER_COL_QTY, "Q.t\u00e0");
-        itit.put(SUPPLIERS_ORDER_COL_SKU, "SKU");
-        itit.put(SUPPLIERS_ORDER_DRAFT_SAVED, "Bozza salvata.");
-        itit.put(SUPPLIERS_ORDER_ITEMS_GRID, "Articoli dell\u2019ordine");
-        itit.put(SUPPLIERS_ORDER_NEW_ORDER, "Nuovo ordine");
-        itit.put(SUPPLIERS_ORDER_NO_ITEMS, "Nessun articolo.");
-        itit.put(SUPPLIERS_ORDER_NOT_OF_SUPPLIER, "L\u2019ordine {id} non \u00e8 di questo fornitore (o non esiste).");
-        itit.put(SUPPLIERS_ORDER_OPEN_FAILED, "Impossibile aprire l\u2019ordine.");
-        itit.put(SUPPLIERS_ORDER_PICKER_CAPTION, "Prodotto del fornitore");
-        itit.put(SUPPLIERS_ORDER_QUANTITY, "Quantit\u00e0");
-        itit.put(SUPPLIERS_ORDER_QUANTITY_OF, "Quantit\u00e0 di {name}");
-        itit.put(SUPPLIERS_ORDER_RECEIVE, "Ricevi merce");
-        itit.put(SUPPLIERS_ORDER_RECEIVED, "Ordine ricevuto: gli articoli sono entrati nel magazzino del negozio.");
-        itit.put(SUPPLIERS_ORDER_REMOVE, "Rimuovi {name}");
-        itit.put(SUPPLIERS_ORDER_SAVE_DRAFT, "Salva bozza");
-        itit.put(SUPPLIERS_ORDER_SEND, "Invia al fornitore");
-        itit.put(SUPPLIERS_ORDER_SENT, "Ordine inviato al fornitore.");
-        itit.put(SUPPLIERS_ORDER_TITLE, "Ordine di acquisto");
-        itit.put(SUPPLIERS_ORDER_TITLE_OF, "Ordine di acquisto \u00b7 {name}");
-        itit.put(SUPPLIERS_ORDER_UNITS, "{count, plural, one {1 unit\u00e0} other {# unit\u00e0}}");
-        itit.put(SUPPLIERS_ORDER_UNSAVED_DRAFT, "Bozza (non salvata)");
-        itit.put(SUPPLIERS_ORDER_STATUS_DRAFT, "Bozza");
-        itit.put(SUPPLIERS_ORDER_STATUS_RECEIVED, "Ricevuto");
-        itit.put(SUPPLIERS_ORDER_STATUS_SENT, "Inviato");
-        itit.put(SUPPLIERS_SUPPLIER, "Fornitore");
-        itit.put(SUPPLIERS_TITLE, "Fornitori");
-        itit.put(SUPPLIERS_TOTAL, "{count, plural, one {1 fornitore} other {# fornitori}}");
-        itit.put(TOUR_NEXT, "Successivo \u203a");
-        itit.put(TOUR_P1_A, "Agenda di toelettatura e visite, anagrafica di proprietari e animali, punto vendita, cassa, magazzino e report \u2014 per i quattro negozi della catena.");
-        itit.put(TOUR_P1_B, "Scegli il negozio in alto; il menu laterale mostra solo ci\u00f2 a cui il tuo profilo ha accesso.");
-        itit.put(TOUR_P1_TITLE, "Tutto il negozio in un solo posto");
-        itit.put(TOUR_P2_A, "Guarda il giorno o la settimana per professionista, trascina un appuntamento a un altro orario e segui lo stato di ogni animale.");
-        itit.put(TOUR_P2_TITLE, "Agenda del giorno");
-        itit.put(TOUR_P3_A, "La scheda dell\u2019animale riunisce vaccini, cartella clinica, pesate, foto e genealogia. Quella del proprietario, gli animali e lo storico degli acquisti.");
-        itit.put(TOUR_P3_TITLE, "Proprietari e animali");
-        itit.put(TOUR_P4_A, "Vendi prodotti e servizi eseguiti, incassa in contanti, Pix, carta o a credito, e chiudi la cassa verificando il conteggio.");
-        itit.put(TOUR_P4_TITLE, "Punto vendita e cassa");
-        itit.put(TOUR_P5_A, "Componi il tuo pannello con le schede che vuoi e condividi il link: si apre uguale per chi lo riceve.");
-        itit.put(TOUR_P5_B, "I report mostrano vendite, servizi, magazzino e segnalazioni in grafici interattivi.");
-        itit.put(TOUR_P5_TITLE, "Pannello e report");
-        itit.put(TOUR_P6_A, "In Impostazioni \u203a Aspetto, scegli il tema (chiaro o scuro), la densit\u00e0, il carattere e la lingua dei componenti.");
-        itit.put(TOUR_P6_B, "Nell\u2019API della demo, simula lentezza e guasti del server, oppure torna ai dati originali.");
-        itit.put(TOUR_P6_TITLE, "A modo tuo");
-        itit.put(TOUR_PAGE, "Pagina {page}");
-        itit.put(TOUR_PAGE_OF, "{page} di {count}");
-        itit.put(TOUR_PAGES, "Pagine");
-        itit.put(TOUR_PREVIOUS, "\u2039 Precedente");
-        itit.put(TOUR_START, "Inizia");
-        itit.put(TOUR_TITLE, "Benvenuto in Patas & Cia");
-        TEXTS.put("it-IT", itit);
-        Map<String, String> ptbr = new HashMap<String, String>();
-        ptbr.put(ACCOUNT_BACK, "Voltar para entrar");
-        ptbr.put(ACCOUNT_DEMO_HINT, "Demonstra\u00e7\u00e3o \u2014 senha de todos: <b>{password}</b>. Usu\u00e1rios: {users}.");
-        ptbr.put(ACCOUNT_FORGOT, "Esqueci a senha");
-        ptbr.put(ACCOUNT_FORGOT_SUBTITLE, "Informe o usu\u00e1rio para receber as instru\u00e7\u00f5es.");
-        ptbr.put(ACCOUNT_PASSWORD, "Senha");
-        ptbr.put(ACCOUNT_SEND, "Enviar instru\u00e7\u00f5es");
-        ptbr.put(ACCOUNT_SENDING, "Enviando\u2026");
-        ptbr.put(ACCOUNT_SENT, "Se {login} existir, as instru\u00e7\u00f5es foram enviadas ao e-mail cadastrado (simulado).");
-        ptbr.put(ACCOUNT_SIGN_IN, "Entrar");
-        ptbr.put(ACCOUNT_SIGN_IN_SUBTITLE, "Sistema das lojas. Entre para continuar.");
-        ptbr.put(ACCOUNT_SIGNING_IN, "Entrando\u2026");
-        ptbr.put(ACCOUNT_USER, "Usu\u00e1rio");
-        ptbr.put(API_ERROR_API_FORBIDDEN, "Voc\u00ea n\u00e3o pode fazer isso.");
-        ptbr.put(API_ERROR_API_IN_PROGRESS, "Este pedido ainda est\u00e1 sendo atendido. Tente de novo em instantes.");
-        ptbr.put(API_ERROR_API_INTERNAL, "Algo deu errado no servidor.");
-        ptbr.put(API_ERROR_API_INVALID_INPUT, "O pedido tem um valor inv\u00e1lido.");
-        ptbr.put(API_ERROR_API_METHOD_NOT_ALLOWED, "O servidor n\u00e3o aceita este pedido desta forma.");
-        ptbr.put(API_ERROR_API_NOT_FOUND, "O servidor n\u00e3o conhece este pedido.");
-        ptbr.put(API_ERROR_API_SESSION_EXPIRED, "A sua sess\u00e3o terminou. Entre de novo para continuar.");
-        ptbr.put(API_ERROR_API_TOO_MANY_REQUESTS, "Pedidos demais. Aguarde um instante e tente de novo.");
-        ptbr.put(API_ERROR_API_UNAVAILABLE, "O servi\u00e7o est\u00e1 indispon\u00edvel agora. Tente de novo em instantes.");
-        ptbr.put(API_ERROR_CASH_ALREADY_CLOSED, "O caixa j\u00e1 foi fechado.");
-        ptbr.put(API_ERROR_CASH_ALREADY_OPEN, "O caixa de hoje j\u00e1 foi aberto nesta unidade.");
-        ptbr.put(API_ERROR_CASH_DRAFT_SALES, "{count, plural, =1 {H\u00e1 # venda em rascunho; finalize-a} other {H\u00e1 # vendas em rascunho; finalize-as}} ou envie \"force\": true.");
-        ptbr.put(API_ERROR_CASH_INVALID_AMOUNT, "Valor inv\u00e1lido.");
-        ptbr.put(API_ERROR_CASH_REGISTER_NOT_FOUND, "Caixa inexistente.");
-        ptbr.put(API_ERROR_CASH_UNIT_NOT_YOURS, "A unidade n\u00e3o \u00e9 uma das suas.");
-        ptbr.put(API_ERROR_CASH_WITHDRAWAL_TOO_HIGH, "A sangria passa do dinheiro na gaveta.");
-        ptbr.put(API_ERROR_CATALOG_CATEGORY_EMPTY, "Categoria vazia.");
-        ptbr.put(API_ERROR_CATALOG_CATEGORY_IDS_REPEATED, "Ids de categoria repetidos.");
-        ptbr.put(API_ERROR_CATALOG_CATEGORY_IN_USE, "A categoria {id} tem produtos e n\u00e3o pode sair.");
-        ptbr.put(API_ERROR_CATALOG_CATEGORY_MISSING, "Categoria inexistente.");
-        ptbr.put(API_ERROR_CATALOG_CATEGORY_NOT_LEAF, "Escolha uma categoria final (sem subcategorias).");
-        ptbr.put(API_ERROR_CATALOG_COLUMN_MISSING, "Coluna obrigat\u00f3ria ausente: {column}.");
-        ptbr.put(API_ERROR_CATALOG_CYCLE, "Ciclo na \u00e1rvore de categorias ({name}).");
-        ptbr.put(API_ERROR_CATALOG_EAN_INVALID, "EAN-13 inv\u00e1lido.");
-        ptbr.put(API_ERROR_CATALOG_EAN_TAKEN, "J\u00e1 existe um produto com este EAN.");
-        ptbr.put(API_ERROR_CATALOG_FILE_EMPTY, "Arquivo vazio.");
-        ptbr.put(API_ERROR_CATALOG_INVALID_CATEGORY, "Uma categoria tem nome de 1 a 60 letras, e suas rela\u00e7\u00f5es s\u00e3o \"\u00e9 um\" ou \"compat\u00edvel com\".");
-        ptbr.put(API_ERROR_CATALOG_INVALID_NAME, "O nome tem de 1 a 120 letras.");
-        ptbr.put(API_ERROR_CATALOG_INVALID_PRICE, "Pre\u00e7o e custo v\u00e3o de 0 a R$ 100.000,00.");
-        ptbr.put(API_ERROR_CATALOG_NAME_EMPTY, "Nome vazio.");
-        ptbr.put(API_ERROR_CATALOG_PARENT_MISSING, "Categoria pai {id} n\u00e3o existe.");
-        ptbr.put(API_ERROR_CATALOG_PRICE_EMPTY, "Pre\u00e7o vazio.");
-        ptbr.put(API_ERROR_CATALOG_PRICE_INVALID, "Pre\u00e7o inv\u00e1lido.");
-        ptbr.put(API_ERROR_CATALOG_PRICE_RANGE, "Faixa de pre\u00e7o inv\u00e1lida: o in\u00edcio passa do fim.");
-        ptbr.put(API_ERROR_CATALOG_PRODUCT_NOT_FOUND, "Produto n\u00e3o encontrado.");
-        ptbr.put(API_ERROR_CATALOG_RELATION_MISSING, "Rela\u00e7\u00e3o para categoria inexistente ({id}).");
-        ptbr.put(API_ERROR_CATALOG_SKU_MISSING, "SKU {sku} n\u00e3o existe.");
-        ptbr.put(API_ERROR_CATALOG_SUPPLIER_MISSING, "Fornecedor inexistente.");
-        ptbr.put(API_ERROR_CATALOG_TAG_INVALID, "Tag inv\u00e1lida: \"{tag}\" (use letras min\u00fasculas, n\u00fameros e h\u00edfen).");
-        ptbr.put(API_ERROR_CUSTOMER_CEP_NOT_FOUND, "O CEP n\u00e3o est\u00e1 nas faixas da rede.");
-        ptbr.put(API_ERROR_CUSTOMER_CPF_TAKEN, "J\u00e1 existe um tutor com este CPF.");
-        ptbr.put(API_ERROR_CUSTOMER_CUSTOMER_IN_USE, "O tutor tem atendimentos ou compras registrados e n\u00e3o pode ser exclu\u00eddo.");
-        ptbr.put(API_ERROR_CUSTOMER_CUSTOMER_NOT_FOUND, "Tutor n\u00e3o encontrado.");
-        ptbr.put(API_ERROR_CUSTOMER_INVALID_CEP, "CEP deve ter 8 d\u00edgitos.");
-        ptbr.put(API_ERROR_CUSTOMER_INVALID_CPF, "CPF inv\u00e1lido.");
-        ptbr.put(API_ERROR_CUSTOMER_INVALID_EMAIL, "E-mail no formato nome@dominio.com.");
-        ptbr.put(API_ERROR_CUSTOMER_INVALID_NAME, "O nome tem de 3 a 80 letras.");
-        ptbr.put(API_ERROR_CUSTOMER_INVALID_PHONE, "Telefone inv\u00e1lido: {phone}.");
-        ptbr.put(API_ERROR_CUSTOMER_PHONE_REQUIRED, "Informe ao menos um telefone.");
-        ptbr.put(API_ERROR_CUSTOMER_REFERRER_MISSING, "Quem indicou n\u00e3o existe.");
-        ptbr.put(API_ERROR_CUSTOMER_UNIT_MISSING, "Unidade inexistente.");
-        ptbr.put(API_ERROR_FILE_BAD_TYPE, "Tipo de arquivo n\u00e3o aceito: {type}.");
-        ptbr.put(API_ERROR_FILE_FILE_NOT_FOUND, "Arquivo n\u00e3o encontrado.");
-        ptbr.put(API_ERROR_FILE_NO_FILE, "Nenhum arquivo enviado.");
-        ptbr.put(API_ERROR_FILE_TOO_LARGE, "\"{name}\" passa de 5 MB.");
-        ptbr.put(API_ERROR_PET_ATTACHMENT_MISSING, "Anexo {id} n\u00e3o existe.");
-        ptbr.put(API_ERROR_PET_BREED_NOT_OF_SPECIES, "A ra\u00e7a n\u00e3o \u00e9 da esp\u00e9cie escolhida.");
-        ptbr.put(API_ERROR_PET_CUSTOMER_MISSING, "Tutor inexistente.");
-        ptbr.put(API_ERROR_PET_INVALID_BIRTH, "Nascimento no futuro.");
-        ptbr.put(API_ERROR_PET_INVALID_NAME, "O nome tem de 1 a 40 letras.");
-        ptbr.put(API_ERROR_PET_INVALID_NOTE, "A anota\u00e7\u00e3o est\u00e1 vazia ou longa demais.");
-        ptbr.put(API_ERROR_PET_INVALID_SEX, "O sexo \u00e9 macho ou f\u00eamea.");
-        ptbr.put(API_ERROR_PET_INVALID_SIZE, "O porte \u00e9 P, M, G ou GG.");
-        ptbr.put(API_ERROR_PET_INVALID_VACCINE, "Uma vacina tem nome (at\u00e9 60 letras), data e lote de at\u00e9 30.");
-        ptbr.put(API_ERROR_PET_INVALID_WEIGHT, "Uma pesagem tem data e de 1 g a 200 kg.");
-        ptbr.put(API_ERROR_PET_PARENT_INVALID, "{parent, select, father {Pai} other {M\u00e3e}} inv\u00e1lido: precisa ser um pet da mesma esp\u00e9cie e do sexo {sex}.");
-        ptbr.put(API_ERROR_PET_PET_IN_USE, "O pet tem atendimentos registrados e n\u00e3o pode ser exclu\u00eddo.");
-        ptbr.put(API_ERROR_PET_PET_NOT_FOUND, "Pet n\u00e3o encontrado.");
-        ptbr.put(API_ERROR_PET_PHOTO_NOT_OF_PET, "Uma foto n\u00e3o \u00e9 deste pet.");
-        ptbr.put(API_ERROR_PET_SPECIES_MISSING, "Esp\u00e9cie inexistente.");
-        ptbr.put(API_ERROR_PET_TEXT_TOO_LONG, "{field, select, coat {A pelagem tem at\u00e9 40 letras.} other {As alergias t\u00eam at\u00e9 200 letras.}}");
-        ptbr.put(API_ERROR_PET_VACCINE_NEXT_BEFORE, "A pr\u00f3xima dose n\u00e3o pode ser antes da aplica\u00e7\u00e3o.");
-        ptbr.put(API_ERROR_PET_VACCINE_NOT_OF_PET, "Vacina {id} n\u00e3o \u00e9 deste pet.");
-        ptbr.put(API_ERROR_PET_VET_ONLY, "S\u00f3 veterin\u00e1rios escrevem no prontu\u00e1rio.");
-        ptbr.put(API_ERROR_SALE_ALREADY_CANCELLED, "A venda j\u00e1 est\u00e1 cancelada.");
-        ptbr.put(API_ERROR_SALE_ALREADY_CLOSED, "A venda j\u00e1 foi paga ou cancelada.");
-        ptbr.put(API_ERROR_SALE_CANCEL_MANAGER_ONLY, "S\u00f3 o gerente cancela uma venda paga.");
-        ptbr.put(API_ERROR_SALE_CARD_DECLINED, "Cart\u00e3o recusado pela operadora (simula\u00e7\u00e3o: valor terminado em 13 centavos).");
-        ptbr.put(API_ERROR_SALE_CREDIT_NEEDS_CUSTOMER, "Venda fiado exige o cliente.");
-        ptbr.put(API_ERROR_SALE_CUSTOMER_MISSING, "Cliente inexistente.");
-        ptbr.put(API_ERROR_SALE_DISCOUNT_TOO_HIGH, "Desconto maior que o valor do item.");
-        ptbr.put(API_ERROR_SALE_DRAFT_ONLY, "S\u00f3 a venda em rascunho pode ser alterada.");
-        ptbr.put(API_ERROR_SALE_INSTALLMENTS_CREDIT, "Parcelamento s\u00f3 no cr\u00e9dito.");
-        ptbr.put(API_ERROR_SALE_NO_ITEMS, "A venda n\u00e3o tem itens.");
-        ptbr.put(API_ERROR_SALE_PAYMENT_REQUIRED, "Informe o pagamento.");
-        ptbr.put(API_ERROR_SALE_PAYMENT_SUM, "A soma dos pagamentos ({paid}) difere do total ({total}).");
-        ptbr.put(API_ERROR_SALE_PRODUCT_MISSING, "Produto inexistente ou inativo.");
-        ptbr.put(API_ERROR_SALE_REGISTER_CLOSED, "N\u00e3o h\u00e1 caixa aberto hoje nesta unidade. Abra o caixa antes de receber.");
-        ptbr.put(API_ERROR_SALE_SALE_NOT_FOUND, "Venda inexistente.");
-        ptbr.put(API_ERROR_SALE_SERVICE_MISSING, "Servi\u00e7o inexistente.");
-        ptbr.put(API_ERROR_SALE_STOCK_SHORT, "Estoque insuficiente de \"{item}\" (h\u00e1 {quantity}).");
-        ptbr.put(API_ERROR_SALE_UNIT_NOT_YOURS, "A unidade n\u00e3o \u00e9 uma das suas.");
-        ptbr.put(API_ERROR_SERVICE_INVALID_CATEGORY, "Categoria de servi\u00e7o desconhecida.");
-        ptbr.put(API_ERROR_SERVICE_INVALID_COLOR, "Uma cor se escreve #rrggbb.");
-        ptbr.put(API_ERROR_SERVICE_INVALID_MINUTES, "Um servi\u00e7o dura de 5 a 720 minutos.");
-        ptbr.put(API_ERROR_SERVICE_INVALID_NAME, "O nome tem de 1 a 60 letras.");
-        ptbr.put(API_ERROR_SERVICE_INVALID_PRICES, "Informe um pre\u00e7o para cada porte, at\u00e9 R$ 100.000,00.");
-        ptbr.put(API_ERROR_SERVICE_SERVICE_NOT_FOUND, "Servi\u00e7o n\u00e3o encontrado.");
-        ptbr.put(API_ERROR_SESSION_INVALID_CREDENTIALS, "O usu\u00e1rio ou a senha est\u00e3o errados.");
-        ptbr.put(API_ERROR_STOCK_INVALID_LEVEL, "O m\u00ednimo n\u00e3o \u00e9 negativo, o lote tem at\u00e9 20 letras e a validade \u00e9 uma data.");
-        ptbr.put(API_ERROR_STOCK_INVALID_QUANTITY, "Quantidade inv\u00e1lida.");
-        ptbr.put(API_ERROR_STOCK_LEVEL_NOT_FOUND, "Estoque n\u00e3o encontrado.");
-        ptbr.put(API_ERROR_STOCK_NO_STOCK, "Produto {id} sem estoque nesta unidade.");
-        ptbr.put(API_ERROR_STOCK_PRODUCT_NOT_FOUND, "Produto n\u00e3o encontrado.");
-        ptbr.put(API_ERROR_STOCK_QUANTITY_ZERO, "Quantidade n\u00e3o pode ser zero.");
-        ptbr.put(API_ERROR_STOCK_SHORT, "Estoque insuficiente (h\u00e1 {quantity}).");
-        ptbr.put(API_ERROR_STOCK_UNIT_NOT_YOURS, "A unidade n\u00e3o \u00e9 uma das suas.");
-        ptbr.put(API_ERROR_SUPPLIER_CNPJ_INVALID, "CNPJ inv\u00e1lido.");
-        ptbr.put(API_ERROR_SUPPLIER_CNPJ_TAKEN, "J\u00e1 existe um fornecedor com este CNPJ.");
-        ptbr.put(API_ERROR_SUPPLIER_INVALID_CONTACT, "Um contato tem nome de 1 a 60 letras.");
-        ptbr.put(API_ERROR_SUPPLIER_INVALID_LEAD_DAYS, "O prazo de entrega vai de 0 a 120 dias.");
-        ptbr.put(API_ERROR_SUPPLIER_INVALID_NAME, "O nome tem de 1 a 80 letras.");
-        ptbr.put(API_ERROR_SUPPLIER_INVALID_QUANTITY, "A quantidade vai de 1 a 100.000 e o custo n\u00e3o \u00e9 negativo.");
-        ptbr.put(API_ERROR_SUPPLIER_ORDER_BACK, "O pedido n\u00e3o pode voltar de situa\u00e7\u00e3o.");
-        ptbr.put(API_ERROR_SUPPLIER_ORDER_ITEMS, "S\u00f3 o rascunho pode ter os itens alterados.");
-        ptbr.put(API_ERROR_SUPPLIER_ORDER_NOT_FOUND, "Pedido de compra inexistente.");
-        ptbr.put(API_ERROR_SUPPLIER_PRODUCT_MISSING, "Produto inexistente.");
-        ptbr.put(API_ERROR_SUPPLIER_PRODUCT_NOT_OF_SUPPLIER, "\"{name}\" n\u00e3o \u00e9 deste fornecedor.");
-        ptbr.put(API_ERROR_SUPPLIER_SUPPLIER_IN_USE, "O fornecedor tem produtos ou pedidos e n\u00e3o pode ser exclu\u00eddo.");
-        ptbr.put(API_ERROR_SUPPLIER_SUPPLIER_NOT_FOUND, "Fornecedor inexistente.");
-        ptbr.put(API_ERROR_SUPPLIER_UNIT_MISSING, "A unidade n\u00e3o \u00e9 uma das suas.");
-        ptbr.put(API_ERROR_VISIT_CLOSED, "A unidade est\u00e1 fechada neste dia.");
-        ptbr.put(API_ERROR_VISIT_INVALID_NOTES, "Texto longo demais.");
-        ptbr.put(API_ERROR_VISIT_INVALID_START, "In\u00edcio inv\u00e1lido.");
-        ptbr.put(API_ERROR_VISIT_INVALID_STATUS, "Status desconhecido.");
-        ptbr.put(API_ERROR_VISIT_MIXED_PROFESSIONALS, "Os servi\u00e7os escolhidos s\u00e3o de profissionais diferentes; agende-os separadamente.");
-        ptbr.put(API_ERROR_VISIT_MOVE_STATUS, "S\u00f3 atendimentos agendados ou confirmados podem ser movidos.");
-        ptbr.put(API_ERROR_VISIT_NOT_PROVIDED, "{professional} n\u00e3o atende {service}.");
-        ptbr.put(API_ERROR_VISIT_NOT_WORKING, "{professional} n\u00e3o trabalha nesta unidade em {date}.");
-        ptbr.put(API_ERROR_VISIT_OUTSIDE_HOURS, "Fora do hor\u00e1rio de funcionamento da unidade.");
-        ptbr.put(API_ERROR_VISIT_OVERLAP, "Conflito: {professional} j\u00e1 tem atendimento das {start} \u00e0s {end}.");
-        ptbr.put(API_ERROR_VISIT_PAST, "N\u00e3o \u00e9 poss\u00edvel agendar no passado.");
-        ptbr.put(API_ERROR_VISIT_PET_MISSING, "Pet inexistente.");
-        ptbr.put(API_ERROR_VISIT_PROFESSIONAL_MISSING, "Profissional inexistente.");
-        ptbr.put(API_ERROR_VISIT_RANGE_MAX, "Intervalo m\u00e1ximo de {days} dias.");
-        ptbr.put(API_ERROR_VISIT_RANGE_ORDER, "O fim do intervalo vem antes do in\u00edcio.");
-        ptbr.put(API_ERROR_VISIT_SERVICE_MISSING, "Servi\u00e7o inexistente.");
-        ptbr.put(API_ERROR_VISIT_SERVICE_REQUIRED, "Escolha ao menos um servi\u00e7o.");
-        ptbr.put(API_ERROR_VISIT_TRANSITION, "O atendimento n\u00e3o pode passar para esse status.");
-        ptbr.put(API_ERROR_VISIT_UNIT_NOT_YOURS, "Voc\u00ea n\u00e3o trabalha nesta unidade.");
-        ptbr.put(API_ERROR_VISIT_VISIT_NOT_FOUND, "Atendimento n\u00e3o encontrado.");
-        ptbr.put(APPEARANCE_DENSITY_COMFORTABLE, "Confort\u00e1vel (padr\u00e3o)");
-        ptbr.put(APPEARANCE_DENSITY_COMPACT, "Compacta");
-        ptbr.put(APPEARANCE_PX, "{size} px");
-        ptbr.put(APPEARANCE_THEME_DARK, "Escuro");
-        ptbr.put(APPEARANCE_THEME_LIGHT, "Claro (padr\u00e3o)");
-        ptbr.put(APPEARANCE_THEME_SYSTEM, "O do sistema");
-        ptbr.put(APPEARANCE_THEME_FAMILY, "A do tema");
-        ptbr.put(APPEARANCE_THEME_FONT, "O do tema");
-        ptbr.put(BREEDS_CHART_LABEL, "\u00c1rvore radial centrada em {name}");
-        ptbr.put(BREEDS_FOCUS, "Ra\u00e7a em foco");
-        ptbr.put(BREEDS_GROUP, "Grupo");
-        ptbr.put(BREEDS_HINT, "Clique num n\u00f3 para traz\u00ea-lo ao centro; o caminho acima volta.");
-        ptbr.put(BREEDS_IN_GROUP, "No grupo");
-        ptbr.put(BREEDS_IN_GROUP_VALUE, "{pets} pets");
-        ptbr.put(BREEDS_IN_SPECIES, "Na esp\u00e9cie");
-        ptbr.put(BREEDS_IN_SPECIES_VALUE, "{share}% dos pets");
-        ptbr.put(BREEDS_LOADING, "Carregando as ra\u00e7as\u2026");
-        ptbr.put(BREEDS_PATH, "Caminho");
-        ptbr.put(BREEDS_PETS, "Pets cadastrados");
-        ptbr.put(BREEDS_PICK, "Escolha uma ra\u00e7a na \u00e1rvore ou no gr\u00e1fico.");
-        ptbr.put(BREEDS_RETRY, "Tentar de novo");
-        ptbr.put(BREEDS_ROOT, "Esp\u00e9cies");
-        ptbr.put(BREEDS_SPECIES, "Esp\u00e9cie");
-        ptbr.put(BREEDS_SUMMARY, "{species} esp\u00e9cies, {breeds} ra\u00e7as e {pets} pets cadastrados");
-        ptbr.put(BREEDS_TITLE, "Ra\u00e7as");
-        ptbr.put(BREEDS_TOOLTIP, "{name}: {pets} pets");
-        ptbr.put(BREEDS_TREE, "Esp\u00e9cies e ra\u00e7as");
-        ptbr.put(CAMPAIGNS_AUDIENCE_ALL_OWNERS, "Todos os tutores");
-        ptbr.put(CAMPAIGNS_AUDIENCE_MARKETING_ONLY, "s\u00f3 quem aceita e-mail");
-        ptbr.put(CAMPAIGNS_AUDIENCE_UNIT, "unidade {id}");
-        ptbr.put(CAMPAIGNS_EDITOR_ALL_SPECIES, "Todas as esp\u00e9cies");
-        ptbr.put(CAMPAIGNS_EDITOR_ALL_UNITS, "Todas as unidades");
-        ptbr.put(CAMPAIGNS_EDITOR_ANY_SITUATION, "Qualquer situa\u00e7\u00e3o");
-        ptbr.put(CAMPAIGNS_EDITOR_AUDIENCE_TOTAL, "{count, plural, =1 {1 tutor recebe esta campanha.} other {{total} tutores recebem esta campanha.}}");
-        ptbr.put(CAMPAIGNS_EDITOR_BODY, "Corpo do e-mail");
-        ptbr.put(CAMPAIGNS_EDITOR_BODY_PLACEHOLDER, "Escreva o e-mail da campanha\u2026");
-        ptbr.put(CAMPAIGNS_EDITOR_CALCULATE, "Calcular");
-        ptbr.put(CAMPAIGNS_EDITOR_CALCULATING, "Calculando\u2026");
-        ptbr.put(CAMPAIGNS_EDITOR_CHOOSE_AUDIENCE, "Escolha o p\u00fablico e clique em Calcular.");
-        ptbr.put(CAMPAIGNS_EDITOR_CLOSE, "Fechar");
-        ptbr.put(CAMPAIGNS_EDITOR_COL_EMAIL, "E-mail");
-        ptbr.put(CAMPAIGNS_EDITOR_COL_OWNER, "Tutor");
-        ptbr.put(CAMPAIGNS_EDITOR_COL_PETS, "Pets");
-        ptbr.put(CAMPAIGNS_EDITOR_COL_SITUATION, "Situa\u00e7\u00e3o");
-        ptbr.put(CAMPAIGNS_EDITOR_COL_TEST, "Teste");
-        ptbr.put(CAMPAIGNS_EDITOR_COL_UNIT, "Unidade");
-        ptbr.put(CAMPAIGNS_EDITOR_CONFIRM_DELETE, "Confirmar exclus\u00e3o");
-        ptbr.put(CAMPAIGNS_EDITOR_DELETE, "Excluir");
-        ptbr.put(CAMPAIGNS_EDITOR_DELETE_QUESTION, "Excluir a campanha \"{subject}\"?");
-        ptbr.put(CAMPAIGNS_EDITOR_DRAFT_SAVED, "Rascunho salvo.");
-        ptbr.put(CAMPAIGNS_EDITOR_EMAIL, "E-mail");
-        ptbr.put(CAMPAIGNS_EDITOR_KEEP, "Manter");
-        ptbr.put(CAMPAIGNS_EDITOR_LOADING, "Carregando\u2026");
-        ptbr.put(CAMPAIGNS_EDITOR_MARKETING, "S\u00f3 quem aceita receber e-mail");
-        ptbr.put(CAMPAIGNS_EDITOR_NEW_HTML, "<h2>T\u00edtulo do e-mail</h2><p>Escreva aqui a mensagem para os tutores.</p>");
-        ptbr.put(CAMPAIGNS_EDITOR_NEW_TITLE, "Nova campanha");
-        ptbr.put(CAMPAIGNS_EDITOR_OWNER_SITUATION, "Situa\u00e7\u00e3o do tutor");
-        ptbr.put(CAMPAIGNS_EDITOR_PICK_TEST, "Marque na amostra quem recebe o teste.");
-        ptbr.put(CAMPAIGNS_EDITOR_PREVIEW, "Pr\u00e9via do e-mail");
-        ptbr.put(CAMPAIGNS_EDITOR_READ_ONLY, "Campanha enviada: s\u00f3 leitura.");
-        ptbr.put(CAMPAIGNS_EDITOR_SAMPLE, "Amostra do p\u00fablico");
-        ptbr.put(CAMPAIGNS_EDITOR_SAMPLE_HINT, "Amostra do p\u00fablico. Marque quem recebe o envio de teste.");
-        ptbr.put(CAMPAIGNS_EDITOR_SAVE_DRAFT, "Salvar rascunho");
-        ptbr.put(CAMPAIGNS_EDITOR_SAVE_FIRST, "Salve o rascunho para calcular o p\u00fablico.");
-        ptbr.put(CAMPAIGNS_EDITOR_SAVING, "Gravando\u2026");
-        ptbr.put(CAMPAIGNS_EDITOR_SCHEDULE, "Agendar envio");
-        ptbr.put(CAMPAIGNS_EDITOR_SCHEDULED, "Campanha agendada para {total} tutores.");
-        ptbr.put(CAMPAIGNS_EDITOR_SEND_TEST, "Enviar teste");
-        ptbr.put(CAMPAIGNS_EDITOR_SEND_TEST_HINT, "Marque quem recebe o teste na aba P\u00fablico");
-        ptbr.put(CAMPAIGNS_EDITOR_SPECIES, "Esp\u00e9cie");
-        ptbr.put(CAMPAIGNS_EDITOR_SUBJECT, "T\u00edtulo");
-        ptbr.put(CAMPAIGNS_EDITOR_TAB_AUDIENCE, "P\u00fablico");
-        ptbr.put(CAMPAIGNS_EDITOR_TAB_CONTENT, "Conte\u00fado");
-        ptbr.put(CAMPAIGNS_EDITOR_TAB_PREVIEW, "Pr\u00e9via");
-        ptbr.put(CAMPAIGNS_EDITOR_TABS, "Partes da campanha");
-        ptbr.put(CAMPAIGNS_EDITOR_TEST_FOR, "Enviar o teste para {name}");
-        ptbr.put(CAMPAIGNS_EDITOR_TEST_SENT, "{count, plural, =1 {E-mail de teste enviado para 1 tutor (simulado).} other {E-mail de teste enviado para # tutores (simulado).}}");
-        ptbr.put(CAMPAIGNS_EDITOR_TITLE_OF, "Campanha: {title}");
-        ptbr.put(CAMPAIGNS_EDITOR_TITLE_TOO_SHORT, "D\u00ea um t\u00edtulo \u00e0 campanha (3 letras ou mais).");
-        ptbr.put(CAMPAIGNS_EDITOR_UNIT, "Unidade");
-        ptbr.put(CAMPAIGNS_LIST_COUNT, "{count, plural, =1 {1 campanha} other {# campanhas}}");
-        ptbr.put(CAMPAIGNS_LIST_EMPTY, "Nenhuma campanha nesta situa\u00e7\u00e3o.");
-        ptbr.put(CAMPAIGNS_LIST_LOADING, "Carregando\u2026");
-        ptbr.put(CAMPAIGNS_LIST_NEW_CAMPAIGN, "Nova campanha");
-        ptbr.put(CAMPAIGNS_LIST_PENDING_AUDIENCE, "p\u00fablico calculado ao agendar");
-        ptbr.put(CAMPAIGNS_LIST_RECIPIENTS, "{count, plural, =1 {1 destinat\u00e1rio} other {{total} destinat\u00e1rios}}");
-        ptbr.put(CAMPAIGNS_LIST_RETRY, "Tentar de novo");
-        ptbr.put(CAMPAIGNS_LIST_STATUS_LABEL, "Situa\u00e7\u00e3o");
-        ptbr.put(CAMPAIGNS_SITUATION_ACTIVE, "Ativos");
-        ptbr.put(CAMPAIGNS_SITUATION_DEBTOR, "Com saldo devedor");
-        ptbr.put(CAMPAIGNS_SITUATION_INACTIVE, "Inativos (sem visita h\u00e1 6 meses)");
-        ptbr.put(CAMPAIGNS_SPECIES_BIRD, "Aves");
-        ptbr.put(CAMPAIGNS_SPECIES_CAT, "Gatos");
-        ptbr.put(CAMPAIGNS_SPECIES_DOG, "C\u00e3es");
-        ptbr.put(CAMPAIGNS_SPECIES_FISH, "Peixes");
-        ptbr.put(CAMPAIGNS_SPECIES_REPTILE, "R\u00e9pteis");
-        ptbr.put(CAMPAIGNS_SPECIES_RODENT, "Roedores e coelhos");
-        ptbr.put(CAMPAIGNS_STATUS_DRAFT, "Rascunho");
-        ptbr.put(CAMPAIGNS_STATUS_SCHEDULED, "Agendada");
-        ptbr.put(CAMPAIGNS_STATUS_SENT, "Enviada");
-        ptbr.put(CAMPAIGNS_STATUS_FILTER_ALL, "Todas");
-        ptbr.put(CAMPAIGNS_STATUS_FILTER_DRAFT, "Rascunhos");
-        ptbr.put(CAMPAIGNS_STATUS_FILTER_SCHEDULED, "Agendadas");
-        ptbr.put(CAMPAIGNS_STATUS_FILTER_SENT, "Enviadas");
-        ptbr.put(CAMPAIGNS_TITLE, "Campanhas");
-        ptbr.put(CASH_BY_METHOD, "Recebido por forma");
-        ptbr.put(CASH_CASH_SALES, "Vendas em dinheiro");
-        ptbr.put(CASH_CLOSE_REGISTER, "Fechar o caixa");
-        ptbr.put(CASH_CLOSED, "Fechado");
-        ptbr.put(CASH_CLOSING_ACK_FIRST, "Confirme a diverg\u00eancia antes de seguir.");
-        ptbr.put(CASH_CLOSING_ACKNOWLEDGE, "Conferi a contagem e quero registrar a diferen\u00e7a.");
-        ptbr.put(CASH_CLOSING_BACK, "Voltar");
-        ptbr.put(CASH_CLOSING_CLEAR, "Zerar contagem");
-        ptbr.put(CASH_CLOSING_CLOSING, "Fechando\u2026");
-        ptbr.put(CASH_CLOSING_COUNTED, "Contado");
-        ptbr.put(CASH_CLOSING_COUNTED_PREFIX, "Contado:");
-        ptbr.put(CASH_CLOSING_EXPECTED_DRAWER, "Esperado na gaveta");
-        ptbr.put(CASH_CLOSING_FORCE, "Fechar mesmo assim.");
-        ptbr.put(CASH_CLOSING_LOADING, "Carregando\u2026");
-        ptbr.put(CASH_CLOSING_MATCHES, "O dinheiro contado confere com o esperado.");
-        ptbr.put(CASH_CLOSING_MISSING, "Falta {amount} na gaveta.");
-        ptbr.put(CASH_CLOSING_NEXT, "Avan\u00e7ar");
-        ptbr.put(CASH_CLOSING_NO_REGISTER, "N\u00e3o h\u00e1 caixa aberto hoje nesta unidade: ele n\u00e3o foi aberto ou j\u00e1 foi fechado.");
-        ptbr.put(CASH_CLOSING_OTHER_METHODS, "Recebido nas outras formas");
-        ptbr.put(CASH_CLOSING_STEP_CHECK, "Confer\u00eancia");
-        ptbr.put(CASH_CLOSING_STEP_CONFIRM, "Confirma\u00e7\u00e3o");
-        ptbr.put(CASH_CLOSING_STEP_COUNT, "Contagem");
-        ptbr.put(CASH_CLOSING_STEP_DIFFERENCE, "Diverg\u00eancia");
-        ptbr.put(CASH_CLOSING_STEPS_LABEL, "Passos do fechamento");
-        ptbr.put(CASH_CLOSING_SURPLUS, "Sobra {amount} na gaveta.");
-        ptbr.put(CASH_CLOSING_TITLE, "Fechamento do caixa");
-        ptbr.put(CASH_COL_AMOUNT, "Valor");
-        ptbr.put(CASH_COL_COUNTED, "Contado");
-        ptbr.put(CASH_COL_DAY, "Dia");
-        ptbr.put(CASH_COL_DIFFERENCE, "Diferen\u00e7a");
-        ptbr.put(CASH_COL_EXPECTED, "Esperado");
-        ptbr.put(CASH_COL_KIND, "Tipo");
-        ptbr.put(CASH_COL_NOTE, "Observa\u00e7\u00e3o");
-        ptbr.put(CASH_COL_OPENING, "Abertura");
-        ptbr.put(CASH_COL_SALES, "Vendas");
-        ptbr.put(CASH_COL_STATUS, "Situa\u00e7\u00e3o");
-        ptbr.put(CASH_COL_TIME, "Hora");
-        ptbr.put(CASH_COUNTED_AT_CLOSING, "Contado no fechamento");
-        ptbr.put(CASH_DAY, "Dia");
-        ptbr.put(CASH_DAY_STEPS, "Passos do dia");
-        ptbr.put(CASH_DIFFERENCE, "Diferen\u00e7a");
-        ptbr.put(CASH_DRAWER, "Gaveta");
-        ptbr.put(CASH_EXPECTED, "Esperado");
-        ptbr.put(CASH_LAST30, "\u00daltimos 30 dias");
-        ptbr.put(CASH_MOVEMENT_TOP_UP, "Suprimento");
-        ptbr.put(CASH_MOVEMENT_WITHDRAWAL, "Sangria");
-        ptbr.put(CASH_MOVEMENT_BUTTON, "Sangria / suprimento");
-        ptbr.put(CASH_MOVEMENTS, "Sangrias e suprimentos");
-        ptbr.put(CASH_NO_DIFFERENCE, "sem diferen\u00e7a");
-        ptbr.put(CASH_NO_HISTORY, "Nenhum caixa nos \u00faltimos dias.");
-        ptbr.put(CASH_NO_MOVEMENTS, "Nenhum movimento neste dia.");
-        ptbr.put(CASH_OPEN, "Aberto");
-        ptbr.put(CASH_OPEN_REGISTER, "Abrir o caixa");
-        ptbr.put(CASH_OPENING, "Abrindo\u2026");
-        ptbr.put(CASH_OPENING_CHANGE, "Abertura (troco)");
-        ptbr.put(CASH_OPENING_REQUIRED, "Informe o valor de abertura (o troco na gaveta).");
-        ptbr.put(CASH_OPENING_VALUE, "Valor de abertura (R$)");
-        ptbr.put(CASH_RETRY, "Tentar de novo");
-        ptbr.put(CASH_SALES, "{count, plural, =1 {# venda} other {# vendas}}");
-        ptbr.put(CASH_STATUS_CLOSED, "Caixa fechado");
-        ptbr.put(CASH_STATUS_NONE_THIS_DAY, "Sem caixa neste dia");
-        ptbr.put(CASH_STATUS_NOT_OPEN_TODAY, "Caixa ainda n\u00e3o aberto hoje");
-        ptbr.put(CASH_STATUS_OPEN, "Caixa aberto");
-        ptbr.put(CASH_STEPS_CLOSE_CAPTION, "Fechar o caixa");
-        ptbr.put(CASH_STEPS_CLOSE_TEXT, "No fim do dia, conte c\u00e9dulas e moedas e confira com o esperado.");
-        ptbr.put(CASH_STEPS_OPEN_CAPTION, "Abrir o caixa");
-        ptbr.put(CASH_STEPS_OPEN_TEXT, "Conte o troco que fica na gaveta e informe o valor de abertura.");
-        ptbr.put(CASH_STEPS_RECEIVE_CAPTION, "Receber e movimentar");
-        ptbr.put(CASH_STEPS_RECEIVE_TEXT, "As vendas do PDV entram aqui. Retire o excesso de dinheiro (sangria) ou reforce o troco (suprimento).");
-        ptbr.put(CASH_SUPPLIES, "Suprimentos");
-        ptbr.put(CASH_TODAY, "{day} (hoje)");
-        ptbr.put(CASH_TODAY_BUTTON, "Hoje");
-        ptbr.put(CASH_TOTAL, "Total");
-        ptbr.put(CASH_WITHDRAWAL_AFTER, "Depois: {amount}");
-        ptbr.put(CASH_WITHDRAWAL_AMOUNT, "Valor (R$)");
-        ptbr.put(CASH_WITHDRAWAL_AMOUNT_PLACEHOLDER, "0,00");
-        ptbr.put(CASH_WITHDRAWAL_DRAWER, "Na gaveta agora: {amount}");
-        ptbr.put(CASH_WITHDRAWAL_KIND, "Tipo");
-        ptbr.put(CASH_WITHDRAWAL_KIND_SUPPLY, "Suprimento (refor\u00e7o de troco)");
-        ptbr.put(CASH_WITHDRAWAL_KIND_WITHDRAWAL, "Sangria (retirada)");
-        ptbr.put(CASH_WITHDRAWAL_NO_REGISTER, "N\u00e3o h\u00e1 caixa aberto hoje nesta unidade.");
-        ptbr.put(CASH_WITHDRAWAL_NOTE, "Observa\u00e7\u00e3o");
-        ptbr.put(CASH_WITHDRAWAL_SAVE, "Gravar");
-        ptbr.put(CASH_WITHDRAWAL_SAVING, "Gravando\u2026");
-        ptbr.put(CASH_WITHDRAWAL_TITLE, "Sangria ou suprimento");
-        ptbr.put(CASH_WITHDRAWAL_TOO_BIG, "A sangria passa do dinheiro na gaveta.");
-        ptbr.put(CASH_WITHDRAWALS, "Sangrias");
-        ptbr.put(COMMON_BRAND, "Patas & Cia");
-        ptbr.put(COMMON_CANCEL, "Cancelar");
-        ptbr.put(COMMON_CLOSE, "Fechar");
-        ptbr.put(COMMON_NO, "n\u00e3o");
-        ptbr.put(COMMON_NOTICE, "Aviso");
-        ptbr.put(COMMON_SAVE, "Salvar");
-        ptbr.put(COMMON_YES, "sim");
-        ptbr.put(COMPONENTS_ADDRESS_CEP, "CEP");
-        ptbr.put(COMPONENTS_ADDRESS_CEP_DIGITS, "O CEP tem 8 d\u00edgitos.");
-        ptbr.put(COMPONENTS_ADDRESS_CEP_NOT_FOUND, "CEP n\u00e3o encontrado: confira ou preencha o endere\u00e7o \u00e0 m\u00e3o.");
-        ptbr.put(COMPONENTS_ADDRESS_COMPLEMENT, "Complemento ({length}/{max})");
-        ptbr.put(COMPONENTS_ADDRESS_COMPLEMENT_HINT, "apto, bloco, refer\u00eancia");
-        ptbr.put(COMPONENTS_ADDRESS_DISTRICT, "Bairro");
-        ptbr.put(COMPONENTS_ADDRESS_LOOKING, "Consultando o CEP\u2026");
-        ptbr.put(COMPONENTS_ADDRESS_NUMBER, "N\u00famero");
-        ptbr.put(COMPONENTS_ADDRESS_NUMBER_REQUIRED, "Informe o n\u00famero (ou \"s/n\").");
-        ptbr.put(COMPONENTS_ADDRESS_STREET, "Rua");
-        ptbr.put(COMPONENTS_ADDRESS_STREET_REQUIRED, "Informe a rua.");
-        ptbr.put(COMPONENTS_CUSTOMER_PICKER_CAPTION, "Tutor");
-        ptbr.put(COMPONENTS_CUSTOMER_PICKER_EMPTY, "nome, CPF ou telefone");
-        ptbr.put(COMPONENTS_GRAPH_FIT, "Ajustar \u00e0 tela");
-        ptbr.put(COMPONENTS_GRAPH_LINK, "Ligar");
-        ptbr.put(COMPONENTS_GRAPH_LINKING, "Ligando\u2026");
-        ptbr.put(COMPONENTS_GRAPH_NEW_NAME, "Novo nome");
-        ptbr.put(COMPONENTS_GRAPH_ZOOM_IN, "Aproximar");
-        ptbr.put(COMPONENTS_GRAPH_ZOOM_OUT, "Afastar");
-        ptbr.put(COMPONENTS_PERIOD_ARIA, "Per\u00edodo");
-        ptbr.put(COMPONENTS_PERIOD_DAYS30, "\u00daltimos 30 dias");
-        ptbr.put(COMPONENTS_PERIOD_DAYS7, "\u00daltimos 7 dias");
-        ptbr.put(COMPONENTS_PERIOD_DAYS90, "\u00daltimos 90 dias");
-        ptbr.put(COMPONENTS_PERIOD_MONTH, "Este m\u00eas");
-        ptbr.put(COMPONENTS_PERIOD_MONTHS6, "\u00daltimos 6 meses");
-        ptbr.put(COMPONENTS_PERIOD_TODAY, "Hoje");
-        ptbr.put(COMPONENTS_PET_CARD_OWNER, "Tutor: {name}");
-        ptbr.put(COMPONENTS_PRODUCT_PICKER_CAPTION, "Produto");
-        ptbr.put(COMPONENTS_PRODUCT_PICKER_CHOSEN, "Escolhido: {label}");
-        ptbr.put(COMPONENTS_PRODUCT_PICKER_OPTION, "{sku} \u00b7 {name} \u00b7 {price} \u00b7 {stock} un.");
-        ptbr.put(COMPONENTS_PRODUCT_PICKER_PLACEHOLDER, "Nome, SKU ou c\u00f3digo de barras");
-        ptbr.put(COMPONENTS_RICH_BOLD, "Negrito");
-        ptbr.put(COMPONENTS_RICH_CLEAR_FORMAT, "Limpar formata\u00e7\u00e3o");
-        ptbr.put(COMPONENTS_RICH_HEADING, "T\u00edtulo");
-        ptbr.put(COMPONENTS_RICH_IMAGE, "Imagem (endere\u00e7o)");
-        ptbr.put(COMPONENTS_RICH_IMAGE_PROMPT, "Endere\u00e7o da imagem");
-        ptbr.put(COMPONENTS_RICH_ITALIC, "It\u00e1lico");
-        ptbr.put(COMPONENTS_RICH_LINK, "Link");
-        ptbr.put(COMPONENTS_RICH_LINK_PROMPT, "Endere\u00e7o do link");
-        ptbr.put(COMPONENTS_RICH_LIST, "Lista");
-        ptbr.put(COMPONENTS_RICH_ORDERED_LIST, "Lista numerada");
-        ptbr.put(COMPONENTS_RICH_QUOTE, "Cita\u00e7\u00e3o");
-        ptbr.put(COMPONENTS_RICH_SOURCE, "Ver fonte (HTML)");
-        ptbr.put(COMPONENTS_RICH_STRIKE, "Riscado");
-        ptbr.put(COMPONENTS_RICH_TABLE, "Tabela 3\u00d73");
-        ptbr.put(COMPONENTS_RICH_TEXT, "Texto");
-        ptbr.put(COMPONENTS_RICH_TOOLBAR, "Formata\u00e7\u00e3o");
-        ptbr.put(COMPONENTS_RICH_UNDERLINE, "Sublinhado");
-        ptbr.put(COMPONENTS_START_FAILED, "O pet shop n\u00e3o p\u00f4de come\u00e7ar: {error}");
-        ptbr.put(COMPONENTS_START_IN_USE_TEXT, "Os dados ficam no pr\u00f3prio navegador e s\u00f3 uma aba pode us\u00e1-los por vez.");
-        ptbr.put(COMPONENTS_START_IN_USE_TITLE, "O pet shop est\u00e1 aberto em outra aba");
-        ptbr.put(COMPONENTS_START_NO_SERVICE_WORKER, "Este navegador n\u00e3o tem service worker.");
-        ptbr.put(COMPONENTS_START_SW_NOT_CONTROLLING, "O service worker n\u00e3o assumiu a p\u00e1gina.");
-        ptbr.put(COMPONENTS_START_TAKEN_OVER_TEXT, "Esta aba fechou os dados para que a outra possa us\u00e1-los.");
-        ptbr.put(COMPONENTS_START_TAKEN_OVER_TITLE, "O pet shop passou para outra aba");
-        ptbr.put(COMPONENTS_START_USE_HERE, "Usar nesta aba");
-        ptbr.put(COMPONENTS_UI_CLEAR, "Limpar");
-        ptbr.put(COMPONENTS_UI_EDIT_CELL, "{label}: {display}. Duplo clique para editar");
-        ptbr.put(COMPONENTS_UI_FILTER, "Filtrar");
-        ptbr.put(COMPONENTS_UI_FILTER_COLUMN, "Filtrar {column}");
-        ptbr.put(COMPONENTS_UI_FIRST_PAGE, "Primeira p\u00e1gina");
-        ptbr.put(COMPONENTS_UI_LAST_PAGE, "\u00daltima p\u00e1gina");
-        ptbr.put(COMPONENTS_UI_LOADING, "Carregando\u2026");
-        ptbr.put(COMPONENTS_UI_MAXIMUM, "M\u00e1ximo");
-        ptbr.put(COMPONENTS_UI_MINIMUM, "M\u00ednimo");
-        ptbr.put(COMPONENTS_UI_NEXT_MONTH, "Pr\u00f3ximo m\u00eas");
-        ptbr.put(COMPONENTS_UI_NEXT_PAGE, "Pr\u00f3xima p\u00e1gina");
-        ptbr.put(COMPONENTS_UI_NO_ROWS_PASS_FILTERS, "Nenhuma linha passa nos filtros.");
-        ptbr.put(COMPONENTS_UI_NO_VALUE, "(sem valor)");
-        ptbr.put(COMPONENTS_UI_NO_VIEW, "N\u00e3o abriu:");
-        ptbr.put(COMPONENTS_UI_NO_VIEW_FOR, "nenhuma view registrada para {name}.");
-        ptbr.put(COMPONENTS_UI_NOT_FOUND, "Nada encontrado.");
-        ptbr.put(COMPONENTS_UI_OK, "OK");
-        ptbr.put(COMPONENTS_UI_PAGE_OF, "P\u00e1gina {page} de {pages}");
-        ptbr.put(COMPONENTS_UI_PAGE_RANGE, "{from}\u2013{to} de {total}");
-        ptbr.put(COMPONENTS_UI_PAGINATION, "Pagina\u00e7\u00e3o");
-        ptbr.put(COMPONENTS_UI_PREVIOUS_MONTH, "M\u00eas anterior");
-        ptbr.put(COMPONENTS_UI_PREVIOUS_PAGE, "P\u00e1gina anterior");
-        ptbr.put(COMPONENTS_UI_RETRY, "Tentar de novo");
-        ptbr.put(COMPONENTS_UI_TOO_BIG, "Grande demais: {files}.");
-        ptbr.put(COMPONENTS_UI_TOTAL, "Total ({count})");
-        ptbr.put(CONNECTION_INSECURE_PAGE, "Esta p\u00e1gina precisa de uma conex\u00e3o segura (HTTPS) para funcionar.");
-        ptbr.put(CONNECTION_NOT_CONNECTED, "Sem conex\u00e3o.");
-        ptbr.put(CONNECTION_OUTDATED_PAGE, "Esta p\u00e1gina est\u00e1 desatualizada. Recarregue-a para continuar.");
-        ptbr.put(CONNECTION_RECONNECTING_IN_MINUTES, "Reconectando em {minutes,number} min {seconds,number} s\u2026");
-        ptbr.put(CONNECTION_RECONNECTING_IN_SECONDS, "Reconectando em {seconds,number} s\u2026");
-        ptbr.put(CONNECTION_RECONNECTING_NOW, "Reconectando agora\u2026");
-        ptbr.put(CONNECTION_REPLACED_PAGE, "Esta p\u00e1gina foi aberta em outra aba ou janela. Recarregue-a para continuar aqui.");
-        ptbr.put(CONNECTION_RETRY_NOW, "Tentar agora");
-        ptbr.put(CONNECTION_STARTING, "Abrindo a loja\u2026");
-        ptbr.put(CUSTOMERS_COLUMNS_BALANCE, "Saldo");
-        ptbr.put(CUSTOMERS_COLUMNS_CPF, "CPF");
-        ptbr.put(CUSTOMERS_COLUMNS_EMAIL, "E-mail");
-        ptbr.put(CUSTOMERS_COLUMNS_NAME, "Nome");
-        ptbr.put(CUSTOMERS_COLUMNS_PETS, "Pets");
-        ptbr.put(CUSTOMERS_COLUMNS_PHONE, "Telefone");
-        ptbr.put(CUSTOMERS_COLUMNS_SITUATION, "Situa\u00e7\u00e3o");
-        ptbr.put(CUSTOMERS_COLUMNS_UNIT, "Unidade");
-        ptbr.put(CUSTOMERS_DELETE_CONFIRM, "Excluir");
-        ptbr.put(CUSTOMERS_DELETE_DELETING, "Excluindo\u2026");
-        ptbr.put(CUSTOMERS_DELETE_NOT_ALLOWED, "Seu perfil n\u00e3o pode excluir tutores.");
-        ptbr.put(CUSTOMERS_DELETE_QUESTION, "Excluir {who}{pets, plural, =0 {} =1 { e o pet dele} other { e os # pets dele}}? Vacinas e prontu\u00e1rio dos pets tamb\u00e9m s\u00e3o apagados. N\u00e3o d\u00e1 para desfazer.");
-        ptbr.put(CUSTOMERS_DELETE_THIS_CUSTOMER, "este tutor");
-        ptbr.put(CUSTOMERS_DELETE_TITLE, "Excluir tutor");
-        ptbr.put(CUSTOMERS_DETAIL_ACCEPTS_OFFERS, "Aceita ofertas");
-        ptbr.put(CUSTOMERS_DETAIL_BACK, "Voltar \u00e0 lista");
-        ptbr.put(CUSTOMERS_DETAIL_BALANCE, "Saldo {amount}");
-        ptbr.put(CUSTOMERS_DETAIL_DELETE, "Excluir");
-        ptbr.put(CUSTOMERS_DETAIL_LOAD_FAILED, "N\u00e3o foi poss\u00edvel carregar o tutor. {reason}");
-        ptbr.put(CUSTOMERS_DETAIL_MISSING, "Tutor n\u00e3o informado no endere\u00e7o.");
-        ptbr.put(CUSTOMERS_DETAIL_NOT_FOUND, "Este tutor n\u00e3o existe (talvez tenha sido exclu\u00eddo).");
-        ptbr.put(CUSTOMERS_DETAIL_PET_ORIGIN, "Ficha do tutor");
-        ptbr.put(CUSTOMERS_DETAIL_SINCE, "cliente desde {date}");
-        ptbr.put(CUSTOMERS_DETAIL_TABS_DATA, "Dados");
-        ptbr.put(CUSTOMERS_DETAIL_TABS_HISTORY, "Hist\u00f3rico");
-        ptbr.put(CUSTOMERS_DETAIL_TABS_PETS, "Pets");
-        ptbr.put(CUSTOMERS_DETAIL_TABS_ARIA, "Se\u00e7\u00f5es da ficha");
-        ptbr.put(CUSTOMERS_DETAIL_UNIT, "Unidade {name}");
-        ptbr.put(CUSTOMERS_FORM_ADDRESS, "Endere\u00e7o");
-        ptbr.put(CUSTOMERS_FORM_CPF, "CPF");
-        ptbr.put(CUSTOMERS_FORM_CPF_INVALID, "CPF inv\u00e1lido: confira os d\u00edgitos.");
-        ptbr.put(CUSTOMERS_FORM_CPF_LENGTH, "O CPF tem 11 d\u00edgitos.");
-        ptbr.put(CUSTOMERS_FORM_CPF_REQUIRED, "Informe o CPF.");
-        ptbr.put(CUSTOMERS_FORM_EMAIL, "E-mail");
-        ptbr.put(CUSTOMERS_FORM_EMAIL_INVALID, "E-mail na forma nome@dominio.com.");
-        ptbr.put(CUSTOMERS_FORM_FULL_NAME, "Nome completo");
-        ptbr.put(CUSTOMERS_FORM_IDENTIFICATION, "Identifica\u00e7\u00e3o");
-        ptbr.put(CUSTOMERS_FORM_MARKETING, "Aceita receber ofertas");
-        ptbr.put(CUSTOMERS_FORM_NAME_REQUIRED, "Informe o nome.");
-        ptbr.put(CUSTOMERS_FORM_NAME_SHORT, "O nome tem ao menos 3 letras.");
-        ptbr.put(CUSTOMERS_FORM_PHONE, "Telefone");
-        ptbr.put(CUSTOMERS_FORM_PHONE2, "Outro telefone");
-        ptbr.put(CUSTOMERS_FORM_PHONE_INVALID, "Telefone com DDD: 10 ou 11 d\u00edgitos.");
-        ptbr.put(CUSTOMERS_FORM_PHONE_REQUIRED, "Informe um telefone.");
-        ptbr.put(CUSTOMERS_FORM_REFERRED_BY, "Indicado por");
-        ptbr.put(CUSTOMERS_FORM_REFERRER_EMPTY, "quem indicou (opcional)");
-        ptbr.put(CUSTOMERS_FORM_RELATIONSHIP, "Relacionamento");
-        ptbr.put(CUSTOMERS_FORM_UNIT, "Unidade");
-        ptbr.put(CUSTOMERS_HISTORY_COLUMNS_AMOUNT, "Valor");
-        ptbr.put(CUSTOMERS_HISTORY_COLUMNS_DATE, "Data");
-        ptbr.put(CUSTOMERS_HISTORY_COLUMNS_DESCRIPTION, "Descri\u00e7\u00e3o");
-        ptbr.put(CUSTOMERS_HISTORY_COLUMNS_KIND, "Tipo");
-        ptbr.put(CUSTOMERS_HISTORY_COLUMNS_SITUATION, "Situa\u00e7\u00e3o");
-        ptbr.put(CUSTOMERS_HISTORY_EMPTY, "Sem compras nem atendimentos.");
-        ptbr.put(CUSTOMERS_HISTORY_GRID_ARIA, "Hist\u00f3rico");
-        ptbr.put(CUSTOMERS_HISTORY_ITEMS, "{count, plural, =1 {1 item} other {# itens}}");
-        ptbr.put(CUSTOMERS_HISTORY_LAST_VISIT, "\u00faltimo atendimento");
-        ptbr.put(CUSTOMERS_HISTORY_LOAD_FAILED, "N\u00e3o foi poss\u00edvel carregar o hist\u00f3rico. {reason}");
-        ptbr.put(CUSTOMERS_HISTORY_METHODS_CASH, "dinheiro");
-        ptbr.put(CUSTOMERS_HISTORY_METHODS_CREDIT, "cr\u00e9dito");
-        ptbr.put(CUSTOMERS_HISTORY_METHODS_DEBIT, "d\u00e9bito");
-        ptbr.put(CUSTOMERS_HISTORY_METHODS_ON_ACCOUNT, "fiado");
-        ptbr.put(CUSTOMERS_HISTORY_METHODS_PIX, "Pix");
-        ptbr.put(CUSTOMERS_HISTORY_SALE, "Compra");
-        ptbr.put(CUSTOMERS_HISTORY_SALE_STATUS_CANCELLED, "Cancelada");
-        ptbr.put(CUSTOMERS_HISTORY_SALE_STATUS_DRAFT, "Em aberto");
-        ptbr.put(CUSTOMERS_HISTORY_SALE_STATUS_PAID, "Paga");
-        ptbr.put(CUSTOMERS_HISTORY_SPENT, "em compras pagas");
-        ptbr.put(CUSTOMERS_HISTORY_VISIT, "Atendimento");
-        ptbr.put(CUSTOMERS_HISTORY_VISIT_STATUS_CANCELLED, "Cancelado");
-        ptbr.put(CUSTOMERS_HISTORY_VISIT_STATUS_CONFIRMED, "Confirmado");
-        ptbr.put(CUSTOMERS_HISTORY_VISIT_STATUS_IN_PROGRESS, "Em atendimento");
-        ptbr.put(CUSTOMERS_HISTORY_VISIT_STATUS_PICKED_UP, "Entregue");
-        ptbr.put(CUSTOMERS_HISTORY_VISIT_STATUS_READY, "Pronto");
-        ptbr.put(CUSTOMERS_HISTORY_VISIT_STATUS_SCHEDULED, "Agendado");
-        ptbr.put(CUSTOMERS_HISTORY_VISITS, "atendimentos");
-        ptbr.put(CUSTOMERS_LIST_ALL_STATUSES, "Todas as situa\u00e7\u00f5es");
-        ptbr.put(CUSTOMERS_LIST_ALL_UNITS, "Todas as unidades");
-        ptbr.put(CUSTOMERS_LIST_CLEAR_FILTERS, "Limpar filtros");
-        ptbr.put(CUSTOMERS_LIST_COUNT, "{count, plural, =1 {1 tutor} other {{total} tutores}}");
-        ptbr.put(CUSTOMERS_LIST_EMPTY, "Nenhum tutor cadastrado.");
-        ptbr.put(CUSTOMERS_LIST_EMPTY_FILTERED, "Nenhum tutor com esses filtros.");
-        ptbr.put(CUSTOMERS_LIST_GRID_ARIA, "Tutores");
-        ptbr.put(CUSTOMERS_LIST_LOAD_FAILED, "N\u00e3o foi poss\u00edvel carregar os tutores. {reason}");
-        ptbr.put(CUSTOMERS_LIST_NEW, "Novo tutor");
-        ptbr.put(CUSTOMERS_LIST_ROW_HINT, "Clique numa linha para abrir a ficha");
-        ptbr.put(CUSTOMERS_LIST_SEARCH_PLACEHOLDER, "Buscar por nome, CPF, e-mail ou telefone (Enter)");
-        ptbr.put(CUSTOMERS_LIST_STATUS_ARIA, "Situa\u00e7\u00e3o");
-        ptbr.put(CUSTOMERS_LIST_UNIT_ARIA, "Unidade");
-        ptbr.put(CUSTOMERS_LIST_WITH_COUNT, "{label} ({qty})");
-        ptbr.put(CUSTOMERS_LOADING, "Carregando\u2026");
-        ptbr.put(CUSTOMERS_PETS_TAB_COUNT, "{count, plural, =0 {Nenhum pet} =1 {1 pet} other {# pets}}");
-        ptbr.put(CUSTOMERS_PETS_TAB_LOAD_FAILED, "N\u00e3o foi poss\u00edvel carregar os pets. {reason}");
-        ptbr.put(CUSTOMERS_PETS_TAB_NEW_PET, "Cadastrar pet");
-        ptbr.put(CUSTOMERS_RETRY, "Tentar de novo");
-        ptbr.put(CUSTOMERS_SAVING, "Salvando\u2026");
-        ptbr.put(CUSTOMERS_SITUATIONS_ACTIVE, "Ativo");
-        ptbr.put(CUSTOMERS_SITUATIONS_DEBTOR, "Devedor");
-        ptbr.put(CUSTOMERS_SITUATIONS_INACTIVE, "Inativo");
-        ptbr.put(CUSTOMERS_STATUSES_ACTIVE, "Ativos");
-        ptbr.put(CUSTOMERS_STATUSES_DEBTOR, "Devedores");
-        ptbr.put(CUSTOMERS_STATUSES_INACTIVE, "Inativos");
-        ptbr.put(CUSTOMERS_TITLE, "Tutores");
-        ptbr.put(DASHBOARD_ADD_CARD, "Adicionar cart\u00e3o");
-        ptbr.put(DASHBOARD_ALERTS_EXPIRING, "{count, plural, =1 {# lote vence em 30 dias} other {# lotes vencem em 30 dias}}");
-        ptbr.put(DASHBOARD_ALERTS_LOW_STOCK, "{count, plural, =1 {# produto abaixo do m\u00ednimo} other {# produtos abaixo do m\u00ednimo}}");
-        ptbr.put(DASHBOARD_ALERTS_OK, "Estoque em ordem.");
-        ptbr.put(DASHBOARD_ALERTS_OPEN, "Abrir o estoque");
-        ptbr.put(DASHBOARD_CAMPAIGNS_CAROUSEL, "carrossel");
-        ptbr.put(DASHBOARD_CAMPAIGNS_EMPTY, "Nenhuma campanha no ar.");
-        ptbr.put(DASHBOARD_CAMPAIGNS_SHOW, "Mostrar {title}");
-        ptbr.put(DASHBOARD_CARDS_ALERTS, "Alertas de estoque");
-        ptbr.put(DASHBOARD_CARDS_CAMPAIGNS, "Campanhas no ar");
-        ptbr.put(DASHBOARD_CARDS_GOALS, "Meta do m\u00eas");
-        ptbr.put(DASHBOARD_CARDS_PRODUCTS, "Mais vendidos");
-        ptbr.put(DASHBOARD_CARDS_SALES, "Faturamento");
-        ptbr.put(DASHBOARD_CARDS_SCHEDULE, "Atendimentos de hoje");
-        ptbr.put(DASHBOARD_EMPTY, "Nenhum cart\u00e3o no painel. Use \"Adicionar cart\u00e3o\".");
-        ptbr.put(DASHBOARD_GOAL_ACHIEVED_OF, "{achieved} de {monthly}");
-        ptbr.put(DASHBOARD_GOAL_CONGRATS, "Parab\u00e9ns \u00e0 equipe!");
-        ptbr.put(DASHBOARD_GOAL_OF_GOAL, "{percent}% da meta");
-        ptbr.put(DASHBOARD_GOAL_REACHED, "Meta batida: {percent}%");
-        ptbr.put(DASHBOARD_GOAL_REMAINING, "Faltam {money}");
-        ptbr.put(DASHBOARD_LOADING, "Carregando os indicadores...");
-        ptbr.put(DASHBOARD_MOVE_DOWN, "Descer {title}");
-        ptbr.put(DASHBOARD_MOVE_UP, "Subir {title}");
-        ptbr.put(DASHBOARD_PRODUCTS_EMPTY, "Sem vendas no per\u00edodo.");
-        ptbr.put(DASHBOARD_PRODUCTS_HINT, "{name}: {quantity} un. \u00b7 {money}");
-        ptbr.put(DASHBOARD_REMOVE, "Tirar {title} do painel");
-        ptbr.put(DASHBOARD_RESET_CARDS, "Restaurar cart\u00f5es");
-        ptbr.put(DASHBOARD_RETRY, "Tentar de novo");
-        ptbr.put(DASHBOARD_SALES_ARIA, "Faturamento di\u00e1rio, {period}: {total}");
-        ptbr.put(DASHBOARD_SALES_HINT, "{label}: {money} em {count, plural, =1 {# venda} other {# vendas}}");
-        ptbr.put(DASHBOARD_SALES_OPEN, "Ver vendas");
-        ptbr.put(DASHBOARD_SALES_THOUSANDS, "{value} mil");
-        ptbr.put(DASHBOARD_SALES_TICKET, "ticket m\u00e9dio");
-        ptbr.put(DASHBOARD_SALES_TODAY, "hoje, em {count} vendas");
-        ptbr.put(DASHBOARD_SCHEDULE_NEXT, "Pr\u00f3ximos");
-        ptbr.put(DASHBOARD_SCHEDULE_NOTHING_MORE, "Nada mais hoje.");
-        ptbr.put(DASHBOARD_SCHEDULE_OCCUPANCY, "ocupa\u00e7\u00e3o");
-        ptbr.put(DASHBOARD_SCHEDULE_OCCUPANCY_ARIA, "Ocupa\u00e7\u00e3o dos profissionais: {percent}%");
-        ptbr.put(DASHBOARD_SCHEDULE_OPEN, "Abrir a agenda");
-        ptbr.put(DASHBOARD_SCHEDULE_STATUS, "{done} prontos \u00b7 {inProgress} em atendimento \u00b7 {upcoming} a seguir \u00b7 {cancelled} cancelados");
-        ptbr.put(DASHBOARD_SCHEDULE_TOTAL, "{count} atendimentos");
-        ptbr.put(DASHBOARD_SUBTITLE, "Indicadores de {date}");
-        ptbr.put(DASHBOARD_TITLE, "Painel");
-        ptbr.put(ERROR_CONNECTION, "N\u00e3o foi poss\u00edvel falar com o servidor. Verifique a sua conex\u00e3o.");
-        ptbr.put(ERROR_DATABASE_OFFLINE, "O banco de dados est\u00e1 fora do ar. Aguarde um instante e tente de novo.");
-        ptbr.put(ERROR_SIGNIN_SESSION_ENDED, "A sua sess\u00e3o terminou. Entre de novo para continuar.");
-        ptbr.put(ERROR_SIGNIN_TOO_MANY, "Tentativas demais de entrar. Tente mais tarde.");
-        ptbr.put(ERROR_SIGNIN_TOO_MANY_SECONDS, "Tentativas demais de entrar. Tente de novo em {seconds,number} s.");
-        ptbr.put(ERROR_SIGNIN_UNRECOGNIZED, "Usu\u00e1rio ou senha n\u00e3o reconhecidos.");
-        ptbr.put(ERROR_UNEXPECTED, "Ocorreu um erro inesperado.");
-        ptbr.put(ERROR_UNEXPECTED_WITH_CAUSE, "Ocorreu um erro inesperado: {cause}");
-        ptbr.put(FORMAT_DATE, "dd/MM/yyyy");
-        ptbr.put(FORMAT_DATE_TIME, "dd/MM/yyyy HH:mm");
-        ptbr.put(FORMAT_DAYS, "{count, plural, =1 {# dia} other {# dias}}");
-        ptbr.put(FORMAT_DECIMAL_SEPARATOR, ",");
-        ptbr.put(FORMAT_GROUP_SEPARATOR, ".");
-        ptbr.put(FORMAT_MONTHS, "{count, plural, =1 {# m\u00eas} other {# meses}}");
-        ptbr.put(FORMAT_RANGE, "{min} a {max}");
-        ptbr.put(FORMAT_YEARS, "{count, plural, =1 {# ano} other {# anos}}");
-        ptbr.put(PETS_AGE_UNKNOWN, "idade desconhecida");
-        ptbr.put(PETS_DATA_ALLERGIES, "Alergias e cuidados ({count}/{max})");
-        ptbr.put(PETS_DATA_BIRTH, "Nascimento");
-        ptbr.put(PETS_DATA_BIRTH_FUTURE, "O nascimento n\u00e3o pode ser no futuro.");
-        ptbr.put(PETS_DATA_BREED, "Ra\u00e7a");
-        ptbr.put(PETS_DATA_BREED_LOADING, "Ra\u00e7a (carregando\u2026)");
-        ptbr.put(PETS_DATA_CHOOSE, "Escolha");
-        ptbr.put(PETS_DATA_COAT, "Pelagem");
-        ptbr.put(PETS_DATA_IDENTIFICATION, "Identifica\u00e7\u00e3o");
-        ptbr.put(PETS_DATA_NAME, "Nome");
-        ptbr.put(PETS_DATA_NAME_REQUIRED, "Informe o nome do pet.");
-        ptbr.put(PETS_DATA_NEUTERED, "Castrado(a)");
-        ptbr.put(PETS_DATA_NO_BREED, "Sem ra\u00e7a definida (SRD)");
-        ptbr.put(PETS_DATA_OWNER, "Tutor");
-        ptbr.put(PETS_DATA_OWNER_REQUIRED, "Escolha o tutor.");
-        ptbr.put(PETS_DATA_REGISTER, "Cadastrar");
-        ptbr.put(PETS_DATA_SEX, "Sexo");
-        ptbr.put(PETS_DATA_SIZE, "Porte");
-        ptbr.put(PETS_DATA_SIZE_OPTION, "{label} ({code})");
-        ptbr.put(PETS_DATA_SPECIES, "Esp\u00e9cie");
-        ptbr.put(PETS_DATA_SPECIES_REQUIRED, "Escolha a esp\u00e9cie.");
-        ptbr.put(PETS_DISCARD, "Descartar");
-        ptbr.put(PETS_KG, "{value} kg");
-        ptbr.put(PETS_LIST_ALL_SIZES, "Todos");
-        ptbr.put(PETS_LIST_ALL_SPECIES, "Todas as esp\u00e9cies");
-        ptbr.put(PETS_LIST_CARDS, "Cart\u00f5es");
-        ptbr.put(PETS_LIST_CLEAR, "Limpar");
-        ptbr.put(PETS_LIST_COLUMNS_DETAIL, "Sexo e idade");
-        ptbr.put(PETS_LIST_COLUMNS_KIND, "Esp\u00e9cie e ra\u00e7a");
-        ptbr.put(PETS_LIST_COLUMNS_NAME, "Nome");
-        ptbr.put(PETS_LIST_COLUMNS_OWNER, "Tutor");
-        ptbr.put(PETS_LIST_COLUMNS_SIZE, "Porte");
-        ptbr.put(PETS_LIST_COUNT, "{count, plural, =1 {1 pet} other {{total} pets}}");
-        ptbr.put(PETS_LIST_EMPTY, "Nenhum pet cadastrado.");
-        ptbr.put(PETS_LIST_EMPTY_FILTERED, "Nenhum pet com esses filtros.");
-        ptbr.put(PETS_LIST_GRID, "Grade");
-        ptbr.put(PETS_LIST_GRID_ARIA, "Pets");
-        ptbr.put(PETS_LIST_GRID_EMPTY, "Nenhum pet.");
-        ptbr.put(PETS_LIST_LOAD_FAILED, "N\u00e3o foi poss\u00edvel carregar os pets. {reason}");
-        ptbr.put(PETS_LIST_NEW_PET, "Cadastrar pet");
-        ptbr.put(PETS_LIST_SEARCH_PLACEHOLDER, "Buscar por nome, tutor ou ra\u00e7a (Enter)");
-        ptbr.put(PETS_LIST_SIZE, "Porte");
-        ptbr.put(PETS_LIST_SPECIES_ARIA, "Esp\u00e9cie");
-        ptbr.put(PETS_LIST_VIEW_ARIA, "Modo de exibi\u00e7\u00e3o");
-        ptbr.put(PETS_LIST_WITH_COUNT, "{label} ({qty})");
-        ptbr.put(PETS_LOADING, "Carregando\u2026");
-        ptbr.put(PETS_NEWBORN, "rec\u00e9m-nascido");
-        ptbr.put(PETS_NOTES_ARIA, "Anota\u00e7\u00e3o");
-        ptbr.put(PETS_NOTES_ATTACHMENT, "Anexo {n}");
-        ptbr.put(PETS_NOTES_ATTACHMENTS_EMPTY, "Anexos desta anota\u00e7\u00e3o");
-        ptbr.put(PETS_NOTES_COUNT, "{count, plural, =1 {1 anota\u00e7\u00e3o} other {# anota\u00e7\u00f5es}}");
-        ptbr.put(PETS_NOTES_DROP, "Solte aqui exames (PDF ou imagem), ou clique para escolher.");
-        ptbr.put(PETS_NOTES_LOAD_FAILED, "N\u00e3o foi poss\u00edvel carregar o prontu\u00e1rio. {reason}");
-        ptbr.put(PETS_NOTES_NEW_NOTE, "Nova anota\u00e7\u00e3o");
-        ptbr.put(PETS_NOTES_PLACEHOLDER, "Queixa, exame cl\u00ednico, conduta\u2026");
-        ptbr.put(PETS_NOTES_REMOVE_ATTACHMENT, "Remover {name}");
-        ptbr.put(PETS_NOTES_SAVE, "Gravar anota\u00e7\u00e3o");
-        ptbr.put(PETS_NOTES_SAVING, "Gravando\u2026");
-        ptbr.put(PETS_NOTES_TITLE, "Anota\u00e7\u00f5es");
-        ptbr.put(PETS_PEDIGREE_CHILDREN, "Filhos");
-        ptbr.put(PETS_PEDIGREE_KNOWN, "{count} conhecidos");
-        ptbr.put(PETS_PEDIGREE_LOAD_FAILED, "N\u00e3o foi poss\u00edvel carregar a genealogia. {reason}");
-        ptbr.put(PETS_PEDIGREE_NO_CHILDREN, "nenhum registrado");
-        ptbr.put(PETS_PEDIGREE_NONE_KNOWN, "nenhum ascendente registrado");
-        ptbr.put(PETS_PEDIGREE_ROLES_FATHER, "Pai");
-        ptbr.put(PETS_PEDIGREE_ROLES_FATHER_FATHER, "Av\u00f4 paterno");
-        ptbr.put(PETS_PEDIGREE_ROLES_FATHER_MOTHER, "Av\u00f3 paterna");
-        ptbr.put(PETS_PEDIGREE_ROLES_GREAT_GRANDFATHER, "Bisav\u00f4");
-        ptbr.put(PETS_PEDIGREE_ROLES_GREAT_GRANDMOTHER, "Bisav\u00f3");
-        ptbr.put(PETS_PEDIGREE_ROLES_MOTHER, "M\u00e3e");
-        ptbr.put(PETS_PEDIGREE_ROLES_MOTHER_FATHER, "Av\u00f4 materno");
-        ptbr.put(PETS_PEDIGREE_ROLES_MOTHER_MOTHER, "Av\u00f3 materna");
-        ptbr.put(PETS_PEDIGREE_TITLE, "Ascendentes");
-        ptbr.put(PETS_PEDIGREE_UNKNOWN, "Desconhecido");
-        ptbr.put(PETS_PHOTOS_COUNT, "{count, plural, =0 {Nenhuma foto enviada} =1 {1 foto} other {# fotos}}");
-        ptbr.put(PETS_PHOTOS_DROP, "Solte as fotos aqui, ou clique para escolher (at\u00e9 5 MB cada).");
-        ptbr.put(PETS_PHOTOS_GENERATED, "Retrato gerado (sem foto enviada)");
-        ptbr.put(PETS_PHOTOS_MAIN, "Foto principal");
-        ptbr.put(PETS_PHOTOS_NOT_LOADED, "O pet ainda n\u00e3o foi carregado.");
-        ptbr.put(PETS_PHOTOS_PRINCIPAL, "Principal");
-        ptbr.put(PETS_PHOTOS_REMOVE, "Remover foto");
-        ptbr.put(PETS_PHOTOS_SENT, "Fotos enviadas");
-        ptbr.put(PETS_RECORD_BACK, "Voltar");
-        ptbr.put(PETS_RECORD_LOAD_FAILED, "N\u00e3o foi poss\u00edvel carregar o pet. {reason}");
-        ptbr.put(PETS_RECORD_NEUTERED, "castrado");
-        ptbr.put(PETS_RECORD_NEW_PET, "Novo pet");
-        ptbr.put(PETS_RECORD_NOT_FOUND, "Este pet n\u00e3o existe (talvez tenha sido exclu\u00eddo).");
-        ptbr.put(PETS_RECORD_OWNER, "Tutor");
-        ptbr.put(PETS_RECORD_PET, "Pet");
-        ptbr.put(PETS_RECORD_SIZE, "porte {size}");
-        ptbr.put(PETS_RECORD_TABS_DATA, "Dados");
-        ptbr.put(PETS_RECORD_TABS_MEDICAL_NOTES, "Prontu\u00e1rio");
-        ptbr.put(PETS_RECORD_TABS_PEDIGREE, "Genealogia");
-        ptbr.put(PETS_RECORD_TABS_PHOTOS, "Fotos");
-        ptbr.put(PETS_RECORD_TABS_SUMMARY, "Resumo");
-        ptbr.put(PETS_RECORD_TABS_VACCINES, "Vacinas");
-        ptbr.put(PETS_RECORD_TABS_WEIGHT, "Peso");
-        ptbr.put(PETS_RECORD_TABS_ARIA, "Se\u00e7\u00f5es da ficha do pet");
-        ptbr.put(PETS_RETRY, "Tentar de novo");
-        ptbr.put(PETS_SAVING, "Salvando\u2026");
-        ptbr.put(PETS_SENDING, "Enviando\u2026");
-        ptbr.put(PETS_SEXES_F, "F\u00eamea");
-        ptbr.put(PETS_SEXES_M, "Macho");
-        ptbr.put(PETS_SIZE_CODES_L, "G");
-        ptbr.put(PETS_SIZE_CODES_M, "M");
-        ptbr.put(PETS_SIZE_CODES_S, "P");
-        ptbr.put(PETS_SIZE_CODES_XL, "GG");
-        ptbr.put(PETS_SIZES_L, "Grande");
-        ptbr.put(PETS_SIZES_M, "M\u00e9dio");
-        ptbr.put(PETS_SIZES_S, "Pequeno");
-        ptbr.put(PETS_SIZES_XL, "Gigante");
-        ptbr.put(PETS_SPECIES_BIRD, "Ave");
-        ptbr.put(PETS_SPECIES_CAT, "Gato");
-        ptbr.put(PETS_SPECIES_DOG, "C\u00e3o");
-        ptbr.put(PETS_SPECIES_FISH, "Peixe");
-        ptbr.put(PETS_SPECIES_REPTILE, "R\u00e9ptil");
-        ptbr.put(PETS_SPECIES_RODENT, "Roedores e coelhos");
-        ptbr.put(PETS_SRD, "SRD");
-        ptbr.put(PETS_SUMMARY_LABELS_ALLERGIES, "Alergias");
-        ptbr.put(PETS_SUMMARY_LABELS_BIRTH, "Nascimento");
-        ptbr.put(PETS_SUMMARY_LABELS_BREED, "Ra\u00e7a");
-        ptbr.put(PETS_SUMMARY_LABELS_COAT, "Pelagem");
-        ptbr.put(PETS_SUMMARY_LABELS_OWNER, "Tutor");
-        ptbr.put(PETS_SUMMARY_LABELS_SEX, "Sexo");
-        ptbr.put(PETS_SUMMARY_LABELS_SIZE, "Porte");
-        ptbr.put(PETS_SUMMARY_LABELS_SPECIES, "Esp\u00e9cie");
-        ptbr.put(PETS_SUMMARY_LABELS_WEIGHT, "Peso");
-        ptbr.put(PETS_SUMMARY_NEUTERED, " (castrado)");
-        ptbr.put(PETS_SUMMARY_NEXT, "Pr\u00f3xima vacina: ");
-        ptbr.put(PETS_SUMMARY_NEXT_AT, "{name} em {date}");
-        ptbr.put(PETS_SUMMARY_NO_ALLERGIES, "nenhuma informada");
-        ptbr.put(PETS_SUMMARY_NO_BREED, "Sem ra\u00e7a definida");
-        ptbr.put(PETS_SUMMARY_NO_PENDING, "nenhuma dose pendente");
-        ptbr.put(PETS_SUMMARY_NO_VACCINES, "sem vacinas registradas");
-        ptbr.put(PETS_SUMMARY_NO_WEIGHT, "sem pesagem");
-        ptbr.put(PETS_SUMMARY_OVERDUE, "Vacina vencida: ");
-        ptbr.put(PETS_SUMMARY_PHOTO_OF, "Foto de {name}");
-        ptbr.put(PETS_SUMMARY_UNKNOWN, "desconhecido");
-        ptbr.put(PETS_SUMMARY_VACCINES_FAILED, "n\u00e3o foi poss\u00edvel consultar as vacinas");
-        ptbr.put(PETS_SUMMARY_WEIGHT_AT, "{weight} em {date}");
-        ptbr.put(PETS_TITLE, "Pets");
-        ptbr.put(PETS_VACCINES_ADD, "Incluir vacina");
-        ptbr.put(PETS_VACCINES_APPLY, "Aplicar");
-        ptbr.put(PETS_VACCINES_COLUMNS_BATCH, "Lote");
-        ptbr.put(PETS_VACCINES_COLUMNS_DATE, "Aplica\u00e7\u00e3o");
-        ptbr.put(PETS_VACCINES_COLUMNS_NAME, "Vacina");
-        ptbr.put(PETS_VACCINES_COLUMNS_NEXT, "Pr\u00f3xima dose");
-        ptbr.put(PETS_VACCINES_COLUMNS_STATUS, "Situa\u00e7\u00e3o");
-        ptbr.put(PETS_VACCINES_COUNT, "{count, plural, =1 {1 vacina} other {# vacinas}}");
-        ptbr.put(PETS_VACCINES_DATE_REQUIRED, "Informe a data da aplica\u00e7\u00e3o.");
-        ptbr.put(PETS_VACCINES_EDIT, "Alterar {name}");
-        ptbr.put(PETS_VACCINES_EMPTY, "Nenhuma vacina registrada.");
-        ptbr.put(PETS_VACCINES_GRID_ARIA, "Vacinas");
-        ptbr.put(PETS_VACCINES_HINT, "Inclua com \"Incluir vacina\"; altere com o l\u00e1pis. A carteira s\u00f3 \u00e9 gravada em \"Salvar carteira\".");
-        ptbr.put(PETS_VACCINES_INCLUDE, "Incluir");
-        ptbr.put(PETS_VACCINES_LOAD_FAILED, "N\u00e3o foi poss\u00edvel carregar as vacinas. {reason}");
-        ptbr.put(PETS_VACCINES_NAME_REQUIRED, "Informe a vacina.");
-        ptbr.put(PETS_VACCINES_NEXT_BEFORE, "A pr\u00f3xima dose n\u00e3o pode ser antes da aplica\u00e7\u00e3o.");
-        ptbr.put(PETS_VACCINES_OVERDUE, "{count, plural, =1 {1 dose vencida} other {# doses vencidas}}");
-        ptbr.put(PETS_VACCINES_REMOVE, "Excluir {name}");
-        ptbr.put(PETS_VACCINES_SAVE, "Salvar carteira");
-        ptbr.put(PETS_VACCINES_STATUS_DUE_SOON, "Dose pr\u00f3xima");
-        ptbr.put(PETS_VACCINES_STATUS_NO_BOOSTER, "Sem refor\u00e7o");
-        ptbr.put(PETS_VACCINES_STATUS_OVERDUE, "Dose vencida");
-        ptbr.put(PETS_VACCINES_STATUS_UP_TO_DATE, "Em dia");
-        ptbr.put(PETS_VACCINES_STATUS_AT, "{status} ({date})");
-        ptbr.put(PETS_WEIGHT_CHART_ARIA, "Evolu\u00e7\u00e3o do peso");
-        ptbr.put(PETS_WEIGHT_COLUMNS_DATE, "Data");
-        ptbr.put(PETS_WEIGHT_COLUMNS_DELTA, "Varia\u00e7\u00e3o");
-        ptbr.put(PETS_WEIGHT_COLUMNS_WEIGHT, "Peso");
-        ptbr.put(PETS_WEIGHT_CURRENT, "Peso atual: ");
-        ptbr.put(PETS_WEIGHT_CURRENT_NONE, "Sem pesagens");
-        ptbr.put(PETS_WEIGHT_DATE, "Data");
-        ptbr.put(PETS_WEIGHT_DATE_REQUIRED, "Informe a data.");
-        ptbr.put(PETS_WEIGHT_EMPTY, "Nenhuma pesagem.");
-        ptbr.put(PETS_WEIGHT_GRID_ARIA, "Pesagens");
-        ptbr.put(PETS_WEIGHT_KG, "Peso (kg)");
-        ptbr.put(PETS_WEIGHT_KG_INVALID, "Peso em quilos, entre 0 e 200 (ex.: 12,5).");
-        ptbr.put(PETS_WEIGHT_KG_PLACEHOLDER, "ex.: 12,5");
-        ptbr.put(PETS_WEIGHT_KG_REQUIRED, "Informe o peso.");
-        ptbr.put(PETS_WEIGHT_NEW_TITLE, "Nova pesagem");
-        ptbr.put(PETS_WEIGHT_NONE, "Sem pesagens ainda.");
-        ptbr.put(PETS_WEIGHT_REGISTER, "Registrar pesagem");
-        ptbr.put(PETS_WEIGHT_REGISTERING, "Registrando\u2026");
-        ptbr.put(PETS_WEIGHT_REMOVE, "Excluir pesagem de {date}");
-        ptbr.put(PETS_WEIGHT_SERIES, "Peso");
-        ptbr.put(POS_ADD, "P\u00f4r");
-        ptbr.put(POS_ALREADY_CLOSED, "A venda n\u00ba {id} j\u00e1 est\u00e1 {status}. Comece uma nova venda.");
-        ptbr.put(POS_CART, "Carrinho");
-        ptbr.put(POS_CART_EMPTY, "Busque um item ou use um atalho.");
-        ptbr.put(POS_CHECKOUT, "Receber pagamento");
-        ptbr.put(POS_COL_DISCOUNT, "Desconto (R$)");
-        ptbr.put(POS_COL_ITEM, "Item");
-        ptbr.put(POS_COL_KIND, "Tipo");
-        ptbr.put(POS_COL_PRICE, "Pre\u00e7o");
-        ptbr.put(POS_COL_QTY, "Qtd.");
-        ptbr.put(POS_COL_SUBTOTAL, "Subtotal");
-        ptbr.put(POS_CUSTOMER, "Cliente: {name}");
-        ptbr.put(POS_DISCARD, "Descartar");
-        ptbr.put(POS_DISCARD_FAILED, "N\u00e3o foi poss\u00edvel descartar: {message}");
-        ptbr.put(POS_DISCARD_TEXT, "Os itens do carrinho ser\u00e3o perdidos.");
-        ptbr.put(POS_DISCARD_TITLE, "Descartar a venda?");
-        ptbr.put(POS_DISCOUNT_OF, "Desconto de {name}");
-        ptbr.put(POS_DISCOUNT_TOO_BIG, "O desconto de \"{name}\" passa do valor do item.");
-        ptbr.put(POS_DISCOUNTS, "Descontos");
-        ptbr.put(POS_EMPTY_CART, "Carrinho vazio");
-        ptbr.put(POS_GROSS, "Bruto");
-        ptbr.put(POS_IN_STOCK, "{count} em estoque");
-        ptbr.put(POS_ITEMS, "{count, plural, =1 {# item} other {# itens}}");
-        ptbr.put(POS_ITEMS_CARD, "Itens");
-        ptbr.put(POS_KEEP, "Manter");
-        ptbr.put(POS_NEW_SALE, "Nova venda");
-        ptbr.put(POS_NO_CUSTOMER, "Sem cliente identificado");
-        ptbr.put(POS_NO_STOCK, "sem estoque");
-        ptbr.put(POS_NOTHING_FOUND, "Nada encontrado.");
-        ptbr.put(POS_OUT_OF_STOCK, "\"{name}\" est\u00e1 sem estoque nesta unidade.");
-        ptbr.put(POS_PAYMENT_AUTH_CARD, "Autorizando {amount} no cart\u00e3o");
-        ptbr.put(POS_PAYMENT_AUTH_OTHER, "Registrando o pagamento de {amount}");
-        ptbr.put(POS_PAYMENT_BACK, "Voltar ao carrinho");
-        ptbr.put(POS_PAYMENT_CHANGE, "Troco: {amount}");
-        ptbr.put(POS_PAYMENT_CHOOSE_METHOD, "Escolha a forma de pagamento.");
-        ptbr.put(POS_PAYMENT_CONFIRM, "Confirmar pagamento");
-        ptbr.put(POS_PAYMENT_CONFIRMING, "Confirmando a transa\u00e7\u00e3o\u2026");
-        ptbr.put(POS_PAYMENT_CONNECTING, "Conectando \u00e0 operadora\u2026");
-        ptbr.put(POS_PAYMENT_INFORM_RECEIVED, "Informe o valor recebido.");
-        ptbr.put(POS_PAYMENT_INSTALLMENT, "{count}x de {amount} sem juros");
-        ptbr.put(POS_PAYMENT_INSTALLMENTS, "Parcelas");
-        ptbr.put(POS_PAYMENT_LOADING, "Carregando\u2026");
-        ptbr.put(POS_PAYMENT_METHOD, "Forma");
-        ptbr.put(POS_PAYMENT_MISSING, "Faltam {amount}");
-        ptbr.put(POS_PAYMENT_NEEDS_CUSTOMER, "Venda fiado exige o cliente: identifique-o no PDV.");
-        ptbr.put(POS_PAYMENT_NO_SALE, "N\u00e3o h\u00e1 venda em aberto para receber. Volte ao PDV e adicione os itens.");
-        ptbr.put(POS_PAYMENT_NOT_RECEIVABLE, "A venda n\u00ba {id} est\u00e1 {status}: n\u00e3o h\u00e1 o que receber.");
-        ptbr.put(POS_PAYMENT_RECEIVED, "Valor recebido (R$)");
-        ptbr.put(POS_PAYMENT_RECEIVED_LESS, "O valor recebido \u00e9 menor que o total.");
-        ptbr.put(POS_PAYMENT_RECEIVED_PLACEHOLDER, "0,00");
-        ptbr.put(POS_PAYMENT_TITLE, "Pagamento");
-        ptbr.put(POS_PAYMENT_UP_FRONT, "\u00c0 vista \u00b7 {total}");
-        ptbr.put(POS_PAYMENT_WAITING, "Aguardando autoriza\u00e7\u00e3o\u2026");
-        ptbr.put(POS_QUANTITY_OF, "Quantidade de {name}");
-        ptbr.put(POS_RECEIPT_GENERATING, "Gerando o recibo\u2026");
-        ptbr.put(POS_RECEIPT_NEW_SALE, "Nova venda");
-        ptbr.put(POS_RECEIPT_NO_SALE, "Nenhuma venda indicada no endere\u00e7o.");
-        ptbr.put(POS_RECEIPT_PRINT, "Imprimir");
-        ptbr.put(POS_RECEIPT_TITLE, "Recibo");
-        ptbr.put(POS_RECEIPT_TITLE_OF, "Recibo da venda n\u00ba {id}");
-        ptbr.put(POS_REMOVE_OF, "Tirar {name}");
-        ptbr.put(POS_RETRY, "Tentar de novo");
-        ptbr.put(POS_SALE_NUMBER, "Venda n\u00ba {id}");
-        ptbr.put(POS_SEARCH_FAILED, "Busca falhou: {message}");
-        ptbr.put(POS_SEARCH_LABEL, "Buscar produto ou servi\u00e7o (F2)");
-        ptbr.put(POS_SEARCH_PLACEHOLDER, "Nome, SKU\u2026");
-        ptbr.put(POS_SERVICE_DETAIL, "Servi\u00e7o \u00b7 {minutes} min \u00b7 porte {size}");
-        ptbr.put(POS_SHORTCUTS, "Atalhos de servi\u00e7o");
-        ptbr.put(POS_SIZE, "Porte");
-        ptbr.put(POS_TOTAL, "Total");
-        ptbr.put(PRODUCTS_ACTIVE, "Ativo");
-        ptbr.put(PRODUCTS_CATEGORIES_ADD_CHILD, "Nova subcategoria");
-        ptbr.put(PRODUCTS_CATEGORIES_ADD_ROOT, "+ Categoria de primeiro n\u00edvel");
-        ptbr.put(PRODUCTS_CATEGORIES_ALREADY_RELATED, "\u201c{from}\u201d j\u00e1 tem rela\u00e7\u00e3o com \u201c{to}\u201d.");
-        ptbr.put(PRODUCTS_CATEGORIES_ARRANGE, "Organizar em \u00e1rvore");
-        ptbr.put(PRODUCTS_CATEGORIES_ATTRIBUTES, "Atributos");
-        ptbr.put(PRODUCTS_CATEGORIES_ATTRIBUTES_HINT, "Um por linha (ex.: peso, sabor).");
-        ptbr.put(PRODUCTS_CATEGORIES_ATTRIBUTES_OF, "Atributos: {list}");
-        ptbr.put(PRODUCTS_CATEGORIES_BACK, "Voltar");
-        ptbr.put(PRODUCTS_CATEGORIES_CANNOT_DELETE, "N\u00e3o \u00e9 poss\u00edvel excluir \u201c{name}\u201d. {hint}");
-        ptbr.put(PRODUCTS_CATEGORIES_CLEAN, "Modelo do cat\u00e1logo");
-        ptbr.put(PRODUCTS_CATEGORIES_CONTAINS, "cont\u00e9m");
-        ptbr.put(PRODUCTS_CATEGORIES_DELETE, "Excluir");
-        ptbr.put(PRODUCTS_CATEGORIES_DIRTY, "Modelo com altera\u00e7\u00f5es n\u00e3o gravadas");
-        ptbr.put(PRODUCTS_CATEGORIES_DISCARD, "Descartar");
-        ptbr.put(PRODUCTS_CATEGORIES_FOCUS, "Categoria em foco");
-        ptbr.put(PRODUCTS_CATEGORIES_FOCUS_LABEL, "{name} \u00b7 {count}");
-        ptbr.put(PRODUCTS_CATEGORIES_GRAPH, "Grafo das categorias");
-        ptbr.put(PRODUCTS_CATEGORIES_GRAPH_HINT, "Com \"Ligar\" ativo, arraste de uma categoria at\u00e9 outra para relacion\u00e1-las; sem ele, arrastar move. Duplo clique renomeia; bot\u00e3o direito abre o menu.");
-        ptbr.put(PRODUCTS_CATEGORIES_GRAPH_VIEWS, "O que o grafo mostra");
-        ptbr.put(PRODUCTS_CATEGORIES_HINT_CHILDREN, "Tem subcategorias: exclua-as antes.");
-        ptbr.put(PRODUCTS_CATEGORIES_HINT_PRODUCTS, "Tem produtos: mude-os de categoria antes.");
-        ptbr.put(PRODUCTS_CATEGORIES_LOAD_FAILED, "N\u00e3o foi poss\u00edvel carregar as categorias.");
-        ptbr.put(PRODUCTS_CATEGORIES_MENU_ADD_CHILD, "Nova subcategoria");
-        ptbr.put(PRODUCTS_CATEGORIES_MENU_DELETE, "Excluir");
-        ptbr.put(PRODUCTS_CATEGORIES_MENU_FOCUS, "P\u00f4r em foco");
-        ptbr.put(PRODUCTS_CATEGORIES_MENU_PRODUCTS, "Ver os produtos");
-        ptbr.put(PRODUCTS_CATEGORIES_NAME, "Nome");
-        ptbr.put(PRODUCTS_CATEGORIES_NEW_CATEGORY, "Nova categoria");
-        ptbr.put(PRODUCTS_CATEGORIES_NO_FOCUS, "Nenhuma categoria em foco");
-        ptbr.put(PRODUCTS_CATEGORIES_NO_NAME, "(sem nome)");
-        ptbr.put(PRODUCTS_CATEGORIES_NO_RELATIONS, "Nenhuma. No grafo, ative \"Ligar\" e arraste de uma categoria at\u00e9 outra.");
-        ptbr.put(PRODUCTS_CATEGORIES_PARENT, "Dentro de");
-        ptbr.put(PRODUCTS_CATEGORIES_RELATION_CREATED, "Rela\u00e7\u00e3o criada: {from} {relation} {to}.");
-        ptbr.put(PRODUCTS_CATEGORIES_RELATIONS_COMPATIBLE_WITH, "compat\u00edvel com");
-        ptbr.put(PRODUCTS_CATEGORIES_RELATIONS_IS_A, "\u00e9 um");
-        ptbr.put(PRODUCTS_CATEGORIES_RELATIONS_TITLE, "Rela\u00e7\u00f5es");
-        ptbr.put(PRODUCTS_CATEGORIES_REMOVE_RELATION, "Tirar a rela\u00e7\u00e3o {label}");
-        ptbr.put(PRODUCTS_CATEGORIES_SAVE, "Gravar modelo");
-        ptbr.put(PRODUCTS_CATEGORIES_SAVED, "Modelo de categorias gravado.");
-        ptbr.put(PRODUCTS_CATEGORIES_SAVING, "Gravando\u2026");
-        ptbr.put(PRODUCTS_CATEGORIES_SHOW_PRODUCTS, "Ver produtos");
-        ptbr.put(PRODUCTS_CATEGORIES_TITLE, "Categorias");
-        ptbr.put(PRODUCTS_CATEGORIES_TOP_LEVEL, "(primeiro n\u00edvel)");
-        ptbr.put(PRODUCTS_CATEGORIES_TREE, "\u00c1rvore");
-        ptbr.put(PRODUCTS_CATEGORIES_UNNAMED, "H\u00e1 categoria sem nome.");
-        ptbr.put(PRODUCTS_CATEGORIES_VIEWS_ALL, "Cat\u00e1logo inteiro");
-        ptbr.put(PRODUCTS_CATEGORIES_VIEWS_BRANCH, "Ramo em foco");
-        ptbr.put(PRODUCTS_COL_BATCH, "Lote");
-        ptbr.put(PRODUCTS_COL_CATEGORY, "Categoria");
-        ptbr.put(PRODUCTS_COL_EXPIRES, "Validade");
-        ptbr.put(PRODUCTS_COL_MINIMUM, "M\u00ednimo");
-        ptbr.put(PRODUCTS_COL_PRICE, "Pre\u00e7o");
-        ptbr.put(PRODUCTS_COL_PRODUCT, "Produto");
-        ptbr.put(PRODUCTS_COL_QUANTITY, "Quantidade");
-        ptbr.put(PRODUCTS_COL_SKU, "SKU");
-        ptbr.put(PRODUCTS_COL_STATUS, "Situa\u00e7\u00e3o");
-        ptbr.put(PRODUCTS_COL_STOCK, "Estoque");
-        ptbr.put(PRODUCTS_COL_SUPPLIER, "Fornecedor");
-        ptbr.put(PRODUCTS_COL_UNIT, "Unidade");
-        ptbr.put(PRODUCTS_COUNT, "{count, plural, =1 {1 produto} other {{qty} produtos}}");
-        ptbr.put(PRODUCTS_DETAIL_ACTIVE_CHECK, "Ativo (aparece no PDV)");
-        ptbr.put(PRODUCTS_DETAIL_BACK, "Voltar");
-        ptbr.put(PRODUCTS_DETAIL_CATEGORY, "Categoria");
-        ptbr.put(PRODUCTS_DETAIL_CATEGORY_REQUIRED, "Escolha a categoria.");
-        ptbr.put(PRODUCTS_DETAIL_CHECK_FIELDS, "Confira os campos destacados.");
-        ptbr.put(PRODUCTS_DETAIL_CHOOSE, "Escolha");
-        ptbr.put(PRODUCTS_DETAIL_CONFIRM_TEXT, "\u201c{name}\u201d sai do cat\u00e1logo. As vendas antigas continuam com o nome dele.");
-        ptbr.put(PRODUCTS_DETAIL_CONFIRM_TITLE, "Excluir o produto?");
-        ptbr.put(PRODUCTS_DETAIL_COST, "Custo (R$)");
-        ptbr.put(PRODUCTS_DETAIL_COST_REQUIRED, "Informe o custo.");
-        ptbr.put(PRODUCTS_DETAIL_CREATED, "Produto inclu\u00eddo com o c\u00f3digo {sku}.");
-        ptbr.put(PRODUCTS_DETAIL_DEACTIVATED, "O produto j\u00e1 foi vendido: foi desativado em vez de exclu\u00eddo.");
-        ptbr.put(PRODUCTS_DETAIL_DELETE, "Excluir");
-        ptbr.put(PRODUCTS_DETAIL_DISCARD, "Descartar");
-        ptbr.put(PRODUCTS_DETAIL_EAN, "EAN");
-        ptbr.put(PRODUCTS_DETAIL_EAN_INVALID, "EAN-13 inv\u00e1lido (13 d\u00edgitos, com o verificador).");
-        ptbr.put(PRODUCTS_DETAIL_EAN_PLACEHOLDER, "13 d\u00edgitos");
-        ptbr.put(PRODUCTS_DETAIL_KEEP, "Manter");
-        ptbr.put(PRODUCTS_DETAIL_LEVELS, "Estoque por unidade");
-        ptbr.put(PRODUCTS_DETAIL_MARGIN, "Margem");
-        ptbr.put(PRODUCTS_DETAIL_MONEY_PLACEHOLDER, "0,00");
-        ptbr.put(PRODUCTS_DETAIL_MOVE_STOCK, "Movimentar estoque");
-        ptbr.put(PRODUCTS_DETAIL_NAME, "Nome");
-        ptbr.put(PRODUCTS_DETAIL_NAME_REQUIRED, "Informe o nome.");
-        ptbr.put(PRODUCTS_DETAIL_NEW_PRODUCT, "Novo produto");
-        ptbr.put(PRODUCTS_DETAIL_NO_LEVELS, "Sem estoque registrado.");
-        ptbr.put(PRODUCTS_DETAIL_NOT_FOUND, "O produto {id} n\u00e3o existe (ou foi exclu\u00eddo).");
-        ptbr.put(PRODUCTS_DETAIL_OPEN_FAILED, "N\u00e3o foi poss\u00edvel abrir o produto.");
-        ptbr.put(PRODUCTS_DETAIL_PRICE, "Pre\u00e7o (R$)");
-        ptbr.put(PRODUCTS_DETAIL_PRICE_REQUIRED, "Informe o pre\u00e7o.");
-        ptbr.put(PRODUCTS_DETAIL_PRODUCT, "Produto");
-        ptbr.put(PRODUCTS_DETAIL_SAVE, "Gravar");
-        ptbr.put(PRODUCTS_DETAIL_SAVED, "Altera\u00e7\u00f5es gravadas.");
-        ptbr.put(PRODUCTS_DETAIL_SAVING, "Gravando\u2026");
-        ptbr.put(PRODUCTS_DETAIL_SECTIONS, "Se\u00e7\u00f5es do produto");
-        ptbr.put(PRODUCTS_DETAIL_STOCK_SUMMARY, "{qty} em estoque \u00b7 {status}");
-        ptbr.put(PRODUCTS_DETAIL_SUPPLIER, "Fornecedor");
-        ptbr.put(PRODUCTS_DETAIL_SUPPLIER_REQUIRED, "Escolha o fornecedor.");
-        ptbr.put(PRODUCTS_DETAIL_TABS_DATA, "Dados");
-        ptbr.put(PRODUCTS_DETAIL_TABS_STOCK, "Estoque por unidade");
-        ptbr.put(PRODUCTS_DETAIL_TAGS, "Tags");
-        ptbr.put(PRODUCTS_DETAIL_TAGS_HINT, "Separadas por v\u00edrgula (caes, premium).");
-        ptbr.put(PRODUCTS_IMPORT_ANOTHER, "Outra planilha");
-        ptbr.put(PRODUCTS_IMPORT_CANCELLED, "Importa\u00e7\u00e3o interrompida: nada do que ela fez foi gravado.");
-        ptbr.put(PRODUCTS_IMPORT_CLOSE_STOPS, "Fechar interrompe a importa\u00e7\u00e3o, e nada do que ela fez \u00e9 gravado.");
-        ptbr.put(PRODUCTS_IMPORT_COLUMNS_CATEGORY, "id de uma categoria final");
-        ptbr.put(PRODUCTS_IMPORT_COLUMNS_COST, "em reais; vazio: 60% do pre\u00e7o");
-        ptbr.put(PRODUCTS_IMPORT_COLUMNS_EAN, "EAN-13 v\u00e1lido");
-        ptbr.put(PRODUCTS_IMPORT_COLUMNS_NAME, "at\u00e9 120 caracteres");
-        ptbr.put(PRODUCTS_IMPORT_COLUMNS_PRICE, "em reais (12,90)");
-        ptbr.put(PRODUCTS_IMPORT_COLUMNS_SKU, "c\u00f3digo existente: altera o produto; vazio: inclui");
-        ptbr.put(PRODUCTS_IMPORT_COLUMNS_SUPPLIER, "id do fornecedor");
-        ptbr.put(PRODUCTS_IMPORT_COLUMNS_TAGS, "separadas por | (caes|premium)");
-        ptbr.put(PRODUCTS_IMPORT_CREATED, "{count, plural, =1 {# inclu\u00eddo} other {# inclu\u00eddos}}");
-        ptbr.put(PRODUCTS_IMPORT_DROP, "Solte a planilha aqui, ou clique para escolher");
-        ptbr.put(PRODUCTS_IMPORT_IMPORTING, "Importando {file}: {progress}%");
-        ptbr.put(PRODUCTS_IMPORT_INTRO, "A planilha \u00e9 um CSV (separado por ponto e v\u00edrgula ou v\u00edrgula), com uma linha de t\u00edtulos e estas colunas:");
-        ptbr.put(PRODUCTS_IMPORT_KEEP_IMPORTING, "Fechar e deixar importando");
-        ptbr.put(PRODUCTS_IMPORT_LINE, "Linha {line}");
-        ptbr.put(PRODUCTS_IMPORT_NOT_FINISHED, "A importa\u00e7\u00e3o n\u00e3o terminou.");
-        ptbr.put(PRODUCTS_IMPORT_REJECTED, "{count, plural, =1 {# linha recusada} other {# linhas recusadas}}");
-        ptbr.put(PRODUCTS_IMPORT_REJECTED_TITLE, "Linhas recusadas");
-        ptbr.put(PRODUCTS_IMPORT_SEND_FAILED, "N\u00e3o foi poss\u00edvel enviar a planilha.");
-        ptbr.put(PRODUCTS_IMPORT_SENDING, "Enviando {file}\u2026");
-        ptbr.put(PRODUCTS_IMPORT_STOP, "Interromper a importa\u00e7\u00e3o");
-        ptbr.put(PRODUCTS_IMPORT_STOPPED, "Acompanhamento interrompido: a importa\u00e7\u00e3o continua no servidor. A lista ser\u00e1 atualizada.");
-        ptbr.put(PRODUCTS_IMPORT_TEMPLATE, "Baixar modelo");
-        ptbr.put(PRODUCTS_IMPORT_TEMPLATE_FILE, "modelo-produtos.csv");
-        ptbr.put(PRODUCTS_IMPORT_TITLE, "Importar produtos de planilha");
-        ptbr.put(PRODUCTS_IMPORT_UPDATED, "{count, plural, =1 {# alterado} other {# alterados}}");
-        ptbr.put(PRODUCTS_IMPORT_WATCH_FAILED, "N\u00e3o foi poss\u00edvel acompanhar a importa\u00e7\u00e3o.");
-        ptbr.put(PRODUCTS_INACTIVE, "Inativo");
-        ptbr.put(PRODUCTS_LIST_ACTIVE_FILTERS, "Filtros em uso");
-        ptbr.put(PRODUCTS_LIST_ADVANCED, "Filtros avan\u00e7ados");
-        ptbr.put(PRODUCTS_LIST_ALL, "Todos");
-        ptbr.put(PRODUCTS_LIST_ALL_CATEGORIES, "Todas as categorias");
-        ptbr.put(PRODUCTS_LIST_CATEGORIES, "Categorias");
-        ptbr.put(PRODUCTS_LIST_CATEGORY_FILTER, "Categoria {id}");
-        ptbr.put(PRODUCTS_LIST_CLEAR_FILTERS, "Limpar filtros");
-        ptbr.put(PRODUCTS_LIST_EMPTY, "Nenhum produto com esses filtros.");
-        ptbr.put(PRODUCTS_LIST_IMPORT, "Importar planilha");
-        ptbr.put(PRODUCTS_LIST_LOAD_FAILED, "N\u00e3o foi poss\u00edvel carregar os produtos.");
-        ptbr.put(PRODUCTS_LIST_LOOKUPS_FAILED, "N\u00e3o foi poss\u00edvel carregar as categorias e as tags.");
-        ptbr.put(PRODUCTS_LIST_NAME_FILTER, "Nome: {value}");
-        ptbr.put(PRODUCTS_LIST_NEW_PRODUCT, "Novo produto");
-        ptbr.put(PRODUCTS_LIST_PAGE_SIZE, "Linhas por p\u00e1gina");
-        ptbr.put(PRODUCTS_LIST_PER_PAGE, "{count} por p\u00e1gina");
-        ptbr.put(PRODUCTS_LIST_PRICE, "Pre\u00e7o (R$)");
-        ptbr.put(PRODUCTS_LIST_PRICE_BUCKETS, "Faixas de pre\u00e7o");
-        ptbr.put(PRODUCTS_LIST_PRICE_UP_TO, "At\u00e9 {max}");
-        ptbr.put(PRODUCTS_LIST_REMOVE_FILTER, "Tirar o filtro {label}");
-        ptbr.put(PRODUCTS_LIST_SEARCH, "Buscar");
-        ptbr.put(PRODUCTS_LIST_SEARCH_PLACEHOLDER, "Nome, SKU ou EAN");
-        ptbr.put(PRODUCTS_LIST_SKU_FILTER, "SKU: {value}");
-        ptbr.put(PRODUCTS_LIST_STOCK, "Estoque");
-        ptbr.put(PRODUCTS_LIST_STOCK_FILTER, "Estoque: {label}");
-        ptbr.put(PRODUCTS_LIST_SUGGESTION_NAME, "Nome");
-        ptbr.put(PRODUCTS_LIST_SUGGESTION_SKU, "SKU");
-        ptbr.put(PRODUCTS_LIST_SUGGESTIONS, "Sugest\u00f5es");
-        ptbr.put(PRODUCTS_LIST_TAG_NONE, "Nenhum produto com os outros filtros");
-        ptbr.put(PRODUCTS_LIST_TAGS, "Tags");
-        ptbr.put(PRODUCTS_LIST_UNIT_STOCK, " \u00b7 estoque da unidade {name}");
-        ptbr.put(PRODUCTS_LIST_WITH_COUNT, "{label} ({qty})");
-        ptbr.put(PRODUCTS_STOCK_FILTERS_ALERT, "Com alerta (baixo ou zerado)");
-        ptbr.put(PRODUCTS_STOCK_FILTERS_LOW, "Abaixo do m\u00ednimo");
-        ptbr.put(PRODUCTS_STOCK_FILTERS_OK, "Em dia");
-        ptbr.put(PRODUCTS_STOCK_FILTERS_OUT_OF_STOCK, "Zerado");
-        ptbr.put(PRODUCTS_STOCK_STATUS_LOW, "Baixo");
-        ptbr.put(PRODUCTS_STOCK_STATUS_OK, "Em dia");
-        ptbr.put(PRODUCTS_STOCK_STATUS_OUT_OF_STOCK, "Zerado");
-        ptbr.put(PRODUCTS_TAG_COUNT, "{qty} produtos");
-        ptbr.put(PRODUCTS_TAGS_ADULTO, "Adulto");
-        ptbr.put(PRODUCTS_TAGS_AVES, "Aves");
-        ptbr.put(PRODUCTS_TAGS_CAES, "C\u00e3es");
-        ptbr.put(PRODUCTS_TAGS_CASTRADOS, "Castrados");
-        ptbr.put(PRODUCTS_TAGS_ECO, "Sustent\u00e1vel");
-        ptbr.put(PRODUCTS_TAGS_FILHOTE, "Filhote");
-        ptbr.put(PRODUCTS_TAGS_GATOS, "Gatos");
-        ptbr.put(PRODUCTS_TAGS_GRAIN_FREE, "Grain free");
-        ptbr.put(PRODUCTS_TAGS_HIPOALERGENICO, "Hipoalerg\u00eanico");
-        ptbr.put(PRODUCTS_TAGS_IMPORTADO, "Importado");
-        ptbr.put(PRODUCTS_TAGS_LANCAMENTO, "Lan\u00e7amento");
-        ptbr.put(PRODUCTS_TAGS_NATURAL, "Natural");
-        ptbr.put(PRODUCTS_TAGS_PEIXES, "Peixes");
-        ptbr.put(PRODUCTS_TAGS_PREMIUM, "Premium");
-        ptbr.put(PRODUCTS_TAGS_PROMOCAO, "Promo\u00e7\u00e3o");
-        ptbr.put(PRODUCTS_TAGS_REPTEIS, "R\u00e9pteis");
-        ptbr.put(PRODUCTS_TAGS_ROEDORES, "Roedores");
-        ptbr.put(PRODUCTS_TAGS_SEM_CORANTES, "Sem corantes");
-        ptbr.put(PRODUCTS_TAGS_SENIOR, "S\u00eanior");
-        ptbr.put(PRODUCTS_TAGS_SUPER_PREMIUM, "Super premium");
-        ptbr.put(PRODUCTS_TITLE, "Produtos");
-        ptbr.put(PROFILES_CASHIER, "Caixa");
-        ptbr.put(PROFILES_GROOMER, "Banho e tosa");
-        ptbr.put(PROFILES_MANAGER, "Gerente");
-        ptbr.put(PROFILES_RECEPTIONIST, "Recep\u00e7\u00e3o");
-        ptbr.put(PROFILES_VETERINARIAN, "Veterin\u00e1rio");
-        ptbr.put(RECEIPT_CANCELLED, "VENDA CANCELADA");
-        ptbr.put(RECEIPT_CUSTOMER, "Cliente: {name}");
-        ptbr.put(RECEIPT_DISCOUNT, "Desc.");
-        ptbr.put(RECEIPT_ITEM, "Item");
-        ptbr.put(RECEIPT_METHODS_CASH, "Dinheiro");
-        ptbr.put(RECEIPT_METHODS_CREDIT, "Cart\u00e3o de cr\u00e9dito");
-        ptbr.put(RECEIPT_METHODS_DEBIT, "Cart\u00e3o de d\u00e9bito");
-        ptbr.put(RECEIPT_METHODS_ON_ACCOUNT, "Fiado (conta do cliente)");
-        ptbr.put(RECEIPT_METHODS_PIX, "Pix");
-        ptbr.put(RECEIPT_NO_FISCAL, "Documento sem valor fiscal (demonstra\u00e7\u00e3o).");
-        ptbr.put(RECEIPT_NUMBER, "Recibo n\u00ba {id}");
-        ptbr.put(RECEIPT_PRICE, "Pre\u00e7o");
-        ptbr.put(RECEIPT_QUANTITY, "Qtd.");
-        ptbr.put(RECEIPT_SELLER, "Vendedor: {name}");
-        ptbr.put(RECEIPT_SUBTOTAL, "Subtotal");
-        ptbr.put(RECEIPT_TITLE, "Recibo {id}");
-        ptbr.put(RECEIPT_TOTAL, "Total: {total}");
-        ptbr.put(REPORTS_BASKET_ARIA, "Produtos comprados junto com {name}");
-        ptbr.put(REPORTS_BASKET_HINT, "Clique num produto para p\u00f4-lo no centro.");
-        ptbr.put(REPORTS_BASKET_TOGETHER, "{name}: {count} vendas juntas");
-        ptbr.put(REPORTS_BASKET_WITH_CENTER, "Saem junto com: {name}");
-        ptbr.put(REPORTS_CAPTIONS_CATALOG, "Vendas por categoria e produto no per\u00edodo (os 8 mais vendidos de cada categoria).");
-        ptbr.put(REPORTS_CAPTIONS_PETS, "Pets atendidos no per\u00edodo por esp\u00e9cie e ra\u00e7a.");
-        ptbr.put(REPORTS_CAPTIONS_STOCK, "Valor imobilizado em estoque (quantidade \u00d7 custo) por categoria.");
-        ptbr.put(REPORTS_CAPTIONS_TOP, "Os 5 produtos de maior receita em cada categoria principal (at\u00e9 8, as que mais venderam no per\u00edodo); ao lado de cada categoria, quantos clientes compraram nela.");
-        ptbr.put(REPORTS_COUNT_OWNERS, "{count, plural, =1 {# tutor} other {# tutores}}");
-        ptbr.put(REPORTS_COUNT_PEOPLE, "{count, plural, =1 {# pessoa} other {# pessoas}}");
-        ptbr.put(REPORTS_COUNT_PETS, "{count, plural, =1 {# pet} other {# pets}}");
-        ptbr.put(REPORTS_COUNT_REFERRALS, "{count, plural, =1 {# indica\u00e7\u00e3o} other {# indica\u00e7\u00f5es}}");
-        ptbr.put(REPORTS_COUNT_SALES, "{count, plural, =1 {# venda} other {# vendas}}");
-        ptbr.put(REPORTS_LOADING, "Carregando o relat\u00f3rio\u2026");
-        ptbr.put(REPORTS_MONEY_THOUSANDS, "R$ {value} mil");
-        ptbr.put(REPORTS_REFERRALS_GRAPH_ARIA, "Grafo de indica\u00e7\u00f5es: {summary}");
-        ptbr.put(REPORTS_REFERRALS_NODE, "{name}: {count} indica\u00e7\u00f5es");
-        ptbr.put(REPORTS_REFERRALS_TOP, "Quem mais indicou");
-        ptbr.put(REPORTS_REFERRALS_WHO, "Quem indicou quem");
-        ptbr.put(REPORTS_REFERRALS_SUMMARY, "{links} entre {nodes}; no grafo, as {shown} das maiores redes");
-        ptbr.put(REPORTS_RETRY, "Tentar de novo");
-        ptbr.put(REPORTS_SALES_BY_UNIT, "Vendas por unidade");
-        ptbr.put(REPORTS_SALES_BY_UNIT_ARIA, "Vendas por unidade no per\u00edodo: {total}");
-        ptbr.put(REPORTS_SALES_COUNT, "N\u00ba de vendas");
-        ptbr.put(REPORTS_SALES_METHODS, "Formas de pagamento");
-        ptbr.put(REPORTS_SALES_METHODS_ARIA, "Vendas por forma de pagamento");
-        ptbr.put(REPORTS_SALES_METRIC, "M\u00e9trica");
-        ptbr.put(REPORTS_SALES_REVENUE, "Receita");
-        ptbr.put(REPORTS_SALES_SELLERS, "Vendedores");
-        ptbr.put(REPORTS_SALES_SELLERS_ARIA, "Ranking de vendedores");
-        ptbr.put(REPORTS_SERVICES_REVENUE, "Receita: categoria \u2192 servi\u00e7o \u2192 porte");
-        ptbr.put(REPORTS_SERVICES_REVENUE_ARIA, "Receita de servi\u00e7os: {total}");
-        ptbr.put(REPORTS_SERVICES_WEEKLY, "Atendimentos por semana");
-        ptbr.put(REPORTS_SERVICES_WEEKLY_ARIA, "Atendimentos por semana e categoria");
-        ptbr.put(REPORTS_TABS_BASKET, "Comprados juntos");
-        ptbr.put(REPORTS_TABS_CATALOG, "Cat\u00e1logo");
-        ptbr.put(REPORTS_TABS_PETS, "Pets atendidos");
-        ptbr.put(REPORTS_TABS_REFERRALS, "Indica\u00e7\u00f5es");
-        ptbr.put(REPORTS_TABS_SALES, "Vendas");
-        ptbr.put(REPORTS_TABS_SERVICES, "Servi\u00e7os");
-        ptbr.put(REPORTS_TABS_STOCK, "Estoque");
-        ptbr.put(REPORTS_TABS_TOP, "Mais vendidos");
-        ptbr.put(REPORTS_TABS_UNITS, "Unidades");
-        ptbr.put(REPORTS_THOUSANDS, "{value} mil");
-        ptbr.put(REPORTS_TITLE, "Relat\u00f3rios");
-        ptbr.put(REPORTS_TREE_DETAIL, "Detalhe");
-        ptbr.put(REPORTS_TREE_ICICLE, "Icicle de {name}");
-        ptbr.put(REPORTS_TREE_ICICLE_HINT, "Clique num bloco para ampliar; clique na faixa de cima para voltar.");
-        ptbr.put(REPORTS_TREE_NAME, "Nome");
-        ptbr.put(REPORTS_TREE_OPEN, "Abrir {name}");
-        ptbr.put(REPORTS_TREE_PETS_HINT, "Clique num setor para ampli\u00e1-lo; clique no centro para voltar.");
-        ptbr.put(REPORTS_TREE_SHARE, "Participa\u00e7\u00e3o");
-        ptbr.put(REPORTS_TREE_TREEMAP_HINT, "Clique numa \u00e1rea para entrar; o caminho embaixo volta.");
-        ptbr.put(REPORTS_TREE_VALUE, "Valor");
-        ptbr.put(REPORTS_UNITS_CUSTOMERS, "Tutores cadastrados");
-        ptbr.put(REPORTS_UNITS_HIGHER, "maior");
-        ptbr.put(REPORTS_UNITS_LEGEND, "{metric}. Estados sem unidade ficam em cinza. Malha: IBGE.");
-        ptbr.put(REPORTS_UNITS_LOADING_MAP, "Carregando o mapa\u2026");
-        ptbr.put(REPORTS_UNITS_LOWER, "menor");
-        ptbr.put(REPORTS_UNITS_MAP, "Mapa por estado");
-        ptbr.put(REPORTS_UNITS_MAP_ARIA, "{metric} por estado");
-        ptbr.put(REPORTS_UNITS_MAP_ERROR, "O mapa n\u00e3o carregou: {error}");
-        ptbr.put(REPORTS_UNITS_MAP_METRIC, "M\u00e9trica do mapa");
-        ptbr.put(REPORTS_UNITS_NO_UNIT, "{name}: sem unidade");
-        ptbr.put(REPORTS_UNITS_OWNERS, "{count} tutores");
-        ptbr.put(REPORTS_UNITS_OWNERS_COLUMN, "Tutores");
-        ptbr.put(REPORTS_UNITS_REVENUE, "Faturamento");
-        ptbr.put(REPORTS_UNITS_REVENUE_IN_PERIOD, "Faturamento no per\u00edodo");
-        ptbr.put(REPORTS_UNITS_STATE, "Estado");
-        ptbr.put(REPORTS_UNITS_STATES, "Estados");
-        ptbr.put(ROOT_SESSION_ENDED, "Sua sess\u00e3o terminou. Entre de novo para continuar.");
-        ptbr.put(ROOT_SESSION_ENDED_TITLE, "Sess\u00e3o encerrada");
-        ptbr.put(ROOT_SESSION_LOST, "N\u00e3o foi poss\u00edvel recuperar a sess\u00e3o.");
-        ptbr.put(ROOT_UNEXPECTED_TITLE, "Algo deu errado");
-        ptbr.put(SALES_ALL_METHODS, "Todas as formas");
-        ptbr.put(SALES_ALL_SELLERS, "Todos os vendedores");
-        ptbr.put(SALES_COL_CUSTOMER, "Cliente");
-        ptbr.put(SALES_COL_DATE, "Data");
-        ptbr.put(SALES_COL_DISCOUNT, "Desconto");
-        ptbr.put(SALES_COL_ITEM, "Item");
-        ptbr.put(SALES_COL_ITEMS, "Itens");
-        ptbr.put(SALES_COL_KIND, "Tipo");
-        ptbr.put(SALES_COL_NUMBER, "N\u00ba");
-        ptbr.put(SALES_COL_PAYMENT, "Pagamento");
-        ptbr.put(SALES_COL_PRICE, "Pre\u00e7o");
-        ptbr.put(SALES_COL_QTY, "Qtd.");
-        ptbr.put(SALES_COL_SELLER, "Vendedor");
-        ptbr.put(SALES_COL_STATUS, "Situa\u00e7\u00e3o");
-        ptbr.put(SALES_COL_SUBTOTAL, "Subtotal");
-        ptbr.put(SALES_COL_TOTAL, "Total");
-        ptbr.put(SALES_CSV_CUSTOMER, "Cliente");
-        ptbr.put(SALES_CSV_DATE, "Data");
-        ptbr.put(SALES_CSV_ITEMS, "Itens");
-        ptbr.put(SALES_CSV_METHODS, "Formas");
-        ptbr.put(SALES_CSV_NUMBER, "N\u00famero");
-        ptbr.put(SALES_CSV_SELLER, "Vendedor");
-        ptbr.put(SALES_CSV_STATUS, "Situa\u00e7\u00e3o");
-        ptbr.put(SALES_CSV_TOTAL, "Total (R$)");
-        ptbr.put(SALES_CSV_UNIT, "Unidade");
-        ptbr.put(SALES_CSV_FILE, "vendas-{period}.csv");
-        ptbr.put(SALES_DETAIL_BACK_TO_SALE, "Voltar \u00e0 venda");
-        ptbr.put(SALES_DETAIL_CANCEL_SALE, "Cancelar venda");
-        ptbr.put(SALES_DETAIL_CANCELLING, "Cancelando\u2026");
-        ptbr.put(SALES_DETAIL_CUSTOMER, "Cliente: {name}");
-        ptbr.put(SALES_DETAIL_ITEMS, "Itens");
-        ptbr.put(SALES_DETAIL_NO_CUSTOMER, "Venda sem cliente identificado");
-        ptbr.put(SALES_DETAIL_NO_SALE, "Nenhuma venda indicada no endere\u00e7o.");
-        ptbr.put(SALES_DETAIL_OPENING, "Abrindo\u2026");
-        ptbr.put(SALES_DETAIL_PRINT, "Imprimir");
-        ptbr.put(SALES_DETAIL_RECEIPT, "Recibo");
-        ptbr.put(SALES_DETAIL_RETRY, "Tentar de novo");
-        ptbr.put(SALES_DETAIL_SELLER, "vendedor {name}");
-        ptbr.put(SALES_DETAIL_TITLE, "Venda");
-        ptbr.put(SALES_DETAIL_TITLE_OF, "Venda n\u00ba {id}");
-        ptbr.put(SALES_DETAIL_VIEW_RECEIPT, "Ver recibo");
-        ptbr.put(SALES_EMPTY, "Nenhuma venda nesse per\u00edodo.");
-        ptbr.put(SALES_EXPORT_CSV, "Exportar CSV");
-        ptbr.put(SALES_EXPORT_DONE, "{count} vendas exportadas.");
-        ptbr.put(SALES_EXPORT_FAILED, "N\u00e3o foi poss\u00edvel exportar: {message}");
-        ptbr.put(SALES_EXPORT_PARTIAL, "Exportadas {count} de {total} vendas (limite da exporta\u00e7\u00e3o).");
-        ptbr.put(SALES_EXPORTING, "Exportando\u2026");
-        ptbr.put(SALES_KIND_PRODUCT, "Produto");
-        ptbr.put(SALES_KIND_SERVICE, "Servi\u00e7o");
-        ptbr.put(SALES_LOADING, "Carregando\u2026");
-        ptbr.put(SALES_METHOD_CASH, "Dinheiro");
-        ptbr.put(SALES_METHOD_CREDIT, "Cr\u00e9dito");
-        ptbr.put(SALES_METHOD_DEBIT, "D\u00e9bito");
-        ptbr.put(SALES_METHOD_ON_ACCOUNT, "Fiado");
-        ptbr.put(SALES_METHOD_PIX, "Pix");
-        ptbr.put(SALES_PAYMENT, "{method} \u00b7 {total}");
-        ptbr.put(SALES_PAYMENT_INSTALLMENTS, "{method} {count}x de {amount} \u00b7 {total}");
-        ptbr.put(SALES_PAYMENT_LABEL, "Pagamento");
-        ptbr.put(SALES_PERIOD, "Per\u00edodo");
-        ptbr.put(SALES_SELLER, "Vendedor");
-        ptbr.put(SALES_STATUS_CANCELLED, "Cancelada");
-        ptbr.put(SALES_STATUS_DRAFT, "Em aberto");
-        ptbr.put(SALES_STATUS_PAID, "Paga");
-        ptbr.put(SALES_SUMMARY, "{count, plural, =1 {# venda} other {# vendas}} \u00b7 {sum} recebidos");
-        ptbr.put(SCHEDULE_ACTION_CANCELLED, "Cancelar atendimento");
-        ptbr.put(SCHEDULE_ACTION_CONFIRMED, "Confirmar presen\u00e7a");
-        ptbr.put(SCHEDULE_ACTION_IN_PROGRESS, "Iniciar atendimento");
-        ptbr.put(SCHEDULE_ACTION_PICKED_UP, "Entregar ao tutor");
-        ptbr.put(SCHEDULE_ACTION_READY, "Marcar como pronto");
-        ptbr.put(SCHEDULE_ACTION_SCHEDULED, "Reagendar");
-        ptbr.put(SCHEDULE_ALL_KINDS, "Todos os tipos");
-        ptbr.put(SCHEDULE_ALL_PROFESSIONALS, "Todos os profissionais");
-        ptbr.put(SCHEDULE_BAR_DAY, "Dia");
-        ptbr.put(SCHEDULE_BAR_NEW_VISIT, "Novo agendamento");
-        ptbr.put(SCHEDULE_BAR_NEXT_DAY, "Pr\u00f3ximo dia");
-        ptbr.put(SCHEDULE_BAR_NEXT_WEEK, "Pr\u00f3xima semana");
-        ptbr.put(SCHEDULE_BAR_PREV_DAY, "Dia anterior");
-        ptbr.put(SCHEDULE_BAR_PREV_WEEK, "Semana anterior");
-        ptbr.put(SCHEDULE_BAR_REFRESH, "Atualizar");
-        ptbr.put(SCHEDULE_BAR_TODAY, "Hoje");
-        ptbr.put(SCHEDULE_BAR_VIEW_LABEL, "Vis\u00e3o");
-        ptbr.put(SCHEDULE_BAR_WEEK_VIEW, "Semana");
-        ptbr.put(SCHEDULE_CANCELLED, "{count, plural, =1 {# cancelado} other {# cancelados}}");
-        ptbr.put(SCHEDULE_CARD_STATUS, "Situa\u00e7\u00e3o de {pet}");
-        ptbr.put(SCHEDULE_CLOSED, "fechado");
-        ptbr.put(SCHEDULE_CLOSED_TITLE, "Fechado");
-        ptbr.put(SCHEDULE_GUESTS, "{count} na hospedagem");
-        ptbr.put(SCHEDULE_LOAD_FAILED, "N\u00e3o foi poss\u00edvel carregar a agenda.");
-        ptbr.put(SCHEDULE_LOADING, "Carregando\u2026");
-        ptbr.put(SCHEDULE_LODGING_ARIA, "Hospedagem e creche");
-        ptbr.put(SCHEDULE_LODGING_TITLE, "Hospedagem");
-        ptbr.put(SCHEDULE_MOVE_FAILED, "N\u00e3o foi poss\u00edvel remarcar");
-        ptbr.put(SCHEDULE_MOVED_NOTE, "Remarcado de {from} para {to}.");
-        ptbr.put(SCHEDULE_NEW_BACK, "Voltar");
-        ptbr.put(SCHEDULE_NEW_BOOK, "Agendar");
-        ptbr.put(SCHEDULE_NEW_BOOKING, "Agendando\u2026");
-        ptbr.put(SCHEDULE_NEW_CANCEL, "Cancelar");
-        ptbr.put(SCHEDULE_NEW_CUSTOMER, "Tutor");
-        ptbr.put(SCHEDULE_NEW_CUSTOMER_PLACEHOLDER, "Nome, CPF ou telefone");
-        ptbr.put(SCHEDULE_NEW_DATE, "Data");
-        ptbr.put(SCHEDULE_NEW_FROM, "A partir de");
-        ptbr.put(SCHEDULE_NEW_FROM_PLACEHOLDER, "hh:mm");
-        ptbr.put(SCHEDULE_NEW_LOADING_PETS, "Carregando os pets\u2026");
-        ptbr.put(SCHEDULE_NEW_NEXT, "Avan\u00e7ar");
-        ptbr.put(SCHEDULE_NEW_NO_PETS, "Este tutor n\u00e3o tem pets cadastrados.");
-        ptbr.put(SCHEDULE_NEW_NO_SERVICES, "Nenhum servi\u00e7o escolhido.");
-        ptbr.put(SCHEDULE_NEW_NO_SLOTS, "Nenhum hor\u00e1rio livre nesta data para estes servi\u00e7os.");
-        ptbr.put(SCHEDULE_NEW_NO_SLOTS_FILTERED, "Nenhum hor\u00e1rio com estes filtros.");
-        ptbr.put(SCHEDULE_NEW_NOTES, "Observa\u00e7\u00f5es");
-        ptbr.put(SCHEDULE_NEW_ONE_TEAM, "Escolha servi\u00e7os de uma equipe s\u00f3 ({teams}): agende os outros separadamente.");
-        ptbr.put(SCHEDULE_NEW_PET, "Pet");
-        ptbr.put(SCHEDULE_NEW_PET_SUMMARY, "{name} ({species}{breed}, porte {size})");
-        ptbr.put(SCHEDULE_NEW_PICK_FUTURE, "Escolha hoje ou uma data futura.");
-        ptbr.put(SCHEDULE_NEW_PROFESSIONAL, "Profissional");
-        ptbr.put(SCHEDULE_NEW_REVIEW, "Confira e confirme");
-        ptbr.put(SCHEDULE_NEW_SEARCH_FAILED, "N\u00e3o foi poss\u00edvel buscar tutores.");
-        ptbr.put(SCHEDULE_NEW_SEARCHING_SLOTS, "Procurando hor\u00e1rios livres\u2026");
-        ptbr.put(SCHEDULE_NEW_SERVICES, "{count, plural, =1 {# servi\u00e7o} other {# servi\u00e7os}}");
-        ptbr.put(SCHEDULE_NEW_SLOTS, "{count, plural, =1 {# hor\u00e1rio} other {# hor\u00e1rios}}");
-        ptbr.put(SCHEDULE_NEW_SLOTS_FAILED, "N\u00e3o foi poss\u00edvel consultar os hor\u00e1rios.");
-        ptbr.put(SCHEDULE_NEW_STEPS_CONFIRM, "Confirma\u00e7\u00e3o");
-        ptbr.put(SCHEDULE_NEW_STEPS_CUSTOMER, "Tutor");
-        ptbr.put(SCHEDULE_NEW_STEPS_PET, "Pet");
-        ptbr.put(SCHEDULE_NEW_STEPS_SERVICES, "Servi\u00e7os");
-        ptbr.put(SCHEDULE_NEW_STEPS_TIME, "Hor\u00e1rio");
-        ptbr.put(SCHEDULE_NEW_STEPS_ARIA, "Passos");
-        ptbr.put(SCHEDULE_NEW_SUMMARY_CUSTOMER, "Tutor");
-        ptbr.put(SCHEDULE_NEW_SUMMARY_PET, "Pet");
-        ptbr.put(SCHEDULE_NEW_SUMMARY_PRICE, "Valor estimado");
-        ptbr.put(SCHEDULE_NEW_SUMMARY_PROFESSIONAL, "Profissional");
-        ptbr.put(SCHEDULE_NEW_SUMMARY_SERVICES, "Servi\u00e7os");
-        ptbr.put(SCHEDULE_NEW_SUMMARY_WHEN, "Quando");
-        ptbr.put(SCHEDULE_NEW_TITLE, "Novo agendamento");
-        ptbr.put(SCHEDULE_NEW_TOO_LONG, "Texto longo demais.");
-        ptbr.put(SCHEDULE_NEW_WHEN, "Quando?");
-        ptbr.put(SCHEDULE_NEW_WHICH_PET, "Qual pet?");
-        ptbr.put(SCHEDULE_NEW_WHICH_SERVICES, "Quais servi\u00e7os?");
-        ptbr.put(SCHEDULE_NEW_WHO_CUSTOMER, "Quem \u00e9 o tutor?");
-        ptbr.put(SCHEDULE_NEW_YOU_ARE_AT, "Voc\u00ea est\u00e1 em");
-        ptbr.put(SCHEDULE_NO_PROFESSIONALS, "Nenhum profissional nesta agenda.");
-        ptbr.put(SCHEDULE_REMINDERS, "Lembretes");
-        ptbr.put(SCHEDULE_REMINDERS_COUNT, "Lembretes ({count})");
-        ptbr.put(SCHEDULE_REMINDERS_PANEL_CLOSE, "Fechar os lembretes");
-        ptbr.put(SCHEDULE_REMINDERS_PANEL_CONFIRM, "Confirmar");
-        ptbr.put(SCHEDULE_REMINDERS_PANEL_EMPTY, "Nada a confirmar.");
-        ptbr.put(SCHEDULE_REMINDERS_PANEL_NOTE, "Hoje e amanh\u00e3, ainda n\u00e3o confirmados.");
-        ptbr.put(SCHEDULE_RETRY, "Tentar de novo");
-        ptbr.put(SCHEDULE_SIDE_KIND, "Tipo");
-        ptbr.put(SCHEDULE_SIDE_KINDS, "Tipos");
-        ptbr.put(SCHEDULE_SIDE_PROFESSIONAL, "Profissional");
-        ptbr.put(SCHEDULE_SIDE_STATUSES, "Situa\u00e7\u00f5es");
-        ptbr.put(SCHEDULE_STATUS_CANCELLED, "Cancelado");
-        ptbr.put(SCHEDULE_STATUS_CONFIRMED, "Confirmado");
-        ptbr.put(SCHEDULE_STATUS_IN_PROGRESS, "Em atendimento");
-        ptbr.put(SCHEDULE_STATUS_PICKED_UP, "Entregue");
-        ptbr.put(SCHEDULE_STATUS_READY, "Pronto");
-        ptbr.put(SCHEDULE_STATUS_SCHEDULED, "Agendado");
-        ptbr.put(SCHEDULE_STATUS_FAILED, "Situa\u00e7\u00e3o n\u00e3o mudou");
-        ptbr.put(SCHEDULE_TEAM_AND, " e ");
-        ptbr.put(SCHEDULE_TEAM_GROOMER, "banho e tosa");
-        ptbr.put(SCHEDULE_TEAM_RECEPTIONIST, "hospedagem");
-        ptbr.put(SCHEDULE_TEAM_VETERINARIAN, "veterin\u00e1ria");
-        ptbr.put(SCHEDULE_TITLE, "Agenda");
-        ptbr.put(SCHEDULE_VISIT_CLOSE, "Fechar");
-        ptbr.put(SCHEDULE_VISIT_CUSTOMER, "tutor {name}");
-        ptbr.put(SCHEDULE_VISIT_NOT_FOUND, "O atendimento n\u00ba {id} n\u00e3o existe.");
-        ptbr.put(SCHEDULE_VISIT_NOTES, "Observa\u00e7\u00f5es");
-        ptbr.put(SCHEDULE_VISIT_OPEN_FAILED, "N\u00e3o foi poss\u00edvel abrir o atendimento ({message}).");
-        ptbr.put(SCHEDULE_VISIT_PET_RECORD, "Ficha do pet");
-        ptbr.put(SCHEDULE_VISIT_SAVE_NOTES, "Gravar observa\u00e7\u00f5es");
-        ptbr.put(SCHEDULE_VISIT_TIMELINE, "Linha do tempo");
-        ptbr.put(SCHEDULE_VISIT_TITLE, "Atendimento");
-        ptbr.put(SCHEDULE_VISIT_TITLE_ID, "Atendimento n\u00ba {id}");
-        ptbr.put(SCHEDULE_VISITS, "{count, plural, =1 {# atendimento} other {# atendimentos}}");
-        ptbr.put(SCHEDULE_WEEK_OTHER, "{d1} de {month1} de {year1} a {d2} de {month2} de {year2}");
-        ptbr.put(SCHEDULE_WEEK_SAME_MONTH, "{d1} a {d2} de {month} de {year}");
-        ptbr.put(SCHEDULE_WEEK_SAME_YEAR, "{d1} de {month1} a {d2} de {month2} de {year}");
-        ptbr.put(SECTIONS_BREEDS, "Ra\u00e7as");
-        ptbr.put(SECTIONS_CAMPAIGNS, "Campanhas");
-        ptbr.put(SECTIONS_CASH, "Caixa");
-        ptbr.put(SECTIONS_CUSTOMERS, "Tutores");
-        ptbr.put(SECTIONS_DASHBOARD, "Painel");
-        ptbr.put(SECTIONS_PETS, "Pets");
-        ptbr.put(SECTIONS_POS, "PDV");
-        ptbr.put(SECTIONS_PRODUCTS, "Produtos");
-        ptbr.put(SECTIONS_REPORTS, "Relat\u00f3rios");
-        ptbr.put(SECTIONS_SALES, "Vendas");
-        ptbr.put(SECTIONS_SCHEDULE, "Agenda");
-        ptbr.put(SECTIONS_SERVICES, "Servi\u00e7os");
-        ptbr.put(SECTIONS_SETTINGS, "Configura\u00e7\u00f5es");
-        ptbr.put(SECTIONS_STOCK, "Estoque");
-        ptbr.put(SECTIONS_SUPPLIERS, "Fornecedores");
-        ptbr.put(SERVICES_ADJUST, "Reajuste (%)");
-        ptbr.put(SERVICES_ADJUST_APPLY, "Aplicar aos da aba");
-        ptbr.put(SERVICES_ADJUST_INVALID, "Informe um reajuste entre -50% e 100%.");
-        ptbr.put(SERVICES_ADJUSTED, "Reajuste de {percent}% aplicado aos {count} servi\u00e7os \u00e0 mostra (n\u00e3o gravado).");
-        ptbr.put(SERVICES_ALL, "Todos");
-        ptbr.put(SERVICES_CATEGORIES, "Categorias");
-        ptbr.put(SERVICES_CATEGORY_BATH, "Banho");
-        ptbr.put(SERVICES_CATEGORY_BATH_GROOMING, "Banho e tosa");
-        ptbr.put(SERVICES_CATEGORY_BEAUTY_CARE, "Est\u00e9tica");
-        ptbr.put(SERVICES_CATEGORY_BOARDING, "Hospedagem");
-        ptbr.put(SERVICES_CATEGORY_CONSULTATION, "Consulta");
-        ptbr.put(SERVICES_CATEGORY_GROOMING, "Tosa");
-        ptbr.put(SERVICES_CATEGORY_VACCINATION, "Vacina");
-        ptbr.put(SERVICES_CELL_OF, "{label} de {name}");
-        ptbr.put(SERVICES_CHANGES, "{count, plural, =1 {1 altera\u00e7\u00e3o} other {# altera\u00e7\u00f5es}}");
-        ptbr.put(SERVICES_COL_CATEGORY, "Categoria");
-        ptbr.put(SERVICES_COL_MINUTES, "Dura\u00e7\u00e3o");
-        ptbr.put(SERVICES_COL_SERVICE, "Servi\u00e7o");
-        ptbr.put(SERVICES_COUNT, "{count, plural, =1 {1 servi\u00e7o} other {# servi\u00e7os}}");
-        ptbr.put(SERVICES_DISCARD, "Descartar");
-        ptbr.put(SERVICES_EMPTY, "Nenhum servi\u00e7o nesta categoria.");
-        ptbr.put(SERVICES_FORM_CATEGORIES_FAILED, "N\u00e3o foi poss\u00edvel carregar as categorias de servi\u00e7o.");
-        ptbr.put(SERVICES_FORM_CATEGORY, "Categoria");
-        ptbr.put(SERVICES_FORM_CATEGORY_REQUIRED, "Escolha a categoria.");
-        ptbr.put(SERVICES_FORM_CHOOSE, "Escolha");
-        ptbr.put(SERVICES_FORM_MINUTES, "Dura\u00e7\u00e3o (min)");
-        ptbr.put(SERVICES_FORM_MINUTES_ERROR, "De 5 a 720 minutos.");
-        ptbr.put(SERVICES_FORM_NAME, "Nome");
-        ptbr.put(SERVICES_FORM_NAME_REQUIRED, "Informe o nome.");
-        ptbr.put(SERVICES_FORM_PRICE, "{size} (R$)");
-        ptbr.put(SERVICES_FORM_PRICE_PLACEHOLDER, "0,00");
-        ptbr.put(SERVICES_FORM_PRICE_REQUIRED, "Informe o pre\u00e7o.");
-        ptbr.put(SERVICES_HINT, "Duplo clique numa c\u00e9lula para editar. As altera\u00e7\u00f5es ficam pendentes at\u00e9 gravar.");
-        ptbr.put(SERVICES_HOURS, "{hours}h");
-        ptbr.put(SERVICES_HOURS_MINUTES, "{hours}h {minutes}min");
-        ptbr.put(SERVICES_LOAD_FAILED, "N\u00e3o foi poss\u00edvel carregar os servi\u00e7os.");
-        ptbr.put(SERVICES_MINUTES, "{minutes} min");
-        ptbr.put(SERVICES_MINUTES_RANGE, "A dura\u00e7\u00e3o vai de 5 a 720 minutos.");
-        ptbr.put(SERVICES_NEW_SERVICE, "Novo servi\u00e7o");
-        ptbr.put(SERVICES_SAVE, "Gravar");
-        ptbr.put(SERVICES_SAVED, "{count, plural, =1 {Altera\u00e7\u00e3o de 1 servi\u00e7o gravada.} other {Altera\u00e7\u00f5es de # servi\u00e7os gravadas.}}");
-        ptbr.put(SERVICES_SAVING, "Gravando\u2026");
-        ptbr.put(SERVICES_SIZE_PRICES_L, "Pre\u00e7o grande");
-        ptbr.put(SERVICES_SIZE_PRICES_M, "Pre\u00e7o m\u00e9dio");
-        ptbr.put(SERVICES_SIZE_PRICES_S, "Pre\u00e7o pequeno");
-        ptbr.put(SERVICES_SIZE_PRICES_XL, "Pre\u00e7o gigante");
-        ptbr.put(SERVICES_SIZES_L, "Grande");
-        ptbr.put(SERVICES_SIZES_M, "M\u00e9dio");
-        ptbr.put(SERVICES_SIZES_S, "Pequeno");
-        ptbr.put(SERVICES_SIZES_XL, "Gigante");
-        ptbr.put(SERVICES_SUMMARY_PENDING, "{total} \u00b7 {changes} em {services}, n\u00e3o gravadas");
-        ptbr.put(SERVICES_TAB, "{name} ({count})");
-        ptbr.put(SERVICES_TITLE, "Servi\u00e7os");
-        ptbr.put(SETTINGS_API_ANCHOR, "Data-\u00e2ncora");
-        ptbr.put(SETTINGS_API_BEHAVIOR, "Comportamento da API");
-        ptbr.put(SETTINGS_API_CONFIRM, "Todas as altera\u00e7\u00f5es feitas na demonstra\u00e7\u00e3o ser\u00e3o desfeitas. Continuar?");
-        ptbr.put(SETTINGS_API_CONFIRM_ARIA, "Confirmar restaura\u00e7\u00e3o");
-        ptbr.put(SETTINGS_API_DATA, "Dados da demonstra\u00e7\u00e3o");
-        ptbr.put(SETTINGS_API_FAIL_RATE, "Taxa de falha");
-        ptbr.put(SETTINGS_API_FAILURES, "{percent}% das chamadas falham");
-        ptbr.put(SETTINGS_API_JOURNAL, "Di\u00e1rio");
-        ptbr.put(SETTINGS_API_JOURNAL_LABEL, "{count, plural, =1 {# altera\u00e7\u00e3o guardada} other {{text} altera\u00e7\u00f5es guardadas}}");
-        ptbr.put(SETTINGS_API_LATENCY, "Lat\u00eancia (ms)");
-        ptbr.put(SETTINGS_API_LATENCY_LABEL, "Respostas entre {min} e {max} ms");
-        ptbr.put(SETTINGS_API_NO_FAILURES, "Sem falhas");
-        ptbr.put(SETTINGS_API_RESTORE, "Restaurar");
-        ptbr.put(SETTINGS_API_RESTORE_ASK, "Restaurar os dados");
-        ptbr.put(SETTINGS_API_RESTORED, "Dados restaurados (base gerada em {ms} ms). As telas abertas mostram os dados novos ao recarregar.");
-        ptbr.put(SETTINGS_API_RESTORING, "Restaurando os dados\u2026");
-        ptbr.put(SETTINGS_API_SAVED, "Configura\u00e7\u00e3o da API gravada: vale para as pr\u00f3ximas chamadas.");
-        ptbr.put(SETTINGS_APPEARANCE_APPLIED, "Apar\u00eancia aplicada. Ela fica guardada neste navegador.");
-        ptbr.put(SETTINGS_APPEARANCE_APPLY, "Aplicar");
-        ptbr.put(SETTINGS_APPEARANCE_DENSITY, "Densidade");
-        ptbr.put(SETTINGS_APPEARANCE_FONT, "Fonte");
-        ptbr.put(SETTINGS_APPEARANCE_FONT_SIZE, "Tamanho da fonte");
-        ptbr.put(SETTINGS_APPEARANCE_HINT, "A apar\u00eancia \u00e9 sua: fica guardada neste navegador e n\u00e3o vai no endere\u00e7o.");
-        ptbr.put(SETTINGS_APPEARANCE_LOCALE, "Idioma dos componentes");
-        ptbr.put(SETTINGS_APPEARANCE_RESET, "Voltar ao padr\u00e3o");
-        ptbr.put(SETTINGS_APPEARANCE_THEME, "Tema");
-        ptbr.put(SETTINGS_HOURS_CLOSES, "{day}: fecha");
-        ptbr.put(SETTINGS_HOURS_HOLIDAYS, "Feriados");
-        ptbr.put(SETTINGS_HOURS_HOLIDAYS_HINT, "Clique num dia para marcar ou desmarcar. Abaixo, os pr\u00f3ximos.");
-        ptbr.put(SETTINGS_HOURS_INVALID, "{day}: a abertura deve ser antes do fechamento (HH:MM).");
-        ptbr.put(SETTINGS_HOURS_OPEN, "Aberto");
-        ptbr.put(SETTINGS_HOURS_OPENS, "{day}: abre");
-        ptbr.put(SETTINGS_HOURS_REMOVE_HOLIDAY, "Tirar o feriado {date}");
-        ptbr.put(SETTINGS_HOURS_SAVED, "Hor\u00e1rios e feriados gravados.");
-        ptbr.put(SETTINGS_HOURS_TITLE, "Hor\u00e1rio de funcionamento");
-        ptbr.put(SETTINGS_HOURS_TO, "\u00e0s");
-        ptbr.put(SETTINGS_HOURS_WEEKDAYS_D0, "Domingo");
-        ptbr.put(SETTINGS_HOURS_WEEKDAYS_D1, "Segunda");
-        ptbr.put(SETTINGS_HOURS_WEEKDAYS_D2, "Ter\u00e7a");
-        ptbr.put(SETTINGS_HOURS_WEEKDAYS_D3, "Quarta");
-        ptbr.put(SETTINGS_HOURS_WEEKDAYS_D4, "Quinta");
-        ptbr.put(SETTINGS_HOURS_WEEKDAYS_D5, "Sexta");
-        ptbr.put(SETTINGS_HOURS_WEEKDAYS_D6, "S\u00e1bado");
-        ptbr.put(SETTINGS_SAVE, "Gravar");
-        ptbr.put(SETTINGS_SAVING, "Gravando\u2026");
-        ptbr.put(SETTINGS_SECTION_API_LABEL, "API da demonstra\u00e7\u00e3o");
-        ptbr.put(SETTINGS_SECTION_API_NOTE, "Lat\u00eancia e falhas simuladas do servidor e a volta aos dados originais.");
-        ptbr.put(SETTINGS_SECTION_APPEARANCE_LABEL, "Apar\u00eancia");
-        ptbr.put(SETTINGS_SECTION_APPEARANCE_NOTE, "Tema claro ou escuro, densidade, fonte e idioma dos componentes. Fica guardada neste navegador.");
-        ptbr.put(SETTINGS_SECTION_HOURS_LABEL, "Hor\u00e1rios e feriados");
-        ptbr.put(SETTINGS_SECTION_HOURS_NOTE, "Quando a unidade abre; os feriados fecham a agenda.");
-        ptbr.put(SETTINGS_SECTION_UNIT_LABEL, "Dados da unidade");
-        ptbr.put(SETTINGS_SECTION_UNIT_NOTE, "Nome, meta de vendas do m\u00eas e logo da unidade escolhida no topo.");
-        ptbr.put(SETTINGS_SECTION_USERS_LABEL, "Usu\u00e1rios e perfis");
-        ptbr.put(SETTINGS_SECTION_USERS_NOTE, "Quem entra no sistema e o que cada perfil acessa.");
-        ptbr.put(SETTINGS_SECTIONS_ARIA, "Se\u00e7\u00f5es");
-        ptbr.put(SETTINGS_UNIT_CITY, "Cidade");
-        ptbr.put(SETTINGS_UNIT_FALLBACK, "Unidade {id}");
-        ptbr.put(SETTINGS_UNIT_GOAL, "Meta mensal (R$)");
-        ptbr.put(SETTINGS_UNIT_GOAL_INVALID, "A meta mensal deve ser um valor em reais.");
-        ptbr.put(SETTINGS_UNIT_LOGO_ALT, "Logo da unidade");
-        ptbr.put(SETTINGS_UNIT_LOGO_CHOSEN, "Logo \"{name}\" escolhido. Na demonstra\u00e7\u00e3o, o logo n\u00e3o \u00e9 gravado.");
-        ptbr.put(SETTINGS_UNIT_LOGO_DROP, "Trocar logo (PNG ou SVG)");
-        ptbr.put(SETTINGS_UNIT_LOGO_FILE, "Escolhido: {name} (a demonstra\u00e7\u00e3o n\u00e3o grava o arquivo).");
-        ptbr.put(SETTINGS_UNIT_NAME, "Nome da unidade");
-        ptbr.put(SETTINGS_UNIT_NAME_REQUIRED, "Informe o nome da unidade.");
-        ptbr.put(SETTINGS_UNIT_SAVED, "Dados da unidade gravados.");
-        ptbr.put(SETTINGS_UNIT_STATE, "UF");
-        ptbr.put(SETTINGS_USER_CONFIRM, "Excluir {name}? Ele n\u00e3o poder\u00e1 mais entrar.");
-        ptbr.put(SETTINGS_USER_CONFIRM_ARIA, "Confirmar exclus\u00e3o");
-        ptbr.put(SETTINGS_USER_KEEP, "Manter");
-        ptbr.put(SETTINGS_USER_LOGIN, "Usu\u00e1rio");
-        ptbr.put(SETTINGS_USER_LOGIN_INVALID, "Login: de 3 a 20 letras min\u00fasculas, n\u00fameros, ponto ou h\u00edfen.");
-        ptbr.put(SETTINGS_USER_NAME, "Nome");
-        ptbr.put(SETTINGS_USER_NAME_REQUIRED, "Informe o nome (3 letras ou mais).");
-        ptbr.put(SETTINGS_USER_PASSWORD, "Senha");
-        ptbr.put(SETTINGS_USER_PASSWORD_KEEP, "Deixe em branco para manter a senha atual.");
-        ptbr.put(SETTINGS_USER_PASSWORD_NEW, "M\u00ednimo de 6 caracteres.");
-        ptbr.put(SETTINGS_USER_PASSWORD_SHORT, "A senha precisa de 6 caracteres ou mais.");
-        ptbr.put(SETTINGS_USER_PROFILE, "Perfil");
-        ptbr.put(SETTINGS_USER_PROFILE_REQUIRED, "Escolha o perfil.");
-        ptbr.put(SETTINGS_USER_REMOVE, "Excluir");
-        ptbr.put(SETTINGS_USER_SAVED, "Usu\u00e1rio gravado.");
-        ptbr.put(SETTINGS_USER_THIS_USER, "este usu\u00e1rio");
-        ptbr.put(SETTINGS_USER_TITLE, "Usu\u00e1rio: {name}");
-        ptbr.put(SETTINGS_USER_TITLE_NEW, "Novo usu\u00e1rio");
-        ptbr.put(SETTINGS_USER_UNIT_REQUIRED, "Marque ao menos uma unidade.");
-        ptbr.put(SETTINGS_USER_UNITS, "Unidades");
-        ptbr.put(SETTINGS_USERS_ADD, "Novo usu\u00e1rio");
-        ptbr.put(SETTINGS_USERS_ARIA, "Usu\u00e1rios");
-        ptbr.put(SETTINGS_USERS_COUNT, "{count, plural, =1 {# usu\u00e1rio} other {# usu\u00e1rios}}");
-        ptbr.put(SETTINGS_USERS_LOGIN, "Usu\u00e1rio");
-        ptbr.put(SETTINGS_USERS_NAME, "Nome");
-        ptbr.put(SETTINGS_USERS_PROFILE, "Perfil");
-        ptbr.put(SETTINGS_USERS_UNITS, "Unidades");
-        ptbr.put(SHELL_COLLAPSE_MENU, "Recolher o menu");
-        ptbr.put(SHELL_EXPAND_MENU, "Abrir o menu");
-        ptbr.put(SHELL_PREVIOUS_UNIT, "anterior");
-        ptbr.put(SHELL_SECTIONS, "Se\u00e7\u00f5es");
-        ptbr.put(SHELL_SIGN_OUT, "Sair");
-        ptbr.put(SHELL_TOUR, "Tour");
-        ptbr.put(SHELL_UNIT, "Unidade");
-        ptbr.put(SHELL_UNIT_CHANGED, "Voc\u00ea n\u00e3o trabalha mais na unidade {unit}; a casca passou para a sua unidade padr\u00e3o.");
-        ptbr.put(SHELL_UNIT_CHANGED_TITLE, "Unidade alterada");
-        ptbr.put(STOCK_ACTIONS, "A\u00e7\u00f5es");
-        ptbr.put(STOCK_ACTIONS_OF, "A\u00e7\u00f5es de {name}");
-        ptbr.put(STOCK_ALERTS_ONLY, "S\u00f3 com alerta");
-        ptbr.put(STOCK_COL_BATCH, "Lote");
-        ptbr.put(STOCK_COL_CATEGORY, "Categoria");
-        ptbr.put(STOCK_COL_COST, "Custo");
-        ptbr.put(STOCK_COL_COUNTED, "Contado");
-        ptbr.put(STOCK_COL_DIFF, "Diferen\u00e7a");
-        ptbr.put(STOCK_COL_EXPIRES, "Validade");
-        ptbr.put(STOCK_COL_MINIMUM, "M\u00ednimo");
-        ptbr.put(STOCK_COL_PRODUCT, "Produto");
-        ptbr.put(STOCK_COL_QUANTITY, "Qtd.");
-        ptbr.put(STOCK_COL_SHORTAGE, "Falta");
-        ptbr.put(STOCK_COL_SKU, "SKU");
-        ptbr.put(STOCK_COL_STATUS, "Situa\u00e7\u00e3o");
-        ptbr.put(STOCK_COL_SUPPLIER, "Fornecedor");
-        ptbr.put(STOCK_COL_SYSTEM, "Sistema");
-        ptbr.put(STOCK_COL_VALUE, "Valor");
-        ptbr.put(STOCK_COUNT, "Invent\u00e1rio");
-        ptbr.put(STOCK_COUNTING_ADJUSTED, "{count, plural, =1 {1 produto ajustado.} other {# produtos ajustados.}}");
-        ptbr.put(STOCK_COUNTING_APPLY, "Aplicar ajustes");
-        ptbr.put(STOCK_COUNTING_APPLYING, "Aplicando\u2026");
-        ptbr.put(STOCK_COUNTING_BALANCE, "saldo {value} un.");
-        ptbr.put(STOCK_COUNTING_CATEGORIES_FAILED, "N\u00e3o foi poss\u00edvel carregar as categorias.");
-        ptbr.put(STOCK_COUNTING_CATEGORY, "Categoria");
-        ptbr.put(STOCK_COUNTING_CHOOSE, "Escolha a categoria");
-        ptbr.put(STOCK_COUNTING_CHOOSE_CATEGORY, "Escolha a categoria a contar.");
-        ptbr.put(STOCK_COUNTING_CLEAR, "Limpar");
-        ptbr.put(STOCK_COUNTING_COUNTED, "{counted} de {total} contados");
-        ptbr.put(STOCK_COUNTING_COUNTED_OF, "Contado de {name}");
-        ptbr.put(STOCK_COUNTING_DIVERGENCES, "{count, plural, =1 {1 diverg\u00eancia} other {# diverg\u00eancias}}");
-        ptbr.put(STOCK_COUNTING_EMPTY, "Nenhum produto nesta categoria.");
-        ptbr.put(STOCK_COUNTING_FILL, "Preencher os que faltam com o sistema");
-        ptbr.put(STOCK_COUNTING_GRID, "Contagem");
-        ptbr.put(STOCK_COUNTING_LEVELS_FAILED, "N\u00e3o foi poss\u00edvel carregar o estoque da categoria.");
-        ptbr.put(STOCK_EMPTY_ALERTS, "Nenhum produto com alerta.");
-        ptbr.put(STOCK_EMPTY_UNIT, "Nenhum produto nesta unidade.");
-        ptbr.put(STOCK_GROUP_BY, "Agrupar por");
-        ptbr.put(STOCK_GROUPINGS_CATEGORY, "Categoria");
-        ptbr.put(STOCK_GROUPINGS_SUPPLIER, "Fornecedor");
-        ptbr.put(STOCK_KPI_ALERTS, "abaixo do m\u00ednimo ou zerados");
-        ptbr.put(STOCK_KPI_PRODUCTS, "produtos na unidade");
-        ptbr.put(STOCK_KPI_VALUE, "valor imobilizado");
-        ptbr.put(STOCK_KPI_ZERO, "zerados");
-        ptbr.put(STOCK_LOAD_FAILED, "N\u00e3o foi poss\u00edvel carregar o estoque.");
-        ptbr.put(STOCK_MOVEMENT_CHANGE_PRODUCT, "Trocar produto");
-        ptbr.put(STOCK_MOVEMENT_DIFF_CAPTION, "Diferen\u00e7a (+/-)");
-        ptbr.put(STOCK_MOVEMENT_DIFF_ERROR, "Diferen\u00e7a diferente de zero (pode ser negativa).");
-        ptbr.put(STOCK_MOVEMENT_IN_STOCK, "{qty} em estoque");
-        ptbr.put(STOCK_MOVEMENT_KIND, "Tipo");
-        ptbr.put(STOCK_MOVEMENT_KINDS_ADJUSTMENT, "Ajuste");
-        ptbr.put(STOCK_MOVEMENT_KINDS_IN, "Entrada");
-        ptbr.put(STOCK_MOVEMENT_KINDS_OUT, "Sa\u00edda");
-        ptbr.put(STOCK_MOVEMENT_LOAD_FAILED, "N\u00e3o foi poss\u00edvel carregar o produto.");
-        ptbr.put(STOCK_MOVEMENT_LOADING, "Carregando\u2026");
-        ptbr.put(STOCK_MOVEMENT_MINIMUM, "m\u00ednimo {qty}");
-        ptbr.put(STOCK_MOVEMENT_NO_STOCK, "N\u00e3o h\u00e1 estoque para isso (h\u00e1 {qty}).");
-        ptbr.put(STOCK_MOVEMENT_NOT_FOUND, "O produto {id} n\u00e3o existe.");
-        ptbr.put(STOCK_MOVEMENT_QUANTITY_CAPTION, "Quantidade");
-        ptbr.put(STOCK_MOVEMENT_QUANTITY_ERROR, "Quantidade inteira maior que zero.");
-        ptbr.put(STOCK_MOVEMENT_RECENT, "\u00daltimos movimentos");
-        ptbr.put(STOCK_MOVEMENT_SAVE, "Gravar");
-        ptbr.put(STOCK_MOVEMENT_SAVING, "Gravando\u2026");
-        ptbr.put(STOCK_MOVEMENT_TITLE, "Movimentar estoque");
-        ptbr.put(STOCK_NEW_MOVEMENT, "Novo movimento");
-        ptbr.put(STOCK_NO_GROUPING, "Sem agrupar");
-        ptbr.put(STOCK_OPEN_PRODUCT, "Abrir o produto");
-        ptbr.put(STOCK_PRODUCTS, "{count, plural, =1 {1 produto} other {{qty} produtos}}");
-        ptbr.put(STOCK_REFRESH, "Atualizar");
-        ptbr.put(STOCK_SHOWN, "{count, plural, =1 {Mostrando 1 produto} other {Mostrando {qty} produtos}}");
-        ptbr.put(STOCK_SHOWN_ALERTS, "{count, plural, =1 {Mostrando 1 produto com alerta} other {Mostrando {qty} produtos com alerta}}");
-        ptbr.put(STOCK_TITLE, "Estoque");
-        ptbr.put(STOCK_UNIT, "Unidade {name}");
-        ptbr.put(SUPPLIERS_DETAIL_ADD_CONTACT, "+ Contato");
-        ptbr.put(SUPPLIERS_DETAIL_BACK, "Voltar \u00e0 lista");
-        ptbr.put(SUPPLIERS_DETAIL_CHECK_FIELDS, "Confira os campos destacados.");
-        ptbr.put(SUPPLIERS_DETAIL_CNPJ, "CNPJ");
-        ptbr.put(SUPPLIERS_DETAIL_CNPJ_INVALID, "CNPJ inv\u00e1lido.");
-        ptbr.put(SUPPLIERS_DETAIL_COL_DATE, "Data");
-        ptbr.put(SUPPLIERS_DETAIL_COL_ITEMS, "Itens");
-        ptbr.put(SUPPLIERS_DETAIL_COL_ORDER, "Pedido");
-        ptbr.put(SUPPLIERS_DETAIL_COL_STATUS, "Situa\u00e7\u00e3o");
-        ptbr.put(SUPPLIERS_DETAIL_COL_TOTAL, "Total");
-        ptbr.put(SUPPLIERS_DETAIL_COMPANY, "Empresa");
-        ptbr.put(SUPPLIERS_DETAIL_CONTACT_NAME, "Nome do contato");
-        ptbr.put(SUPPLIERS_DETAIL_CONTACT_NAME_REQUIRED, "Todo contato precisa de nome.");
-        ptbr.put(SUPPLIERS_DETAIL_CONTACTS, "Contatos");
-        ptbr.put(SUPPLIERS_DETAIL_CREATED, "Fornecedor inclu\u00eddo.");
-        ptbr.put(SUPPLIERS_DETAIL_DATA, "Dados");
-        ptbr.put(SUPPLIERS_DETAIL_DELETE, "Excluir");
-        ptbr.put(SUPPLIERS_DETAIL_DISCARD, "Descartar");
-        ptbr.put(SUPPLIERS_DETAIL_EMAIL, "E-mail");
-        ptbr.put(SUPPLIERS_DETAIL_LEAD_DAYS, "Prazo (dias)");
-        ptbr.put(SUPPLIERS_DETAIL_LEAD_RANGE, "De 0 a 120 dias.");
-        ptbr.put(SUPPLIERS_DETAIL_LOADING, "Carregando\u2026");
-        ptbr.put(SUPPLIERS_DETAIL_NAME, "Nome");
-        ptbr.put(SUPPLIERS_DETAIL_NAME_REQUIRED, "Informe o nome.");
-        ptbr.put(SUPPLIERS_DETAIL_NEW_ORDER, "Novo pedido");
-        ptbr.put(SUPPLIERS_DETAIL_NEW_RECORD, "Cadastro novo");
-        ptbr.put(SUPPLIERS_DETAIL_NO_CONTACTS, "Nenhum contato.");
-        ptbr.put(SUPPLIERS_DETAIL_NO_ORDERS, "Nenhum pedido.");
-        ptbr.put(SUPPLIERS_DETAIL_NOT_FOUND, "O fornecedor {id} n\u00e3o existe (ou foi exclu\u00eddo).");
-        ptbr.put(SUPPLIERS_DETAIL_OPEN_FAILED, "N\u00e3o foi poss\u00edvel abrir o fornecedor.");
-        ptbr.put(SUPPLIERS_DETAIL_ORDERS, "Pedidos de compra");
-        ptbr.put(SUPPLIERS_DETAIL_ORDERS_FAILED, "N\u00e3o foi poss\u00edvel carregar os pedidos.");
-        ptbr.put(SUPPLIERS_DETAIL_ORDERS_GRID, "Pedidos");
-        ptbr.put(SUPPLIERS_DETAIL_PHONE, "Telefone");
-        ptbr.put(SUPPLIERS_DETAIL_REMOVE_CONTACT, "Remover contato");
-        ptbr.put(SUPPLIERS_DETAIL_SAVE, "Salvar");
-        ptbr.put(SUPPLIERS_DETAIL_SAVED, "Altera\u00e7\u00f5es gravadas.");
-        ptbr.put(SUPPLIERS_DETAIL_SAVING, "Salvando\u2026");
-        ptbr.put(SUPPLIERS_DETAIL_SUMMARY, "{products, plural, =1 {1 produto} other {# produtos}} \u00b7 {open, plural, =1 {1 pedido em aberto} other {# pedidos em aberto}}");
-        ptbr.put(SUPPLIERS_LEAD_DAYS, "{count, plural, =1 {1 dia} other {# dias}}");
-        ptbr.put(SUPPLIERS_LIST_CLEAR_SEARCH, "Limpar busca");
-        ptbr.put(SUPPLIERS_LIST_COL_CNPJ, "CNPJ");
-        ptbr.put(SUPPLIERS_LIST_COL_CONTACT, "Contato");
-        ptbr.put(SUPPLIERS_LIST_COL_LEAD, "Prazo");
-        ptbr.put(SUPPLIERS_LIST_COL_OPEN, "Em aberto");
-        ptbr.put(SUPPLIERS_LIST_COL_PHONE, "Telefone");
-        ptbr.put(SUPPLIERS_LIST_COL_PRODUCTS, "Produtos");
-        ptbr.put(SUPPLIERS_LIST_COL_SUPPLIER, "Fornecedor");
-        ptbr.put(SUPPLIERS_LIST_EMPTY, "Nenhum fornecedor.");
-        ptbr.put(SUPPLIERS_LIST_EMPTY_SEARCH, "Nenhum fornecedor com essa busca.");
-        ptbr.put(SUPPLIERS_LIST_LOAD_FAILED, "N\u00e3o foi poss\u00edvel carregar os fornecedores.");
-        ptbr.put(SUPPLIERS_LIST_SEARCH, "Buscar");
-        ptbr.put(SUPPLIERS_LIST_SEARCH_PLACEHOLDER, "Buscar por nome, CNPJ ou contato (Enter)");
-        ptbr.put(SUPPLIERS_NEW_SUPPLIER, "Novo fornecedor");
-        ptbr.put(SUPPLIERS_ORDER_ADD, "Adicionar");
-        ptbr.put(SUPPLIERS_ORDER_CLOSE, "Fechar");
-        ptbr.put(SUPPLIERS_ORDER_COL_COST, "Custo");
-        ptbr.put(SUPPLIERS_ORDER_COL_PRODUCT, "Produto");
-        ptbr.put(SUPPLIERS_ORDER_COL_QTY, "Qtd.");
-        ptbr.put(SUPPLIERS_ORDER_COL_SKU, "SKU");
-        ptbr.put(SUPPLIERS_ORDER_DRAFT_SAVED, "Rascunho gravado.");
-        ptbr.put(SUPPLIERS_ORDER_ITEMS_GRID, "Itens do pedido");
-        ptbr.put(SUPPLIERS_ORDER_NEW_ORDER, "Novo pedido");
-        ptbr.put(SUPPLIERS_ORDER_NO_ITEMS, "Nenhum item.");
-        ptbr.put(SUPPLIERS_ORDER_NOT_OF_SUPPLIER, "O pedido {id} n\u00e3o \u00e9 deste fornecedor (ou n\u00e3o existe).");
-        ptbr.put(SUPPLIERS_ORDER_OPEN_FAILED, "N\u00e3o foi poss\u00edvel abrir o pedido.");
-        ptbr.put(SUPPLIERS_ORDER_PICKER_CAPTION, "Produto do fornecedor");
-        ptbr.put(SUPPLIERS_ORDER_QUANTITY, "Quantidade");
-        ptbr.put(SUPPLIERS_ORDER_QUANTITY_OF, "Quantidade de {name}");
-        ptbr.put(SUPPLIERS_ORDER_RECEIVE, "Receber mercadoria");
-        ptbr.put(SUPPLIERS_ORDER_RECEIVED, "Pedido recebido: os itens entraram no estoque da unidade.");
-        ptbr.put(SUPPLIERS_ORDER_REMOVE, "Remover {name}");
-        ptbr.put(SUPPLIERS_ORDER_SAVE_DRAFT, "Gravar rascunho");
-        ptbr.put(SUPPLIERS_ORDER_SEND, "Enviar ao fornecedor");
-        ptbr.put(SUPPLIERS_ORDER_SENT, "Pedido enviado ao fornecedor.");
-        ptbr.put(SUPPLIERS_ORDER_TITLE, "Pedido de compra");
-        ptbr.put(SUPPLIERS_ORDER_TITLE_OF, "Pedido de compra \u00b7 {name}");
-        ptbr.put(SUPPLIERS_ORDER_UNITS, "{count, plural, =1 {1 unidade} other {# unidades}}");
-        ptbr.put(SUPPLIERS_ORDER_UNSAVED_DRAFT, "Rascunho (n\u00e3o gravado)");
-        ptbr.put(SUPPLIERS_ORDER_STATUS_DRAFT, "Rascunho");
-        ptbr.put(SUPPLIERS_ORDER_STATUS_RECEIVED, "Recebido");
-        ptbr.put(SUPPLIERS_ORDER_STATUS_SENT, "Enviado");
-        ptbr.put(SUPPLIERS_SUPPLIER, "Fornecedor");
-        ptbr.put(SUPPLIERS_TITLE, "Fornecedores");
-        ptbr.put(SUPPLIERS_TOTAL, "{count, plural, =1 {1 fornecedor} other {# fornecedores}}");
-        ptbr.put(TOUR_NEXT, "Pr\u00f3ximo \u203a");
-        ptbr.put(TOUR_P1_A, "Agenda de banho, tosa e consultas, cadastro de tutores e pets, PDV, caixa, estoque e relat\u00f3rios \u2014 para as quatro unidades da rede.");
-        ptbr.put(TOUR_P1_B, "Escolha a unidade no topo; o menu ao lado mostra s\u00f3 o que o seu perfil acessa.");
-        ptbr.put(TOUR_P1_TITLE, "Tudo da loja num lugar s\u00f3");
-        ptbr.put(TOUR_P2_A, "Veja o dia ou a semana por profissional, arraste um atendimento para outro hor\u00e1rio e acompanhe a situa\u00e7\u00e3o de cada pet.");
-        ptbr.put(TOUR_P2_TITLE, "Agenda do dia");
-        ptbr.put(TOUR_P3_A, "A ficha do pet re\u00fane vacinas, prontu\u00e1rio, pesagens, fotos e genealogia. A do tutor, os pets e o hist\u00f3rico de compras.");
-        ptbr.put(TOUR_P3_TITLE, "Tutores e pets");
-        ptbr.put(TOUR_P4_A, "Venda produtos e servi\u00e7os realizados, receba em dinheiro, Pix, cart\u00e3o ou fiado, e feche o caixa conferindo a contagem.");
-        ptbr.put(TOUR_P4_TITLE, "PDV e caixa");
-        ptbr.put(TOUR_P5_A, "Monte o seu painel com os cart\u00f5es que quiser e compartilhe o link: ele abre igual para quem receber.");
-        ptbr.put(TOUR_P5_B, "Os relat\u00f3rios mostram vendas, servi\u00e7os, estoque e indica\u00e7\u00f5es em gr\u00e1ficos interativos.");
-        ptbr.put(TOUR_P5_TITLE, "Painel e relat\u00f3rios");
-        ptbr.put(TOUR_P6_A, "Em Configura\u00e7\u00f5es \u203a Apar\u00eancia, escolha o tema (claro ou escuro), a densidade, a fonte e o idioma dos componentes.");
-        ptbr.put(TOUR_P6_B, "Na API da demonstra\u00e7\u00e3o, simule lentid\u00e3o e falhas do servidor, ou volte aos dados originais.");
-        ptbr.put(TOUR_P6_TITLE, "Do seu jeito");
-        ptbr.put(TOUR_PAGE, "P\u00e1gina {page}");
-        ptbr.put(TOUR_PAGE_OF, "{page} de {count}");
-        ptbr.put(TOUR_PAGES, "P\u00e1ginas");
-        ptbr.put(TOUR_PREVIOUS, "\u2039 Anterior");
-        ptbr.put(TOUR_START, "Come\u00e7ar");
-        ptbr.put(TOUR_TITLE, "Boas-vindas \u00e0 Patas & Cia");
-        TEXTS.put("pt-BR", ptbr);
+    /**
+     * The texts of a module of the application, whose keys all start with its namespace and a dot. The application
+     * adds each module's at start ({@link #add}), and {@link #text} finds a key in the module its namespace names.
+     */
+    public interface Catalog {
+
+        /** The first word of every key of the module. */
+        String namespace();
+
+        /** The languages of the module, the default first. */
+        String[] languages();
+
+        /** The text of {@code key} in {@code language}, one of {@link #languages()}; {@code null} when it has none. */
+        String text(String language, String key);
     }
 
+    private static volatile Map<String, Catalog> modules = new HashMap<String, Catalog>();
+
     private PetshopMessages() {
+    }
+
+    /**
+     * Adds a module's texts: its keys are found from now on. A namespace this catalog's keys use, one already added,
+     * or a language this catalog does not have is refused.
+     */
+    public static synchronized void add(Catalog catalog) {
+        String namespace = catalog.namespace();
+        for (String own : NAMESPACES) {
+            if (own.equals(namespace)) {
+                throw new IllegalArgumentException("The namespace " + namespace + " is the application's catalog's");
+            }
+        }
+        if (modules.containsKey(namespace)) {
+            throw new IllegalArgumentException("The namespace " + namespace + " is added already");
+        }
+        for (String language : catalog.languages()) {
+            boolean found = false;
+            for (String own : LANGUAGES) {
+                found |= own.equals(language);
+            }
+            if (!found) {
+                throw new IllegalArgumentException("The module " + namespace + " has the language " + language
+                        + ", which the application's catalog has not");
+            }
+        }
+        Map<String, Catalog> next = new HashMap<String, Catalog>(modules);
+        next.put(namespace, catalog);
+        modules = next;
+    }
+
+    /** The text of {@code key} in {@code language}, in this catalog or in its module's; {@code null} when none has it. */
+    private static String find(String language, String key) {
+        String text = own(language, key);
+        if (text != null) {
+            return text;
+        }
+        int dot = key.indexOf('.');
+        Catalog module = dot > 0 ? modules.get(key.substring(0, dot)) : null;
+        return module != null ? module.text(language, key) : null;
+    }
+
+    private static final int BLOCKS = 7;
+
+    /** The text of {@code key} in {@code language} in this catalog; {@code null} when it has none. */
+    private static String own(String language, String key) {
+        int block = (key.hashCode() & 0x7fffffff) % BLOCKS;
+        if ("en-US".equals(language)) {
+            switch (block) {
+            case 0:
+                return EnUs0.text(key);
+            case 1:
+                return EnUs1.text(key);
+            case 2:
+                return EnUs2.text(key);
+            case 3:
+                return EnUs3.text(key);
+            case 4:
+                return EnUs4.text(key);
+            case 5:
+                return EnUs5.text(key);
+            case 6:
+                return EnUs6.text(key);
+            default:
+                return null;
+            }
+        }
+        if ("it-IT".equals(language)) {
+            switch (block) {
+            case 0:
+                return ItIt0.text(key);
+            case 1:
+                return ItIt1.text(key);
+            case 2:
+                return ItIt2.text(key);
+            case 3:
+                return ItIt3.text(key);
+            case 4:
+                return ItIt4.text(key);
+            case 5:
+                return ItIt5.text(key);
+            case 6:
+                return ItIt6.text(key);
+            default:
+                return null;
+            }
+        }
+        if ("pt-BR".equals(language)) {
+            switch (block) {
+            case 0:
+                return PtBr0.text(key);
+            case 1:
+                return PtBr1.text(key);
+            case 2:
+                return PtBr2.text(key);
+            case 3:
+                return PtBr3.text(key);
+            case 4:
+                return PtBr4.text(key);
+            case 5:
+                return PtBr5.text(key);
+            case 6:
+                return PtBr6.text(key);
+            default:
+                return null;
+            }
+        }
+        return null;
+    }
+
+    private static final class EnUs0 {
+
+        static String text(String key) {
+            switch (key) {
+            case "account.sent":
+                return "If {login} exists, the instructions were sent to the registered e-mail (simulated).";
+            case "apiError.api.sessionExpired":
+                return "Your session ended. Sign in again to continue.";
+            case "apiError.cash.alreadyOpen":
+                return "Today's cash register has already been opened at this store.";
+            case "apiError.cash.unitNotYours":
+                return "The store is not one of yours.";
+            case "apiError.catalog.columnMissing":
+                return "Required column missing: {column}.";
+            case "apiError.catalog.priceRange":
+                return "Invalid price range: the start is past the end.";
+            case "apiError.file.fileNotFound":
+                return "File not found.";
+            case "apiError.pet.invalidVaccine":
+                return "A vaccine has a name (up to 60 letters), a date and a batch of up to 30.";
+            case "apiError.pet.petInUse":
+                return "The pet has appointments on record and cannot be deleted.";
+            case "apiError.sale.alreadyCancelled":
+                return "The sale is already cancelled.";
+            case "apiError.sale.paymentSum":
+                return "The sum of the payments ({paid}) differs from the total ({total}).";
+            case "apiError.service.invalidCategory":
+                return "Unknown service category.";
+            case "apiError.stock.invalidQuantity":
+                return "Invalid quantity.";
+            case "apiError.stock.levelNotFound":
+                return "Stock not found.";
+            case "apiError.stock.quantityZero":
+                return "Quantity cannot be zero.";
+            case "apiError.stock.unitNotYours":
+                return "The store is not one of yours.";
+            case "apiError.supplier.productMissing":
+                return "Product does not exist.";
+            case "apiError.supplier.supplierInUse":
+                return "The supplier has products or orders and cannot be deleted.";
+            case "apiError.visit.closed":
+                return "The store is closed on this day.";
+            case "apiError.visit.outsideHours":
+                return "Outside the store opening hours.";
+            case "apiError.visit.overlap":
+                return "Conflict: {professional} already has an appointment from {start} to {end}.";
+            case "apiError.visit.petMissing":
+                return "Pet does not exist.";
+            case "apiError.visit.professionalMissing":
+                return "Professional does not exist.";
+            case "apiError.visit.rangeMax":
+                return "Maximum range of {days} days.";
+            case "appearance.density.compact":
+                return "Compact";
+            case "appearance.theme.light":
+                return "Light (default)";
+            case "appearance.themeFamily":
+                return "Theme default";
+            case "breeds.inSpecies":
+                return "In the species";
+            case "breeds.inSpeciesValue":
+                return "{share}% of pets";
+            case "campaigns.editor.anySituation":
+                return "Any status";
+            case "campaigns.editor.audienceTotal":
+                return "{count, plural, one {1 owner receives this campaign.} other {{total} owners receive this campaign.}}";
+            case "campaigns.editor.colSituation":
+                return "Status";
+            case "campaigns.editor.confirmDelete":
+                return "Confirm deletion";
+            case "campaigns.editor.newHtml":
+                return "<h2>Email title</h2><p>Write your message to the owners here.</p>";
+            case "campaigns.editor.tabPreview":
+                return "Preview";
+            case "campaigns.list.loading":
+                return "Loading\u2026";
+            case "campaigns.list.pendingAudience":
+                return "audience calculated when scheduling";
+            case "campaigns.species.cat":
+                return "Cats";
+            case "campaigns.status.draft":
+                return "Draft";
+            case "cash.closing.next":
+                return "Next";
+            case "cash.col.counted":
+                return "Counted";
+            case "cash.col.kind":
+                return "Type";
+            case "cash.col.note":
+                return "Note";
+            case "cash.col.opening":
+                return "Opening";
+            case "cash.movementButton":
+                return "Withdrawal / top-up";
+            case "cash.movements":
+                return "Withdrawals and top-ups";
+            case "cash.steps.closeCaption":
+                return "Close the cash register";
+            case "cash.supplies":
+                return "Top-ups";
+            case "cash.today":
+                return "{day} (today)";
+            case "cash.todayButton":
+                return "Today";
+            case "cash.withdrawal.amountPlaceholder":
+                return "0.00";
+            case "components.address.looking":
+                return "Looking up the ZIP code\u2026";
+            case "components.address.numberRequired":
+                return "Enter the number (or \"s/n\").";
+            case "components.address.street":
+                return "Street";
+            case "components.period.days90":
+                return "Last 90 days";
+            case "components.period.months6":
+                return "Last 6 months";
+            case "components.productPicker.caption":
+                return "Product";
+            case "components.rich.clearFormat":
+                return "Clear formatting";
+            case "components.rich.table":
+                return "3\u00d73 table";
+            case "components.start.noServiceWorker":
+                return "This browser has no service worker support.";
+            case "components.ui.editCell":
+                return "{label}: {display}. Double-click to edit";
+            case "components.ui.filter":
+                return "Filter";
+            case "components.ui.loading":
+                return "Loading\u2026";
+            case "components.ui.nextMonth":
+                return "Next month";
+            case "components.ui.retry":
+                return "Try again";
+            case "connection.insecurePage":
+                return "This page needs a secure connection (HTTPS) to work.";
+            case "connection.notConnected":
+                return "Not connected.";
+            case "connection.replacedPage":
+                return "This page was opened in another tab or window. Reload it to continue here.";
+            case "customers.columns.unit":
+                return "Store";
+            case "customers.delete.confirm":
+                return "Delete";
+            case "customers.form.cpfRequired":
+                return "Enter the CPF.";
+            case "customers.form.phoneRequired":
+                return "Enter a phone number.";
+            case "customers.history.columns.situation":
+                return "Status";
+            case "customers.history.items":
+                return "{count, plural, =1 {1 item} other {# items}}";
+            case "customers.history.methods.onAccount":
+                return "on credit";
+            case "customers.history.methods.pix":
+                return "Pix";
+            case "customers.history.saleStatus.paid":
+                return "Paid";
+            case "customers.history.visitStatus.cancelled":
+                return "Canceled";
+            case "customers.history.visitStatus.inProgress":
+                return "In progress";
+            case "customers.loading":
+                return "Loading\u2026";
+            case "customers.petsTab.loadFailed":
+                return "Could not load the pets. {reason}";
+            case "customers.retry":
+                return "Try again";
+            case "customers.situations.debtor":
+                return "In debt";
+            case "dashboard.alerts.expiring":
+                return "{count, plural, one {# batch expires within 30 days} other {# batches expire within 30 days}}";
+            case "dashboard.loading":
+                return "Loading the indicators...";
+            case "dashboard.subtitle":
+                return "Indicators for {date}";
+            case "error.signin.unrecognized":
+                return "Username or password not recognized.";
+            case "error.unexpected":
+                return "An unexpected error occurred.";
+            case "pets.data.birth":
+                return "Birth";
+            case "pets.data.breed":
+                return "Breed";
+            case "pets.data.choose":
+                return "Choose";
+            case "pets.list.allSizes":
+                return "All";
+            case "pets.list.size":
+                return "Size";
+            case "pets.pedigree.children":
+                return "Offspring";
+            case "pets.pedigree.roles.fatherFather":
+                return "Paternal grandsire";
+            case "pets.pedigree.roles.fatherMother":
+                return "Paternal granddam";
+            case "pets.photos.notLoaded":
+                return "The pet has not been loaded yet.";
+            case "pets.photos.sent":
+                return "Uploaded photos";
+            case "pets.record.back":
+                return "Back";
+            case "pets.record.tabs.data":
+                return "Details";
+            case "pets.record.tabs.pedigree":
+                return "Pedigree";
+            case "pets.record.tabs.vaccines":
+                return "Vaccines";
+            case "pets.record.tabs.weight":
+                return "Weight";
+            case "pets.species.rodent":
+                return "Rodents and rabbits";
+            case "pets.summary.noVaccines":
+                return "no vaccines recorded";
+            case "pets.vaccines.count":
+                return "{count, plural, =1 {1 vaccine} other {# vaccines}}";
+            case "pets.weight.columns.date":
+                return "Date";
+            case "pets.weight.empty":
+                return "No weighings.";
+            case "pets.weight.kgRequired":
+                return "Enter the weight.";
+            case "pos.col.qty":
+                return "Qty";
+            case "pos.discountOf":
+                return "Discount on {name}";
+            case "pos.emptyCart":
+                return "Empty cart";
+            case "pos.nothingFound":
+                return "Nothing found.";
+            case "pos.payment.method":
+                return "Method";
+            case "pos.payment.noSale":
+                return "There is no open sale to receive. Go back to the POS and add the items.";
+            case "products.active":
+                return "Active";
+            case "products.categories.cannotDelete":
+                return "Cannot delete \u201c{name}\u201d. {hint}";
+            case "products.categories.loadFailed":
+                return "Could not load the categories.";
+            case "products.categories.menu.focus":
+                return "Bring into focus";
+            case "products.categories.menu.products":
+                return "See the products";
+            case "products.categories.save":
+                return "Save model";
+            case "products.categories.showProducts":
+                return "See products";
+            case "products.categories.views.branch":
+                return "Branch in focus";
+            case "products.detail.deactivated":
+                return "The product has already been sold: it was deactivated instead of deleted.";
+            case "products.detail.keep":
+                return "Keep";
+            case "products.detail.levels":
+                return "Stock by store";
+            case "products.detail.saving":
+                return "Saving\u2026";
+            case "products.detail.stockSummary":
+                return "{qty} in stock \u00b7 {status}";
+            case "products.detail.supplier":
+                return "Supplier";
+            case "products.import.another":
+                return "Another spreadsheet";
+            case "products.import.rejectedTitle":
+                return "Rejected rows";
+            case "products.list.activeFilters":
+                return "Active filters";
+            case "products.list.advanced":
+                return "Advanced filters";
+            case "products.list.import":
+                return "Import spreadsheet";
+            case "products.list.nameFilter":
+                return "Name: {value}";
+            case "products.list.priceBuckets":
+                return "Price ranges";
+            case "products.list.suggestions":
+                return "Suggestions";
+            case "products.list.tags":
+                return "Tags";
+            case "products.tags.gatos":
+                return "Cats";
+            case "products.tags.importado":
+                return "Imported";
+            case "products.title":
+                return "Products";
+            case "receipt.customer":
+                return "Customer: {name}";
+            case "receipt.item":
+                return "Item";
+            case "receipt.methods.onAccount":
+                return "Store credit (customer account)";
+            case "receipt.noFiscal":
+                return "Not a tax document (demo).";
+            case "reports.basket.withCenter":
+                return "Bought together with: {name}";
+            case "reports.referrals.who":
+                return "Who referred whom";
+            case "reports.tabs.pets":
+                return "Pets served";
+            case "reports.tree.share":
+                return "Share";
+            case "reports.units.higher":
+                return "higher";
+            case "reports.units.mapError":
+                return "The map did not load: {error}";
+            case "reports.units.noUnit":
+                return "{name}: no store";
+            case "sales.col.kind":
+                return "Type";
+            case "sales.col.qty":
+                return "Qty";
+            case "sales.csv.status":
+                return "Status";
+            case "sales.detail.customer":
+                return "Customer: {name}";
+            case "sales.detail.noCustomer":
+                return "Sale with no customer identified";
+            case "sales.method.pix":
+                return "Pix";
+            case "sales.paymentInstallments":
+                return "{method} {count}x of {amount} \u00b7 {total}";
+            case "schedule.action.scheduled":
+                return "Reschedule";
+            case "schedule.bar.nextDay":
+                return "Next day";
+            case "schedule.closed":
+                return "closed";
+            case "schedule.guests":
+                return "{count} boarding";
+            case "schedule.new.booking":
+                return "Booking\u2026";
+            case "schedule.new.cancel":
+                return "Cancel";
+            case "schedule.new.searchingSlots":
+                return "Looking for open times\u2026";
+            case "schedule.new.summary.customer":
+                return "Owner";
+            case "schedule.status.pickedUp":
+                return "Picked up";
+            case "schedule.status.ready":
+                return "Ready";
+            case "schedule.status.scheduled":
+                return "Booked";
+            case "schedule.team.veterinarian":
+                return "veterinary";
+            case "schedule.visit.timeline":
+                return "Timeline";
+            case "schedule.visit.title":
+                return "Appointment";
+            case "schedule.visits":
+                return "{count, plural, one {# appointment} other {# appointments}}";
+            case "schedule.week.other":
+                return "{month1} {d1}, {year1} \u2013 {month2} {d2}, {year2}";
+            case "services.adjust":
+                return "Adjustment (%)";
+            case "services.adjustApply":
+                return "Apply to this tab";
+            case "services.adjusted":
+                return "{percent}% adjustment applied to the {count} services shown (not saved).";
+            case "services.all":
+                return "All";
+            case "services.category.beautyCare":
+                return "Beauty care";
+            case "services.category.boarding":
+                return "Boarding";
+            case "services.category.grooming":
+                return "Grooming";
+            case "services.count":
+                return "{count, plural, one {1 service} other {# services}}";
+            case "services.form.name":
+                return "Name";
+            case "services.saving":
+                return "Saving\u2026";
+            case "services.sizePrices.m":
+                return "Medium price";
+            case "services.sizes.l":
+                return "Large";
+            case "services.sizes.s":
+                return "Small";
+            case "settings.api.confirm":
+                return "All changes made in the demo will be undone. Continue?";
+            case "settings.api.restoring":
+                return "Restoring the data\u2026";
+            case "settings.hours.invalid":
+                return "{day}: opening must be before closing (HH:MM).";
+            case "settings.hours.to":
+                return "to";
+            case "settings.hours.weekdays.d4":
+                return "Thursday";
+            case "settings.section.appearance.label":
+                return "Appearance";
+            case "settings.section.appearance.note":
+                return "Light or dark theme, density, font and component language. Saved in this browser.";
+            case "settings.unit.goalInvalid":
+                return "The monthly goal must be an amount in reais.";
+            case "settings.unit.logoFile":
+                return "Selected: {name} (the demo does not save the file).";
+            case "settings.unit.name":
+                return "Store name";
+            case "settings.unit.saved":
+                return "Store details saved.";
+            case "settings.user.login":
+                return "Username";
+            case "settings.user.nameRequired":
+                return "Enter the name (3 letters or more).";
+            case "stock.col.cost":
+                return "Cost";
+            case "stock.col.product":
+                return "Product";
+            case "stock.counting.apply":
+                return "Apply adjustments";
+            case "stock.counting.choose":
+                return "Choose the category";
+            case "stock.counting.counted":
+                return "{counted} of {total} counted";
+            case "stock.emptyAlerts":
+                return "No products with alerts.";
+            case "stock.movement.kind":
+                return "Type";
+            case "stock.movement.kinds.out":
+                return "Stock out";
+            case "stock.movement.notFound":
+                return "Product {id} does not exist.";
+            case "stock.movement.title":
+                return "Move stock";
+            case "stock.noGrouping":
+                return "No grouping";
+            case "stock.title":
+                return "Stock";
+            case "stock.unit":
+                return "Store {name}";
+            case "suppliers.detail.colOrder":
+                return "Order";
+            case "suppliers.detail.name":
+                return "Name";
+            case "suppliers.detail.newOrder":
+                return "New order";
+            case "suppliers.detail.ordersFailed":
+                return "Could not load the orders.";
+            case "suppliers.detail.phone":
+                return "Phone";
+            case "suppliers.leadDays":
+                return "{count, plural, one {1 day} other {# days}}";
+            case "suppliers.list.colContact":
+                return "Contact";
+            case "suppliers.list.emptySearch":
+                return "No suppliers match this search.";
+            case "suppliers.order.colQty":
+                return "Qty";
+            case "suppliers.order.notOfSupplier":
+                return "Order {id} is not from this supplier (or does not exist).";
+            case "suppliers.order.quantity":
+                return "Quantity";
+            case "suppliers.order.receive":
+                return "Receive goods";
+            case "suppliers.order.sent":
+                return "Order sent to the supplier.";
+            case "suppliers.order.units":
+                return "{count, plural, one {1 unit} other {# units}}";
+            case "suppliers.supplier":
+                return "Supplier";
+            case "suppliers.title":
+                return "Suppliers";
+            case "tour.p2.title":
+                return "Today\u2019s schedule";
+            case "tour.p4.title":
+                return "POS and cash register";
+            case "tour.p6.title":
+                return "Your way";
+            case "tour.page":
+                return "Page {page}";
+            case "tour.previous":
+                return "\u2039 Previous";
+            default:
+                return null;
+            }
+        }
+    }
+
+    private static final class EnUs1 {
+
+        static String text(String key) {
+            switch (key) {
+            case "account.signInSubtitle":
+                return "Store system. Sign in to continue.";
+            case "apiError.api.tooManyRequests":
+                return "Too many requests. Wait a moment and try again.";
+            case "apiError.catalog.categoryMissing":
+                return "Category does not exist.";
+            case "apiError.catalog.priceInvalid":
+                return "Invalid price.";
+            case "apiError.catalog.supplierMissing":
+                return "Supplier does not exist.";
+            case "apiError.customer.invalidCpf":
+                return "Invalid CPF.";
+            case "apiError.file.badType":
+                return "File type not accepted: {type}.";
+            case "apiError.pet.invalidBirth":
+                return "Birth date is in the future.";
+            case "apiError.sale.alreadyClosed":
+                return "The sale has already been paid or cancelled.";
+            case "apiError.sale.creditNeedsCustomer":
+                return "A sale on store credit requires the customer.";
+            case "apiError.sale.discountTooHigh":
+                return "Discount is greater than the item amount.";
+            case "apiError.sale.registerClosed":
+                return "There is no open cash register today at this store. Open the cash register before receiving payments.";
+            case "apiError.service.invalidName":
+                return "The name has 1 to 60 letters.";
+            case "apiError.visit.moveStatus":
+                return "Only scheduled or confirmed appointments can be moved.";
+            case "apiError.visit.rangeOrder":
+                return "The end of the range is before its start.";
+            case "apiError.visit.serviceMissing":
+                return "Service does not exist.";
+            case "apiError.visit.serviceRequired":
+                return "Choose at least one service.";
+            case "apiError.visit.transition":
+                return "This appointment cannot go to that status.";
+            case "breeds.chartLabel":
+                return "Radial tree centered on {name}";
+            case "breeds.path":
+                return "Path";
+            case "breeds.retry":
+                return "Try again";
+            case "campaigns.editor.allSpecies":
+                return "All species";
+            case "campaigns.editor.calculate":
+                return "Calculate";
+            case "campaigns.editor.draftSaved":
+                return "Draft saved.";
+            case "campaigns.editor.loading":
+                return "Loading\u2026";
+            case "campaigns.editor.saveFirst":
+                return "Save the draft to calculate the audience.";
+            case "campaigns.editor.schedule":
+                return "Schedule sending";
+            case "campaigns.editor.testSent":
+                return "{count, plural, one {Test email sent to 1 owner (simulated).} other {Test email sent to # owners (simulated).}}";
+            case "campaigns.situation.inactive":
+                return "Inactive (no visit in 6 months)";
+            case "campaigns.species.rodent":
+                return "Rodents and rabbits";
+            case "cash.closed":
+                return "Closed";
+            case "cash.closing.acknowledge":
+                return "I checked the count and want to record the difference.";
+            case "cash.closing.closing":
+                return "Closing\u2026";
+            case "cash.closing.otherMethods":
+                return "Received by other methods";
+            case "cash.closing.stepDifference":
+                return "Discrepancy";
+            case "cash.closing.title":
+                return "Cash register closing";
+            case "cash.col.day":
+                return "Day";
+            case "cash.countedAtClosing":
+                return "Counted at closing";
+            case "cash.last30":
+                return "Last 30 days";
+            case "cash.noHistory":
+                return "No cash registers in recent days.";
+            case "cash.noMovements":
+                return "No movements on this day.";
+            case "cash.open":
+                return "Open";
+            case "cash.retry":
+                return "Try again";
+            case "cash.steps.openText":
+                return "Count the change left in the drawer and enter the opening amount.";
+            case "cash.steps.receiveText":
+                return "POS sales come in here. Remove excess cash (withdrawal) or add change (top-up).";
+            case "cash.withdrawal.tooBig":
+                return "The withdrawal exceeds the cash in the drawer.";
+            case "common.save":
+                return "Save";
+            case "components.address.complementHint":
+                return "apt, building, landmark";
+            case "components.address.district":
+                return "Neighborhood";
+            case "components.customerPicker.empty":
+                return "name, CPF or phone";
+            case "components.graph.zoomOut":
+                return "Zoom out";
+            case "components.period.month":
+                return "This month";
+            case "components.start.failed":
+                return "The pet shop could not start: {error}";
+            case "components.start.inUseText":
+                return "The data lives in the browser itself and only one tab can use it at a time.";
+            case "components.start.takenOverText":
+                return "This tab closed the data so the other one can use it.";
+            case "components.start.takenOverTitle":
+                return "The pet shop moved to another tab";
+            case "components.ui.lastPage":
+                return "Last page";
+            case "connection.outdatedPage":
+                return "This page is out of date. Reload it to continue.";
+            case "customers.columns.email":
+                return "Email";
+            case "customers.delete.notAllowed":
+                return "Your profile cannot delete owners.";
+            case "customers.detail.acceptsOffers":
+                return "Accepts offers";
+            case "customers.detail.notFound":
+                return "This owner does not exist (maybe it was deleted).";
+            case "customers.form.cpfInvalid":
+                return "Invalid CPF: check the digits.";
+            case "customers.form.identification":
+                return "Identification";
+            case "customers.form.phoneInvalid":
+                return "Phone with area code: 10 or 11 digits.";
+            case "customers.history.columns.amount":
+                return "Amount";
+            case "customers.history.methods.credit":
+                return "credit";
+            case "customers.list.count":
+                return "{count, plural, =1 {1 owner} other {{total} owners}}";
+            case "customers.list.searchPlaceholder":
+                return "Search by name, CPF, email or phone (Enter)";
+            case "customers.list.unitAria":
+                return "Store";
+            case "customers.petsTab.count":
+                return "{count, plural, =0 {No pets} =1 {1 pet} other {# pets}}";
+            case "customers.situations.active":
+                return "Active";
+            case "customers.title":
+                return "Owners";
+            case "dashboard.goal.achievedOf":
+                return "{achieved} of {monthly}";
+            case "dashboard.goal.remaining":
+                return "{money} to go";
+            case "dashboard.sales.open":
+                return "See sales";
+            case "format.years":
+                return "{count, plural, one {# year} other {# years}}";
+            case "pets.data.coat":
+                return "Coat";
+            case "pets.data.nameRequired":
+                return "Enter the pet\u2019s name.";
+            case "pets.data.register":
+                return "Register";
+            case "pets.data.sizeOption":
+                return "{label} ({code})";
+            case "pets.list.clear":
+                return "Clear";
+            case "pets.list.count":
+                return "{count, plural, =1 {1 pet} other {{total} pets}}";
+            case "pets.list.emptyFiltered":
+                return "No pets match these filters.";
+            case "pets.list.viewAria":
+                return "Display mode";
+            case "pets.loading":
+                return "Loading\u2026";
+            case "pets.notes.attachmentsEmpty":
+                return "Attachments of this note";
+            case "pets.notes.drop":
+                return "Drop test results here (PDF or image), or click to choose.";
+            case "pets.pedigree.noChildren":
+                return "none recorded";
+            case "pets.pedigree.roles.greatGrandfather":
+                return "Great-grandsire";
+            case "pets.pedigree.roles.greatGrandmother":
+                return "Great-granddam";
+            case "pets.pedigree.roles.motherFather":
+                return "Maternal grandsire";
+            case "pets.pedigree.roles.motherMother":
+                return "Maternal granddam";
+            case "pets.record.loadFailed":
+                return "Could not load the pet. {reason}";
+            case "pets.record.notFound":
+                return "This pet does not exist (maybe it was deleted).";
+            case "pets.species.fish":
+                return "Fish";
+            case "pets.srd":
+                return "Mixed breed";
+            case "pets.summary.labels.birth":
+                return "Birth";
+            case "pets.summary.labels.breed":
+                return "Breed";
+            case "pets.summary.noPending":
+                return "no pending doses";
+            case "pets.summary.unknown":
+                return "unknown";
+            case "pets.summary.vaccinesFailed":
+                return "could not check the vaccines";
+            case "pets.vaccines.apply":
+                return "Apply";
+            case "pets.vaccines.gridAria":
+                return "Vaccines";
+            case "pets.vaccines.nextBefore":
+                return "The next dose cannot be before the one given.";
+            case "pets.vaccines.status.noBooster":
+                return "No booster";
+            case "pets.weight.newTitle":
+                return "New weighing";
+            case "pos.alreadyClosed":
+                return "Sale #{id} is already {status}. Start a new sale.";
+            case "pos.col.price":
+                return "Price";
+            case "pos.discardFailed":
+                return "Could not discard: {message}";
+            case "pos.items":
+                return "{count, plural, one {# item} other {# items}}";
+            case "pos.outOfStock":
+                return "\"{name}\" is out of stock at this store.";
+            case "pos.payment.authOther":
+                return "Recording the payment of {amount}";
+            case "pos.payment.confirm":
+                return "Confirm payment";
+            case "pos.payment.connecting":
+                return "Connecting to the card processor\u2026";
+            case "pos.payment.installment":
+                return "{count}x of {amount} interest-free";
+            case "pos.receipt.noSale":
+                return "No sale given in the address.";
+            case "pos.receipt.title":
+                return "Receipt";
+            case "pos.size":
+                return "Size";
+            case "products.categories.alreadyRelated":
+                return "\u201c{from}\u201d is already related to \u201c{to}\u201d.";
+            case "products.categories.attributesHint":
+                return "One per line (e.g. weight, flavor).";
+            case "products.categories.back":
+                return "Back";
+            case "products.categories.dirty":
+                return "Model with unsaved changes";
+            case "products.categories.hintProducts":
+                return "It has products: move them to another category first.";
+            case "products.categories.newCategory":
+                return "New category";
+            case "products.categories.noRelations":
+                return "None. In the graph, turn on \"Link\" and drag from one category to another.";
+            case "products.categories.relationCreated":
+                return "Relation created: {from} {relation} {to}.";
+            case "products.detail.ean":
+                return "EAN";
+            case "products.detail.price":
+                return "Price (R$)";
+            case "products.detail.product":
+                return "Product";
+            case "products.detail.supplierRequired":
+                return "Choose the supplier.";
+            case "products.import.columns.ean":
+                return "valid EAN-13";
+            case "products.import.columns.tags":
+                return "separated by | (caes|premium)";
+            case "products.import.importing":
+                return "Importing {file}: {progress}%";
+            case "products.import.line":
+                return "Row {line}";
+            case "products.import.sending":
+                return "Uploading {file}\u2026";
+            case "products.import.watchFailed":
+                return "Could not track the import.";
+            case "products.list.loadFailed":
+                return "Could not load the products.";
+            case "products.list.stockFilter":
+                return "Stock: {label}";
+            case "products.list.suggestionSku":
+                return "SKU";
+            case "products.stockStatus.outOfStock":
+                return "Out of stock";
+            case "products.tags.aves":
+                return "Birds";
+            case "products.tags.eco":
+                return "Sustainable";
+            case "products.tags.peixes":
+                return "Fish";
+            case "products.tags.semCorantes":
+                return "No artificial colors";
+            case "receipt.discount":
+                return "Disc.";
+            case "receipt.quantity":
+                return "Qty.";
+            case "reports.captions.stock":
+                return "Value tied up in stock (quantity \u00d7 cost) by category.";
+            case "reports.captions.top":
+                return "The 5 highest-revenue products in each top-level category (up to 8, those that sold the most in the period); beside each category, how many customers bought in it.";
+            case "reports.count.referrals":
+                return "{count, plural, one {# referral} other {# referrals}}";
+            case "reports.referralsSummary":
+                return "{links} among {nodes}; the graph shows the {shown} in the largest networks";
+            case "reports.retry":
+                return "Try again";
+            case "reports.sales.methods":
+                return "Payment methods";
+            case "reports.tabs.referrals":
+                return "Referrals";
+            case "reports.tabs.services":
+                return "Services";
+            case "reports.tree.icicle":
+                return "Icicle of {name}";
+            case "reports.tree.petsHint":
+                return "Click a sector to zoom in; click the center to go back.";
+            case "reports.tree.value":
+                return "Value";
+            case "reports.units.loadingMap":
+                return "Loading the map\u2026";
+            case "reports.units.lower":
+                return "lower";
+            case "reports.units.map":
+                return "Map by state";
+            case "root.sessionEndedTitle":
+                return "Session ended";
+            case "sales.col.status":
+                return "Status";
+            case "sales.csv.methods":
+                return "Methods";
+            case "sales.csv.number":
+                return "Number";
+            case "sales.detail.opening":
+                return "Opening\u2026";
+            case "sales.exportPartial":
+                return "Exported {count} of {total} sales (export limit).";
+            case "sales.kind.product":
+                return "Product";
+            case "sales.method.credit":
+                return "Credit";
+            case "sales.payment":
+                return "{method} \u00b7 {total}";
+            case "sales.status.cancelled":
+                return "Canceled";
+            case "schedule.action.cancelled":
+                return "Cancel appointment";
+            case "schedule.allKinds":
+                return "All types";
+            case "schedule.allProfessionals":
+                return "All professionals";
+            case "schedule.bar.prevDay":
+                return "Previous day";
+            case "schedule.cancelled":
+                return "{count, plural, one {# canceled} other {# canceled}}";
+            case "schedule.moveFailed":
+                return "Could not reschedule";
+            case "schedule.new.back":
+                return "Back";
+            case "schedule.new.customer":
+                return "Owner";
+            case "schedule.new.noPets":
+                return "This owner has no registered pets.";
+            case "schedule.new.noSlots":
+                return "No open times on this date for these services.";
+            case "schedule.new.review":
+                return "Review and confirm";
+            case "schedule.new.slots":
+                return "{count, plural, one {# time} other {# times}}";
+            case "schedule.new.steps.services":
+                return "Services";
+            case "schedule.new.summary.professional":
+                return "Professional";
+            case "schedule.new.title":
+                return "New appointment";
+            case "schedule.remindersPanel.close":
+                return "Close reminders";
+            case "schedule.side.kind":
+                return "Type";
+            case "schedule.status.cancelled":
+                return "Canceled";
+            case "schedule.status.inProgress":
+                return "In progress";
+            case "schedule.team.and":
+                return " and ";
+            case "schedule.visit.saveNotes":
+                return "Save notes";
+            case "sections.pos":
+                return "POS";
+            case "sections.schedule":
+                return "Schedule";
+            case "sections.services":
+                return "Services";
+            case "services.form.categoriesFailed":
+                return "Could not load the service categories.";
+            case "services.form.categoryRequired":
+                return "Choose the category.";
+            case "services.hint":
+                return "Double-click a cell to edit. Changes stay pending until saved.";
+            case "services.sizePrices.xl":
+                return "Giant price";
+            case "services.sizes.m":
+                return "Medium";
+            case "settings.api.anchor":
+                return "Anchor date";
+            case "settings.api.data":
+                return "Demo data";
+            case "settings.api.noFailures":
+                return "No failures";
+            case "settings.api.saved":
+                return "API settings saved: they apply to the next calls.";
+            case "settings.hours.holidays":
+                return "Holidays";
+            case "settings.hours.open":
+                return "Open";
+            case "settings.hours.saved":
+                return "Hours and holidays saved.";
+            case "settings.hours.title":
+                return "Opening hours";
+            case "settings.hours.weekdays.d5":
+                return "Friday";
+            case "settings.saving":
+                return "Saving\u2026";
+            case "settings.section.api.label":
+                return "Demo API";
+            case "settings.section.users.label":
+                return "Users and profiles";
+            case "settings.user.name":
+                return "Name";
+            case "settings.user.passwordKeep":
+                return "Leave blank to keep the current password.";
+            case "settings.user.passwordNew":
+                return "At least 6 characters.";
+            case "settings.user.profileRequired":
+                return "Choose the profile.";
+            case "settings.user.remove":
+                return "Delete";
+            case "settings.user.saved":
+                return "User saved.";
+            case "settings.user.thisUser":
+                return "this user";
+            case "settings.user.title":
+                return "User: {name}";
+            case "settings.users.units":
+                return "Stores";
+            case "shell.unitChanged":
+                return "You no longer work at the {unit} store; the app switched to your default store.";
+            case "stock.actions":
+                return "Actions";
+            case "stock.col.status":
+                return "Status";
+            case "stock.col.value":
+                return "Value";
+            case "stock.counting.applying":
+                return "Applying\u2026";
+            case "stock.counting.categoriesFailed":
+                return "Could not load the categories.";
+            case "stock.counting.empty":
+                return "No products in this category.";
+            case "stock.counting.fill":
+                return "Fill in the missing ones from the system";
+            case "stock.counting.grid":
+                return "Count";
+            case "stock.emptyUnit":
+                return "No products in this store.";
+            case "stock.movement.kinds.adjustment":
+                return "Adjustment";
+            case "stock.movement.minimum":
+                return "minimum {qty}";
+            case "stock.movement.noStock":
+                return "Not enough stock for that (there are {qty}).";
+            case "stock.movement.save":
+                return "Save";
+            case "stock.shown":
+                return "{count, plural, one {Showing 1 product} other {Showing {qty} products}}";
+            case "suppliers.detail.colItems":
+                return "Items";
+            case "suppliers.detail.company":
+                return "Company";
+            case "suppliers.detail.contactNameRequired":
+                return "Every contact needs a name.";
+            case "suppliers.detail.notFound":
+                return "Supplier {id} does not exist (or was deleted).";
+            case "suppliers.detail.save":
+                return "Save";
+            case "suppliers.list.colSupplier":
+                return "Supplier";
+            case "suppliers.list.search":
+                return "Search";
+            case "suppliers.order.colSku":
+                return "SKU";
+            case "suppliers.order.noItems":
+                return "No items.";
+            case "tour.p4.a":
+                return "Sell products and completed services, take cash, Pix, card or store credit, and close the cash register checking the count.";
+            default:
+                return null;
+            }
+        }
+    }
+
+    private static final class EnUs2 {
+
+        static String text(String key) {
+            switch (key) {
+            case "account.back":
+                return "Back to sign in";
+            case "account.demoHint":
+                return "Demo \u2014 password for everyone: <b>{password}</b>. Users: {users}.";
+            case "account.forgotSubtitle":
+                return "Enter your username to receive the instructions.";
+            case "apiError.api.internal":
+                return "Something went wrong on the server.";
+            case "apiError.api.invalidInput":
+                return "The request has an invalid value.";
+            case "apiError.api.unavailable":
+                return "The service is unavailable now. Try again in a moment.";
+            case "apiError.cash.withdrawalTooHigh":
+                return "The withdrawal exceeds the cash in the drawer.";
+            case "apiError.catalog.invalidPrice":
+                return "Price and cost go from 0 to R$ 100,000.00.";
+            case "apiError.catalog.nameEmpty":
+                return "Empty name.";
+            case "apiError.customer.invalidName":
+                return "The name has 3 to 80 letters.";
+            case "apiError.pet.breedNotOfSpecies":
+                return "The breed does not belong to the chosen species.";
+            case "apiError.pet.invalidName":
+                return "The name has 1 to 40 letters.";
+            case "apiError.pet.invalidNote":
+                return "The note is empty or too long.";
+            case "apiError.pet.invalidWeight":
+                return "A weighing has a date and 1 g to 200 kg.";
+            case "apiError.pet.parentInvalid":
+                return "Invalid {parent, select, father {father} other {mother}}: must be a pet of the same species and of sex {sex}.";
+            case "apiError.pet.photoNotOfPet":
+                return "A photo does not belong to this pet.";
+            case "apiError.sale.cancelManagerOnly":
+                return "Only the manager can cancel a paid sale.";
+            case "apiError.sale.paymentRequired":
+                return "Enter the payment.";
+            case "apiError.sale.productMissing":
+                return "Product does not exist or is inactive.";
+            case "apiError.service.invalidMinutes":
+                return "A service takes 5 to 720 minutes.";
+            case "apiError.service.invalidPrices":
+                return "Enter a price for each size, up to R$ 100,000.00.";
+            case "apiError.stock.invalidLevel":
+                return "The minimum is not negative, the batch has up to 20 letters and the expiry is a date.";
+            case "apiError.supplier.orderBack":
+                return "The order cannot go back to a previous status.";
+            case "apiError.supplier.orderItems":
+                return "Only a draft can have its items changed.";
+            case "apiError.visit.invalidStart":
+                return "Invalid start.";
+            case "apiError.visit.mixedProfessionals":
+                return "The chosen services are done by different professionals; schedule them separately.";
+            case "appearance.density.comfortable":
+                return "Comfortable (default)";
+            case "appearance.themeFont":
+                return "Theme default";
+            case "breeds.title":
+                return "Breeds";
+            case "campaigns.editor.colPets":
+                return "Pets";
+            case "campaigns.editor.newTitle":
+                return "New campaign";
+            case "campaigns.editor.saveDraft":
+                return "Save draft";
+            case "campaigns.editor.species":
+                return "Species";
+            case "campaigns.editor.subject":
+                return "Title";
+            case "campaigns.editor.tabAudience":
+                return "Audience";
+            case "campaigns.editor.testFor":
+                return "Send the test to {name}";
+            case "campaigns.editor.titleOf":
+                return "Campaign: {title}";
+            case "campaigns.editor.unit":
+                return "Store";
+            case "campaigns.list.newCampaign":
+                return "New campaign";
+            case "campaigns.list.recipients":
+                return "{count, plural, one {1 recipient} other {{total} recipients}}";
+            case "campaigns.species.fish":
+                return "Fish";
+            case "campaigns.statusFilter.scheduled":
+                return "Scheduled";
+            case "cash.closing.back":
+                return "Back";
+            case "cash.closing.counted":
+                return "Counted";
+            case "cash.closing.matches":
+                return "The cash counted matches the expected amount.";
+            case "cash.closing.stepCount":
+                return "Count";
+            case "cash.closing.stepsLabel":
+                return "Closing steps";
+            case "cash.openingValue":
+                return "Opening amount (R$)";
+            case "cash.status.closed":
+                return "Cash register closed";
+            case "cash.status.open":
+                return "Cash register open";
+            case "cash.steps.receiveCaption":
+                return "Receive and move cash";
+            case "cash.withdrawal.amount":
+                return "Amount (R$)";
+            case "cash.withdrawal.title":
+                return "Withdrawal or top-up";
+            case "components.graph.fit":
+                return "Fit to screen";
+            case "components.graph.newName":
+                return "New name";
+            case "components.rich.heading":
+                return "Heading";
+            case "components.rich.imagePrompt":
+                return "Image address";
+            case "components.rich.source":
+                return "Show source (HTML)";
+            case "components.start.useHere":
+                return "Use it in this tab";
+            case "components.ui.ok":
+                return "OK";
+            case "components.ui.pageRange":
+                return "{from}\u2013{to} of {total}";
+            case "connection.reconnectingInSeconds":
+                return "Reconnecting in {seconds,number} s\u2026";
+            case "connection.retryNow":
+                return "Retry now";
+            case "customers.columns.phone":
+                return "Phone";
+            case "customers.delete.question":
+                return "Delete {who}{pets, plural, =0 {} =1 { and their pet} other { and their # pets}}? The pets\u2019 vaccines and medical records are deleted too. This cannot be undone.";
+            case "customers.detail.delete":
+                return "Delete";
+            case "customers.detail.loadFailed":
+                return "Could not load the owner. {reason}";
+            case "customers.form.cpf":
+                return "CPF";
+            case "customers.form.fullName":
+                return "Full name";
+            case "customers.form.marketing":
+                return "Accepts receiving offers";
+            case "customers.form.phone2":
+                return "Other phone";
+            case "customers.form.referrerEmpty":
+                return "who referred them (optional)";
+            case "customers.form.unit":
+                return "Store";
+            case "customers.history.visitStatus.pickedUp":
+                return "Picked up";
+            case "customers.saving":
+                return "Saving\u2026";
+            case "customers.statuses.debtor":
+                return "In debt";
+            case "dashboard.alerts.open":
+                return "Open stock";
+            case "dashboard.goal.ofGoal":
+                return "{percent}% of goal";
+            case "dashboard.goal.reached":
+                return "Goal reached: {percent}%";
+            case "dashboard.remove":
+                return "Remove {title} from the dashboard";
+            case "dashboard.resetCards":
+                return "Restore cards";
+            case "dashboard.schedule.occupancyAria":
+                return "Staff occupancy: {percent}%";
+            case "format.date":
+                return "MM/dd/yyyy";
+            case "format.groupSeparator":
+                return ",";
+            case "pets.data.birthFuture":
+                return "The birth date cannot be in the future.";
+            case "pets.data.noBreed":
+                return "Mixed breed";
+            case "pets.data.owner":
+                return "Owner";
+            case "pets.data.sex":
+                return "Sex";
+            case "pets.data.speciesRequired":
+                return "Choose the species.";
+            case "pets.discard":
+                return "Discard";
+            case "pets.kg":
+                return "{value} kg";
+            case "pets.list.columns.kind":
+                return "Species and breed";
+            case "pets.list.columns.name":
+                return "Name";
+            case "pets.list.newPet":
+                return "Register pet";
+            case "pets.newborn":
+                return "newborn";
+            case "pets.notes.newNote":
+                return "New note";
+            case "pets.pedigree.known":
+                return "{count} known";
+            case "pets.sizeCodes.xl":
+                return "XL";
+            case "pets.sizes.l":
+                return "Large";
+            case "pets.sizes.s":
+                return "Small";
+            case "pets.species.dog":
+                return "Dog";
+            case "pets.summary.labels.allergies":
+                return "Allergies";
+            case "pets.summary.labels.coat":
+                return "Coat";
+            case "pets.summary.labels.species":
+                return "Species";
+            case "pets.summary.labels.weight":
+                return "Weight";
+            case "pets.vaccines.columns.name":
+                return "Vaccine";
+            case "pets.vaccines.columns.next":
+                return "Next dose";
+            case "pets.vaccines.edit":
+                return "Edit {name}";
+            case "pets.vaccines.empty":
+                return "No vaccines recorded.";
+            case "pets.vaccines.include":
+                return "Add";
+            case "pets.vaccines.loadFailed":
+                return "Could not load the vaccines. {reason}";
+            case "pets.vaccines.remove":
+                return "Delete {name}";
+            case "pets.weight.date":
+                return "Date";
+            case "pets.weight.none":
+                return "No weighings yet.";
+            case "pets.weight.register":
+                return "Record weighing";
+            case "pets.weight.registering":
+                return "Recording\u2026";
+            case "pets.weight.remove":
+                return "Delete weighing of {date}";
+            case "pets.weight.series":
+                return "Weight";
+            case "pos.cartEmpty":
+                return "Search for an item or use a shortcut.";
+            case "pos.col.item":
+                return "Item";
+            case "pos.discountTooBig":
+                return "The discount on \"{name}\" exceeds the item\u2019s value.";
+            case "pos.noStock":
+                return "out of stock";
+            case "pos.payment.back":
+                return "Back to cart";
+            case "pos.payment.confirming":
+                return "Confirming the transaction\u2026";
+            case "pos.payment.installments":
+                return "Installments";
+            case "pos.payment.notReceivable":
+                return "Sale #{id} is {status}: there is nothing to receive.";
+            case "pos.payment.waiting":
+                return "Waiting for authorization\u2026";
+            case "pos.searchFailed":
+                return "Search failed: {message}";
+            case "pos.shortcuts":
+                return "Service shortcuts";
+            case "pos.total":
+                return "Total";
+            case "products.categories.focusLabel":
+                return "{name} \u00b7 {count}";
+            case "products.categories.graphHint":
+                return "With \"Link\" on, drag from one category to another to relate them; without it, dragging moves. Double-click renames; right-click opens the menu.";
+            case "products.categories.saving":
+                return "Saving\u2026";
+            case "products.categories.views.all":
+                return "Whole catalog";
+            case "products.col.expires":
+                return "Expires";
+            case "products.col.minimum":
+                return "Minimum";
+            case "products.col.unit":
+                return "Store";
+            case "products.detail.categoryRequired":
+                return "Choose the category.";
+            case "products.detail.confirmText":
+                return "\u201c{name}\u201d leaves the catalog. Past sales keep its name.";
+            case "products.detail.confirmTitle":
+                return "Delete the product?";
+            case "products.detail.discard":
+                return "Discard";
+            case "products.detail.name":
+                return "Name";
+            case "products.import.columns.price":
+                return "in reais (12,90)";
+            case "products.import.created":
+                return "{count, plural, one {# added} other {# added}}";
+            case "products.import.stop":
+                return "Stop the import";
+            case "products.import.template":
+                return "Download template";
+            case "products.list.categories":
+                return "Categories";
+            case "products.list.categoryFilter":
+                return "Category {id}";
+            case "products.list.searchPlaceholder":
+                return "Name, SKU or EAN";
+            case "products.list.skuFilter":
+                return "SKU: {value}";
+            case "products.list.tagNone":
+                return "No product with the other filters";
+            case "products.stockFilters.low":
+                return "Below minimum";
+            case "products.tags.castrados":
+                return "Neutered";
+            case "products.tags.lancamento":
+                return "New";
+            case "products.tags.promocao":
+                return "On sale";
+            case "receipt.methods.cash":
+                return "Cash";
+            case "receipt.methods.credit":
+                return "Credit card";
+            case "receipt.number":
+                return "Receipt no. {id}";
+            case "receipt.title":
+                return "Receipt {id}";
+            case "reports.captions.pets":
+                return "Pets served in the period by species and breed.";
+            case "reports.count.pets":
+                return "{count, plural, one {# pet} other {# pets}}";
+            case "reports.count.sales":
+                return "{count, plural, one {# sale} other {# sales}}";
+            case "reports.loading":
+                return "Loading the report\u2026";
+            case "reports.moneyThousands":
+                return "R${value}K";
+            case "reports.referrals.top":
+                return "Top referrers";
+            case "reports.sales.metric":
+                return "Metric";
+            case "reports.services.revenue":
+                return "Revenue: category \u2192 service \u2192 size";
+            case "reports.title":
+                return "Reports";
+            case "reports.tree.detail":
+                return "Detail";
+            case "reports.tree.icicleHint":
+                return "Click a block to zoom in; click the top band to go back.";
+            case "reports.tree.name":
+                return "Name";
+            case "reports.tree.open":
+                return "Expand {name}";
+            case "root.sessionEnded":
+                return "Your session has ended. Sign in again to continue.";
+            case "sales.allMethods":
+                return "All methods";
+            case "sales.col.customer":
+                return "Customer";
+            case "sales.col.number":
+                return "#";
+            case "sales.col.payment":
+                return "Payment";
+            case "sales.detail.receipt":
+                return "Receipt";
+            case "sales.detail.retry":
+                return "Try again";
+            case "sales.exportDone":
+                return "{count} sales exported.";
+            case "sales.exporting":
+                return "Exporting\u2026";
+            case "sales.period":
+                return "Period";
+            case "schedule.action.ready":
+                return "Mark as ready";
+            case "schedule.bar.nextWeek":
+                return "Next week";
+            case "schedule.closedTitle":
+                return "Closed";
+            case "schedule.new.book":
+                return "Book";
+            case "schedule.new.date":
+                return "Date";
+            case "schedule.new.noServices":
+                return "No service chosen.";
+            case "schedule.new.noSlotsFiltered":
+                return "No times with these filters.";
+            case "schedule.new.steps.time":
+                return "Time";
+            case "schedule.new.stepsAria":
+                return "Steps";
+            case "schedule.new.whichPet":
+                return "Which pet?";
+            case "schedule.noProfessionals":
+                return "No professionals on this schedule.";
+            case "schedule.retry":
+                return "Try again";
+            case "schedule.side.kinds":
+                return "Types";
+            case "schedule.visit.petRecord":
+                return "Pet record";
+            case "services.category.consultation":
+                return "Consultation";
+            case "services.empty":
+                return "No services in this category.";
+            case "services.saved":
+                return "{count, plural, one {Changes to 1 service saved.} other {Changes to # services saved.}}";
+            case "services.tab":
+                return "{name} ({count})";
+            case "services.title":
+                return "Services";
+            case "settings.api.failures":
+                return "{percent}% of calls fail";
+            case "settings.appearance.apply":
+                return "Apply";
+            case "settings.hours.holidaysHint":
+                return "Click a day to mark or unmark it. The upcoming ones are listed below.";
+            case "settings.hours.weekdays.d6":
+                return "Saturday";
+            case "settings.save":
+                return "Save";
+            case "settings.section.hours.label":
+                return "Hours and holidays";
+            case "settings.section.unit.note":
+                return "Name, monthly sales goal and logo of the store selected at the top.";
+            case "settings.user.confirmAria":
+                return "Confirm deletion";
+            case "settings.user.loginInvalid":
+                return "Username: 3 to 20 lowercase letters, digits, period or hyphen.";
+            case "settings.user.units":
+                return "Stores";
+            case "stock.col.shortage":
+                return "Short";
+            case "stock.counting.levelsFailed":
+                return "Could not load the stock for the category.";
+            case "stock.kpiValue":
+                return "stock value";
+            case "stock.loadFailed":
+                return "Could not load the stock.";
+            case "stock.movement.inStock":
+                return "{qty} in stock";
+            case "suppliers.detail.addContact":
+                return "+ Contact";
+            case "suppliers.detail.back":
+                return "Back to list";
+            case "suppliers.detail.checkFields":
+                return "Check the highlighted fields.";
+            case "suppliers.detail.cnpj":
+                return "CNPJ";
+            case "suppliers.detail.cnpjInvalid":
+                return "Invalid CNPJ.";
+            case "suppliers.detail.colTotal":
+                return "Total";
+            case "suppliers.detail.contacts":
+                return "Contacts";
+            case "suppliers.detail.leadDays":
+                return "Lead time (days)";
+            case "suppliers.detail.noContacts":
+                return "No contacts.";
+            case "suppliers.detail.orders":
+                return "Purchase orders";
+            case "suppliers.list.colOpen":
+                return "Open";
+            case "suppliers.order.close":
+                return "Close";
+            case "suppliers.order.colCost":
+                return "Cost";
+            case "suppliers.order.saveDraft":
+                return "Save draft";
+            case "suppliers.orderStatus.draft":
+                return "Draft";
+            case "tour.p1.a":
+                return "Grooming and vet appointment schedule, owner and pet records, POS, cash register, stock and reports \u2014 for all four stores in the chain.";
+            default:
+                return null;
+            }
+        }
+    }
+
+    private static final class EnUs3 {
+
+        static String text(String key) {
+            switch (key) {
+            case "account.password":
+                return "Password";
+            case "apiError.api.notFound":
+                return "The server does not know this request.";
+            case "apiError.cash.alreadyClosed":
+                return "The cash register has already been closed.";
+            case "apiError.catalog.categoryEmpty":
+                return "Empty category.";
+            case "apiError.catalog.parentMissing":
+                return "Parent category {id} does not exist.";
+            case "apiError.catalog.relationMissing":
+                return "Relation to a nonexistent category ({id}).";
+            case "apiError.file.tooLarge":
+                return "\"{name}\" exceeds 5 MB.";
+            case "apiError.pet.attachmentMissing":
+                return "Attachment {id} does not exist.";
+            case "apiError.pet.invalidSize":
+                return "Size is S, M, L or XL.";
+            case "apiError.pet.petNotFound":
+                return "Pet not found.";
+            case "apiError.sale.draftOnly":
+                return "Only a draft sale can be changed.";
+            case "apiError.sale.stockShort":
+                return "Insufficient stock of \"{item}\" ({quantity} available).";
+            case "apiError.stock.noStock":
+                return "Product {id} has no stock at this store.";
+            case "apiError.stock.short":
+                return "Insufficient stock ({quantity} available).";
+            case "apiError.supplier.invalidLeadDays":
+                return "The lead time is 0 to 120 days.";
+            case "apiError.supplier.invalidName":
+                return "The name has 1 to 80 letters.";
+            case "apiError.supplier.invalidQuantity":
+                return "A quantity is 1 to 100,000 and a cost is not negative.";
+            case "apiError.visit.unitNotYours":
+                return "You do not work at this store.";
+            case "apiError.visit.visitNotFound":
+                return "Appointment not found.";
+            case "appearance.theme.dark":
+                return "Dark";
+            case "breeds.focus":
+                return "Breed in focus";
+            case "breeds.inGroupValue":
+                return "{pets} pets";
+            case "breeds.loading":
+                return "Loading breeds\u2026";
+            case "breeds.root":
+                return "Species";
+            case "breeds.summary":
+                return "{species} species, {breeds} breeds and {pets} registered pets";
+            case "campaigns.audience.allOwners":
+                return "All owners";
+            case "campaigns.audience.marketingOnly":
+                return "email opt-in only";
+            case "campaigns.editor.bodyPlaceholder":
+                return "Write the campaign email\u2026";
+            case "campaigns.editor.chooseAudience":
+                return "Choose the audience and click Calculate.";
+            case "campaigns.editor.colEmail":
+                return "Email";
+            case "campaigns.editor.colTest":
+                return "Test";
+            case "campaigns.editor.email":
+                return "Email";
+            case "campaigns.editor.ownerSituation":
+                return "Owner status";
+            case "campaigns.editor.preview":
+                return "Email preview";
+            case "campaigns.editor.saving":
+                return "Saving\u2026";
+            case "campaigns.editor.tabContent":
+                return "Content";
+            case "campaigns.species.dog":
+                return "Dogs";
+            case "campaigns.status.scheduled":
+                return "Scheduled";
+            case "cash.closing.countedPrefix":
+                return "Counted:";
+            case "cash.col.amount":
+                return "Amount";
+            case "cash.col.difference":
+                return "Difference";
+            case "cash.col.sales":
+                return "Sales";
+            case "cash.col.time":
+                return "Time";
+            case "cash.day":
+                return "Day";
+            case "cash.daySteps":
+                return "Steps of the day";
+            case "cash.drawer":
+                return "Drawer";
+            case "cash.noDifference":
+                return "no difference";
+            case "cash.opening":
+                return "Opening\u2026";
+            case "cash.steps.closeText":
+                return "At the end of the day, count bills and coins and check them against the expected amount.";
+            case "common.notice":
+                return "Notice";
+            case "components.address.streetRequired":
+                return "Enter the street.";
+            case "components.customerPicker.caption":
+                return "Owner";
+            case "components.graph.link":
+                return "Link";
+            case "components.period.days30":
+                return "Last 30 days";
+            case "components.rich.italic":
+                return "Italic";
+            case "components.rich.link":
+                return "Link";
+            case "components.rich.linkPrompt":
+                return "Link address";
+            case "components.rich.strike":
+                return "Strikethrough";
+            case "components.rich.underline":
+                return "Underline";
+            case "components.start.swNotControlling":
+                return "The service worker did not take over the page.";
+            case "components.ui.filterColumn":
+                return "Filter {column}";
+            case "components.ui.nextPage":
+                return "Next page";
+            case "components.ui.noViewFor":
+                return "no view registered for {name}.";
+            case "connection.reconnectingInMinutes":
+                return "Reconnecting in {minutes,number} min {seconds,number} s\u2026";
+            case "customers.columns.balance":
+                return "Balance";
+            case "customers.delete.deleting":
+                return "Deleting\u2026";
+            case "customers.detail.balance":
+                return "Balance {amount}";
+            case "customers.detail.petOrigin":
+                return "Owner record";
+            case "customers.detail.tabs.history":
+                return "History";
+            case "customers.detail.tabsAria":
+                return "Record sections";
+            case "customers.detail.unit":
+                return "Store {name}";
+            case "customers.form.address":
+                return "Address";
+            case "customers.form.cpfLength":
+                return "The CPF has 11 digits.";
+            case "customers.form.email":
+                return "Email";
+            case "customers.form.nameShort":
+                return "The name has at least 3 letters.";
+            case "customers.history.columns.kind":
+                return "Type";
+            case "customers.history.loadFailed":
+                return "Could not load the history. {reason}";
+            case "customers.history.visit":
+                return "Appointment";
+            case "customers.history.visitStatus.confirmed":
+                return "Confirmed";
+            case "customers.history.visitStatus.ready":
+                return "Ready";
+            case "customers.list.allUnits":
+                return "All stores";
+            case "customers.list.empty":
+                return "No owners registered.";
+            case "customers.list.gridAria":
+                return "Owners";
+            case "customers.list.new":
+                return "New owner";
+            case "customers.list.rowHint":
+                return "Click a row to open the record";
+            case "customers.situations.inactive":
+                return "Inactive";
+            case "customers.statuses.active":
+                return "Active";
+            case "customers.statuses.inactive":
+                return "Inactive";
+            case "dashboard.addCard":
+                return "Add card";
+            case "dashboard.cards.alerts":
+                return "Stock alerts";
+            case "dashboard.schedule.status":
+                return "{done} done \u00b7 {inProgress} in progress \u00b7 {upcoming} upcoming \u00b7 {cancelled} canceled";
+            case "error.databaseOffline":
+                return "The database is offline. Wait a moment and try again.";
+            case "error.signin.tooManySeconds":
+                return "Too many failed sign-ins. Try again in {seconds,number} s.";
+            case "format.days":
+                return "{count, plural, one {# day} other {# days}}";
+            case "pets.data.allergies":
+                return "Allergies and care ({count}/{max})";
+            case "pets.data.ownerRequired":
+                return "Choose the owner.";
+            case "pets.list.columns.owner":
+                return "Owner";
+            case "pets.list.columns.size":
+                return "Size";
+            case "pets.list.empty":
+                return "No pets registered.";
+            case "pets.list.searchPlaceholder":
+                return "Search by name, owner or breed (Enter)";
+            case "pets.pedigree.noneKnown":
+                return "no ancestors recorded";
+            case "pets.photos.count":
+                return "{count, plural, =0 {No photos uploaded} =1 {1 photo} other {# photos}}";
+            case "pets.photos.generated":
+                return "Generated portrait (no photo uploaded)";
+            case "pets.record.tabs.photos":
+                return "Photos";
+            case "pets.record.tabsAria":
+                return "Pet record sections";
+            case "pets.sexes.f":
+                return "Female";
+            case "pets.sexes.m":
+                return "Male";
+            case "pets.sizes.m":
+                return "Medium";
+            case "pets.summary.labels.owner":
+                return "Owner";
+            case "pets.vaccines.columns.batch":
+                return "Batch";
+            case "pets.vaccines.hint":
+                return "Add with \"Add vaccine\"; edit with the pencil. The card is only saved with \"Save vaccine card\".";
+            case "pets.vaccines.status.upToDate":
+                return "Up to date";
+            case "pets.vaccines.statusAt":
+                return "{status} ({date})";
+            case "pets.weight.columns.weight":
+                return "Weight";
+            case "pets.weight.dateRequired":
+                return "Enter the date.";
+            case "pets.weight.gridAria":
+                return "Weighings";
+            case "pets.weight.kg":
+                return "Weight (kg)";
+            case "pos.col.discount":
+                return "Discount (R$)";
+            case "pos.col.kind":
+                return "Type";
+            case "pos.customer":
+                return "Customer: {name}";
+            case "pos.inStock":
+                return "{count} in stock";
+            case "pos.newSale":
+                return "New sale";
+            case "pos.payment.chooseMethod":
+                return "Choose the payment method.";
+            case "pos.payment.received":
+                return "Amount received (R$)";
+            case "pos.receipt.generating":
+                return "Generating the receipt\u2026";
+            case "pos.receipt.print":
+                return "Print";
+            case "pos.saleNumber":
+                return "Sale #{id}";
+            case "products.categories.attributes":
+                return "Attributes";
+            case "products.categories.delete":
+                return "Delete";
+            case "products.categories.discard":
+                return "Discard";
+            case "products.categories.menu.addChild":
+                return "New subcategory";
+            case "products.categories.noName":
+                return "(no name)";
+            case "products.categories.parent":
+                return "Inside";
+            case "products.categories.relations.compatibleWith":
+                return "compatible with";
+            case "products.categories.relations.isA":
+                return "is a";
+            case "products.categories.topLevel":
+                return "(top level)";
+            case "products.categories.tree":
+                return "Tree";
+            case "products.col.category":
+                return "Category";
+            case "products.col.product":
+                return "Product";
+            case "products.detail.choose":
+                return "Choose";
+            case "products.detail.costRequired":
+                return "Enter the cost.";
+            case "products.detail.delete":
+                return "Delete";
+            case "products.detail.eanPlaceholder":
+                return "13 digits";
+            case "products.detail.newProduct":
+                return "New product";
+            case "products.detail.openFailed":
+                return "Could not open the product.";
+            case "products.detail.save":
+                return "Save";
+            case "products.import.columns.category":
+                return "id of a leaf category";
+            case "products.import.columns.sku":
+                return "existing code: updates the product; empty: adds it";
+            case "products.import.columns.supplier":
+                return "supplier id";
+            case "products.import.intro":
+                return "The spreadsheet is a CSV (separated by semicolons or commas), with a header row and these columns:";
+            case "products.import.stopped":
+                return "Stopped tracking: the import continues on the server. The list will be refreshed.";
+            case "products.import.title":
+                return "Import products from a spreadsheet";
+            case "products.list.empty":
+                return "No products match these filters.";
+            case "products.list.search":
+                return "Search";
+            case "products.list.unitStock":
+                return " \u00b7 stock at store {name}";
+            case "products.list.withCount":
+                return "{label} ({qty})";
+            case "products.tagCount":
+                return "{qty} products";
+            case "products.tags.repteis":
+                return "Reptiles";
+            case "products.tags.senior":
+                return "Senior";
+            case "profiles.receptionist":
+                return "Front desk";
+            case "receipt.methods.pix":
+                return "Pix";
+            case "reports.sales.sellers":
+                return "Sellers";
+            case "reports.sales.sellersAria":
+                return "Seller ranking";
+            case "reports.thousands":
+                return "{value}K";
+            case "reports.units.ownersColumn":
+                return "Owners";
+            case "reports.units.revenueInPeriod":
+                return "Revenue in the period";
+            case "root.unexpectedTitle":
+                return "Something went wrong";
+            case "sales.col.date":
+                return "Date";
+            case "sales.col.discount":
+                return "Discount";
+            case "sales.col.items":
+                return "Items";
+            case "sales.detail.cancelling":
+                return "Canceling\u2026";
+            case "sales.detail.title":
+                return "Sale";
+            case "sales.detail.viewReceipt":
+                return "View receipt";
+            case "sales.method.debit":
+                return "Debit";
+            case "sales.status.draft":
+                return "Open";
+            case "schedule.action.inProgress":
+                return "Start appointment";
+            case "schedule.bar.day":
+                return "Day";
+            case "schedule.lodging.aria":
+                return "Boarding and daycare";
+            case "schedule.new.oneTeam":
+                return "Choose services from a single team ({teams}): book the others separately.";
+            case "schedule.new.pickFuture":
+                return "Choose today or a future date.";
+            case "schedule.new.professional":
+                return "Professional";
+            case "schedule.new.steps.pet":
+                return "Pet";
+            case "schedule.new.summary.price":
+                return "Estimated price";
+            case "schedule.new.summary.when":
+                return "When";
+            case "schedule.new.when":
+                return "When?";
+            case "schedule.new.youAreAt":
+                return "You are at";
+            case "schedule.remindersPanel.confirm":
+                return "Confirm";
+            case "schedule.statusFailed":
+                return "Status not changed";
+            case "schedule.title":
+                return "Schedule";
+            case "schedule.visit.close":
+                return "Close";
+            case "schedule.week.sameMonth":
+                return "{month} {d1} \u2013 {d2}, {year}";
+            case "sections.customers":
+                return "Owners";
+            case "sections.products":
+                return "Products";
+            case "sections.reports":
+                return "Reports";
+            case "sections.settings":
+                return "Settings";
+            case "sections.suppliers":
+                return "Suppliers";
+            case "services.colCategory":
+                return "Category";
+            case "services.colService":
+                return "Service";
+            case "services.form.price":
+                return "{size} (R$)";
+            case "services.hours":
+                return "{hours}h";
+            case "settings.api.journal":
+                return "Journal";
+            case "settings.api.latency":
+                return "Latency (ms)";
+            case "settings.appearance.density":
+                return "Density";
+            case "settings.appearance.fontSize":
+                return "Font size";
+            case "settings.hours.weekdays.d0":
+                return "Sunday";
+            case "settings.section.api.note":
+                return "Simulated server latency and failures, and going back to the original data.";
+            case "settings.section.hours.note":
+                return "When the store opens; holidays close the schedule.";
+            case "settings.section.users.note":
+                return "Who signs in to the system and what each profile can access.";
+            case "settings.users.name":
+                return "Name";
+            case "settings.users.profile":
+                return "Profile";
+            case "shell.previousUnit":
+                return "previous";
+            case "shell.unit":
+                return "Store";
+            case "shell.unitChangedTitle":
+                return "Store changed";
+            case "stock.actionsOf":
+                return "Actions for {name}";
+            case "stock.col.category":
+                return "Category";
+            case "stock.col.quantity":
+                return "Qty";
+            case "stock.col.supplier":
+                return "Supplier";
+            case "stock.counting.adjusted":
+                return "{count, plural, one {1 product adjusted.} other {# products adjusted.}}";
+            case "stock.counting.balance":
+                return "net {value} units";
+            case "stock.movement.changeProduct":
+                return "Change product";
+            case "stock.movement.diffCaption":
+                return "Difference (+/-)";
+            case "stock.movement.diffError":
+                return "A non-zero difference (may be negative).";
+            case "stock.newMovement":
+                return "New movement";
+            case "stock.refresh":
+                return "Refresh";
+            case "suppliers.detail.colStatus":
+                return "Status";
+            case "suppliers.detail.created":
+                return "Supplier added.";
+            case "suppliers.detail.ordersGrid":
+                return "Orders";
+            case "suppliers.list.colLead":
+                return "Lead time";
+            case "suppliers.order.pickerCaption":
+                return "Supplier product";
+            case "suppliers.order.quantityOf":
+                return "Quantity of {name}";
+            case "suppliers.order.remove":
+                return "Remove {name}";
+            case "suppliers.total":
+                return "{count, plural, one {1 supplier} other {# suppliers}}";
+            case "tour.p1.b":
+                return "Choose the store at the top; the side menu shows only what your profile can access.";
+            case "tour.p5.a":
+                return "Build your dashboard with the cards you want and share the link: it opens the same for whoever receives it.";
+            case "tour.title":
+                return "Welcome to Patas & Cia";
+            default:
+                return null;
+            }
+        }
+    }
+
+    private static final class EnUs4 {
+
+        static String text(String key) {
+            switch (key) {
+            case "account.user":
+                return "Username";
+            case "apiError.catalog.categoryInUse":
+                return "Category {id} has products and cannot be removed.";
+            case "apiError.catalog.eanInvalid":
+                return "Invalid EAN-13.";
+            case "apiError.catalog.invalidName":
+                return "The name has 1 to 120 letters.";
+            case "apiError.catalog.skuMissing":
+                return "SKU {sku} does not exist.";
+            case "apiError.customer.invalidEmail":
+                return "Email in the form name@domain.com.";
+            case "apiError.customer.unitMissing":
+                return "Store does not exist.";
+            case "apiError.pet.vaccineNextBefore":
+                return "The next dose cannot be before the vaccination.";
+            case "apiError.pet.vaccineNotOfPet":
+                return "Vaccine {id} does not belong to this pet.";
+            case "apiError.sale.saleNotFound":
+                return "Sale does not exist.";
+            case "apiError.sale.serviceMissing":
+                return "Service does not exist.";
+            case "apiError.supplier.cnpjInvalid":
+                return "Invalid CNPJ.";
+            case "appearance.px":
+                return "{size} px";
+            case "breeds.group":
+                return "Group";
+            case "breeds.pick":
+                return "Choose a breed in the tree or in the chart.";
+            case "breeds.species":
+                return "Species";
+            case "breeds.tree":
+                return "Species and breeds";
+            case "campaigns.audience.unit":
+                return "store {id}";
+            case "campaigns.editor.colOwner":
+                return "Owner";
+            case "campaigns.editor.colUnit":
+                return "Store";
+            case "campaigns.editor.delete":
+                return "Delete";
+            case "campaigns.editor.sample":
+                return "Audience sample";
+            case "campaigns.editor.tabs":
+                return "Campaign parts";
+            case "campaigns.editor.titleTooShort":
+                return "Give the campaign a title (3 letters or more).";
+            case "campaigns.list.count":
+                return "{count, plural, one {1 campaign} other {# campaigns}}";
+            case "campaigns.situation.debtor":
+                return "With outstanding balance";
+            case "campaigns.status.sent":
+                return "Sent";
+            case "campaigns.title":
+                return "Campaigns";
+            case "cash.closing.missing":
+                return "{amount} short in the drawer.";
+            case "cash.col.expected":
+                return "Expected";
+            case "cash.expected":
+                return "Expected";
+            case "cash.sales":
+                return "{count, plural, one {# sale} other {# sales}}";
+            case "cash.withdrawal.kind":
+                return "Type";
+            case "cash.withdrawal.note":
+                return "Note";
+            case "common.cancel":
+                return "Cancel";
+            case "common.close":
+                return "Close";
+            case "components.address.cepDigits":
+                return "The ZIP code has 8 digits.";
+            case "components.address.cepNotFound":
+                return "ZIP code not found: check it or fill in the address by hand.";
+            case "components.address.number":
+                return "Number";
+            case "components.period.today":
+                return "Today";
+            case "components.productPicker.option":
+                return "{sku} \u00b7 {name} \u00b7 {price} \u00b7 {stock} pcs";
+            case "components.productPicker.placeholder":
+                return "Name, SKU or barcode";
+            case "components.rich.image":
+                return "Image (address)";
+            case "components.rich.quote":
+                return "Quote";
+            case "components.rich.toolbar":
+                return "Formatting";
+            case "components.start.inUseTitle":
+                return "The pet shop is open in another tab";
+            case "components.ui.firstPage":
+                return "First page";
+            case "components.ui.maximum":
+                return "Maximum";
+            case "components.ui.minimum":
+                return "Minimum";
+            case "components.ui.previousPage":
+                return "Previous page";
+            case "components.ui.total":
+                return "Total ({count})";
+            case "connection.starting":
+                return "Opening the store\u2026";
+            case "customers.columns.cpf":
+                return "CPF";
+            case "customers.columns.situation":
+                return "Status";
+            case "customers.delete.thisCustomer":
+                return "this owner";
+            case "customers.detail.back":
+                return "Back to list";
+            case "customers.detail.missing":
+                return "Owner not given in the address.";
+            case "customers.detail.since":
+                return "customer since {date}";
+            case "customers.detail.tabs.data":
+                return "Details";
+            case "customers.detail.tabs.pets":
+                return "Pets";
+            case "customers.form.phone":
+                return "Phone";
+            case "customers.form.referredBy":
+                return "Referred by";
+            case "customers.history.saleStatus.cancelled":
+                return "Canceled";
+            case "customers.list.statusAria":
+                return "Status";
+            case "customers.list.withCount":
+                return "{label} ({qty})";
+            case "dashboard.cards.goals":
+                return "Monthly goal";
+            case "dashboard.cards.sales":
+                return "Revenue";
+            case "dashboard.cards.schedule":
+                return "Today\u2019s appointments";
+            case "dashboard.sales.aria":
+                return "Daily revenue, {period}: {total}";
+            case "dashboard.sales.ticket":
+                return "average ticket";
+            case "dashboard.schedule.next":
+                return "Next";
+            case "dashboard.schedule.open":
+                return "Open the schedule";
+            case "dashboard.schedule.total":
+                return "{count} appointments";
+            case "error.connection":
+                return "Could not reach the server. Check your connection.";
+            case "error.signin.tooMany":
+                return "Too many failed sign-ins. Try again later.";
+            case "error.unexpectedWithCause":
+                return "An unexpected error occurred: {cause}";
+            case "format.months":
+                return "{count, plural, one {# month} other {# months}}";
+            case "pets.data.name":
+                return "Name";
+            case "pets.data.species":
+                return "Species";
+            case "pets.list.withCount":
+                return "{label} ({qty})";
+            case "pets.notes.count":
+                return "{count, plural, =1 {1 note} other {# notes}}";
+            case "pets.notes.placeholder":
+                return "Complaint, clinical exam, treatment\u2026";
+            case "pets.notes.save":
+                return "Save note";
+            case "pets.pedigree.title":
+                return "Ancestors";
+            case "pets.photos.principal":
+                return "Main";
+            case "pets.record.neutered":
+                return "neutered";
+            case "pets.record.pet":
+                return "Pet";
+            case "pets.record.tabs.summary":
+                return "Summary";
+            case "pets.retry":
+                return "Try again";
+            case "pets.sending":
+                return "Uploading\u2026";
+            case "pets.sizeCodes.l":
+                return "L";
+            case "pets.sizeCodes.s":
+                return "S";
+            case "pets.sizes.xl":
+                return "Giant";
+            case "pets.summary.labels.sex":
+                return "Sex";
+            case "pets.summary.overdue":
+                return "Vaccine overdue: ";
+            case "pets.vaccines.columns.status":
+                return "Status";
+            case "pets.weight.columns.delta":
+                return "Change";
+            case "pets.weight.kgInvalid":
+                return "Weight in kilograms, between 0 and 200 (e.g. 12.5).";
+            case "pos.checkout":
+                return "Take payment";
+            case "pos.noCustomer":
+                return "No customer identified";
+            case "pos.payment.authCard":
+                return "Authorizing {amount} on the card";
+            case "pos.payment.loading":
+                return "Loading\u2026";
+            case "pos.payment.missing":
+                return "{amount} short";
+            case "pos.payment.receivedPlaceholder":
+                return "0.00";
+            case "pos.receipt.titleOf":
+                return "Receipt for sale #{id}";
+            case "products.categories.addChild":
+                return "New subcategory";
+            case "products.categories.addRoot":
+                return "+ Top-level category";
+            case "products.categories.arrange":
+                return "Arrange as a tree";
+            case "products.categories.contains":
+                return "contains";
+            case "products.categories.graph":
+                return "Category graph";
+            case "products.categories.noFocus":
+                return "No category in focus";
+            case "products.categories.removeRelation":
+                return "Remove the relation {label}";
+            case "products.categories.saved":
+                return "Category model saved.";
+            case "products.categories.title":
+                return "Categories";
+            case "products.col.sku":
+                return "SKU";
+            case "products.detail.back":
+                return "Back";
+            case "products.detail.cost":
+                return "Cost (R$)";
+            case "products.detail.margin":
+                return "Margin";
+            case "products.detail.moveStock":
+                return "Move stock";
+            case "products.detail.nameRequired":
+                return "Enter the name.";
+            case "products.detail.notFound":
+                return "Product {id} does not exist (or was deleted).";
+            case "products.detail.priceRequired":
+                return "Enter the price.";
+            case "products.import.cancelled":
+                return "Import stopped: nothing it did was saved.";
+            case "products.import.columns.name":
+                return "up to 120 characters";
+            case "products.import.keepImporting":
+                return "Close and keep importing";
+            case "products.import.rejected":
+                return "{count, plural, one {# row rejected} other {# rows rejected}}";
+            case "products.import.sendFailed":
+                return "Could not upload the spreadsheet.";
+            case "products.import.updated":
+                return "{count, plural, one {# updated} other {# updated}}";
+            case "products.inactive":
+                return "Inactive";
+            case "products.list.all":
+                return "All";
+            case "products.list.allCategories":
+                return "All categories";
+            case "products.list.clearFilters":
+                return "Clear filters";
+            case "products.list.lookupsFailed":
+                return "Could not load the categories and tags.";
+            case "products.list.priceUpTo":
+                return "Up to {max}";
+            case "products.stockStatus.low":
+                return "Low";
+            case "products.tags.grainFree":
+                return "Grain free";
+            case "products.tags.premium":
+                return "Premium";
+            case "products.tags.superPremium":
+                return "Super premium";
+            case "profiles.veterinarian":
+                return "Veterinarian";
+            case "receipt.methods.debit":
+                return "Debit card";
+            case "reports.basket.aria":
+                return "Products bought together with {name}";
+            case "reports.captions.catalog":
+                return "Sales by category and product in the period (the top 8 sellers in each category).";
+            case "reports.referrals.node":
+                return "{name}: {count} referrals";
+            case "reports.sales.byUnit":
+                return "Sales by store";
+            case "reports.sales.byUnitAria":
+                return "Sales by store in the period: {total}";
+            case "reports.tabs.basket":
+                return "Bought together";
+            case "reports.tabs.units":
+                return "Stores";
+            case "reports.tree.treemapHint":
+                return "Click an area to drill down; the path below goes back.";
+            case "reports.units.legend":
+                return "{metric}. States without a store are gray. Boundaries: IBGE.";
+            case "reports.units.states":
+                return "States";
+            case "root.sessionLost":
+                return "Could not restore the session.";
+            case "sales.allSellers":
+                return "All sellers";
+            case "sales.col.price":
+                return "Price";
+            case "sales.col.total":
+                return "Total";
+            case "sales.csv.items":
+                return "Items";
+            case "sales.csv.seller":
+                return "Seller";
+            case "sales.csv.unit":
+                return "Store";
+            case "sales.csvFile":
+                return "sales-{period}.csv";
+            case "sales.detail.cancelSale":
+                return "Cancel sale";
+            case "sales.detail.noSale":
+                return "No sale given in the address.";
+            case "sales.detail.seller":
+                return "seller {name}";
+            case "sales.detail.titleOf":
+                return "Sale #{id}";
+            case "sales.kind.service":
+                return "Service";
+            case "schedule.action.confirmed":
+                return "Confirm attendance";
+            case "schedule.bar.weekView":
+                return "Week";
+            case "schedule.new.customerPlaceholder":
+                return "Name, CPF or phone";
+            case "schedule.new.fromPlaceholder":
+                return "hh:mm";
+            case "schedule.new.petSummary":
+                return "{name} ({species}{breed}, size {size})";
+            case "schedule.new.searchFailed":
+                return "Could not search owners.";
+            case "schedule.new.steps.customer":
+                return "Owner";
+            case "schedule.new.summary.services":
+                return "Services";
+            case "schedule.remindersPanel.note":
+                return "Today and tomorrow, not yet confirmed.";
+            case "schedule.side.statuses":
+                return "Statuses";
+            case "schedule.team.groomer":
+                return "grooming";
+            case "sections.breeds":
+                return "Breeds";
+            case "sections.campaigns":
+                return "Campaigns";
+            case "sections.cash":
+                return "Cash register";
+            case "sections.dashboard":
+                return "Dashboard";
+            case "sections.sales":
+                return "Sales";
+            case "services.category.bathGrooming":
+                return "Bath and grooming";
+            case "services.changes":
+                return "{count, plural, one {1 change} other {# changes}}";
+            case "services.form.pricePlaceholder":
+                return "0.00";
+            case "services.hoursMinutes":
+                return "{hours}h {minutes}min";
+            case "services.loadFailed":
+                return "Could not load the services.";
+            case "services.save":
+                return "Save";
+            case "services.summaryPending":
+                return "{total} \u00b7 {changes} in {services}, not saved";
+            case "settings.api.behavior":
+                return "API behavior";
+            case "settings.api.confirmAria":
+                return "Confirm restore";
+            case "settings.appearance.font":
+                return "Font";
+            case "settings.appearance.hint":
+                return "Appearance is personal: it is saved in this browser and is not part of the address.";
+            case "settings.appearance.locale":
+                return "Component language";
+            case "settings.hours.closes":
+                return "{day}: closes";
+            case "settings.hours.removeHoliday":
+                return "Remove the holiday {date}";
+            case "settings.hours.weekdays.d1":
+                return "Monday";
+            case "settings.unit.logoAlt":
+                return "Store logo";
+            case "settings.unit.nameRequired":
+                return "Enter the store name.";
+            case "settings.user.confirm":
+                return "Delete {name}? They will no longer be able to sign in.";
+            case "settings.user.password":
+                return "Password";
+            case "settings.user.unitRequired":
+                return "Check at least one store.";
+            case "shell.collapseMenu":
+                return "Collapse the menu";
+            case "stock.col.diff":
+                return "Difference";
+            case "stock.col.expires":
+                return "Expires";
+            case "stock.col.minimum":
+                return "Minimum";
+            case "stock.counting.countedOf":
+                return "Counted for {name}";
+            case "stock.movement.loadFailed":
+                return "Could not load the product.";
+            case "stock.openProduct":
+                return "Open the product";
+            case "stock.products":
+                return "{count, plural, one {1 product} other {{qty} products}}";
+            case "stock.shownAlerts":
+                return "{count, plural, one {Showing 1 product with an alert} other {Showing {qty} products with alerts}}";
+            case "suppliers.detail.colDate":
+                return "Date";
+            case "suppliers.detail.newRecord":
+                return "New record";
+            case "suppliers.detail.removeContact":
+                return "Remove contact";
+            case "suppliers.detail.saving":
+                return "Saving\u2026";
+            case "suppliers.list.clearSearch":
+                return "Clear search";
+            case "suppliers.list.colCnpj":
+                return "CNPJ";
+            case "suppliers.list.colPhone":
+                return "Phone";
+            case "suppliers.list.empty":
+                return "No suppliers.";
+            case "suppliers.list.searchPlaceholder":
+                return "Search by name, CNPJ or contact (Enter)";
+            case "suppliers.order.add":
+                return "Add";
+            case "suppliers.order.colProduct":
+                return "Product";
+            case "suppliers.order.received":
+                return "Order received: the items were added to the store\u2019s stock.";
+            case "suppliers.order.unsavedDraft":
+                return "Draft (not saved)";
+            case "suppliers.orderStatus.sent":
+                return "Sent";
+            case "tour.p2.a":
+                return "See the day or the week by professional, drag an appointment to another time and follow the status of each pet.";
+            case "tour.p5.b":
+                return "Reports show sales, services, stock and referrals in interactive charts.";
+            case "tour.pages":
+                return "Pages";
+            case "tour.start":
+                return "Get started";
+            default:
+                return null;
+            }
+        }
+    }
+
+    private static final class EnUs5 {
+
+        static String text(String key) {
+            switch (key) {
+            case "account.send":
+                return "Send instructions";
+            case "account.signingIn":
+                return "Signing in\u2026";
+            case "apiError.api.forbidden":
+                return "You may not do this.";
+            case "apiError.cash.invalidAmount":
+                return "Invalid amount.";
+            case "apiError.catalog.eanTaken":
+                return "A product with this EAN already exists.";
+            case "apiError.catalog.invalidCategory":
+                return "A category has a name of 1 to 60 letters, and its relations are \"is a\" or \"compatible with\".";
+            case "apiError.catalog.tagInvalid":
+                return "Invalid tag: \"{tag}\" (use lowercase letters, numbers and hyphens).";
+            case "apiError.customer.customerNotFound":
+                return "Owner not found.";
+            case "apiError.customer.invalidPhone":
+                return "Invalid phone number: {phone}.";
+            case "apiError.customer.phoneRequired":
+                return "Enter at least one phone number.";
+            case "apiError.pet.textTooLong":
+                return "{field, select, coat {The coat has up to 40 letters.} other {The allergies have up to 200 letters.}}";
+            case "apiError.sale.installmentsCredit":
+                return "Installments only with credit card.";
+            case "apiError.sale.noItems":
+                return "The sale has no items.";
+            case "apiError.service.invalidColor":
+                return "A color is written #rrggbb.";
+            case "apiError.supplier.orderNotFound":
+                return "Purchase order does not exist.";
+            case "apiError.supplier.productNotOfSupplier":
+                return "\"{name}\" is not from this supplier.";
+            case "apiError.supplier.supplierNotFound":
+                return "Supplier does not exist.";
+            case "apiError.supplier.unitMissing":
+                return "The store is not one of yours.";
+            case "apiError.visit.invalidStatus":
+                return "Unknown status.";
+            case "apiError.visit.notProvided":
+                return "{professional} does not provide {service}.";
+            case "apiError.visit.past":
+                return "Cannot schedule in the past.";
+            case "breeds.hint":
+                return "Click a node to bring it to the center; the path above goes back.";
+            case "breeds.inGroup":
+                return "In the group";
+            case "campaigns.editor.close":
+                return "Close";
+            case "campaigns.editor.deleteQuestion":
+                return "Delete the campaign \"{subject}\"?";
+            case "campaigns.editor.pickTest":
+                return "Check in the sample who receives the test.";
+            case "campaigns.editor.readOnly":
+                return "Campaign sent: read only.";
+            case "campaigns.editor.scheduled":
+                return "Campaign scheduled for {total} owners.";
+            case "campaigns.editor.sendTest":
+                return "Send test";
+            case "campaigns.list.retry":
+                return "Try again";
+            case "campaigns.situation.active":
+                return "Active";
+            case "campaigns.species.reptile":
+                return "Reptiles";
+            case "campaigns.statusFilter.draft":
+                return "Drafts";
+            case "cash.byMethod":
+                return "Received by method";
+            case "cash.closing.ackFirst":
+                return "Confirm the discrepancy before moving on.";
+            case "cash.closing.expectedDrawer":
+                return "Expected in the drawer";
+            case "cash.closing.stepCheck":
+                return "Check";
+            case "cash.closing.stepConfirm":
+                return "Confirmation";
+            case "cash.total":
+                return "Total";
+            case "cash.withdrawal.after":
+                return "After: {amount}";
+            case "cash.withdrawal.drawer":
+                return "In the drawer now: {amount}";
+            case "cash.withdrawal.kindWithdrawal":
+                return "Withdrawal (take out)";
+            case "cash.withdrawal.noRegister":
+                return "There is no open cash register today at this store.";
+            case "cash.withdrawal.save":
+                return "Save";
+            case "cash.withdrawal.saving":
+                return "Saving\u2026";
+            case "common.no":
+                return "no";
+            case "components.address.cep":
+                return "ZIP code (CEP)";
+            case "components.address.complement":
+                return "Address line 2 ({length}/{max})";
+            case "components.graph.zoomIn":
+                return "Zoom in";
+            case "components.period.aria":
+                return "Period";
+            case "components.period.days7":
+                return "Last 7 days";
+            case "components.petCard.owner":
+                return "Owner: {name}";
+            case "components.productPicker.chosen":
+                return "Selected: {label}";
+            case "components.rich.bold":
+                return "Bold";
+            case "components.rich.text":
+                return "Text";
+            case "components.ui.noRowsPassFilters":
+                return "No rows match the filters.";
+            case "components.ui.noValue":
+                return "(no value)";
+            case "components.ui.notFound":
+                return "Nothing found.";
+            case "connection.reconnectingNow":
+                return "Reconnecting now\u2026";
+            case "customers.columns.pets":
+                return "Pets";
+            case "customers.delete.title":
+                return "Delete owner";
+            case "customers.form.nameRequired":
+                return "Enter the name.";
+            case "customers.form.relationship":
+                return "Relationship";
+            case "customers.history.columns.description":
+                return "Description";
+            case "customers.history.empty":
+                return "No purchases or appointments.";
+            case "customers.history.methods.cash":
+                return "cash";
+            case "customers.list.emptyFiltered":
+                return "No owners match these filters.";
+            case "customers.list.loadFailed":
+                return "Could not load the owners. {reason}";
+            case "customers.petsTab.newPet":
+                return "Register pet";
+            case "dashboard.campaigns.empty":
+                return "No live campaigns.";
+            case "dashboard.cards.campaigns":
+                return "Live campaigns";
+            case "dashboard.goal.congrats":
+                return "Congratulations, team!";
+            case "dashboard.moveDown":
+                return "Move {title} down";
+            case "dashboard.moveUp":
+                return "Move {title} up";
+            case "dashboard.products.empty":
+                return "No sales in the period.";
+            case "dashboard.retry":
+                return "Try again";
+            case "dashboard.sales.thousands":
+                return "{value}K";
+            case "format.range":
+                return "{min} to {max}";
+            case "pets.ageUnknown":
+                return "unknown age";
+            case "pets.data.breedLoading":
+                return "Breed (loading\u2026)";
+            case "pets.data.identification":
+                return "Identification";
+            case "pets.data.neutered":
+                return "Neutered";
+            case "pets.data.size":
+                return "Size";
+            case "pets.list.allSpecies":
+                return "All species";
+            case "pets.list.gridAria":
+                return "Pets";
+            case "pets.list.gridEmpty":
+                return "No pets.";
+            case "pets.list.loadFailed":
+                return "Could not load the pets. {reason}";
+            case "pets.notes.attachment":
+                return "Attachment {n}";
+            case "pets.notes.loadFailed":
+                return "Could not load the medical record. {reason}";
+            case "pets.pedigree.roles.father":
+                return "Sire";
+            case "pets.pedigree.roles.mother":
+                return "Dam";
+            case "pets.photos.drop":
+                return "Drop photos here, or click to choose (up to 5 MB each).";
+            case "pets.photos.main":
+                return "Main photo";
+            case "pets.record.owner":
+                return "Owner";
+            case "pets.saving":
+                return "Saving\u2026";
+            case "pets.sizeCodes.m":
+                return "M";
+            case "pets.species.bird":
+                return "Bird";
+            case "pets.summary.neutered":
+                return " (neutered)";
+            case "pets.summary.next":
+                return "Next vaccine: ";
+            case "pets.summary.noAllergies":
+                return "none reported";
+            case "pets.summary.noBreed":
+                return "Mixed breed";
+            case "pets.summary.weightAt":
+                return "{weight} on {date}";
+            case "pets.title":
+                return "Pets";
+            case "pets.vaccines.add":
+                return "Add vaccine";
+            case "pets.vaccines.columns.date":
+                return "Given";
+            case "pets.vaccines.overdue":
+                return "{count, plural, =1 {1 dose overdue} other {# doses overdue}}";
+            case "pets.vaccines.status.overdue":
+                return "Dose overdue";
+            case "pets.weight.kgPlaceholder":
+                return "e.g. 12.5";
+            case "pos.gross":
+                return "Gross";
+            case "pos.keep":
+                return "Keep";
+            case "pos.payment.change":
+                return "Change: {amount}";
+            case "pos.payment.receivedLess":
+                return "The amount received is less than the total.";
+            case "pos.payment.title":
+                return "Payment";
+            case "pos.retry":
+                return "Try again";
+            case "products.categories.attributesOf":
+                return "Attributes: {list}";
+            case "products.categories.clean":
+                return "Catalog model";
+            case "products.categories.focus":
+                return "Category in focus";
+            case "products.categories.graphViews":
+                return "What the graph shows";
+            case "products.categories.menu.delete":
+                return "Delete";
+            case "products.categories.unnamed":
+                return "There is a category without a name.";
+            case "products.col.quantity":
+                return "Quantity";
+            case "products.col.status":
+                return "Status";
+            case "products.col.supplier":
+                return "Supplier";
+            case "products.count":
+                return "{count, plural, one {1 product} other {{qty} products}}";
+            case "products.detail.activeCheck":
+                return "Active (shows in the POS)";
+            case "products.detail.category":
+                return "Category";
+            case "products.detail.created":
+                return "Product added with code {sku}.";
+            case "products.detail.noLevels":
+                return "No stock recorded.";
+            case "products.detail.saved":
+                return "Changes saved.";
+            case "products.detail.tabs.stock":
+                return "Stock by store";
+            case "products.detail.tagsHint":
+                return "Comma-separated (dogs, premium).";
+            case "products.import.notFinished":
+                return "The import did not finish.";
+            case "products.import.templateFile":
+                return "products-template.csv";
+            case "products.list.pageSize":
+                return "Rows per page";
+            case "products.list.removeFilter":
+                return "Remove the filter {label}";
+            case "products.list.suggestionName":
+                return "Name";
+            case "products.stockFilters.ok":
+                return "In stock";
+            case "products.tags.filhote":
+                return "Puppy & kitten";
+            case "products.tags.natural":
+                return "Natural";
+            case "profiles.manager":
+                return "Manager";
+            case "receipt.cancelled":
+                return "SALE CANCELLED";
+            case "receipt.price":
+                return "Price";
+            case "receipt.seller":
+                return "Seller: {name}";
+            case "receipt.total":
+                return "Total: {total}";
+            case "reports.count.people":
+                return "{count, plural, one {# person} other {# people}}";
+            case "reports.sales.methodsAria":
+                return "Sales by payment method";
+            case "reports.tabs.sales":
+                return "Sales";
+            case "reports.units.customers":
+                return "Registered owners";
+            case "reports.units.mapMetric":
+                return "Map metric";
+            case "reports.units.revenue":
+                return "Revenue";
+            case "reports.units.state":
+                return "State";
+            case "sales.col.seller":
+                return "Seller";
+            case "sales.csv.total":
+                return "Total (R$)";
+            case "sales.detail.items":
+                return "Items";
+            case "sales.detail.print":
+                return "Print";
+            case "sales.exportCsv":
+                return "Export CSV";
+            case "sales.loading":
+                return "Loading\u2026";
+            case "sales.status.paid":
+                return "Paid";
+            case "sales.summary":
+                return "{count, plural, one {# sale} other {# sales}} \u00b7 {sum} received";
+            case "schedule.action.pickedUp":
+                return "Hand over to owner";
+            case "schedule.bar.prevWeek":
+                return "Previous week";
+            case "schedule.bar.refresh":
+                return "Refresh";
+            case "schedule.loadFailed":
+                return "Could not load the schedule.";
+            case "schedule.loading":
+                return "Loading\u2026";
+            case "schedule.lodging.title":
+                return "Boarding";
+            case "schedule.new.loadingPets":
+                return "Loading pets\u2026";
+            case "schedule.new.services":
+                return "{count, plural, one {# service} other {# services}}";
+            case "schedule.new.steps.confirm":
+                return "Confirmation";
+            case "schedule.new.tooLong":
+                return "Text too long.";
+            case "schedule.new.whoCustomer":
+                return "Who is the owner?";
+            case "schedule.reminders":
+                return "Reminders";
+            case "schedule.remindersPanel.empty":
+                return "Nothing to confirm.";
+            case "schedule.side.professional":
+                return "Professional";
+            case "schedule.visit.notes":
+                return "Notes";
+            case "schedule.visit.titleId":
+                return "Appointment #{id}";
+            case "sections.stock":
+                return "Stock";
+            case "services.categories":
+                return "Categories";
+            case "services.category.vaccination":
+                return "Vaccine";
+            case "services.cellOf":
+                return "{label} for {name}";
+            case "services.discard":
+                return "Discard";
+            case "services.form.category":
+                return "Category";
+            case "services.form.minutesError":
+                return "From 5 to 720 minutes.";
+            case "services.minutes":
+                return "{minutes} min";
+            case "services.minutesRange":
+                return "The duration goes from 5 to 720 minutes.";
+            case "services.newService":
+                return "New service";
+            case "services.sizes.xl":
+                return "Giant";
+            case "settings.api.journalLabel":
+                return "{count, plural, one {# change saved} other {{text} changes saved}}";
+            case "settings.api.latencyLabel":
+                return "Responses between {min} and {max} ms";
+            case "settings.api.restore":
+                return "Restore";
+            case "settings.api.restoreAsk":
+                return "Restore the data";
+            case "settings.appearance.reset":
+                return "Restore defaults";
+            case "settings.appearance.theme":
+                return "Theme";
+            case "settings.hours.weekdays.d2":
+                return "Tuesday";
+            case "settings.section.unit.label":
+                return "Store details";
+            case "settings.sectionsAria":
+                return "Sections";
+            case "settings.unit.city":
+                return "City";
+            case "settings.unit.fallback":
+                return "Store {id}";
+            case "settings.unit.logoChosen":
+                return "Logo \"{name}\" selected. In the demo, the logo is not saved.";
+            case "settings.unit.logoDrop":
+                return "Change logo (PNG or SVG)";
+            case "settings.user.profile":
+                return "Profile";
+            case "settings.user.titleNew":
+                return "New user";
+            case "settings.users.add":
+                return "New user";
+            case "settings.users.count":
+                return "{count, plural, one {# user} other {# users}}";
+            case "shell.expandMenu":
+                return "Expand the menu";
+            case "shell.sections":
+                return "Sections";
+            case "shell.tour":
+                return "Tour";
+            case "stock.alertsOnly":
+                return "Alerts only";
+            case "stock.col.batch":
+                return "Batch";
+            case "stock.col.counted":
+                return "Counted";
+            case "stock.col.sku":
+                return "SKU";
+            case "stock.col.system":
+                return "System";
+            case "stock.count":
+                return "Stock count";
+            case "stock.counting.divergences":
+                return "{count, plural, one {1 discrepancy} other {# discrepancies}}";
+            case "stock.groupings.category":
+                return "Category";
+            case "stock.groupings.supplier":
+                return "Supplier";
+            case "stock.kpiProducts":
+                return "products in the store";
+            case "stock.movement.quantityCaption":
+                return "Quantity";
+            case "stock.movement.recent":
+                return "Latest movements";
+            case "stock.movement.saving":
+                return "Saving\u2026";
+            case "suppliers.detail.contactName":
+                return "Contact name";
+            case "suppliers.detail.delete":
+                return "Delete";
+            case "suppliers.detail.discard":
+                return "Discard";
+            case "suppliers.detail.leadRange":
+                return "From 0 to 120 days.";
+            case "suppliers.detail.noOrders":
+                return "No orders.";
+            case "suppliers.detail.saved":
+                return "Changes saved.";
+            case "suppliers.list.loadFailed":
+                return "Could not load the suppliers.";
+            case "suppliers.order.newOrder":
+                return "New order";
+            case "suppliers.order.send":
+                return "Send to supplier";
+            case "suppliers.orderStatus.received":
+                return "Received";
+            case "tour.p6.a":
+                return "In Settings \u203a Appearance, choose the theme (light or dark), the density, the font and the language of the components.";
+            default:
+                return null;
+            }
+        }
+    }
+
+    private static final class EnUs6 {
+
+        static String text(String key) {
+            switch (key) {
+            case "account.forgot":
+                return "Forgot my password";
+            case "account.sending":
+                return "Sending\u2026";
+            case "account.signIn":
+                return "Sign in";
+            case "apiError.api.inProgress":
+                return "This request is still being carried out. Try again in a moment.";
+            case "apiError.api.methodNotAllowed":
+                return "The server does not take this request this way.";
+            case "apiError.cash.draftSales":
+                return "There {count, plural, one {is # draft sale} other {are # draft sales}}; finish them or send \"force\": true.";
+            case "apiError.cash.registerNotFound":
+                return "Cash register does not exist.";
+            case "apiError.catalog.categoryIdsRepeated":
+                return "Repeated category ids.";
+            case "apiError.catalog.categoryNotLeaf":
+                return "Choose a leaf category (without subcategories).";
+            case "apiError.catalog.cycle":
+                return "Cycle in the category tree ({name}).";
+            case "apiError.catalog.fileEmpty":
+                return "Empty file.";
+            case "apiError.catalog.priceEmpty":
+                return "Empty price.";
+            case "apiError.catalog.productNotFound":
+                return "Product not found.";
+            case "apiError.customer.cepNotFound":
+                return "The ZIP code (CEP) is not in the chain's ranges.";
+            case "apiError.customer.cpfTaken":
+                return "An owner with this CPF already exists.";
+            case "apiError.customer.customerInUse":
+                return "The owner has appointments or purchases on record and cannot be deleted.";
+            case "apiError.customer.invalidCep":
+                return "ZIP code must have 8 digits.";
+            case "apiError.customer.referrerMissing":
+                return "The referrer does not exist.";
+            case "apiError.file.noFile":
+                return "No file was sent.";
+            case "apiError.pet.customerMissing":
+                return "Owner does not exist.";
+            case "apiError.pet.invalidSex":
+                return "Sex is male or female.";
+            case "apiError.pet.speciesMissing":
+                return "Species does not exist.";
+            case "apiError.pet.vetOnly":
+                return "Only veterinarians write in the medical record.";
+            case "apiError.sale.cardDeclined":
+                return "Card declined by the issuer (simulation: amount ending in 13 cents).";
+            case "apiError.sale.customerMissing":
+                return "Customer does not exist.";
+            case "apiError.sale.unitNotYours":
+                return "The store is not one of yours.";
+            case "apiError.service.serviceNotFound":
+                return "Service not found.";
+            case "apiError.session.invalidCredentials":
+                return "The username or the password is wrong.";
+            case "apiError.stock.productNotFound":
+                return "Product not found.";
+            case "apiError.supplier.cnpjTaken":
+                return "A supplier with this CNPJ already exists.";
+            case "apiError.supplier.invalidContact":
+                return "A contact has a name of 1 to 60 letters.";
+            case "apiError.visit.invalidNotes":
+                return "Text too long.";
+            case "apiError.visit.notWorking":
+                return "{professional} does not work at this store on {date}.";
+            case "appearance.theme.system":
+                return "System";
+            case "breeds.loadFailed":
+                return "Could not load the breeds.";
+            case "breeds.pets":
+                return "Registered pets";
+            case "breeds.tooltip":
+                return "{name}: {pets} pets";
+            case "campaigns.editor.allUnits":
+                return "All stores";
+            case "campaigns.editor.body":
+                return "Email body";
+            case "campaigns.editor.calculating":
+                return "Calculating\u2026";
+            case "campaigns.editor.keep":
+                return "Keep";
+            case "campaigns.editor.marketing":
+                return "Only those who accept emails";
+            case "campaigns.editor.sampleHint":
+                return "Audience sample. Check who receives the test email.";
+            case "campaigns.editor.sendTestHint":
+                return "Check who receives the test in the Audience tab";
+            case "campaigns.list.empty":
+                return "No campaigns with this status.";
+            case "campaigns.list.statusLabel":
+                return "Status";
+            case "campaigns.species.bird":
+                return "Birds";
+            case "campaigns.statusFilter.all":
+                return "All";
+            case "campaigns.statusFilter.sent":
+                return "Sent";
+            case "cash.cashSales":
+                return "Cash sales";
+            case "cash.closeRegister":
+                return "Close the cash register";
+            case "cash.closing.clear":
+                return "Reset count";
+            case "cash.closing.force":
+                return "Close anyway.";
+            case "cash.closing.loading":
+                return "Loading\u2026";
+            case "cash.closing.noRegister":
+                return "There is no open cash register today at this store: it was not opened or is already closed.";
+            case "cash.closing.surplus":
+                return "{amount} over in the drawer.";
+            case "cash.col.status":
+                return "Status";
+            case "cash.difference":
+                return "Difference";
+            case "cash.movement.topUp":
+                return "Top-up";
+            case "cash.movement.withdrawal":
+                return "Withdrawal";
+            case "cash.openRegister":
+                return "Open the cash register";
+            case "cash.openingChange":
+                return "Opening (change)";
+            case "cash.openingRequired":
+                return "Enter the opening amount (the change in the drawer).";
+            case "cash.status.noneThisDay":
+                return "No cash register on this day";
+            case "cash.status.notOpenToday":
+                return "Cash register not opened yet today";
+            case "cash.steps.openCaption":
+                return "Open the cash register";
+            case "cash.withdrawal.kindSupply":
+                return "Top-up (add change)";
+            case "cash.withdrawals":
+                return "Withdrawals";
+            case "common.brand":
+                return "Patas & Cia";
+            case "common.yes":
+                return "yes";
+            case "components.graph.linking":
+                return "Linking\u2026";
+            case "components.rich.list":
+                return "List";
+            case "components.rich.orderedList":
+                return "Numbered list";
+            case "components.ui.clear":
+                return "Clear";
+            case "components.ui.noView":
+                return "Could not open:";
+            case "components.ui.pageOf":
+                return "Page {page} of {pages}";
+            case "components.ui.pagination":
+                return "Pagination";
+            case "components.ui.previousMonth":
+                return "Previous month";
+            case "components.ui.tooBig":
+                return "Too large: {files}.";
+            case "customers.columns.name":
+                return "Name";
+            case "customers.form.emailInvalid":
+                return "Email in the form name@domain.com.";
+            case "customers.history.columns.date":
+                return "Date";
+            case "customers.history.gridAria":
+                return "History";
+            case "customers.history.lastVisit":
+                return "last appointment";
+            case "customers.history.methods.debit":
+                return "debit";
+            case "customers.history.sale":
+                return "Purchase";
+            case "customers.history.saleStatus.draft":
+                return "Open";
+            case "customers.history.spent":
+                return "in paid purchases";
+            case "customers.history.visitStatus.scheduled":
+                return "Scheduled";
+            case "customers.history.visits":
+                return "appointments";
+            case "customers.list.allStatuses":
+                return "All statuses";
+            case "customers.list.clearFilters":
+                return "Clear filters";
+            case "dashboard.alerts.lowStock":
+                return "{count, plural, one {# product below minimum} other {# products below minimum}}";
+            case "dashboard.alerts.ok":
+                return "Stock is in order.";
+            case "dashboard.campaigns.carousel":
+                return "carousel";
+            case "dashboard.campaigns.show":
+                return "Show {title}";
+            case "dashboard.cards.products":
+                return "Best sellers";
+            case "dashboard.empty":
+                return "No cards on the dashboard. Use \"Add card\".";
+            case "dashboard.products.hint":
+                return "{name}: {quantity} units \u00b7 {money}";
+            case "dashboard.sales.hint":
+                return "{label}: {money} in {count, plural, one {# sale} other {# sales}}";
+            case "dashboard.sales.today":
+                return "today, in {count} sales";
+            case "dashboard.schedule.nothingMore":
+                return "Nothing else today.";
+            case "dashboard.schedule.occupancy":
+                return "occupancy";
+            case "dashboard.title":
+                return "Dashboard";
+            case "error.signin.sessionEnded":
+                return "Your session ended. Sign in again to continue.";
+            case "format.dateTime":
+                return "MM/dd/yyyy h:mm a";
+            case "format.decimalSeparator":
+                return ".";
+            case "pets.list.cards":
+                return "Cards";
+            case "pets.list.columns.detail":
+                return "Sex and age";
+            case "pets.list.grid":
+                return "Grid";
+            case "pets.list.speciesAria":
+                return "Species";
+            case "pets.notes.aria":
+                return "Note";
+            case "pets.notes.removeAttachment":
+                return "Remove {name}";
+            case "pets.notes.saving":
+                return "Saving\u2026";
+            case "pets.notes.title":
+                return "Notes";
+            case "pets.pedigree.loadFailed":
+                return "Could not load the pedigree. {reason}";
+            case "pets.pedigree.unknown":
+                return "Unknown";
+            case "pets.photos.remove":
+                return "Remove photo";
+            case "pets.record.newPet":
+                return "New pet";
+            case "pets.record.size":
+                return "{size} size";
+            case "pets.record.tabs.medicalNotes":
+                return "Medical record";
+            case "pets.species.cat":
+                return "Cat";
+            case "pets.species.reptile":
+                return "Reptile";
+            case "pets.summary.labels.size":
+                return "Size";
+            case "pets.summary.nextAt":
+                return "{name} on {date}";
+            case "pets.summary.noWeight":
+                return "not weighed";
+            case "pets.summary.photoOf":
+                return "Photo of {name}";
+            case "pets.vaccines.dateRequired":
+                return "Enter the date it was given.";
+            case "pets.vaccines.nameRequired":
+                return "Enter the vaccine.";
+            case "pets.vaccines.save":
+                return "Save vaccine card";
+            case "pets.vaccines.status.dueSoon":
+                return "Dose due soon";
+            case "pets.weight.chartAria":
+                return "Weight over time";
+            case "pets.weight.current":
+                return "Current weight: ";
+            case "pets.weight.currentNone":
+                return "No weighings";
+            case "pos.add":
+                return "Add";
+            case "pos.cart":
+                return "Cart";
+            case "pos.col.subtotal":
+                return "Subtotal";
+            case "pos.discard":
+                return "Discard";
+            case "pos.discardText":
+                return "The items in the cart will be lost.";
+            case "pos.discardTitle":
+                return "Discard the sale?";
+            case "pos.discounts":
+                return "Discounts";
+            case "pos.itemsCard":
+                return "Items";
+            case "pos.payment.informReceived":
+                return "Enter the amount received.";
+            case "pos.payment.needsCustomer":
+                return "A sale on credit requires the customer: identify them in the POS.";
+            case "pos.payment.upFront":
+                return "Single payment \u00b7 {total}";
+            case "pos.quantityOf":
+                return "Quantity of {name}";
+            case "pos.receipt.newSale":
+                return "New sale";
+            case "pos.removeOf":
+                return "Remove {name}";
+            case "pos.searchLabel":
+                return "Search product or service (F2)";
+            case "pos.searchPlaceholder":
+                return "Name, SKU\u2026";
+            case "pos.serviceDetail":
+                return "Service \u00b7 {minutes} min \u00b7 size {size}";
+            case "products.categories.hintChildren":
+                return "It has subcategories: delete them first.";
+            case "products.categories.name":
+                return "Name";
+            case "products.categories.relationsTitle":
+                return "Relations";
+            case "products.col.batch":
+                return "Batch";
+            case "products.col.price":
+                return "Price";
+            case "products.col.stock":
+                return "Stock";
+            case "products.detail.checkFields":
+                return "Check the highlighted fields.";
+            case "products.detail.eanInvalid":
+                return "Invalid EAN-13 (13 digits, with the check digit).";
+            case "products.detail.moneyPlaceholder":
+                return "0.00";
+            case "products.detail.sections":
+                return "Product sections";
+            case "products.detail.tabs.data":
+                return "Details";
+            case "products.detail.tags":
+                return "Tags";
+            case "products.import.closeStops":
+                return "Closing stops the import, and nothing it did is saved.";
+            case "products.import.columns.cost":
+                return "in reais; empty: 60% of the price";
+            case "products.import.drop":
+                return "Drop the spreadsheet here, or click to choose";
+            case "products.list.newProduct":
+                return "New product";
+            case "products.list.perPage":
+                return "{count} per page";
+            case "products.list.price":
+                return "Price (R$)";
+            case "products.list.stock":
+                return "Stock";
+            case "products.stockFilters.alert":
+                return "With alert (low or out)";
+            case "products.stockFilters.outOfStock":
+                return "Out of stock";
+            case "products.stockStatus.ok":
+                return "In stock";
+            case "products.tags.adulto":
+                return "Adult";
+            case "products.tags.caes":
+                return "Dogs";
+            case "products.tags.hipoalergenico":
+                return "Hypoallergenic";
+            case "products.tags.roedores":
+                return "Rodents";
+            case "profiles.cashier":
+                return "Cashier";
+            case "profiles.groomer":
+                return "Grooming";
+            case "receipt.subtotal":
+                return "Subtotal";
+            case "reports.basket.hint":
+                return "Click a product to put it in the center.";
+            case "reports.basket.together":
+                return "{name}: {count} sales together";
+            case "reports.count.owners":
+                return "{count, plural, one {# owner} other {# owners}}";
+            case "reports.referrals.graphAria":
+                return "Referral graph: {summary}";
+            case "reports.sales.count":
+                return "No. of sales";
+            case "reports.sales.revenue":
+                return "Revenue";
+            case "reports.services.revenueAria":
+                return "Service revenue: {total}";
+            case "reports.services.weekly":
+                return "Appointments per week";
+            case "reports.services.weeklyAria":
+                return "Appointments per week and category";
+            case "reports.tabs.catalog":
+                return "Catalog";
+            case "reports.tabs.stock":
+                return "Stock";
+            case "reports.tabs.top":
+                return "Best sellers";
+            case "reports.units.mapAria":
+                return "{metric} by state";
+            case "reports.units.owners":
+                return "{count} owners";
+            case "sales.col.item":
+                return "Item";
+            case "sales.col.subtotal":
+                return "Subtotal";
+            case "sales.csv.customer":
+                return "Customer";
+            case "sales.csv.date":
+                return "Date";
+            case "sales.detail.backToSale":
+                return "Back to the sale";
+            case "sales.empty":
+                return "No sales in this period.";
+            case "sales.exportFailed":
+                return "Could not export: {message}";
+            case "sales.method.cash":
+                return "Cash";
+            case "sales.method.onAccount":
+                return "On credit";
+            case "sales.paymentLabel":
+                return "Payment";
+            case "sales.seller":
+                return "Seller";
+            case "schedule.bar.newVisit":
+                return "New appointment";
+            case "schedule.bar.today":
+                return "Today";
+            case "schedule.bar.viewLabel":
+                return "View";
+            case "schedule.card.status":
+                return "Status of {pet}";
+            case "schedule.movedNote":
+                return "Rescheduled from {from} to {to}.";
+            case "schedule.new.from":
+                return "From";
+            case "schedule.new.next":
+                return "Next";
+            case "schedule.new.notes":
+                return "Notes";
+            case "schedule.new.pet":
+                return "Pet";
+            case "schedule.new.slotsFailed":
+                return "Could not check the times.";
+            case "schedule.new.summary.pet":
+                return "Pet";
+            case "schedule.new.whichServices":
+                return "Which services?";
+            case "schedule.remindersCount":
+                return "Reminders ({count})";
+            case "schedule.status.confirmed":
+                return "Confirmed";
+            case "schedule.team.receptionist":
+                return "boarding";
+            case "schedule.visit.customer":
+                return "owner {name}";
+            case "schedule.visit.notFound":
+                return "Appointment #{id} does not exist.";
+            case "schedule.visit.openFailed":
+                return "Could not open the appointment ({message}).";
+            case "schedule.week.sameYear":
+                return "{month1} {d1} \u2013 {month2} {d2}, {year}";
+            case "sections.pets":
+                return "Pets";
+            case "services.adjustInvalid":
+                return "Enter an adjustment between -50% and 100%.";
+            case "services.category.bath":
+                return "Bath";
+            case "services.colMinutes":
+                return "Duration";
+            case "services.form.choose":
+                return "Choose";
+            case "services.form.minutes":
+                return "Duration (min)";
+            case "services.form.nameRequired":
+                return "Enter the name.";
+            case "services.form.priceRequired":
+                return "Enter the price.";
+            case "services.sizePrices.l":
+                return "Large price";
+            case "services.sizePrices.s":
+                return "Small price";
+            case "settings.api.failRate":
+                return "Failure rate";
+            case "settings.api.restored":
+                return "Data restored (base generated in {ms} ms). Open screens show the new data when reloaded.";
+            case "settings.appearance.applied":
+                return "Appearance applied. It is saved in this browser.";
+            case "settings.hours.opens":
+                return "{day}: opens";
+            case "settings.hours.weekdays.d3":
+                return "Wednesday";
+            case "settings.unit.goal":
+                return "Monthly goal (R$)";
+            case "settings.unit.state":
+                return "State";
+            case "settings.user.keep":
+                return "Keep";
+            case "settings.user.passwordShort":
+                return "The password needs 6 characters or more.";
+            case "settings.users.aria":
+                return "Users";
+            case "settings.users.login":
+                return "Username";
+            case "shell.signOut":
+                return "Sign out";
+            case "stock.counting.category":
+                return "Category";
+            case "stock.counting.chooseCategory":
+                return "Choose the category to count.";
+            case "stock.counting.clear":
+                return "Clear";
+            case "stock.groupBy":
+                return "Group by";
+            case "stock.kpiAlerts":
+                return "below minimum or out of stock";
+            case "stock.kpiZero":
+                return "out of stock";
+            case "stock.movement.kinds.in":
+                return "Stock in";
+            case "stock.movement.loading":
+                return "Loading\u2026";
+            case "stock.movement.quantityError":
+                return "A whole quantity greater than zero.";
+            case "suppliers.detail.data":
+                return "Details";
+            case "suppliers.detail.email":
+                return "Email";
+            case "suppliers.detail.loading":
+                return "Loading\u2026";
+            case "suppliers.detail.nameRequired":
+                return "Enter the name.";
+            case "suppliers.detail.openFailed":
+                return "Could not open the supplier.";
+            case "suppliers.detail.summary":
+                return "{products, plural, one {1 product} other {# products}} \u00b7 {open, plural, one {1 open order} other {# open orders}}";
+            case "suppliers.list.colProducts":
+                return "Products";
+            case "suppliers.newSupplier":
+                return "New supplier";
+            case "suppliers.order.draftSaved":
+                return "Draft saved.";
+            case "suppliers.order.itemsGrid":
+                return "Order items";
+            case "suppliers.order.openFailed":
+                return "Could not open the order.";
+            case "suppliers.order.title":
+                return "Purchase order";
+            case "suppliers.order.titleOf":
+                return "Purchase order \u00b7 {name}";
+            case "tour.next":
+                return "Next \u203a";
+            case "tour.p1.title":
+                return "The whole store in one place";
+            case "tour.p3.a":
+                return "The pet\u2019s record gathers vaccines, medical record, weigh-ins, photos and pedigree. The owner\u2019s, their pets and purchase history.";
+            case "tour.p3.title":
+                return "Owners and pets";
+            case "tour.p5.title":
+                return "Dashboard and reports";
+            case "tour.p6.b":
+                return "In the demo API, simulate server slowness and failures, or go back to the original data.";
+            case "tour.pageOf":
+                return "{page} of {count}";
+            default:
+                return null;
+            }
+        }
+    }
+
+    private static final class ItIt0 {
+
+        static String text(String key) {
+            switch (key) {
+            case "account.sent":
+                return "Se {login} esiste, le istruzioni sono state inviate all\u2019e-mail registrata (simulato).";
+            case "apiError.api.sessionExpired":
+                return "La sessione \u00e8 terminata. Accedi di nuovo per continuare.";
+            case "apiError.cash.alreadyOpen":
+                return "La cassa di oggi \u00e8 gi\u00e0 stata aperta in questo negozio.";
+            case "apiError.cash.unitNotYours":
+                return "Il negozio non \u00e8 uno dei tuoi.";
+            case "apiError.catalog.columnMissing":
+                return "Colonna obbligatoria mancante: {column}.";
+            case "apiError.catalog.priceRange":
+                return "Fascia di prezzo non valida: l\u2019inizio supera la fine.";
+            case "apiError.file.fileNotFound":
+                return "File non trovato.";
+            case "apiError.pet.invalidVaccine":
+                return "Un vaccino ha un nome (fino a 60 lettere), una data e un lotto fino a 30.";
+            case "apiError.pet.petInUse":
+                return "L\u2019animale ha appuntamenti registrati e non pu\u00f2 essere eliminato.";
+            case "apiError.sale.alreadyCancelled":
+                return "La vendita \u00e8 gi\u00e0 annullata.";
+            case "apiError.sale.paymentSum":
+                return "La somma dei pagamenti ({paid}) \u00e8 diversa dal totale ({total}).";
+            case "apiError.service.invalidCategory":
+                return "Categoria di servizio sconosciuta.";
+            case "apiError.stock.invalidQuantity":
+                return "Quantit\u00e0 non valida.";
+            case "apiError.stock.levelNotFound":
+                return "Magazzino non trovato.";
+            case "apiError.stock.quantityZero":
+                return "La quantit\u00e0 non pu\u00f2 essere zero.";
+            case "apiError.stock.unitNotYours":
+                return "Il negozio non \u00e8 uno dei tuoi.";
+            case "apiError.supplier.productMissing":
+                return "Prodotto inesistente.";
+            case "apiError.supplier.supplierInUse":
+                return "Il fornitore ha prodotti o ordini e non pu\u00f2 essere eliminato.";
+            case "apiError.visit.closed":
+                return "Il negozio \u00e8 chiuso in questo giorno.";
+            case "apiError.visit.outsideHours":
+                return "Fuori dall\u2019orario di apertura del negozio.";
+            case "apiError.visit.overlap":
+                return "Conflitto: {professional} ha gi\u00e0 un appuntamento dalle {start} alle {end}.";
+            case "apiError.visit.petMissing":
+                return "Animale inesistente.";
+            case "apiError.visit.professionalMissing":
+                return "Professionista inesistente.";
+            case "apiError.visit.rangeMax":
+                return "Intervallo massimo di {days} giorni.";
+            case "appearance.density.compact":
+                return "Compatta";
+            case "appearance.theme.light":
+                return "Chiaro (predefinito)";
+            case "appearance.themeFamily":
+                return "Quella del tema";
+            case "breeds.inSpecies":
+                return "Nella specie";
+            case "breeds.inSpeciesValue":
+                return "{share}% degli animali";
+            case "campaigns.editor.anySituation":
+                return "Qualsiasi stato";
+            case "campaigns.editor.audienceTotal":
+                return "{count, plural, one {1 proprietario riceve questa campagna.} other {{total} proprietari ricevono questa campagna.}}";
+            case "campaigns.editor.colSituation":
+                return "Stato";
+            case "campaigns.editor.confirmDelete":
+                return "Conferma eliminazione";
+            case "campaigns.editor.newHtml":
+                return "<h2>Titolo dell\u2019e-mail</h2><p>Scrivi qui il messaggio per i proprietari.</p>";
+            case "campaigns.editor.tabPreview":
+                return "Anteprima";
+            case "campaigns.list.loading":
+                return "Caricamento\u2026";
+            case "campaigns.list.pendingAudience":
+                return "pubblico calcolato alla programmazione";
+            case "campaigns.species.cat":
+                return "Gatti";
+            case "campaigns.status.draft":
+                return "Bozza";
+            case "cash.closing.next":
+                return "Avanti";
+            case "cash.col.counted":
+                return "Contato";
+            case "cash.col.kind":
+                return "Tipo";
+            case "cash.col.note":
+                return "Nota";
+            case "cash.col.opening":
+                return "Apertura";
+            case "cash.movementButton":
+                return "Prelievo / versamento";
+            case "cash.movements":
+                return "Prelievi e versamenti";
+            case "cash.steps.closeCaption":
+                return "Chiudi la cassa";
+            case "cash.supplies":
+                return "Versamenti";
+            case "cash.today":
+                return "{day} (oggi)";
+            case "cash.todayButton":
+                return "Oggi";
+            case "cash.withdrawal.amountPlaceholder":
+                return "0,00";
+            case "components.address.looking":
+                return "Ricerca del CAP\u2026";
+            case "components.address.numberRequired":
+                return "Indica il numero civico (o \"s/n\").";
+            case "components.address.street":
+                return "Via";
+            case "components.period.days90":
+                return "Ultimi 90 giorni";
+            case "components.period.months6":
+                return "Ultimi 6 mesi";
+            case "components.productPicker.caption":
+                return "Prodotto";
+            case "components.rich.clearFormat":
+                return "Rimuovi formattazione";
+            case "components.rich.table":
+                return "Tabella 3\u00d73";
+            case "components.start.noServiceWorker":
+                return "Questo browser non supporta il service worker.";
+            case "components.ui.editCell":
+                return "{label}: {display}. Doppio clic per modificare";
+            case "components.ui.filter":
+                return "Filtra";
+            case "components.ui.loading":
+                return "Caricamento\u2026";
+            case "components.ui.nextMonth":
+                return "Mese successivo";
+            case "components.ui.retry":
+                return "Riprova";
+            case "connection.insecurePage":
+                return "Questa pagina richiede una connessione sicura (HTTPS) per funzionare.";
+            case "connection.notConnected":
+                return "Non connesso.";
+            case "connection.replacedPage":
+                return "Questa pagina \u00e8 stata aperta in un'altra scheda o finestra. Ricaricala per continuare qui.";
+            case "customers.columns.unit":
+                return "Negozio";
+            case "customers.delete.confirm":
+                return "Elimina";
+            case "customers.form.cpfRequired":
+                return "Inserisci il CPF.";
+            case "customers.form.phoneRequired":
+                return "Inserisci un telefono.";
+            case "customers.history.columns.situation":
+                return "Stato";
+            case "customers.history.items":
+                return "{count, plural, =1 {1 articolo} other {# articoli}}";
+            case "customers.history.methods.onAccount":
+                return "a credito";
+            case "customers.history.methods.pix":
+                return "Pix";
+            case "customers.history.saleStatus.paid":
+                return "Pagata";
+            case "customers.history.visitStatus.cancelled":
+                return "Annullato";
+            case "customers.history.visitStatus.inProgress":
+                return "In corso";
+            case "customers.loading":
+                return "Caricamento\u2026";
+            case "customers.petsTab.loadFailed":
+                return "Impossibile caricare gli animali. {reason}";
+            case "customers.retry":
+                return "Riprova";
+            case "customers.situations.debtor":
+                return "Debitore";
+            case "dashboard.alerts.expiring":
+                return "{count, plural, one {# lotto scade entro 30 giorni} other {# lotti scadono entro 30 giorni}}";
+            case "dashboard.loading":
+                return "Caricamento degli indicatori...";
+            case "dashboard.subtitle":
+                return "Indicatori del {date}";
+            case "error.signin.unrecognized":
+                return "Utente o password non riconosciuti.";
+            case "error.unexpected":
+                return "Si \u00e8 verificato un errore imprevisto.";
+            case "pets.data.birth":
+                return "Nascita";
+            case "pets.data.breed":
+                return "Razza";
+            case "pets.data.choose":
+                return "Scegli";
+            case "pets.list.allSizes":
+                return "Tutte";
+            case "pets.list.size":
+                return "Taglia";
+            case "pets.pedigree.children":
+                return "Figli";
+            case "pets.pedigree.roles.fatherFather":
+                return "Nonno paterno";
+            case "pets.pedigree.roles.fatherMother":
+                return "Nonna paterna";
+            case "pets.photos.notLoaded":
+                return "L\u2019animale non \u00e8 stato ancora caricato.";
+            case "pets.photos.sent":
+                return "Foto inviate";
+            case "pets.record.back":
+                return "Indietro";
+            case "pets.record.tabs.data":
+                return "Dati";
+            case "pets.record.tabs.pedigree":
+                return "Genealogia";
+            case "pets.record.tabs.vaccines":
+                return "Vaccini";
+            case "pets.record.tabs.weight":
+                return "Peso";
+            case "pets.species.rodent":
+                return "Roditori e conigli";
+            case "pets.summary.noVaccines":
+                return "nessun vaccino registrato";
+            case "pets.vaccines.count":
+                return "{count, plural, =1 {1 vaccino} other {# vaccini}}";
+            case "pets.weight.columns.date":
+                return "Data";
+            case "pets.weight.empty":
+                return "Nessuna pesata.";
+            case "pets.weight.kgRequired":
+                return "Inserisci il peso.";
+            case "pos.col.qty":
+                return "Q.t\u00e0";
+            case "pos.discountOf":
+                return "Sconto su {name}";
+            case "pos.emptyCart":
+                return "Carrello vuoto";
+            case "pos.nothingFound":
+                return "Nessun risultato.";
+            case "pos.payment.method":
+                return "Metodo";
+            case "pos.payment.noSale":
+                return "Non c\u2019\u00e8 una vendita aperta da incassare. Torna al punto vendita e aggiungi gli articoli.";
+            case "products.active":
+                return "Attivo";
+            case "products.categories.cannotDelete":
+                return "Impossibile eliminare \u201c{name}\u201d. {hint}";
+            case "products.categories.loadFailed":
+                return "Impossibile caricare le categorie.";
+            case "products.categories.menu.focus":
+                return "Metti in primo piano";
+            case "products.categories.menu.products":
+                return "Vedi i prodotti";
+            case "products.categories.save":
+                return "Salva il modello";
+            case "products.categories.showProducts":
+                return "Vedi prodotti";
+            case "products.categories.views.branch":
+                return "Ramo in primo piano";
+            case "products.detail.deactivated":
+                return "Il prodotto \u00e8 gi\u00e0 stato venduto: \u00e8 stato disattivato invece di essere eliminato.";
+            case "products.detail.keep":
+                return "Mantieni";
+            case "products.detail.levels":
+                return "Magazzino per negozio";
+            case "products.detail.saving":
+                return "Salvataggio\u2026";
+            case "products.detail.stockSummary":
+                return "{qty} in magazzino \u00b7 {status}";
+            case "products.detail.supplier":
+                return "Fornitore";
+            case "products.import.another":
+                return "Un altro foglio";
+            case "products.import.rejectedTitle":
+                return "Righe rifiutate";
+            case "products.list.activeFilters":
+                return "Filtri attivi";
+            case "products.list.advanced":
+                return "Filtri avanzati";
+            case "products.list.import":
+                return "Importa foglio di calcolo";
+            case "products.list.nameFilter":
+                return "Nome: {value}";
+            case "products.list.priceBuckets":
+                return "Fasce di prezzo";
+            case "products.list.suggestions":
+                return "Suggerimenti";
+            case "products.list.tags":
+                return "Tag";
+            case "products.tags.gatos":
+                return "Gatti";
+            case "products.tags.importado":
+                return "Importato";
+            case "products.title":
+                return "Prodotti";
+            case "receipt.customer":
+                return "Cliente: {name}";
+            case "receipt.item":
+                return "Articolo";
+            case "receipt.methods.onAccount":
+                return "A credito (conto del cliente)";
+            case "receipt.noFiscal":
+                return "Documento senza valore fiscale (demo).";
+            case "reports.basket.withCenter":
+                return "Acquistati insieme a: {name}";
+            case "reports.referrals.who":
+                return "Chi ha segnalato chi";
+            case "reports.tabs.pets":
+                return "Animali serviti";
+            case "reports.tree.share":
+                return "Quota";
+            case "reports.units.higher":
+                return "maggiore";
+            case "reports.units.mapError":
+                return "La mappa non si \u00e8 caricata: {error}";
+            case "reports.units.noUnit":
+                return "{name}: nessun negozio";
+            case "sales.col.kind":
+                return "Tipo";
+            case "sales.col.qty":
+                return "Q.t\u00e0";
+            case "sales.csv.status":
+                return "Stato";
+            case "sales.detail.customer":
+                return "Cliente: {name}";
+            case "sales.detail.noCustomer":
+                return "Vendita senza cliente identificato";
+            case "sales.method.pix":
+                return "Pix";
+            case "sales.paymentInstallments":
+                return "{method} {count} rate da {amount} \u00b7 {total}";
+            case "schedule.action.scheduled":
+                return "Riprogramma";
+            case "schedule.bar.nextDay":
+                return "Giorno successivo";
+            case "schedule.closed":
+                return "chiuso";
+            case "schedule.guests":
+                return "{count} in pensione";
+            case "schedule.new.booking":
+                return "Prenotazione\u2026";
+            case "schedule.new.cancel":
+                return "Annulla";
+            case "schedule.new.searchingSlots":
+                return "Ricerca di orari liberi\u2026";
+            case "schedule.new.summary.customer":
+                return "Proprietario";
+            case "schedule.status.pickedUp":
+                return "Consegnato";
+            case "schedule.status.ready":
+                return "Pronto";
+            case "schedule.status.scheduled":
+                return "Prenotato";
+            case "schedule.team.veterinarian":
+                return "veterinaria";
+            case "schedule.visit.timeline":
+                return "Cronologia";
+            case "schedule.visit.title":
+                return "Appuntamento";
+            case "schedule.visits":
+                return "{count, plural, one {# appuntamento} other {# appuntamenti}}";
+            case "schedule.week.other":
+                return "{d1} {month1} {year1} \u2013 {d2} {month2} {year2}";
+            case "services.adjust":
+                return "Adeguamento (%)";
+            case "services.adjustApply":
+                return "Applica a questa scheda";
+            case "services.adjusted":
+                return "Adeguamento del {percent}% applicato ai {count} servizi mostrati (non salvato).";
+            case "services.all":
+                return "Tutti";
+            case "services.category.beautyCare":
+                return "Estetica";
+            case "services.category.boarding":
+                return "Pensione";
+            case "services.category.grooming":
+                return "Toelettatura";
+            case "services.count":
+                return "{count, plural, one {1 servizio} other {# servizi}}";
+            case "services.form.name":
+                return "Nome";
+            case "services.saving":
+                return "Salvataggio\u2026";
+            case "services.sizePrices.m":
+                return "Prezzo taglia media";
+            case "services.sizes.l":
+                return "Grande";
+            case "services.sizes.s":
+                return "Piccola";
+            case "settings.api.confirm":
+                return "Tutte le modifiche fatte nella demo saranno annullate. Continuare?";
+            case "settings.api.restoring":
+                return "Ripristino dei dati\u2026";
+            case "settings.hours.invalid":
+                return "{day}: l\u2019apertura deve precedere la chiusura (HH:MM).";
+            case "settings.hours.to":
+                return "alle";
+            case "settings.hours.weekdays.d4":
+                return "Gioved\u00ec";
+            case "settings.section.appearance.label":
+                return "Aspetto";
+            case "settings.section.appearance.note":
+                return "Tema chiaro o scuro, densit\u00e0, carattere e lingua dei componenti. Resta salvato in questo browser.";
+            case "settings.unit.goalInvalid":
+                return "L\u2019obiettivo mensile deve essere un importo in reais.";
+            case "settings.unit.logoFile":
+                return "Scelto: {name} (la demo non salva il file).";
+            case "settings.unit.name":
+                return "Nome del negozio";
+            case "settings.unit.saved":
+                return "Dati del negozio salvati.";
+            case "settings.user.login":
+                return "Utente";
+            case "settings.user.nameRequired":
+                return "Indica il nome (3 lettere o pi\u00f9).";
+            case "stock.col.cost":
+                return "Costo";
+            case "stock.col.product":
+                return "Prodotto";
+            case "stock.counting.apply":
+                return "Applica le rettifiche";
+            case "stock.counting.choose":
+                return "Scegli la categoria";
+            case "stock.counting.counted":
+                return "{counted} di {total} contati";
+            case "stock.emptyAlerts":
+                return "Nessun prodotto con avviso.";
+            case "stock.movement.kind":
+                return "Tipo";
+            case "stock.movement.kinds.out":
+                return "Scarico";
+            case "stock.movement.notFound":
+                return "Il prodotto {id} non esiste.";
+            case "stock.movement.title":
+                return "Movimenta magazzino";
+            case "stock.noGrouping":
+                return "Senza raggruppare";
+            case "stock.title":
+                return "Magazzino";
+            case "stock.unit":
+                return "Negozio {name}";
+            case "suppliers.detail.colOrder":
+                return "Ordine";
+            case "suppliers.detail.name":
+                return "Nome";
+            case "suppliers.detail.newOrder":
+                return "Nuovo ordine";
+            case "suppliers.detail.ordersFailed":
+                return "Impossibile caricare gli ordini.";
+            case "suppliers.detail.phone":
+                return "Telefono";
+            case "suppliers.leadDays":
+                return "{count, plural, one {1 giorno} other {# giorni}}";
+            case "suppliers.list.colContact":
+                return "Contatto";
+            case "suppliers.list.emptySearch":
+                return "Nessun fornitore per questa ricerca.";
+            case "suppliers.order.colQty":
+                return "Q.t\u00e0";
+            case "suppliers.order.notOfSupplier":
+                return "L\u2019ordine {id} non \u00e8 di questo fornitore (o non esiste).";
+            case "suppliers.order.quantity":
+                return "Quantit\u00e0";
+            case "suppliers.order.receive":
+                return "Ricevi merce";
+            case "suppliers.order.sent":
+                return "Ordine inviato al fornitore.";
+            case "suppliers.order.units":
+                return "{count, plural, one {1 unit\u00e0} other {# unit\u00e0}}";
+            case "suppliers.supplier":
+                return "Fornitore";
+            case "suppliers.title":
+                return "Fornitori";
+            case "tour.p2.title":
+                return "Agenda del giorno";
+            case "tour.p4.title":
+                return "Punto vendita e cassa";
+            case "tour.p6.title":
+                return "A modo tuo";
+            case "tour.page":
+                return "Pagina {page}";
+            case "tour.previous":
+                return "\u2039 Precedente";
+            default:
+                return null;
+            }
+        }
+    }
+
+    private static final class ItIt1 {
+
+        static String text(String key) {
+            switch (key) {
+            case "account.signInSubtitle":
+                return "Gestionale dei negozi. Accedi per continuare.";
+            case "apiError.api.tooManyRequests":
+                return "Troppe richieste. Attendi un momento e riprova.";
+            case "apiError.catalog.categoryMissing":
+                return "Categoria inesistente.";
+            case "apiError.catalog.priceInvalid":
+                return "Prezzo non valido.";
+            case "apiError.catalog.supplierMissing":
+                return "Fornitore inesistente.";
+            case "apiError.customer.invalidCpf":
+                return "CPF non valido.";
+            case "apiError.file.badType":
+                return "Tipo di file non accettato: {type}.";
+            case "apiError.pet.invalidBirth":
+                return "Data di nascita nel futuro.";
+            case "apiError.sale.alreadyClosed":
+                return "La vendita \u00e8 gi\u00e0 stata pagata o annullata.";
+            case "apiError.sale.creditNeedsCustomer":
+                return "La vendita a credito richiede il cliente.";
+            case "apiError.sale.discountTooHigh":
+                return "Sconto maggiore dell\u2019importo dell\u2019articolo.";
+            case "apiError.sale.registerClosed":
+                return "Oggi non c\u2019\u00e8 una cassa aperta in questo negozio. Apri la cassa prima di incassare.";
+            case "apiError.service.invalidName":
+                return "Il nome ha da 1 a 60 lettere.";
+            case "apiError.visit.moveStatus":
+                return "Solo gli appuntamenti prenotati o confermati possono essere spostati.";
+            case "apiError.visit.rangeOrder":
+                return "La fine dell\u2019intervallo \u00e8 prima dell\u2019inizio.";
+            case "apiError.visit.serviceMissing":
+                return "Servizio inesistente.";
+            case "apiError.visit.serviceRequired":
+                return "Scegli almeno un servizio.";
+            case "apiError.visit.transition":
+                return "L\u2019appuntamento non pu\u00f2 passare a questo stato.";
+            case "breeds.chartLabel":
+                return "Albero radiale centrato su {name}";
+            case "breeds.path":
+                return "Percorso";
+            case "breeds.retry":
+                return "Riprova";
+            case "campaigns.editor.allSpecies":
+                return "Tutte le specie";
+            case "campaigns.editor.calculate":
+                return "Calcola";
+            case "campaigns.editor.draftSaved":
+                return "Bozza salvata.";
+            case "campaigns.editor.loading":
+                return "Caricamento\u2026";
+            case "campaigns.editor.saveFirst":
+                return "Salva la bozza per calcolare il pubblico.";
+            case "campaigns.editor.schedule":
+                return "Programma invio";
+            case "campaigns.editor.testSent":
+                return "{count, plural, one {E-mail di prova inviata a 1 proprietario (simulato).} other {E-mail di prova inviata a # proprietari (simulato).}}";
+            case "campaigns.situation.inactive":
+                return "Inattivi (nessuna visita da 6 mesi)";
+            case "campaigns.species.rodent":
+                return "Roditori e conigli";
+            case "cash.closed":
+                return "Chiusa";
+            case "cash.closing.acknowledge":
+                return "Ho verificato il conteggio e voglio registrare la differenza.";
+            case "cash.closing.closing":
+                return "Chiusura\u2026";
+            case "cash.closing.otherMethods":
+                return "Incassato con gli altri metodi";
+            case "cash.closing.stepDifference":
+                return "Differenza";
+            case "cash.closing.title":
+                return "Chiusura della cassa";
+            case "cash.col.day":
+                return "Giorno";
+            case "cash.countedAtClosing":
+                return "Contato alla chiusura";
+            case "cash.last30":
+                return "Ultimi 30 giorni";
+            case "cash.noHistory":
+                return "Nessuna cassa negli ultimi giorni.";
+            case "cash.noMovements":
+                return "Nessun movimento in questo giorno.";
+            case "cash.open":
+                return "Aperta";
+            case "cash.retry":
+                return "Riprova";
+            case "cash.steps.openText":
+                return "Conta il fondo cassa nel cassetto e inserisci l\u2019importo di apertura.";
+            case "cash.steps.receiveText":
+                return "Le vendite del punto vendita entrano qui. Preleva il contante in eccesso (prelievo) o rinforza il resto (versamento).";
+            case "cash.withdrawal.tooBig":
+                return "Il prelievo supera il contante nel cassetto.";
+            case "common.save":
+                return "Salva";
+            case "components.address.complementHint":
+                return "interno, scala, riferimento";
+            case "components.address.district":
+                return "Quartiere";
+            case "components.customerPicker.empty":
+                return "nome, CPF o telefono";
+            case "components.graph.zoomOut":
+                return "Riduci";
+            case "components.period.month":
+                return "Questo mese";
+            case "components.start.failed":
+                return "Il pet shop non \u00e8 riuscito ad avviarsi: {error}";
+            case "components.start.inUseText":
+                return "I dati sono nel browser stesso e solo una scheda alla volta pu\u00f2 usarli.";
+            case "components.start.takenOverText":
+                return "Questa scheda ha chiuso i dati perch\u00e9 l'altra possa usarli.";
+            case "components.start.takenOverTitle":
+                return "Il pet shop \u00e8 passato a un'altra scheda";
+            case "components.ui.lastPage":
+                return "Ultima pagina";
+            case "connection.outdatedPage":
+                return "Questa pagina non \u00e8 aggiornata. Ricaricala per continuare.";
+            case "customers.columns.email":
+                return "E-mail";
+            case "customers.delete.notAllowed":
+                return "Il tuo profilo non pu\u00f2 eliminare proprietari.";
+            case "customers.detail.acceptsOffers":
+                return "Accetta offerte";
+            case "customers.detail.notFound":
+                return "Questo proprietario non esiste (forse \u00e8 stato eliminato).";
+            case "customers.form.cpfInvalid":
+                return "CPF non valido: controlla le cifre.";
+            case "customers.form.identification":
+                return "Identificazione";
+            case "customers.form.phoneInvalid":
+                return "Telefono con prefisso: 10 o 11 cifre.";
+            case "customers.history.columns.amount":
+                return "Importo";
+            case "customers.history.methods.credit":
+                return "credito";
+            case "customers.list.count":
+                return "{count, plural, =1 {1 proprietario} other {{total} proprietari}}";
+            case "customers.list.searchPlaceholder":
+                return "Cerca per nome, CPF, e-mail o telefono (Invio)";
+            case "customers.list.unitAria":
+                return "Negozio";
+            case "customers.petsTab.count":
+                return "{count, plural, =0 {Nessun animale} =1 {1 animale} other {# animali}}";
+            case "customers.situations.active":
+                return "Attivo";
+            case "customers.title":
+                return "Proprietari";
+            case "dashboard.goal.achievedOf":
+                return "{achieved} su {monthly}";
+            case "dashboard.goal.remaining":
+                return "Mancano {money}";
+            case "dashboard.sales.open":
+                return "Vedi vendite";
+            case "format.years":
+                return "{count, plural, one {# anno} other {# anni}}";
+            case "pets.data.coat":
+                return "Mantello";
+            case "pets.data.nameRequired":
+                return "Inserisci il nome dell\u2019animale.";
+            case "pets.data.register":
+                return "Registra";
+            case "pets.data.sizeOption":
+                return "{label} ({code})";
+            case "pets.list.clear":
+                return "Azzera";
+            case "pets.list.count":
+                return "{count, plural, =1 {1 animale} other {{total} animali}}";
+            case "pets.list.emptyFiltered":
+                return "Nessun animale con questi filtri.";
+            case "pets.list.viewAria":
+                return "Modalit\u00e0 di visualizzazione";
+            case "pets.loading":
+                return "Caricamento\u2026";
+            case "pets.notes.attachmentsEmpty":
+                return "Allegati di questa annotazione";
+            case "pets.notes.drop":
+                return "Trascina qui gli esami (PDF o immagine), o clicca per scegliere.";
+            case "pets.pedigree.noChildren":
+                return "nessuno registrato";
+            case "pets.pedigree.roles.greatGrandfather":
+                return "Bisnonno";
+            case "pets.pedigree.roles.greatGrandmother":
+                return "Bisnonna";
+            case "pets.pedigree.roles.motherFather":
+                return "Nonno materno";
+            case "pets.pedigree.roles.motherMother":
+                return "Nonna materna";
+            case "pets.record.loadFailed":
+                return "Impossibile caricare l\u2019animale. {reason}";
+            case "pets.record.notFound":
+                return "Questo animale non esiste (forse \u00e8 stato eliminato).";
+            case "pets.species.fish":
+                return "Pesce";
+            case "pets.srd":
+                return "Meticcio";
+            case "pets.summary.labels.birth":
+                return "Nascita";
+            case "pets.summary.labels.breed":
+                return "Razza";
+            case "pets.summary.noPending":
+                return "nessuna dose in sospeso";
+            case "pets.summary.unknown":
+                return "sconosciuta";
+            case "pets.summary.vaccinesFailed":
+                return "impossibile consultare i vaccini";
+            case "pets.vaccines.apply":
+                return "Applica";
+            case "pets.vaccines.gridAria":
+                return "Vaccini";
+            case "pets.vaccines.nextBefore":
+                return "La prossima dose non pu\u00f2 essere prima della somministrazione.";
+            case "pets.vaccines.status.noBooster":
+                return "Senza richiamo";
+            case "pets.weight.newTitle":
+                return "Nuova pesata";
+            case "pos.alreadyClosed":
+                return "La vendita n. {id} \u00e8 gi\u00e0 {status}. Inizia una nuova vendita.";
+            case "pos.col.price":
+                return "Prezzo";
+            case "pos.discardFailed":
+                return "Impossibile annullare: {message}";
+            case "pos.items":
+                return "{count, plural, one {# articolo} other {# articoli}}";
+            case "pos.outOfStock":
+                return "\"{name}\" \u00e8 esaurito in questo negozio.";
+            case "pos.payment.authOther":
+                return "Registrazione del pagamento di {amount}";
+            case "pos.payment.confirm":
+                return "Conferma pagamento";
+            case "pos.payment.connecting":
+                return "Connessione al circuito\u2026";
+            case "pos.payment.installment":
+                return "{count} rate da {amount} senza interessi";
+            case "pos.receipt.noSale":
+                return "Nessuna vendita indicata nell\u2019indirizzo.";
+            case "pos.receipt.title":
+                return "Ricevuta";
+            case "pos.size":
+                return "Taglia";
+            case "products.categories.alreadyRelated":
+                return "\u201c{from}\u201d ha gi\u00e0 una relazione con \u201c{to}\u201d.";
+            case "products.categories.attributesHint":
+                return "Uno per riga (es.: peso, gusto).";
+            case "products.categories.back":
+                return "Indietro";
+            case "products.categories.dirty":
+                return "Modello con modifiche non salvate";
+            case "products.categories.hintProducts":
+                return "Ha prodotti: spostali prima in un\u2019altra categoria.";
+            case "products.categories.newCategory":
+                return "Nuova categoria";
+            case "products.categories.noRelations":
+                return "Nessuna. Nel grafo, attiva \"Collega\" e trascina da una categoria all\u2019altra.";
+            case "products.categories.relationCreated":
+                return "Relazione creata: {from} {relation} {to}.";
+            case "products.detail.ean":
+                return "EAN";
+            case "products.detail.price":
+                return "Prezzo (R$)";
+            case "products.detail.product":
+                return "Prodotto";
+            case "products.detail.supplierRequired":
+                return "Scegli il fornitore.";
+            case "products.import.columns.ean":
+                return "EAN-13 valido";
+            case "products.import.columns.tags":
+                return "separati da | (caes|premium)";
+            case "products.import.importing":
+                return "Importazione di {file}: {progress}%";
+            case "products.import.line":
+                return "Riga {line}";
+            case "products.import.sending":
+                return "Invio di {file}\u2026";
+            case "products.import.watchFailed":
+                return "Impossibile seguire l\u2019importazione.";
+            case "products.list.loadFailed":
+                return "Impossibile caricare i prodotti.";
+            case "products.list.stockFilter":
+                return "Magazzino: {label}";
+            case "products.list.suggestionSku":
+                return "SKU";
+            case "products.stockStatus.outOfStock":
+                return "Esaurito";
+            case "products.tags.aves":
+                return "Uccelli";
+            case "products.tags.eco":
+                return "Sostenibile";
+            case "products.tags.peixes":
+                return "Pesci";
+            case "products.tags.semCorantes":
+                return "Senza coloranti";
+            case "receipt.discount":
+                return "Sconto";
+            case "receipt.quantity":
+                return "Qt\u00e0";
+            case "reports.captions.stock":
+                return "Valore immobilizzato in magazzino (quantit\u00e0 \u00d7 costo) per categoria.";
+            case "reports.captions.top":
+                return "I 5 prodotti con pi\u00f9 ricavi in ogni categoria principale (fino a 8, quelle che hanno venduto di pi\u00f9 nel periodo); accanto a ogni categoria, quanti clienti vi hanno comprato.";
+            case "reports.count.referrals":
+                return "{count, plural, one {# segnalazione} other {# segnalazioni}}";
+            case "reports.referralsSummary":
+                return "{links} tra {nodes}; nel grafo, le {shown} delle reti pi\u00f9 grandi";
+            case "reports.retry":
+                return "Riprova";
+            case "reports.sales.methods":
+                return "Metodi di pagamento";
+            case "reports.tabs.referrals":
+                return "Segnalazioni";
+            case "reports.tabs.services":
+                return "Servizi";
+            case "reports.tree.icicle":
+                return "Icicle di {name}";
+            case "reports.tree.petsHint":
+                return "Clicca un settore per ingrandirlo; clicca il centro per tornare.";
+            case "reports.tree.value":
+                return "Valore";
+            case "reports.units.loadingMap":
+                return "Caricamento della mappa\u2026";
+            case "reports.units.lower":
+                return "minore";
+            case "reports.units.map":
+                return "Mappa per stato";
+            case "root.sessionEndedTitle":
+                return "Sessione terminata";
+            case "sales.col.status":
+                return "Stato";
+            case "sales.csv.methods":
+                return "Metodi";
+            case "sales.csv.number":
+                return "Numero";
+            case "sales.detail.opening":
+                return "Apertura\u2026";
+            case "sales.exportPartial":
+                return "Esportate {count} di {total} vendite (limite dell\u2019esportazione).";
+            case "sales.kind.product":
+                return "Prodotto";
+            case "sales.method.credit":
+                return "Carta di credito";
+            case "sales.payment":
+                return "{method} \u00b7 {total}";
+            case "sales.status.cancelled":
+                return "Annullata";
+            case "schedule.action.cancelled":
+                return "Annulla appuntamento";
+            case "schedule.allKinds":
+                return "Tutti i tipi";
+            case "schedule.allProfessionals":
+                return "Tutti i professionisti";
+            case "schedule.bar.prevDay":
+                return "Giorno precedente";
+            case "schedule.cancelled":
+                return "{count, plural, one {# annullato} other {# annullati}}";
+            case "schedule.moveFailed":
+                return "Impossibile riprogrammare";
+            case "schedule.new.back":
+                return "Indietro";
+            case "schedule.new.customer":
+                return "Proprietario";
+            case "schedule.new.noPets":
+                return "Questo proprietario non ha animali registrati.";
+            case "schedule.new.noSlots":
+                return "Nessun orario libero in questa data per questi servizi.";
+            case "schedule.new.review":
+                return "Controlla e conferma";
+            case "schedule.new.slots":
+                return "{count, plural, one {# orario} other {# orari}}";
+            case "schedule.new.steps.services":
+                return "Servizi";
+            case "schedule.new.summary.professional":
+                return "Professionista";
+            case "schedule.new.title":
+                return "Nuovo appuntamento";
+            case "schedule.remindersPanel.close":
+                return "Chiudi i promemoria";
+            case "schedule.side.kind":
+                return "Tipo";
+            case "schedule.status.cancelled":
+                return "Annullato";
+            case "schedule.status.inProgress":
+                return "In corso";
+            case "schedule.team.and":
+                return " e ";
+            case "schedule.visit.saveNotes":
+                return "Salva note";
+            case "sections.pos":
+                return "Punto vendita";
+            case "sections.schedule":
+                return "Agenda";
+            case "sections.services":
+                return "Servizi";
+            case "services.form.categoriesFailed":
+                return "Impossibile caricare le categorie di servizio.";
+            case "services.form.categoryRequired":
+                return "Scegli la categoria.";
+            case "services.hint":
+                return "Doppio clic su una cella per modificarla. Le modifiche restano in sospeso finch\u00e9 non salvi.";
+            case "services.sizePrices.xl":
+                return "Prezzo taglia gigante";
+            case "services.sizes.m":
+                return "Media";
+            case "settings.api.anchor":
+                return "Data di riferimento";
+            case "settings.api.data":
+                return "Dati della demo";
+            case "settings.api.noFailures":
+                return "Nessun errore";
+            case "settings.api.saved":
+                return "Configurazione dell\u2019API salvata: vale per le prossime chiamate.";
+            case "settings.hours.holidays":
+                return "Festivit\u00e0";
+            case "settings.hours.open":
+                return "Aperto";
+            case "settings.hours.saved":
+                return "Orari e festivit\u00e0 salvati.";
+            case "settings.hours.title":
+                return "Orario di apertura";
+            case "settings.hours.weekdays.d5":
+                return "Venerd\u00ec";
+            case "settings.saving":
+                return "Salvataggio\u2026";
+            case "settings.section.api.label":
+                return "API della demo";
+            case "settings.section.users.label":
+                return "Utenti e profili";
+            case "settings.user.name":
+                return "Nome";
+            case "settings.user.passwordKeep":
+                return "Lascia vuoto per mantenere la password attuale.";
+            case "settings.user.passwordNew":
+                return "Minimo 6 caratteri.";
+            case "settings.user.profileRequired":
+                return "Scegli il profilo.";
+            case "settings.user.remove":
+                return "Elimina";
+            case "settings.user.saved":
+                return "Utente salvato.";
+            case "settings.user.thisUser":
+                return "questo utente";
+            case "settings.user.title":
+                return "Utente: {name}";
+            case "settings.users.units":
+                return "Negozi";
+            case "shell.unitChanged":
+                return "Non lavori pi\u00f9 nel negozio {unit}; l\u2019app \u00e8 passata al tuo negozio predefinito.";
+            case "stock.actions":
+                return "Azioni";
+            case "stock.col.status":
+                return "Stato";
+            case "stock.col.value":
+                return "Valore";
+            case "stock.counting.applying":
+                return "Applicazione\u2026";
+            case "stock.counting.categoriesFailed":
+                return "Impossibile caricare le categorie.";
+            case "stock.counting.empty":
+                return "Nessun prodotto in questa categoria.";
+            case "stock.counting.fill":
+                return "Completa quelli mancanti con il sistema";
+            case "stock.counting.grid":
+                return "Conteggio";
+            case "stock.emptyUnit":
+                return "Nessun prodotto in questo negozio.";
+            case "stock.movement.kinds.adjustment":
+                return "Rettifica";
+            case "stock.movement.minimum":
+                return "minimo {qty}";
+            case "stock.movement.noStock":
+                return "Giacenza insufficiente (ce ne sono {qty}).";
+            case "stock.movement.save":
+                return "Salva";
+            case "stock.shown":
+                return "{count, plural, one {1 prodotto mostrato} other {{qty} prodotti mostrati}}";
+            case "suppliers.detail.colItems":
+                return "Articoli";
+            case "suppliers.detail.company":
+                return "Azienda";
+            case "suppliers.detail.contactNameRequired":
+                return "Ogni contatto deve avere un nome.";
+            case "suppliers.detail.notFound":
+                return "Il fornitore {id} non esiste (o \u00e8 stato eliminato).";
+            case "suppliers.detail.save":
+                return "Salva";
+            case "suppliers.list.colSupplier":
+                return "Fornitore";
+            case "suppliers.list.search":
+                return "Cerca";
+            case "suppliers.order.colSku":
+                return "SKU";
+            case "suppliers.order.noItems":
+                return "Nessun articolo.";
+            case "tour.p4.a":
+                return "Vendi prodotti e servizi eseguiti, incassa in contanti, Pix, carta o a credito, e chiudi la cassa verificando il conteggio.";
+            default:
+                return null;
+            }
+        }
+    }
+
+    private static final class ItIt2 {
+
+        static String text(String key) {
+            switch (key) {
+            case "account.back":
+                return "Torna all\u2019accesso";
+            case "account.demoHint":
+                return "Demo \u2014 password per tutti: <b>{password}</b>. Utenti: {users}.";
+            case "account.forgotSubtitle":
+                return "Inserisci l\u2019utente per ricevere le istruzioni.";
+            case "apiError.api.internal":
+                return "Qualcosa \u00e8 andato storto sul server.";
+            case "apiError.api.invalidInput":
+                return "La richiesta contiene un valore non valido.";
+            case "apiError.api.unavailable":
+                return "Il servizio non \u00e8 disponibile ora. Riprova tra un momento.";
+            case "apiError.cash.withdrawalTooHigh":
+                return "Il prelievo supera il contante nel cassetto.";
+            case "apiError.catalog.invalidPrice":
+                return "Prezzo e costo vanno da 0 a R$ 100.000,00.";
+            case "apiError.catalog.nameEmpty":
+                return "Nome vuoto.";
+            case "apiError.customer.invalidName":
+                return "Il nome ha da 3 a 80 lettere.";
+            case "apiError.pet.breedNotOfSpecies":
+                return "La razza non \u00e8 della specie scelta.";
+            case "apiError.pet.invalidName":
+                return "Il nome ha da 1 a 40 lettere.";
+            case "apiError.pet.invalidNote":
+                return "La nota \u00e8 vuota o troppo lunga.";
+            case "apiError.pet.invalidWeight":
+                return "Una pesata ha una data e da 1 g a 200 kg.";
+            case "apiError.pet.parentInvalid":
+                return "{parent, select, father {Padre} other {Madre}} non valido: deve essere un animale della stessa specie e di sesso {sex}.";
+            case "apiError.pet.photoNotOfPet":
+                return "Una foto non \u00e8 di questo animale.";
+            case "apiError.sale.cancelManagerOnly":
+                return "Solo il responsabile annulla una vendita pagata.";
+            case "apiError.sale.paymentRequired":
+                return "Inserisci il pagamento.";
+            case "apiError.sale.productMissing":
+                return "Prodotto inesistente o inattivo.";
+            case "apiError.service.invalidMinutes":
+                return "Un servizio dura da 5 a 720 minuti.";
+            case "apiError.service.invalidPrices":
+                return "Inserisci un prezzo per ogni taglia, fino a R$ 100.000,00.";
+            case "apiError.stock.invalidLevel":
+                return "Il minimo non \u00e8 negativo, il lotto ha fino a 20 lettere e la scadenza \u00e8 una data.";
+            case "apiError.supplier.orderBack":
+                return "L\u2019ordine non pu\u00f2 tornare a uno stato precedente.";
+            case "apiError.supplier.orderItems":
+                return "Solo la bozza pu\u00f2 avere gli articoli modificati.";
+            case "apiError.visit.invalidStart":
+                return "Inizio non valido.";
+            case "apiError.visit.mixedProfessionals":
+                return "I servizi scelti sono di professionisti diversi; prenotali separatamente.";
+            case "appearance.density.comfortable":
+                return "Comoda (predefinita)";
+            case "appearance.themeFont":
+                return "Quella del tema";
+            case "breeds.title":
+                return "Razze";
+            case "campaigns.editor.colPets":
+                return "Animali";
+            case "campaigns.editor.newTitle":
+                return "Nuova campagna";
+            case "campaigns.editor.saveDraft":
+                return "Salva bozza";
+            case "campaigns.editor.species":
+                return "Specie";
+            case "campaigns.editor.subject":
+                return "Titolo";
+            case "campaigns.editor.tabAudience":
+                return "Pubblico";
+            case "campaigns.editor.testFor":
+                return "Invia la prova a {name}";
+            case "campaigns.editor.titleOf":
+                return "Campagna: {title}";
+            case "campaigns.editor.unit":
+                return "Negozio";
+            case "campaigns.list.newCampaign":
+                return "Nuova campagna";
+            case "campaigns.list.recipients":
+                return "{count, plural, one {1 destinatario} other {{total} destinatari}}";
+            case "campaigns.species.fish":
+                return "Pesci";
+            case "campaigns.statusFilter.scheduled":
+                return "Programmate";
+            case "cash.closing.back":
+                return "Indietro";
+            case "cash.closing.counted":
+                return "Contato";
+            case "cash.closing.matches":
+                return "Il contante contato corrisponde all\u2019atteso.";
+            case "cash.closing.stepCount":
+                return "Conteggio";
+            case "cash.closing.stepsLabel":
+                return "Passi della chiusura";
+            case "cash.openingValue":
+                return "Importo di apertura (R$)";
+            case "cash.status.closed":
+                return "Cassa chiusa";
+            case "cash.status.open":
+                return "Cassa aperta";
+            case "cash.steps.receiveCaption":
+                return "Incassa e movimenta";
+            case "cash.withdrawal.amount":
+                return "Importo (R$)";
+            case "cash.withdrawal.title":
+                return "Prelievo o versamento";
+            case "components.graph.fit":
+                return "Adatta allo schermo";
+            case "components.graph.newName":
+                return "Nuovo nome";
+            case "components.rich.heading":
+                return "Titolo";
+            case "components.rich.imagePrompt":
+                return "Indirizzo dell\u2019immagine";
+            case "components.rich.source":
+                return "Mostra sorgente (HTML)";
+            case "components.start.useHere":
+                return "Usalo in questa scheda";
+            case "components.ui.ok":
+                return "OK";
+            case "components.ui.pageRange":
+                return "{from}\u2013{to} di {total}";
+            case "connection.reconnectingInSeconds":
+                return "Riconnessione tra {seconds,number} s\u2026";
+            case "connection.retryNow":
+                return "Riprova ora";
+            case "customers.columns.phone":
+                return "Telefono";
+            case "customers.delete.question":
+                return "Eliminare {who}{pets, plural, =0 {} =1 { e il suo animale} other { e i suoi # animali}}? Anche vaccini e cartelle cliniche degli animali vengono eliminati. Non si pu\u00f2 annullare.";
+            case "customers.detail.delete":
+                return "Elimina";
+            case "customers.detail.loadFailed":
+                return "Impossibile caricare il proprietario. {reason}";
+            case "customers.form.cpf":
+                return "CPF";
+            case "customers.form.fullName":
+                return "Nome completo";
+            case "customers.form.marketing":
+                return "Accetta di ricevere offerte";
+            case "customers.form.phone2":
+                return "Altro telefono";
+            case "customers.form.referrerEmpty":
+                return "chi l\u2019ha segnalato (facoltativo)";
+            case "customers.form.unit":
+                return "Negozio";
+            case "customers.history.visitStatus.pickedUp":
+                return "Consegnato";
+            case "customers.saving":
+                return "Salvataggio\u2026";
+            case "customers.statuses.debtor":
+                return "Debitori";
+            case "dashboard.alerts.open":
+                return "Apri il magazzino";
+            case "dashboard.goal.ofGoal":
+                return "{percent}% dell\u2019obiettivo";
+            case "dashboard.goal.reached":
+                return "Obiettivo raggiunto: {percent}%";
+            case "dashboard.remove":
+                return "Togli {title} dal cruscotto";
+            case "dashboard.resetCards":
+                return "Ripristina schede";
+            case "dashboard.schedule.occupancyAria":
+                return "Occupazione del personale: {percent}%";
+            case "format.date":
+                return "dd/MM/yyyy";
+            case "format.groupSeparator":
+                return ".";
+            case "pets.data.birthFuture":
+                return "La nascita non pu\u00f2 essere nel futuro.";
+            case "pets.data.noBreed":
+                return "Razza non definita (meticcio)";
+            case "pets.data.owner":
+                return "Proprietario";
+            case "pets.data.sex":
+                return "Sesso";
+            case "pets.data.speciesRequired":
+                return "Scegli la specie.";
+            case "pets.discard":
+                return "Scarta";
+            case "pets.kg":
+                return "{value} kg";
+            case "pets.list.columns.kind":
+                return "Specie e razza";
+            case "pets.list.columns.name":
+                return "Nome";
+            case "pets.list.newPet":
+                return "Registra animale";
+            case "pets.newborn":
+                return "neonato";
+            case "pets.notes.newNote":
+                return "Nuova annotazione";
+            case "pets.pedigree.known":
+                return "{count} noti";
+            case "pets.sizeCodes.xl":
+                return "XL";
+            case "pets.sizes.l":
+                return "Grande";
+            case "pets.sizes.s":
+                return "Piccola";
+            case "pets.species.dog":
+                return "Cane";
+            case "pets.summary.labels.allergies":
+                return "Allergie";
+            case "pets.summary.labels.coat":
+                return "Mantello";
+            case "pets.summary.labels.species":
+                return "Specie";
+            case "pets.summary.labels.weight":
+                return "Peso";
+            case "pets.vaccines.columns.name":
+                return "Vaccino";
+            case "pets.vaccines.columns.next":
+                return "Prossima dose";
+            case "pets.vaccines.edit":
+                return "Modifica {name}";
+            case "pets.vaccines.empty":
+                return "Nessun vaccino registrato.";
+            case "pets.vaccines.include":
+                return "Aggiungi";
+            case "pets.vaccines.loadFailed":
+                return "Impossibile caricare i vaccini. {reason}";
+            case "pets.vaccines.remove":
+                return "Elimina {name}";
+            case "pets.weight.date":
+                return "Data";
+            case "pets.weight.none":
+                return "Ancora nessuna pesata.";
+            case "pets.weight.register":
+                return "Registra pesata";
+            case "pets.weight.registering":
+                return "Registrazione\u2026";
+            case "pets.weight.remove":
+                return "Elimina la pesata del {date}";
+            case "pets.weight.series":
+                return "Peso";
+            case "pos.cartEmpty":
+                return "Cerca un articolo o usa una scorciatoia.";
+            case "pos.col.item":
+                return "Articolo";
+            case "pos.discountTooBig":
+                return "Lo sconto su \"{name}\" supera il valore dell\u2019articolo.";
+            case "pos.noStock":
+                return "esaurito";
+            case "pos.payment.back":
+                return "Torna al carrello";
+            case "pos.payment.confirming":
+                return "Conferma della transazione\u2026";
+            case "pos.payment.installments":
+                return "Rate";
+            case "pos.payment.notReceivable":
+                return "La vendita n. {id} \u00e8 {status}: non c\u2019\u00e8 nulla da incassare.";
+            case "pos.payment.waiting":
+                return "In attesa di autorizzazione\u2026";
+            case "pos.searchFailed":
+                return "Ricerca non riuscita: {message}";
+            case "pos.shortcuts":
+                return "Scorciatoie dei servizi";
+            case "pos.total":
+                return "Totale";
+            case "products.categories.focusLabel":
+                return "{name} \u00b7 {count}";
+            case "products.categories.graphHint":
+                return "Con \"Collega\" attivo, trascina da una categoria all\u2019altra per metterle in relazione; senza, trascinare sposta. Doppio clic rinomina; il tasto destro apre il menu.";
+            case "products.categories.saving":
+                return "Salvataggio\u2026";
+            case "products.categories.views.all":
+                return "Catalogo intero";
+            case "products.col.expires":
+                return "Scadenza";
+            case "products.col.minimum":
+                return "Minimo";
+            case "products.col.unit":
+                return "Negozio";
+            case "products.detail.categoryRequired":
+                return "Scegli la categoria.";
+            case "products.detail.confirmText":
+                return "\u201c{name}\u201d esce dal catalogo. Le vendite passate mantengono il suo nome.";
+            case "products.detail.confirmTitle":
+                return "Eliminare il prodotto?";
+            case "products.detail.discard":
+                return "Annulla modifiche";
+            case "products.detail.name":
+                return "Nome";
+            case "products.import.columns.price":
+                return "in reais (12,90)";
+            case "products.import.created":
+                return "{count, plural, one {# aggiunto} other {# aggiunti}}";
+            case "products.import.stop":
+                return "Interrompi l\u2019importazione";
+            case "products.import.template":
+                return "Scarica il modello";
+            case "products.list.categories":
+                return "Categorie";
+            case "products.list.categoryFilter":
+                return "Categoria {id}";
+            case "products.list.searchPlaceholder":
+                return "Nome, SKU o EAN";
+            case "products.list.skuFilter":
+                return "SKU: {value}";
+            case "products.list.tagNone":
+                return "Nessun prodotto con gli altri filtri";
+            case "products.stockFilters.low":
+                return "Sotto il minimo";
+            case "products.tags.castrados":
+                return "Sterilizzati";
+            case "products.tags.lancamento":
+                return "Novit\u00e0";
+            case "products.tags.promocao":
+                return "In offerta";
+            case "receipt.methods.cash":
+                return "Contanti";
+            case "receipt.methods.credit":
+                return "Carta di credito";
+            case "receipt.number":
+                return "Ricevuta n. {id}";
+            case "receipt.title":
+                return "Ricevuta {id}";
+            case "reports.captions.pets":
+                return "Animali serviti nel periodo per specie e razza.";
+            case "reports.count.pets":
+                return "{count, plural, one {# animale} other {# animali}}";
+            case "reports.count.sales":
+                return "{count, plural, one {# vendita} other {# vendite}}";
+            case "reports.loading":
+                return "Caricamento del report\u2026";
+            case "reports.moneyThousands":
+                return "R$ {value} mila";
+            case "reports.referrals.top":
+                return "Chi ha segnalato di pi\u00f9";
+            case "reports.sales.metric":
+                return "Metrica";
+            case "reports.services.revenue":
+                return "Ricavi: categoria \u2192 servizio \u2192 taglia";
+            case "reports.title":
+                return "Report";
+            case "reports.tree.detail":
+                return "Dettaglio";
+            case "reports.tree.icicleHint":
+                return "Clicca un blocco per ingrandire; clicca la fascia in alto per tornare.";
+            case "reports.tree.name":
+                return "Nome";
+            case "reports.tree.open":
+                return "Apri {name}";
+            case "root.sessionEnded":
+                return "La tua sessione \u00e8 terminata. Accedi di nuovo per continuare.";
+            case "sales.allMethods":
+                return "Tutti i metodi";
+            case "sales.col.customer":
+                return "Cliente";
+            case "sales.col.number":
+                return "N.";
+            case "sales.col.payment":
+                return "Pagamento";
+            case "sales.detail.receipt":
+                return "Ricevuta";
+            case "sales.detail.retry":
+                return "Riprova";
+            case "sales.exportDone":
+                return "{count} vendite esportate.";
+            case "sales.exporting":
+                return "Esportazione\u2026";
+            case "sales.period":
+                return "Periodo";
+            case "schedule.action.ready":
+                return "Segna come pronto";
+            case "schedule.bar.nextWeek":
+                return "Settimana successiva";
+            case "schedule.closedTitle":
+                return "Chiuso";
+            case "schedule.new.book":
+                return "Prenota";
+            case "schedule.new.date":
+                return "Data";
+            case "schedule.new.noServices":
+                return "Nessun servizio scelto.";
+            case "schedule.new.noSlotsFiltered":
+                return "Nessun orario con questi filtri.";
+            case "schedule.new.steps.time":
+                return "Orario";
+            case "schedule.new.stepsAria":
+                return "Passi";
+            case "schedule.new.whichPet":
+                return "Quale animale?";
+            case "schedule.noProfessionals":
+                return "Nessun professionista in questa agenda.";
+            case "schedule.retry":
+                return "Riprova";
+            case "schedule.side.kinds":
+                return "Tipi";
+            case "schedule.visit.petRecord":
+                return "Scheda dell\u2019animale";
+            case "services.category.consultation":
+                return "Visita";
+            case "services.empty":
+                return "Nessun servizio in questa categoria.";
+            case "services.saved":
+                return "{count, plural, one {Modifiche a 1 servizio salvate.} other {Modifiche a # servizi salvate.}}";
+            case "services.tab":
+                return "{name} ({count})";
+            case "services.title":
+                return "Servizi";
+            case "settings.api.failures":
+                return "Il {percent}% delle chiamate fallisce";
+            case "settings.appearance.apply":
+                return "Applica";
+            case "settings.hours.holidaysHint":
+                return "Clicca su un giorno per segnarlo o toglierlo. Sotto, le prossime.";
+            case "settings.hours.weekdays.d6":
+                return "Sabato";
+            case "settings.save":
+                return "Salva";
+            case "settings.section.hours.label":
+                return "Orari e festivit\u00e0";
+            case "settings.section.unit.note":
+                return "Nome, obiettivo di vendita del mese e logo del negozio scelto in alto.";
+            case "settings.user.confirmAria":
+                return "Conferma eliminazione";
+            case "settings.user.loginInvalid":
+                return "Utente: da 3 a 20 lettere minuscole, cifre, punto o trattino.";
+            case "settings.user.units":
+                return "Negozi";
+            case "stock.col.shortage":
+                return "Mancano";
+            case "stock.counting.levelsFailed":
+                return "Impossibile caricare il magazzino della categoria.";
+            case "stock.kpiValue":
+                return "valore immobilizzato";
+            case "stock.loadFailed":
+                return "Impossibile caricare il magazzino.";
+            case "stock.movement.inStock":
+                return "{qty} in magazzino";
+            case "suppliers.detail.addContact":
+                return "+ Contatto";
+            case "suppliers.detail.back":
+                return "Torna all\u2019elenco";
+            case "suppliers.detail.checkFields":
+                return "Controlla i campi evidenziati.";
+            case "suppliers.detail.cnpj":
+                return "CNPJ";
+            case "suppliers.detail.cnpjInvalid":
+                return "CNPJ non valido.";
+            case "suppliers.detail.colTotal":
+                return "Totale";
+            case "suppliers.detail.contacts":
+                return "Contatti";
+            case "suppliers.detail.leadDays":
+                return "Consegna (giorni)";
+            case "suppliers.detail.noContacts":
+                return "Nessun contatto.";
+            case "suppliers.detail.orders":
+                return "Ordini di acquisto";
+            case "suppliers.list.colOpen":
+                return "Aperti";
+            case "suppliers.order.close":
+                return "Chiudi";
+            case "suppliers.order.colCost":
+                return "Costo";
+            case "suppliers.order.saveDraft":
+                return "Salva bozza";
+            case "suppliers.orderStatus.draft":
+                return "Bozza";
+            case "tour.p1.a":
+                return "Agenda di toelettatura e visite, anagrafica di proprietari e animali, punto vendita, cassa, magazzino e report \u2014 per i quattro negozi della catena.";
+            default:
+                return null;
+            }
+        }
+    }
+
+    private static final class ItIt3 {
+
+        static String text(String key) {
+            switch (key) {
+            case "account.password":
+                return "Password";
+            case "apiError.api.notFound":
+                return "Il server non conosce questa richiesta.";
+            case "apiError.cash.alreadyClosed":
+                return "La cassa \u00e8 gi\u00e0 stata chiusa.";
+            case "apiError.catalog.categoryEmpty":
+                return "Categoria vuota.";
+            case "apiError.catalog.parentMissing":
+                return "La categoria padre {id} non esiste.";
+            case "apiError.catalog.relationMissing":
+                return "Relazione con una categoria inesistente ({id}).";
+            case "apiError.file.tooLarge":
+                return "\"{name}\" supera 5 MB.";
+            case "apiError.pet.attachmentMissing":
+                return "L\u2019allegato {id} non esiste.";
+            case "apiError.pet.invalidSize":
+                return "La taglia \u00e8 S, M, L o XL.";
+            case "apiError.pet.petNotFound":
+                return "Animale non trovato.";
+            case "apiError.sale.draftOnly":
+                return "Solo la vendita in bozza pu\u00f2 essere modificata.";
+            case "apiError.sale.stockShort":
+                return "Magazzino insufficiente per \"{item}\" (disponibili {quantity}).";
+            case "apiError.stock.noStock":
+                return "Prodotto {id} senza magazzino in questo negozio.";
+            case "apiError.stock.short":
+                return "Magazzino insufficiente (disponibili {quantity}).";
+            case "apiError.supplier.invalidLeadDays":
+                return "Il tempo di consegna va da 0 a 120 giorni.";
+            case "apiError.supplier.invalidName":
+                return "Il nome ha da 1 a 80 lettere.";
+            case "apiError.supplier.invalidQuantity":
+                return "La quantit\u00e0 va da 1 a 100.000 e il costo non \u00e8 negativo.";
+            case "apiError.visit.unitNotYours":
+                return "Non lavori in questo negozio.";
+            case "apiError.visit.visitNotFound":
+                return "Appuntamento non trovato.";
+            case "appearance.theme.dark":
+                return "Scuro";
+            case "breeds.focus":
+                return "Razza in evidenza";
+            case "breeds.inGroupValue":
+                return "{pets} animali";
+            case "breeds.loading":
+                return "Caricamento delle razze\u2026";
+            case "breeds.root":
+                return "Specie";
+            case "breeds.summary":
+                return "{species} specie, {breeds} razze e {pets} animali registrati";
+            case "campaigns.audience.allOwners":
+                return "Tutti i proprietari";
+            case "campaigns.audience.marketingOnly":
+                return "solo chi accetta e-mail";
+            case "campaigns.editor.bodyPlaceholder":
+                return "Scrivi l\u2019e-mail della campagna\u2026";
+            case "campaigns.editor.chooseAudience":
+                return "Scegli il pubblico e clicca su Calcola.";
+            case "campaigns.editor.colEmail":
+                return "E-mail";
+            case "campaigns.editor.colTest":
+                return "Prova";
+            case "campaigns.editor.email":
+                return "E-mail";
+            case "campaigns.editor.ownerSituation":
+                return "Stato del proprietario";
+            case "campaigns.editor.preview":
+                return "Anteprima dell\u2019e-mail";
+            case "campaigns.editor.saving":
+                return "Salvataggio\u2026";
+            case "campaigns.editor.tabContent":
+                return "Contenuto";
+            case "campaigns.species.dog":
+                return "Cani";
+            case "campaigns.status.scheduled":
+                return "Programmata";
+            case "cash.closing.countedPrefix":
+                return "Contato:";
+            case "cash.col.amount":
+                return "Importo";
+            case "cash.col.difference":
+                return "Differenza";
+            case "cash.col.sales":
+                return "Vendite";
+            case "cash.col.time":
+                return "Ora";
+            case "cash.day":
+                return "Giorno";
+            case "cash.daySteps":
+                return "Passi della giornata";
+            case "cash.drawer":
+                return "Cassetto";
+            case "cash.noDifference":
+                return "nessuna differenza";
+            case "cash.opening":
+                return "Apertura\u2026";
+            case "cash.steps.closeText":
+                return "A fine giornata, conta banconote e monete e confrontale con l\u2019atteso.";
+            case "common.notice":
+                return "Avviso";
+            case "components.address.streetRequired":
+                return "Indica la via.";
+            case "components.customerPicker.caption":
+                return "Proprietario";
+            case "components.graph.link":
+                return "Collega";
+            case "components.period.days30":
+                return "Ultimi 30 giorni";
+            case "components.rich.italic":
+                return "Corsivo";
+            case "components.rich.link":
+                return "Link";
+            case "components.rich.linkPrompt":
+                return "Indirizzo del link";
+            case "components.rich.strike":
+                return "Barrato";
+            case "components.rich.underline":
+                return "Sottolineato";
+            case "components.start.swNotControlling":
+                return "Il service worker non ha preso il controllo della pagina.";
+            case "components.ui.filterColumn":
+                return "Filtra {column}";
+            case "components.ui.nextPage":
+                return "Pagina successiva";
+            case "components.ui.noViewFor":
+                return "nessuna view registrata per {name}.";
+            case "connection.reconnectingInMinutes":
+                return "Riconnessione tra {minutes,number} min {seconds,number} s\u2026";
+            case "customers.columns.balance":
+                return "Saldo";
+            case "customers.delete.deleting":
+                return "Eliminazione\u2026";
+            case "customers.detail.balance":
+                return "Saldo {amount}";
+            case "customers.detail.petOrigin":
+                return "Scheda del proprietario";
+            case "customers.detail.tabs.history":
+                return "Storico";
+            case "customers.detail.tabsAria":
+                return "Sezioni della scheda";
+            case "customers.detail.unit":
+                return "Negozio {name}";
+            case "customers.form.address":
+                return "Indirizzo";
+            case "customers.form.cpfLength":
+                return "Il CPF ha 11 cifre.";
+            case "customers.form.email":
+                return "E-mail";
+            case "customers.form.nameShort":
+                return "Il nome ha almeno 3 lettere.";
+            case "customers.history.columns.kind":
+                return "Tipo";
+            case "customers.history.loadFailed":
+                return "Impossibile caricare lo storico. {reason}";
+            case "customers.history.visit":
+                return "Appuntamento";
+            case "customers.history.visitStatus.confirmed":
+                return "Confermato";
+            case "customers.history.visitStatus.ready":
+                return "Pronto";
+            case "customers.list.allUnits":
+                return "Tutti i negozi";
+            case "customers.list.empty":
+                return "Nessun proprietario registrato.";
+            case "customers.list.gridAria":
+                return "Proprietari";
+            case "customers.list.new":
+                return "Nuovo proprietario";
+            case "customers.list.rowHint":
+                return "Clicca su una riga per aprire la scheda";
+            case "customers.situations.inactive":
+                return "Inattivo";
+            case "customers.statuses.active":
+                return "Attivi";
+            case "customers.statuses.inactive":
+                return "Inattivi";
+            case "dashboard.addCard":
+                return "Aggiungi scheda";
+            case "dashboard.cards.alerts":
+                return "Avvisi di magazzino";
+            case "dashboard.schedule.status":
+                return "{done} conclusi \u00b7 {inProgress} in corso \u00b7 {upcoming} in arrivo \u00b7 {cancelled} annullati";
+            case "error.databaseOffline":
+                return "Il database non \u00e8 disponibile. Attendi un momento e riprova.";
+            case "error.signin.tooManySeconds":
+                return "Troppi accessi falliti. Riprova tra {seconds,number} s.";
+            case "format.days":
+                return "{count, plural, one {# giorno} other {# giorni}}";
+            case "pets.data.allergies":
+                return "Allergie e cure ({count}/{max})";
+            case "pets.data.ownerRequired":
+                return "Scegli il proprietario.";
+            case "pets.list.columns.owner":
+                return "Proprietario";
+            case "pets.list.columns.size":
+                return "Taglia";
+            case "pets.list.empty":
+                return "Nessun animale registrato.";
+            case "pets.list.searchPlaceholder":
+                return "Cerca per nome, proprietario o razza (Invio)";
+            case "pets.pedigree.noneKnown":
+                return "nessun ascendente registrato";
+            case "pets.photos.count":
+                return "{count, plural, =0 {Nessuna foto inviata} =1 {1 foto} other {# foto}}";
+            case "pets.photos.generated":
+                return "Ritratto generato (nessuna foto inviata)";
+            case "pets.record.tabs.photos":
+                return "Foto";
+            case "pets.record.tabsAria":
+                return "Sezioni della scheda dell\u2019animale";
+            case "pets.sexes.f":
+                return "Femmina";
+            case "pets.sexes.m":
+                return "Maschio";
+            case "pets.sizes.m":
+                return "Media";
+            case "pets.summary.labels.owner":
+                return "Proprietario";
+            case "pets.vaccines.columns.batch":
+                return "Lotto";
+            case "pets.vaccines.hint":
+                return "Aggiungi con \"Aggiungi vaccino\"; modifica con la matita. Il libretto viene salvato solo con \"Salva libretto\".";
+            case "pets.vaccines.status.upToDate":
+                return "In regola";
+            case "pets.vaccines.statusAt":
+                return "{status} ({date})";
+            case "pets.weight.columns.weight":
+                return "Peso";
+            case "pets.weight.dateRequired":
+                return "Inserisci la data.";
+            case "pets.weight.gridAria":
+                return "Pesate";
+            case "pets.weight.kg":
+                return "Peso (kg)";
+            case "pos.col.discount":
+                return "Sconto (R$)";
+            case "pos.col.kind":
+                return "Tipo";
+            case "pos.customer":
+                return "Cliente: {name}";
+            case "pos.inStock":
+                return "{count} in magazzino";
+            case "pos.newSale":
+                return "Nuova vendita";
+            case "pos.payment.chooseMethod":
+                return "Scegli il metodo di pagamento.";
+            case "pos.payment.received":
+                return "Importo ricevuto (R$)";
+            case "pos.receipt.generating":
+                return "Generazione della ricevuta\u2026";
+            case "pos.receipt.print":
+                return "Stampa";
+            case "pos.saleNumber":
+                return "Vendita n. {id}";
+            case "products.categories.attributes":
+                return "Attributi";
+            case "products.categories.delete":
+                return "Elimina";
+            case "products.categories.discard":
+                return "Annulla modifiche";
+            case "products.categories.menu.addChild":
+                return "Nuova sottocategoria";
+            case "products.categories.noName":
+                return "(senza nome)";
+            case "products.categories.parent":
+                return "Dentro";
+            case "products.categories.relations.compatibleWith":
+                return "compatibile con";
+            case "products.categories.relations.isA":
+                return "\u00e8 un";
+            case "products.categories.topLevel":
+                return "(primo livello)";
+            case "products.categories.tree":
+                return "Albero";
+            case "products.col.category":
+                return "Categoria";
+            case "products.col.product":
+                return "Prodotto";
+            case "products.detail.choose":
+                return "Scegli";
+            case "products.detail.costRequired":
+                return "Indica il costo.";
+            case "products.detail.delete":
+                return "Elimina";
+            case "products.detail.eanPlaceholder":
+                return "13 cifre";
+            case "products.detail.newProduct":
+                return "Nuovo prodotto";
+            case "products.detail.openFailed":
+                return "Impossibile aprire il prodotto.";
+            case "products.detail.save":
+                return "Salva";
+            case "products.import.columns.category":
+                return "id di una categoria finale";
+            case "products.import.columns.sku":
+                return "codice esistente: modifica il prodotto; vuoto: lo aggiunge";
+            case "products.import.columns.supplier":
+                return "id del fornitore";
+            case "products.import.intro":
+                return "Il foglio \u00e8 un CSV (separato da punto e virgola o virgola), con una riga di intestazione e queste colonne:";
+            case "products.import.stopped":
+                return "Monitoraggio interrotto: l\u2019importazione continua sul server. L\u2019elenco verr\u00e0 aggiornato.";
+            case "products.import.title":
+                return "Importa prodotti da foglio di calcolo";
+            case "products.list.empty":
+                return "Nessun prodotto con questi filtri.";
+            case "products.list.search":
+                return "Cerca";
+            case "products.list.unitStock":
+                return " \u00b7 magazzino del negozio {name}";
+            case "products.list.withCount":
+                return "{label} ({qty})";
+            case "products.tagCount":
+                return "{qty} prodotti";
+            case "products.tags.repteis":
+                return "Rettili";
+            case "products.tags.senior":
+                return "Senior";
+            case "profiles.receptionist":
+                return "Reception";
+            case "receipt.methods.pix":
+                return "Pix";
+            case "reports.sales.sellers":
+                return "Venditori";
+            case "reports.sales.sellersAria":
+                return "Classifica dei venditori";
+            case "reports.thousands":
+                return "{value} mila";
+            case "reports.units.ownersColumn":
+                return "Proprietari";
+            case "reports.units.revenueInPeriod":
+                return "Fatturato nel periodo";
+            case "root.unexpectedTitle":
+                return "Qualcosa \u00e8 andato storto";
+            case "sales.col.date":
+                return "Data";
+            case "sales.col.discount":
+                return "Sconto";
+            case "sales.col.items":
+                return "Articoli";
+            case "sales.detail.cancelling":
+                return "Annullamento\u2026";
+            case "sales.detail.title":
+                return "Vendita";
+            case "sales.detail.viewReceipt":
+                return "Vedi ricevuta";
+            case "sales.method.debit":
+                return "Bancomat";
+            case "sales.status.draft":
+                return "Aperta";
+            case "schedule.action.inProgress":
+                return "Inizia appuntamento";
+            case "schedule.bar.day":
+                return "Giorno";
+            case "schedule.lodging.aria":
+                return "Pensione e asilo";
+            case "schedule.new.oneTeam":
+                return "Scegli servizi di un solo team ({teams}): prenota gli altri separatamente.";
+            case "schedule.new.pickFuture":
+                return "Scegli oggi o una data futura.";
+            case "schedule.new.professional":
+                return "Professionista";
+            case "schedule.new.steps.pet":
+                return "Animale";
+            case "schedule.new.summary.price":
+                return "Importo stimato";
+            case "schedule.new.summary.when":
+                return "Quando";
+            case "schedule.new.when":
+                return "Quando?";
+            case "schedule.new.youAreAt":
+                return "Sei a";
+            case "schedule.remindersPanel.confirm":
+                return "Conferma";
+            case "schedule.statusFailed":
+                return "Stato non cambiato";
+            case "schedule.title":
+                return "Agenda";
+            case "schedule.visit.close":
+                return "Chiudi";
+            case "schedule.week.sameMonth":
+                return "{d1} \u2013 {d2} {month} {year}";
+            case "sections.customers":
+                return "Proprietari";
+            case "sections.products":
+                return "Prodotti";
+            case "sections.reports":
+                return "Report";
+            case "sections.settings":
+                return "Impostazioni";
+            case "sections.suppliers":
+                return "Fornitori";
+            case "services.colCategory":
+                return "Categoria";
+            case "services.colService":
+                return "Servizio";
+            case "services.form.price":
+                return "{size} (R$)";
+            case "services.hours":
+                return "{hours}h";
+            case "settings.api.journal":
+                return "Registro";
+            case "settings.api.latency":
+                return "Latenza (ms)";
+            case "settings.appearance.density":
+                return "Densit\u00e0";
+            case "settings.appearance.fontSize":
+                return "Dimensione del carattere";
+            case "settings.hours.weekdays.d0":
+                return "Domenica";
+            case "settings.section.api.note":
+                return "Latenza e errori simulati del server e il ritorno ai dati originali.";
+            case "settings.section.hours.note":
+                return "Quando il negozio apre; le festivit\u00e0 chiudono l\u2019agenda.";
+            case "settings.section.users.note":
+                return "Chi accede al sistema e cosa vede ogni profilo.";
+            case "settings.users.name":
+                return "Nome";
+            case "settings.users.profile":
+                return "Profilo";
+            case "shell.previousUnit":
+                return "precedente";
+            case "shell.unit":
+                return "Negozio";
+            case "shell.unitChangedTitle":
+                return "Negozio cambiato";
+            case "stock.actionsOf":
+                return "Azioni per {name}";
+            case "stock.col.category":
+                return "Categoria";
+            case "stock.col.quantity":
+                return "Qt\u00e0";
+            case "stock.col.supplier":
+                return "Fornitore";
+            case "stock.counting.adjusted":
+                return "{count, plural, one {1 prodotto rettificato.} other {# prodotti rettificati.}}";
+            case "stock.counting.balance":
+                return "saldo {value} pz.";
+            case "stock.movement.changeProduct":
+                return "Cambia prodotto";
+            case "stock.movement.diffCaption":
+                return "Differenza (+/-)";
+            case "stock.movement.diffError":
+                return "Differenza diversa da zero (pu\u00f2 essere negativa).";
+            case "stock.newMovement":
+                return "Nuovo movimento";
+            case "stock.refresh":
+                return "Aggiorna";
+            case "suppliers.detail.colStatus":
+                return "Stato";
+            case "suppliers.detail.created":
+                return "Fornitore aggiunto.";
+            case "suppliers.detail.ordersGrid":
+                return "Ordini";
+            case "suppliers.list.colLead":
+                return "Consegna";
+            case "suppliers.order.pickerCaption":
+                return "Prodotto del fornitore";
+            case "suppliers.order.quantityOf":
+                return "Quantit\u00e0 di {name}";
+            case "suppliers.order.remove":
+                return "Rimuovi {name}";
+            case "suppliers.total":
+                return "{count, plural, one {1 fornitore} other {# fornitori}}";
+            case "tour.p1.b":
+                return "Scegli il negozio in alto; il menu laterale mostra solo ci\u00f2 a cui il tuo profilo ha accesso.";
+            case "tour.p5.a":
+                return "Componi il tuo pannello con le schede che vuoi e condividi il link: si apre uguale per chi lo riceve.";
+            case "tour.title":
+                return "Benvenuto in Patas & Cia";
+            default:
+                return null;
+            }
+        }
+    }
+
+    private static final class ItIt4 {
+
+        static String text(String key) {
+            switch (key) {
+            case "account.user":
+                return "Utente";
+            case "apiError.catalog.categoryInUse":
+                return "La categoria {id} ha prodotti e non pu\u00f2 essere rimossa.";
+            case "apiError.catalog.eanInvalid":
+                return "EAN-13 non valido.";
+            case "apiError.catalog.invalidName":
+                return "Il nome ha da 1 a 120 lettere.";
+            case "apiError.catalog.skuMissing":
+                return "Lo SKU {sku} non esiste.";
+            case "apiError.customer.invalidEmail":
+                return "Email nel formato nome@dominio.com.";
+            case "apiError.customer.unitMissing":
+                return "Negozio inesistente.";
+            case "apiError.pet.vaccineNextBefore":
+                return "La prossima dose non pu\u00f2 essere prima della somministrazione.";
+            case "apiError.pet.vaccineNotOfPet":
+                return "Il vaccino {id} non \u00e8 di questo animale.";
+            case "apiError.sale.saleNotFound":
+                return "Vendita inesistente.";
+            case "apiError.sale.serviceMissing":
+                return "Servizio inesistente.";
+            case "apiError.supplier.cnpjInvalid":
+                return "CNPJ non valido.";
+            case "appearance.px":
+                return "{size} px";
+            case "breeds.group":
+                return "Gruppo";
+            case "breeds.pick":
+                return "Scegli una razza nell\u2019albero o nel grafico.";
+            case "breeds.species":
+                return "Specie";
+            case "breeds.tree":
+                return "Specie e razze";
+            case "campaigns.audience.unit":
+                return "negozio {id}";
+            case "campaigns.editor.colOwner":
+                return "Proprietario";
+            case "campaigns.editor.colUnit":
+                return "Negozio";
+            case "campaigns.editor.delete":
+                return "Elimina";
+            case "campaigns.editor.sample":
+                return "Campione del pubblico";
+            case "campaigns.editor.tabs":
+                return "Parti della campagna";
+            case "campaigns.editor.titleTooShort":
+                return "Dai un titolo alla campagna (3 lettere o pi\u00f9).";
+            case "campaigns.list.count":
+                return "{count, plural, one {1 campagna} other {# campagne}}";
+            case "campaigns.situation.debtor":
+                return "Con saldo a debito";
+            case "campaigns.status.sent":
+                return "Inviata";
+            case "campaigns.title":
+                return "Campagne";
+            case "cash.closing.missing":
+                return "Mancano {amount} nel cassetto.";
+            case "cash.col.expected":
+                return "Atteso";
+            case "cash.expected":
+                return "Atteso";
+            case "cash.sales":
+                return "{count, plural, one {# vendita} other {# vendite}}";
+            case "cash.withdrawal.kind":
+                return "Tipo";
+            case "cash.withdrawal.note":
+                return "Nota";
+            case "common.cancel":
+                return "Annulla";
+            case "common.close":
+                return "Chiudi";
+            case "components.address.cepDigits":
+                return "Il CAP ha 8 cifre.";
+            case "components.address.cepNotFound":
+                return "CAP non trovato: controllalo o compila l\u2019indirizzo a mano.";
+            case "components.address.number":
+                return "Numero";
+            case "components.period.today":
+                return "Oggi";
+            case "components.productPicker.option":
+                return "{sku} \u00b7 {name} \u00b7 {price} \u00b7 {stock} pz";
+            case "components.productPicker.placeholder":
+                return "Nome, SKU o codice a barre";
+            case "components.rich.image":
+                return "Immagine (indirizzo)";
+            case "components.rich.quote":
+                return "Citazione";
+            case "components.rich.toolbar":
+                return "Formattazione";
+            case "components.start.inUseTitle":
+                return "Il pet shop \u00e8 aperto in un'altra scheda";
+            case "components.ui.firstPage":
+                return "Prima pagina";
+            case "components.ui.maximum":
+                return "Massimo";
+            case "components.ui.minimum":
+                return "Minimo";
+            case "components.ui.previousPage":
+                return "Pagina precedente";
+            case "components.ui.total":
+                return "Totale ({count})";
+            case "connection.starting":
+                return "Apertura del negozio\u2026";
+            case "customers.columns.cpf":
+                return "CPF";
+            case "customers.columns.situation":
+                return "Stato";
+            case "customers.delete.thisCustomer":
+                return "questo proprietario";
+            case "customers.detail.back":
+                return "Torna all\u2019elenco";
+            case "customers.detail.missing":
+                return "Proprietario non indicato nell\u2019indirizzo.";
+            case "customers.detail.since":
+                return "cliente dal {date}";
+            case "customers.detail.tabs.data":
+                return "Dati";
+            case "customers.detail.tabs.pets":
+                return "Animali";
+            case "customers.form.phone":
+                return "Telefono";
+            case "customers.form.referredBy":
+                return "Segnalato da";
+            case "customers.history.saleStatus.cancelled":
+                return "Annullata";
+            case "customers.list.statusAria":
+                return "Stato";
+            case "customers.list.withCount":
+                return "{label} ({qty})";
+            case "dashboard.cards.goals":
+                return "Obiettivo del mese";
+            case "dashboard.cards.sales":
+                return "Fatturato";
+            case "dashboard.cards.schedule":
+                return "Appuntamenti di oggi";
+            case "dashboard.sales.aria":
+                return "Fatturato giornaliero, {period}: {total}";
+            case "dashboard.sales.ticket":
+                return "scontrino medio";
+            case "dashboard.schedule.next":
+                return "Prossimi";
+            case "dashboard.schedule.open":
+                return "Apri l\u2019agenda";
+            case "dashboard.schedule.total":
+                return "{count} appuntamenti";
+            case "error.connection":
+                return "Impossibile raggiungere il server. Controlla la connessione.";
+            case "error.signin.tooMany":
+                return "Troppi accessi falliti. Riprova pi\u00f9 tardi.";
+            case "error.unexpectedWithCause":
+                return "Si \u00e8 verificato un errore imprevisto: {cause}";
+            case "format.months":
+                return "{count, plural, one {# mese} other {# mesi}}";
+            case "pets.data.name":
+                return "Nome";
+            case "pets.data.species":
+                return "Specie";
+            case "pets.list.withCount":
+                return "{label} ({qty})";
+            case "pets.notes.count":
+                return "{count, plural, =1 {1 annotazione} other {# annotazioni}}";
+            case "pets.notes.placeholder":
+                return "Sintomi, esame clinico, terapia\u2026";
+            case "pets.notes.save":
+                return "Registra annotazione";
+            case "pets.pedigree.title":
+                return "Ascendenti";
+            case "pets.photos.principal":
+                return "Principale";
+            case "pets.record.neutered":
+                return "sterilizzato";
+            case "pets.record.pet":
+                return "Animale";
+            case "pets.record.tabs.summary":
+                return "Riepilogo";
+            case "pets.retry":
+                return "Riprova";
+            case "pets.sending":
+                return "Invio\u2026";
+            case "pets.sizeCodes.l":
+                return "L";
+            case "pets.sizeCodes.s":
+                return "S";
+            case "pets.sizes.xl":
+                return "Gigante";
+            case "pets.summary.labels.sex":
+                return "Sesso";
+            case "pets.summary.overdue":
+                return "Vaccino scaduto: ";
+            case "pets.vaccines.columns.status":
+                return "Stato";
+            case "pets.weight.columns.delta":
+                return "Variazione";
+            case "pets.weight.kgInvalid":
+                return "Peso in chili, tra 0 e 200 (es.: 12,5).";
+            case "pos.checkout":
+                return "Incassa";
+            case "pos.noCustomer":
+                return "Nessun cliente identificato";
+            case "pos.payment.authCard":
+                return "Autorizzazione di {amount} sulla carta";
+            case "pos.payment.loading":
+                return "Caricamento\u2026";
+            case "pos.payment.missing":
+                return "Mancano {amount}";
+            case "pos.payment.receivedPlaceholder":
+                return "0,00";
+            case "pos.receipt.titleOf":
+                return "Ricevuta della vendita n. {id}";
+            case "products.categories.addChild":
+                return "Nuova sottocategoria";
+            case "products.categories.addRoot":
+                return "+ Categoria di primo livello";
+            case "products.categories.arrange":
+                return "Disponi ad albero";
+            case "products.categories.contains":
+                return "contiene";
+            case "products.categories.graph":
+                return "Grafo delle categorie";
+            case "products.categories.noFocus":
+                return "Nessuna categoria in primo piano";
+            case "products.categories.removeRelation":
+                return "Togli la relazione {label}";
+            case "products.categories.saved":
+                return "Modello delle categorie salvato.";
+            case "products.categories.title":
+                return "Categorie";
+            case "products.col.sku":
+                return "SKU";
+            case "products.detail.back":
+                return "Indietro";
+            case "products.detail.cost":
+                return "Costo (R$)";
+            case "products.detail.margin":
+                return "Margine";
+            case "products.detail.moveStock":
+                return "Movimenta magazzino";
+            case "products.detail.nameRequired":
+                return "Indica il nome.";
+            case "products.detail.notFound":
+                return "Il prodotto {id} non esiste (o \u00e8 stato eliminato).";
+            case "products.detail.priceRequired":
+                return "Indica il prezzo.";
+            case "products.import.cancelled":
+                return "Importazione interrotta: nulla di ci\u00f2 che ha fatto \u00e8 stato salvato.";
+            case "products.import.columns.name":
+                return "fino a 120 caratteri";
+            case "products.import.keepImporting":
+                return "Chiudi e lascia importare";
+            case "products.import.rejected":
+                return "{count, plural, one {# riga rifiutata} other {# righe rifiutate}}";
+            case "products.import.sendFailed":
+                return "Impossibile inviare il foglio di calcolo.";
+            case "products.import.updated":
+                return "{count, plural, one {# modificato} other {# modificati}}";
+            case "products.inactive":
+                return "Inattivo";
+            case "products.list.all":
+                return "Tutti";
+            case "products.list.allCategories":
+                return "Tutte le categorie";
+            case "products.list.clearFilters":
+                return "Azzera i filtri";
+            case "products.list.lookupsFailed":
+                return "Impossibile caricare le categorie e i tag.";
+            case "products.list.priceUpTo":
+                return "Fino a {max}";
+            case "products.stockStatus.low":
+                return "Basso";
+            case "products.tags.grainFree":
+                return "Senza cereali";
+            case "products.tags.premium":
+                return "Premium";
+            case "products.tags.superPremium":
+                return "Super premium";
+            case "profiles.veterinarian":
+                return "Veterinario";
+            case "receipt.methods.debit":
+                return "Carta di debito";
+            case "reports.basket.aria":
+                return "Prodotti acquistati insieme a {name}";
+            case "reports.captions.catalog":
+                return "Vendite per categoria e prodotto nel periodo (gli 8 pi\u00f9 venduti di ogni categoria).";
+            case "reports.referrals.node":
+                return "{name}: {count} segnalazioni";
+            case "reports.sales.byUnit":
+                return "Vendite per negozio";
+            case "reports.sales.byUnitAria":
+                return "Vendite per negozio nel periodo: {total}";
+            case "reports.tabs.basket":
+                return "Acquistati insieme";
+            case "reports.tabs.units":
+                return "Negozi";
+            case "reports.tree.treemapHint":
+                return "Clicca un\u2019area per entrare; il percorso in basso torna indietro.";
+            case "reports.units.legend":
+                return "{metric}. Gli stati senza negozio sono in grigio. Confini: IBGE.";
+            case "reports.units.states":
+                return "Stati";
+            case "root.sessionLost":
+                return "Impossibile ripristinare la sessione.";
+            case "sales.allSellers":
+                return "Tutti i venditori";
+            case "sales.col.price":
+                return "Prezzo";
+            case "sales.col.total":
+                return "Totale";
+            case "sales.csv.items":
+                return "Articoli";
+            case "sales.csv.seller":
+                return "Venditore";
+            case "sales.csv.unit":
+                return "Negozio";
+            case "sales.csvFile":
+                return "vendite-{period}.csv";
+            case "sales.detail.cancelSale":
+                return "Annulla vendita";
+            case "sales.detail.noSale":
+                return "Nessuna vendita indicata nell\u2019indirizzo.";
+            case "sales.detail.seller":
+                return "venditore {name}";
+            case "sales.detail.titleOf":
+                return "Vendita n. {id}";
+            case "sales.kind.service":
+                return "Servizio";
+            case "schedule.action.confirmed":
+                return "Conferma presenza";
+            case "schedule.bar.weekView":
+                return "Settimana";
+            case "schedule.new.customerPlaceholder":
+                return "Nome, CPF o telefono";
+            case "schedule.new.fromPlaceholder":
+                return "hh:mm";
+            case "schedule.new.petSummary":
+                return "{name} ({species}{breed}, taglia {size})";
+            case "schedule.new.searchFailed":
+                return "Impossibile cercare i proprietari.";
+            case "schedule.new.steps.customer":
+                return "Proprietario";
+            case "schedule.new.summary.services":
+                return "Servizi";
+            case "schedule.remindersPanel.note":
+                return "Oggi e domani, non ancora confermati.";
+            case "schedule.side.statuses":
+                return "Stati";
+            case "schedule.team.groomer":
+                return "toelettatura";
+            case "sections.breeds":
+                return "Razze";
+            case "sections.campaigns":
+                return "Campagne";
+            case "sections.cash":
+                return "Cassa";
+            case "sections.dashboard":
+                return "Cruscotto";
+            case "sections.sales":
+                return "Vendite";
+            case "services.category.bathGrooming":
+                return "Bagno e toelettatura";
+            case "services.changes":
+                return "{count, plural, one {1 modifica} other {# modifiche}}";
+            case "services.form.pricePlaceholder":
+                return "0,00";
+            case "services.hoursMinutes":
+                return "{hours}h {minutes}min";
+            case "services.loadFailed":
+                return "Impossibile caricare i servizi.";
+            case "services.save":
+                return "Salva";
+            case "services.summaryPending":
+                return "{total} \u00b7 {changes} su {services}, non salvate";
+            case "settings.api.behavior":
+                return "Comportamento dell\u2019API";
+            case "settings.api.confirmAria":
+                return "Conferma ripristino";
+            case "settings.appearance.font":
+                return "Carattere";
+            case "settings.appearance.hint":
+                return "L\u2019aspetto \u00e8 tuo: resta salvato in questo browser e non va nell\u2019indirizzo.";
+            case "settings.appearance.locale":
+                return "Lingua dei componenti";
+            case "settings.hours.closes":
+                return "{day}: chiude";
+            case "settings.hours.removeHoliday":
+                return "Togli la festivit\u00e0 {date}";
+            case "settings.hours.weekdays.d1":
+                return "Luned\u00ec";
+            case "settings.unit.logoAlt":
+                return "Logo del negozio";
+            case "settings.unit.nameRequired":
+                return "Indica il nome del negozio.";
+            case "settings.user.confirm":
+                return "Eliminare {name}? Non potr\u00e0 pi\u00f9 accedere.";
+            case "settings.user.password":
+                return "Password";
+            case "settings.user.unitRequired":
+                return "Seleziona almeno un negozio.";
+            case "shell.collapseMenu":
+                return "Comprimi il menu";
+            case "stock.col.diff":
+                return "Differenza";
+            case "stock.col.expires":
+                return "Scadenza";
+            case "stock.col.minimum":
+                return "Minimo";
+            case "stock.counting.countedOf":
+                return "Contato per {name}";
+            case "stock.movement.loadFailed":
+                return "Impossibile caricare il prodotto.";
+            case "stock.openProduct":
+                return "Apri il prodotto";
+            case "stock.products":
+                return "{count, plural, one {1 prodotto} other {{qty} prodotti}}";
+            case "stock.shownAlerts":
+                return "{count, plural, one {1 prodotto con avviso mostrato} other {{qty} prodotti con avviso mostrati}}";
+            case "suppliers.detail.colDate":
+                return "Data";
+            case "suppliers.detail.newRecord":
+                return "Nuova scheda";
+            case "suppliers.detail.removeContact":
+                return "Rimuovi contatto";
+            case "suppliers.detail.saving":
+                return "Salvataggio\u2026";
+            case "suppliers.list.clearSearch":
+                return "Cancella ricerca";
+            case "suppliers.list.colCnpj":
+                return "CNPJ";
+            case "suppliers.list.colPhone":
+                return "Telefono";
+            case "suppliers.list.empty":
+                return "Nessun fornitore.";
+            case "suppliers.list.searchPlaceholder":
+                return "Cerca per nome, CNPJ o contatto (Invio)";
+            case "suppliers.order.add":
+                return "Aggiungi";
+            case "suppliers.order.colProduct":
+                return "Prodotto";
+            case "suppliers.order.received":
+                return "Ordine ricevuto: gli articoli sono entrati nel magazzino del negozio.";
+            case "suppliers.order.unsavedDraft":
+                return "Bozza (non salvata)";
+            case "suppliers.orderStatus.sent":
+                return "Inviato";
+            case "tour.p2.a":
+                return "Guarda il giorno o la settimana per professionista, trascina un appuntamento a un altro orario e segui lo stato di ogni animale.";
+            case "tour.p5.b":
+                return "I report mostrano vendite, servizi, magazzino e segnalazioni in grafici interattivi.";
+            case "tour.pages":
+                return "Pagine";
+            case "tour.start":
+                return "Inizia";
+            default:
+                return null;
+            }
+        }
+    }
+
+    private static final class ItIt5 {
+
+        static String text(String key) {
+            switch (key) {
+            case "account.send":
+                return "Invia istruzioni";
+            case "account.signingIn":
+                return "Accesso in corso\u2026";
+            case "apiError.api.forbidden":
+                return "Non puoi farlo.";
+            case "apiError.cash.invalidAmount":
+                return "Importo non valido.";
+            case "apiError.catalog.eanTaken":
+                return "Esiste gi\u00e0 un prodotto con questo EAN.";
+            case "apiError.catalog.invalidCategory":
+                return "Una categoria ha un nome da 1 a 60 lettere, e le sue relazioni sono \"\u00e8 un\" o \"compatibile con\".";
+            case "apiError.catalog.tagInvalid":
+                return "Tag non valido: \"{tag}\" (usa lettere minuscole, numeri e trattino).";
+            case "apiError.customer.customerNotFound":
+                return "Proprietario non trovato.";
+            case "apiError.customer.invalidPhone":
+                return "Telefono non valido: {phone}.";
+            case "apiError.customer.phoneRequired":
+                return "Inserisci almeno un telefono.";
+            case "apiError.pet.textTooLong":
+                return "{field, select, coat {Il mantello ha fino a 40 lettere.} other {Le allergie hanno fino a 200 lettere.}}";
+            case "apiError.sale.installmentsCredit":
+                return "Rateizzazione solo con carta di credito.";
+            case "apiError.sale.noItems":
+                return "La vendita non ha articoli.";
+            case "apiError.service.invalidColor":
+                return "Un colore si scrive #rrggbb.";
+            case "apiError.supplier.orderNotFound":
+                return "Ordine di acquisto inesistente.";
+            case "apiError.supplier.productNotOfSupplier":
+                return "\"{name}\" non \u00e8 di questo fornitore.";
+            case "apiError.supplier.supplierNotFound":
+                return "Fornitore inesistente.";
+            case "apiError.supplier.unitMissing":
+                return "Il negozio non \u00e8 uno dei tuoi.";
+            case "apiError.visit.invalidStatus":
+                return "Stato sconosciuto.";
+            case "apiError.visit.notProvided":
+                return "{professional} non esegue {service}.";
+            case "apiError.visit.past":
+                return "Non \u00e8 possibile prenotare nel passato.";
+            case "breeds.hint":
+                return "Clicca su un nodo per portarlo al centro; il percorso sopra torna indietro.";
+            case "breeds.inGroup":
+                return "Nel gruppo";
+            case "campaigns.editor.close":
+                return "Chiudi";
+            case "campaigns.editor.deleteQuestion":
+                return "Eliminare la campagna \"{subject}\"?";
+            case "campaigns.editor.pickTest":
+                return "Segna nel campione chi riceve il test.";
+            case "campaigns.editor.readOnly":
+                return "Campagna inviata: sola lettura.";
+            case "campaigns.editor.scheduled":
+                return "Campagna programmata per {total} proprietari.";
+            case "campaigns.editor.sendTest":
+                return "Invia prova";
+            case "campaigns.list.retry":
+                return "Riprova";
+            case "campaigns.situation.active":
+                return "Attivi";
+            case "campaigns.species.reptile":
+                return "Rettili";
+            case "campaigns.statusFilter.draft":
+                return "Bozze";
+            case "cash.byMethod":
+                return "Incassato per metodo";
+            case "cash.closing.ackFirst":
+                return "Conferma la differenza prima di proseguire.";
+            case "cash.closing.expectedDrawer":
+                return "Atteso nel cassetto";
+            case "cash.closing.stepCheck":
+                return "Verifica";
+            case "cash.closing.stepConfirm":
+                return "Conferma";
+            case "cash.total":
+                return "Totale";
+            case "cash.withdrawal.after":
+                return "Dopo: {amount}";
+            case "cash.withdrawal.drawer":
+                return "Nel cassetto ora: {amount}";
+            case "cash.withdrawal.kindWithdrawal":
+                return "Prelievo (ritiro)";
+            case "cash.withdrawal.noRegister":
+                return "Non c\u2019\u00e8 una cassa aperta oggi in questo negozio.";
+            case "cash.withdrawal.save":
+                return "Salva";
+            case "cash.withdrawal.saving":
+                return "Salvataggio\u2026";
+            case "common.no":
+                return "no";
+            case "components.address.cep":
+                return "CAP (CEP)";
+            case "components.address.complement":
+                return "Complemento ({length}/{max})";
+            case "components.graph.zoomIn":
+                return "Ingrandisci";
+            case "components.period.aria":
+                return "Periodo";
+            case "components.period.days7":
+                return "Ultimi 7 giorni";
+            case "components.petCard.owner":
+                return "Proprietario: {name}";
+            case "components.productPicker.chosen":
+                return "Scelto: {label}";
+            case "components.rich.bold":
+                return "Grassetto";
+            case "components.rich.text":
+                return "Testo";
+            case "components.ui.noRowsPassFilters":
+                return "Nessuna riga corrisponde ai filtri.";
+            case "components.ui.noValue":
+                return "(senza valore)";
+            case "components.ui.notFound":
+                return "Nessun risultato.";
+            case "connection.reconnectingNow":
+                return "Riconnessione in corso\u2026";
+            case "customers.columns.pets":
+                return "Animali";
+            case "customers.delete.title":
+                return "Elimina proprietario";
+            case "customers.form.nameRequired":
+                return "Inserisci il nome.";
+            case "customers.form.relationship":
+                return "Relazione";
+            case "customers.history.columns.description":
+                return "Descrizione";
+            case "customers.history.empty":
+                return "Nessun acquisto n\u00e9 appuntamento.";
+            case "customers.history.methods.cash":
+                return "contanti";
+            case "customers.list.emptyFiltered":
+                return "Nessun proprietario con questi filtri.";
+            case "customers.list.loadFailed":
+                return "Impossibile caricare i proprietari. {reason}";
+            case "customers.petsTab.newPet":
+                return "Registra animale";
+            case "dashboard.campaigns.empty":
+                return "Nessuna campagna attiva.";
+            case "dashboard.cards.campaigns":
+                return "Campagne attive";
+            case "dashboard.goal.congrats":
+                return "Complimenti alla squadra!";
+            case "dashboard.moveDown":
+                return "Sposta gi\u00f9 {title}";
+            case "dashboard.moveUp":
+                return "Sposta su {title}";
+            case "dashboard.products.empty":
+                return "Nessuna vendita nel periodo.";
+            case "dashboard.retry":
+                return "Riprova";
+            case "dashboard.sales.thousands":
+                return "{value} mila";
+            case "format.range":
+                return "da {min} a {max}";
+            case "pets.ageUnknown":
+                return "et\u00e0 sconosciuta";
+            case "pets.data.breedLoading":
+                return "Razza (caricamento\u2026)";
+            case "pets.data.identification":
+                return "Identificazione";
+            case "pets.data.neutered":
+                return "Sterilizzato/a";
+            case "pets.data.size":
+                return "Taglia";
+            case "pets.list.allSpecies":
+                return "Tutte le specie";
+            case "pets.list.gridAria":
+                return "Animali";
+            case "pets.list.gridEmpty":
+                return "Nessun animale.";
+            case "pets.list.loadFailed":
+                return "Impossibile caricare gli animali. {reason}";
+            case "pets.notes.attachment":
+                return "Allegato {n}";
+            case "pets.notes.loadFailed":
+                return "Impossibile caricare la cartella clinica. {reason}";
+            case "pets.pedigree.roles.father":
+                return "Padre";
+            case "pets.pedigree.roles.mother":
+                return "Madre";
+            case "pets.photos.drop":
+                return "Trascina qui le foto, o clicca per scegliere (fino a 5 MB ciascuna).";
+            case "pets.photos.main":
+                return "Foto principale";
+            case "pets.record.owner":
+                return "Proprietario";
+            case "pets.saving":
+                return "Salvataggio\u2026";
+            case "pets.sizeCodes.m":
+                return "M";
+            case "pets.species.bird":
+                return "Uccello";
+            case "pets.summary.neutered":
+                return " (sterilizzato)";
+            case "pets.summary.next":
+                return "Prossimo vaccino: ";
+            case "pets.summary.noAllergies":
+                return "nessuna indicata";
+            case "pets.summary.noBreed":
+                return "Razza non definita";
+            case "pets.summary.weightAt":
+                return "{weight} il {date}";
+            case "pets.title":
+                return "Animali";
+            case "pets.vaccines.add":
+                return "Aggiungi vaccino";
+            case "pets.vaccines.columns.date":
+                return "Somministrazione";
+            case "pets.vaccines.overdue":
+                return "{count, plural, =1 {1 dose scaduta} other {# dosi scadute}}";
+            case "pets.vaccines.status.overdue":
+                return "Dose scaduta";
+            case "pets.weight.kgPlaceholder":
+                return "es.: 12,5";
+            case "pos.gross":
+                return "Lordo";
+            case "pos.keep":
+                return "Mantieni";
+            case "pos.payment.change":
+                return "Resto: {amount}";
+            case "pos.payment.receivedLess":
+                return "L\u2019importo ricevuto \u00e8 inferiore al totale.";
+            case "pos.payment.title":
+                return "Pagamento";
+            case "pos.retry":
+                return "Riprova";
+            case "products.categories.attributesOf":
+                return "Attributi: {list}";
+            case "products.categories.clean":
+                return "Modello del catalogo";
+            case "products.categories.focus":
+                return "Categoria in primo piano";
+            case "products.categories.graphViews":
+                return "Cosa mostra il grafo";
+            case "products.categories.menu.delete":
+                return "Elimina";
+            case "products.categories.unnamed":
+                return "C\u2019\u00e8 una categoria senza nome.";
+            case "products.col.quantity":
+                return "Quantit\u00e0";
+            case "products.col.status":
+                return "Stato";
+            case "products.col.supplier":
+                return "Fornitore";
+            case "products.count":
+                return "{count, plural, one {1 prodotto} other {{qty} prodotti}}";
+            case "products.detail.activeCheck":
+                return "Attivo (compare nel punto vendita)";
+            case "products.detail.category":
+                return "Categoria";
+            case "products.detail.created":
+                return "Prodotto aggiunto con il codice {sku}.";
+            case "products.detail.noLevels":
+                return "Nessuna giacenza registrata.";
+            case "products.detail.saved":
+                return "Modifiche salvate.";
+            case "products.detail.tabs.stock":
+                return "Magazzino per negozio";
+            case "products.detail.tagsHint":
+                return "Separati da virgola (cani, premium).";
+            case "products.import.notFinished":
+                return "L\u2019importazione non \u00e8 terminata.";
+            case "products.import.templateFile":
+                return "modello-prodotti.csv";
+            case "products.list.pageSize":
+                return "Righe per pagina";
+            case "products.list.removeFilter":
+                return "Togli il filtro {label}";
+            case "products.list.suggestionName":
+                return "Nome";
+            case "products.stockFilters.ok":
+                return "Regolare";
+            case "products.tags.filhote":
+                return "Cuccioli";
+            case "products.tags.natural":
+                return "Naturale";
+            case "profiles.manager":
+                return "Responsabile";
+            case "receipt.cancelled":
+                return "VENDITA ANNULLATA";
+            case "receipt.price":
+                return "Prezzo";
+            case "receipt.seller":
+                return "Venditore: {name}";
+            case "receipt.total":
+                return "Totale: {total}";
+            case "reports.count.people":
+                return "{count, plural, one {# persona} other {# persone}}";
+            case "reports.sales.methodsAria":
+                return "Vendite per metodo di pagamento";
+            case "reports.tabs.sales":
+                return "Vendite";
+            case "reports.units.customers":
+                return "Proprietari registrati";
+            case "reports.units.mapMetric":
+                return "Metrica della mappa";
+            case "reports.units.revenue":
+                return "Fatturato";
+            case "reports.units.state":
+                return "Stato";
+            case "sales.col.seller":
+                return "Venditore";
+            case "sales.csv.total":
+                return "Totale (R$)";
+            case "sales.detail.items":
+                return "Articoli";
+            case "sales.detail.print":
+                return "Stampa";
+            case "sales.exportCsv":
+                return "Esporta CSV";
+            case "sales.loading":
+                return "Caricamento\u2026";
+            case "sales.status.paid":
+                return "Pagata";
+            case "sales.summary":
+                return "{count, plural, one {# vendita} other {# vendite}} \u00b7 {sum} incassati";
+            case "schedule.action.pickedUp":
+                return "Consegna al proprietario";
+            case "schedule.bar.prevWeek":
+                return "Settimana precedente";
+            case "schedule.bar.refresh":
+                return "Aggiorna";
+            case "schedule.loadFailed":
+                return "Impossibile caricare l\u2019agenda.";
+            case "schedule.loading":
+                return "Caricamento\u2026";
+            case "schedule.lodging.title":
+                return "Pensione";
+            case "schedule.new.loadingPets":
+                return "Caricamento degli animali\u2026";
+            case "schedule.new.services":
+                return "{count, plural, one {# servizio} other {# servizi}}";
+            case "schedule.new.steps.confirm":
+                return "Conferma";
+            case "schedule.new.tooLong":
+                return "Testo troppo lungo.";
+            case "schedule.new.whoCustomer":
+                return "Chi \u00e8 il proprietario?";
+            case "schedule.reminders":
+                return "Promemoria";
+            case "schedule.remindersPanel.empty":
+                return "Niente da confermare.";
+            case "schedule.side.professional":
+                return "Professionista";
+            case "schedule.visit.notes":
+                return "Note";
+            case "schedule.visit.titleId":
+                return "Appuntamento n. {id}";
+            case "sections.stock":
+                return "Magazzino";
+            case "services.categories":
+                return "Categorie";
+            case "services.category.vaccination":
+                return "Vaccino";
+            case "services.cellOf":
+                return "{label} di {name}";
+            case "services.discard":
+                return "Annulla modifiche";
+            case "services.form.category":
+                return "Categoria";
+            case "services.form.minutesError":
+                return "Da 5 a 720 minuti.";
+            case "services.minutes":
+                return "{minutes} min";
+            case "services.minutesRange":
+                return "La durata va da 5 a 720 minuti.";
+            case "services.newService":
+                return "Nuovo servizio";
+            case "services.sizes.xl":
+                return "Gigante";
+            case "settings.api.journalLabel":
+                return "{count, plural, one {# modifica salvata} other {{text} modifiche salvate}}";
+            case "settings.api.latencyLabel":
+                return "Risposte tra {min} e {max} ms";
+            case "settings.api.restore":
+                return "Ripristina";
+            case "settings.api.restoreAsk":
+                return "Ripristina i dati";
+            case "settings.appearance.reset":
+                return "Ripristina predefiniti";
+            case "settings.appearance.theme":
+                return "Tema";
+            case "settings.hours.weekdays.d2":
+                return "Marted\u00ec";
+            case "settings.section.unit.label":
+                return "Dati del negozio";
+            case "settings.sectionsAria":
+                return "Sezioni";
+            case "settings.unit.city":
+                return "Citt\u00e0";
+            case "settings.unit.fallback":
+                return "Negozio {id}";
+            case "settings.unit.logoChosen":
+                return "Logo \"{name}\" scelto. Nella demo il logo non viene salvato.";
+            case "settings.unit.logoDrop":
+                return "Cambia logo (PNG o SVG)";
+            case "settings.user.profile":
+                return "Profilo";
+            case "settings.user.titleNew":
+                return "Nuovo utente";
+            case "settings.users.add":
+                return "Nuovo utente";
+            case "settings.users.count":
+                return "{count, plural, one {# utente} other {# utenti}}";
+            case "shell.expandMenu":
+                return "Espandi il menu";
+            case "shell.sections":
+                return "Sezioni";
+            case "shell.tour":
+                return "Tour";
+            case "stock.alertsOnly":
+                return "Solo con avviso";
+            case "stock.col.batch":
+                return "Lotto";
+            case "stock.col.counted":
+                return "Contato";
+            case "stock.col.sku":
+                return "SKU";
+            case "stock.col.system":
+                return "Sistema";
+            case "stock.count":
+                return "Inventario";
+            case "stock.counting.divergences":
+                return "{count, plural, one {1 differenza} other {# differenze}}";
+            case "stock.groupings.category":
+                return "Categoria";
+            case "stock.groupings.supplier":
+                return "Fornitore";
+            case "stock.kpiProducts":
+                return "prodotti nel negozio";
+            case "stock.movement.quantityCaption":
+                return "Quantit\u00e0";
+            case "stock.movement.recent":
+                return "Ultimi movimenti";
+            case "stock.movement.saving":
+                return "Salvataggio\u2026";
+            case "suppliers.detail.contactName":
+                return "Nome del contatto";
+            case "suppliers.detail.delete":
+                return "Elimina";
+            case "suppliers.detail.discard":
+                return "Annulla modifiche";
+            case "suppliers.detail.leadRange":
+                return "Da 0 a 120 giorni.";
+            case "suppliers.detail.noOrders":
+                return "Nessun ordine.";
+            case "suppliers.detail.saved":
+                return "Modifiche salvate.";
+            case "suppliers.list.loadFailed":
+                return "Impossibile caricare i fornitori.";
+            case "suppliers.order.newOrder":
+                return "Nuovo ordine";
+            case "suppliers.order.send":
+                return "Invia al fornitore";
+            case "suppliers.orderStatus.received":
+                return "Ricevuto";
+            case "tour.p6.a":
+                return "In Impostazioni \u203a Aspetto, scegli il tema (chiaro o scuro), la densit\u00e0, il carattere e la lingua dei componenti.";
+            default:
+                return null;
+            }
+        }
+    }
+
+    private static final class ItIt6 {
+
+        static String text(String key) {
+            switch (key) {
+            case "account.forgot":
+                return "Ho dimenticato la password";
+            case "account.sending":
+                return "Invio in corso\u2026";
+            case "account.signIn":
+                return "Accedi";
+            case "apiError.api.inProgress":
+                return "La richiesta \u00e8 ancora in corso. Riprova tra un momento.";
+            case "apiError.api.methodNotAllowed":
+                return "Il server non accetta questa richiesta in questo modo.";
+            case "apiError.cash.draftSales":
+                return "{count, plural, one {C\u2019\u00e8 # vendita in bozza; finalizzala} other {Ci sono # vendite in bozza; finalizzale}} o invia \"force\": true.";
+            case "apiError.cash.registerNotFound":
+                return "Cassa inesistente.";
+            case "apiError.catalog.categoryIdsRepeated":
+                return "Id di categoria ripetuti.";
+            case "apiError.catalog.categoryNotLeaf":
+                return "Scegli una categoria finale (senza sottocategorie).";
+            case "apiError.catalog.cycle":
+                return "Ciclo nell\u2019albero delle categorie ({name}).";
+            case "apiError.catalog.fileEmpty":
+                return "File vuoto.";
+            case "apiError.catalog.priceEmpty":
+                return "Prezzo vuoto.";
+            case "apiError.catalog.productNotFound":
+                return "Prodotto non trovato.";
+            case "apiError.customer.cepNotFound":
+                return "Il CAP (CEP) non \u00e8 nelle zone della catena.";
+            case "apiError.customer.cpfTaken":
+                return "Esiste gi\u00e0 un proprietario con questo CPF.";
+            case "apiError.customer.customerInUse":
+                return "Il proprietario ha appuntamenti o acquisti registrati e non pu\u00f2 essere eliminato.";
+            case "apiError.customer.invalidCep":
+                return "Il CAP deve avere 8 cifre.";
+            case "apiError.customer.referrerMissing":
+                return "Chi ha segnalato non esiste.";
+            case "apiError.file.noFile":
+                return "Nessun file inviato.";
+            case "apiError.pet.customerMissing":
+                return "Proprietario inesistente.";
+            case "apiError.pet.invalidSex":
+                return "Il sesso \u00e8 maschio o femmina.";
+            case "apiError.pet.speciesMissing":
+                return "Specie inesistente.";
+            case "apiError.pet.vetOnly":
+                return "Solo i veterinari scrivono nella cartella clinica.";
+            case "apiError.sale.cardDeclined":
+                return "Carta rifiutata dal circuito (simulazione: importo che termina con 13 centesimi).";
+            case "apiError.sale.customerMissing":
+                return "Cliente inesistente.";
+            case "apiError.sale.unitNotYours":
+                return "Il negozio non \u00e8 uno dei tuoi.";
+            case "apiError.service.serviceNotFound":
+                return "Servizio non trovato.";
+            case "apiError.session.invalidCredentials":
+                return "Utente o password errati.";
+            case "apiError.stock.productNotFound":
+                return "Prodotto non trovato.";
+            case "apiError.supplier.cnpjTaken":
+                return "Esiste gi\u00e0 un fornitore con questo CNPJ.";
+            case "apiError.supplier.invalidContact":
+                return "Un contatto ha un nome da 1 a 60 lettere.";
+            case "apiError.visit.invalidNotes":
+                return "Testo troppo lungo.";
+            case "apiError.visit.notWorking":
+                return "{professional} non lavora in questo negozio il {date}.";
+            case "appearance.theme.system":
+                return "Quello di sistema";
+            case "breeds.loadFailed":
+                return "Impossibile caricare le razze.";
+            case "breeds.pets":
+                return "Animali registrati";
+            case "breeds.tooltip":
+                return "{name}: {pets} animali";
+            case "campaigns.editor.allUnits":
+                return "Tutti i negozi";
+            case "campaigns.editor.body":
+                return "Corpo dell\u2019e-mail";
+            case "campaigns.editor.calculating":
+                return "Calcolo\u2026";
+            case "campaigns.editor.keep":
+                return "Mantieni";
+            case "campaigns.editor.marketing":
+                return "Solo chi accetta di ricevere e-mail";
+            case "campaigns.editor.sampleHint":
+                return "Campione del pubblico. Segna chi riceve l\u2019invio di prova.";
+            case "campaigns.editor.sendTestHint":
+                return "Segna chi riceve la prova nella scheda Pubblico";
+            case "campaigns.list.empty":
+                return "Nessuna campagna in questo stato.";
+            case "campaigns.list.statusLabel":
+                return "Stato";
+            case "campaigns.species.bird":
+                return "Uccelli";
+            case "campaigns.statusFilter.all":
+                return "Tutte";
+            case "campaigns.statusFilter.sent":
+                return "Inviate";
+            case "cash.cashSales":
+                return "Vendite in contanti";
+            case "cash.closeRegister":
+                return "Chiudi la cassa";
+            case "cash.closing.clear":
+                return "Azzera conteggio";
+            case "cash.closing.force":
+                return "Chiudi comunque.";
+            case "cash.closing.loading":
+                return "Caricamento\u2026";
+            case "cash.closing.noRegister":
+                return "Non c\u2019\u00e8 una cassa aperta oggi in questo negozio: non \u00e8 stata aperta o \u00e8 gi\u00e0 chiusa.";
+            case "cash.closing.surplus":
+                return "Avanzano {amount} nel cassetto.";
+            case "cash.col.status":
+                return "Stato";
+            case "cash.difference":
+                return "Differenza";
+            case "cash.movement.topUp":
+                return "Versamento";
+            case "cash.movement.withdrawal":
+                return "Prelievo";
+            case "cash.openRegister":
+                return "Apri la cassa";
+            case "cash.openingChange":
+                return "Apertura (fondo cassa)";
+            case "cash.openingRequired":
+                return "Inserisci l\u2019importo di apertura (il fondo cassa nel cassetto).";
+            case "cash.status.noneThisDay":
+                return "Nessuna cassa in questo giorno";
+            case "cash.status.notOpenToday":
+                return "Cassa non ancora aperta oggi";
+            case "cash.steps.openCaption":
+                return "Apri la cassa";
+            case "cash.withdrawal.kindSupply":
+                return "Versamento (rinforzo del resto)";
+            case "cash.withdrawals":
+                return "Prelievi";
+            case "common.brand":
+                return "Patas & Cia";
+            case "common.yes":
+                return "s\u00ec";
+            case "components.graph.linking":
+                return "Collegamento\u2026";
+            case "components.rich.list":
+                return "Elenco";
+            case "components.rich.orderedList":
+                return "Elenco numerato";
+            case "components.ui.clear":
+                return "Cancella";
+            case "components.ui.noView":
+                return "Non aperto:";
+            case "components.ui.pageOf":
+                return "Pagina {page} di {pages}";
+            case "components.ui.pagination":
+                return "Paginazione";
+            case "components.ui.previousMonth":
+                return "Mese precedente";
+            case "components.ui.tooBig":
+                return "Troppo grande: {files}.";
+            case "customers.columns.name":
+                return "Nome";
+            case "customers.form.emailInvalid":
+                return "E-mail nella forma nome@dominio.com.";
+            case "customers.history.columns.date":
+                return "Data";
+            case "customers.history.gridAria":
+                return "Storico";
+            case "customers.history.lastVisit":
+                return "ultimo appuntamento";
+            case "customers.history.methods.debit":
+                return "debito";
+            case "customers.history.sale":
+                return "Acquisto";
+            case "customers.history.saleStatus.draft":
+                return "Aperta";
+            case "customers.history.spent":
+                return "in acquisti pagati";
+            case "customers.history.visitStatus.scheduled":
+                return "Prenotato";
+            case "customers.history.visits":
+                return "appuntamenti";
+            case "customers.list.allStatuses":
+                return "Tutti gli stati";
+            case "customers.list.clearFilters":
+                return "Azzera filtri";
+            case "dashboard.alerts.lowStock":
+                return "{count, plural, one {# prodotto sotto il minimo} other {# prodotti sotto il minimo}}";
+            case "dashboard.alerts.ok":
+                return "Magazzino in ordine.";
+            case "dashboard.campaigns.carousel":
+                return "carosello";
+            case "dashboard.campaigns.show":
+                return "Mostra {title}";
+            case "dashboard.cards.products":
+                return "Pi\u00f9 venduti";
+            case "dashboard.empty":
+                return "Nessuna scheda nel cruscotto. Usa \"Aggiungi scheda\".";
+            case "dashboard.products.hint":
+                return "{name}: {quantity} pz. \u00b7 {money}";
+            case "dashboard.sales.hint":
+                return "{label}: {money} in {count, plural, one {# vendita} other {# vendite}}";
+            case "dashboard.sales.today":
+                return "oggi, in {count} vendite";
+            case "dashboard.schedule.nothingMore":
+                return "Nient\u2019altro per oggi.";
+            case "dashboard.schedule.occupancy":
+                return "occupazione";
+            case "dashboard.title":
+                return "Cruscotto";
+            case "error.signin.sessionEnded":
+                return "La sessione \u00e8 terminata. Accedi di nuovo per continuare.";
+            case "format.dateTime":
+                return "dd/MM/yyyy HH:mm";
+            case "format.decimalSeparator":
+                return ",";
+            case "pets.list.cards":
+                return "Schede";
+            case "pets.list.columns.detail":
+                return "Sesso ed et\u00e0";
+            case "pets.list.grid":
+                return "Griglia";
+            case "pets.list.speciesAria":
+                return "Specie";
+            case "pets.notes.aria":
+                return "Annotazione";
+            case "pets.notes.removeAttachment":
+                return "Rimuovi {name}";
+            case "pets.notes.saving":
+                return "Registrazione\u2026";
+            case "pets.notes.title":
+                return "Annotazioni";
+            case "pets.pedigree.loadFailed":
+                return "Impossibile caricare la genealogia. {reason}";
+            case "pets.pedigree.unknown":
+                return "Sconosciuto";
+            case "pets.photos.remove":
+                return "Rimuovi foto";
+            case "pets.record.newPet":
+                return "Nuovo animale";
+            case "pets.record.size":
+                return "taglia {size}";
+            case "pets.record.tabs.medicalNotes":
+                return "Cartella clinica";
+            case "pets.species.cat":
+                return "Gatto";
+            case "pets.species.reptile":
+                return "Rettile";
+            case "pets.summary.labels.size":
+                return "Taglia";
+            case "pets.summary.nextAt":
+                return "{name} il {date}";
+            case "pets.summary.noWeight":
+                return "nessuna pesata";
+            case "pets.summary.photoOf":
+                return "Foto di {name}";
+            case "pets.vaccines.dateRequired":
+                return "Inserisci la data di somministrazione.";
+            case "pets.vaccines.nameRequired":
+                return "Inserisci il vaccino.";
+            case "pets.vaccines.save":
+                return "Salva libretto";
+            case "pets.vaccines.status.dueSoon":
+                return "Dose imminente";
+            case "pets.weight.chartAria":
+                return "Andamento del peso";
+            case "pets.weight.current":
+                return "Peso attuale: ";
+            case "pets.weight.currentNone":
+                return "Nessuna pesata";
+            case "pos.add":
+                return "Aggiungi";
+            case "pos.cart":
+                return "Carrello";
+            case "pos.col.subtotal":
+                return "Subtotale";
+            case "pos.discard":
+                return "Annulla vendita";
+            case "pos.discardText":
+                return "Gli articoli del carrello andranno persi.";
+            case "pos.discardTitle":
+                return "Annullare la vendita?";
+            case "pos.discounts":
+                return "Sconti";
+            case "pos.itemsCard":
+                return "Articoli";
+            case "pos.payment.informReceived":
+                return "Inserisci l\u2019importo ricevuto.";
+            case "pos.payment.needsCustomer":
+                return "La vendita a credito richiede il cliente: identificalo nel punto vendita.";
+            case "pos.payment.upFront":
+                return "In un\u2019unica soluzione \u00b7 {total}";
+            case "pos.quantityOf":
+                return "Quantit\u00e0 di {name}";
+            case "pos.receipt.newSale":
+                return "Nuova vendita";
+            case "pos.removeOf":
+                return "Togli {name}";
+            case "pos.searchLabel":
+                return "Cerca prodotto o servizio (F2)";
+            case "pos.searchPlaceholder":
+                return "Nome, SKU\u2026";
+            case "pos.serviceDetail":
+                return "Servizio \u00b7 {minutes} min \u00b7 taglia {size}";
+            case "products.categories.hintChildren":
+                return "Ha sottocategorie: eliminale prima.";
+            case "products.categories.name":
+                return "Nome";
+            case "products.categories.relationsTitle":
+                return "Relazioni";
+            case "products.col.batch":
+                return "Lotto";
+            case "products.col.price":
+                return "Prezzo";
+            case "products.col.stock":
+                return "Magazzino";
+            case "products.detail.checkFields":
+                return "Controlla i campi evidenziati.";
+            case "products.detail.eanInvalid":
+                return "EAN-13 non valido (13 cifre, con la cifra di controllo).";
+            case "products.detail.moneyPlaceholder":
+                return "0,00";
+            case "products.detail.sections":
+                return "Sezioni del prodotto";
+            case "products.detail.tabs.data":
+                return "Dati";
+            case "products.detail.tags":
+                return "Tag";
+            case "products.import.closeStops":
+                return "Chiudere interrompe l\u2019importazione, e nulla di ci\u00f2 che ha fatto viene salvato.";
+            case "products.import.columns.cost":
+                return "in reais; vuoto: 60% del prezzo";
+            case "products.import.drop":
+                return "Rilascia qui il foglio, o fai clic per sceglierlo";
+            case "products.list.newProduct":
+                return "Nuovo prodotto";
+            case "products.list.perPage":
+                return "{count} per pagina";
+            case "products.list.price":
+                return "Prezzo (R$)";
+            case "products.list.stock":
+                return "Magazzino";
+            case "products.stockFilters.alert":
+                return "Con avviso (basso o esaurito)";
+            case "products.stockFilters.outOfStock":
+                return "Esaurito";
+            case "products.stockStatus.ok":
+                return "Regolare";
+            case "products.tags.adulto":
+                return "Adulto";
+            case "products.tags.caes":
+                return "Cani";
+            case "products.tags.hipoalergenico":
+                return "Ipoallergenico";
+            case "products.tags.roedores":
+                return "Roditori";
+            case "profiles.cashier":
+                return "Cassa";
+            case "profiles.groomer":
+                return "Toelettatura";
+            case "receipt.subtotal":
+                return "Subtotale";
+            case "reports.basket.hint":
+                return "Clicca un prodotto per metterlo al centro.";
+            case "reports.basket.together":
+                return "{name}: {count} vendite insieme";
+            case "reports.count.owners":
+                return "{count, plural, one {# proprietario} other {# proprietari}}";
+            case "reports.referrals.graphAria":
+                return "Grafo delle segnalazioni: {summary}";
+            case "reports.sales.count":
+                return "N. di vendite";
+            case "reports.sales.revenue":
+                return "Ricavi";
+            case "reports.services.revenueAria":
+                return "Ricavi dei servizi: {total}";
+            case "reports.services.weekly":
+                return "Appuntamenti per settimana";
+            case "reports.services.weeklyAria":
+                return "Appuntamenti per settimana e categoria";
+            case "reports.tabs.catalog":
+                return "Catalogo";
+            case "reports.tabs.stock":
+                return "Magazzino";
+            case "reports.tabs.top":
+                return "Pi\u00f9 venduti";
+            case "reports.units.mapAria":
+                return "{metric} per stato";
+            case "reports.units.owners":
+                return "{count} proprietari";
+            case "sales.col.item":
+                return "Articolo";
+            case "sales.col.subtotal":
+                return "Subtotale";
+            case "sales.csv.customer":
+                return "Cliente";
+            case "sales.csv.date":
+                return "Data";
+            case "sales.detail.backToSale":
+                return "Torna alla vendita";
+            case "sales.empty":
+                return "Nessuna vendita in questo periodo.";
+            case "sales.exportFailed":
+                return "Impossibile esportare: {message}";
+            case "sales.method.cash":
+                return "Contanti";
+            case "sales.method.onAccount":
+                return "A credito";
+            case "sales.paymentLabel":
+                return "Pagamento";
+            case "sales.seller":
+                return "Venditore";
+            case "schedule.bar.newVisit":
+                return "Nuovo appuntamento";
+            case "schedule.bar.today":
+                return "Oggi";
+            case "schedule.bar.viewLabel":
+                return "Vista";
+            case "schedule.card.status":
+                return "Stato di {pet}";
+            case "schedule.movedNote":
+                return "Spostato da {from} a {to}.";
+            case "schedule.new.from":
+                return "A partire da";
+            case "schedule.new.next":
+                return "Avanti";
+            case "schedule.new.notes":
+                return "Note";
+            case "schedule.new.pet":
+                return "Animale";
+            case "schedule.new.slotsFailed":
+                return "Impossibile consultare gli orari.";
+            case "schedule.new.summary.pet":
+                return "Animale";
+            case "schedule.new.whichServices":
+                return "Quali servizi?";
+            case "schedule.remindersCount":
+                return "Promemoria ({count})";
+            case "schedule.status.confirmed":
+                return "Confermato";
+            case "schedule.team.receptionist":
+                return "pensione";
+            case "schedule.visit.customer":
+                return "proprietario {name}";
+            case "schedule.visit.notFound":
+                return "L\u2019appuntamento n. {id} non esiste.";
+            case "schedule.visit.openFailed":
+                return "Impossibile aprire l\u2019appuntamento ({message}).";
+            case "schedule.week.sameYear":
+                return "{d1} {month1} \u2013 {d2} {month2} {year}";
+            case "sections.pets":
+                return "Animali";
+            case "services.adjustInvalid":
+                return "Indica un adeguamento tra -50% e 100%.";
+            case "services.category.bath":
+                return "Bagno";
+            case "services.colMinutes":
+                return "Durata";
+            case "services.form.choose":
+                return "Scegli";
+            case "services.form.minutes":
+                return "Durata (min)";
+            case "services.form.nameRequired":
+                return "Indica il nome.";
+            case "services.form.priceRequired":
+                return "Indica il prezzo.";
+            case "services.sizePrices.l":
+                return "Prezzo taglia grande";
+            case "services.sizePrices.s":
+                return "Prezzo taglia piccola";
+            case "settings.api.failRate":
+                return "Tasso di errore";
+            case "settings.api.restored":
+                return "Dati ripristinati (base generata in {ms} ms). Le schermate aperte mostrano i dati nuovi quando le ricarichi.";
+            case "settings.appearance.applied":
+                return "Aspetto applicato. Resta salvato in questo browser.";
+            case "settings.hours.opens":
+                return "{day}: apre";
+            case "settings.hours.weekdays.d3":
+                return "Mercoled\u00ec";
+            case "settings.unit.goal":
+                return "Obiettivo mensile (R$)";
+            case "settings.unit.state":
+                return "Stato";
+            case "settings.user.keep":
+                return "Mantieni";
+            case "settings.user.passwordShort":
+                return "La password deve avere 6 caratteri o pi\u00f9.";
+            case "settings.users.aria":
+                return "Utenti";
+            case "settings.users.login":
+                return "Utente";
+            case "shell.signOut":
+                return "Esci";
+            case "stock.counting.category":
+                return "Categoria";
+            case "stock.counting.chooseCategory":
+                return "Scegli la categoria da contare.";
+            case "stock.counting.clear":
+                return "Svuota";
+            case "stock.groupBy":
+                return "Raggruppa per";
+            case "stock.kpiAlerts":
+                return "sotto il minimo o esauriti";
+            case "stock.kpiZero":
+                return "esauriti";
+            case "stock.movement.kinds.in":
+                return "Carico";
+            case "stock.movement.loading":
+                return "Caricamento\u2026";
+            case "stock.movement.quantityError":
+                return "Quantit\u00e0 intera maggiore di zero.";
+            case "suppliers.detail.data":
+                return "Dati";
+            case "suppliers.detail.email":
+                return "E-mail";
+            case "suppliers.detail.loading":
+                return "Caricamento\u2026";
+            case "suppliers.detail.nameRequired":
+                return "Inserisci il nome.";
+            case "suppliers.detail.openFailed":
+                return "Impossibile aprire il fornitore.";
+            case "suppliers.detail.summary":
+                return "{products, plural, one {1 prodotto} other {# prodotti}} \u00b7 {open, plural, one {1 ordine aperto} other {# ordini aperti}}";
+            case "suppliers.list.colProducts":
+                return "Prodotti";
+            case "suppliers.newSupplier":
+                return "Nuovo fornitore";
+            case "suppliers.order.draftSaved":
+                return "Bozza salvata.";
+            case "suppliers.order.itemsGrid":
+                return "Articoli dell\u2019ordine";
+            case "suppliers.order.openFailed":
+                return "Impossibile aprire l\u2019ordine.";
+            case "suppliers.order.title":
+                return "Ordine di acquisto";
+            case "suppliers.order.titleOf":
+                return "Ordine di acquisto \u00b7 {name}";
+            case "tour.next":
+                return "Successivo \u203a";
+            case "tour.p1.title":
+                return "Tutto il negozio in un solo posto";
+            case "tour.p3.a":
+                return "La scheda dell\u2019animale riunisce vaccini, cartella clinica, pesate, foto e genealogia. Quella del proprietario, gli animali e lo storico degli acquisti.";
+            case "tour.p3.title":
+                return "Proprietari e animali";
+            case "tour.p5.title":
+                return "Pannello e report";
+            case "tour.p6.b":
+                return "Nell\u2019API della demo, simula lentezza e guasti del server, oppure torna ai dati originali.";
+            case "tour.pageOf":
+                return "{page} di {count}";
+            default:
+                return null;
+            }
+        }
+    }
+
+    private static final class PtBr0 {
+
+        static String text(String key) {
+            switch (key) {
+            case "account.sent":
+                return "Se {login} existir, as instru\u00e7\u00f5es foram enviadas ao e-mail cadastrado (simulado).";
+            case "apiError.api.sessionExpired":
+                return "A sua sess\u00e3o terminou. Entre de novo para continuar.";
+            case "apiError.cash.alreadyOpen":
+                return "O caixa de hoje j\u00e1 foi aberto nesta unidade.";
+            case "apiError.cash.unitNotYours":
+                return "A unidade n\u00e3o \u00e9 uma das suas.";
+            case "apiError.catalog.columnMissing":
+                return "Coluna obrigat\u00f3ria ausente: {column}.";
+            case "apiError.catalog.priceRange":
+                return "Faixa de pre\u00e7o inv\u00e1lida: o in\u00edcio passa do fim.";
+            case "apiError.file.fileNotFound":
+                return "Arquivo n\u00e3o encontrado.";
+            case "apiError.pet.invalidVaccine":
+                return "Uma vacina tem nome (at\u00e9 60 letras), data e lote de at\u00e9 30.";
+            case "apiError.pet.petInUse":
+                return "O pet tem atendimentos registrados e n\u00e3o pode ser exclu\u00eddo.";
+            case "apiError.sale.alreadyCancelled":
+                return "A venda j\u00e1 est\u00e1 cancelada.";
+            case "apiError.sale.paymentSum":
+                return "A soma dos pagamentos ({paid}) difere do total ({total}).";
+            case "apiError.service.invalidCategory":
+                return "Categoria de servi\u00e7o desconhecida.";
+            case "apiError.stock.invalidQuantity":
+                return "Quantidade inv\u00e1lida.";
+            case "apiError.stock.levelNotFound":
+                return "Estoque n\u00e3o encontrado.";
+            case "apiError.stock.quantityZero":
+                return "Quantidade n\u00e3o pode ser zero.";
+            case "apiError.stock.unitNotYours":
+                return "A unidade n\u00e3o \u00e9 uma das suas.";
+            case "apiError.supplier.productMissing":
+                return "Produto inexistente.";
+            case "apiError.supplier.supplierInUse":
+                return "O fornecedor tem produtos ou pedidos e n\u00e3o pode ser exclu\u00eddo.";
+            case "apiError.visit.closed":
+                return "A unidade est\u00e1 fechada neste dia.";
+            case "apiError.visit.outsideHours":
+                return "Fora do hor\u00e1rio de funcionamento da unidade.";
+            case "apiError.visit.overlap":
+                return "Conflito: {professional} j\u00e1 tem atendimento das {start} \u00e0s {end}.";
+            case "apiError.visit.petMissing":
+                return "Pet inexistente.";
+            case "apiError.visit.professionalMissing":
+                return "Profissional inexistente.";
+            case "apiError.visit.rangeMax":
+                return "Intervalo m\u00e1ximo de {days} dias.";
+            case "appearance.density.compact":
+                return "Compacta";
+            case "appearance.theme.light":
+                return "Claro (padr\u00e3o)";
+            case "appearance.themeFamily":
+                return "A do tema";
+            case "breeds.inSpecies":
+                return "Na esp\u00e9cie";
+            case "breeds.inSpeciesValue":
+                return "{share}% dos pets";
+            case "campaigns.editor.anySituation":
+                return "Qualquer situa\u00e7\u00e3o";
+            case "campaigns.editor.audienceTotal":
+                return "{count, plural, =1 {1 tutor recebe esta campanha.} other {{total} tutores recebem esta campanha.}}";
+            case "campaigns.editor.colSituation":
+                return "Situa\u00e7\u00e3o";
+            case "campaigns.editor.confirmDelete":
+                return "Confirmar exclus\u00e3o";
+            case "campaigns.editor.newHtml":
+                return "<h2>T\u00edtulo do e-mail</h2><p>Escreva aqui a mensagem para os tutores.</p>";
+            case "campaigns.editor.tabPreview":
+                return "Pr\u00e9via";
+            case "campaigns.list.loading":
+                return "Carregando\u2026";
+            case "campaigns.list.pendingAudience":
+                return "p\u00fablico calculado ao agendar";
+            case "campaigns.species.cat":
+                return "Gatos";
+            case "campaigns.status.draft":
+                return "Rascunho";
+            case "cash.closing.next":
+                return "Avan\u00e7ar";
+            case "cash.col.counted":
+                return "Contado";
+            case "cash.col.kind":
+                return "Tipo";
+            case "cash.col.note":
+                return "Observa\u00e7\u00e3o";
+            case "cash.col.opening":
+                return "Abertura";
+            case "cash.movementButton":
+                return "Sangria / suprimento";
+            case "cash.movements":
+                return "Sangrias e suprimentos";
+            case "cash.steps.closeCaption":
+                return "Fechar o caixa";
+            case "cash.supplies":
+                return "Suprimentos";
+            case "cash.today":
+                return "{day} (hoje)";
+            case "cash.todayButton":
+                return "Hoje";
+            case "cash.withdrawal.amountPlaceholder":
+                return "0,00";
+            case "components.address.looking":
+                return "Consultando o CEP\u2026";
+            case "components.address.numberRequired":
+                return "Informe o n\u00famero (ou \"s/n\").";
+            case "components.address.street":
+                return "Rua";
+            case "components.period.days90":
+                return "\u00daltimos 90 dias";
+            case "components.period.months6":
+                return "\u00daltimos 6 meses";
+            case "components.productPicker.caption":
+                return "Produto";
+            case "components.rich.clearFormat":
+                return "Limpar formata\u00e7\u00e3o";
+            case "components.rich.table":
+                return "Tabela 3\u00d73";
+            case "components.start.noServiceWorker":
+                return "Este navegador n\u00e3o tem service worker.";
+            case "components.ui.editCell":
+                return "{label}: {display}. Duplo clique para editar";
+            case "components.ui.filter":
+                return "Filtrar";
+            case "components.ui.loading":
+                return "Carregando\u2026";
+            case "components.ui.nextMonth":
+                return "Pr\u00f3ximo m\u00eas";
+            case "components.ui.retry":
+                return "Tentar de novo";
+            case "connection.insecurePage":
+                return "Esta p\u00e1gina precisa de uma conex\u00e3o segura (HTTPS) para funcionar.";
+            case "connection.notConnected":
+                return "Sem conex\u00e3o.";
+            case "connection.replacedPage":
+                return "Esta p\u00e1gina foi aberta em outra aba ou janela. Recarregue-a para continuar aqui.";
+            case "customers.columns.unit":
+                return "Unidade";
+            case "customers.delete.confirm":
+                return "Excluir";
+            case "customers.form.cpfRequired":
+                return "Informe o CPF.";
+            case "customers.form.phoneRequired":
+                return "Informe um telefone.";
+            case "customers.history.columns.situation":
+                return "Situa\u00e7\u00e3o";
+            case "customers.history.items":
+                return "{count, plural, =1 {1 item} other {# itens}}";
+            case "customers.history.methods.onAccount":
+                return "fiado";
+            case "customers.history.methods.pix":
+                return "Pix";
+            case "customers.history.saleStatus.paid":
+                return "Paga";
+            case "customers.history.visitStatus.cancelled":
+                return "Cancelado";
+            case "customers.history.visitStatus.inProgress":
+                return "Em atendimento";
+            case "customers.loading":
+                return "Carregando\u2026";
+            case "customers.petsTab.loadFailed":
+                return "N\u00e3o foi poss\u00edvel carregar os pets. {reason}";
+            case "customers.retry":
+                return "Tentar de novo";
+            case "customers.situations.debtor":
+                return "Devedor";
+            case "dashboard.alerts.expiring":
+                return "{count, plural, =1 {# lote vence em 30 dias} other {# lotes vencem em 30 dias}}";
+            case "dashboard.loading":
+                return "Carregando os indicadores...";
+            case "dashboard.subtitle":
+                return "Indicadores de {date}";
+            case "error.signin.unrecognized":
+                return "Usu\u00e1rio ou senha n\u00e3o reconhecidos.";
+            case "error.unexpected":
+                return "Ocorreu um erro inesperado.";
+            case "pets.data.birth":
+                return "Nascimento";
+            case "pets.data.breed":
+                return "Ra\u00e7a";
+            case "pets.data.choose":
+                return "Escolha";
+            case "pets.list.allSizes":
+                return "Todos";
+            case "pets.list.size":
+                return "Porte";
+            case "pets.pedigree.children":
+                return "Filhos";
+            case "pets.pedigree.roles.fatherFather":
+                return "Av\u00f4 paterno";
+            case "pets.pedigree.roles.fatherMother":
+                return "Av\u00f3 paterna";
+            case "pets.photos.notLoaded":
+                return "O pet ainda n\u00e3o foi carregado.";
+            case "pets.photos.sent":
+                return "Fotos enviadas";
+            case "pets.record.back":
+                return "Voltar";
+            case "pets.record.tabs.data":
+                return "Dados";
+            case "pets.record.tabs.pedigree":
+                return "Genealogia";
+            case "pets.record.tabs.vaccines":
+                return "Vacinas";
+            case "pets.record.tabs.weight":
+                return "Peso";
+            case "pets.species.rodent":
+                return "Roedores e coelhos";
+            case "pets.summary.noVaccines":
+                return "sem vacinas registradas";
+            case "pets.vaccines.count":
+                return "{count, plural, =1 {1 vacina} other {# vacinas}}";
+            case "pets.weight.columns.date":
+                return "Data";
+            case "pets.weight.empty":
+                return "Nenhuma pesagem.";
+            case "pets.weight.kgRequired":
+                return "Informe o peso.";
+            case "pos.col.qty":
+                return "Qtd.";
+            case "pos.discountOf":
+                return "Desconto de {name}";
+            case "pos.emptyCart":
+                return "Carrinho vazio";
+            case "pos.nothingFound":
+                return "Nada encontrado.";
+            case "pos.payment.method":
+                return "Forma";
+            case "pos.payment.noSale":
+                return "N\u00e3o h\u00e1 venda em aberto para receber. Volte ao PDV e adicione os itens.";
+            case "products.active":
+                return "Ativo";
+            case "products.categories.cannotDelete":
+                return "N\u00e3o \u00e9 poss\u00edvel excluir \u201c{name}\u201d. {hint}";
+            case "products.categories.loadFailed":
+                return "N\u00e3o foi poss\u00edvel carregar as categorias.";
+            case "products.categories.menu.focus":
+                return "P\u00f4r em foco";
+            case "products.categories.menu.products":
+                return "Ver os produtos";
+            case "products.categories.save":
+                return "Gravar modelo";
+            case "products.categories.showProducts":
+                return "Ver produtos";
+            case "products.categories.views.branch":
+                return "Ramo em foco";
+            case "products.detail.deactivated":
+                return "O produto j\u00e1 foi vendido: foi desativado em vez de exclu\u00eddo.";
+            case "products.detail.keep":
+                return "Manter";
+            case "products.detail.levels":
+                return "Estoque por unidade";
+            case "products.detail.saving":
+                return "Gravando\u2026";
+            case "products.detail.stockSummary":
+                return "{qty} em estoque \u00b7 {status}";
+            case "products.detail.supplier":
+                return "Fornecedor";
+            case "products.import.another":
+                return "Outra planilha";
+            case "products.import.rejectedTitle":
+                return "Linhas recusadas";
+            case "products.list.activeFilters":
+                return "Filtros em uso";
+            case "products.list.advanced":
+                return "Filtros avan\u00e7ados";
+            case "products.list.import":
+                return "Importar planilha";
+            case "products.list.nameFilter":
+                return "Nome: {value}";
+            case "products.list.priceBuckets":
+                return "Faixas de pre\u00e7o";
+            case "products.list.suggestions":
+                return "Sugest\u00f5es";
+            case "products.list.tags":
+                return "Tags";
+            case "products.tags.gatos":
+                return "Gatos";
+            case "products.tags.importado":
+                return "Importado";
+            case "products.title":
+                return "Produtos";
+            case "receipt.customer":
+                return "Cliente: {name}";
+            case "receipt.item":
+                return "Item";
+            case "receipt.methods.onAccount":
+                return "Fiado (conta do cliente)";
+            case "receipt.noFiscal":
+                return "Documento sem valor fiscal (demonstra\u00e7\u00e3o).";
+            case "reports.basket.withCenter":
+                return "Saem junto com: {name}";
+            case "reports.referrals.who":
+                return "Quem indicou quem";
+            case "reports.tabs.pets":
+                return "Pets atendidos";
+            case "reports.tree.share":
+                return "Participa\u00e7\u00e3o";
+            case "reports.units.higher":
+                return "maior";
+            case "reports.units.mapError":
+                return "O mapa n\u00e3o carregou: {error}";
+            case "reports.units.noUnit":
+                return "{name}: sem unidade";
+            case "sales.col.kind":
+                return "Tipo";
+            case "sales.col.qty":
+                return "Qtd.";
+            case "sales.csv.status":
+                return "Situa\u00e7\u00e3o";
+            case "sales.detail.customer":
+                return "Cliente: {name}";
+            case "sales.detail.noCustomer":
+                return "Venda sem cliente identificado";
+            case "sales.method.pix":
+                return "Pix";
+            case "sales.paymentInstallments":
+                return "{method} {count}x de {amount} \u00b7 {total}";
+            case "schedule.action.scheduled":
+                return "Reagendar";
+            case "schedule.bar.nextDay":
+                return "Pr\u00f3ximo dia";
+            case "schedule.closed":
+                return "fechado";
+            case "schedule.guests":
+                return "{count} na hospedagem";
+            case "schedule.new.booking":
+                return "Agendando\u2026";
+            case "schedule.new.cancel":
+                return "Cancelar";
+            case "schedule.new.searchingSlots":
+                return "Procurando hor\u00e1rios livres\u2026";
+            case "schedule.new.summary.customer":
+                return "Tutor";
+            case "schedule.status.pickedUp":
+                return "Entregue";
+            case "schedule.status.ready":
+                return "Pronto";
+            case "schedule.status.scheduled":
+                return "Agendado";
+            case "schedule.team.veterinarian":
+                return "veterin\u00e1ria";
+            case "schedule.visit.timeline":
+                return "Linha do tempo";
+            case "schedule.visit.title":
+                return "Atendimento";
+            case "schedule.visits":
+                return "{count, plural, =1 {# atendimento} other {# atendimentos}}";
+            case "schedule.week.other":
+                return "{d1} de {month1} de {year1} a {d2} de {month2} de {year2}";
+            case "services.adjust":
+                return "Reajuste (%)";
+            case "services.adjustApply":
+                return "Aplicar aos da aba";
+            case "services.adjusted":
+                return "Reajuste de {percent}% aplicado aos {count} servi\u00e7os \u00e0 mostra (n\u00e3o gravado).";
+            case "services.all":
+                return "Todos";
+            case "services.category.beautyCare":
+                return "Est\u00e9tica";
+            case "services.category.boarding":
+                return "Hospedagem";
+            case "services.category.grooming":
+                return "Tosa";
+            case "services.count":
+                return "{count, plural, =1 {1 servi\u00e7o} other {# servi\u00e7os}}";
+            case "services.form.name":
+                return "Nome";
+            case "services.saving":
+                return "Gravando\u2026";
+            case "services.sizePrices.m":
+                return "Pre\u00e7o m\u00e9dio";
+            case "services.sizes.l":
+                return "Grande";
+            case "services.sizes.s":
+                return "Pequeno";
+            case "settings.api.confirm":
+                return "Todas as altera\u00e7\u00f5es feitas na demonstra\u00e7\u00e3o ser\u00e3o desfeitas. Continuar?";
+            case "settings.api.restoring":
+                return "Restaurando os dados\u2026";
+            case "settings.hours.invalid":
+                return "{day}: a abertura deve ser antes do fechamento (HH:MM).";
+            case "settings.hours.to":
+                return "\u00e0s";
+            case "settings.hours.weekdays.d4":
+                return "Quinta";
+            case "settings.section.appearance.label":
+                return "Apar\u00eancia";
+            case "settings.section.appearance.note":
+                return "Tema claro ou escuro, densidade, fonte e idioma dos componentes. Fica guardada neste navegador.";
+            case "settings.unit.goalInvalid":
+                return "A meta mensal deve ser um valor em reais.";
+            case "settings.unit.logoFile":
+                return "Escolhido: {name} (a demonstra\u00e7\u00e3o n\u00e3o grava o arquivo).";
+            case "settings.unit.name":
+                return "Nome da unidade";
+            case "settings.unit.saved":
+                return "Dados da unidade gravados.";
+            case "settings.user.login":
+                return "Usu\u00e1rio";
+            case "settings.user.nameRequired":
+                return "Informe o nome (3 letras ou mais).";
+            case "stock.col.cost":
+                return "Custo";
+            case "stock.col.product":
+                return "Produto";
+            case "stock.counting.apply":
+                return "Aplicar ajustes";
+            case "stock.counting.choose":
+                return "Escolha a categoria";
+            case "stock.counting.counted":
+                return "{counted} de {total} contados";
+            case "stock.emptyAlerts":
+                return "Nenhum produto com alerta.";
+            case "stock.movement.kind":
+                return "Tipo";
+            case "stock.movement.kinds.out":
+                return "Sa\u00edda";
+            case "stock.movement.notFound":
+                return "O produto {id} n\u00e3o existe.";
+            case "stock.movement.title":
+                return "Movimentar estoque";
+            case "stock.noGrouping":
+                return "Sem agrupar";
+            case "stock.title":
+                return "Estoque";
+            case "stock.unit":
+                return "Unidade {name}";
+            case "suppliers.detail.colOrder":
+                return "Pedido";
+            case "suppliers.detail.name":
+                return "Nome";
+            case "suppliers.detail.newOrder":
+                return "Novo pedido";
+            case "suppliers.detail.ordersFailed":
+                return "N\u00e3o foi poss\u00edvel carregar os pedidos.";
+            case "suppliers.detail.phone":
+                return "Telefone";
+            case "suppliers.leadDays":
+                return "{count, plural, =1 {1 dia} other {# dias}}";
+            case "suppliers.list.colContact":
+                return "Contato";
+            case "suppliers.list.emptySearch":
+                return "Nenhum fornecedor com essa busca.";
+            case "suppliers.order.colQty":
+                return "Qtd.";
+            case "suppliers.order.notOfSupplier":
+                return "O pedido {id} n\u00e3o \u00e9 deste fornecedor (ou n\u00e3o existe).";
+            case "suppliers.order.quantity":
+                return "Quantidade";
+            case "suppliers.order.receive":
+                return "Receber mercadoria";
+            case "suppliers.order.sent":
+                return "Pedido enviado ao fornecedor.";
+            case "suppliers.order.units":
+                return "{count, plural, =1 {1 unidade} other {# unidades}}";
+            case "suppliers.supplier":
+                return "Fornecedor";
+            case "suppliers.title":
+                return "Fornecedores";
+            case "tour.p2.title":
+                return "Agenda do dia";
+            case "tour.p4.title":
+                return "PDV e caixa";
+            case "tour.p6.title":
+                return "Do seu jeito";
+            case "tour.page":
+                return "P\u00e1gina {page}";
+            case "tour.previous":
+                return "\u2039 Anterior";
+            default:
+                return null;
+            }
+        }
+    }
+
+    private static final class PtBr1 {
+
+        static String text(String key) {
+            switch (key) {
+            case "account.signInSubtitle":
+                return "Sistema das lojas. Entre para continuar.";
+            case "apiError.api.tooManyRequests":
+                return "Pedidos demais. Aguarde um instante e tente de novo.";
+            case "apiError.catalog.categoryMissing":
+                return "Categoria inexistente.";
+            case "apiError.catalog.priceInvalid":
+                return "Pre\u00e7o inv\u00e1lido.";
+            case "apiError.catalog.supplierMissing":
+                return "Fornecedor inexistente.";
+            case "apiError.customer.invalidCpf":
+                return "CPF inv\u00e1lido.";
+            case "apiError.file.badType":
+                return "Tipo de arquivo n\u00e3o aceito: {type}.";
+            case "apiError.pet.invalidBirth":
+                return "Nascimento no futuro.";
+            case "apiError.sale.alreadyClosed":
+                return "A venda j\u00e1 foi paga ou cancelada.";
+            case "apiError.sale.creditNeedsCustomer":
+                return "Venda fiado exige o cliente.";
+            case "apiError.sale.discountTooHigh":
+                return "Desconto maior que o valor do item.";
+            case "apiError.sale.registerClosed":
+                return "N\u00e3o h\u00e1 caixa aberto hoje nesta unidade. Abra o caixa antes de receber.";
+            case "apiError.service.invalidName":
+                return "O nome tem de 1 a 60 letras.";
+            case "apiError.visit.moveStatus":
+                return "S\u00f3 atendimentos agendados ou confirmados podem ser movidos.";
+            case "apiError.visit.rangeOrder":
+                return "O fim do intervalo vem antes do in\u00edcio.";
+            case "apiError.visit.serviceMissing":
+                return "Servi\u00e7o inexistente.";
+            case "apiError.visit.serviceRequired":
+                return "Escolha ao menos um servi\u00e7o.";
+            case "apiError.visit.transition":
+                return "O atendimento n\u00e3o pode passar para esse status.";
+            case "breeds.chartLabel":
+                return "\u00c1rvore radial centrada em {name}";
+            case "breeds.path":
+                return "Caminho";
+            case "breeds.retry":
+                return "Tentar de novo";
+            case "campaigns.editor.allSpecies":
+                return "Todas as esp\u00e9cies";
+            case "campaigns.editor.calculate":
+                return "Calcular";
+            case "campaigns.editor.draftSaved":
+                return "Rascunho salvo.";
+            case "campaigns.editor.loading":
+                return "Carregando\u2026";
+            case "campaigns.editor.saveFirst":
+                return "Salve o rascunho para calcular o p\u00fablico.";
+            case "campaigns.editor.schedule":
+                return "Agendar envio";
+            case "campaigns.editor.testSent":
+                return "{count, plural, =1 {E-mail de teste enviado para 1 tutor (simulado).} other {E-mail de teste enviado para # tutores (simulado).}}";
+            case "campaigns.situation.inactive":
+                return "Inativos (sem visita h\u00e1 6 meses)";
+            case "campaigns.species.rodent":
+                return "Roedores e coelhos";
+            case "cash.closed":
+                return "Fechado";
+            case "cash.closing.acknowledge":
+                return "Conferi a contagem e quero registrar a diferen\u00e7a.";
+            case "cash.closing.closing":
+                return "Fechando\u2026";
+            case "cash.closing.otherMethods":
+                return "Recebido nas outras formas";
+            case "cash.closing.stepDifference":
+                return "Diverg\u00eancia";
+            case "cash.closing.title":
+                return "Fechamento do caixa";
+            case "cash.col.day":
+                return "Dia";
+            case "cash.countedAtClosing":
+                return "Contado no fechamento";
+            case "cash.last30":
+                return "\u00daltimos 30 dias";
+            case "cash.noHistory":
+                return "Nenhum caixa nos \u00faltimos dias.";
+            case "cash.noMovements":
+                return "Nenhum movimento neste dia.";
+            case "cash.open":
+                return "Aberto";
+            case "cash.retry":
+                return "Tentar de novo";
+            case "cash.steps.openText":
+                return "Conte o troco que fica na gaveta e informe o valor de abertura.";
+            case "cash.steps.receiveText":
+                return "As vendas do PDV entram aqui. Retire o excesso de dinheiro (sangria) ou reforce o troco (suprimento).";
+            case "cash.withdrawal.tooBig":
+                return "A sangria passa do dinheiro na gaveta.";
+            case "common.save":
+                return "Salvar";
+            case "components.address.complementHint":
+                return "apto, bloco, refer\u00eancia";
+            case "components.address.district":
+                return "Bairro";
+            case "components.customerPicker.empty":
+                return "nome, CPF ou telefone";
+            case "components.graph.zoomOut":
+                return "Afastar";
+            case "components.period.month":
+                return "Este m\u00eas";
+            case "components.start.failed":
+                return "O pet shop n\u00e3o p\u00f4de come\u00e7ar: {error}";
+            case "components.start.inUseText":
+                return "Os dados ficam no pr\u00f3prio navegador e s\u00f3 uma aba pode us\u00e1-los por vez.";
+            case "components.start.takenOverText":
+                return "Esta aba fechou os dados para que a outra possa us\u00e1-los.";
+            case "components.start.takenOverTitle":
+                return "O pet shop passou para outra aba";
+            case "components.ui.lastPage":
+                return "\u00daltima p\u00e1gina";
+            case "connection.outdatedPage":
+                return "Esta p\u00e1gina est\u00e1 desatualizada. Recarregue-a para continuar.";
+            case "customers.columns.email":
+                return "E-mail";
+            case "customers.delete.notAllowed":
+                return "Seu perfil n\u00e3o pode excluir tutores.";
+            case "customers.detail.acceptsOffers":
+                return "Aceita ofertas";
+            case "customers.detail.notFound":
+                return "Este tutor n\u00e3o existe (talvez tenha sido exclu\u00eddo).";
+            case "customers.form.cpfInvalid":
+                return "CPF inv\u00e1lido: confira os d\u00edgitos.";
+            case "customers.form.identification":
+                return "Identifica\u00e7\u00e3o";
+            case "customers.form.phoneInvalid":
+                return "Telefone com DDD: 10 ou 11 d\u00edgitos.";
+            case "customers.history.columns.amount":
+                return "Valor";
+            case "customers.history.methods.credit":
+                return "cr\u00e9dito";
+            case "customers.list.count":
+                return "{count, plural, =1 {1 tutor} other {{total} tutores}}";
+            case "customers.list.searchPlaceholder":
+                return "Buscar por nome, CPF, e-mail ou telefone (Enter)";
+            case "customers.list.unitAria":
+                return "Unidade";
+            case "customers.petsTab.count":
+                return "{count, plural, =0 {Nenhum pet} =1 {1 pet} other {# pets}}";
+            case "customers.situations.active":
+                return "Ativo";
+            case "customers.title":
+                return "Tutores";
+            case "dashboard.goal.achievedOf":
+                return "{achieved} de {monthly}";
+            case "dashboard.goal.remaining":
+                return "Faltam {money}";
+            case "dashboard.sales.open":
+                return "Ver vendas";
+            case "format.years":
+                return "{count, plural, =1 {# ano} other {# anos}}";
+            case "pets.data.coat":
+                return "Pelagem";
+            case "pets.data.nameRequired":
+                return "Informe o nome do pet.";
+            case "pets.data.register":
+                return "Cadastrar";
+            case "pets.data.sizeOption":
+                return "{label} ({code})";
+            case "pets.list.clear":
+                return "Limpar";
+            case "pets.list.count":
+                return "{count, plural, =1 {1 pet} other {{total} pets}}";
+            case "pets.list.emptyFiltered":
+                return "Nenhum pet com esses filtros.";
+            case "pets.list.viewAria":
+                return "Modo de exibi\u00e7\u00e3o";
+            case "pets.loading":
+                return "Carregando\u2026";
+            case "pets.notes.attachmentsEmpty":
+                return "Anexos desta anota\u00e7\u00e3o";
+            case "pets.notes.drop":
+                return "Solte aqui exames (PDF ou imagem), ou clique para escolher.";
+            case "pets.pedigree.noChildren":
+                return "nenhum registrado";
+            case "pets.pedigree.roles.greatGrandfather":
+                return "Bisav\u00f4";
+            case "pets.pedigree.roles.greatGrandmother":
+                return "Bisav\u00f3";
+            case "pets.pedigree.roles.motherFather":
+                return "Av\u00f4 materno";
+            case "pets.pedigree.roles.motherMother":
+                return "Av\u00f3 materna";
+            case "pets.record.loadFailed":
+                return "N\u00e3o foi poss\u00edvel carregar o pet. {reason}";
+            case "pets.record.notFound":
+                return "Este pet n\u00e3o existe (talvez tenha sido exclu\u00eddo).";
+            case "pets.species.fish":
+                return "Peixe";
+            case "pets.srd":
+                return "SRD";
+            case "pets.summary.labels.birth":
+                return "Nascimento";
+            case "pets.summary.labels.breed":
+                return "Ra\u00e7a";
+            case "pets.summary.noPending":
+                return "nenhuma dose pendente";
+            case "pets.summary.unknown":
+                return "desconhecido";
+            case "pets.summary.vaccinesFailed":
+                return "n\u00e3o foi poss\u00edvel consultar as vacinas";
+            case "pets.vaccines.apply":
+                return "Aplicar";
+            case "pets.vaccines.gridAria":
+                return "Vacinas";
+            case "pets.vaccines.nextBefore":
+                return "A pr\u00f3xima dose n\u00e3o pode ser antes da aplica\u00e7\u00e3o.";
+            case "pets.vaccines.status.noBooster":
+                return "Sem refor\u00e7o";
+            case "pets.weight.newTitle":
+                return "Nova pesagem";
+            case "pos.alreadyClosed":
+                return "A venda n\u00ba {id} j\u00e1 est\u00e1 {status}. Comece uma nova venda.";
+            case "pos.col.price":
+                return "Pre\u00e7o";
+            case "pos.discardFailed":
+                return "N\u00e3o foi poss\u00edvel descartar: {message}";
+            case "pos.items":
+                return "{count, plural, =1 {# item} other {# itens}}";
+            case "pos.outOfStock":
+                return "\"{name}\" est\u00e1 sem estoque nesta unidade.";
+            case "pos.payment.authOther":
+                return "Registrando o pagamento de {amount}";
+            case "pos.payment.confirm":
+                return "Confirmar pagamento";
+            case "pos.payment.connecting":
+                return "Conectando \u00e0 operadora\u2026";
+            case "pos.payment.installment":
+                return "{count}x de {amount} sem juros";
+            case "pos.receipt.noSale":
+                return "Nenhuma venda indicada no endere\u00e7o.";
+            case "pos.receipt.title":
+                return "Recibo";
+            case "pos.size":
+                return "Porte";
+            case "products.categories.alreadyRelated":
+                return "\u201c{from}\u201d j\u00e1 tem rela\u00e7\u00e3o com \u201c{to}\u201d.";
+            case "products.categories.attributesHint":
+                return "Um por linha (ex.: peso, sabor).";
+            case "products.categories.back":
+                return "Voltar";
+            case "products.categories.dirty":
+                return "Modelo com altera\u00e7\u00f5es n\u00e3o gravadas";
+            case "products.categories.hintProducts":
+                return "Tem produtos: mude-os de categoria antes.";
+            case "products.categories.newCategory":
+                return "Nova categoria";
+            case "products.categories.noRelations":
+                return "Nenhuma. No grafo, ative \"Ligar\" e arraste de uma categoria at\u00e9 outra.";
+            case "products.categories.relationCreated":
+                return "Rela\u00e7\u00e3o criada: {from} {relation} {to}.";
+            case "products.detail.ean":
+                return "EAN";
+            case "products.detail.price":
+                return "Pre\u00e7o (R$)";
+            case "products.detail.product":
+                return "Produto";
+            case "products.detail.supplierRequired":
+                return "Escolha o fornecedor.";
+            case "products.import.columns.ean":
+                return "EAN-13 v\u00e1lido";
+            case "products.import.columns.tags":
+                return "separadas por | (caes|premium)";
+            case "products.import.importing":
+                return "Importando {file}: {progress}%";
+            case "products.import.line":
+                return "Linha {line}";
+            case "products.import.sending":
+                return "Enviando {file}\u2026";
+            case "products.import.watchFailed":
+                return "N\u00e3o foi poss\u00edvel acompanhar a importa\u00e7\u00e3o.";
+            case "products.list.loadFailed":
+                return "N\u00e3o foi poss\u00edvel carregar os produtos.";
+            case "products.list.stockFilter":
+                return "Estoque: {label}";
+            case "products.list.suggestionSku":
+                return "SKU";
+            case "products.stockStatus.outOfStock":
+                return "Zerado";
+            case "products.tags.aves":
+                return "Aves";
+            case "products.tags.eco":
+                return "Sustent\u00e1vel";
+            case "products.tags.peixes":
+                return "Peixes";
+            case "products.tags.semCorantes":
+                return "Sem corantes";
+            case "receipt.discount":
+                return "Desc.";
+            case "receipt.quantity":
+                return "Qtd.";
+            case "reports.captions.stock":
+                return "Valor imobilizado em estoque (quantidade \u00d7 custo) por categoria.";
+            case "reports.captions.top":
+                return "Os 5 produtos de maior receita em cada categoria principal (at\u00e9 8, as que mais venderam no per\u00edodo); ao lado de cada categoria, quantos clientes compraram nela.";
+            case "reports.count.referrals":
+                return "{count, plural, =1 {# indica\u00e7\u00e3o} other {# indica\u00e7\u00f5es}}";
+            case "reports.referralsSummary":
+                return "{links} entre {nodes}; no grafo, as {shown} das maiores redes";
+            case "reports.retry":
+                return "Tentar de novo";
+            case "reports.sales.methods":
+                return "Formas de pagamento";
+            case "reports.tabs.referrals":
+                return "Indica\u00e7\u00f5es";
+            case "reports.tabs.services":
+                return "Servi\u00e7os";
+            case "reports.tree.icicle":
+                return "Icicle de {name}";
+            case "reports.tree.petsHint":
+                return "Clique num setor para ampli\u00e1-lo; clique no centro para voltar.";
+            case "reports.tree.value":
+                return "Valor";
+            case "reports.units.loadingMap":
+                return "Carregando o mapa\u2026";
+            case "reports.units.lower":
+                return "menor";
+            case "reports.units.map":
+                return "Mapa por estado";
+            case "root.sessionEndedTitle":
+                return "Sess\u00e3o encerrada";
+            case "sales.col.status":
+                return "Situa\u00e7\u00e3o";
+            case "sales.csv.methods":
+                return "Formas";
+            case "sales.csv.number":
+                return "N\u00famero";
+            case "sales.detail.opening":
+                return "Abrindo\u2026";
+            case "sales.exportPartial":
+                return "Exportadas {count} de {total} vendas (limite da exporta\u00e7\u00e3o).";
+            case "sales.kind.product":
+                return "Produto";
+            case "sales.method.credit":
+                return "Cr\u00e9dito";
+            case "sales.payment":
+                return "{method} \u00b7 {total}";
+            case "sales.status.cancelled":
+                return "Cancelada";
+            case "schedule.action.cancelled":
+                return "Cancelar atendimento";
+            case "schedule.allKinds":
+                return "Todos os tipos";
+            case "schedule.allProfessionals":
+                return "Todos os profissionais";
+            case "schedule.bar.prevDay":
+                return "Dia anterior";
+            case "schedule.cancelled":
+                return "{count, plural, =1 {# cancelado} other {# cancelados}}";
+            case "schedule.moveFailed":
+                return "N\u00e3o foi poss\u00edvel remarcar";
+            case "schedule.new.back":
+                return "Voltar";
+            case "schedule.new.customer":
+                return "Tutor";
+            case "schedule.new.noPets":
+                return "Este tutor n\u00e3o tem pets cadastrados.";
+            case "schedule.new.noSlots":
+                return "Nenhum hor\u00e1rio livre nesta data para estes servi\u00e7os.";
+            case "schedule.new.review":
+                return "Confira e confirme";
+            case "schedule.new.slots":
+                return "{count, plural, =1 {# hor\u00e1rio} other {# hor\u00e1rios}}";
+            case "schedule.new.steps.services":
+                return "Servi\u00e7os";
+            case "schedule.new.summary.professional":
+                return "Profissional";
+            case "schedule.new.title":
+                return "Novo agendamento";
+            case "schedule.remindersPanel.close":
+                return "Fechar os lembretes";
+            case "schedule.side.kind":
+                return "Tipo";
+            case "schedule.status.cancelled":
+                return "Cancelado";
+            case "schedule.status.inProgress":
+                return "Em atendimento";
+            case "schedule.team.and":
+                return " e ";
+            case "schedule.visit.saveNotes":
+                return "Gravar observa\u00e7\u00f5es";
+            case "sections.pos":
+                return "PDV";
+            case "sections.schedule":
+                return "Agenda";
+            case "sections.services":
+                return "Servi\u00e7os";
+            case "services.form.categoriesFailed":
+                return "N\u00e3o foi poss\u00edvel carregar as categorias de servi\u00e7o.";
+            case "services.form.categoryRequired":
+                return "Escolha a categoria.";
+            case "services.hint":
+                return "Duplo clique numa c\u00e9lula para editar. As altera\u00e7\u00f5es ficam pendentes at\u00e9 gravar.";
+            case "services.sizePrices.xl":
+                return "Pre\u00e7o gigante";
+            case "services.sizes.m":
+                return "M\u00e9dio";
+            case "settings.api.anchor":
+                return "Data-\u00e2ncora";
+            case "settings.api.data":
+                return "Dados da demonstra\u00e7\u00e3o";
+            case "settings.api.noFailures":
+                return "Sem falhas";
+            case "settings.api.saved":
+                return "Configura\u00e7\u00e3o da API gravada: vale para as pr\u00f3ximas chamadas.";
+            case "settings.hours.holidays":
+                return "Feriados";
+            case "settings.hours.open":
+                return "Aberto";
+            case "settings.hours.saved":
+                return "Hor\u00e1rios e feriados gravados.";
+            case "settings.hours.title":
+                return "Hor\u00e1rio de funcionamento";
+            case "settings.hours.weekdays.d5":
+                return "Sexta";
+            case "settings.saving":
+                return "Gravando\u2026";
+            case "settings.section.api.label":
+                return "API da demonstra\u00e7\u00e3o";
+            case "settings.section.users.label":
+                return "Usu\u00e1rios e perfis";
+            case "settings.user.name":
+                return "Nome";
+            case "settings.user.passwordKeep":
+                return "Deixe em branco para manter a senha atual.";
+            case "settings.user.passwordNew":
+                return "M\u00ednimo de 6 caracteres.";
+            case "settings.user.profileRequired":
+                return "Escolha o perfil.";
+            case "settings.user.remove":
+                return "Excluir";
+            case "settings.user.saved":
+                return "Usu\u00e1rio gravado.";
+            case "settings.user.thisUser":
+                return "este usu\u00e1rio";
+            case "settings.user.title":
+                return "Usu\u00e1rio: {name}";
+            case "settings.users.units":
+                return "Unidades";
+            case "shell.unitChanged":
+                return "Voc\u00ea n\u00e3o trabalha mais na unidade {unit}; a casca passou para a sua unidade padr\u00e3o.";
+            case "stock.actions":
+                return "A\u00e7\u00f5es";
+            case "stock.col.status":
+                return "Situa\u00e7\u00e3o";
+            case "stock.col.value":
+                return "Valor";
+            case "stock.counting.applying":
+                return "Aplicando\u2026";
+            case "stock.counting.categoriesFailed":
+                return "N\u00e3o foi poss\u00edvel carregar as categorias.";
+            case "stock.counting.empty":
+                return "Nenhum produto nesta categoria.";
+            case "stock.counting.fill":
+                return "Preencher os que faltam com o sistema";
+            case "stock.counting.grid":
+                return "Contagem";
+            case "stock.emptyUnit":
+                return "Nenhum produto nesta unidade.";
+            case "stock.movement.kinds.adjustment":
+                return "Ajuste";
+            case "stock.movement.minimum":
+                return "m\u00ednimo {qty}";
+            case "stock.movement.noStock":
+                return "N\u00e3o h\u00e1 estoque para isso (h\u00e1 {qty}).";
+            case "stock.movement.save":
+                return "Gravar";
+            case "stock.shown":
+                return "{count, plural, =1 {Mostrando 1 produto} other {Mostrando {qty} produtos}}";
+            case "suppliers.detail.colItems":
+                return "Itens";
+            case "suppliers.detail.company":
+                return "Empresa";
+            case "suppliers.detail.contactNameRequired":
+                return "Todo contato precisa de nome.";
+            case "suppliers.detail.notFound":
+                return "O fornecedor {id} n\u00e3o existe (ou foi exclu\u00eddo).";
+            case "suppliers.detail.save":
+                return "Salvar";
+            case "suppliers.list.colSupplier":
+                return "Fornecedor";
+            case "suppliers.list.search":
+                return "Buscar";
+            case "suppliers.order.colSku":
+                return "SKU";
+            case "suppliers.order.noItems":
+                return "Nenhum item.";
+            case "tour.p4.a":
+                return "Venda produtos e servi\u00e7os realizados, receba em dinheiro, Pix, cart\u00e3o ou fiado, e feche o caixa conferindo a contagem.";
+            default:
+                return null;
+            }
+        }
+    }
+
+    private static final class PtBr2 {
+
+        static String text(String key) {
+            switch (key) {
+            case "account.back":
+                return "Voltar para entrar";
+            case "account.demoHint":
+                return "Demonstra\u00e7\u00e3o \u2014 senha de todos: <b>{password}</b>. Usu\u00e1rios: {users}.";
+            case "account.forgotSubtitle":
+                return "Informe o usu\u00e1rio para receber as instru\u00e7\u00f5es.";
+            case "apiError.api.internal":
+                return "Algo deu errado no servidor.";
+            case "apiError.api.invalidInput":
+                return "O pedido tem um valor inv\u00e1lido.";
+            case "apiError.api.unavailable":
+                return "O servi\u00e7o est\u00e1 indispon\u00edvel agora. Tente de novo em instantes.";
+            case "apiError.cash.withdrawalTooHigh":
+                return "A sangria passa do dinheiro na gaveta.";
+            case "apiError.catalog.invalidPrice":
+                return "Pre\u00e7o e custo v\u00e3o de 0 a R$ 100.000,00.";
+            case "apiError.catalog.nameEmpty":
+                return "Nome vazio.";
+            case "apiError.customer.invalidName":
+                return "O nome tem de 3 a 80 letras.";
+            case "apiError.pet.breedNotOfSpecies":
+                return "A ra\u00e7a n\u00e3o \u00e9 da esp\u00e9cie escolhida.";
+            case "apiError.pet.invalidName":
+                return "O nome tem de 1 a 40 letras.";
+            case "apiError.pet.invalidNote":
+                return "A anota\u00e7\u00e3o est\u00e1 vazia ou longa demais.";
+            case "apiError.pet.invalidWeight":
+                return "Uma pesagem tem data e de 1 g a 200 kg.";
+            case "apiError.pet.parentInvalid":
+                return "{parent, select, father {Pai} other {M\u00e3e}} inv\u00e1lido: precisa ser um pet da mesma esp\u00e9cie e do sexo {sex}.";
+            case "apiError.pet.photoNotOfPet":
+                return "Uma foto n\u00e3o \u00e9 deste pet.";
+            case "apiError.sale.cancelManagerOnly":
+                return "S\u00f3 o gerente cancela uma venda paga.";
+            case "apiError.sale.paymentRequired":
+                return "Informe o pagamento.";
+            case "apiError.sale.productMissing":
+                return "Produto inexistente ou inativo.";
+            case "apiError.service.invalidMinutes":
+                return "Um servi\u00e7o dura de 5 a 720 minutos.";
+            case "apiError.service.invalidPrices":
+                return "Informe um pre\u00e7o para cada porte, at\u00e9 R$ 100.000,00.";
+            case "apiError.stock.invalidLevel":
+                return "O m\u00ednimo n\u00e3o \u00e9 negativo, o lote tem at\u00e9 20 letras e a validade \u00e9 uma data.";
+            case "apiError.supplier.orderBack":
+                return "O pedido n\u00e3o pode voltar de situa\u00e7\u00e3o.";
+            case "apiError.supplier.orderItems":
+                return "S\u00f3 o rascunho pode ter os itens alterados.";
+            case "apiError.visit.invalidStart":
+                return "In\u00edcio inv\u00e1lido.";
+            case "apiError.visit.mixedProfessionals":
+                return "Os servi\u00e7os escolhidos s\u00e3o de profissionais diferentes; agende-os separadamente.";
+            case "appearance.density.comfortable":
+                return "Confort\u00e1vel (padr\u00e3o)";
+            case "appearance.themeFont":
+                return "O do tema";
+            case "breeds.title":
+                return "Ra\u00e7as";
+            case "campaigns.editor.colPets":
+                return "Pets";
+            case "campaigns.editor.newTitle":
+                return "Nova campanha";
+            case "campaigns.editor.saveDraft":
+                return "Salvar rascunho";
+            case "campaigns.editor.species":
+                return "Esp\u00e9cie";
+            case "campaigns.editor.subject":
+                return "T\u00edtulo";
+            case "campaigns.editor.tabAudience":
+                return "P\u00fablico";
+            case "campaigns.editor.testFor":
+                return "Enviar o teste para {name}";
+            case "campaigns.editor.titleOf":
+                return "Campanha: {title}";
+            case "campaigns.editor.unit":
+                return "Unidade";
+            case "campaigns.list.newCampaign":
+                return "Nova campanha";
+            case "campaigns.list.recipients":
+                return "{count, plural, =1 {1 destinat\u00e1rio} other {{total} destinat\u00e1rios}}";
+            case "campaigns.species.fish":
+                return "Peixes";
+            case "campaigns.statusFilter.scheduled":
+                return "Agendadas";
+            case "cash.closing.back":
+                return "Voltar";
+            case "cash.closing.counted":
+                return "Contado";
+            case "cash.closing.matches":
+                return "O dinheiro contado confere com o esperado.";
+            case "cash.closing.stepCount":
+                return "Contagem";
+            case "cash.closing.stepsLabel":
+                return "Passos do fechamento";
+            case "cash.openingValue":
+                return "Valor de abertura (R$)";
+            case "cash.status.closed":
+                return "Caixa fechado";
+            case "cash.status.open":
+                return "Caixa aberto";
+            case "cash.steps.receiveCaption":
+                return "Receber e movimentar";
+            case "cash.withdrawal.amount":
+                return "Valor (R$)";
+            case "cash.withdrawal.title":
+                return "Sangria ou suprimento";
+            case "components.graph.fit":
+                return "Ajustar \u00e0 tela";
+            case "components.graph.newName":
+                return "Novo nome";
+            case "components.rich.heading":
+                return "T\u00edtulo";
+            case "components.rich.imagePrompt":
+                return "Endere\u00e7o da imagem";
+            case "components.rich.source":
+                return "Ver fonte (HTML)";
+            case "components.start.useHere":
+                return "Usar nesta aba";
+            case "components.ui.ok":
+                return "OK";
+            case "components.ui.pageRange":
+                return "{from}\u2013{to} de {total}";
+            case "connection.reconnectingInSeconds":
+                return "Reconectando em {seconds,number} s\u2026";
+            case "connection.retryNow":
+                return "Tentar agora";
+            case "customers.columns.phone":
+                return "Telefone";
+            case "customers.delete.question":
+                return "Excluir {who}{pets, plural, =0 {} =1 { e o pet dele} other { e os # pets dele}}? Vacinas e prontu\u00e1rio dos pets tamb\u00e9m s\u00e3o apagados. N\u00e3o d\u00e1 para desfazer.";
+            case "customers.detail.delete":
+                return "Excluir";
+            case "customers.detail.loadFailed":
+                return "N\u00e3o foi poss\u00edvel carregar o tutor. {reason}";
+            case "customers.form.cpf":
+                return "CPF";
+            case "customers.form.fullName":
+                return "Nome completo";
+            case "customers.form.marketing":
+                return "Aceita receber ofertas";
+            case "customers.form.phone2":
+                return "Outro telefone";
+            case "customers.form.referrerEmpty":
+                return "quem indicou (opcional)";
+            case "customers.form.unit":
+                return "Unidade";
+            case "customers.history.visitStatus.pickedUp":
+                return "Entregue";
+            case "customers.saving":
+                return "Salvando\u2026";
+            case "customers.statuses.debtor":
+                return "Devedores";
+            case "dashboard.alerts.open":
+                return "Abrir o estoque";
+            case "dashboard.goal.ofGoal":
+                return "{percent}% da meta";
+            case "dashboard.goal.reached":
+                return "Meta batida: {percent}%";
+            case "dashboard.remove":
+                return "Tirar {title} do painel";
+            case "dashboard.resetCards":
+                return "Restaurar cart\u00f5es";
+            case "dashboard.schedule.occupancyAria":
+                return "Ocupa\u00e7\u00e3o dos profissionais: {percent}%";
+            case "format.date":
+                return "dd/MM/yyyy";
+            case "format.groupSeparator":
+                return ".";
+            case "pets.data.birthFuture":
+                return "O nascimento n\u00e3o pode ser no futuro.";
+            case "pets.data.noBreed":
+                return "Sem ra\u00e7a definida (SRD)";
+            case "pets.data.owner":
+                return "Tutor";
+            case "pets.data.sex":
+                return "Sexo";
+            case "pets.data.speciesRequired":
+                return "Escolha a esp\u00e9cie.";
+            case "pets.discard":
+                return "Descartar";
+            case "pets.kg":
+                return "{value} kg";
+            case "pets.list.columns.kind":
+                return "Esp\u00e9cie e ra\u00e7a";
+            case "pets.list.columns.name":
+                return "Nome";
+            case "pets.list.newPet":
+                return "Cadastrar pet";
+            case "pets.newborn":
+                return "rec\u00e9m-nascido";
+            case "pets.notes.newNote":
+                return "Nova anota\u00e7\u00e3o";
+            case "pets.pedigree.known":
+                return "{count} conhecidos";
+            case "pets.sizeCodes.xl":
+                return "GG";
+            case "pets.sizes.l":
+                return "Grande";
+            case "pets.sizes.s":
+                return "Pequeno";
+            case "pets.species.dog":
+                return "C\u00e3o";
+            case "pets.summary.labels.allergies":
+                return "Alergias";
+            case "pets.summary.labels.coat":
+                return "Pelagem";
+            case "pets.summary.labels.species":
+                return "Esp\u00e9cie";
+            case "pets.summary.labels.weight":
+                return "Peso";
+            case "pets.vaccines.columns.name":
+                return "Vacina";
+            case "pets.vaccines.columns.next":
+                return "Pr\u00f3xima dose";
+            case "pets.vaccines.edit":
+                return "Alterar {name}";
+            case "pets.vaccines.empty":
+                return "Nenhuma vacina registrada.";
+            case "pets.vaccines.include":
+                return "Incluir";
+            case "pets.vaccines.loadFailed":
+                return "N\u00e3o foi poss\u00edvel carregar as vacinas. {reason}";
+            case "pets.vaccines.remove":
+                return "Excluir {name}";
+            case "pets.weight.date":
+                return "Data";
+            case "pets.weight.none":
+                return "Sem pesagens ainda.";
+            case "pets.weight.register":
+                return "Registrar pesagem";
+            case "pets.weight.registering":
+                return "Registrando\u2026";
+            case "pets.weight.remove":
+                return "Excluir pesagem de {date}";
+            case "pets.weight.series":
+                return "Peso";
+            case "pos.cartEmpty":
+                return "Busque um item ou use um atalho.";
+            case "pos.col.item":
+                return "Item";
+            case "pos.discountTooBig":
+                return "O desconto de \"{name}\" passa do valor do item.";
+            case "pos.noStock":
+                return "sem estoque";
+            case "pos.payment.back":
+                return "Voltar ao carrinho";
+            case "pos.payment.confirming":
+                return "Confirmando a transa\u00e7\u00e3o\u2026";
+            case "pos.payment.installments":
+                return "Parcelas";
+            case "pos.payment.notReceivable":
+                return "A venda n\u00ba {id} est\u00e1 {status}: n\u00e3o h\u00e1 o que receber.";
+            case "pos.payment.waiting":
+                return "Aguardando autoriza\u00e7\u00e3o\u2026";
+            case "pos.searchFailed":
+                return "Busca falhou: {message}";
+            case "pos.shortcuts":
+                return "Atalhos de servi\u00e7o";
+            case "pos.total":
+                return "Total";
+            case "products.categories.focusLabel":
+                return "{name} \u00b7 {count}";
+            case "products.categories.graphHint":
+                return "Com \"Ligar\" ativo, arraste de uma categoria at\u00e9 outra para relacion\u00e1-las; sem ele, arrastar move. Duplo clique renomeia; bot\u00e3o direito abre o menu.";
+            case "products.categories.saving":
+                return "Gravando\u2026";
+            case "products.categories.views.all":
+                return "Cat\u00e1logo inteiro";
+            case "products.col.expires":
+                return "Validade";
+            case "products.col.minimum":
+                return "M\u00ednimo";
+            case "products.col.unit":
+                return "Unidade";
+            case "products.detail.categoryRequired":
+                return "Escolha a categoria.";
+            case "products.detail.confirmText":
+                return "\u201c{name}\u201d sai do cat\u00e1logo. As vendas antigas continuam com o nome dele.";
+            case "products.detail.confirmTitle":
+                return "Excluir o produto?";
+            case "products.detail.discard":
+                return "Descartar";
+            case "products.detail.name":
+                return "Nome";
+            case "products.import.columns.price":
+                return "em reais (12,90)";
+            case "products.import.created":
+                return "{count, plural, =1 {# inclu\u00eddo} other {# inclu\u00eddos}}";
+            case "products.import.stop":
+                return "Interromper a importa\u00e7\u00e3o";
+            case "products.import.template":
+                return "Baixar modelo";
+            case "products.list.categories":
+                return "Categorias";
+            case "products.list.categoryFilter":
+                return "Categoria {id}";
+            case "products.list.searchPlaceholder":
+                return "Nome, SKU ou EAN";
+            case "products.list.skuFilter":
+                return "SKU: {value}";
+            case "products.list.tagNone":
+                return "Nenhum produto com os outros filtros";
+            case "products.stockFilters.low":
+                return "Abaixo do m\u00ednimo";
+            case "products.tags.castrados":
+                return "Castrados";
+            case "products.tags.lancamento":
+                return "Lan\u00e7amento";
+            case "products.tags.promocao":
+                return "Promo\u00e7\u00e3o";
+            case "receipt.methods.cash":
+                return "Dinheiro";
+            case "receipt.methods.credit":
+                return "Cart\u00e3o de cr\u00e9dito";
+            case "receipt.number":
+                return "Recibo n\u00ba {id}";
+            case "receipt.title":
+                return "Recibo {id}";
+            case "reports.captions.pets":
+                return "Pets atendidos no per\u00edodo por esp\u00e9cie e ra\u00e7a.";
+            case "reports.count.pets":
+                return "{count, plural, =1 {# pet} other {# pets}}";
+            case "reports.count.sales":
+                return "{count, plural, =1 {# venda} other {# vendas}}";
+            case "reports.loading":
+                return "Carregando o relat\u00f3rio\u2026";
+            case "reports.moneyThousands":
+                return "R$ {value} mil";
+            case "reports.referrals.top":
+                return "Quem mais indicou";
+            case "reports.sales.metric":
+                return "M\u00e9trica";
+            case "reports.services.revenue":
+                return "Receita: categoria \u2192 servi\u00e7o \u2192 porte";
+            case "reports.title":
+                return "Relat\u00f3rios";
+            case "reports.tree.detail":
+                return "Detalhe";
+            case "reports.tree.icicleHint":
+                return "Clique num bloco para ampliar; clique na faixa de cima para voltar.";
+            case "reports.tree.name":
+                return "Nome";
+            case "reports.tree.open":
+                return "Abrir {name}";
+            case "root.sessionEnded":
+                return "Sua sess\u00e3o terminou. Entre de novo para continuar.";
+            case "sales.allMethods":
+                return "Todas as formas";
+            case "sales.col.customer":
+                return "Cliente";
+            case "sales.col.number":
+                return "N\u00ba";
+            case "sales.col.payment":
+                return "Pagamento";
+            case "sales.detail.receipt":
+                return "Recibo";
+            case "sales.detail.retry":
+                return "Tentar de novo";
+            case "sales.exportDone":
+                return "{count} vendas exportadas.";
+            case "sales.exporting":
+                return "Exportando\u2026";
+            case "sales.period":
+                return "Per\u00edodo";
+            case "schedule.action.ready":
+                return "Marcar como pronto";
+            case "schedule.bar.nextWeek":
+                return "Pr\u00f3xima semana";
+            case "schedule.closedTitle":
+                return "Fechado";
+            case "schedule.new.book":
+                return "Agendar";
+            case "schedule.new.date":
+                return "Data";
+            case "schedule.new.noServices":
+                return "Nenhum servi\u00e7o escolhido.";
+            case "schedule.new.noSlotsFiltered":
+                return "Nenhum hor\u00e1rio com estes filtros.";
+            case "schedule.new.steps.time":
+                return "Hor\u00e1rio";
+            case "schedule.new.stepsAria":
+                return "Passos";
+            case "schedule.new.whichPet":
+                return "Qual pet?";
+            case "schedule.noProfessionals":
+                return "Nenhum profissional nesta agenda.";
+            case "schedule.retry":
+                return "Tentar de novo";
+            case "schedule.side.kinds":
+                return "Tipos";
+            case "schedule.visit.petRecord":
+                return "Ficha do pet";
+            case "services.category.consultation":
+                return "Consulta";
+            case "services.empty":
+                return "Nenhum servi\u00e7o nesta categoria.";
+            case "services.saved":
+                return "{count, plural, =1 {Altera\u00e7\u00e3o de 1 servi\u00e7o gravada.} other {Altera\u00e7\u00f5es de # servi\u00e7os gravadas.}}";
+            case "services.tab":
+                return "{name} ({count})";
+            case "services.title":
+                return "Servi\u00e7os";
+            case "settings.api.failures":
+                return "{percent}% das chamadas falham";
+            case "settings.appearance.apply":
+                return "Aplicar";
+            case "settings.hours.holidaysHint":
+                return "Clique num dia para marcar ou desmarcar. Abaixo, os pr\u00f3ximos.";
+            case "settings.hours.weekdays.d6":
+                return "S\u00e1bado";
+            case "settings.save":
+                return "Gravar";
+            case "settings.section.hours.label":
+                return "Hor\u00e1rios e feriados";
+            case "settings.section.unit.note":
+                return "Nome, meta de vendas do m\u00eas e logo da unidade escolhida no topo.";
+            case "settings.user.confirmAria":
+                return "Confirmar exclus\u00e3o";
+            case "settings.user.loginInvalid":
+                return "Login: de 3 a 20 letras min\u00fasculas, n\u00fameros, ponto ou h\u00edfen.";
+            case "settings.user.units":
+                return "Unidades";
+            case "stock.col.shortage":
+                return "Falta";
+            case "stock.counting.levelsFailed":
+                return "N\u00e3o foi poss\u00edvel carregar o estoque da categoria.";
+            case "stock.kpiValue":
+                return "valor imobilizado";
+            case "stock.loadFailed":
+                return "N\u00e3o foi poss\u00edvel carregar o estoque.";
+            case "stock.movement.inStock":
+                return "{qty} em estoque";
+            case "suppliers.detail.addContact":
+                return "+ Contato";
+            case "suppliers.detail.back":
+                return "Voltar \u00e0 lista";
+            case "suppliers.detail.checkFields":
+                return "Confira os campos destacados.";
+            case "suppliers.detail.cnpj":
+                return "CNPJ";
+            case "suppliers.detail.cnpjInvalid":
+                return "CNPJ inv\u00e1lido.";
+            case "suppliers.detail.colTotal":
+                return "Total";
+            case "suppliers.detail.contacts":
+                return "Contatos";
+            case "suppliers.detail.leadDays":
+                return "Prazo (dias)";
+            case "suppliers.detail.noContacts":
+                return "Nenhum contato.";
+            case "suppliers.detail.orders":
+                return "Pedidos de compra";
+            case "suppliers.list.colOpen":
+                return "Em aberto";
+            case "suppliers.order.close":
+                return "Fechar";
+            case "suppliers.order.colCost":
+                return "Custo";
+            case "suppliers.order.saveDraft":
+                return "Gravar rascunho";
+            case "suppliers.orderStatus.draft":
+                return "Rascunho";
+            case "tour.p1.a":
+                return "Agenda de banho, tosa e consultas, cadastro de tutores e pets, PDV, caixa, estoque e relat\u00f3rios \u2014 para as quatro unidades da rede.";
+            default:
+                return null;
+            }
+        }
+    }
+
+    private static final class PtBr3 {
+
+        static String text(String key) {
+            switch (key) {
+            case "account.password":
+                return "Senha";
+            case "apiError.api.notFound":
+                return "O servidor n\u00e3o conhece este pedido.";
+            case "apiError.cash.alreadyClosed":
+                return "O caixa j\u00e1 foi fechado.";
+            case "apiError.catalog.categoryEmpty":
+                return "Categoria vazia.";
+            case "apiError.catalog.parentMissing":
+                return "Categoria pai {id} n\u00e3o existe.";
+            case "apiError.catalog.relationMissing":
+                return "Rela\u00e7\u00e3o para categoria inexistente ({id}).";
+            case "apiError.file.tooLarge":
+                return "\"{name}\" passa de 5 MB.";
+            case "apiError.pet.attachmentMissing":
+                return "Anexo {id} n\u00e3o existe.";
+            case "apiError.pet.invalidSize":
+                return "O porte \u00e9 P, M, G ou GG.";
+            case "apiError.pet.petNotFound":
+                return "Pet n\u00e3o encontrado.";
+            case "apiError.sale.draftOnly":
+                return "S\u00f3 a venda em rascunho pode ser alterada.";
+            case "apiError.sale.stockShort":
+                return "Estoque insuficiente de \"{item}\" (h\u00e1 {quantity}).";
+            case "apiError.stock.noStock":
+                return "Produto {id} sem estoque nesta unidade.";
+            case "apiError.stock.short":
+                return "Estoque insuficiente (h\u00e1 {quantity}).";
+            case "apiError.supplier.invalidLeadDays":
+                return "O prazo de entrega vai de 0 a 120 dias.";
+            case "apiError.supplier.invalidName":
+                return "O nome tem de 1 a 80 letras.";
+            case "apiError.supplier.invalidQuantity":
+                return "A quantidade vai de 1 a 100.000 e o custo n\u00e3o \u00e9 negativo.";
+            case "apiError.visit.unitNotYours":
+                return "Voc\u00ea n\u00e3o trabalha nesta unidade.";
+            case "apiError.visit.visitNotFound":
+                return "Atendimento n\u00e3o encontrado.";
+            case "appearance.theme.dark":
+                return "Escuro";
+            case "breeds.focus":
+                return "Ra\u00e7a em foco";
+            case "breeds.inGroupValue":
+                return "{pets} pets";
+            case "breeds.loading":
+                return "Carregando as ra\u00e7as\u2026";
+            case "breeds.root":
+                return "Esp\u00e9cies";
+            case "breeds.summary":
+                return "{species} esp\u00e9cies, {breeds} ra\u00e7as e {pets} pets cadastrados";
+            case "campaigns.audience.allOwners":
+                return "Todos os tutores";
+            case "campaigns.audience.marketingOnly":
+                return "s\u00f3 quem aceita e-mail";
+            case "campaigns.editor.bodyPlaceholder":
+                return "Escreva o e-mail da campanha\u2026";
+            case "campaigns.editor.chooseAudience":
+                return "Escolha o p\u00fablico e clique em Calcular.";
+            case "campaigns.editor.colEmail":
+                return "E-mail";
+            case "campaigns.editor.colTest":
+                return "Teste";
+            case "campaigns.editor.email":
+                return "E-mail";
+            case "campaigns.editor.ownerSituation":
+                return "Situa\u00e7\u00e3o do tutor";
+            case "campaigns.editor.preview":
+                return "Pr\u00e9via do e-mail";
+            case "campaigns.editor.saving":
+                return "Gravando\u2026";
+            case "campaigns.editor.tabContent":
+                return "Conte\u00fado";
+            case "campaigns.species.dog":
+                return "C\u00e3es";
+            case "campaigns.status.scheduled":
+                return "Agendada";
+            case "cash.closing.countedPrefix":
+                return "Contado:";
+            case "cash.col.amount":
+                return "Valor";
+            case "cash.col.difference":
+                return "Diferen\u00e7a";
+            case "cash.col.sales":
+                return "Vendas";
+            case "cash.col.time":
+                return "Hora";
+            case "cash.day":
+                return "Dia";
+            case "cash.daySteps":
+                return "Passos do dia";
+            case "cash.drawer":
+                return "Gaveta";
+            case "cash.noDifference":
+                return "sem diferen\u00e7a";
+            case "cash.opening":
+                return "Abrindo\u2026";
+            case "cash.steps.closeText":
+                return "No fim do dia, conte c\u00e9dulas e moedas e confira com o esperado.";
+            case "common.notice":
+                return "Aviso";
+            case "components.address.streetRequired":
+                return "Informe a rua.";
+            case "components.customerPicker.caption":
+                return "Tutor";
+            case "components.graph.link":
+                return "Ligar";
+            case "components.period.days30":
+                return "\u00daltimos 30 dias";
+            case "components.rich.italic":
+                return "It\u00e1lico";
+            case "components.rich.link":
+                return "Link";
+            case "components.rich.linkPrompt":
+                return "Endere\u00e7o do link";
+            case "components.rich.strike":
+                return "Riscado";
+            case "components.rich.underline":
+                return "Sublinhado";
+            case "components.start.swNotControlling":
+                return "O service worker n\u00e3o assumiu a p\u00e1gina.";
+            case "components.ui.filterColumn":
+                return "Filtrar {column}";
+            case "components.ui.nextPage":
+                return "Pr\u00f3xima p\u00e1gina";
+            case "components.ui.noViewFor":
+                return "nenhuma view registrada para {name}.";
+            case "connection.reconnectingInMinutes":
+                return "Reconectando em {minutes,number} min {seconds,number} s\u2026";
+            case "customers.columns.balance":
+                return "Saldo";
+            case "customers.delete.deleting":
+                return "Excluindo\u2026";
+            case "customers.detail.balance":
+                return "Saldo {amount}";
+            case "customers.detail.petOrigin":
+                return "Ficha do tutor";
+            case "customers.detail.tabs.history":
+                return "Hist\u00f3rico";
+            case "customers.detail.tabsAria":
+                return "Se\u00e7\u00f5es da ficha";
+            case "customers.detail.unit":
+                return "Unidade {name}";
+            case "customers.form.address":
+                return "Endere\u00e7o";
+            case "customers.form.cpfLength":
+                return "O CPF tem 11 d\u00edgitos.";
+            case "customers.form.email":
+                return "E-mail";
+            case "customers.form.nameShort":
+                return "O nome tem ao menos 3 letras.";
+            case "customers.history.columns.kind":
+                return "Tipo";
+            case "customers.history.loadFailed":
+                return "N\u00e3o foi poss\u00edvel carregar o hist\u00f3rico. {reason}";
+            case "customers.history.visit":
+                return "Atendimento";
+            case "customers.history.visitStatus.confirmed":
+                return "Confirmado";
+            case "customers.history.visitStatus.ready":
+                return "Pronto";
+            case "customers.list.allUnits":
+                return "Todas as unidades";
+            case "customers.list.empty":
+                return "Nenhum tutor cadastrado.";
+            case "customers.list.gridAria":
+                return "Tutores";
+            case "customers.list.new":
+                return "Novo tutor";
+            case "customers.list.rowHint":
+                return "Clique numa linha para abrir a ficha";
+            case "customers.situations.inactive":
+                return "Inativo";
+            case "customers.statuses.active":
+                return "Ativos";
+            case "customers.statuses.inactive":
+                return "Inativos";
+            case "dashboard.addCard":
+                return "Adicionar cart\u00e3o";
+            case "dashboard.cards.alerts":
+                return "Alertas de estoque";
+            case "dashboard.schedule.status":
+                return "{done} prontos \u00b7 {inProgress} em atendimento \u00b7 {upcoming} a seguir \u00b7 {cancelled} cancelados";
+            case "error.databaseOffline":
+                return "O banco de dados est\u00e1 fora do ar. Aguarde um instante e tente de novo.";
+            case "error.signin.tooManySeconds":
+                return "Tentativas demais de entrar. Tente de novo em {seconds,number} s.";
+            case "format.days":
+                return "{count, plural, =1 {# dia} other {# dias}}";
+            case "pets.data.allergies":
+                return "Alergias e cuidados ({count}/{max})";
+            case "pets.data.ownerRequired":
+                return "Escolha o tutor.";
+            case "pets.list.columns.owner":
+                return "Tutor";
+            case "pets.list.columns.size":
+                return "Porte";
+            case "pets.list.empty":
+                return "Nenhum pet cadastrado.";
+            case "pets.list.searchPlaceholder":
+                return "Buscar por nome, tutor ou ra\u00e7a (Enter)";
+            case "pets.pedigree.noneKnown":
+                return "nenhum ascendente registrado";
+            case "pets.photos.count":
+                return "{count, plural, =0 {Nenhuma foto enviada} =1 {1 foto} other {# fotos}}";
+            case "pets.photos.generated":
+                return "Retrato gerado (sem foto enviada)";
+            case "pets.record.tabs.photos":
+                return "Fotos";
+            case "pets.record.tabsAria":
+                return "Se\u00e7\u00f5es da ficha do pet";
+            case "pets.sexes.f":
+                return "F\u00eamea";
+            case "pets.sexes.m":
+                return "Macho";
+            case "pets.sizes.m":
+                return "M\u00e9dio";
+            case "pets.summary.labels.owner":
+                return "Tutor";
+            case "pets.vaccines.columns.batch":
+                return "Lote";
+            case "pets.vaccines.hint":
+                return "Inclua com \"Incluir vacina\"; altere com o l\u00e1pis. A carteira s\u00f3 \u00e9 gravada em \"Salvar carteira\".";
+            case "pets.vaccines.status.upToDate":
+                return "Em dia";
+            case "pets.vaccines.statusAt":
+                return "{status} ({date})";
+            case "pets.weight.columns.weight":
+                return "Peso";
+            case "pets.weight.dateRequired":
+                return "Informe a data.";
+            case "pets.weight.gridAria":
+                return "Pesagens";
+            case "pets.weight.kg":
+                return "Peso (kg)";
+            case "pos.col.discount":
+                return "Desconto (R$)";
+            case "pos.col.kind":
+                return "Tipo";
+            case "pos.customer":
+                return "Cliente: {name}";
+            case "pos.inStock":
+                return "{count} em estoque";
+            case "pos.newSale":
+                return "Nova venda";
+            case "pos.payment.chooseMethod":
+                return "Escolha a forma de pagamento.";
+            case "pos.payment.received":
+                return "Valor recebido (R$)";
+            case "pos.receipt.generating":
+                return "Gerando o recibo\u2026";
+            case "pos.receipt.print":
+                return "Imprimir";
+            case "pos.saleNumber":
+                return "Venda n\u00ba {id}";
+            case "products.categories.attributes":
+                return "Atributos";
+            case "products.categories.delete":
+                return "Excluir";
+            case "products.categories.discard":
+                return "Descartar";
+            case "products.categories.menu.addChild":
+                return "Nova subcategoria";
+            case "products.categories.noName":
+                return "(sem nome)";
+            case "products.categories.parent":
+                return "Dentro de";
+            case "products.categories.relations.compatibleWith":
+                return "compat\u00edvel com";
+            case "products.categories.relations.isA":
+                return "\u00e9 um";
+            case "products.categories.topLevel":
+                return "(primeiro n\u00edvel)";
+            case "products.categories.tree":
+                return "\u00c1rvore";
+            case "products.col.category":
+                return "Categoria";
+            case "products.col.product":
+                return "Produto";
+            case "products.detail.choose":
+                return "Escolha";
+            case "products.detail.costRequired":
+                return "Informe o custo.";
+            case "products.detail.delete":
+                return "Excluir";
+            case "products.detail.eanPlaceholder":
+                return "13 d\u00edgitos";
+            case "products.detail.newProduct":
+                return "Novo produto";
+            case "products.detail.openFailed":
+                return "N\u00e3o foi poss\u00edvel abrir o produto.";
+            case "products.detail.save":
+                return "Gravar";
+            case "products.import.columns.category":
+                return "id de uma categoria final";
+            case "products.import.columns.sku":
+                return "c\u00f3digo existente: altera o produto; vazio: inclui";
+            case "products.import.columns.supplier":
+                return "id do fornecedor";
+            case "products.import.intro":
+                return "A planilha \u00e9 um CSV (separado por ponto e v\u00edrgula ou v\u00edrgula), com uma linha de t\u00edtulos e estas colunas:";
+            case "products.import.stopped":
+                return "Acompanhamento interrompido: a importa\u00e7\u00e3o continua no servidor. A lista ser\u00e1 atualizada.";
+            case "products.import.title":
+                return "Importar produtos de planilha";
+            case "products.list.empty":
+                return "Nenhum produto com esses filtros.";
+            case "products.list.search":
+                return "Buscar";
+            case "products.list.unitStock":
+                return " \u00b7 estoque da unidade {name}";
+            case "products.list.withCount":
+                return "{label} ({qty})";
+            case "products.tagCount":
+                return "{qty} produtos";
+            case "products.tags.repteis":
+                return "R\u00e9pteis";
+            case "products.tags.senior":
+                return "S\u00eanior";
+            case "profiles.receptionist":
+                return "Recep\u00e7\u00e3o";
+            case "receipt.methods.pix":
+                return "Pix";
+            case "reports.sales.sellers":
+                return "Vendedores";
+            case "reports.sales.sellersAria":
+                return "Ranking de vendedores";
+            case "reports.thousands":
+                return "{value} mil";
+            case "reports.units.ownersColumn":
+                return "Tutores";
+            case "reports.units.revenueInPeriod":
+                return "Faturamento no per\u00edodo";
+            case "root.unexpectedTitle":
+                return "Algo deu errado";
+            case "sales.col.date":
+                return "Data";
+            case "sales.col.discount":
+                return "Desconto";
+            case "sales.col.items":
+                return "Itens";
+            case "sales.detail.cancelling":
+                return "Cancelando\u2026";
+            case "sales.detail.title":
+                return "Venda";
+            case "sales.detail.viewReceipt":
+                return "Ver recibo";
+            case "sales.method.debit":
+                return "D\u00e9bito";
+            case "sales.status.draft":
+                return "Em aberto";
+            case "schedule.action.inProgress":
+                return "Iniciar atendimento";
+            case "schedule.bar.day":
+                return "Dia";
+            case "schedule.lodging.aria":
+                return "Hospedagem e creche";
+            case "schedule.new.oneTeam":
+                return "Escolha servi\u00e7os de uma equipe s\u00f3 ({teams}): agende os outros separadamente.";
+            case "schedule.new.pickFuture":
+                return "Escolha hoje ou uma data futura.";
+            case "schedule.new.professional":
+                return "Profissional";
+            case "schedule.new.steps.pet":
+                return "Pet";
+            case "schedule.new.summary.price":
+                return "Valor estimado";
+            case "schedule.new.summary.when":
+                return "Quando";
+            case "schedule.new.when":
+                return "Quando?";
+            case "schedule.new.youAreAt":
+                return "Voc\u00ea est\u00e1 em";
+            case "schedule.remindersPanel.confirm":
+                return "Confirmar";
+            case "schedule.statusFailed":
+                return "Situa\u00e7\u00e3o n\u00e3o mudou";
+            case "schedule.title":
+                return "Agenda";
+            case "schedule.visit.close":
+                return "Fechar";
+            case "schedule.week.sameMonth":
+                return "{d1} a {d2} de {month} de {year}";
+            case "sections.customers":
+                return "Tutores";
+            case "sections.products":
+                return "Produtos";
+            case "sections.reports":
+                return "Relat\u00f3rios";
+            case "sections.settings":
+                return "Configura\u00e7\u00f5es";
+            case "sections.suppliers":
+                return "Fornecedores";
+            case "services.colCategory":
+                return "Categoria";
+            case "services.colService":
+                return "Servi\u00e7o";
+            case "services.form.price":
+                return "{size} (R$)";
+            case "services.hours":
+                return "{hours}h";
+            case "settings.api.journal":
+                return "Di\u00e1rio";
+            case "settings.api.latency":
+                return "Lat\u00eancia (ms)";
+            case "settings.appearance.density":
+                return "Densidade";
+            case "settings.appearance.fontSize":
+                return "Tamanho da fonte";
+            case "settings.hours.weekdays.d0":
+                return "Domingo";
+            case "settings.section.api.note":
+                return "Lat\u00eancia e falhas simuladas do servidor e a volta aos dados originais.";
+            case "settings.section.hours.note":
+                return "Quando a unidade abre; os feriados fecham a agenda.";
+            case "settings.section.users.note":
+                return "Quem entra no sistema e o que cada perfil acessa.";
+            case "settings.users.name":
+                return "Nome";
+            case "settings.users.profile":
+                return "Perfil";
+            case "shell.previousUnit":
+                return "anterior";
+            case "shell.unit":
+                return "Unidade";
+            case "shell.unitChangedTitle":
+                return "Unidade alterada";
+            case "stock.actionsOf":
+                return "A\u00e7\u00f5es de {name}";
+            case "stock.col.category":
+                return "Categoria";
+            case "stock.col.quantity":
+                return "Qtd.";
+            case "stock.col.supplier":
+                return "Fornecedor";
+            case "stock.counting.adjusted":
+                return "{count, plural, =1 {1 produto ajustado.} other {# produtos ajustados.}}";
+            case "stock.counting.balance":
+                return "saldo {value} un.";
+            case "stock.movement.changeProduct":
+                return "Trocar produto";
+            case "stock.movement.diffCaption":
+                return "Diferen\u00e7a (+/-)";
+            case "stock.movement.diffError":
+                return "Diferen\u00e7a diferente de zero (pode ser negativa).";
+            case "stock.newMovement":
+                return "Novo movimento";
+            case "stock.refresh":
+                return "Atualizar";
+            case "suppliers.detail.colStatus":
+                return "Situa\u00e7\u00e3o";
+            case "suppliers.detail.created":
+                return "Fornecedor inclu\u00eddo.";
+            case "suppliers.detail.ordersGrid":
+                return "Pedidos";
+            case "suppliers.list.colLead":
+                return "Prazo";
+            case "suppliers.order.pickerCaption":
+                return "Produto do fornecedor";
+            case "suppliers.order.quantityOf":
+                return "Quantidade de {name}";
+            case "suppliers.order.remove":
+                return "Remover {name}";
+            case "suppliers.total":
+                return "{count, plural, =1 {1 fornecedor} other {# fornecedores}}";
+            case "tour.p1.b":
+                return "Escolha a unidade no topo; o menu ao lado mostra s\u00f3 o que o seu perfil acessa.";
+            case "tour.p5.a":
+                return "Monte o seu painel com os cart\u00f5es que quiser e compartilhe o link: ele abre igual para quem receber.";
+            case "tour.title":
+                return "Boas-vindas \u00e0 Patas & Cia";
+            default:
+                return null;
+            }
+        }
+    }
+
+    private static final class PtBr4 {
+
+        static String text(String key) {
+            switch (key) {
+            case "account.user":
+                return "Usu\u00e1rio";
+            case "apiError.catalog.categoryInUse":
+                return "A categoria {id} tem produtos e n\u00e3o pode sair.";
+            case "apiError.catalog.eanInvalid":
+                return "EAN-13 inv\u00e1lido.";
+            case "apiError.catalog.invalidName":
+                return "O nome tem de 1 a 120 letras.";
+            case "apiError.catalog.skuMissing":
+                return "SKU {sku} n\u00e3o existe.";
+            case "apiError.customer.invalidEmail":
+                return "E-mail no formato nome@dominio.com.";
+            case "apiError.customer.unitMissing":
+                return "Unidade inexistente.";
+            case "apiError.pet.vaccineNextBefore":
+                return "A pr\u00f3xima dose n\u00e3o pode ser antes da aplica\u00e7\u00e3o.";
+            case "apiError.pet.vaccineNotOfPet":
+                return "Vacina {id} n\u00e3o \u00e9 deste pet.";
+            case "apiError.sale.saleNotFound":
+                return "Venda inexistente.";
+            case "apiError.sale.serviceMissing":
+                return "Servi\u00e7o inexistente.";
+            case "apiError.supplier.cnpjInvalid":
+                return "CNPJ inv\u00e1lido.";
+            case "appearance.px":
+                return "{size} px";
+            case "breeds.group":
+                return "Grupo";
+            case "breeds.pick":
+                return "Escolha uma ra\u00e7a na \u00e1rvore ou no gr\u00e1fico.";
+            case "breeds.species":
+                return "Esp\u00e9cie";
+            case "breeds.tree":
+                return "Esp\u00e9cies e ra\u00e7as";
+            case "campaigns.audience.unit":
+                return "unidade {id}";
+            case "campaigns.editor.colOwner":
+                return "Tutor";
+            case "campaigns.editor.colUnit":
+                return "Unidade";
+            case "campaigns.editor.delete":
+                return "Excluir";
+            case "campaigns.editor.sample":
+                return "Amostra do p\u00fablico";
+            case "campaigns.editor.tabs":
+                return "Partes da campanha";
+            case "campaigns.editor.titleTooShort":
+                return "D\u00ea um t\u00edtulo \u00e0 campanha (3 letras ou mais).";
+            case "campaigns.list.count":
+                return "{count, plural, =1 {1 campanha} other {# campanhas}}";
+            case "campaigns.situation.debtor":
+                return "Com saldo devedor";
+            case "campaigns.status.sent":
+                return "Enviada";
+            case "campaigns.title":
+                return "Campanhas";
+            case "cash.closing.missing":
+                return "Falta {amount} na gaveta.";
+            case "cash.col.expected":
+                return "Esperado";
+            case "cash.expected":
+                return "Esperado";
+            case "cash.sales":
+                return "{count, plural, =1 {# venda} other {# vendas}}";
+            case "cash.withdrawal.kind":
+                return "Tipo";
+            case "cash.withdrawal.note":
+                return "Observa\u00e7\u00e3o";
+            case "common.cancel":
+                return "Cancelar";
+            case "common.close":
+                return "Fechar";
+            case "components.address.cepDigits":
+                return "O CEP tem 8 d\u00edgitos.";
+            case "components.address.cepNotFound":
+                return "CEP n\u00e3o encontrado: confira ou preencha o endere\u00e7o \u00e0 m\u00e3o.";
+            case "components.address.number":
+                return "N\u00famero";
+            case "components.period.today":
+                return "Hoje";
+            case "components.productPicker.option":
+                return "{sku} \u00b7 {name} \u00b7 {price} \u00b7 {stock} un.";
+            case "components.productPicker.placeholder":
+                return "Nome, SKU ou c\u00f3digo de barras";
+            case "components.rich.image":
+                return "Imagem (endere\u00e7o)";
+            case "components.rich.quote":
+                return "Cita\u00e7\u00e3o";
+            case "components.rich.toolbar":
+                return "Formata\u00e7\u00e3o";
+            case "components.start.inUseTitle":
+                return "O pet shop est\u00e1 aberto em outra aba";
+            case "components.ui.firstPage":
+                return "Primeira p\u00e1gina";
+            case "components.ui.maximum":
+                return "M\u00e1ximo";
+            case "components.ui.minimum":
+                return "M\u00ednimo";
+            case "components.ui.previousPage":
+                return "P\u00e1gina anterior";
+            case "components.ui.total":
+                return "Total ({count})";
+            case "connection.starting":
+                return "Abrindo a loja\u2026";
+            case "customers.columns.cpf":
+                return "CPF";
+            case "customers.columns.situation":
+                return "Situa\u00e7\u00e3o";
+            case "customers.delete.thisCustomer":
+                return "este tutor";
+            case "customers.detail.back":
+                return "Voltar \u00e0 lista";
+            case "customers.detail.missing":
+                return "Tutor n\u00e3o informado no endere\u00e7o.";
+            case "customers.detail.since":
+                return "cliente desde {date}";
+            case "customers.detail.tabs.data":
+                return "Dados";
+            case "customers.detail.tabs.pets":
+                return "Pets";
+            case "customers.form.phone":
+                return "Telefone";
+            case "customers.form.referredBy":
+                return "Indicado por";
+            case "customers.history.saleStatus.cancelled":
+                return "Cancelada";
+            case "customers.list.statusAria":
+                return "Situa\u00e7\u00e3o";
+            case "customers.list.withCount":
+                return "{label} ({qty})";
+            case "dashboard.cards.goals":
+                return "Meta do m\u00eas";
+            case "dashboard.cards.sales":
+                return "Faturamento";
+            case "dashboard.cards.schedule":
+                return "Atendimentos de hoje";
+            case "dashboard.sales.aria":
+                return "Faturamento di\u00e1rio, {period}: {total}";
+            case "dashboard.sales.ticket":
+                return "ticket m\u00e9dio";
+            case "dashboard.schedule.next":
+                return "Pr\u00f3ximos";
+            case "dashboard.schedule.open":
+                return "Abrir a agenda";
+            case "dashboard.schedule.total":
+                return "{count} atendimentos";
+            case "error.connection":
+                return "N\u00e3o foi poss\u00edvel falar com o servidor. Verifique a sua conex\u00e3o.";
+            case "error.signin.tooMany":
+                return "Tentativas demais de entrar. Tente mais tarde.";
+            case "error.unexpectedWithCause":
+                return "Ocorreu um erro inesperado: {cause}";
+            case "format.months":
+                return "{count, plural, =1 {# m\u00eas} other {# meses}}";
+            case "pets.data.name":
+                return "Nome";
+            case "pets.data.species":
+                return "Esp\u00e9cie";
+            case "pets.list.withCount":
+                return "{label} ({qty})";
+            case "pets.notes.count":
+                return "{count, plural, =1 {1 anota\u00e7\u00e3o} other {# anota\u00e7\u00f5es}}";
+            case "pets.notes.placeholder":
+                return "Queixa, exame cl\u00ednico, conduta\u2026";
+            case "pets.notes.save":
+                return "Gravar anota\u00e7\u00e3o";
+            case "pets.pedigree.title":
+                return "Ascendentes";
+            case "pets.photos.principal":
+                return "Principal";
+            case "pets.record.neutered":
+                return "castrado";
+            case "pets.record.pet":
+                return "Pet";
+            case "pets.record.tabs.summary":
+                return "Resumo";
+            case "pets.retry":
+                return "Tentar de novo";
+            case "pets.sending":
+                return "Enviando\u2026";
+            case "pets.sizeCodes.l":
+                return "G";
+            case "pets.sizeCodes.s":
+                return "P";
+            case "pets.sizes.xl":
+                return "Gigante";
+            case "pets.summary.labels.sex":
+                return "Sexo";
+            case "pets.summary.overdue":
+                return "Vacina vencida: ";
+            case "pets.vaccines.columns.status":
+                return "Situa\u00e7\u00e3o";
+            case "pets.weight.columns.delta":
+                return "Varia\u00e7\u00e3o";
+            case "pets.weight.kgInvalid":
+                return "Peso em quilos, entre 0 e 200 (ex.: 12,5).";
+            case "pos.checkout":
+                return "Receber pagamento";
+            case "pos.noCustomer":
+                return "Sem cliente identificado";
+            case "pos.payment.authCard":
+                return "Autorizando {amount} no cart\u00e3o";
+            case "pos.payment.loading":
+                return "Carregando\u2026";
+            case "pos.payment.missing":
+                return "Faltam {amount}";
+            case "pos.payment.receivedPlaceholder":
+                return "0,00";
+            case "pos.receipt.titleOf":
+                return "Recibo da venda n\u00ba {id}";
+            case "products.categories.addChild":
+                return "Nova subcategoria";
+            case "products.categories.addRoot":
+                return "+ Categoria de primeiro n\u00edvel";
+            case "products.categories.arrange":
+                return "Organizar em \u00e1rvore";
+            case "products.categories.contains":
+                return "cont\u00e9m";
+            case "products.categories.graph":
+                return "Grafo das categorias";
+            case "products.categories.noFocus":
+                return "Nenhuma categoria em foco";
+            case "products.categories.removeRelation":
+                return "Tirar a rela\u00e7\u00e3o {label}";
+            case "products.categories.saved":
+                return "Modelo de categorias gravado.";
+            case "products.categories.title":
+                return "Categorias";
+            case "products.col.sku":
+                return "SKU";
+            case "products.detail.back":
+                return "Voltar";
+            case "products.detail.cost":
+                return "Custo (R$)";
+            case "products.detail.margin":
+                return "Margem";
+            case "products.detail.moveStock":
+                return "Movimentar estoque";
+            case "products.detail.nameRequired":
+                return "Informe o nome.";
+            case "products.detail.notFound":
+                return "O produto {id} n\u00e3o existe (ou foi exclu\u00eddo).";
+            case "products.detail.priceRequired":
+                return "Informe o pre\u00e7o.";
+            case "products.import.cancelled":
+                return "Importa\u00e7\u00e3o interrompida: nada do que ela fez foi gravado.";
+            case "products.import.columns.name":
+                return "at\u00e9 120 caracteres";
+            case "products.import.keepImporting":
+                return "Fechar e deixar importando";
+            case "products.import.rejected":
+                return "{count, plural, =1 {# linha recusada} other {# linhas recusadas}}";
+            case "products.import.sendFailed":
+                return "N\u00e3o foi poss\u00edvel enviar a planilha.";
+            case "products.import.updated":
+                return "{count, plural, =1 {# alterado} other {# alterados}}";
+            case "products.inactive":
+                return "Inativo";
+            case "products.list.all":
+                return "Todos";
+            case "products.list.allCategories":
+                return "Todas as categorias";
+            case "products.list.clearFilters":
+                return "Limpar filtros";
+            case "products.list.lookupsFailed":
+                return "N\u00e3o foi poss\u00edvel carregar as categorias e as tags.";
+            case "products.list.priceUpTo":
+                return "At\u00e9 {max}";
+            case "products.stockStatus.low":
+                return "Baixo";
+            case "products.tags.grainFree":
+                return "Grain free";
+            case "products.tags.premium":
+                return "Premium";
+            case "products.tags.superPremium":
+                return "Super premium";
+            case "profiles.veterinarian":
+                return "Veterin\u00e1rio";
+            case "receipt.methods.debit":
+                return "Cart\u00e3o de d\u00e9bito";
+            case "reports.basket.aria":
+                return "Produtos comprados junto com {name}";
+            case "reports.captions.catalog":
+                return "Vendas por categoria e produto no per\u00edodo (os 8 mais vendidos de cada categoria).";
+            case "reports.referrals.node":
+                return "{name}: {count} indica\u00e7\u00f5es";
+            case "reports.sales.byUnit":
+                return "Vendas por unidade";
+            case "reports.sales.byUnitAria":
+                return "Vendas por unidade no per\u00edodo: {total}";
+            case "reports.tabs.basket":
+                return "Comprados juntos";
+            case "reports.tabs.units":
+                return "Unidades";
+            case "reports.tree.treemapHint":
+                return "Clique numa \u00e1rea para entrar; o caminho embaixo volta.";
+            case "reports.units.legend":
+                return "{metric}. Estados sem unidade ficam em cinza. Malha: IBGE.";
+            case "reports.units.states":
+                return "Estados";
+            case "root.sessionLost":
+                return "N\u00e3o foi poss\u00edvel recuperar a sess\u00e3o.";
+            case "sales.allSellers":
+                return "Todos os vendedores";
+            case "sales.col.price":
+                return "Pre\u00e7o";
+            case "sales.col.total":
+                return "Total";
+            case "sales.csv.items":
+                return "Itens";
+            case "sales.csv.seller":
+                return "Vendedor";
+            case "sales.csv.unit":
+                return "Unidade";
+            case "sales.csvFile":
+                return "vendas-{period}.csv";
+            case "sales.detail.cancelSale":
+                return "Cancelar venda";
+            case "sales.detail.noSale":
+                return "Nenhuma venda indicada no endere\u00e7o.";
+            case "sales.detail.seller":
+                return "vendedor {name}";
+            case "sales.detail.titleOf":
+                return "Venda n\u00ba {id}";
+            case "sales.kind.service":
+                return "Servi\u00e7o";
+            case "schedule.action.confirmed":
+                return "Confirmar presen\u00e7a";
+            case "schedule.bar.weekView":
+                return "Semana";
+            case "schedule.new.customerPlaceholder":
+                return "Nome, CPF ou telefone";
+            case "schedule.new.fromPlaceholder":
+                return "hh:mm";
+            case "schedule.new.petSummary":
+                return "{name} ({species}{breed}, porte {size})";
+            case "schedule.new.searchFailed":
+                return "N\u00e3o foi poss\u00edvel buscar tutores.";
+            case "schedule.new.steps.customer":
+                return "Tutor";
+            case "schedule.new.summary.services":
+                return "Servi\u00e7os";
+            case "schedule.remindersPanel.note":
+                return "Hoje e amanh\u00e3, ainda n\u00e3o confirmados.";
+            case "schedule.side.statuses":
+                return "Situa\u00e7\u00f5es";
+            case "schedule.team.groomer":
+                return "banho e tosa";
+            case "sections.breeds":
+                return "Ra\u00e7as";
+            case "sections.campaigns":
+                return "Campanhas";
+            case "sections.cash":
+                return "Caixa";
+            case "sections.dashboard":
+                return "Painel";
+            case "sections.sales":
+                return "Vendas";
+            case "services.category.bathGrooming":
+                return "Banho e tosa";
+            case "services.changes":
+                return "{count, plural, =1 {1 altera\u00e7\u00e3o} other {# altera\u00e7\u00f5es}}";
+            case "services.form.pricePlaceholder":
+                return "0,00";
+            case "services.hoursMinutes":
+                return "{hours}h {minutes}min";
+            case "services.loadFailed":
+                return "N\u00e3o foi poss\u00edvel carregar os servi\u00e7os.";
+            case "services.save":
+                return "Gravar";
+            case "services.summaryPending":
+                return "{total} \u00b7 {changes} em {services}, n\u00e3o gravadas";
+            case "settings.api.behavior":
+                return "Comportamento da API";
+            case "settings.api.confirmAria":
+                return "Confirmar restaura\u00e7\u00e3o";
+            case "settings.appearance.font":
+                return "Fonte";
+            case "settings.appearance.hint":
+                return "A apar\u00eancia \u00e9 sua: fica guardada neste navegador e n\u00e3o vai no endere\u00e7o.";
+            case "settings.appearance.locale":
+                return "Idioma dos componentes";
+            case "settings.hours.closes":
+                return "{day}: fecha";
+            case "settings.hours.removeHoliday":
+                return "Tirar o feriado {date}";
+            case "settings.hours.weekdays.d1":
+                return "Segunda";
+            case "settings.unit.logoAlt":
+                return "Logo da unidade";
+            case "settings.unit.nameRequired":
+                return "Informe o nome da unidade.";
+            case "settings.user.confirm":
+                return "Excluir {name}? Ele n\u00e3o poder\u00e1 mais entrar.";
+            case "settings.user.password":
+                return "Senha";
+            case "settings.user.unitRequired":
+                return "Marque ao menos uma unidade.";
+            case "shell.collapseMenu":
+                return "Recolher o menu";
+            case "stock.col.diff":
+                return "Diferen\u00e7a";
+            case "stock.col.expires":
+                return "Validade";
+            case "stock.col.minimum":
+                return "M\u00ednimo";
+            case "stock.counting.countedOf":
+                return "Contado de {name}";
+            case "stock.movement.loadFailed":
+                return "N\u00e3o foi poss\u00edvel carregar o produto.";
+            case "stock.openProduct":
+                return "Abrir o produto";
+            case "stock.products":
+                return "{count, plural, =1 {1 produto} other {{qty} produtos}}";
+            case "stock.shownAlerts":
+                return "{count, plural, =1 {Mostrando 1 produto com alerta} other {Mostrando {qty} produtos com alerta}}";
+            case "suppliers.detail.colDate":
+                return "Data";
+            case "suppliers.detail.newRecord":
+                return "Cadastro novo";
+            case "suppliers.detail.removeContact":
+                return "Remover contato";
+            case "suppliers.detail.saving":
+                return "Salvando\u2026";
+            case "suppliers.list.clearSearch":
+                return "Limpar busca";
+            case "suppliers.list.colCnpj":
+                return "CNPJ";
+            case "suppliers.list.colPhone":
+                return "Telefone";
+            case "suppliers.list.empty":
+                return "Nenhum fornecedor.";
+            case "suppliers.list.searchPlaceholder":
+                return "Buscar por nome, CNPJ ou contato (Enter)";
+            case "suppliers.order.add":
+                return "Adicionar";
+            case "suppliers.order.colProduct":
+                return "Produto";
+            case "suppliers.order.received":
+                return "Pedido recebido: os itens entraram no estoque da unidade.";
+            case "suppliers.order.unsavedDraft":
+                return "Rascunho (n\u00e3o gravado)";
+            case "suppliers.orderStatus.sent":
+                return "Enviado";
+            case "tour.p2.a":
+                return "Veja o dia ou a semana por profissional, arraste um atendimento para outro hor\u00e1rio e acompanhe a situa\u00e7\u00e3o de cada pet.";
+            case "tour.p5.b":
+                return "Os relat\u00f3rios mostram vendas, servi\u00e7os, estoque e indica\u00e7\u00f5es em gr\u00e1ficos interativos.";
+            case "tour.pages":
+                return "P\u00e1ginas";
+            case "tour.start":
+                return "Come\u00e7ar";
+            default:
+                return null;
+            }
+        }
+    }
+
+    private static final class PtBr5 {
+
+        static String text(String key) {
+            switch (key) {
+            case "account.send":
+                return "Enviar instru\u00e7\u00f5es";
+            case "account.signingIn":
+                return "Entrando\u2026";
+            case "apiError.api.forbidden":
+                return "Voc\u00ea n\u00e3o pode fazer isso.";
+            case "apiError.cash.invalidAmount":
+                return "Valor inv\u00e1lido.";
+            case "apiError.catalog.eanTaken":
+                return "J\u00e1 existe um produto com este EAN.";
+            case "apiError.catalog.invalidCategory":
+                return "Uma categoria tem nome de 1 a 60 letras, e suas rela\u00e7\u00f5es s\u00e3o \"\u00e9 um\" ou \"compat\u00edvel com\".";
+            case "apiError.catalog.tagInvalid":
+                return "Tag inv\u00e1lida: \"{tag}\" (use letras min\u00fasculas, n\u00fameros e h\u00edfen).";
+            case "apiError.customer.customerNotFound":
+                return "Tutor n\u00e3o encontrado.";
+            case "apiError.customer.invalidPhone":
+                return "Telefone inv\u00e1lido: {phone}.";
+            case "apiError.customer.phoneRequired":
+                return "Informe ao menos um telefone.";
+            case "apiError.pet.textTooLong":
+                return "{field, select, coat {A pelagem tem at\u00e9 40 letras.} other {As alergias t\u00eam at\u00e9 200 letras.}}";
+            case "apiError.sale.installmentsCredit":
+                return "Parcelamento s\u00f3 no cr\u00e9dito.";
+            case "apiError.sale.noItems":
+                return "A venda n\u00e3o tem itens.";
+            case "apiError.service.invalidColor":
+                return "Uma cor se escreve #rrggbb.";
+            case "apiError.supplier.orderNotFound":
+                return "Pedido de compra inexistente.";
+            case "apiError.supplier.productNotOfSupplier":
+                return "\"{name}\" n\u00e3o \u00e9 deste fornecedor.";
+            case "apiError.supplier.supplierNotFound":
+                return "Fornecedor inexistente.";
+            case "apiError.supplier.unitMissing":
+                return "A unidade n\u00e3o \u00e9 uma das suas.";
+            case "apiError.visit.invalidStatus":
+                return "Status desconhecido.";
+            case "apiError.visit.notProvided":
+                return "{professional} n\u00e3o atende {service}.";
+            case "apiError.visit.past":
+                return "N\u00e3o \u00e9 poss\u00edvel agendar no passado.";
+            case "breeds.hint":
+                return "Clique num n\u00f3 para traz\u00ea-lo ao centro; o caminho acima volta.";
+            case "breeds.inGroup":
+                return "No grupo";
+            case "campaigns.editor.close":
+                return "Fechar";
+            case "campaigns.editor.deleteQuestion":
+                return "Excluir a campanha \"{subject}\"?";
+            case "campaigns.editor.pickTest":
+                return "Marque na amostra quem recebe o teste.";
+            case "campaigns.editor.readOnly":
+                return "Campanha enviada: s\u00f3 leitura.";
+            case "campaigns.editor.scheduled":
+                return "Campanha agendada para {total} tutores.";
+            case "campaigns.editor.sendTest":
+                return "Enviar teste";
+            case "campaigns.list.retry":
+                return "Tentar de novo";
+            case "campaigns.situation.active":
+                return "Ativos";
+            case "campaigns.species.reptile":
+                return "R\u00e9pteis";
+            case "campaigns.statusFilter.draft":
+                return "Rascunhos";
+            case "cash.byMethod":
+                return "Recebido por forma";
+            case "cash.closing.ackFirst":
+                return "Confirme a diverg\u00eancia antes de seguir.";
+            case "cash.closing.expectedDrawer":
+                return "Esperado na gaveta";
+            case "cash.closing.stepCheck":
+                return "Confer\u00eancia";
+            case "cash.closing.stepConfirm":
+                return "Confirma\u00e7\u00e3o";
+            case "cash.total":
+                return "Total";
+            case "cash.withdrawal.after":
+                return "Depois: {amount}";
+            case "cash.withdrawal.drawer":
+                return "Na gaveta agora: {amount}";
+            case "cash.withdrawal.kindWithdrawal":
+                return "Sangria (retirada)";
+            case "cash.withdrawal.noRegister":
+                return "N\u00e3o h\u00e1 caixa aberto hoje nesta unidade.";
+            case "cash.withdrawal.save":
+                return "Gravar";
+            case "cash.withdrawal.saving":
+                return "Gravando\u2026";
+            case "common.no":
+                return "n\u00e3o";
+            case "components.address.cep":
+                return "CEP";
+            case "components.address.complement":
+                return "Complemento ({length}/{max})";
+            case "components.graph.zoomIn":
+                return "Aproximar";
+            case "components.period.aria":
+                return "Per\u00edodo";
+            case "components.period.days7":
+                return "\u00daltimos 7 dias";
+            case "components.petCard.owner":
+                return "Tutor: {name}";
+            case "components.productPicker.chosen":
+                return "Escolhido: {label}";
+            case "components.rich.bold":
+                return "Negrito";
+            case "components.rich.text":
+                return "Texto";
+            case "components.ui.noRowsPassFilters":
+                return "Nenhuma linha passa nos filtros.";
+            case "components.ui.noValue":
+                return "(sem valor)";
+            case "components.ui.notFound":
+                return "Nada encontrado.";
+            case "connection.reconnectingNow":
+                return "Reconectando agora\u2026";
+            case "customers.columns.pets":
+                return "Pets";
+            case "customers.delete.title":
+                return "Excluir tutor";
+            case "customers.form.nameRequired":
+                return "Informe o nome.";
+            case "customers.form.relationship":
+                return "Relacionamento";
+            case "customers.history.columns.description":
+                return "Descri\u00e7\u00e3o";
+            case "customers.history.empty":
+                return "Sem compras nem atendimentos.";
+            case "customers.history.methods.cash":
+                return "dinheiro";
+            case "customers.list.emptyFiltered":
+                return "Nenhum tutor com esses filtros.";
+            case "customers.list.loadFailed":
+                return "N\u00e3o foi poss\u00edvel carregar os tutores. {reason}";
+            case "customers.petsTab.newPet":
+                return "Cadastrar pet";
+            case "dashboard.campaigns.empty":
+                return "Nenhuma campanha no ar.";
+            case "dashboard.cards.campaigns":
+                return "Campanhas no ar";
+            case "dashboard.goal.congrats":
+                return "Parab\u00e9ns \u00e0 equipe!";
+            case "dashboard.moveDown":
+                return "Descer {title}";
+            case "dashboard.moveUp":
+                return "Subir {title}";
+            case "dashboard.products.empty":
+                return "Sem vendas no per\u00edodo.";
+            case "dashboard.retry":
+                return "Tentar de novo";
+            case "dashboard.sales.thousands":
+                return "{value} mil";
+            case "format.range":
+                return "{min} a {max}";
+            case "pets.ageUnknown":
+                return "idade desconhecida";
+            case "pets.data.breedLoading":
+                return "Ra\u00e7a (carregando\u2026)";
+            case "pets.data.identification":
+                return "Identifica\u00e7\u00e3o";
+            case "pets.data.neutered":
+                return "Castrado(a)";
+            case "pets.data.size":
+                return "Porte";
+            case "pets.list.allSpecies":
+                return "Todas as esp\u00e9cies";
+            case "pets.list.gridAria":
+                return "Pets";
+            case "pets.list.gridEmpty":
+                return "Nenhum pet.";
+            case "pets.list.loadFailed":
+                return "N\u00e3o foi poss\u00edvel carregar os pets. {reason}";
+            case "pets.notes.attachment":
+                return "Anexo {n}";
+            case "pets.notes.loadFailed":
+                return "N\u00e3o foi poss\u00edvel carregar o prontu\u00e1rio. {reason}";
+            case "pets.pedigree.roles.father":
+                return "Pai";
+            case "pets.pedigree.roles.mother":
+                return "M\u00e3e";
+            case "pets.photos.drop":
+                return "Solte as fotos aqui, ou clique para escolher (at\u00e9 5 MB cada).";
+            case "pets.photos.main":
+                return "Foto principal";
+            case "pets.record.owner":
+                return "Tutor";
+            case "pets.saving":
+                return "Salvando\u2026";
+            case "pets.sizeCodes.m":
+                return "M";
+            case "pets.species.bird":
+                return "Ave";
+            case "pets.summary.neutered":
+                return " (castrado)";
+            case "pets.summary.next":
+                return "Pr\u00f3xima vacina: ";
+            case "pets.summary.noAllergies":
+                return "nenhuma informada";
+            case "pets.summary.noBreed":
+                return "Sem ra\u00e7a definida";
+            case "pets.summary.weightAt":
+                return "{weight} em {date}";
+            case "pets.title":
+                return "Pets";
+            case "pets.vaccines.add":
+                return "Incluir vacina";
+            case "pets.vaccines.columns.date":
+                return "Aplica\u00e7\u00e3o";
+            case "pets.vaccines.overdue":
+                return "{count, plural, =1 {1 dose vencida} other {# doses vencidas}}";
+            case "pets.vaccines.status.overdue":
+                return "Dose vencida";
+            case "pets.weight.kgPlaceholder":
+                return "ex.: 12,5";
+            case "pos.gross":
+                return "Bruto";
+            case "pos.keep":
+                return "Manter";
+            case "pos.payment.change":
+                return "Troco: {amount}";
+            case "pos.payment.receivedLess":
+                return "O valor recebido \u00e9 menor que o total.";
+            case "pos.payment.title":
+                return "Pagamento";
+            case "pos.retry":
+                return "Tentar de novo";
+            case "products.categories.attributesOf":
+                return "Atributos: {list}";
+            case "products.categories.clean":
+                return "Modelo do cat\u00e1logo";
+            case "products.categories.focus":
+                return "Categoria em foco";
+            case "products.categories.graphViews":
+                return "O que o grafo mostra";
+            case "products.categories.menu.delete":
+                return "Excluir";
+            case "products.categories.unnamed":
+                return "H\u00e1 categoria sem nome.";
+            case "products.col.quantity":
+                return "Quantidade";
+            case "products.col.status":
+                return "Situa\u00e7\u00e3o";
+            case "products.col.supplier":
+                return "Fornecedor";
+            case "products.count":
+                return "{count, plural, =1 {1 produto} other {{qty} produtos}}";
+            case "products.detail.activeCheck":
+                return "Ativo (aparece no PDV)";
+            case "products.detail.category":
+                return "Categoria";
+            case "products.detail.created":
+                return "Produto inclu\u00eddo com o c\u00f3digo {sku}.";
+            case "products.detail.noLevels":
+                return "Sem estoque registrado.";
+            case "products.detail.saved":
+                return "Altera\u00e7\u00f5es gravadas.";
+            case "products.detail.tabs.stock":
+                return "Estoque por unidade";
+            case "products.detail.tagsHint":
+                return "Separadas por v\u00edrgula (caes, premium).";
+            case "products.import.notFinished":
+                return "A importa\u00e7\u00e3o n\u00e3o terminou.";
+            case "products.import.templateFile":
+                return "modelo-produtos.csv";
+            case "products.list.pageSize":
+                return "Linhas por p\u00e1gina";
+            case "products.list.removeFilter":
+                return "Tirar o filtro {label}";
+            case "products.list.suggestionName":
+                return "Nome";
+            case "products.stockFilters.ok":
+                return "Em dia";
+            case "products.tags.filhote":
+                return "Filhote";
+            case "products.tags.natural":
+                return "Natural";
+            case "profiles.manager":
+                return "Gerente";
+            case "receipt.cancelled":
+                return "VENDA CANCELADA";
+            case "receipt.price":
+                return "Pre\u00e7o";
+            case "receipt.seller":
+                return "Vendedor: {name}";
+            case "receipt.total":
+                return "Total: {total}";
+            case "reports.count.people":
+                return "{count, plural, =1 {# pessoa} other {# pessoas}}";
+            case "reports.sales.methodsAria":
+                return "Vendas por forma de pagamento";
+            case "reports.tabs.sales":
+                return "Vendas";
+            case "reports.units.customers":
+                return "Tutores cadastrados";
+            case "reports.units.mapMetric":
+                return "M\u00e9trica do mapa";
+            case "reports.units.revenue":
+                return "Faturamento";
+            case "reports.units.state":
+                return "Estado";
+            case "sales.col.seller":
+                return "Vendedor";
+            case "sales.csv.total":
+                return "Total (R$)";
+            case "sales.detail.items":
+                return "Itens";
+            case "sales.detail.print":
+                return "Imprimir";
+            case "sales.exportCsv":
+                return "Exportar CSV";
+            case "sales.loading":
+                return "Carregando\u2026";
+            case "sales.status.paid":
+                return "Paga";
+            case "sales.summary":
+                return "{count, plural, =1 {# venda} other {# vendas}} \u00b7 {sum} recebidos";
+            case "schedule.action.pickedUp":
+                return "Entregar ao tutor";
+            case "schedule.bar.prevWeek":
+                return "Semana anterior";
+            case "schedule.bar.refresh":
+                return "Atualizar";
+            case "schedule.loadFailed":
+                return "N\u00e3o foi poss\u00edvel carregar a agenda.";
+            case "schedule.loading":
+                return "Carregando\u2026";
+            case "schedule.lodging.title":
+                return "Hospedagem";
+            case "schedule.new.loadingPets":
+                return "Carregando os pets\u2026";
+            case "schedule.new.services":
+                return "{count, plural, =1 {# servi\u00e7o} other {# servi\u00e7os}}";
+            case "schedule.new.steps.confirm":
+                return "Confirma\u00e7\u00e3o";
+            case "schedule.new.tooLong":
+                return "Texto longo demais.";
+            case "schedule.new.whoCustomer":
+                return "Quem \u00e9 o tutor?";
+            case "schedule.reminders":
+                return "Lembretes";
+            case "schedule.remindersPanel.empty":
+                return "Nada a confirmar.";
+            case "schedule.side.professional":
+                return "Profissional";
+            case "schedule.visit.notes":
+                return "Observa\u00e7\u00f5es";
+            case "schedule.visit.titleId":
+                return "Atendimento n\u00ba {id}";
+            case "sections.stock":
+                return "Estoque";
+            case "services.categories":
+                return "Categorias";
+            case "services.category.vaccination":
+                return "Vacina";
+            case "services.cellOf":
+                return "{label} de {name}";
+            case "services.discard":
+                return "Descartar";
+            case "services.form.category":
+                return "Categoria";
+            case "services.form.minutesError":
+                return "De 5 a 720 minutos.";
+            case "services.minutes":
+                return "{minutes} min";
+            case "services.minutesRange":
+                return "A dura\u00e7\u00e3o vai de 5 a 720 minutos.";
+            case "services.newService":
+                return "Novo servi\u00e7o";
+            case "services.sizes.xl":
+                return "Gigante";
+            case "settings.api.journalLabel":
+                return "{count, plural, =1 {# altera\u00e7\u00e3o guardada} other {{text} altera\u00e7\u00f5es guardadas}}";
+            case "settings.api.latencyLabel":
+                return "Respostas entre {min} e {max} ms";
+            case "settings.api.restore":
+                return "Restaurar";
+            case "settings.api.restoreAsk":
+                return "Restaurar os dados";
+            case "settings.appearance.reset":
+                return "Voltar ao padr\u00e3o";
+            case "settings.appearance.theme":
+                return "Tema";
+            case "settings.hours.weekdays.d2":
+                return "Ter\u00e7a";
+            case "settings.section.unit.label":
+                return "Dados da unidade";
+            case "settings.sectionsAria":
+                return "Se\u00e7\u00f5es";
+            case "settings.unit.city":
+                return "Cidade";
+            case "settings.unit.fallback":
+                return "Unidade {id}";
+            case "settings.unit.logoChosen":
+                return "Logo \"{name}\" escolhido. Na demonstra\u00e7\u00e3o, o logo n\u00e3o \u00e9 gravado.";
+            case "settings.unit.logoDrop":
+                return "Trocar logo (PNG ou SVG)";
+            case "settings.user.profile":
+                return "Perfil";
+            case "settings.user.titleNew":
+                return "Novo usu\u00e1rio";
+            case "settings.users.add":
+                return "Novo usu\u00e1rio";
+            case "settings.users.count":
+                return "{count, plural, =1 {# usu\u00e1rio} other {# usu\u00e1rios}}";
+            case "shell.expandMenu":
+                return "Abrir o menu";
+            case "shell.sections":
+                return "Se\u00e7\u00f5es";
+            case "shell.tour":
+                return "Tour";
+            case "stock.alertsOnly":
+                return "S\u00f3 com alerta";
+            case "stock.col.batch":
+                return "Lote";
+            case "stock.col.counted":
+                return "Contado";
+            case "stock.col.sku":
+                return "SKU";
+            case "stock.col.system":
+                return "Sistema";
+            case "stock.count":
+                return "Invent\u00e1rio";
+            case "stock.counting.divergences":
+                return "{count, plural, =1 {1 diverg\u00eancia} other {# diverg\u00eancias}}";
+            case "stock.groupings.category":
+                return "Categoria";
+            case "stock.groupings.supplier":
+                return "Fornecedor";
+            case "stock.kpiProducts":
+                return "produtos na unidade";
+            case "stock.movement.quantityCaption":
+                return "Quantidade";
+            case "stock.movement.recent":
+                return "\u00daltimos movimentos";
+            case "stock.movement.saving":
+                return "Gravando\u2026";
+            case "suppliers.detail.contactName":
+                return "Nome do contato";
+            case "suppliers.detail.delete":
+                return "Excluir";
+            case "suppliers.detail.discard":
+                return "Descartar";
+            case "suppliers.detail.leadRange":
+                return "De 0 a 120 dias.";
+            case "suppliers.detail.noOrders":
+                return "Nenhum pedido.";
+            case "suppliers.detail.saved":
+                return "Altera\u00e7\u00f5es gravadas.";
+            case "suppliers.list.loadFailed":
+                return "N\u00e3o foi poss\u00edvel carregar os fornecedores.";
+            case "suppliers.order.newOrder":
+                return "Novo pedido";
+            case "suppliers.order.send":
+                return "Enviar ao fornecedor";
+            case "suppliers.orderStatus.received":
+                return "Recebido";
+            case "tour.p6.a":
+                return "Em Configura\u00e7\u00f5es \u203a Apar\u00eancia, escolha o tema (claro ou escuro), a densidade, a fonte e o idioma dos componentes.";
+            default:
+                return null;
+            }
+        }
+    }
+
+    private static final class PtBr6 {
+
+        static String text(String key) {
+            switch (key) {
+            case "account.forgot":
+                return "Esqueci a senha";
+            case "account.sending":
+                return "Enviando\u2026";
+            case "account.signIn":
+                return "Entrar";
+            case "apiError.api.inProgress":
+                return "Este pedido ainda est\u00e1 sendo atendido. Tente de novo em instantes.";
+            case "apiError.api.methodNotAllowed":
+                return "O servidor n\u00e3o aceita este pedido desta forma.";
+            case "apiError.cash.draftSales":
+                return "{count, plural, =1 {H\u00e1 # venda em rascunho; finalize-a} other {H\u00e1 # vendas em rascunho; finalize-as}} ou envie \"force\": true.";
+            case "apiError.cash.registerNotFound":
+                return "Caixa inexistente.";
+            case "apiError.catalog.categoryIdsRepeated":
+                return "Ids de categoria repetidos.";
+            case "apiError.catalog.categoryNotLeaf":
+                return "Escolha uma categoria final (sem subcategorias).";
+            case "apiError.catalog.cycle":
+                return "Ciclo na \u00e1rvore de categorias ({name}).";
+            case "apiError.catalog.fileEmpty":
+                return "Arquivo vazio.";
+            case "apiError.catalog.priceEmpty":
+                return "Pre\u00e7o vazio.";
+            case "apiError.catalog.productNotFound":
+                return "Produto n\u00e3o encontrado.";
+            case "apiError.customer.cepNotFound":
+                return "O CEP n\u00e3o est\u00e1 nas faixas da rede.";
+            case "apiError.customer.cpfTaken":
+                return "J\u00e1 existe um tutor com este CPF.";
+            case "apiError.customer.customerInUse":
+                return "O tutor tem atendimentos ou compras registrados e n\u00e3o pode ser exclu\u00eddo.";
+            case "apiError.customer.invalidCep":
+                return "CEP deve ter 8 d\u00edgitos.";
+            case "apiError.customer.referrerMissing":
+                return "Quem indicou n\u00e3o existe.";
+            case "apiError.file.noFile":
+                return "Nenhum arquivo enviado.";
+            case "apiError.pet.customerMissing":
+                return "Tutor inexistente.";
+            case "apiError.pet.invalidSex":
+                return "O sexo \u00e9 macho ou f\u00eamea.";
+            case "apiError.pet.speciesMissing":
+                return "Esp\u00e9cie inexistente.";
+            case "apiError.pet.vetOnly":
+                return "S\u00f3 veterin\u00e1rios escrevem no prontu\u00e1rio.";
+            case "apiError.sale.cardDeclined":
+                return "Cart\u00e3o recusado pela operadora (simula\u00e7\u00e3o: valor terminado em 13 centavos).";
+            case "apiError.sale.customerMissing":
+                return "Cliente inexistente.";
+            case "apiError.sale.unitNotYours":
+                return "A unidade n\u00e3o \u00e9 uma das suas.";
+            case "apiError.service.serviceNotFound":
+                return "Servi\u00e7o n\u00e3o encontrado.";
+            case "apiError.session.invalidCredentials":
+                return "O usu\u00e1rio ou a senha est\u00e3o errados.";
+            case "apiError.stock.productNotFound":
+                return "Produto n\u00e3o encontrado.";
+            case "apiError.supplier.cnpjTaken":
+                return "J\u00e1 existe um fornecedor com este CNPJ.";
+            case "apiError.supplier.invalidContact":
+                return "Um contato tem nome de 1 a 60 letras.";
+            case "apiError.visit.invalidNotes":
+                return "Texto longo demais.";
+            case "apiError.visit.notWorking":
+                return "{professional} n\u00e3o trabalha nesta unidade em {date}.";
+            case "appearance.theme.system":
+                return "O do sistema";
+            case "breeds.loadFailed":
+                return "N\u00e3o foi poss\u00edvel carregar as ra\u00e7as.";
+            case "breeds.pets":
+                return "Pets cadastrados";
+            case "breeds.tooltip":
+                return "{name}: {pets} pets";
+            case "campaigns.editor.allUnits":
+                return "Todas as unidades";
+            case "campaigns.editor.body":
+                return "Corpo do e-mail";
+            case "campaigns.editor.calculating":
+                return "Calculando\u2026";
+            case "campaigns.editor.keep":
+                return "Manter";
+            case "campaigns.editor.marketing":
+                return "S\u00f3 quem aceita receber e-mail";
+            case "campaigns.editor.sampleHint":
+                return "Amostra do p\u00fablico. Marque quem recebe o envio de teste.";
+            case "campaigns.editor.sendTestHint":
+                return "Marque quem recebe o teste na aba P\u00fablico";
+            case "campaigns.list.empty":
+                return "Nenhuma campanha nesta situa\u00e7\u00e3o.";
+            case "campaigns.list.statusLabel":
+                return "Situa\u00e7\u00e3o";
+            case "campaigns.species.bird":
+                return "Aves";
+            case "campaigns.statusFilter.all":
+                return "Todas";
+            case "campaigns.statusFilter.sent":
+                return "Enviadas";
+            case "cash.cashSales":
+                return "Vendas em dinheiro";
+            case "cash.closeRegister":
+                return "Fechar o caixa";
+            case "cash.closing.clear":
+                return "Zerar contagem";
+            case "cash.closing.force":
+                return "Fechar mesmo assim.";
+            case "cash.closing.loading":
+                return "Carregando\u2026";
+            case "cash.closing.noRegister":
+                return "N\u00e3o h\u00e1 caixa aberto hoje nesta unidade: ele n\u00e3o foi aberto ou j\u00e1 foi fechado.";
+            case "cash.closing.surplus":
+                return "Sobra {amount} na gaveta.";
+            case "cash.col.status":
+                return "Situa\u00e7\u00e3o";
+            case "cash.difference":
+                return "Diferen\u00e7a";
+            case "cash.movement.topUp":
+                return "Suprimento";
+            case "cash.movement.withdrawal":
+                return "Sangria";
+            case "cash.openRegister":
+                return "Abrir o caixa";
+            case "cash.openingChange":
+                return "Abertura (troco)";
+            case "cash.openingRequired":
+                return "Informe o valor de abertura (o troco na gaveta).";
+            case "cash.status.noneThisDay":
+                return "Sem caixa neste dia";
+            case "cash.status.notOpenToday":
+                return "Caixa ainda n\u00e3o aberto hoje";
+            case "cash.steps.openCaption":
+                return "Abrir o caixa";
+            case "cash.withdrawal.kindSupply":
+                return "Suprimento (refor\u00e7o de troco)";
+            case "cash.withdrawals":
+                return "Sangrias";
+            case "common.brand":
+                return "Patas & Cia";
+            case "common.yes":
+                return "sim";
+            case "components.graph.linking":
+                return "Ligando\u2026";
+            case "components.rich.list":
+                return "Lista";
+            case "components.rich.orderedList":
+                return "Lista numerada";
+            case "components.ui.clear":
+                return "Limpar";
+            case "components.ui.noView":
+                return "N\u00e3o abriu:";
+            case "components.ui.pageOf":
+                return "P\u00e1gina {page} de {pages}";
+            case "components.ui.pagination":
+                return "Pagina\u00e7\u00e3o";
+            case "components.ui.previousMonth":
+                return "M\u00eas anterior";
+            case "components.ui.tooBig":
+                return "Grande demais: {files}.";
+            case "customers.columns.name":
+                return "Nome";
+            case "customers.form.emailInvalid":
+                return "E-mail na forma nome@dominio.com.";
+            case "customers.history.columns.date":
+                return "Data";
+            case "customers.history.gridAria":
+                return "Hist\u00f3rico";
+            case "customers.history.lastVisit":
+                return "\u00faltimo atendimento";
+            case "customers.history.methods.debit":
+                return "d\u00e9bito";
+            case "customers.history.sale":
+                return "Compra";
+            case "customers.history.saleStatus.draft":
+                return "Em aberto";
+            case "customers.history.spent":
+                return "em compras pagas";
+            case "customers.history.visitStatus.scheduled":
+                return "Agendado";
+            case "customers.history.visits":
+                return "atendimentos";
+            case "customers.list.allStatuses":
+                return "Todas as situa\u00e7\u00f5es";
+            case "customers.list.clearFilters":
+                return "Limpar filtros";
+            case "dashboard.alerts.lowStock":
+                return "{count, plural, =1 {# produto abaixo do m\u00ednimo} other {# produtos abaixo do m\u00ednimo}}";
+            case "dashboard.alerts.ok":
+                return "Estoque em ordem.";
+            case "dashboard.campaigns.carousel":
+                return "carrossel";
+            case "dashboard.campaigns.show":
+                return "Mostrar {title}";
+            case "dashboard.cards.products":
+                return "Mais vendidos";
+            case "dashboard.empty":
+                return "Nenhum cart\u00e3o no painel. Use \"Adicionar cart\u00e3o\".";
+            case "dashboard.products.hint":
+                return "{name}: {quantity} un. \u00b7 {money}";
+            case "dashboard.sales.hint":
+                return "{label}: {money} em {count, plural, =1 {# venda} other {# vendas}}";
+            case "dashboard.sales.today":
+                return "hoje, em {count} vendas";
+            case "dashboard.schedule.nothingMore":
+                return "Nada mais hoje.";
+            case "dashboard.schedule.occupancy":
+                return "ocupa\u00e7\u00e3o";
+            case "dashboard.title":
+                return "Painel";
+            case "error.signin.sessionEnded":
+                return "A sua sess\u00e3o terminou. Entre de novo para continuar.";
+            case "format.dateTime":
+                return "dd/MM/yyyy HH:mm";
+            case "format.decimalSeparator":
+                return ",";
+            case "pets.list.cards":
+                return "Cart\u00f5es";
+            case "pets.list.columns.detail":
+                return "Sexo e idade";
+            case "pets.list.grid":
+                return "Grade";
+            case "pets.list.speciesAria":
+                return "Esp\u00e9cie";
+            case "pets.notes.aria":
+                return "Anota\u00e7\u00e3o";
+            case "pets.notes.removeAttachment":
+                return "Remover {name}";
+            case "pets.notes.saving":
+                return "Gravando\u2026";
+            case "pets.notes.title":
+                return "Anota\u00e7\u00f5es";
+            case "pets.pedigree.loadFailed":
+                return "N\u00e3o foi poss\u00edvel carregar a genealogia. {reason}";
+            case "pets.pedigree.unknown":
+                return "Desconhecido";
+            case "pets.photos.remove":
+                return "Remover foto";
+            case "pets.record.newPet":
+                return "Novo pet";
+            case "pets.record.size":
+                return "porte {size}";
+            case "pets.record.tabs.medicalNotes":
+                return "Prontu\u00e1rio";
+            case "pets.species.cat":
+                return "Gato";
+            case "pets.species.reptile":
+                return "R\u00e9ptil";
+            case "pets.summary.labels.size":
+                return "Porte";
+            case "pets.summary.nextAt":
+                return "{name} em {date}";
+            case "pets.summary.noWeight":
+                return "sem pesagem";
+            case "pets.summary.photoOf":
+                return "Foto de {name}";
+            case "pets.vaccines.dateRequired":
+                return "Informe a data da aplica\u00e7\u00e3o.";
+            case "pets.vaccines.nameRequired":
+                return "Informe a vacina.";
+            case "pets.vaccines.save":
+                return "Salvar carteira";
+            case "pets.vaccines.status.dueSoon":
+                return "Dose pr\u00f3xima";
+            case "pets.weight.chartAria":
+                return "Evolu\u00e7\u00e3o do peso";
+            case "pets.weight.current":
+                return "Peso atual: ";
+            case "pets.weight.currentNone":
+                return "Sem pesagens";
+            case "pos.add":
+                return "P\u00f4r";
+            case "pos.cart":
+                return "Carrinho";
+            case "pos.col.subtotal":
+                return "Subtotal";
+            case "pos.discard":
+                return "Descartar";
+            case "pos.discardText":
+                return "Os itens do carrinho ser\u00e3o perdidos.";
+            case "pos.discardTitle":
+                return "Descartar a venda?";
+            case "pos.discounts":
+                return "Descontos";
+            case "pos.itemsCard":
+                return "Itens";
+            case "pos.payment.informReceived":
+                return "Informe o valor recebido.";
+            case "pos.payment.needsCustomer":
+                return "Venda fiado exige o cliente: identifique-o no PDV.";
+            case "pos.payment.upFront":
+                return "\u00c0 vista \u00b7 {total}";
+            case "pos.quantityOf":
+                return "Quantidade de {name}";
+            case "pos.receipt.newSale":
+                return "Nova venda";
+            case "pos.removeOf":
+                return "Tirar {name}";
+            case "pos.searchLabel":
+                return "Buscar produto ou servi\u00e7o (F2)";
+            case "pos.searchPlaceholder":
+                return "Nome, SKU\u2026";
+            case "pos.serviceDetail":
+                return "Servi\u00e7o \u00b7 {minutes} min \u00b7 porte {size}";
+            case "products.categories.hintChildren":
+                return "Tem subcategorias: exclua-as antes.";
+            case "products.categories.name":
+                return "Nome";
+            case "products.categories.relationsTitle":
+                return "Rela\u00e7\u00f5es";
+            case "products.col.batch":
+                return "Lote";
+            case "products.col.price":
+                return "Pre\u00e7o";
+            case "products.col.stock":
+                return "Estoque";
+            case "products.detail.checkFields":
+                return "Confira os campos destacados.";
+            case "products.detail.eanInvalid":
+                return "EAN-13 inv\u00e1lido (13 d\u00edgitos, com o verificador).";
+            case "products.detail.moneyPlaceholder":
+                return "0,00";
+            case "products.detail.sections":
+                return "Se\u00e7\u00f5es do produto";
+            case "products.detail.tabs.data":
+                return "Dados";
+            case "products.detail.tags":
+                return "Tags";
+            case "products.import.closeStops":
+                return "Fechar interrompe a importa\u00e7\u00e3o, e nada do que ela fez \u00e9 gravado.";
+            case "products.import.columns.cost":
+                return "em reais; vazio: 60% do pre\u00e7o";
+            case "products.import.drop":
+                return "Solte a planilha aqui, ou clique para escolher";
+            case "products.list.newProduct":
+                return "Novo produto";
+            case "products.list.perPage":
+                return "{count} por p\u00e1gina";
+            case "products.list.price":
+                return "Pre\u00e7o (R$)";
+            case "products.list.stock":
+                return "Estoque";
+            case "products.stockFilters.alert":
+                return "Com alerta (baixo ou zerado)";
+            case "products.stockFilters.outOfStock":
+                return "Zerado";
+            case "products.stockStatus.ok":
+                return "Em dia";
+            case "products.tags.adulto":
+                return "Adulto";
+            case "products.tags.caes":
+                return "C\u00e3es";
+            case "products.tags.hipoalergenico":
+                return "Hipoalerg\u00eanico";
+            case "products.tags.roedores":
+                return "Roedores";
+            case "profiles.cashier":
+                return "Caixa";
+            case "profiles.groomer":
+                return "Banho e tosa";
+            case "receipt.subtotal":
+                return "Subtotal";
+            case "reports.basket.hint":
+                return "Clique num produto para p\u00f4-lo no centro.";
+            case "reports.basket.together":
+                return "{name}: {count} vendas juntas";
+            case "reports.count.owners":
+                return "{count, plural, =1 {# tutor} other {# tutores}}";
+            case "reports.referrals.graphAria":
+                return "Grafo de indica\u00e7\u00f5es: {summary}";
+            case "reports.sales.count":
+                return "N\u00ba de vendas";
+            case "reports.sales.revenue":
+                return "Receita";
+            case "reports.services.revenueAria":
+                return "Receita de servi\u00e7os: {total}";
+            case "reports.services.weekly":
+                return "Atendimentos por semana";
+            case "reports.services.weeklyAria":
+                return "Atendimentos por semana e categoria";
+            case "reports.tabs.catalog":
+                return "Cat\u00e1logo";
+            case "reports.tabs.stock":
+                return "Estoque";
+            case "reports.tabs.top":
+                return "Mais vendidos";
+            case "reports.units.mapAria":
+                return "{metric} por estado";
+            case "reports.units.owners":
+                return "{count} tutores";
+            case "sales.col.item":
+                return "Item";
+            case "sales.col.subtotal":
+                return "Subtotal";
+            case "sales.csv.customer":
+                return "Cliente";
+            case "sales.csv.date":
+                return "Data";
+            case "sales.detail.backToSale":
+                return "Voltar \u00e0 venda";
+            case "sales.empty":
+                return "Nenhuma venda nesse per\u00edodo.";
+            case "sales.exportFailed":
+                return "N\u00e3o foi poss\u00edvel exportar: {message}";
+            case "sales.method.cash":
+                return "Dinheiro";
+            case "sales.method.onAccount":
+                return "Fiado";
+            case "sales.paymentLabel":
+                return "Pagamento";
+            case "sales.seller":
+                return "Vendedor";
+            case "schedule.bar.newVisit":
+                return "Novo agendamento";
+            case "schedule.bar.today":
+                return "Hoje";
+            case "schedule.bar.viewLabel":
+                return "Vis\u00e3o";
+            case "schedule.card.status":
+                return "Situa\u00e7\u00e3o de {pet}";
+            case "schedule.movedNote":
+                return "Remarcado de {from} para {to}.";
+            case "schedule.new.from":
+                return "A partir de";
+            case "schedule.new.next":
+                return "Avan\u00e7ar";
+            case "schedule.new.notes":
+                return "Observa\u00e7\u00f5es";
+            case "schedule.new.pet":
+                return "Pet";
+            case "schedule.new.slotsFailed":
+                return "N\u00e3o foi poss\u00edvel consultar os hor\u00e1rios.";
+            case "schedule.new.summary.pet":
+                return "Pet";
+            case "schedule.new.whichServices":
+                return "Quais servi\u00e7os?";
+            case "schedule.remindersCount":
+                return "Lembretes ({count})";
+            case "schedule.status.confirmed":
+                return "Confirmado";
+            case "schedule.team.receptionist":
+                return "hospedagem";
+            case "schedule.visit.customer":
+                return "tutor {name}";
+            case "schedule.visit.notFound":
+                return "O atendimento n\u00ba {id} n\u00e3o existe.";
+            case "schedule.visit.openFailed":
+                return "N\u00e3o foi poss\u00edvel abrir o atendimento ({message}).";
+            case "schedule.week.sameYear":
+                return "{d1} de {month1} a {d2} de {month2} de {year}";
+            case "sections.pets":
+                return "Pets";
+            case "services.adjustInvalid":
+                return "Informe um reajuste entre -50% e 100%.";
+            case "services.category.bath":
+                return "Banho";
+            case "services.colMinutes":
+                return "Dura\u00e7\u00e3o";
+            case "services.form.choose":
+                return "Escolha";
+            case "services.form.minutes":
+                return "Dura\u00e7\u00e3o (min)";
+            case "services.form.nameRequired":
+                return "Informe o nome.";
+            case "services.form.priceRequired":
+                return "Informe o pre\u00e7o.";
+            case "services.sizePrices.l":
+                return "Pre\u00e7o grande";
+            case "services.sizePrices.s":
+                return "Pre\u00e7o pequeno";
+            case "settings.api.failRate":
+                return "Taxa de falha";
+            case "settings.api.restored":
+                return "Dados restaurados (base gerada em {ms} ms). As telas abertas mostram os dados novos ao recarregar.";
+            case "settings.appearance.applied":
+                return "Apar\u00eancia aplicada. Ela fica guardada neste navegador.";
+            case "settings.hours.opens":
+                return "{day}: abre";
+            case "settings.hours.weekdays.d3":
+                return "Quarta";
+            case "settings.unit.goal":
+                return "Meta mensal (R$)";
+            case "settings.unit.state":
+                return "UF";
+            case "settings.user.keep":
+                return "Manter";
+            case "settings.user.passwordShort":
+                return "A senha precisa de 6 caracteres ou mais.";
+            case "settings.users.aria":
+                return "Usu\u00e1rios";
+            case "settings.users.login":
+                return "Usu\u00e1rio";
+            case "shell.signOut":
+                return "Sair";
+            case "stock.counting.category":
+                return "Categoria";
+            case "stock.counting.chooseCategory":
+                return "Escolha a categoria a contar.";
+            case "stock.counting.clear":
+                return "Limpar";
+            case "stock.groupBy":
+                return "Agrupar por";
+            case "stock.kpiAlerts":
+                return "abaixo do m\u00ednimo ou zerados";
+            case "stock.kpiZero":
+                return "zerados";
+            case "stock.movement.kinds.in":
+                return "Entrada";
+            case "stock.movement.loading":
+                return "Carregando\u2026";
+            case "stock.movement.quantityError":
+                return "Quantidade inteira maior que zero.";
+            case "suppliers.detail.data":
+                return "Dados";
+            case "suppliers.detail.email":
+                return "E-mail";
+            case "suppliers.detail.loading":
+                return "Carregando\u2026";
+            case "suppliers.detail.nameRequired":
+                return "Informe o nome.";
+            case "suppliers.detail.openFailed":
+                return "N\u00e3o foi poss\u00edvel abrir o fornecedor.";
+            case "suppliers.detail.summary":
+                return "{products, plural, =1 {1 produto} other {# produtos}} \u00b7 {open, plural, =1 {1 pedido em aberto} other {# pedidos em aberto}}";
+            case "suppliers.list.colProducts":
+                return "Produtos";
+            case "suppliers.newSupplier":
+                return "Novo fornecedor";
+            case "suppliers.order.draftSaved":
+                return "Rascunho gravado.";
+            case "suppliers.order.itemsGrid":
+                return "Itens do pedido";
+            case "suppliers.order.openFailed":
+                return "N\u00e3o foi poss\u00edvel abrir o pedido.";
+            case "suppliers.order.title":
+                return "Pedido de compra";
+            case "suppliers.order.titleOf":
+                return "Pedido de compra \u00b7 {name}";
+            case "tour.next":
+                return "Pr\u00f3ximo \u203a";
+            case "tour.p1.title":
+                return "Tudo da loja num lugar s\u00f3";
+            case "tour.p3.a":
+                return "A ficha do pet re\u00fane vacinas, prontu\u00e1rio, pesagens, fotos e genealogia. A do tutor, os pets e o hist\u00f3rico de compras.";
+            case "tour.p3.title":
+                return "Tutores e pets";
+            case "tour.p5.title":
+                return "Painel e relat\u00f3rios";
+            case "tour.p6.b":
+                return "Na API da demonstra\u00e7\u00e3o, simule lentid\u00e3o e falhas do servidor, ou volte aos dados originais.";
+            case "tour.pageOf":
+                return "{page} de {count}";
+            default:
+                return null;
+            }
+        }
     }
 
     /** The catalog's language for a tag: the exact one, else the first with the same language, else the default. */
@@ -6769,9 +12138,10 @@ public final class PetshopMessages {
 
     /** The text of {@code key} in the language of {@code tag}, its placeholders as they are. */
     public static String text(String tag, String key) {
-        String text = TEXTS.get(language(tag)).get(key);
-        if (text == null) {
-            text = TEXTS.get(DEFAULT_LANGUAGE).get(key);
+        String language = language(tag);
+        String text = find(language, key);
+        if (text == null && !language.equals(DEFAULT_LANGUAGE)) {
+            text = find(DEFAULT_LANGUAGE, key);
         }
         return text != null ? text : key;
     }

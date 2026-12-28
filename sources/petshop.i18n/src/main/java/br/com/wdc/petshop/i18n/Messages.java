@@ -858,6 +858,11 @@ public final class Messages {
         return Message.of(PetshopMessages.BREEDS_IN_SPECIES_VALUE, "share", share);
     }
 
+    /** Could not load the breeds. */
+    public static Message breedsLoadFailed() {
+        return Message.of(PetshopMessages.BREEDS_LOAD_FAILED);
+    }
+
     /** Loading breeds… */
     public static Message breedsLoading() {
         return Message.of(PetshopMessages.BREEDS_LOADING);
