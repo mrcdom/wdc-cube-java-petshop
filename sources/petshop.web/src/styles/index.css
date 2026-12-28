@@ -171,14 +171,24 @@ h3 {
     background-position: 150% 0;
   }
 }
+/* the connection is down: a shade over everything (the dialogs too), and above it only the notice */
 .page-connection {
   position: fixed;
-  inset: 0 0 auto;
-  z-index: 99;
+  inset: 0;
+  z-index: 1000;
   display: flex;
   justify-content: center;
+  align-items: flex-start;
 }
-.page-connection > div {
+.page-shade {
+  position: absolute;
+  inset: 0;
+  background: rgb(10 20 20 / 0.55);
+  backdrop-filter: grayscale(0.85) blur(1px);
+  cursor: not-allowed;
+}
+.page-connection-notice {
+  position: relative;
   display: flex;
   gap: 8px;
   padding: 6px 14px;

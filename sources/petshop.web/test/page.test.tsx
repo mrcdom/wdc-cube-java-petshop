@@ -44,6 +44,48 @@ describe("the page", () => {
     expect(link.tries).toBe(1)
   })
 
+  test("while the connection is down, the page is held under a shade: only the notice answers", async () => {
+    const { send } = recorder<BrowserEvents>()
+    const link = connection()
+    const [scope, setScope] = createStore<BrowserScope>({ contentViewId: "7a1c90e4b2d3:1" })
+    const host = draw(() => <BrowserScreen scope={scope} send={send} connection={link} draw={childViews().draw} />)
+    const content = host.querySelector("[data-vsid]") as HTMLElement
+    const shortcut = vi.fn()
+    window.addEventListener("keydown", shortcut)
+    const dialog = document.createElement("div")
+    try {
+      setScope((s) => {
+        s.error = { numAttempt: 1, delay: 2000 } as never
+      })
+      flush()
+      expect(host.querySelector(".page-shade")).not.toBeNull()
+      expect(content.closest("[inert]")).not.toBeNull()
+      // what a portal mounts meanwhile is held too
+      document.body.append(dialog)
+      await Promise.resolve()
+      expect(dialog.inert).toBe(true)
+      // a key reaches no shortcut of the page
+      document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "F2", bubbles: true }))
+      expect(shortcut).not.toHaveBeenCalled()
+      // the notice still answers
+      click(button(host, t("connection.retryNow")))
+      expect(link.tries).toBe(1)
+      // back: the page answers again
+      setScope((s) => {
+        delete s.error
+      })
+      flush()
+      expect(host.querySelector(".page-shade")).toBeNull()
+      expect(content.closest("[inert]")).toBeNull()
+      expect(dialog.inert).toBe(false)
+      document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "F2", bubbles: true }))
+      expect(shortcut).toHaveBeenCalledTimes(1)
+    } finally {
+      window.removeEventListener("keydown", shortcut)
+      dialog.remove()
+    }
+  })
+
   test("a wait of minutes is said in minutes; none left is now", () => {
     const { send } = recorder<BrowserEvents>()
     const [scope, setScope] = createStore<BrowserScope>({ error: { numAttempt: 60, delay: 120_000 } as never })

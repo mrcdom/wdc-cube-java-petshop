@@ -4,6 +4,7 @@ import bridge, { BrowserEmitter, type BrowserScope, type ViewProps } from "@root
 import { t } from "@root/i18n"
 import { Button, DialogFrame } from "@root/components/ui"
 import { type Draw, drawView } from "../draw"
+import { holdPage } from "./hold"
 
 /** The host's alert of an unexpected error: its argument, when present, is the cause's message. */
 const ALERT_UNEXPECTED_ERROR = -1
@@ -53,8 +54,13 @@ export function BrowserScreen(props: { scope: BrowserScope; send: BrowserEvents;
   )
 }
 
-/** The connection dropped: when the bridge tries again (`delay`, the milliseconds left), and a way to try now. */
+/**
+ * The connection dropped: the page is held under a shade, and only this notice answers: when the bridge tries again
+ * (`delay`, the milliseconds left), and a way to try now.
+ */
 function ConnectionNotice(props: { delay: number; connection: Connection }): Element {
+  let notice!: HTMLDivElement
+  onSettled(() => holdPage(notice))
   const left = () => Math.max(0, Math.ceil(props.delay / 1000))
   const when = () => {
     const seconds = left()
@@ -64,8 +70,9 @@ function ConnectionNotice(props: { delay: number; connection: Connection }): Ele
       : t("connection.reconnectingInSeconds", { seconds: String(seconds) })
   }
   return (
-    <div class="page-connection" role="status">
-      <div>
+    <div class="page-connection" ref={notice}>
+      <div class="page-shade" aria-hidden="true" />
+      <div class="page-connection-notice" role="status">
         <b>{t("connection.notConnected")}</b>
         <span>{when()}</span>
         <Show when={left() > 0}>
