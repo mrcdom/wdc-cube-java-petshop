@@ -45,9 +45,8 @@ only what is the pet shop's own.
   The rule `no-server-code` (enforcer) keeps the server's code out of a module that sets
   `petshop.serverCodeAllowed` to `false` (`petshop.design`, `petshop.i18n`; later the actions' contract and the
   presentation).
-- **An action's implementation** (`api.impl`, a package per subject; framework FR-26 and FR-27, pending):
-  - the action's members in one order: constants (`CONTRACT` last), the request, `Outcome`, the types it carries,
-    `Contract` last;
+- **An action's members** follow the framework's ADR 0119.
+- **An action's implementation** (`api.impl`, a package per subject; framework FR-27, pending):
   - what two or more of a subject's implementations share is a package-private support class, prefixed `Aux`
     (listed together, apart from the `XxxImpl`), of one role: `AuxXxxRows` (mapping, static), `AuxXxxFieldsReader`
     (what a write receives), `AuxXxxFilters` (what a query receives), `AuxXxxLookup` (find or `NOT_FOUND`), or `Aux`
