@@ -43,6 +43,8 @@
   }, {
     "name" : "task"
   }, {
+    "name" : "unit"
+  }, {
     "name" : "user"
   }, {
     "name" : "visit"
@@ -9163,6 +9165,225 @@
         }, { } ]
       }
     },
+    "/units/{unitId}" : {
+      "get" : {
+        "tags" : [ "unit" ],
+        "summary" : "A unit",
+        "operationId" : "UnitGet",
+        "parameters" : [ {
+          "name" : "unitId",
+          "in" : "path",
+          "description" : "The unit",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UnitDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`unit.UNIT_NOT_YOURS`: The unit is not one of the user's.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "`unit.UNIT_NOT_FOUND`: No such unit.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      },
+      "put" : {
+        "tags" : [ "unit" ],
+        "summary" : "Saves a unit (profile MANAGER)",
+        "operationId" : "UnitUpdate",
+        "parameters" : [ {
+          "name" : "unitId",
+          "in" : "path",
+          "description" : "The unit",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "description" : "What the save writes",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UnitFields"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UnitDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`unit.INVALID_NAME`: A unit's name has 2 to 40 letters.\n\n`unit.INVALID_GOAL`: A goal is not negative.\n\n`unit.INVALID_HOURS`: Each weekday is closed, or opens before it closes.\n\n`unit.INVALID_HOLIDAY`: A holiday is a day, YYYY-MM-DD.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`api.FORBIDDEN`: You may not do this.\n\n`unit.UNIT_NOT_YOURS`: The unit is not one of the user's.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "`unit.UNIT_NOT_FOUND`: No such unit.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "`api.IN_PROGRESS`: A copy of this request is still being carried out. Send it again later.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
     "/users" : {
       "get" : {
         "tags" : [ "user" ],
@@ -9192,6 +9413,415 @@
           },
           "401" : {
             "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      },
+      "post" : {
+        "tags" : [ "user" ],
+        "summary" : "Registers a user (profile MANAGER)",
+        "operationId" : "UserCreate",
+        "requestBody" : {
+          "description" : "What the save writes",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UserFields"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserRow"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`user.INVALID_LOGIN`: A login has 3 to 20 of a-z, 0-9, . _ and -.\n\n`user.INVALID_NAME`: A name has 3 to 60 letters.\n\n`user.INVALID_PROFILE`: No such profile.\n\n`user.INVALID_UNITS`: A user works in at least one unit.\n\n`user.INVALID_PASSWORD`: A password has 6 to 64 letters.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`api.FORBIDDEN`: You may not do this.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "`user.LOGIN_TAKEN`: Another user has the login.\n\n`api.IN_PROGRESS`: A copy of this request is still being carried out. Send it again later.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/users/{userId}" : {
+      "get" : {
+        "tags" : [ "user" ],
+        "summary" : "A user",
+        "operationId" : "UserGet",
+        "parameters" : [ {
+          "name" : "userId",
+          "in" : "path",
+          "description" : "The user",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserRow"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "`user.USER_NOT_FOUND`: No such user.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      },
+      "put" : {
+        "tags" : [ "user" ],
+        "summary" : "Saves a user",
+        "operationId" : "UserUpdate",
+        "parameters" : [ {
+          "name" : "userId",
+          "in" : "path",
+          "description" : "The user",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "description" : "What the save writes",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UserFields"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserRow"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`user.OWN_PROFILE`: Nobody changes their own profile.\n\n`user.INVALID_NAME`: A name has 3 to 60 letters.\n\n`user.INVALID_PROFILE`: No such profile.\n\n`user.INVALID_UNITS`: A user works in at least one unit.\n\n`user.INVALID_PASSWORD`: A password has 6 to 64 letters.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`user.NOT_YOURSELF`: Only a manager changes another user.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "`user.USER_NOT_FOUND`: No such user.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "`api.IN_PROGRESS`: A copy of this request is still being carried out. Send it again later.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      },
+      "delete" : {
+        "tags" : [ "user" ],
+        "summary" : "Deletes a user (profile MANAGER)",
+        "operationId" : "UserDelete",
+        "parameters" : [ {
+          "name" : "userId",
+          "in" : "path",
+          "description" : "The user",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Done; no answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`api.FORBIDDEN`: You may not do this.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "`user.USER_NOT_FOUND`: No such user.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "`user.DELETE_SELF`: Nobody deletes themselves.\n\n`user.HAS_VISITS`: The user has visits ahead.\n\n`api.IN_PROGRESS`: A copy of this request is still being carried out. Send it again later.",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -10884,6 +11514,25 @@
           }
         },
         "description" : "The day's figures, the month's goal, and the period's"
+      },
+      "DayHours" : {
+        "type" : "object",
+        "properties" : {
+          "weekday" : {
+            "type" : "integer",
+            "description" : "0 is Sunday",
+            "format" : "int32"
+          },
+          "opensAt" : {
+            "type" : "string",
+            "description" : "HH:MM; null when it is closed"
+          },
+          "closesAt" : {
+            "type" : "string",
+            "description" : "HH:MM; null when it is closed"
+          }
+        },
+        "description" : "A weekday's hours"
       },
       "Deleted" : {
         "type" : "object",
@@ -13360,6 +14009,77 @@
         },
         "description" : "How many customers a unit has"
       },
+      "UnitDetail" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "description" : "The unit's key",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "Its name"
+          },
+          "city" : {
+            "type" : "string",
+            "description" : "Its city"
+          },
+          "state" : {
+            "type" : "string",
+            "description" : "Its state's two letters"
+          },
+          "monthlyGoal" : {
+            "type" : "integer",
+            "description" : "Its sales goal for a month, in cents",
+            "format" : "int64"
+          },
+          "hours" : {
+            "type" : "array",
+            "description" : "Its hours, a weekday each from Sunday",
+            "items" : {
+              "$ref" : "#/components/schemas/DayHours"
+            }
+          },
+          "holidays" : {
+            "type" : "array",
+            "description" : "Its holidays, YYYY-MM-DD, in order",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "description" : "A unit of the chain, with its hours and holidays"
+      },
+      "UnitFields" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "description" : "Its name, 2 to 40 letters"
+          },
+          "monthlyGoal" : {
+            "type" : "integer",
+            "description" : "Its goal, in cents, not negative",
+            "format" : "int64"
+          },
+          "hours" : {
+            "type" : "array",
+            "description" : "Its hours: the seven weekdays, each closed or opening before it closes",
+            "items" : {
+              "$ref" : "#/components/schemas/DayHours"
+            }
+          },
+          "holidays" : {
+            "type" : "array",
+            "description" : "Its holidays, YYYY-MM-DD",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "description" : "What a unit's save writes: every field"
+      },
       "UnitSummary" : {
         "type" : "object",
         "properties" : {
@@ -13394,6 +14114,36 @@
           }
         },
         "description" : "Files to store"
+      },
+      "UserFields" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "description" : "Their name, 3 to 60 letters"
+          },
+          "login" : {
+            "type" : "string",
+            "description" : "What they sign in with, 3 to 20 of a-z, 0-9, . _ -: a new user's only"
+          },
+          "profile" : {
+            "type" : "string",
+            "description" : "MANAGER, RECEPTIONIST, VETERINARIAN, GROOMER or CASHIER"
+          },
+          "unitIds" : {
+            "type" : "array",
+            "description" : "The units they work in: at least one",
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          },
+          "password" : {
+            "type" : "string",
+            "description" : "A new password, 6 to 64 letters; null keeps it (a new user's, the demonstration's)"
+          }
+        },
+        "description" : "What a user's save writes"
       },
       "UserName" : {
         "type" : "object",

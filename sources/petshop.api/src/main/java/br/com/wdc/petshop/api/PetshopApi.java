@@ -87,7 +87,13 @@ import br.com.wdc.petshop.api.supplier.SupplierDelete;
 import br.com.wdc.petshop.api.supplier.SupplierGet;
 import br.com.wdc.petshop.api.supplier.SupplierQuery;
 import br.com.wdc.petshop.api.supplier.SupplierUpdate;
+import br.com.wdc.petshop.api.unit.UnitGet;
+import br.com.wdc.petshop.api.unit.UnitUpdate;
+import br.com.wdc.petshop.api.user.UserCreate;
+import br.com.wdc.petshop.api.user.UserDelete;
+import br.com.wdc.petshop.api.user.UserGet;
 import br.com.wdc.petshop.api.user.UserQuery;
+import br.com.wdc.petshop.api.user.UserUpdate;
 import br.com.wdc.petshop.api.visit.FreeSlotQuery;
 import br.com.wdc.petshop.api.visit.OpeningHoursQuery;
 import br.com.wdc.petshop.api.visit.VisitCreate;
@@ -188,7 +194,13 @@ public final class PetshopApi {
             CampaignCreate.CONTRACT,
             CampaignUpdate.CONTRACT,
             CampaignDelete.CONTRACT,
-            CampaignAudience.CONTRACT), SessionApi.ALL.stream())
+            CampaignAudience.CONTRACT,
+            UnitGet.CONTRACT,
+            UnitUpdate.CONTRACT,
+            UserGet.CONTRACT,
+            UserCreate.CONTRACT,
+            UserUpdate.CONTRACT,
+            UserDelete.CONTRACT), SessionApi.ALL.stream())
             .<ActionContract<?, ?, ?>>map(contract -> contract)
             .toList();
 

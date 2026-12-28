@@ -162,6 +162,23 @@ public final class PetshopMessages {
     public static final String API_ERROR_SUPPLIER_SUPPLIER_IN_USE = "apiError.supplier.supplierInUse";
     public static final String API_ERROR_SUPPLIER_SUPPLIER_NOT_FOUND = "apiError.supplier.supplierNotFound";
     public static final String API_ERROR_SUPPLIER_UNIT_MISSING = "apiError.supplier.unitMissing";
+    public static final String API_ERROR_UNIT_INVALID_GOAL = "apiError.unit.invalidGoal";
+    public static final String API_ERROR_UNIT_INVALID_HOLIDAY = "apiError.unit.invalidHoliday";
+    public static final String API_ERROR_UNIT_INVALID_HOURS = "apiError.unit.invalidHours";
+    public static final String API_ERROR_UNIT_INVALID_NAME = "apiError.unit.invalidName";
+    public static final String API_ERROR_UNIT_UNIT_NOT_FOUND = "apiError.unit.unitNotFound";
+    public static final String API_ERROR_UNIT_UNIT_NOT_YOURS = "apiError.unit.unitNotYours";
+    public static final String API_ERROR_USER_DELETE_SELF = "apiError.user.deleteSelf";
+    public static final String API_ERROR_USER_HAS_VISITS = "apiError.user.hasVisits";
+    public static final String API_ERROR_USER_INVALID_LOGIN = "apiError.user.invalidLogin";
+    public static final String API_ERROR_USER_INVALID_NAME = "apiError.user.invalidName";
+    public static final String API_ERROR_USER_INVALID_PASSWORD = "apiError.user.invalidPassword";
+    public static final String API_ERROR_USER_INVALID_PROFILE = "apiError.user.invalidProfile";
+    public static final String API_ERROR_USER_INVALID_UNITS = "apiError.user.invalidUnits";
+    public static final String API_ERROR_USER_LOGIN_TAKEN = "apiError.user.loginTaken";
+    public static final String API_ERROR_USER_NOT_YOURSELF = "apiError.user.notYourself";
+    public static final String API_ERROR_USER_OWN_PROFILE = "apiError.user.ownProfile";
+    public static final String API_ERROR_USER_USER_NOT_FOUND = "apiError.user.userNotFound";
     public static final String API_ERROR_VISIT_CLOSED = "apiError.visit.closed";
     public static final String API_ERROR_VISIT_INVALID_NOTES = "apiError.visit.invalidNotes";
     public static final String API_ERROR_VISIT_INVALID_START = "apiError.visit.invalidStart";
@@ -1886,6 +1903,8 @@ public final class PetshopMessages {
                 return "Product does not exist.";
             case "apiError.supplier.supplierInUse":
                 return "The supplier has products or orders and cannot be deleted.";
+            case "apiError.user.invalidPassword":
+                return "A password has 6 to 64 characters.";
             case "apiError.visit.closed":
                 return "The store is closed on this day.";
             case "apiError.visit.outsideHours":
@@ -2894,6 +2913,12 @@ public final class PetshopMessages {
                 return "The order cannot go back to a previous status.";
             case "apiError.supplier.orderItems":
                 return "Only a draft can have its items changed.";
+            case "apiError.unit.unitNotYours":
+                return "This store is not one of yours.";
+            case "apiError.user.invalidLogin":
+                return "A login has 3 to 20 characters: a-z, 0-9, . _ and -.";
+            case "apiError.user.notYourself":
+                return "Only a manager changes another user.";
             case "apiError.visit.invalidStart":
                 return "Invalid start.";
             case "apiError.visit.mixedProfessionals":
@@ -3828,6 +3853,14 @@ public final class PetshopMessages {
                 return "Service does not exist.";
             case "apiError.supplier.cnpjInvalid":
                 return "Invalid CNPJ.";
+            case "apiError.unit.invalidGoal":
+                return "The goal cannot be negative.";
+            case "apiError.unit.unitNotFound":
+                return "Unit not found.";
+            case "apiError.user.invalidUnits":
+                return "Choose at least one store.";
+            case "apiError.user.loginTaken":
+                return "Another user already has the login {login}.";
             case "appearance.px":
                 return "{size} px";
             case "breeds.group":
@@ -4306,6 +4339,14 @@ public final class PetshopMessages {
                 return "Supplier does not exist.";
             case "apiError.supplier.unitMissing":
                 return "The store is not one of yours.";
+            case "apiError.unit.invalidHoliday":
+                return "A holiday is a valid date.";
+            case "apiError.unit.invalidName":
+                return "A store's name has 2 to 40 letters.";
+            case "apiError.user.invalidName":
+                return "A name has 3 to 60 letters.";
+            case "apiError.user.invalidProfile":
+                return "No such profile.";
             case "apiError.visit.invalidStatus":
                 return "Unknown status.";
             case "apiError.visit.notProvided":
@@ -4804,6 +4845,16 @@ public final class PetshopMessages {
                 return "A supplier with this CNPJ already exists.";
             case "apiError.supplier.invalidContact":
                 return "A contact has a name of 1 to 60 letters.";
+            case "apiError.unit.invalidHours":
+                return "Each day is closed, or opens before it closes.";
+            case "apiError.user.deleteSelf":
+                return "You cannot delete yourself.";
+            case "apiError.user.hasVisits":
+                return "This user has visits ahead.";
+            case "apiError.user.ownProfile":
+                return "Nobody changes their own profile.";
+            case "apiError.user.userNotFound":
+                return "User not found.";
             case "apiError.visit.invalidNotes":
                 return "Text too long.";
             case "apiError.visit.notWorking":
@@ -5340,6 +5391,8 @@ public final class PetshopMessages {
                 return "Prodotto inesistente.";
             case "apiError.supplier.supplierInUse":
                 return "Il fornitore ha prodotti o ordini e non pu\u00f2 essere eliminato.";
+            case "apiError.user.invalidPassword":
+                return "La password ha da 6 a 64 caratteri.";
             case "apiError.visit.closed":
                 return "Il negozio \u00e8 chiuso in questo giorno.";
             case "apiError.visit.outsideHours":
@@ -6348,6 +6401,12 @@ public final class PetshopMessages {
                 return "L\u2019ordine non pu\u00f2 tornare a uno stato precedente.";
             case "apiError.supplier.orderItems":
                 return "Solo la bozza pu\u00f2 avere gli articoli modificati.";
+            case "apiError.unit.unitNotYours":
+                return "Questo negozio non \u00e8 tra i tuoi.";
+            case "apiError.user.invalidLogin":
+                return "Il login ha da 3 a 20 caratteri: a-z, 0-9, . _ e -.";
+            case "apiError.user.notYourself":
+                return "Solo un responsabile modifica un altro utente.";
             case "apiError.visit.invalidStart":
                 return "Inizio non valido.";
             case "apiError.visit.mixedProfessionals":
@@ -7282,6 +7341,14 @@ public final class PetshopMessages {
                 return "Servizio inesistente.";
             case "apiError.supplier.cnpjInvalid":
                 return "CNPJ non valido.";
+            case "apiError.unit.invalidGoal":
+                return "L'obiettivo non pu\u00f2 essere negativo.";
+            case "apiError.unit.unitNotFound":
+                return "Negozio non trovato.";
+            case "apiError.user.invalidUnits":
+                return "Scegli almeno un negozio.";
+            case "apiError.user.loginTaken":
+                return "Un altro utente ha gi\u00e0 il login {login}.";
             case "appearance.px":
                 return "{size} px";
             case "breeds.group":
@@ -7760,6 +7827,14 @@ public final class PetshopMessages {
                 return "Fornitore inesistente.";
             case "apiError.supplier.unitMissing":
                 return "Il negozio non \u00e8 uno dei tuoi.";
+            case "apiError.unit.invalidHoliday":
+                return "Una festivit\u00e0 \u00e8 una data valida.";
+            case "apiError.unit.invalidName":
+                return "Il nome del negozio ha da 2 a 40 lettere.";
+            case "apiError.user.invalidName":
+                return "Il nome ha da 3 a 60 lettere.";
+            case "apiError.user.invalidProfile":
+                return "Profilo inesistente.";
             case "apiError.visit.invalidStatus":
                 return "Stato sconosciuto.";
             case "apiError.visit.notProvided":
@@ -8258,6 +8333,16 @@ public final class PetshopMessages {
                 return "Esiste gi\u00e0 un fornitore con questo CNPJ.";
             case "apiError.supplier.invalidContact":
                 return "Un contatto ha un nome da 1 a 60 lettere.";
+            case "apiError.unit.invalidHours":
+                return "Ogni giorno \u00e8 chiuso, o apre prima di chiudere.";
+            case "apiError.user.deleteSelf":
+                return "Non puoi eliminare te stesso.";
+            case "apiError.user.hasVisits":
+                return "Questo utente ha appuntamenti in programma.";
+            case "apiError.user.ownProfile":
+                return "Nessuno modifica il proprio profilo.";
+            case "apiError.user.userNotFound":
+                return "Utente non trovato.";
             case "apiError.visit.invalidNotes":
                 return "Testo troppo lungo.";
             case "apiError.visit.notWorking":
@@ -8794,6 +8879,8 @@ public final class PetshopMessages {
                 return "Produto inexistente.";
             case "apiError.supplier.supplierInUse":
                 return "O fornecedor tem produtos ou pedidos e n\u00e3o pode ser exclu\u00eddo.";
+            case "apiError.user.invalidPassword":
+                return "A senha tem de 6 a 64 caracteres.";
             case "apiError.visit.closed":
                 return "A unidade est\u00e1 fechada neste dia.";
             case "apiError.visit.outsideHours":
@@ -9802,6 +9889,12 @@ public final class PetshopMessages {
                 return "O pedido n\u00e3o pode voltar de situa\u00e7\u00e3o.";
             case "apiError.supplier.orderItems":
                 return "S\u00f3 o rascunho pode ter os itens alterados.";
+            case "apiError.unit.unitNotYours":
+                return "Esta unidade n\u00e3o \u00e9 uma das suas.";
+            case "apiError.user.invalidLogin":
+                return "O login tem de 3 a 20 caracteres: a-z, 0-9, . _ e -.";
+            case "apiError.user.notYourself":
+                return "S\u00f3 um gerente altera outro usu\u00e1rio.";
             case "apiError.visit.invalidStart":
                 return "In\u00edcio inv\u00e1lido.";
             case "apiError.visit.mixedProfessionals":
@@ -10736,6 +10829,14 @@ public final class PetshopMessages {
                 return "Servi\u00e7o inexistente.";
             case "apiError.supplier.cnpjInvalid":
                 return "CNPJ inv\u00e1lido.";
+            case "apiError.unit.invalidGoal":
+                return "A meta n\u00e3o pode ser negativa.";
+            case "apiError.unit.unitNotFound":
+                return "Unidade n\u00e3o encontrada.";
+            case "apiError.user.invalidUnits":
+                return "Escolha ao menos uma unidade.";
+            case "apiError.user.loginTaken":
+                return "Outro usu\u00e1rio j\u00e1 tem o login {login}.";
             case "appearance.px":
                 return "{size} px";
             case "breeds.group":
@@ -11214,6 +11315,14 @@ public final class PetshopMessages {
                 return "Fornecedor inexistente.";
             case "apiError.supplier.unitMissing":
                 return "A unidade n\u00e3o \u00e9 uma das suas.";
+            case "apiError.unit.invalidHoliday":
+                return "Um feriado \u00e9 uma data v\u00e1lida.";
+            case "apiError.unit.invalidName":
+                return "O nome da unidade tem de 2 a 40 letras.";
+            case "apiError.user.invalidName":
+                return "O nome tem de 3 a 60 letras.";
+            case "apiError.user.invalidProfile":
+                return "Perfil inexistente.";
             case "apiError.visit.invalidStatus":
                 return "Status desconhecido.";
             case "apiError.visit.notProvided":
@@ -11712,6 +11821,16 @@ public final class PetshopMessages {
                 return "J\u00e1 existe um fornecedor com este CNPJ.";
             case "apiError.supplier.invalidContact":
                 return "Um contato tem nome de 1 a 60 letras.";
+            case "apiError.unit.invalidHours":
+                return "Cada dia fica fechado ou abre antes de fechar.";
+            case "apiError.user.deleteSelf":
+                return "Voc\u00ea n\u00e3o pode excluir a si mesmo.";
+            case "apiError.user.hasVisits":
+                return "Este usu\u00e1rio tem atendimentos agendados.";
+            case "apiError.user.ownProfile":
+                return "Ningu\u00e9m altera o pr\u00f3prio perfil.";
+            case "apiError.user.userNotFound":
+                return "Usu\u00e1rio n\u00e3o encontrado.";
             case "apiError.visit.invalidNotes":
                 return "Texto longo demais.";
             case "apiError.visit.notWorking":

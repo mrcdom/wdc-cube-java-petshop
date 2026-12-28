@@ -152,6 +152,23 @@ export type MessageKey =
   | "apiError.supplier.supplierInUse"
   | "apiError.supplier.supplierNotFound"
   | "apiError.supplier.unitMissing"
+  | "apiError.unit.invalidGoal"
+  | "apiError.unit.invalidHoliday"
+  | "apiError.unit.invalidHours"
+  | "apiError.unit.invalidName"
+  | "apiError.unit.unitNotFound"
+  | "apiError.unit.unitNotYours"
+  | "apiError.user.deleteSelf"
+  | "apiError.user.hasVisits"
+  | "apiError.user.invalidLogin"
+  | "apiError.user.invalidName"
+  | "apiError.user.invalidPassword"
+  | "apiError.user.invalidProfile"
+  | "apiError.user.invalidUnits"
+  | "apiError.user.loginTaken"
+  | "apiError.user.notYourself"
+  | "apiError.user.ownProfile"
+  | "apiError.user.userNotFound"
   | "apiError.visit.closed"
   | "apiError.visit.invalidNotes"
   | "apiError.visit.invalidStart"
@@ -1856,6 +1873,23 @@ const TEXTS: Partial<Record<Language, Record<string, string>>> = {
     "apiError.supplier.supplierInUse": "The supplier has products or orders and cannot be deleted.",
     "apiError.supplier.supplierNotFound": "Supplier does not exist.",
     "apiError.supplier.unitMissing": "The store is not one of yours.",
+    "apiError.unit.invalidGoal": "The goal cannot be negative.",
+    "apiError.unit.invalidHoliday": "A holiday is a valid date.",
+    "apiError.unit.invalidHours": "Each day is closed, or opens before it closes.",
+    "apiError.unit.invalidName": "A store's name has 2 to 40 letters.",
+    "apiError.unit.unitNotFound": "Unit not found.",
+    "apiError.unit.unitNotYours": "This store is not one of yours.",
+    "apiError.user.deleteSelf": "You cannot delete yourself.",
+    "apiError.user.hasVisits": "This user has visits ahead.",
+    "apiError.user.invalidLogin": "A login has 3 to 20 characters: a-z, 0-9, . _ and -.",
+    "apiError.user.invalidName": "A name has 3 to 60 letters.",
+    "apiError.user.invalidPassword": "A password has 6 to 64 characters.",
+    "apiError.user.invalidProfile": "No such profile.",
+    "apiError.user.invalidUnits": "Choose at least one store.",
+    "apiError.user.loginTaken": "Another user already has the login {login}.",
+    "apiError.user.notYourself": "Only a manager changes another user.",
+    "apiError.user.ownProfile": "Nobody changes their own profile.",
+    "apiError.user.userNotFound": "User not found.",
     "apiError.visit.closed": "The store is closed on this day.",
     "apiError.visit.invalidNotes": "Text too long.",
     "apiError.visit.invalidStart": "Invalid start.",

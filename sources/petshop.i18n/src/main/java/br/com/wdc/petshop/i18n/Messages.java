@@ -728,6 +728,91 @@ public final class Messages {
         return Message.of(PetshopMessages.API_ERROR_SUPPLIER_UNIT_MISSING);
     }
 
+    /** The goal cannot be negative. */
+    public static Message apiErrorUnitInvalidGoal() {
+        return Message.of(PetshopMessages.API_ERROR_UNIT_INVALID_GOAL);
+    }
+
+    /** A holiday is a valid date. */
+    public static Message apiErrorUnitInvalidHoliday() {
+        return Message.of(PetshopMessages.API_ERROR_UNIT_INVALID_HOLIDAY);
+    }
+
+    /** Each day is closed, or opens before it closes. */
+    public static Message apiErrorUnitInvalidHours() {
+        return Message.of(PetshopMessages.API_ERROR_UNIT_INVALID_HOURS);
+    }
+
+    /** A store's name has 2 to 40 letters. */
+    public static Message apiErrorUnitInvalidName() {
+        return Message.of(PetshopMessages.API_ERROR_UNIT_INVALID_NAME);
+    }
+
+    /** Unit not found. */
+    public static Message apiErrorUnitUnitNotFound() {
+        return Message.of(PetshopMessages.API_ERROR_UNIT_UNIT_NOT_FOUND);
+    }
+
+    /** This store is not one of yours. */
+    public static Message apiErrorUnitUnitNotYours() {
+        return Message.of(PetshopMessages.API_ERROR_UNIT_UNIT_NOT_YOURS);
+    }
+
+    /** You cannot delete yourself. */
+    public static Message apiErrorUserDeleteSelf() {
+        return Message.of(PetshopMessages.API_ERROR_USER_DELETE_SELF);
+    }
+
+    /** This user has visits ahead. */
+    public static Message apiErrorUserHasVisits() {
+        return Message.of(PetshopMessages.API_ERROR_USER_HAS_VISITS);
+    }
+
+    /** A login has 3 to 20 characters: a-z, 0-9, . _ and -. */
+    public static Message apiErrorUserInvalidLogin() {
+        return Message.of(PetshopMessages.API_ERROR_USER_INVALID_LOGIN);
+    }
+
+    /** A name has 3 to 60 letters. */
+    public static Message apiErrorUserInvalidName() {
+        return Message.of(PetshopMessages.API_ERROR_USER_INVALID_NAME);
+    }
+
+    /** A password has 6 to 64 characters. */
+    public static Message apiErrorUserInvalidPassword() {
+        return Message.of(PetshopMessages.API_ERROR_USER_INVALID_PASSWORD);
+    }
+
+    /** No such profile. */
+    public static Message apiErrorUserInvalidProfile() {
+        return Message.of(PetshopMessages.API_ERROR_USER_INVALID_PROFILE);
+    }
+
+    /** Choose at least one store. */
+    public static Message apiErrorUserInvalidUnits() {
+        return Message.of(PetshopMessages.API_ERROR_USER_INVALID_UNITS);
+    }
+
+    /** Another user already has the login &#123;login&#125;. */
+    public static Message apiErrorUserLoginTaken(Object login) {
+        return Message.of(PetshopMessages.API_ERROR_USER_LOGIN_TAKEN, "login", login);
+    }
+
+    /** Only a manager changes another user. */
+    public static Message apiErrorUserNotYourself() {
+        return Message.of(PetshopMessages.API_ERROR_USER_NOT_YOURSELF);
+    }
+
+    /** Nobody changes their own profile. */
+    public static Message apiErrorUserOwnProfile() {
+        return Message.of(PetshopMessages.API_ERROR_USER_OWN_PROFILE);
+    }
+
+    /** User not found. */
+    public static Message apiErrorUserUserNotFound() {
+        return Message.of(PetshopMessages.API_ERROR_USER_USER_NOT_FOUND);
+    }
+
     /** The store is closed on this day. */
     public static Message apiErrorVisitClosed() {
         return Message.of(PetshopMessages.API_ERROR_VISIT_CLOSED);
