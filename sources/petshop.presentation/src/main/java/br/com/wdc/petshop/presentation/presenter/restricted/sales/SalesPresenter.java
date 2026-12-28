@@ -3,6 +3,7 @@ package br.com.wdc.petshop.presentation.presenter.restricted.sales;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.cube.AbstractCubePresenter;
@@ -13,9 +14,11 @@ import br.com.wdc.petshop.api.sale.SaleExport;
 import br.com.wdc.petshop.api.sale.SaleQuery;
 import br.com.wdc.petshop.api.sale.SaleQuery.SalesPage;
 import br.com.wdc.petshop.api.sale.SaleStructs;
+import br.com.wdc.petshop.api.sale.SaleStructs.PaymentMethod;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleSummary;
 import br.com.wdc.petshop.api.user.UserQuery;
 import br.com.wdc.petshop.api.user.UserQuery.UserRow;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.i18n.PetshopMessages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
@@ -39,7 +42,7 @@ public class SalesPresenter extends AbstractCubePresenter<PetshopApplication, Sa
     public static final int PAGE_SIZE = 25;
 
     /** The profiles that sell. */
-    public static final List<String> SELLER_PROFILES = List.of("MANAGER", "RECEPTIONIST", "CASHIER");
+    public static final Set<Profile> SELLER_PROFILES = SaleStructs.SELLERS;
 
     private final PeriodPickerPresenter picker;
 
@@ -76,7 +79,7 @@ public class SalesPresenter extends AbstractCubePresenter<PetshopApplication, Sa
         this.picker.setCaption(Messages.salesPeriod());
         var s = this.scope;
         s.periodPicker.set(this.picker.scope);
-        s.methods.set(SaleStructs.METHODS);
+        s.methods.set(List.of(PaymentMethod.values()));
         s.onSeller.bind(this::onSeller);
         s.onMethod.bind(this::onMethod);
         s.onSort.bind(this::onSort);
@@ -146,11 +149,10 @@ public class SalesPresenter extends AbstractCubePresenter<PetshopApplication, Sa
         }
     }
 
-    private void onMethod(String method) {
-        var chosen = SalesKeys.methodOf(method);
+    private void onMethod(PaymentMethod method) {
         var where = where();
-        if (!Objects.equals(chosen, where.method())) {
-            moveTo(new SalesWhere(where.period(), where.seller(), chosen, 1, where.sort()));
+        if (method != where.method()) {
+            moveTo(new SalesWhere(where.period(), where.seller(), method, 1, where.sort()));
         }
     }
 

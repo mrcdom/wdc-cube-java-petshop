@@ -9,6 +9,8 @@ import br.com.wdc.framework.cube.EventOf;
 import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
+import br.com.wdc.petshop.api.campaign.CampaignStructs.CampaignStatus;
+import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerSituation;
 import br.com.wdc.petshop.i18n.Message;
 import br.com.wdc.petshop.presentation.presenter.restricted.campaigns.CampaignsScope.UnitName;
 
@@ -34,7 +36,7 @@ public class CampaignEditorScope extends Scope {
     public final Prop<String> html = prop("");
 
     /** DRAFT, SCHEDULED or SENT: a sent one is read only. */
-    public final Prop<String> status = prop("DRAFT");
+    public final Prop<CampaignStatus> status = prop(CampaignStatus.DRAFT);
 
     public final Prop<Download> banner = prop();
 
@@ -43,7 +45,7 @@ public class CampaignEditorScope extends Scope {
 
     public final Prop<Long> unitId = prop();
 
-    public final Prop<String> situation = prop();
+    public final Prop<CustomerSituation> situation = prop();
 
     public final Prop<Boolean> marketing = prop(true);
 
@@ -82,7 +84,7 @@ public class CampaignEditorScope extends Scope {
     public final EventOf<Long> onUnit = eventOf(6, FormParam.asLong("p.unitId"));
 
     /** A situation; empty: any. */
-    public final EventOf<String> onSituation = eventOf(7, FormParam.asString("p.situation"));
+    public final EventOf<CustomerSituation> onSituation = eventOf(7, FormParam.asEnum("p.situation", CustomerSituation.class));
 
     /** 1: only who takes e-mail; 0: every one. */
     public final EventOf<Integer> onMarketing = eventOf(8, FormParam.asInt("p.on"));
@@ -112,14 +114,14 @@ public class CampaignEditorScope extends Scope {
         public String unitName;
 
         /** ACTIVE, INACTIVE or DEBTOR */
-        public String situation;
+        public CustomerSituation situation;
 
         public Integer petCount;
 
         public Recipient() {
         }
 
-        public Recipient(Long id, String name, String email, String unitName, String situation, Integer petCount) {
+        public Recipient(Long id, String name, String email, String unitName, CustomerSituation situation, Integer petCount) {
             this.id = id;
             this.name = name;
             this.email = email;

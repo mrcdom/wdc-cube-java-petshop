@@ -7,8 +7,10 @@ import java.util.Objects;
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
-import br.com.wdc.petshop.api.sale.SaleStructs;
+import br.com.wdc.petshop.api.impl.Codes;
+import br.com.wdc.petshop.api.pet.PetStructs;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleItemInput;
+import br.com.wdc.petshop.api.sale.SaleStructs;
 import br.com.wdc.petshop.domain.AnimalSize;
 import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.customer.Customer;
@@ -71,37 +73,31 @@ final class AuxSaleFieldsReader {
             if (quantity == null || quantity < 1 || quantity > MAX_QUANTITY) {
                 throw new InvalidRequestException("items: a quantity is 1 to " + MAX_QUANTITY);
             }
-            SaleItemKind kind;
-            int price;
-            switch (item.kind()) {
-            case "PRODUCT" -> {
-                kind = SaleItemKind.PRODUCT;
+            var kind = Codes.as(SaleItemKind.class, item.kind());
+            var before = current != null && index < current.size() ? current.get(index) : null;
+            var price = switch (kind) {
+            case PRODUCT -> {
                 var product = this.products.fetchById(item.refId(), new Product().withId(pv.i64)
                         .withPrice(pv.i32)
                         .withActive(pv.bool));
                 if (product == null || !Boolean.TRUE.equals(product.active())) {
                     throw new ApiException(SaleStructs.Error.PRODUCT_MISSING);
                 }
-                price = product.price() == null ? 0 : product.price();
+                yield product.price() == null ? 0 : product.price();
             }
-            case "SERVICE" -> {
-                kind = SaleItemKind.SERVICE;
+            case SERVICE -> {
                 var service = this.services.fetchById(item.refId(), new Service().withId(pv.i64)
                         .withPrices(pv.singletonList(new ServicePrice().withSize(AnimalSize.M)
                                 .withCents(pv.i32), null)));
                 if (service == null) {
                     throw new ApiException(SaleStructs.Error.SERVICE_MISSING);
                 }
-                var before = current != null && index < current.size() ? current.get(index) : null;
-                if (item.size() == null && before != null && before.kind() == SaleItemKind.SERVICE && Objects.equals(
-                        before.refId(), item.refId())) {
-                    price = before.price();
-                } else {
-                    price = priceOf(service, sizeOf(item.size()));
-                }
+                // no size asked, the same service at the same position: the price it had
+                var same = item.size() == null && before != null && before.kind() == SaleItemKind.SERVICE && Objects
+                        .equals(before.refId(), item.refId());
+                yield same ? before.price() : priceOf(service, sizeOf(item.size()));
             }
-            default -> throw new InvalidRequestException("items: a kind is PRODUCT or SERVICE");
-            }
+            };
             var discount = item.discount() == null ? 0 : item.discount();
             if (discount < 0) {
                 throw new InvalidRequestException("items: a discount is not negative");
@@ -125,15 +121,8 @@ final class AuxSaleFieldsReader {
                 .sum();
     }
 
-    private static AnimalSize sizeOf(String size) {
-        if (size == null) {
-            return AnimalSize.M;
-        }
-        try {
-            return AnimalSize.valueOf(size);
-        } catch (IllegalArgumentException wrong) {
-            throw new InvalidRequestException("items: a size is S, M, L or XL");
-        }
+    private static AnimalSize sizeOf(PetStructs.AnimalSize size) {
+        return size == null ? AnimalSize.M : Codes.as(AnimalSize.class, size);
     }
 
     private static int priceOf(Service service, AnimalSize size) {

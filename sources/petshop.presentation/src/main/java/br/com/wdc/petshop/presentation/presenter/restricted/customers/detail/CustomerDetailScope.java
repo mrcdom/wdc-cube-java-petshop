@@ -10,6 +10,7 @@ import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
 import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerRow;
+import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerSituation;
 import br.com.wdc.petshop.i18n.Message;
 
 /**
@@ -81,7 +82,7 @@ public class CustomerDetailScope extends Scope {
         public String createdAt;
 
         /** ACTIVE, INACTIVE or DEBTOR. */
-        public String situation;
+        public CustomerSituation situation;
 
         /** In cents: negative is a debt. */
         public Integer balance;

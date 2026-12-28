@@ -2,7 +2,7 @@ package br.com.wdc.petshop.presentation.presenter.restricted.stock.movement;
 
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.CubePlace;
-import br.com.wdc.petshop.api.stock.StockStructs;
+import br.com.wdc.petshop.api.stock.StockStructs.StockMovementKind;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.stock.StockKeys;
 
@@ -14,7 +14,7 @@ public class StockMovementKeys extends StockKeys {
     public static final CubePlace PLACE = StockKeys.PLACE.child("stock-movement", StockMovementPresenter::new);
 
     /** The kind when the address carries none: stays out of it. */
-    public static final String DEFAULT_KIND = "IN";
+    public static final StockMovementKind DEFAULT_KIND = StockMovementKind.IN;
 
     private static final class P {
         static final String PRODUCT = PREFIX + "-product";
@@ -41,18 +41,13 @@ public class StockMovementKeys extends StockKeys {
     }
 
     /** IN, OUT or ADJUSTMENT. */
-    public String kind() {
-        return kindOf(intent().getParameterAsString(P.KIND, null));
+    public StockMovementKind kind() {
+        var kind = codeOf(StockMovementKind.class, intent().getParameterAsString(P.KIND, null));
+        return kind == null ? DEFAULT_KIND : kind;
     }
 
-    public StockMovementKeys withKind(String kind) {
-        var chosen = kindOf(kind);
-        intent().setParameter(P.KIND, chosen.equals(DEFAULT_KIND) ? null : chosen);
+    public StockMovementKeys withKind(StockMovementKind kind) {
+        intent().setParameter(P.KIND, kind == null || kind == DEFAULT_KIND ? null : kind.name());
         return this;
-    }
-
-    /** A kind's code when it is one of {@link StockStructs#KINDS}; the default otherwise. */
-    public static String kindOf(String text) {
-        return text != null && StockStructs.KINDS.contains(text) ? text : DEFAULT_KIND;
     }
 }

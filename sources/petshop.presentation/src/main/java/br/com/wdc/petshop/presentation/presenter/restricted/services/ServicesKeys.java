@@ -3,6 +3,7 @@ package br.com.wdc.petshop.presentation.presenter.restricted.services;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.CubePlace;
 import br.com.wdc.petshop.api.service.ServiceStructs;
+import br.com.wdc.petshop.api.service.ServiceStructs.ServiceCategory;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 
@@ -38,12 +39,12 @@ public class ServicesKeys extends RestrictedKeys {
     }
 
     /** One of the services' categories ({@link ServiceStructs.ServiceRow#category}); {@code null}: every one. */
-    public String category() {
-        return categoryOf(intent().getParameterAsString(P.CATEGORY, null));
+    public ServiceCategory category() {
+        return codeOf(ServiceCategory.class, intent().getParameterAsString(P.CATEGORY, null));
     }
 
-    public ServicesKeys withCategory(String category) {
-        intent().setParameter(P.CATEGORY, categoryOf(category));
+    public ServicesKeys withCategory(ServiceCategory category) {
+        intent().setParameter(P.CATEGORY, category == null ? null : category.name());
         return this;
     }
 
@@ -55,10 +56,5 @@ public class ServicesKeys extends RestrictedKeys {
     public ServicesKeys withOwner(ServicesPresenter owner) {
         intent().setAttribute(A.OWNER, owner);
         return this;
-    }
-
-    /** A category's code when it is one of the services' categories; {@code null} otherwise. */
-    public static String categoryOf(String text) {
-        return text != null && ServicesPresenter.CATEGORIES.contains(text) ? text : null;
     }
 }

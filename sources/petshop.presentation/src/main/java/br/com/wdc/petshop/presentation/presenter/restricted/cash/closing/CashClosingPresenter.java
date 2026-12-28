@@ -13,6 +13,7 @@ import br.com.wdc.framework.cube.ScopeSlot;
 import br.com.wdc.petshop.api.cash.CashRegisterClose;
 import br.com.wdc.petshop.api.cash.CashRegisterClose.Closing;
 import br.com.wdc.petshop.api.cash.CashStructs;
+import br.com.wdc.petshop.api.cash.CashStructs.CashMovementKind;
 import br.com.wdc.petshop.api.cash.CashStructs.CashSummary;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
@@ -208,8 +209,8 @@ public class CashClosingPresenter extends AbstractCubePresenter<PetshopApplicati
         var register = this.register;
         s.opening.set(register.opening());
         s.cashSales.set(register.cashSales());
-        s.topUps.set(CashPresenter.totalOf(register, "TOP_UP"));
-        s.withdrawals.set(CashPresenter.totalOf(register, "WITHDRAWAL"));
+        s.topUps.set(CashPresenter.totalOf(register, CashMovementKind.TOP_UP));
+        s.withdrawals.set(CashPresenter.totalOf(register, CashMovementKind.WITHDRAWAL));
         s.expected.set(register.expected());
         s.methods.set(CashPresenter.methodsOf(register));
         showCounts(restored(this.app.clientSessionStore()

@@ -9,12 +9,10 @@ import static org.junit.Assert.assertTrue;
 
 import java.util.List;
 
-import org.junit.After;
-import org.junit.AfterClass;
-import org.junit.Before;
-import org.junit.BeforeClass;
-import org.junit.Test;
-
+import br.com.wdc.petshop.api.catalog.CatalogStructs.StockStatus;
+import br.com.wdc.petshop.api.pet.PetStructs.AnimalSize;
+import br.com.wdc.petshop.api.service.ServiceStructs.ServiceCategory;
+import br.com.wdc.petshop.api.stock.StockStructs.StockMovementKind;
 import br.com.wdc.petshop.presentation.component.productpicker.ProductPickerScope;
 import br.com.wdc.petshop.presentation.presenter.account.signin.SignInScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedScope;
@@ -29,6 +27,11 @@ import br.com.wdc.petshop.presentation.presenter.restricted.stock.count.StockCou
 import br.com.wdc.petshop.presentation.presenter.restricted.stock.count.StockCountScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.stock.movement.StockMovementKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.stock.movement.StockMovementScope;
+import org.junit.After;
+import org.junit.AfterClass;
+import org.junit.Before;
+import org.junit.BeforeClass;
+import org.junit.Test;
 
 /** The services' and the stock's sections, on a test host over a server of their own. */
 public class ServicesStockTest {
@@ -72,11 +75,11 @@ public class ServicesStockTest {
         assertEquals(all, table.tabs.get()
                 .get(0).count.intValue());
 
-        table.onCategory.run("BATH");
+        table.onCategory.run(ServiceCategory.BATH);
         assertEquals("services?sv-category=BATH", address());
         assertTrue(table.rows.get()
                 .stream()
-                .allMatch(row -> row.category.equals("BATH")));
+                .allMatch(row -> row.category == ServiceCategory.BATH));
         var row = table.rows.get()
                 .get(0);
 
@@ -96,11 +99,11 @@ public class ServicesStockTest {
         assertEquals(1, table.pendingServices.get()
                 .intValue());
 
-        table.onCategory.run("");
+        table.onCategory.run(null);
         assertEquals("services", address());
         assertEquals("the changes stay across the tabs", 2, table.pendingCount.get()
                 .intValue());
-        table.onCategory.run("BATH");
+        table.onCategory.run(ServiceCategory.BATH);
 
         table.onSyncAdjust.run("x");
         table.onAdjust.run();
@@ -152,14 +155,14 @@ public class ServicesStockTest {
         form.onSave.run();
         assertNotNull(form.nameError.get());
         assertNotNull(form.categoryError.get());
-        assertEquals(List.of("S", "M", "L", "XL"), form.priceErrors.get());
+        assertEquals(List.of(AnimalSize.S, AnimalSize.M, AnimalSize.L, AnimalSize.XL), form.priceErrors.get());
         form.onSyncName.run("Banho de ofurô");
-        form.onCategory.run("BATH");
+        form.onCategory.run(ServiceCategory.BATH);
         form.onSyncMinutes.run("4");
         assertNotNull(form.minutesError.get());
         form.onSyncMinutes.run("50");
         assertNull(form.minutesError.get());
-        for (var size : List.of("S", "M", "L", "XL")) {
+        for (var size : AnimalSize.values()) {
             form.onSyncPrice.run(size, "80,00");
         }
         form.onSave.run();
@@ -194,7 +197,7 @@ public class ServicesStockTest {
         assertEquals(stock.alertCount.get(), stock.total.get());
         assertTrue(stock.rows.get()
                 .stream()
-                .noneMatch(row -> row.status.equals("OK")));
+                .noneMatch(row -> row.status == StockStatus.OK));
         stock.onAlerts.run(0);
 
         stock.onSort.run("value:desc");
@@ -243,7 +246,7 @@ public class ServicesStockTest {
                 .findFirst()
                 .orElseThrow();
 
-        stock.onMove.run(row.productId, "OUT");
+        stock.onMove.run(row.productId, StockMovementKind.OUT);
         assertSame(StockMovementKeys.PLACE, this.app.lastPlace());
         assertEquals("stock-movement?em-product=" + row.productId + "&em-kind=OUT", address());
         var dialog = movement();
@@ -256,7 +259,7 @@ public class ServicesStockTest {
         assertFalse(dialog.canSave.get());
         dialog.onSyncQuantity.run("-1");
         assertNotNull("an outflow is positive", dialog.quantityError.get());
-        dialog.onKind.run("ADJUSTMENT");
+        dialog.onKind.run(StockMovementKind.ADJUSTMENT);
         assertEquals("stock-movement?em-product=" + row.productId + "&em-kind=ADJUSTMENT", address());
         assertNull(dialog.quantityError.get());
         assertEquals(row.quantity - 1, dialog.after.get()
@@ -283,7 +286,7 @@ public class ServicesStockTest {
         assertEquals("stock-movement?em-product=" + row.productId, address());
         assertEquals(row.quantity - 1, picking.current.get()
                 .intValue());
-        assertEquals("ADJUSTMENT", picking.recent.get()
+        assertEquals(StockMovementKind.ADJUSTMENT, picking.recent.get()
                 .get(0).kind);
         picking.onClose.run();
         assertEquals("stock", address());

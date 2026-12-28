@@ -16,6 +16,7 @@ import br.com.wdc.framework.api.JsonCodec;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleDetail;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
@@ -25,7 +26,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 public final class SaleCreate implements ApiAction<SaleCreate.Outcome> {
 
     /** Who may carry it out. */
-    public static final Set<String> ROLES = SaleStructs.SELLERS;
+    public static final Set<String> ROLES = Profile.roles(SaleStructs.SELLERS);
 
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();

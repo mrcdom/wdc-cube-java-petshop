@@ -12,6 +12,7 @@ import { formatCpf, formatMoney, formatNumber, formatPhone } from "@root/format"
 import { t, tm, type MessageKey } from "@root/i18n"
 import { segmentOf, situationLabel } from "./labels"
 import Sel from "./customers-sel"
+import { CustomerSituation } from "@root/generated/contract/br/com/wdc/petshop/api/customer/CustomerSituation"
 
 export type CustomerListEvents = Pick<
   CustomerListEmitter,
@@ -30,7 +31,7 @@ export type CustomerListEvents = Pick<
 export const SEARCH_DELAY = 400
 
 /** The situations, in the filter's order. */
-const SITUATIONS = ["ACTIVE", "INACTIVE", "DEBTOR"]
+const SITUATIONS = Object.values(CustomerSituation)
 
 /** "All" in a filter's choices. */
 const SITUATION_CLASSES: Record<string, string> = {
@@ -39,7 +40,7 @@ const SITUATION_CLASSES: Record<string, string> = {
   DEBTOR: Sel.situationDebtor,
 }
 
-const ALL = "*"
+const ALL = "*" as const
 
 /** A filter's label with its count, when known: "Active (1,204)". */
 function withCount(label: string, count: number | undefined): string {
@@ -155,7 +156,7 @@ export function CustomerListScreen(props: { scope: CustomerListState; send: Cust
           ariaLabel={t("customers.list.statusAria")}
           options={situationOptions()}
           value={s.situation ?? ALL}
-          onChange={(value) => send.onSituation(value === ALL ? "" : value)}
+          onChange={(value) => send.onSituation(value === ALL ? null : value)}
         />
         <Select
           ariaLabel={t("customers.list.unitAria")}

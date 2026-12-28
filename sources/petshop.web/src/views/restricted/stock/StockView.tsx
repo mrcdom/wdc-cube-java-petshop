@@ -11,6 +11,7 @@ import { t, tm } from "@root/i18n"
 import { gridSortOf, sortTextOf } from "../customers/CustomerListView"
 import { groupingLabel, kindLabel, quantity, statusClass, statusLabel } from "./labels"
 import Sel from "./stock-sel"
+import { StockMovementKind } from "@root/generated/contract/br/com/wdc/petshop/api/stock/StockMovementKind"
 
 export type StockEvents = Pick<
   StockEmitter,
@@ -21,10 +22,10 @@ export type StockEvents = Pick<
 export const SEARCH_DELAY = 300
 
 /** No grouping, among the groupings' choices. */
-const NONE = "*"
+const NONE = "*" as const
 
 /** The movements a row's menu offers. */
-const KINDS = ["IN", "OUT", "ADJUSTMENT"]
+const KINDS = Object.values(StockMovementKind)
 
 /** A line of the grid: a product, a group's heading, or the list's totals. */
 type Entry = { key: string; row?: Row; group?: Group; totals?: { count: number; quantity: number; shortage: number; value: number } }

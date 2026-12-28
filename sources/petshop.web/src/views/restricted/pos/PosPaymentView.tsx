@@ -92,7 +92,7 @@ export function PosPaymentScreen(props: { scope: PosPaymentState; send: PosPayme
             class={Sel.methods}
             label={t("pos.payment.method")}
             options={(s.methods ?? []).map((method) => ({ value: method, label: methodLabel(method) }))}
-            value={s.method ?? ""}
+            value={s.method}
             onChange={(value) => send.onMethod(value)}
             disabled={s.loading}
           />

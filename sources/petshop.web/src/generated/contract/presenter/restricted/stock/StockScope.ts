@@ -3,6 +3,7 @@ import bridge from "@root/bridge"
 import type { Row } from "./Row"
 import type { Group } from "./Group"
 import type { ScopeError } from "../../../br/com/wdc/framework/cube/ScopeError"
+import type { StockMovementKind } from "../../../br/com/wdc/petshop/api/stock/StockMovementKind"
 
 /** The unit's stock (StockPresenter): its figures (every product's), the list on the server, a page of it, grouped by category or supplier with each group's sums, or not, its alerts alone, its search and order (in the address), and the sums of what the list holds. The view words and formats what it draws. */
 export type StockState = {
@@ -67,7 +68,7 @@ export class StockEmitter {
     bridge.submit(vsid, 5)
   }
 
-  readonly onMove = (productId: number, kind: string): void => {
+  readonly onMove = (productId: number, kind: StockMovementKind | null): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.productId", productId)
     bridge.setFormField(vsid, "p.kind", kind)

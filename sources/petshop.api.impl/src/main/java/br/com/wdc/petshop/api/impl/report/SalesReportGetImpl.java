@@ -11,6 +11,7 @@ import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Blocks;
+import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.report.ReportStructs;
 import br.com.wdc.petshop.api.report.SalesReportGet;
 import br.com.wdc.petshop.api.report.SalesReportGet.MethodTotal;
@@ -18,6 +19,7 @@ import br.com.wdc.petshop.api.report.SalesReportGet.SalesDay;
 import br.com.wdc.petshop.api.report.SalesReportGet.SalesReport;
 import br.com.wdc.petshop.api.report.SalesReportGet.SellerTotal;
 import br.com.wdc.petshop.api.report.SalesReportGet.UnitColumn;
+import br.com.wdc.petshop.api.sale.SaleStructs;
 import br.com.wdc.petshop.domain.sale.PaymentMethod;
 import br.com.wdc.petshop.domain.sale.SaleRepository;
 import br.com.wdc.petshop.domain.unit.Unit;
@@ -76,8 +78,8 @@ public final class SalesReportGetImpl implements ApiImpl<SalesReportGet, SalesRe
         var names = sellerNames(List.copyOf(sellers.keySet()));
         return new SalesReport(units, List.copyOf(days), methods.entrySet()
                 .stream()
-                .map(each -> new MethodTotal(each.getKey()
-                        .name(), each.getValue()))
+                .map(each -> new MethodTotal(Codes.as(SaleStructs.PaymentMethod.class, each.getKey()), each
+                        .getValue()))
                 .toList(),
                 sellers.entrySet()
                         .stream()

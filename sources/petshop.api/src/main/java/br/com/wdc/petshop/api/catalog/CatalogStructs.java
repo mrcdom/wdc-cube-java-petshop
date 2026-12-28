@@ -6,8 +6,10 @@ import java.util.Set;
 import br.com.wdc.framework.api.ApiError;
 import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.JsonCodec;
+import br.com.wdc.framework.api.ParamType;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
@@ -17,19 +19,67 @@ import io.swagger.v3.oas.annotations.media.Schema;
 public final class CatalogStructs {
 
     /** Who registers products, imports them and changes the categories. */
-    public static final Set<String> WRITERS = Set.of("MANAGER");
-
-    /** The stock filters of the list: a status, or ALERT (low or out of stock). */
-    public static final List<String> STOCK_FILTERS = List.of("OK", "LOW", "OUT_OF_STOCK", "ALERT");
-
-    /** The relations of a category to another. */
-    public static final List<String> RELATION_KINDS = List.of("IS_A", "COMPATIBLE_WITH");
+    public static final Set<Profile> WRITERS = Set.of(Profile.MANAGER);
 
     /** How many suggestions the search box gets at most. */
     public static final int SUGGESTIONS_MAX = 8;
 
     /** The largest price or cost, in cents. */
     public static final int MAX_PRICE = 10_000_000;
+
+    /** The products a list keeps by their stock. */
+    @Schema(description = "The products a list keeps by their stock")
+    public enum StockFilter {
+
+        /** Above their minimum. */
+        OK,
+
+        /** At their minimum or below, some left. */
+        LOW,
+
+        /** None left. */
+        OUT_OF_STOCK,
+
+        /** Low or out of stock. */
+        ALERT;
+
+        public static final JsonCodec<StockFilter> CODEC = Codecs.enumOf(StockFilter::valueOf);
+
+        public static final ParamType<StockFilter> PARAM = ParamType.enumOf(values(), StockFilter::valueOf);
+    }
+
+    /** How a product's stock stands. */
+    @Schema(description = "How a product's stock stands")
+    public enum StockStatus {
+
+        /** Above its minimum. */
+        OK,
+
+        /** At its minimum or below. */
+        LOW,
+
+        /** None left. */
+        OUT_OF_STOCK;
+
+        public static final JsonCodec<StockStatus> CODEC = Codecs.enumOf(StockStatus::valueOf);
+
+        public static final ParamType<StockStatus> PARAM = ParamType.enumOf(values(), StockStatus::valueOf);
+    }
+
+    /** How two categories relate. */
+    @Schema(description = "How two categories relate")
+    public enum CategoryRelationKind {
+
+        /** The child is a kind of the parent: the tree. */
+        IS_A,
+
+        /** They go together. */
+        COMPATIBLE_WITH;
+
+        public static final JsonCodec<CategoryRelationKind> CODEC = Codecs.enumOf(CategoryRelationKind::valueOf);
+
+        public static final ParamType<CategoryRelationKind> PARAM = ParamType.enumOf(values(), CategoryRelationKind::valueOf);
+    }
 
     /** A price range the list's panel counts, in cents, both ends included. */
     public record PriceBucket(int min, int max) {
@@ -139,7 +189,6 @@ public final class CatalogStructs {
         }
     }
 
-
     /**
      * A product of the list, with its category, supplier and stock
      *
@@ -159,7 +208,7 @@ public final class CatalogStructs {
      * @param active whether it is sold
      * @param stock its stock at the unit asked for, or at every unit
      * @param minimum its minimum, likewise
-     * @param stockStatus OK, LOW or OUT_OF_STOCK, likewise
+     * @param stockStatus its stock's, likewise
      */
     @Schema(description = "A product of the list, with its category, supplier and stock")
     public record ProductRow(
@@ -179,7 +228,7 @@ public final class CatalogStructs {
             @Schema(description = "Whether it is sold") Boolean active,
             @Schema(description = "Its stock at the unit asked for, or at every unit") Integer stock,
             @Schema(description = "Its minimum, likewise") Integer minimum,
-            @Schema(description = "OK, LOW or OUT_OF_STOCK, likewise") String stockStatus) {
+            @Schema(description = "Its stock's, likewise") StockStatus stockStatus) {
 
         public static final JsonCodec<ProductRow> CODEC = new JsonCodec<>() {
             @Override
@@ -222,7 +271,7 @@ public final class CatalogStructs {
                 out.name("minimum");
                 Codecs.INT.write(out, value.minimum);
                 out.name("stockStatus");
-                Codecs.STRING.write(out, value.stockStatus);
+                StockStatus.CODEC.write(out, value.stockStatus);
                 out.endObject();
             }
 
@@ -247,7 +296,7 @@ public final class CatalogStructs {
                 Boolean active = null;
                 Integer stock = null;
                 Integer minimum = null;
-                String stockStatus = null;
+                StockStatus stockStatus = null;
                 in.beginObject();
                 while (in.hasNext()) {
                     switch (in.nextName()) {
@@ -267,7 +316,7 @@ public final class CatalogStructs {
                     case "active" -> active = Codecs.BOOLEAN.read(in);
                     case "stock" -> stock = Codecs.INT.read(in);
                     case "minimum" -> minimum = Codecs.INT.read(in);
-                    case "stockStatus" -> stockStatus = Codecs.STRING.read(in);
+                    case "stockStatus" -> stockStatus = StockStatus.CODEC.read(in);
                     default -> in.skipValue();
                     }
                 }
@@ -500,12 +549,12 @@ public final class CatalogStructs {
     /**
      * A relation of a category to another
      *
-     * @param kind IS_A or COMPATIBLE_WITH
+     * @param kind how they relate
      * @param targetId the other category
      */
     @Schema(description = "A relation of a category to another")
     public record Relation(
-            @Schema(description = "IS_A or COMPATIBLE_WITH") String kind,
+            @Schema(description = "How they relate") CategoryRelationKind kind,
             @Schema(description = "The other category") Long targetId) {
 
         public static final JsonCodec<Relation> CODEC = new JsonCodec<>() {
@@ -517,7 +566,7 @@ public final class CatalogStructs {
                 }
                 out.beginObject();
                 out.name("kind");
-                Codecs.STRING.write(out, value.kind);
+                CategoryRelationKind.CODEC.write(out, value.kind);
                 out.name("targetId");
                 Codecs.LONG.write(out, value.targetId);
                 out.endObject();
@@ -528,12 +577,12 @@ public final class CatalogStructs {
                 if (Codecs.isNull(in)) {
                     return null;
                 }
-                String kind = null;
+                CategoryRelationKind kind = null;
                 Long targetId = null;
                 in.beginObject();
                 while (in.hasNext()) {
                     switch (in.nextName()) {
-                    case "kind" -> kind = Codecs.STRING.read(in);
+                    case "kind" -> kind = CategoryRelationKind.CODEC.read(in);
                     case "targetId" -> targetId = Codecs.LONG.read(in);
                     default -> in.skipValue();
                     }
@@ -563,7 +612,7 @@ public final class CatalogStructs {
      * @param active whether it is sold
      * @param stock its stock at every unit
      * @param minimum its minimum at every unit
-     * @param stockStatus OK, LOW or OUT_OF_STOCK, at every unit
+     * @param stockStatus its stock, at every unit
      * @param levels its stock at each unit, by the unit's name
      */
     @Schema(description = "A product, with its category, supplier and stock at each unit")
@@ -584,7 +633,7 @@ public final class CatalogStructs {
             @Schema(description = "Whether it is sold") Boolean active,
             @Schema(description = "Its stock at every unit") Integer stock,
             @Schema(description = "Its minimum at every unit") Integer minimum,
-            @Schema(description = "OK, LOW or OUT_OF_STOCK, at every unit") String stockStatus,
+            @Schema(description = "Its stock, at every unit") StockStatus stockStatus,
             @Schema(description = "Its stock at each unit, by the unit's name") List<ProductLevel> levels) {
 
         public static final JsonCodec<ProductDetail> CODEC = new JsonCodec<>() {
@@ -628,7 +677,7 @@ public final class CatalogStructs {
                 out.name("minimum");
                 Codecs.INT.write(out, value.minimum);
                 out.name("stockStatus");
-                Codecs.STRING.write(out, value.stockStatus);
+                StockStatus.CODEC.write(out, value.stockStatus);
                 out.name("levels");
                 Codecs.listOf(ProductLevel.CODEC).write(out, value.levels);
                 out.endObject();
@@ -655,7 +704,7 @@ public final class CatalogStructs {
                 Boolean active = null;
                 Integer stock = null;
                 Integer minimum = null;
-                String stockStatus = null;
+                StockStatus stockStatus = null;
                 List<ProductLevel> levels = List.of();
                 in.beginObject();
                 while (in.hasNext()) {
@@ -676,7 +725,7 @@ public final class CatalogStructs {
                     case "active" -> active = Codecs.BOOLEAN.read(in);
                     case "stock" -> stock = Codecs.INT.read(in);
                     case "minimum" -> minimum = Codecs.INT.read(in);
-                    case "stockStatus" -> stockStatus = Codecs.STRING.read(in);
+                    case "stockStatus" -> stockStatus = StockStatus.CODEC.read(in);
                     case "levels" -> levels = Codecs.listOf(ProductLevel.CODEC).read(in);
                     default -> in.skipValue();
                     }
@@ -697,7 +746,7 @@ public final class CatalogStructs {
      * @param minimum its minimum
      * @param batch its batch; empty for none
      * @param expires when it expires, YYYY-MM-DD; null for never
-     * @param status OK, LOW or OUT_OF_STOCK
+     * @param status its stock there
      */
     @Schema(description = "A product's stock at a unit, with the unit's name")
     public record ProductLevel(
@@ -707,7 +756,7 @@ public final class CatalogStructs {
             @Schema(description = "Its minimum") Integer minimum,
             @Schema(description = "Its batch; empty for none") String batch,
             @Schema(description = "When it expires, YYYY-MM-DD; null for never") String expires,
-            @Schema(description = "OK, LOW or OUT_OF_STOCK") String status) {
+            @Schema(description = "Its stock there") StockStatus status) {
 
         public static final JsonCodec<ProductLevel> CODEC = new JsonCodec<>() {
             @Override
@@ -730,7 +779,7 @@ public final class CatalogStructs {
                 out.name("expires");
                 Codecs.STRING.write(out, value.expires);
                 out.name("status");
-                Codecs.STRING.write(out, value.status);
+                StockStatus.CODEC.write(out, value.status);
                 out.endObject();
             }
 
@@ -745,7 +794,7 @@ public final class CatalogStructs {
                 Integer minimum = null;
                 String batch = null;
                 String expires = null;
-                String status = null;
+                StockStatus status = null;
                 in.beginObject();
                 while (in.hasNext()) {
                     switch (in.nextName()) {
@@ -755,7 +804,7 @@ public final class CatalogStructs {
                     case "minimum" -> minimum = Codecs.INT.read(in);
                     case "batch" -> batch = Codecs.STRING.read(in);
                     case "expires" -> expires = Codecs.STRING.read(in);
-                    case "status" -> status = Codecs.STRING.read(in);
+                    case "status" -> status = StockStatus.CODEC.read(in);
                     default -> in.skipValue();
                     }
                 }

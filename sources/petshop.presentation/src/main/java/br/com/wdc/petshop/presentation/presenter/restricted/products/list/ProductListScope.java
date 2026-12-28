@@ -10,7 +10,8 @@ import br.com.wdc.framework.cube.EventOf2;
 import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
-import br.com.wdc.petshop.api.catalog.CatalogStructs;
+import br.com.wdc.petshop.api.catalog.CatalogStructs.StockFilter;
+import br.com.wdc.petshop.api.catalog.CatalogStructs.StockStatus;
 import br.com.wdc.petshop.i18n.Message;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.ProductsKeys;
 
@@ -53,10 +54,10 @@ public class ProductListScope extends Scope {
     public final Prop<Integer> priceCeiling = prop(ProductsKeys.PRICE_MAX);
 
     /** The stock filter in force; {@code null}: every product. */
-    public final Prop<String> stock = prop();
+    public final Prop<StockFilter> stock = prop();
 
     /** The stock filters, in their order. */
-    public final Prop<List<String>> stockFilters = prop(CatalogStructs.STOCK_FILTERS);
+    public final Prop<List<StockFilter>> stockFilters = prop(List.of(StockFilter.values()));
 
     /** The categories, for the tree. */
     public final Prop<List<CategoryOption>> categories = prop(List.of());
@@ -112,7 +113,7 @@ public class ProductListScope extends Scope {
     public final EventOf<Integer> onPriceBucket = eventOf(4, FormParam.asInt("p.index"));
 
     /** A stock filter; empty for none. */
-    public final EventOf<String> onStock = eventOf(5, FormParam.asString("p.stock"));
+    public final EventOf<StockFilter> onStock = eventOf(5, FormParam.asEnum("p.stock", StockFilter.class));
 
     /** Removes a filter in force: search, name, sku, category, price, stock or tag:code. */
     public final EventOf<String> onRemoveFilter = eventOf(6, FormParam.asString("p.filter"));
@@ -167,7 +168,7 @@ public class ProductListScope extends Scope {
         public Integer stock;
 
         /** OK, LOW or OUT_OF_STOCK */
-        public String stockStatus;
+        public StockStatus stockStatus;
 
         public Boolean active;
 
@@ -176,7 +177,7 @@ public class ProductListScope extends Scope {
         public Row() {
         }
 
-        public Row(Long id, String sku, String name, String categoryName, List<String> categoryPath, String supplierName, Integer price, Integer stock, String stockStatus, Boolean active, List<String> tags) {
+        public Row(Long id, String sku, String name, String categoryName, List<String> categoryPath, String supplierName, Integer price, Integer stock, StockStatus stockStatus, Boolean active, List<String> tags) {
             this.id = id;
             this.sku = sku;
             this.name = name;
@@ -275,14 +276,14 @@ public class ProductListScope extends Scope {
     public static final class StockCount {
 
         /** OK, LOW, OUT_OF_STOCK or ALERT */
-        public String status;
+        public StockFilter status;
 
         public Integer count;
 
         public StockCount() {
         }
 
-        public StockCount(String status, Integer count) {
+        public StockCount(StockFilter status, Integer count) {
             this.status = status;
             this.count = count;
         }

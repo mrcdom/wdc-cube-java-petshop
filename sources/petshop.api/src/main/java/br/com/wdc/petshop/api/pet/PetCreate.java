@@ -13,12 +13,13 @@ import br.com.wdc.framework.api.ApiTiming;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.petshop.api.pet.PetStructs.PetFields;
 import br.com.wdc.petshop.api.pet.PetStructs.PetRow;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 
 /** Registers a pet (profiles MANAGER, RECEPTIONIST or VETERINARIAN): with no photos; they come apart. */
 public final class PetCreate implements ApiAction<PetCreate.Outcome> {
 
     /** Who may carry it out. */
-    public static final Set<String> ROLES = PetStructs.WRITERS;
+    public static final Set<String> ROLES = Profile.roles(PetStructs.WRITERS);
 
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();

@@ -9,8 +9,9 @@ import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
 import br.com.wdc.petshop.api.cash.CashMovementCreate;
-import br.com.wdc.petshop.api.cash.CashStructs;
 import br.com.wdc.petshop.api.cash.CashStructs.CashSummary;
+import br.com.wdc.petshop.api.cash.CashStructs;
+import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
 import br.com.wdc.petshop.domain.cashregister.CashMovement;
 import br.com.wdc.petshop.domain.cashregister.CashMovementKind;
@@ -33,10 +34,10 @@ public final class CashMovementCreateImpl implements ApiImpl<CashMovementCreate,
             throw new ApiException(CashStructs.Error.ALREADY_CLOSED);
         }
         var fields = action.movement();
-        if (fields == null || fields.kind() == null || !CashStructs.MOVEMENT_KINDS.contains(fields.kind())) {
+        if (fields == null || fields.kind() == null) {
             throw new InvalidRequestException("kind: WITHDRAWAL or TOP_UP");
         }
-        var kind = CashMovementKind.valueOf(fields.kind());
+        var kind = Codes.as(CashMovementKind.class, fields.kind());
         var amount = fields.amount();
         if (amount == null || amount < 1 || amount > CashRegisterCreateImpl.MAX_AMOUNT) {
             throw new ApiException(CashStructs.Error.INVALID_AMOUNT);

@@ -7,11 +7,6 @@ import static org.junit.Assert.assertThrows;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.junit.After;
-import org.junit.AfterClass;
-import org.junit.BeforeClass;
-import org.junit.Test;
-
 import br.com.wdc.framework.api.ActionRunner;
 import br.com.wdc.framework.api.Api;
 import br.com.wdc.framework.api.ApiError;
@@ -27,9 +22,14 @@ import br.com.wdc.petshop.api.user.UserGet;
 import br.com.wdc.petshop.api.user.UserQuery;
 import br.com.wdc.petshop.api.user.UserQuery.UserRow;
 import br.com.wdc.petshop.api.user.UserStructs;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import br.com.wdc.petshop.api.user.UserStructs.UserFields;
 import br.com.wdc.petshop.api.user.UserUpdate;
 import br.com.wdc.petshop.presentation.presenter.account.signin.SignInScope;
+import org.junit.After;
+import org.junit.AfterClass;
+import org.junit.BeforeClass;
+import org.junit.Test;
 
 /** The settings' actions (subjects {@code unit} and {@code user}): a unit's save, the users' and their rules. */
 public class SettingsActionsTest {
@@ -138,43 +138,43 @@ public class SettingsActionsTest {
     public void aUser_registeredChangedAndDeleted_byTheRules() {
         var manager = as("ana", "petshop");
         var units = user(manager, "ana").unitIds();
-        var created = manager.run(new UserCreate().withFields(new UserFields("Fábio Nunes", "Fabio.N", "GROOMER",
+        var created = manager.run(new UserCreate().withFields(new UserFields("Fábio Nunes", "Fabio.N", Profile.GROOMER,
                 List.of(units.get(0), units.get(0)), null)))
                 .user();
         assertEquals("fabio.n", created.login());
         assertEquals(List.of(units.get(0)), created.unitIds());
         assertFails(UserStructs.Error.LOGIN_TAKEN, () -> manager.run(new UserCreate().withFields(new UserFields(
-                "Outro", "fabio.n", "GROOMER", List.of(units.get(0)), null))));
+                "Outro", "fabio.n", Profile.GROOMER, List.of(units.get(0)), null))));
         assertFails(UserStructs.Error.INVALID_LOGIN, () -> manager.run(new UserCreate().withFields(new UserFields(
-                "Outro Nome", "a b", "GROOMER", List.of(units.get(0)), null))));
+                "Outro Nome", "a b", Profile.GROOMER, List.of(units.get(0)), null))));
         assertFails(UserStructs.Error.INVALID_PROFILE, () -> manager.run(new UserCreate().withFields(new UserFields(
-                "Outro Nome", "outro", "BOSS", List.of(units.get(0)), null))));
+                "Outro Nome", "outro", null, List.of(units.get(0)), null))));
         assertFails(UserStructs.Error.INVALID_UNITS, () -> manager.run(new UserCreate().withFields(new UserFields(
-                "Outro Nome", "outro", "GROOMER", List.of(), null))));
+                "Outro Nome", "outro", Profile.GROOMER, List.of(), null))));
         assertFails(UserStructs.Error.INVALID_PASSWORD, () -> manager.run(new UserCreate().withFields(
-                new UserFields("Outro Nome", "outro", "GROOMER", List.of(units.get(0)), "123"))));
+                new UserFields("Outro Nome", "outro", Profile.GROOMER, List.of(units.get(0)), "123"))));
 
         // the manager changes anyone; nobody their own profile
         var changed = manager.run(new UserUpdate().withUserId(created.id())
-                .withFields(new UserFields("Fábio Nunes Lima", null, "CASHIER", units, "segredo1")))
+                .withFields(new UserFields("Fábio Nunes Lima", null, Profile.CASHIER, units, "segredo1")))
                 .user();
-        assertEquals("CASHIER", changed.profile());
+        assertEquals(Profile.CASHIER, changed.profile());
         assertEquals(units, changed.unitIds());
         var ana = user(manager, "ana");
         assertFails(UserStructs.Error.OWN_PROFILE, () -> manager.run(new UserUpdate().withUserId(ana.id())
-                .withFields(new UserFields(ana.name(), null, "CASHIER", ana.unitIds(), null))));
+                .withFields(new UserFields(ana.name(), null, Profile.CASHIER, ana.unitIds(), null))));
         assertFails(UserStructs.Error.DELETE_SELF, () -> manager.run(new UserDelete().withUserId(ana.id())));
 
         // the user, signed in with the new password: their own name; not another's, nor their profile
         var fabio = as("fabio.n", "segredo1");
         var self = fabio.run(new UserUpdate().withUserId(created.id())
-                .withFields(new UserFields("Fábio N. Lima", null, "MANAGER", List.of(), null)))
+                .withFields(new UserFields("Fábio N. Lima", null, Profile.MANAGER, List.of(), null)))
                 .user();
         assertEquals("Fábio N. Lima", self.name());
-        assertEquals("a cashier's profile and units stay", "CASHIER", self.profile());
+        assertEquals("a cashier's profile and units stay", Profile.CASHIER, self.profile());
         assertEquals(units, self.unitIds());
         assertFails(UserStructs.Error.NOT_YOURSELF, () -> fabio.run(new UserUpdate().withUserId(ana.id())
-                .withFields(new UserFields("Ana", null, "MANAGER", ana.unitIds(), null))));
+                .withFields(new UserFields("Ana", null, Profile.MANAGER, ana.unitIds(), null))));
         assertFails(Api.Error.FORBIDDEN, () -> fabio.run(new UserDelete().withUserId(ana.id())));
 
         // deleted, never with visits ahead

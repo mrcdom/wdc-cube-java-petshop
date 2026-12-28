@@ -4,6 +4,8 @@ import java.util.List;
 
 import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductRow;
+import br.com.wdc.petshop.api.catalog.CatalogStructs;
+import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.domain.category.Category;
 import br.com.wdc.petshop.domain.product.Product;
 import br.com.wdc.petshop.domain.product.ProductTag;
@@ -73,8 +75,8 @@ final class AuxProductRows {
                 product.supplier() == null ? ""
                         : text(product.supplier()
                                 .name()),
-                product.active(), stock, minimum, StockStatus.of(stock, minimum)
-                        .name());
+                product.active(), stock, minimum, Codes.as(CatalogStructs.StockStatus.class, StockStatus.of(stock,
+                        minimum)));
     }
 
     static String text(String value) {

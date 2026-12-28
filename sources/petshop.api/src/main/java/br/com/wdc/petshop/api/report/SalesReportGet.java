@@ -15,6 +15,7 @@ import br.com.wdc.framework.api.JsonCodec;
 import br.com.wdc.framework.api.ParamType;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
+import br.com.wdc.petshop.api.sale.SaleStructs.PaymentMethod;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
@@ -228,12 +229,12 @@ public final class SalesReportGet implements ApiAction<SalesReportGet.Outcome> {
     /**
      * A payment method's paid revenue
      *
-     * @param method CASH, CREDIT, DEBIT, PIX or BALANCE
+     * @param method the method
      * @param amount in cents
      */
     @Schema(description = "A payment method's paid revenue")
     public record MethodTotal(
-            @Schema(description = "CASH, CREDIT, DEBIT, PIX or BALANCE") String method,
+            @Schema(description = "The method") PaymentMethod method,
             @Schema(description = "In cents") Long amount) {
 
         public static final JsonCodec<MethodTotal> CODEC = new JsonCodec<>() {
@@ -245,7 +246,7 @@ public final class SalesReportGet implements ApiAction<SalesReportGet.Outcome> {
                 }
                 out.beginObject();
                 out.name("method");
-                Codecs.STRING.write(out, value.method);
+                PaymentMethod.CODEC.write(out, value.method);
                 out.name("amount");
                 Codecs.LONG.write(out, value.amount);
                 out.endObject();
@@ -256,12 +257,12 @@ public final class SalesReportGet implements ApiAction<SalesReportGet.Outcome> {
                 if (Codecs.isNull(in)) {
                     return null;
                 }
-                String method = null;
+                PaymentMethod method = null;
                 Long amount = null;
                 in.beginObject();
                 while (in.hasNext()) {
                     switch (in.nextName()) {
-                    case "method" -> method = Codecs.STRING.read(in);
+                    case "method" -> method = PaymentMethod.CODEC.read(in);
                     case "amount" -> amount = Codecs.LONG.read(in);
                     default -> in.skipValue();
                     }

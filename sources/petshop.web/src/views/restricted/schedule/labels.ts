@@ -3,6 +3,7 @@
 import { LANGUAGE, t, type MessageKey } from "@root/i18n"
 import { segmentOf } from "../customers/labels"
 import Sel from "./schedule-sel"
+import { VisitStatus } from "@root/generated/contract/br/com/wdc/petshop/api/visit/VisitStatus"
 
 function wordOf(prefix: string, code: string | undefined): string {
   if (!code) return ""
@@ -12,7 +13,7 @@ function wordOf(prefix: string, code: string | undefined): string {
 }
 
 /** The statuses, in the order a visit goes through them; or cancelled. */
-export const STATUSES = ["SCHEDULED", "CONFIRMED", "IN_PROGRESS", "READY", "PICKED_UP", "CANCELLED"] as const
+export const STATUSES = Object.values(VisitStatus)
 
 /** A status: "Booked", "In progress", … */
 export const statusLabel = (code: string | undefined) => wordOf("schedule.status", code)

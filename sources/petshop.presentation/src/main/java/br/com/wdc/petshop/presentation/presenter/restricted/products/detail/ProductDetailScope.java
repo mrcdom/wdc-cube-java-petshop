@@ -9,6 +9,7 @@ import br.com.wdc.framework.cube.EventOf;
 import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
+import br.com.wdc.petshop.api.catalog.CatalogStructs.StockStatus;
 import br.com.wdc.petshop.i18n.Message;
 
 /**
@@ -48,7 +49,7 @@ public class ProductDetailScope extends Scope {
     /** Its stock at every unit, and its status. */
     public final Prop<Integer> stockTotal = prop(0);
 
-    public final Prop<String> stockStatus = prop("OK");
+    public final Prop<StockStatus> stockStatus = prop(StockStatus.OK);
 
     public final Prop<String> name = prop("");
 
@@ -169,7 +170,7 @@ public class ProductDetailScope extends Scope {
         public Integer minimum;
 
         /** OK, LOW or OUT_OF_STOCK */
-        public String status;
+        public StockStatus status;
 
         /** Empty for none */
         public String batch;
@@ -180,7 +181,7 @@ public class ProductDetailScope extends Scope {
         public Level() {
         }
 
-        public Level(Long unitId, String unitName, Integer quantity, Integer minimum, String status, String batch, String expires) {
+        public Level(Long unitId, String unitName, Integer quantity, Integer minimum, StockStatus status, String batch, String expires) {
             this.unitId = unitId;
             this.unitName = unitName;
             this.quantity = quantity;

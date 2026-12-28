@@ -9,6 +9,8 @@ import br.com.wdc.framework.cube.EventOf;
 import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
+import br.com.wdc.petshop.api.pet.PetStructs.AnimalSize;
+import br.com.wdc.petshop.api.pet.PetStructs.Sex;
 import br.com.wdc.petshop.i18n.Message;
 
 /**
@@ -39,10 +41,10 @@ public class PetDataTabScope extends Scope {
     public final Prop<Boolean> loadingBreeds = prop(false);
 
     /** S, M, L or XL. */
-    public final Prop<String> size = prop("M");
+    public final Prop<AnimalSize> size = prop(AnimalSize.M);
 
     /** M or F. */
-    public final Prop<String> sex = prop("M");
+    public final Prop<Sex> sex = prop(Sex.M);
 
     public final Prop<String> coat = prop("");
 
@@ -81,9 +83,9 @@ public class PetDataTabScope extends Scope {
     /** The breed by its id; 0 for a mixed breed. */
     public final EventOf<Long> onSyncBreed = silentEventOf(3, FormParam.asLong("p.breedId"));
 
-    public final EventOf<String> onSyncSize = silentEventOf(4, FormParam.asString("p.size"));
+    public final EventOf<AnimalSize> onSyncSize = silentEventOf(4, FormParam.asEnum("p.size", AnimalSize.class));
 
-    public final EventOf<String> onSyncSex = silentEventOf(5, FormParam.asString("p.sex"));
+    public final EventOf<Sex> onSyncSex = silentEventOf(5, FormParam.asEnum("p.sex", Sex.class));
 
     public final EventOf<String> onSyncCoat = silentEventOf(6, FormParam.asString("p.coat"));
 

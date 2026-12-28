@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Currency;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
@@ -15,15 +16,16 @@ import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.commons.concurrent.ProgressSink;
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
+import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.impl.Pace;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
 import br.com.wdc.petshop.api.impl.cash.AuxCashLookup;
 import br.com.wdc.petshop.api.impl.stock.AuxStockMovement;
-import br.com.wdc.petshop.api.sale.PaymentAuthorize;
 import br.com.wdc.petshop.api.sale.PaymentAuthorize.Authorizing;
-import br.com.wdc.petshop.api.sale.SaleStructs;
+import br.com.wdc.petshop.api.sale.PaymentAuthorize;
 import br.com.wdc.petshop.api.sale.SaleStructs.Payment;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleDetail;
+import br.com.wdc.petshop.api.sale.SaleStructs;
 import br.com.wdc.petshop.domain.cashregister.CashRegister;
 import br.com.wdc.petshop.domain.customer.Customer;
 import br.com.wdc.petshop.domain.customer.CustomerRepository;
@@ -76,12 +78,10 @@ public final class PaymentAuthorizeImpl implements ApiImpl<PaymentAuthorize, Sal
                         : action.payments()
                                 .payments();
         for (var payment : asked) {
-            PaymentMethod method;
-            try {
-                method = PaymentMethod.valueOf(payment.method());
-            } catch (IllegalArgumentException | NullPointerException wrong) {
-                throw new InvalidRequestException("method: one of " + SaleStructs.METHODS);
+            if (payment.method() == null) {
+                throw new InvalidRequestException("method: one of " + List.of(SaleStructs.PaymentMethod.values()));
             }
+            var method = Codes.as(PaymentMethod.class, payment.method());
             var amount = payment.amount();
             if (amount == null || amount < 1) {
                 throw new InvalidRequestException("amount: at least 1 cent");

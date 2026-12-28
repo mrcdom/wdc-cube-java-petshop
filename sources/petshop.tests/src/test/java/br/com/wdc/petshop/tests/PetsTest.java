@@ -9,16 +9,12 @@ import static org.junit.Assert.assertTrue;
 
 import java.util.List;
 
-import org.junit.After;
-import org.junit.AfterClass;
-import org.junit.Before;
-import org.junit.BeforeClass;
-import org.junit.Test;
-
 import br.com.wdc.framework.cube.UndoProbe;
 import br.com.wdc.petshop.api.pet.PetDelete;
 import br.com.wdc.petshop.api.pet.PetGet;
 import br.com.wdc.petshop.api.pet.PetQuery;
+import br.com.wdc.petshop.api.pet.PetStructs.AnimalSize;
+import br.com.wdc.petshop.api.pet.PetStructs.Sex;
 import br.com.wdc.petshop.presentation.component.customerpicker.CustomerPickerScope;
 import br.com.wdc.petshop.presentation.presenter.account.signin.SignInScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedScope;
@@ -38,6 +34,11 @@ import br.com.wdc.petshop.presentation.presenter.restricted.pets.detail.PetDetai
 import br.com.wdc.petshop.presentation.presenter.restricted.pets.list.PetListKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.pets.list.PetListPresenter;
 import br.com.wdc.petshop.presentation.presenter.restricted.pets.list.PetListScope;
+import org.junit.After;
+import org.junit.AfterClass;
+import org.junit.Before;
+import org.junit.BeforeClass;
+import org.junit.Test;
 
 /** The pets' section and the pet record, in both its places, on a test host over a server of their own. */
 public class PetsTest {
@@ -86,11 +87,11 @@ public class PetsTest {
                 .toList());
 
         list.onSpecies.run("cat");
-        list.onSize.run("S");
+        list.onSize.run(AnimalSize.S);
         assertEquals("pets-list?pe-species=cat&pe-size=S", address());
         assertTrue(list.pets.get()
                 .stream()
-                .allMatch(pet -> "cat".equals(pet.speciesId) && "S".equals(pet.size)));
+                .allMatch(pet -> "cat".equals(pet.speciesId) && pet.size == AnimalSize.S));
         var shown = list.pets.get();
         list.onView.run("grid");
         assertEquals("pets-list?pe-species=cat&pe-size=S&pe-view=grid", address());
@@ -149,12 +150,12 @@ public class PetsTest {
         assertEquals("Pipoca", data.name.get());
         assertFalse(data.readOnly.get());
         data.onSyncName.run("Pipoca Doce");
-        data.onSyncSize.run("S");
+        data.onSyncSize.run(AnimalSize.S);
         assertTrue(data.dirty.get());
         data.onSave.run();
         assertEquals(0, data.error.code());
         assertEquals("Pipoca Doce", record.header.get().name);
-        assertEquals("S", record.header.get().size);
+        assertEquals(AnimalSize.S, record.header.get().size);
 
         data.onSyncBirth.run("2999-01-01");
         assertNotNull(data.birthError.get());
@@ -407,7 +408,7 @@ public class PetsTest {
                 .get(0);
         return this.app.actions()
                 .run(new br.com.wdc.petshop.api.pet.PetCreate().withFields(new br.com.wdc.petshop.api.pet.PetStructs.PetFields(
-                        customerId, name, row.speciesId(), null, "M", "F", "", null, false, "", List.of(), List.of(),
+                        customerId, name, row.speciesId(), null, AnimalSize.M, Sex.F, "", null, false, "", List.of(), List.of(),
                         null, null, null)))
                 .pet()
                 .id();

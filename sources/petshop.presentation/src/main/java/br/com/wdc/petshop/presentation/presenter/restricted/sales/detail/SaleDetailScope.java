@@ -7,6 +7,9 @@ import br.com.wdc.framework.cube.ErrorProp;
 import br.com.wdc.framework.cube.Event;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
+import br.com.wdc.petshop.api.sale.SaleStructs.PaymentMethod;
+import br.com.wdc.petshop.api.sale.SaleStructs.SaleItemKind;
+import br.com.wdc.petshop.api.sale.SaleStructs.SaleStatus;
 import br.com.wdc.petshop.i18n.Message;
 
 /**
@@ -36,7 +39,7 @@ public class SaleDetailScope extends Scope {
     public final Prop<String> customerName = prop("");
 
     /** DRAFT, PAID or CANCELLED; {@code null} until it comes. */
-    public final Prop<String> status = prop();
+    public final Prop<SaleStatus> status = prop();
 
     /** In cents. */
     public final Prop<Integer> total = prop(0);
@@ -73,7 +76,7 @@ public class SaleDetailScope extends Scope {
     public static final class ItemLine {
 
         /** PRODUCT or SERVICE. */
-        public String kind;
+        public SaleItemKind kind;
 
         public Long refId;
 
@@ -93,7 +96,7 @@ public class SaleDetailScope extends Scope {
         public ItemLine() {
         }
 
-        public ItemLine(String kind, Long refId, String name, Integer quantity, Integer price, Integer discount,
+        public ItemLine(SaleItemKind kind, Long refId, String name, Integer quantity, Integer price, Integer discount,
                 Integer subtotal) {
             this.kind = kind;
             this.refId = refId;
@@ -123,7 +126,7 @@ public class SaleDetailScope extends Scope {
     public static final class PaymentLine {
 
         /** CASH, PIX, DEBIT, CREDIT or ON_ACCOUNT. */
-        public String method;
+        public PaymentMethod method;
 
         /** In cents. */
         public Integer amount;
@@ -133,7 +136,7 @@ public class SaleDetailScope extends Scope {
         public PaymentLine() {
         }
 
-        public PaymentLine(String method, Integer amount, Integer installments) {
+        public PaymentLine(PaymentMethod method, Integer amount, Integer installments) {
             this.method = method;
             this.amount = amount;
             this.installments = installments;

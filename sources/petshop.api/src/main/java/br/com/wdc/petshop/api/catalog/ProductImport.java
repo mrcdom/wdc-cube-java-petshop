@@ -16,6 +16,7 @@ import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.JsonCodec;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
@@ -26,7 +27,7 @@ public final class ProductImport
         implements ApiAction.Reporting<ProductImport.Outcome, ProductImport.ImportProgress> {
 
     /** Who may carry it out. */
-    public static final Set<String> ROLES = CatalogStructs.WRITERS;
+    public static final Set<String> ROLES = Profile.roles(CatalogStructs.WRITERS);
 
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();

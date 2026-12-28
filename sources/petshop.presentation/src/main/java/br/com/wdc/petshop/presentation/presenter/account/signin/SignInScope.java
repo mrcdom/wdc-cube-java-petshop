@@ -9,6 +9,7 @@ import br.com.wdc.framework.cube.EventOf2;
 import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import br.com.wdc.petshop.i18n.Message;
 
 /**
@@ -41,17 +42,17 @@ public class SignInScope extends Scope {
     /** Goes to the recovery of the password, with the login typed so far. */
     public final EventOf<String> onForgot = eventOf(2, FormParam.asString("p.login"));
 
-    /** A user of the demonstration: their login and their profile ({@code MANAGER}, ...). */
+    /** A user of the demonstration: their login and their profile. */
     public static final class DemoUser {
 
         public String login;
 
-        public String profile;
+        public Profile profile;
 
         public DemoUser() {
         }
 
-        public DemoUser(String login, String profile) {
+        public DemoUser(String login, Profile profile) {
             this.login = login;
             this.profile = profile;
         }

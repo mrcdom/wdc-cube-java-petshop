@@ -6,9 +6,12 @@ import java.util.Set;
 import br.com.wdc.framework.api.ApiError;
 import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.JsonCodec;
+import br.com.wdc.framework.api.ParamType;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
+import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerSituation;
 import br.com.wdc.petshop.api.file.FileStructs.FileSummary;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
@@ -18,18 +21,33 @@ import io.swagger.v3.oas.annotations.media.Schema;
 public final class CampaignStructs {
 
     /** Who writes campaigns. */
-    public static final Set<String> WRITERS = Set.of("MANAGER");
+    public static final Set<Profile> WRITERS = Set.of(Profile.MANAGER);
 
     /** The species an audience takes. */
     public static final List<String> SPECIES = List.of("dog", "cat", "bird", "rodent", "reptile", "fish");
-
-    /** The customers' situations an audience takes. */
-    public static final List<String> SITUATIONS = List.of("ACTIVE", "INACTIVE", "DEBTOR");
 
     /** The most customers an audience's sample brings. */
     public static final int SAMPLE = 50;
 
     private CampaignStructs() {
+    }
+
+    /** Where a campaign is. */
+    @Schema(description = "Where a campaign is")
+    public enum CampaignStatus {
+
+        /** Being written: no recipients yet. */
+        DRAFT,
+
+        /** To go out: its recipients fixed. */
+        SCHEDULED,
+
+        /** Gone out: it changes no more. */
+        SENT;
+
+        public static final JsonCodec<CampaignStatus> CODEC = Codecs.enumOf(CampaignStatus::valueOf);
+
+        public static final ParamType<CampaignStatus> PARAM = ParamType.enumOf(values(), CampaignStatus::valueOf);
     }
 
     /** The failures of the subject {@code campaign}. */
@@ -84,22 +102,21 @@ public final class CampaignStructs {
         }
     }
 
-
     /**
      * Who a campaign goes to: the customers each part narrows it to; none set, every customer
      *
      * @param speciesId of the customers with a pet of this species (SPECIES); null: of any
      * @param unitId of the customers of this unit; null: of any
      * @param marketing only of the customers who opted in to the e-mails
-     * @param situation of the customers in this situation (SITUATIONS) on the day it is worked out; null: in any
+     * @param situation of the customers in this situation on the day it is worked out; null: in any
      */
     @Schema(description = "Who a campaign goes to: the customers each part narrows it to; none set, every customer")
     public record Audience(
             @Schema(description = "Of the customers with a pet of this species (SPECIES); null: of any") String speciesId,
             @Schema(description = "Of the customers of this unit; null: of any") Long unitId,
             @Schema(description = "Only of the customers who opted in to the e-mails") Boolean marketing,
-            @Schema(description = "Of the customers in this situation (SITUATIONS) on the day it is worked out; null: in any")
-                    String situation) {
+            @Schema(description = "Of the customers in this situation on the day it is worked out; null: in any")
+                    CustomerSituation situation) {
 
         /** Every customer. */
         public static final Audience EVERYONE = new Audience(null, null, false, null);
@@ -119,7 +136,7 @@ public final class CampaignStructs {
                 out.name("marketing");
                 Codecs.BOOLEAN.write(out, value.marketing);
                 out.name("situation");
-                Codecs.STRING.write(out, value.situation);
+                CustomerSituation.CODEC.write(out, value.situation);
                 out.endObject();
             }
 
@@ -131,14 +148,14 @@ public final class CampaignStructs {
                 String speciesId = null;
                 Long unitId = null;
                 Boolean marketing = null;
-                String situation = null;
+                CustomerSituation situation = null;
                 in.beginObject();
                 while (in.hasNext()) {
                     switch (in.nextName()) {
                     case "speciesId" -> speciesId = Codecs.STRING.read(in);
                     case "unitId" -> unitId = Codecs.LONG.read(in);
                     case "marketing" -> marketing = Codecs.BOOLEAN.read(in);
-                    case "situation" -> situation = Codecs.STRING.read(in);
+                    case "situation" -> situation = CustomerSituation.CODEC.read(in);
                     default -> in.skipValue();
                     }
                 }
@@ -153,7 +170,7 @@ public final class CampaignStructs {
      *
      * @param id the campaign's key
      * @param title its title, in the request's language
-     * @param status DRAFT, SCHEDULED or SENT
+     * @param status where it is
      * @param audience its audience
      * @param recipientCount its recipients, fixed once scheduled; 0 for a draft
      * @param banner its banner; null for none
@@ -162,7 +179,7 @@ public final class CampaignStructs {
     public record CampaignSummary(
             @Schema(description = "The campaign's key") Long id,
             @Schema(description = "Its title, in the request's language") String title,
-            @Schema(description = "DRAFT, SCHEDULED or SENT") String status,
+            @Schema(description = "Where it is") CampaignStatus status,
             @Schema(description = "Its audience") Audience audience,
             @Schema(description = "Its recipients, fixed once scheduled; 0 for a draft") Integer recipientCount,
             @Schema(description = "Its banner; null for none") FileSummary banner) {
@@ -180,7 +197,7 @@ public final class CampaignStructs {
                 out.name("title");
                 Codecs.STRING.write(out, value.title);
                 out.name("status");
-                Codecs.STRING.write(out, value.status);
+                CampaignStatus.CODEC.write(out, value.status);
                 out.name("audience");
                 Audience.CODEC.write(out, value.audience);
                 out.name("recipientCount");
@@ -197,7 +214,7 @@ public final class CampaignStructs {
                 }
                 Long id = null;
                 String title = null;
-                String status = null;
+                CampaignStatus status = null;
                 Audience audience = null;
                 Integer recipientCount = null;
                 FileSummary banner = null;
@@ -206,7 +223,7 @@ public final class CampaignStructs {
                     switch (in.nextName()) {
                     case "id" -> id = Codecs.LONG.read(in);
                     case "title" -> title = Codecs.STRING.read(in);
-                    case "status" -> status = Codecs.STRING.read(in);
+                    case "status" -> status = CampaignStatus.CODEC.read(in);
                     case "audience" -> audience = Audience.CODEC.read(in);
                     case "recipientCount" -> recipientCount = Codecs.INT.read(in);
                     case "banner" -> banner = FileSummary.CODEC.read(in);
@@ -225,7 +242,7 @@ public final class CampaignStructs {
      * @param id the campaign's key
      * @param title its title, in the request's language
      * @param html its e-mail, HTML, in the request's language
-     * @param status DRAFT, SCHEDULED or SENT
+     * @param status where it is
      * @param audience its audience
      * @param recipientCount its recipients; 0 for a draft
      * @param banner its banner; null for none
@@ -235,7 +252,7 @@ public final class CampaignStructs {
             @Schema(description = "The campaign's key") Long id,
             @Schema(description = "Its title, in the request's language") String title,
             @Schema(description = "Its e-mail, HTML, in the request's language") String html,
-            @Schema(description = "DRAFT, SCHEDULED or SENT") String status,
+            @Schema(description = "Where it is") CampaignStatus status,
             @Schema(description = "Its audience") Audience audience,
             @Schema(description = "Its recipients; 0 for a draft") Integer recipientCount,
             @Schema(description = "Its banner; null for none") FileSummary banner) {
@@ -255,7 +272,7 @@ public final class CampaignStructs {
                 out.name("html");
                 Codecs.STRING.write(out, value.html);
                 out.name("status");
-                Codecs.STRING.write(out, value.status);
+                CampaignStatus.CODEC.write(out, value.status);
                 out.name("audience");
                 Audience.CODEC.write(out, value.audience);
                 out.name("recipientCount");
@@ -273,7 +290,7 @@ public final class CampaignStructs {
                 Long id = null;
                 String title = null;
                 String html = null;
-                String status = null;
+                CampaignStatus status = null;
                 Audience audience = null;
                 Integer recipientCount = null;
                 FileSummary banner = null;
@@ -283,7 +300,7 @@ public final class CampaignStructs {
                     case "id" -> id = Codecs.LONG.read(in);
                     case "title" -> title = Codecs.STRING.read(in);
                     case "html" -> html = Codecs.STRING.read(in);
-                    case "status" -> status = Codecs.STRING.read(in);
+                    case "status" -> status = CampaignStatus.CODEC.read(in);
                     case "audience" -> audience = Audience.CODEC.read(in);
                     case "recipientCount" -> recipientCount = Codecs.INT.read(in);
                     case "banner" -> banner = FileSummary.CODEC.read(in);
@@ -302,7 +319,7 @@ public final class CampaignStructs {
      * @param title its title, 3 to 120 letters, in the request's language
      * @param html its e-mail, HTML, up to 200,000 letters; sanitized
      * @param audience its audience; null: every customer
-     * @param status DRAFT, or SCHEDULED, which fixes its recipients; DRAFT when absent
+     * @param status dRAFT, or SCHEDULED, which fixes its recipients; DRAFT when absent
      * @param bannerId its banner, a stored file; null for none
      */
     @Schema(description = "What a campaign's save writes: every field")
@@ -310,7 +327,7 @@ public final class CampaignStructs {
             @Schema(description = "Its title, 3 to 120 letters, in the request's language") String title,
             @Schema(description = "Its e-mail, HTML, up to 200,000 letters; sanitized") String html,
             @Schema(description = "Its audience; null: every customer") Audience audience,
-            @Schema(description = "DRAFT, or SCHEDULED, which fixes its recipients; DRAFT when absent") String status,
+            @Schema(description = "DRAFT, or SCHEDULED, which fixes its recipients; DRAFT when absent") CampaignStatus status,
             @Schema(description = "Its banner, a stored file; null for none") Long bannerId) {
 
         public static final JsonCodec<CampaignFields> CODEC = new JsonCodec<>() {
@@ -328,7 +345,7 @@ public final class CampaignStructs {
                 out.name("audience");
                 Audience.CODEC.write(out, value.audience);
                 out.name("status");
-                Codecs.STRING.write(out, value.status);
+                CampaignStatus.CODEC.write(out, value.status);
                 out.name("bannerId");
                 Codecs.LONG.write(out, value.bannerId);
                 out.endObject();
@@ -342,7 +359,7 @@ public final class CampaignStructs {
                 String title = null;
                 String html = null;
                 Audience audience = null;
-                String status = null;
+                CampaignStatus status = null;
                 Long bannerId = null;
                 in.beginObject();
                 while (in.hasNext()) {
@@ -350,7 +367,7 @@ public final class CampaignStructs {
                     case "title" -> title = Codecs.STRING.read(in);
                     case "html" -> html = Codecs.STRING.read(in);
                     case "audience" -> audience = Audience.CODEC.read(in);
-                    case "status" -> status = Codecs.STRING.read(in);
+                    case "status" -> status = CampaignStatus.CODEC.read(in);
                     case "bannerId" -> bannerId = Codecs.LONG.read(in);
                     default -> in.skipValue();
                     }

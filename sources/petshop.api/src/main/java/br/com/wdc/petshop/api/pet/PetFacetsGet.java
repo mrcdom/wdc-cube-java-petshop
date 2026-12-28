@@ -15,6 +15,7 @@ import br.com.wdc.framework.api.JsonCodec;
 import br.com.wdc.framework.api.ParamType;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
+import br.com.wdc.petshop.api.pet.PetStructs.AnimalSize;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
@@ -30,7 +31,7 @@ public final class PetFacetsGet implements ApiAction<PetFacetsGet.Outcome> {
 
     private final String speciesId;
 
-    private final String animalSize;
+    private final AnimalSize animalSize;
 
     private final Long customerId;
 
@@ -38,7 +39,7 @@ public final class PetFacetsGet implements ApiAction<PetFacetsGet.Outcome> {
         this(null, null, null, null);
     }
 
-    private PetFacetsGet(String search, String speciesId, String animalSize, Long customerId) {
+    private PetFacetsGet(String search, String speciesId, AnimalSize animalSize, Long customerId) {
         this.search = search;
         this.speciesId = speciesId;
         this.animalSize = animalSize;
@@ -65,11 +66,11 @@ public final class PetFacetsGet implements ApiAction<PetFacetsGet.Outcome> {
     }
 
     /** Only those of the size: S, M, L or XL. */
-    public PetFacetsGet withAnimalSize(String animalSize) {
+    public PetFacetsGet withAnimalSize(AnimalSize animalSize) {
         return new PetFacetsGet(search, speciesId, animalSize, customerId);
     }
 
-    public String animalSize() {
+    public AnimalSize animalSize() {
         return animalSize;
     }
 
@@ -205,12 +206,12 @@ public final class PetFacetsGet implements ApiAction<PetFacetsGet.Outcome> {
     /**
      * How many pets a size has
      *
-     * @param size S, M, L or XL
+     * @param size the size
      * @param count how many pets
      */
     @Schema(description = "How many pets a size has")
     public record SizeCount(
-            @Schema(description = "S, M, L or XL") String size,
+            @Schema(description = "The size") AnimalSize size,
             @Schema(description = "How many pets") Integer count) {
 
         public static final JsonCodec<SizeCount> CODEC = new JsonCodec<>() {
@@ -222,7 +223,7 @@ public final class PetFacetsGet implements ApiAction<PetFacetsGet.Outcome> {
                 }
                 out.beginObject();
                 out.name("size");
-                Codecs.STRING.write(out, value.size);
+                AnimalSize.CODEC.write(out, value.size);
                 out.name("count");
                 Codecs.INT.write(out, value.count);
                 out.endObject();
@@ -233,12 +234,12 @@ public final class PetFacetsGet implements ApiAction<PetFacetsGet.Outcome> {
                 if (Codecs.isNull(in)) {
                     return null;
                 }
-                String size = null;
+                AnimalSize size = null;
                 Integer count = null;
                 in.beginObject();
                 while (in.hasNext()) {
                     switch (in.nextName()) {
-                    case "size" -> size = Codecs.STRING.read(in);
+                    case "size" -> size = AnimalSize.CODEC.read(in);
                     case "count" -> count = Codecs.INT.read(in);
                     default -> in.skipValue();
                     }
@@ -255,7 +256,7 @@ public final class PetFacetsGet implements ApiAction<PetFacetsGet.Outcome> {
         private final ActionParam<String> search = query("q", ParamType.STRING,
                 "The words to find, each in the name, the customer's, the breed's or the species', accents aside");
         private final ActionParam<String> speciesId = query("species", ParamType.STRING, "Only those of the species");
-        private final ActionParam<String> animalSize = query("animalSize", ParamType.STRING,
+        private final ActionParam<AnimalSize> animalSize = query("animalSize", AnimalSize.PARAM,
                 "Only those of the size: S, M, L or XL");
         private final ActionParam<Long> customerId = query("customer", ParamType.LONG,
                 "Only the customer's").atLeast(1);

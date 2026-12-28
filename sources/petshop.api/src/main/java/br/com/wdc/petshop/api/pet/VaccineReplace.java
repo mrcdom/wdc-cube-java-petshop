@@ -17,6 +17,7 @@ import br.com.wdc.framework.api.ParamType;
 import br.com.wdc.petshop.api.pet.PetStructs.VaccineFields;
 import br.com.wdc.petshop.api.pet.PetStructs.VaccineList;
 import br.com.wdc.petshop.api.pet.PetStructs.VaccineRow;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 
 /**
  * Replaces a pet's vaccines (profiles MANAGER, RECEPTIONIST or VETERINARIAN): those without a key are new, the
@@ -25,7 +26,7 @@ import br.com.wdc.petshop.api.pet.PetStructs.VaccineRow;
 public final class VaccineReplace implements ApiAction<VaccineReplace.Outcome> {
 
     /** Who may carry it out. */
-    public static final Set<String> ROLES = PetStructs.WRITERS;
+    public static final Set<String> ROLES = Profile.roles(PetStructs.WRITERS);
 
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();

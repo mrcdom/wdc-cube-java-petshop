@@ -18,6 +18,7 @@ import br.com.wdc.petshop.api.file.FileStructs.NewFile;
 import br.com.wdc.petshop.api.file.FileStructs.Uploads;
 import br.com.wdc.petshop.api.file.FileStructs;
 import br.com.wdc.petshop.api.pet.PetStructs.PetRow;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 
 /**
  * Adds photos to a pet (profiles MANAGER, RECEPTIONIST, VETERINARIAN or GROOMER): PNG, JPEG, GIF or WebP; the first
@@ -26,7 +27,7 @@ import br.com.wdc.petshop.api.pet.PetStructs.PetRow;
 public final class PetPhotoCreate implements ApiAction<PetPhotoCreate.Outcome> {
 
     /** Who may carry it out. */
-    public static final Set<String> ROLES = PetStructs.PHOTOGRAPHERS;
+    public static final Set<String> ROLES = Profile.roles(PetStructs.PHOTOGRAPHERS);
 
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();

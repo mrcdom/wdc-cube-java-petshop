@@ -2,6 +2,7 @@
 import bridge from "@root/bridge"
 import type { ScopeError } from "../../../br/com/wdc/framework/cube/ScopeError"
 import type { ChartNode } from "./ChartNode"
+import type { ServiceCategory } from "../../../br/com/wdc/petshop/api/service/ServiceCategory"
 import type { WeekRow } from "./WeekRow"
 
 /** The services' tab: the done services' revenue, and the visits per week and category. */
@@ -10,7 +11,7 @@ export type ServicesReportState = {
   ready?: boolean
   error?: ScopeError
   revenue?: ChartNode
-  categories?: string[]
+  categories?: ServiceCategory[]
   weeks?: WeekRow[]
 }
 

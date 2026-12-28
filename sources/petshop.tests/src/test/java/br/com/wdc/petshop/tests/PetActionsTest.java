@@ -12,13 +12,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.junit.After;
-import org.junit.AfterClass;
-import org.junit.BeforeClass;
-import org.junit.Test;
-
-import br.com.wdc.framework.api.Api;
 import br.com.wdc.framework.api.ActionRunner;
+import br.com.wdc.framework.api.Api;
 import br.com.wdc.framework.api.ApiError;
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.petshop.api.customer.CustomerCreate;
@@ -41,8 +36,10 @@ import br.com.wdc.petshop.api.pet.PetImageGet;
 import br.com.wdc.petshop.api.pet.PetPhotoCreate;
 import br.com.wdc.petshop.api.pet.PetQuery;
 import br.com.wdc.petshop.api.pet.PetStructs;
+import br.com.wdc.petshop.api.pet.PetStructs.AnimalSize;
 import br.com.wdc.petshop.api.pet.PetStructs.PetFields;
 import br.com.wdc.petshop.api.pet.PetStructs.PetRow;
+import br.com.wdc.petshop.api.pet.PetStructs.Sex;
 import br.com.wdc.petshop.api.pet.PetStructs.VaccineFields;
 import br.com.wdc.petshop.api.pet.PetStructs.Weighing;
 import br.com.wdc.petshop.api.pet.PetUpdate;
@@ -50,6 +47,10 @@ import br.com.wdc.petshop.api.pet.SpeciesQuery;
 import br.com.wdc.petshop.api.pet.VaccineQuery;
 import br.com.wdc.petshop.api.pet.VaccineReplace;
 import br.com.wdc.petshop.presentation.presenter.account.signin.SignInScope;
+import org.junit.After;
+import org.junit.AfterClass;
+import org.junit.BeforeClass;
+import org.junit.Test;
 
 /** The subjects {@code pet} and {@code file}'s actions, as each profile runs them, on a server of their own. */
 public class PetActionsTest {
@@ -107,7 +108,7 @@ public class PetActionsTest {
     }
 
     private static PetFields newPet(long customerId, String name) {
-        return new PetFields(customerId, name, "dog", null, "M", "F", "Fawn", "2024-03-10", false, "", List.of(
+        return new PetFields(customerId, name, "dog", null, AnimalSize.M, Sex.F, "Fawn", "2024-03-10", false, "", List.of(
                 new Weighing("2025-01-10", 12_000), new Weighing("2024-06-01", 8_000)), List.of(), null, null, null);
     }
 
@@ -117,20 +118,20 @@ public class PetActionsTest {
     public void theList_filtersBySpeciesSizeAndCustomer_searches_andSorts() {
         var actions = as("bruno");
         var cats = actions.run(new PetQuery().withSpeciesId("cat")
-                .withAnimalSize("S")
+                .withAnimalSize(AnimalSize.S)
                 .withSize(100))
                 .page();
         assertFalse(cats.items()
                 .isEmpty());
         assertTrue(cats.items()
                 .stream()
-                .allMatch(pet -> "cat".equals(pet.speciesId()) && "S".equals(pet.size())));
+                .allMatch(pet -> "cat".equals(pet.speciesId()) && pet.size() == AnimalSize.S));
 
         var bySize = actions.run(new PetQuery().withSort(List.of("size:desc", "name:asc"))
                 .withSize(5))
                 .page()
                 .items();
-        assertEquals("the largest first", "XL", bySize.get(0)
+        assertEquals("the largest first", AnimalSize.XL, bySize.get(0)
                 .size());
         var byBirth = actions.run(new PetQuery().withSort(List.of("birth:asc"))
                 .withSize(30))
@@ -160,21 +161,20 @@ public class PetActionsTest {
                 .anyMatch(pet -> pet.id()
                         .equals(first.id())));
         assertFails(Api.Error.INVALID_INPUT, () -> actions.run(new PetQuery().withSort(List.of("coat:asc"))));
-        assertFails(Api.Error.INVALID_INPUT, () -> actions.run(new PetQuery().withAnimalSize("XXL")));
     }
 
     @Test
     public void theFacets_countEachValue_withoutItsOwnFilter() {
         var actions = as("davi");
         var facets = actions.run(new PetFacetsGet().withSpeciesId("dog")
-                .withAnimalSize("L"))
+                .withAnimalSize(AnimalSize.L))
                 .facets();
         assertEquals(actions.run(new PetQuery().withSpeciesId("dog")
-                .withAnimalSize("L")
+                .withAnimalSize(AnimalSize.L)
                 .withSize(1))
                 .page()
                 .totalItems(), facets.total());
-        assertEquals(List.of("S", "M", "L", "XL"), facets.sizes()
+        assertEquals(List.of(AnimalSize.S, AnimalSize.M, AnimalSize.L, AnimalSize.XL), facets.sizes()
                 .stream()
                 .map(each -> each.size())
                 .toList());
@@ -188,7 +188,7 @@ public class PetActionsTest {
                         .sum());
         assertEquals(6, facets.species()
                 .size());
-        assertEquals("the species under the size alone", actions.run(new PetQuery().withAnimalSize("L")
+        assertEquals("the species under the size alone", actions.run(new PetQuery().withAnimalSize(AnimalSize.L)
                 .withSize(1))
                 .page()
                 .totalItems()
@@ -222,7 +222,7 @@ public class PetActionsTest {
                 .get(0);
         var fields = fieldsOf(pet);
         var changed = vet.run(new PetUpdate().withPetId(pet.id())
-                .withFields(new PetFields(fields.customerId(), "Pipoca Doce", fields.speciesId(), breed.id(), "S",
+                .withFields(new PetFields(fields.customerId(), "Pipoca Doce", fields.speciesId(), breed.id(), AnimalSize.S,
                         fields.sex(), fields.coat(), fields.birth(), true, "Frango", List.of(), List.of(), null, null,
                         null)))
                 .pet();
@@ -257,8 +257,8 @@ public class PetActionsTest {
         cases.add(new Case(PetStructs.Error.CUSTOMER_MISSING, with(base, "customerId", 999_999L)));
         cases.add(new Case(PetStructs.Error.SPECIES_MISSING, with(base, "speciesId", "dragon")));
         cases.add(new Case(PetStructs.Error.BREED_NOT_OF_SPECIES, with(base, "breedId", catBreed.id())));
-        cases.add(new Case(PetStructs.Error.INVALID_SIZE, with(base, "size", "XXL")));
-        cases.add(new Case(PetStructs.Error.INVALID_SEX, with(base, "sex", "X")));
+        cases.add(new Case(PetStructs.Error.INVALID_SIZE, with(base, "size", null)));
+        cases.add(new Case(PetStructs.Error.INVALID_SEX, with(base, "sex", null)));
         cases.add(new Case(PetStructs.Error.TEXT_TOO_LONG, with(base, "coat", "x".repeat(41))));
         cases.add(new Case(PetStructs.Error.INVALID_BIRTH, with(base, "birth", "2999-01-01")));
         cases.add(new Case(PetStructs.Error.INVALID_BIRTH, with(base, "birth", "ontem")));
@@ -284,8 +284,8 @@ public class PetActionsTest {
                 ? (String) value
                 : f.name(), field.equals("speciesId") ? (String) value : f.speciesId(), field.equals("breedId")
                         ? (Long) value
-                        : f.breedId(), field.equals("size") ? (String) value : f.size(), field.equals("sex")
-                                ? (String) value
+                        : f.breedId(), field.equals("size") ? (AnimalSize) value : f.size(), field.equals("sex")
+                                ? (Sex) value
                                 : f.sex(), field.equals("coat") ? (String) value : f.coat(), field.equals("birth")
                                         ? (String) value
                                         : f.birth(), f.neutered(), f.allergies(), field.equals("weights")

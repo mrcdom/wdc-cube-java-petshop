@@ -7,18 +7,18 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
-import org.junit.After;
-import org.junit.AfterClass;
-import org.junit.Before;
-import org.junit.BeforeClass;
-import org.junit.Test;
-
 import br.com.wdc.framework.cube.ConfirmScope;
+import br.com.wdc.petshop.api.campaign.CampaignStructs.CampaignStatus;
 import br.com.wdc.petshop.presentation.presenter.account.signin.SignInScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.campaigns.CampaignsKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.campaigns.CampaignsScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.campaigns.editor.CampaignEditorScope;
+import org.junit.After;
+import org.junit.AfterClass;
+import org.junit.Before;
+import org.junit.BeforeClass;
+import org.junit.Test;
 
 /** The campaigns' list and editor, on a test host over a server of their own. */
 public class CampaignsTest {
@@ -60,19 +60,19 @@ public class CampaignsTest {
         assertTrue(all > 0);
         assertEquals(4, list.units.get()
                 .size());
-        list.onFilter.run("SENT");
+        list.onFilter.run(CampaignStatus.SENT);
         assertEquals("campaigns?cm-status=SENT", address());
         assertTrue(list.rows.get()
                 .stream()
-                .allMatch(row -> "SENT".equals(row.status)));
-        list.onFilter.run("");
+                .allMatch(row -> row.status == CampaignStatus.SENT));
+        list.onFilter.run(null);
         assertEquals(all, list.rows.get()
                 .size());
 
         // a sent one: read only
         var sent = list.rows.get()
                 .stream()
-                .filter(row -> "SENT".equals(row.status))
+                .filter(row -> row.status == CampaignStatus.SENT)
                 .findFirst()
                 .orElseThrow();
         list.onOpen.run(sent.id);
@@ -118,7 +118,7 @@ public class CampaignsTest {
 
         // scheduled
         editor.onSchedule.run();
-        assertEquals("SCHEDULED", editor.status.get());
+        assertEquals(CampaignStatus.SCHEDULED, editor.status.get());
         assertFalse(editor.messageIsError.get());
 
         // deleted once confirmed

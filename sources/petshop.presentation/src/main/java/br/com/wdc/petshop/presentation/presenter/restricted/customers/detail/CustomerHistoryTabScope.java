@@ -7,6 +7,9 @@ import br.com.wdc.framework.cube.ErrorProp;
 import br.com.wdc.framework.cube.Event;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
+import br.com.wdc.petshop.api.sale.SaleStructs.PaymentMethod;
+import br.com.wdc.petshop.api.sale.SaleStructs.SaleStatus;
+import br.com.wdc.petshop.api.visit.VisitStructs.VisitStatus;
 import br.com.wdc.petshop.i18n.Message;
 
 /** The record's History tab: the pets' visits and the purchases in one list, the most recent first. */
@@ -55,11 +58,14 @@ public class CustomerHistoryTabScope extends Scope {
         /** A purchase's items; 0 for a visit. */
         public Integer itemCount;
 
-        /** A purchase's payment methods (CASH, PIX, DEBIT, CREDIT, ON_ACCOUNT); empty for a visit. */
-        public List<String> methods;
+        /** A purchase's payment methods; empty for a visit. */
+        public List<PaymentMethod> methods;
 
-        /** A visit's (SCHEDULED... CANCELLED) or a purchase's (DRAFT, PAID, CANCELLED). */
-        public String status;
+        /** A visit's status; null for a purchase. */
+        public VisitStatus visitStatus;
+
+        /** A purchase's status; null for a visit. */
+        public SaleStatus saleStatus;
 
         /** In cents. */
         public Integer amount;
@@ -68,7 +74,8 @@ public class CustomerHistoryTabScope extends Scope {
         }
 
         public HistoryEvent(String key, String at, String kind, String petName, List<String> serviceNames,
-                String professionalName, Integer itemCount, List<String> methods, String status, Integer amount) {
+                String professionalName, Integer itemCount, List<PaymentMethod> methods, VisitStatus visitStatus, SaleStatus saleStatus,
+                Integer amount) {
             this.key = key;
             this.at = at;
             this.kind = kind;
@@ -77,7 +84,8 @@ public class CustomerHistoryTabScope extends Scope {
             this.professionalName = professionalName;
             this.itemCount = itemCount;
             this.methods = List.copyOf(methods);
-            this.status = status;
+            this.visitStatus = visitStatus;
+            this.saleStatus = saleStatus;
             this.amount = amount;
         }
 
@@ -87,14 +95,15 @@ public class CustomerHistoryTabScope extends Scope {
                     that.at) && Objects.equals(this.kind, that.kind) && Objects.equals(this.petName, that.petName)
                     && Objects.equals(this.serviceNames, that.serviceNames) && Objects.equals(this.professionalName,
                             that.professionalName) && Objects.equals(this.itemCount, that.itemCount) && Objects
-                                    .equals(this.methods, that.methods) && Objects.equals(this.status, that.status)
+                                    .equals(this.methods, that.methods) && Objects.equals(this.visitStatus, that.visitStatus) && Objects.equals(this.saleStatus,
+                    that.saleStatus)
                     && Objects.equals(this.amount, that.amount);
         }
 
         @Override
         public int hashCode() {
             return Objects.hash(this.key, this.at, this.kind, this.petName, this.serviceNames, this.professionalName,
-                    this.itemCount, this.methods, this.status, this.amount);
+                    this.itemCount, this.methods, this.visitStatus, this.saleStatus, this.amount);
         }
     }
 }

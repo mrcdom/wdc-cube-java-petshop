@@ -8,6 +8,7 @@ import java.util.List;
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
+import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.impl.UserUnits;
 import br.com.wdc.petshop.api.sale.SaleStructs;
 import br.com.wdc.petshop.domain.SortTerm;
@@ -29,7 +30,7 @@ final class AuxSaleFilters {
     static final int MAX_SORT_TERMS = 4;
 
     /** The filters of a query, as its actions give them. */
-    record Filters(Long unitId, String period, String from, String to, Long sellerId, String method, String status,
+    record Filters(Long unitId, String period, String from, String to, Long sellerId, SaleStructs.PaymentMethod method, SaleStructs.SaleStatus status,
             Long customerId, String search, List<String> sort) {
     }
 
@@ -54,10 +55,8 @@ final class AuxSaleFilters {
             from = periodStart(filters.period(), today);
         }
         var to = day(filters.to(), "to");
-        var method = filters.method() == null || filters.method()
-                .isEmpty() ? null : choice(PaymentMethod.class, filters.method(), "method");
-        var status = filters.status() == null || filters.status()
-                .isEmpty() ? null : choice(SaleStatus.class, filters.status(), "status");
+        var method = Codes.as(PaymentMethod.class, filters.method());
+        var status = Codes.as(SaleStatus.class, filters.status());
         var first = from;
         var next = to == null ? null : to.plusDays(1);
         java.util.function.Supplier<SaleCriteria> base = () -> {
@@ -156,11 +155,4 @@ final class AuxSaleFilters {
         }
     }
 
-    private static <E extends Enum<E>> E choice(Class<E> type, String text, String name) {
-        try {
-            return Enum.valueOf(type, text);
-        } catch (IllegalArgumentException wrong) {
-            throw new InvalidRequestException(name + ": one of " + java.util.Arrays.toString(type.getEnumConstants()));
-        }
-    }
 }

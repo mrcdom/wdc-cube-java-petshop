@@ -10,6 +10,8 @@ import br.com.wdc.framework.cube.EventOf3;
 import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
+import br.com.wdc.petshop.api.pet.PetStructs.AnimalSize;
+import br.com.wdc.petshop.api.service.ServiceStructs.ServiceCategory;
 import br.com.wdc.petshop.i18n.Message;
 
 /**
@@ -25,10 +27,10 @@ public class ServicesScope extends Scope {
     public final Prop<List<Tab>> tabs = prop(List.of());
 
     /** The tab on show; {@code null}: every category. */
-    public final Prop<String> category = prop();
+    public final Prop<ServiceCategory> category = prop();
 
     /** The sizes of the prices' columns, from the smallest. */
-    public final Prop<List<String>> sizes = prop(ServicesPresenter.SIZES);
+    public final Prop<List<AnimalSize>> sizes = prop(ServicesPresenter.SIZES);
 
     /** The tab's services, by category and name. */
     public final Prop<List<Row>> rows = prop(List.of());
@@ -51,7 +53,7 @@ public class ServicesScope extends Scope {
     public final ErrorProp<Message> error = errorProp();
 
     /** Shows a category's tab; empty for every one. */
-    public final EventOf<String> onCategory = eventOf(1, FormParam.asString("p.category"));
+    public final EventOf<ServiceCategory> onCategory = eventOf(1, FormParam.asEnum("p.category", ServiceCategory.class));
 
     /** A cell edited: the service, the field ({@code minutes} or a size) and the value typed (minutes, or reais). */
     public final EventOf3<Long, String, String> onEditCell = eventOf3(2, FormParam.asLong("p.serviceId"),
@@ -76,7 +78,7 @@ public class ServicesScope extends Scope {
     public static final class Tab {
 
         /** The category's code; {@code null}: every one */
-        public String category;
+        public ServiceCategory category;
 
         /** Its color, #rrggbb; {@code null} for every one */
         public String color;
@@ -87,7 +89,7 @@ public class ServicesScope extends Scope {
         public Tab() {
         }
 
-        public Tab(String category, String color, Integer count) {
+        public Tab(ServiceCategory category, String color, Integer count) {
             this.category = category;
             this.color = color;
             this.count = count;
@@ -112,7 +114,7 @@ public class ServicesScope extends Scope {
         /** In the user's language */
         public String name;
 
-        public String category;
+        public ServiceCategory category;
 
         /** #rrggbb */
         public String color;
@@ -128,7 +130,7 @@ public class ServicesScope extends Scope {
         public Row() {
         }
 
-        public Row(Long id, String name, String category, String color, Integer minutes, List<Integer> prices, List<String> changed) {
+        public Row(Long id, String name, ServiceCategory category, String color, Integer minutes, List<Integer> prices, List<String> changed) {
             this.id = id;
             this.name = name;
             this.category = category;

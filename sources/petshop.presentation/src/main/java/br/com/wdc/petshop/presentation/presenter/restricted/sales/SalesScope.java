@@ -10,6 +10,8 @@ import br.com.wdc.framework.cube.EventOf;
 import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
+import br.com.wdc.petshop.api.sale.SaleStructs.PaymentMethod;
+import br.com.wdc.petshop.api.sale.SaleStructs.SaleStatus;
 import br.com.wdc.petshop.i18n.Message;
 
 /**
@@ -31,10 +33,10 @@ public class SalesScope extends Scope {
     public final Prop<Long> seller = prop();
 
     /** The method filter (CASH, PIX, DEBIT, CREDIT, ON_ACCOUNT); {@code null}: every one. */
-    public final Prop<String> method = prop();
+    public final Prop<PaymentMethod> method = prop();
 
     /** The methods the filter offers, in their order. */
-    public final Prop<List<String>> methods = prop(List.of());
+    public final Prop<List<PaymentMethod>> methods = prop(List.of());
 
     /** The page, from 1. */
     public final Prop<Integer> page = prop(1);
@@ -74,7 +76,7 @@ public class SalesScope extends Scope {
     public final EventOf<Long> onSeller = eventOf(1, FormParam.asLong("p.sellerId"));
 
     /** Filters by a method; empty for every one. */
-    public final EventOf<String> onMethod = eventOf(2, FormParam.asString("p.method"));
+    public final EventOf<PaymentMethod> onMethod = eventOf(2, FormParam.asEnum("p.method", PaymentMethod.class));
 
     /** Sorts by the terms, comma-separated ({@code total:desc}), from the first page. */
     public final EventOf<String> onSort = eventOf(3, FormParam.asString("p.sort"));
@@ -134,13 +136,13 @@ public class SalesScope extends Scope {
         public Integer itemCount;
 
         /** The methods it was paid with, each once. */
-        public List<String> methods;
+        public List<PaymentMethod> methods;
 
         /** The most installments of a payment; 1 for none. */
         public Integer installments;
 
         /** DRAFT, PAID or CANCELLED. */
-        public String status;
+        public SaleStatus status;
 
         /** In cents. */
         public Integer total;
@@ -149,7 +151,7 @@ public class SalesScope extends Scope {
         }
 
         public Row(Long id, String at, String customerName, String sellerName, Integer itemCount,
-                List<String> methods, Integer installments, String status, Integer total) {
+                List<PaymentMethod> methods, Integer installments, SaleStatus status, Integer total) {
             this.id = id;
             this.at = at;
             this.customerName = customerName;

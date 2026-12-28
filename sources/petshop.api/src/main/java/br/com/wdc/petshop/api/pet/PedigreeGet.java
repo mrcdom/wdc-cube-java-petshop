@@ -15,6 +15,7 @@ import br.com.wdc.framework.api.JsonCodec;
 import br.com.wdc.framework.api.ParamType;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
+import br.com.wdc.petshop.api.pet.PetStructs.Sex;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /** A pet's pedigree: the pet, its ancestors to three generations and its offspring. */
@@ -119,7 +120,7 @@ public final class PedigreeGet implements ApiAction<PedigreeGet.Outcome> {
     public record PedigreeNode(
             @Schema(description = "The pet's key") Long id,
             @Schema(description = "The name") String name,
-            @Schema(description = "M or F") String sex,
+            @Schema(description = "M or F") Sex sex,
             @Schema(description = "The breed's name, in the request's language; empty when none") String breedName,
             @Schema(description = "The birth day, YYYY-MM-DD; null when unknown") String birth,
             @Schema(description = "The main photo; null when none") Long mainPhotoId,
@@ -139,7 +140,7 @@ public final class PedigreeGet implements ApiAction<PedigreeGet.Outcome> {
                 out.name("name");
                 Codecs.STRING.write(out, value.name);
                 out.name("sex");
-                Codecs.STRING.write(out, value.sex);
+                Sex.CODEC.write(out, value.sex);
                 out.name("breedName");
                 Codecs.STRING.write(out, value.breedName);
                 out.name("birth");
@@ -160,7 +161,7 @@ public final class PedigreeGet implements ApiAction<PedigreeGet.Outcome> {
                 }
                 Long id = null;
                 String name = null;
-                String sex = null;
+                Sex sex = null;
                 String breedName = null;
                 String birth = null;
                 Long mainPhotoId = null;
@@ -171,7 +172,7 @@ public final class PedigreeGet implements ApiAction<PedigreeGet.Outcome> {
                     switch (in.nextName()) {
                     case "id" -> id = Codecs.LONG.read(in);
                     case "name" -> name = Codecs.STRING.read(in);
-                    case "sex" -> sex = Codecs.STRING.read(in);
+                    case "sex" -> sex = Sex.CODEC.read(in);
                     case "breedName" -> breedName = Codecs.STRING.read(in);
                     case "birth" -> birth = Codecs.STRING.read(in);
                     case "mainPhotoId" -> mainPhotoId = Codecs.LONG.read(in);
@@ -199,7 +200,7 @@ public final class PedigreeGet implements ApiAction<PedigreeGet.Outcome> {
     public record PedigreeChild(
             @Schema(description = "The pet's key") Long id,
             @Schema(description = "The name") String name,
-            @Schema(description = "M or F") String sex,
+            @Schema(description = "M or F") Sex sex,
             @Schema(description = "The birth day, YYYY-MM-DD; null when unknown") String birth,
             @Schema(description = "The main photo; null when none") Long mainPhotoId) {
 
@@ -216,7 +217,7 @@ public final class PedigreeGet implements ApiAction<PedigreeGet.Outcome> {
                 out.name("name");
                 Codecs.STRING.write(out, value.name);
                 out.name("sex");
-                Codecs.STRING.write(out, value.sex);
+                Sex.CODEC.write(out, value.sex);
                 out.name("birth");
                 Codecs.STRING.write(out, value.birth);
                 out.name("mainPhotoId");
@@ -231,7 +232,7 @@ public final class PedigreeGet implements ApiAction<PedigreeGet.Outcome> {
                 }
                 Long id = null;
                 String name = null;
-                String sex = null;
+                Sex sex = null;
                 String birth = null;
                 Long mainPhotoId = null;
                 in.beginObject();
@@ -239,7 +240,7 @@ public final class PedigreeGet implements ApiAction<PedigreeGet.Outcome> {
                     switch (in.nextName()) {
                     case "id" -> id = Codecs.LONG.read(in);
                     case "name" -> name = Codecs.STRING.read(in);
-                    case "sex" -> sex = Codecs.STRING.read(in);
+                    case "sex" -> sex = Sex.CODEC.read(in);
                     case "birth" -> birth = Codecs.STRING.read(in);
                     case "mainPhotoId" -> mainPhotoId = Codecs.LONG.read(in);
                     default -> in.skipValue();

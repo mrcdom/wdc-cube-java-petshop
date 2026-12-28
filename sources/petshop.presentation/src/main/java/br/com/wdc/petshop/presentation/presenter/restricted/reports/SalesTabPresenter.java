@@ -73,7 +73,8 @@ class SalesTabPresenter extends ReportTabPresenter<SalesReportScope, SalesReport
         s.methods.set(report.methods()
                 .stream()
                 .filter(method -> method.amount() > 0)
-                .map(method -> new Slice(method.method(), method.amount()))
+                .map(method -> new Slice(method.method()
+                        .name(), method.amount()))
                 .toList());
         s.total.set(report.methods()
                 .stream()

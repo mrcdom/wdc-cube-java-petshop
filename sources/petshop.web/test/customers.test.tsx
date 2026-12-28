@@ -30,6 +30,10 @@ import { button, childViews, click, draw, field, recorder, type } from "./suppor
 import GlobalSel from "@root/global-sel"
 import CustomersSel from "@root/views/restricted/customers/customers-sel"
 import PetsSel from "@root/views/restricted/pets/pets-sel"
+import { CustomerSituation } from "@root/generated/contract/br/com/wdc/petshop/api/customer/CustomerSituation"
+import { VisitStatus } from "@root/generated/contract/br/com/wdc/petshop/api/visit/VisitStatus"
+import { PaymentMethod } from "@root/generated/contract/br/com/wdc/petshop/api/sale/PaymentMethod"
+import { SaleStatus } from "@root/generated/contract/br/com/wdc/petshop/api/sale/SaleStatus"
 
 const ANA = {
   id: 7,
@@ -39,7 +43,7 @@ const ANA = {
   email: "ana@petmail.example",
   unitName: "Campinas",
   petCount: 2,
-  situation: "DEBTOR",
+  situation: CustomerSituation.DEBTOR,
   balance: -12050,
   createdAt: "2024-02-03T10:15",
 }
@@ -342,7 +346,7 @@ describe("the record's tabs", () => {
           professionalName: "Davi",
           itemCount: 0,
           methods: [],
-          status: "PICKED_UP",
+          visitStatus: VisitStatus.PICKED_UP,
           amount: 9000,
         },
         {
@@ -353,8 +357,8 @@ describe("the record's tabs", () => {
           serviceNames: [],
           professionalName: "",
           itemCount: 3,
-          methods: ["PIX", "ON_ACCOUNT"],
-          status: "PAID",
+          methods: [PaymentMethod.PIX, PaymentMethod.ON_ACCOUNT],
+          saleStatus: SaleStatus.PAID,
           amount: 15990,
         },
       ],

@@ -4,12 +4,12 @@ import java.util.List;
 
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
-import br.com.wdc.framework.domain.exception.InvalidRequestException;
+import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
 import br.com.wdc.petshop.api.impl.UserUnits;
 import br.com.wdc.petshop.api.visit.VisitQuery;
-import br.com.wdc.petshop.api.visit.VisitStructs;
 import br.com.wdc.petshop.api.visit.VisitStructs.VisitRow;
+import br.com.wdc.petshop.api.visit.VisitStructs;
 import br.com.wdc.petshop.domain.visit.VisitCriteria;
 import br.com.wdc.petshop.domain.visit.VisitStatus;
 
@@ -37,24 +37,14 @@ public final class VisitQueryImpl implements ApiImpl<VisitQuery, List<VisitRow>>
         var statuses = action.statuses();
         if (statuses != null && !statuses.isEmpty()) {
             criteria.status()
-                    .in(statuses.stream()
-                            .map(VisitQueryImpl::statusOf)
-                            .toList());
+                    .in(Codes.as(VisitStatus.class, statuses));
         }
         var rows = new AuxVisitLookup(PetshopAmbients.of(context)).rows(criteria);
         var category = action.category();
-        return category == null || category.isEmpty() ? rows
+        return category == null ? rows
                 : rows.stream()
-                        .filter(row -> category.equals(row.category()))
+                        .filter(row -> category == row.category())
                         .toList();
     }
 
-    private static VisitStatus statusOf(String text) {
-        try {
-            return VisitStatus.valueOf(text);
-        } catch (IllegalArgumentException | NullPointerException wrong) {
-            throw new InvalidRequestException(
-                    "status: SCHEDULED, CONFIRMED, IN_PROGRESS, READY, PICKED_UP or CANCELLED");
-        }
-    }
 }

@@ -12,6 +12,7 @@ import br.com.wdc.petshop.api.sale.SaleGet;
 import br.com.wdc.petshop.api.sale.SaleReceiptGet;
 import br.com.wdc.petshop.api.sale.SaleStructs;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleDetail;
+import br.com.wdc.petshop.api.sale.SaleStructs.SaleStatus;
 import br.com.wdc.petshop.api.sale.SaleUpdate;
 import br.com.wdc.petshop.api.sale.SaleUpdate.SaleChanges;
 import br.com.wdc.petshop.i18n.Messages;
@@ -104,7 +105,7 @@ public class SaleDetailPresenter extends AbstractCubePresenter<PetshopApplicatio
         try {
             changed = this.app.actions()
                     .run(new SaleUpdate().withSaleId(saleId)
-                            .withChanges(new SaleChanges("CANCELLED", null, null)))
+                            .withChanges(new SaleChanges(SaleStatus.CANCELLED, null, null)))
                     .sale();
         } catch (ApiException refused) {
             if (ApiErrorMessages.isTheRequests(refused)) {
@@ -211,7 +212,7 @@ public class SaleDetailPresenter extends AbstractCubePresenter<PetshopApplicatio
                 .map(payment -> new PaymentLine(payment.method(), payment.amount(), payment.installments()))
                 .toList());
         var profile = this.app.getProfile();
-        s.canCancel.set("PAID".equals(sale.status()) && profile != null && SaleStructs.REFUNDERS.contains(profile
+        s.canCancel.set(sale.status() == SaleStatus.PAID && profile != null && SaleStructs.REFUNDERS.contains(profile
                 .profile()));
     }
 }

@@ -9,6 +9,7 @@ import br.com.wdc.framework.cube.EventOf;
 import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
+import br.com.wdc.petshop.api.pet.PetStructs.AnimalSize;
 import br.com.wdc.petshop.i18n.Message;
 import br.com.wdc.petshop.presentation.presenter.restricted.structs.PetCard;
 
@@ -27,7 +28,7 @@ public class PetListScope extends Scope {
     public final Prop<String> species = prop();
 
     /** The size filter (S, M, L, XL); {@code null} for every one. */
-    public final Prop<String> size = prop();
+    public final Prop<AnimalSize> size = prop();
 
     /** The page, from 1. */
     public final Prop<Integer> page = prop(1);
@@ -62,7 +63,7 @@ public class PetListScope extends Scope {
     public final EventOf<String> onSpecies = eventOf(2, FormParam.asString("p.species"));
 
     /** Filters by a size; empty for every one. */
-    public final EventOf<String> onSize = eventOf(3, FormParam.asString("p.size"));
+    public final EventOf<AnimalSize> onSize = eventOf(3, FormParam.asEnum("p.size", AnimalSize.class));
 
     /** Goes to a page, from 1. */
     public final EventOf<Integer> onPage = eventOf(4, FormParam.asInt("p.page"));

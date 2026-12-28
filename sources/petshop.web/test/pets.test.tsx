@@ -25,6 +25,8 @@ import { button, childViews, click, draw, field, recorder, type } from "./suppor
 import GlobalSel from "@root/global-sel"
 import PetRecordSel from "@root/views/restricted/petrecord/pet-record-sel"
 import PetsSel from "@root/views/restricted/pets/pets-sel"
+import { Sex } from "@root/generated/contract/br/com/wdc/petshop/api/pet/Sex"
+import { AnimalSize } from "@root/generated/contract/br/com/wdc/petshop/api/pet/AnimalSize"
 
 const REX = {
   id: 7,
@@ -32,8 +34,8 @@ const REX = {
   speciesId: "dog",
   speciesName: "Dog",
   breedName: "Labrador",
-  sex: "M",
-  size: "L",
+  sex: Sex.M,
+  size: AnimalSize.L,
   birth: "2020-01-15",
   neutered: true,
   customerName: "Ana Souza",

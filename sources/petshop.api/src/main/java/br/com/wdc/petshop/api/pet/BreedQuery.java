@@ -15,6 +15,7 @@ import br.com.wdc.framework.api.JsonCodec;
 import br.com.wdc.framework.api.ParamType;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
+import br.com.wdc.petshop.api.pet.PetStructs.AnimalSize;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /** The breeds, of a species or all, by name in the request's language, with their pet counts. */
@@ -63,7 +64,7 @@ public final class BreedQuery implements ApiAction<BreedQuery.Outcome> {
      * @param speciesId its species
      * @param group its group, in the request's language
      * @param name its name, in the request's language
-     * @param size its typical size: S, M, L or XL
+     * @param size its typical size
      * @param petCount how many pets it has
      */
     @Schema(description = "A breed, with its pet count")
@@ -72,7 +73,7 @@ public final class BreedQuery implements ApiAction<BreedQuery.Outcome> {
             @Schema(description = "Its species") String speciesId,
             @Schema(description = "Its group, in the request's language") String group,
             @Schema(description = "Its name, in the request's language") String name,
-            @Schema(description = "Its typical size: S, M, L or XL") String size,
+            @Schema(description = "Its typical size") AnimalSize size,
             @Schema(description = "How many pets it has") Integer petCount) {
 
         public static final JsonCodec<BreedRow> CODEC = new JsonCodec<>() {
@@ -92,7 +93,7 @@ public final class BreedQuery implements ApiAction<BreedQuery.Outcome> {
                 out.name("name");
                 Codecs.STRING.write(out, value.name);
                 out.name("size");
-                Codecs.STRING.write(out, value.size);
+                AnimalSize.CODEC.write(out, value.size);
                 out.name("petCount");
                 Codecs.INT.write(out, value.petCount);
                 out.endObject();
@@ -107,7 +108,7 @@ public final class BreedQuery implements ApiAction<BreedQuery.Outcome> {
                 String speciesId = null;
                 String group = null;
                 String name = null;
-                String size = null;
+                AnimalSize size = null;
                 Integer petCount = null;
                 in.beginObject();
                 while (in.hasNext()) {
@@ -116,7 +117,7 @@ public final class BreedQuery implements ApiAction<BreedQuery.Outcome> {
                     case "speciesId" -> speciesId = Codecs.STRING.read(in);
                     case "group" -> group = Codecs.STRING.read(in);
                     case "name" -> name = Codecs.STRING.read(in);
-                    case "size" -> size = Codecs.STRING.read(in);
+                    case "size" -> size = AnimalSize.CODEC.read(in);
                     case "petCount" -> petCount = Codecs.INT.read(in);
                     default -> in.skipValue();
                     }

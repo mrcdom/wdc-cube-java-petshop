@@ -18,6 +18,7 @@ import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
 import br.com.wdc.petshop.api.catalog.CatalogStructs;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.CategoryFields;
+import br.com.wdc.petshop.api.catalog.CatalogStructs.CategoryRelationKind;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.CategoryRow;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.Relation;
 import br.com.wdc.petshop.api.catalog.CategoryQuery;
@@ -32,6 +33,8 @@ import br.com.wdc.petshop.presentation.presenter.restricted.products.categories.
 import br.com.wdc.petshop.presentation.presenter.restricted.products.categories.ProductCategoriesScope.Graph;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.categories.ProductCategoriesScope.Item;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.categories.ProductCategoriesScope.Link;
+import br.com.wdc.petshop.presentation.presenter.restricted.products.categories.ProductCategoriesScope.LinkKind;
+import br.com.wdc.petshop.presentation.presenter.restricted.products.categories.ProductCategoriesScope.MenuOption;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.categories.ProductCategoriesScope.ParentOption;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.categories.ProductCategoriesScope.RelationItem;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.list.ProductListKeys;
@@ -180,7 +183,7 @@ public class ProductCategoriesPresenter extends AbstractCubePresenter<PetshopApp
         focusOn(category.parentId());
     }
 
-    private void onRemoveRelation(String kind, Long targetId) {
+    private void onRemoveRelation(CategoryRelationKind kind, Long targetId) {
         var category = find(this.scope.focus.get());
         if (category == null || targetId == null) {
             return;
@@ -210,7 +213,7 @@ public class ProductCategoriesPresenter extends AbstractCubePresenter<PetshopApp
             return;
         }
         var relations = new ArrayList<>(source.relations());
-        relations.add(new Relation("COMPATIBLE_WITH", target.id()));
+        relations.add(new Relation(CategoryRelationKind.COMPATIBLE_WITH, target.id()));
         replace(new Category(source.id(), source.parentId(), source.name(), source.attributes(), List.copyOf(
                 relations)));
         this.scope.notice.set(Messages.productsCategoriesRelationCreated(source.name(), Messages
@@ -232,17 +235,17 @@ public class ProductCategoriesPresenter extends AbstractCubePresenter<PetshopApp
                 .set(StorageKeys.CATEGORY_PLACES, placesText());
     }
 
-    private void onMenu(String option, String conceptId) {
+    private void onMenu(MenuOption option, String conceptId) {
         var id = categoryIdOf(conceptId);
         var category = find(id);
         if (category == null || option == null) {
             return;
         }
         switch (option) {
-        case "FOCUS" -> focusOn(id);
-        case "ADD_CHILD" -> addCategory(id);
-        case "PRODUCTS" -> showProducts(id);
-        case "DELETE" -> {
+        case FOCUS -> focusOn(id);
+        case ADD_CHILD -> addCategory(id);
+        case PRODUCTS -> showProducts(id);
+        case DELETE -> {
             focusOn(id);
             if (Boolean.TRUE.equals(this.scope.canDelete.get())) {
                 onDelete();
@@ -562,11 +565,12 @@ public class ProductCategoriesPresenter extends AbstractCubePresenter<PetshopApp
             concepts.add(new Concept(conceptId(category.id()), category.name(), category.parentId() == null, at[0], at[1],
                     shows ? category.attributes() : List.of()));
             if (category.parentId() != null && placed.containsKey(category.parentId())) {
-                links.add(new Link(conceptId(category.parentId()), conceptId(category.id()), "CONTAINS"));
+                links.add(new Link(conceptId(category.parentId()), conceptId(category.id()), LinkKind.CONTAINS));
             }
             for (var relation : category.relations()) {
                 if (placed.containsKey(relation.targetId())) {
-                    links.add(new Link(conceptId(category.id()), conceptId(relation.targetId()), relation.kind()));
+                    links.add(new Link(conceptId(category.id()), conceptId(relation.targetId()), linkOf(relation
+                            .kind())));
                 }
             }
         }
@@ -629,5 +633,13 @@ public class ProductCategoriesPresenter extends AbstractCubePresenter<PetshopApp
     private String language() {
         return br.com.wdc.petshop.i18n.PetshopMessages.language(this.app.clientLocale()
                 .language());
+    }
+
+    /** How the graph draws a relation. */
+    private static LinkKind linkOf(CategoryRelationKind kind) {
+        return switch (kind) {
+        case IS_A -> LinkKind.IS_A;
+        case COMPATIBLE_WITH -> LinkKind.COMPATIBLE_WITH;
+        };
     }
 }

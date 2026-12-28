@@ -2,6 +2,7 @@
 import bridge from "@root/bridge"
 import type { ScopeError } from "../../../../br/com/wdc/framework/cube/ScopeError"
 import type { Message } from "../../../../br/com/wdc/petshop/i18n/Message"
+import type { StockStatus } from "../../../../br/com/wdc/petshop/api/catalog/StockStatus"
 import type { Choice } from "./Choice"
 import type { Level } from "./Level"
 
@@ -18,7 +19,7 @@ export type ProductDetailState = {
   title?: string
   categoryPath?: string[]
   stockTotal?: number
-  stockStatus?: string
+  stockStatus?: StockStatus
   name?: string
   ean?: string
   price?: string

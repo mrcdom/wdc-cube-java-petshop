@@ -590,9 +590,10 @@
         "parameters" : [ {
           "name" : "status",
           "in" : "query",
-          "description" : "Only those of the status: DRAFT, SCHEDULED or SENT",
+          "description" : "Only those of the status",
           "schema" : {
-            "type" : "string"
+            "type" : "string",
+            "enum" : [ "DRAFT", "SCHEDULED", "SENT" ]
           }
         } ],
         "responses" : {
@@ -1964,9 +1965,10 @@
         }, {
           "name" : "situation",
           "in" : "query",
-          "description" : "Only those in the situation today: ACTIVE, INACTIVE or DEBTOR",
+          "description" : "Only those in the situation today",
           "schema" : {
-            "type" : "string"
+            "type" : "string",
+            "enum" : [ "ACTIVE", "INACTIVE", "DEBTOR" ]
           }
         }, {
           "name" : "unit",
@@ -2186,9 +2188,10 @@
         }, {
           "name" : "situation",
           "in" : "query",
-          "description" : "The list's situation: ACTIVE, INACTIVE or DEBTOR",
+          "description" : "The list's situation",
           "schema" : {
-            "type" : "string"
+            "type" : "string",
+            "enum" : [ "ACTIVE", "INACTIVE", "DEBTOR" ]
           }
         }, {
           "name" : "unit",
@@ -2971,7 +2974,8 @@
           "in" : "query",
           "description" : "Only those of the size: S, M, L or XL",
           "schema" : {
-            "type" : "string"
+            "type" : "string",
+            "enum" : [ "S", "M", "L", "XL" ]
           }
         }, {
           "name" : "customer",
@@ -3200,7 +3204,8 @@
           "in" : "query",
           "description" : "Only those of the size: S, M, L or XL",
           "schema" : {
-            "type" : "string"
+            "type" : "string",
+            "enum" : [ "S", "M", "L", "XL" ]
           }
         }, {
           "name" : "customer",
@@ -4386,9 +4391,10 @@
         }, {
           "name" : "stock",
           "in" : "query",
-          "description" : "Only this stock status: OK, LOW, OUT_OF_STOCK, or ALERT (low or out of stock)",
+          "description" : "Only those of this stock (ALERT: low or out of stock)",
           "schema" : {
-            "type" : "string"
+            "type" : "string",
+            "enum" : [ "OK", "LOW", "OUT_OF_STOCK", "ALERT" ]
           }
         }, {
           "name" : "active",
@@ -4675,9 +4681,10 @@
         }, {
           "name" : "stock",
           "in" : "query",
-          "description" : "Only this stock status: OK, LOW, OUT_OF_STOCK, or ALERT (low or out of stock)",
+          "description" : "Only those of this stock (ALERT: low or out of stock)",
           "schema" : {
-            "type" : "string"
+            "type" : "string",
+            "enum" : [ "OK", "LOW", "OUT_OF_STOCK", "ALERT" ]
           }
         }, {
           "name" : "active",
@@ -4964,9 +4971,10 @@
         }, {
           "name" : "stock",
           "in" : "query",
-          "description" : "Only this stock status: OK, LOW, OUT_OF_STOCK, or ALERT (low or out of stock)",
+          "description" : "Only those of this stock (ALERT: low or out of stock)",
           "schema" : {
-            "type" : "string"
+            "type" : "string",
+            "enum" : [ "OK", "LOW", "OUT_OF_STOCK", "ALERT" ]
           }
         }, {
           "name" : "active",
@@ -6078,14 +6086,16 @@
           "in" : "query",
           "description" : "Only those paid with the method",
           "schema" : {
-            "type" : "string"
+            "type" : "string",
+            "enum" : [ "CASH", "PIX", "DEBIT", "CREDIT", "ON_ACCOUNT" ]
           }
         }, {
           "name" : "status",
           "in" : "query",
           "description" : "Only those of the status; every one but drafts when absent",
           "schema" : {
-            "type" : "string"
+            "type" : "string",
+            "enum" : [ "DRAFT", "PAID", "CANCELLED" ]
           }
         }, {
           "name" : "customer",
@@ -6356,14 +6366,16 @@
           "in" : "query",
           "description" : "Only those paid with the method",
           "schema" : {
-            "type" : "string"
+            "type" : "string",
+            "enum" : [ "CASH", "PIX", "DEBIT", "CREDIT", "ON_ACCOUNT" ]
           }
         }, {
           "name" : "status",
           "in" : "query",
           "description" : "Only those of the status; every one but drafts when absent",
           "schema" : {
-            "type" : "string"
+            "type" : "string",
+            "enum" : [ "DRAFT", "PAID", "CANCELLED" ]
           }
         }, {
           "name" : "customer",
@@ -6934,7 +6946,8 @@
           "in" : "query",
           "description" : "Only the category's",
           "schema" : {
-            "type" : "string"
+            "type" : "string",
+            "enum" : [ "BATH", "GROOMING", "BATH_GROOMING", "BEAUTY_CARE", "CONSULTATION", "VACCINATION", "BOARDING" ]
           }
         } ],
         "responses" : {
@@ -9902,7 +9915,8 @@
           "in" : "query",
           "description" : "Only those whose first service is of the category",
           "schema" : {
-            "type" : "string"
+            "type" : "string",
+            "enum" : [ "BATH", "GROOMING", "BATH_GROOMING", "BEAUTY_CARE", "CONSULTATION", "VACCINATION", "BOARDING" ]
           }
         }, {
           "name" : "status",
@@ -9911,7 +9925,8 @@
           "schema" : {
             "type" : "array",
             "items" : {
-              "type" : "string"
+              "type" : "string",
+              "enum" : [ "SCHEDULED", "CONFIRMED", "IN_PROGRESS", "READY", "PICKED_UP", "CANCELLED" ]
             }
           }
         } ],
@@ -10699,7 +10714,8 @@
           },
           "situation" : {
             "type" : "string",
-            "description" : "Of the customers in this situation (SITUATIONS) on the day it is worked out; null: in any"
+            "description" : "Of the customers in this situation on the day it is worked out; null: in any",
+            "enum" : [ "ACTIVE", "INACTIVE", "DEBTOR" ]
           }
         },
         "description" : "Who a campaign goes to: the customers each part narrows it to; none set, every customer"
@@ -10836,7 +10852,8 @@
           },
           "size" : {
             "type" : "string",
-            "description" : "Its typical size: S, M, L or XL"
+            "description" : "Its typical size",
+            "enum" : [ "S", "M", "L", "XL" ]
           },
           "petCount" : {
             "type" : "integer",
@@ -10865,7 +10882,8 @@
           },
           "status" : {
             "type" : "string",
-            "description" : "DRAFT, or SCHEDULED, which fixes its recipients; DRAFT when absent"
+            "description" : "DRAFT, or SCHEDULED, which fixes its recipients; DRAFT when absent",
+            "enum" : [ "DRAFT", "SCHEDULED", "SENT" ]
           },
           "bannerId" : {
             "type" : "integer",
@@ -10893,7 +10911,8 @@
           },
           "status" : {
             "type" : "string",
-            "description" : "DRAFT, SCHEDULED or SENT"
+            "description" : "Where it is",
+            "enum" : [ "DRAFT", "SCHEDULED", "SENT" ]
           },
           "audience" : {
             "description" : "Its audience",
@@ -10929,7 +10948,8 @@
           },
           "status" : {
             "type" : "string",
-            "description" : "DRAFT, SCHEDULED or SENT"
+            "description" : "Where it is",
+            "enum" : [ "DRAFT", "SCHEDULED", "SENT" ]
           },
           "audience" : {
             "description" : "Its audience",
@@ -11442,7 +11462,8 @@
           },
           "situation" : {
             "type" : "string",
-            "description" : "ACTIVE, INACTIVE or DEBTOR, today"
+            "description" : "Where they stand today",
+            "enum" : [ "ACTIVE", "INACTIVE", "DEBTOR" ]
           }
         },
         "description" : "A customer, with their unit's name, their pet count and their situation today"
@@ -11640,7 +11661,8 @@
           },
           "status" : {
             "type" : "string",
-            "description" : "DRAFT, PAID or CANCELLED"
+            "description" : "Where it is",
+            "enum" : [ "DRAFT", "PAID", "CANCELLED" ]
           },
           "total" : {
             "type" : "integer",
@@ -11654,9 +11676,10 @@
           },
           "methods" : {
             "type" : "array",
-            "description" : "The payment methods used, each once: CASH, PIX, DEBIT, CREDIT or ON_ACCOUNT",
+            "description" : "The payment methods used, each once",
             "items" : {
-              "type" : "string"
+              "type" : "string",
+              "enum" : [ "CASH", "PIX", "DEBIT", "CREDIT", "ON_ACCOUNT" ]
             }
           }
         },
@@ -11691,7 +11714,8 @@
           },
           "status" : {
             "type" : "string",
-            "description" : "SCHEDULED, CONFIRMED, IN_PROGRESS, READY, PICKED_UP or CANCELLED"
+            "description" : "Where it is",
+            "enum" : [ "SCHEDULED", "CONFIRMED", "IN_PROGRESS", "READY", "PICKED_UP", "CANCELLED" ]
           },
           "price" : {
             "type" : "integer",
@@ -11897,7 +11921,8 @@
         "properties" : {
           "method" : {
             "type" : "string",
-            "description" : "CASH, PIX, DEBIT, CREDIT or ON_ACCOUNT"
+            "description" : "The method",
+            "enum" : [ "CASH", "PIX", "DEBIT", "CREDIT", "ON_ACCOUNT" ]
           },
           "amount" : {
             "type" : "integer",
@@ -11912,7 +11937,8 @@
         "properties" : {
           "kind" : {
             "type" : "string",
-            "description" : "WITHDRAWAL or TOP_UP"
+            "description" : "Taken out or put in",
+            "enum" : [ "WITHDRAWAL", "TOP_UP" ]
           },
           "amount" : {
             "type" : "integer",
@@ -11950,7 +11976,8 @@
           },
           "kind" : {
             "type" : "string",
-            "description" : "IN, OUT or ADJUSTMENT"
+            "description" : "How it changed the stock",
+            "enum" : [ "IN", "OUT", "ADJUSTMENT" ]
           },
           "quantity" : {
             "type" : "integer",
@@ -12011,7 +12038,8 @@
         "properties" : {
           "kind" : {
             "type" : "string",
-            "description" : "WITHDRAWAL or TOP_UP"
+            "description" : "Taken out or put in",
+            "enum" : [ "WITHDRAWAL", "TOP_UP" ]
           },
           "amount" : {
             "type" : "integer",
@@ -12135,7 +12163,8 @@
         "properties" : {
           "status" : {
             "type" : "string",
-            "description" : "The new status (DRAFT, SENT or RECEIVED), not before the order's; null: the same"
+            "description" : "The new status, not before the order's; null: the same",
+            "enum" : [ "DRAFT", "SENT", "RECEIVED" ]
           },
           "items" : {
             "type" : "array",
@@ -12217,7 +12246,8 @@
           },
           "status" : {
             "type" : "string",
-            "description" : "DRAFT, SENT or RECEIVED"
+            "description" : "Where it is",
+            "enum" : [ "DRAFT", "SENT", "RECEIVED" ]
           },
           "items" : {
             "type" : "array",
@@ -12243,7 +12273,8 @@
         "properties" : {
           "method" : {
             "type" : "string",
-            "description" : "CASH, PIX, DEBIT, CREDIT or ON_ACCOUNT"
+            "description" : "The method",
+            "enum" : [ "CASH", "PIX", "DEBIT", "CREDIT", "ON_ACCOUNT" ]
           },
           "amount" : {
             "type" : "integer",
@@ -12323,7 +12354,8 @@
           },
           "sex" : {
             "type" : "string",
-            "description" : "M or F"
+            "description" : "M or F",
+            "enum" : [ "M", "F" ]
           },
           "birth" : {
             "type" : "string",
@@ -12351,7 +12383,8 @@
           },
           "sex" : {
             "type" : "string",
-            "description" : "M or F"
+            "description" : "M or F",
+            "enum" : [ "M", "F" ]
           },
           "breedName" : {
             "type" : "string",
@@ -12429,11 +12462,13 @@
           },
           "size" : {
             "type" : "string",
-            "description" : "S, M, L or XL"
+            "description" : "Its size",
+            "enum" : [ "S", "M", "L", "XL" ]
           },
           "sex" : {
             "type" : "string",
-            "description" : "M or F"
+            "description" : "Its sex",
+            "enum" : [ "M", "F" ]
           },
           "coat" : {
             "type" : "string",
@@ -12552,11 +12587,13 @@
           },
           "size" : {
             "type" : "string",
-            "description" : "S, M, L or XL"
+            "description" : "Its size",
+            "enum" : [ "S", "M", "L", "XL" ]
           },
           "sex" : {
             "type" : "string",
-            "description" : "M or F"
+            "description" : "Its sex",
+            "enum" : [ "M", "F" ]
           },
           "coat" : {
             "type" : "string",
@@ -12730,7 +12767,8 @@
           },
           "stockStatus" : {
             "type" : "string",
-            "description" : "OK, LOW or OUT_OF_STOCK, at every unit"
+            "description" : "Its stock, at every unit",
+            "enum" : [ "OK", "LOW", "OUT_OF_STOCK" ]
           },
           "levels" : {
             "type" : "array",
@@ -12877,7 +12915,8 @@
           },
           "status" : {
             "type" : "string",
-            "description" : "OK, LOW or OUT_OF_STOCK"
+            "description" : "Its stock there",
+            "enum" : [ "OK", "LOW", "OUT_OF_STOCK" ]
           }
         },
         "description" : "A product's stock at a unit, with the unit's name"
@@ -12992,7 +13031,8 @@
           },
           "stockStatus" : {
             "type" : "string",
-            "description" : "OK, LOW or OUT_OF_STOCK, likewise"
+            "description" : "Its stock's, likewise",
+            "enum" : [ "OK", "LOW", "OUT_OF_STOCK" ]
           }
         },
         "description" : "A product of the list, with its category, supplier and stock"
@@ -13015,7 +13055,8 @@
           },
           "profile" : {
             "type" : "string",
-            "description" : "What the user does: MANAGER, RECEPTIONIST, VETERINARIAN, GROOMER or CASHIER"
+            "description" : "What the user does",
+            "enum" : [ "MANAGER", "RECEPTIONIST", "VETERINARIAN", "GROOMER", "CASHIER" ]
           },
           "initials" : {
             "type" : "string",
@@ -13085,7 +13126,8 @@
         "properties" : {
           "kind" : {
             "type" : "string",
-            "description" : "IS_A or COMPATIBLE_WITH"
+            "description" : "How they relate",
+            "enum" : [ "IS_A", "COMPATIBLE_WITH" ]
           },
           "targetId" : {
             "type" : "integer",
@@ -13145,7 +13187,8 @@
         "properties" : {
           "status" : {
             "type" : "string",
-            "description" : "CANCELLED: a draft discarded, or a paid sale refunded; null: no cancellation"
+            "description" : "CANCELLED: a draft discarded, or a paid sale refunded; null: no cancellation",
+            "enum" : [ "DRAFT", "PAID", "CANCELLED" ]
           },
           "items" : {
             "type" : "array",
@@ -13187,7 +13230,8 @@
         "properties" : {
           "kind" : {
             "type" : "string",
-            "description" : "PRODUCT or SERVICE"
+            "description" : "What it is",
+            "enum" : [ "PRODUCT", "SERVICE" ]
           },
           "refId" : {
             "type" : "integer",
@@ -13226,7 +13270,8 @@
         "properties" : {
           "kind" : {
             "type" : "string",
-            "description" : "PRODUCT or SERVICE"
+            "description" : "What it is",
+            "enum" : [ "PRODUCT", "SERVICE" ]
           },
           "refId" : {
             "type" : "integer",
@@ -13245,7 +13290,8 @@
           },
           "size" : {
             "type" : "string",
-            "description" : "A service's size (S, M, L or XL), whose price it takes; null: the price it had at the same position, or M's"
+            "description" : "A service's size, whose price it takes; null: the price it had at the same position, or M's",
+            "enum" : [ "S", "M", "L", "XL" ]
           }
         },
         "description" : "An item a draft writes: its price is the catalog's"
@@ -13287,7 +13333,8 @@
           },
           "status" : {
             "type" : "string",
-            "description" : "DRAFT, PAID or CANCELLED"
+            "description" : "Where it is",
+            "enum" : [ "DRAFT", "PAID", "CANCELLED" ]
           },
           "total" : {
             "type" : "integer",
@@ -13314,7 +13361,8 @@
             "type" : "array",
             "description" : "The methods used, each once",
             "items" : {
-              "type" : "string"
+              "type" : "string",
+              "enum" : [ "CASH", "PIX", "DEBIT", "CREDIT", "ON_ACCOUNT" ]
             }
           }
         },
@@ -13479,7 +13527,8 @@
         "properties" : {
           "category" : {
             "type" : "string",
-            "description" : "Its category"
+            "description" : "Its category",
+            "enum" : [ "BATH", "GROOMING", "BATH_GROOMING", "BEAUTY_CARE", "CONSULTATION", "VACCINATION", "BOARDING" ]
           },
           "name" : {
             "type" : "string",
@@ -13532,7 +13581,8 @@
           },
           "category" : {
             "type" : "string",
-            "description" : "BATH, GROOMING, BATH_GROOMING, BEAUTY_CARE, CONSULTATION, VACCINATION or BOARDING"
+            "description" : "Its category",
+            "enum" : [ "BATH", "GROOMING", "BATH_GROOMING", "BEAUTY_CARE", "CONSULTATION", "VACCINATION", "BOARDING" ]
           },
           "name" : {
             "type" : "string",
@@ -13626,7 +13676,8 @@
         "properties" : {
           "situation" : {
             "type" : "string",
-            "description" : "ACTIVE, INACTIVE or DEBTOR"
+            "description" : "The situation",
+            "enum" : [ "ACTIVE", "INACTIVE", "DEBTOR" ]
           },
           "count" : {
             "type" : "integer",
@@ -13641,7 +13692,8 @@
         "properties" : {
           "size" : {
             "type" : "string",
-            "description" : "S, M, L or XL"
+            "description" : "The size",
+            "enum" : [ "S", "M", "L", "XL" ]
           },
           "count" : {
             "type" : "integer",
@@ -13656,7 +13708,8 @@
         "properties" : {
           "size" : {
             "type" : "string",
-            "description" : "S, M, L or XL"
+            "description" : "The size",
+            "enum" : [ "S", "M", "L", "XL" ]
           },
           "cents" : {
             "type" : "integer",
@@ -13734,7 +13787,8 @@
         "properties" : {
           "status" : {
             "type" : "string",
-            "description" : "OK, LOW, OUT_OF_STOCK or ALERT"
+            "description" : "The stock",
+            "enum" : [ "OK", "LOW", "OUT_OF_STOCK", "ALERT" ]
           },
           "count" : {
             "type" : "integer",
@@ -13818,7 +13872,8 @@
           },
           "status" : {
             "type" : "string",
-            "description" : "OK, LOW or OUT_OF_STOCK"
+            "description" : "How it stands",
+            "enum" : [ "OK", "LOW", "OUT_OF_STOCK" ]
           }
         },
         "description" : "A product's stock at a unit, with the product's data"
@@ -13828,7 +13883,8 @@
         "properties" : {
           "kind" : {
             "type" : "string",
-            "description" : "NAME or SKU"
+            "description" : "What it matched",
+            "enum" : [ "NAME", "SKU" ]
           },
           "value" : {
             "type" : "string",
@@ -14149,7 +14205,8 @@
           },
           "profile" : {
             "type" : "string",
-            "description" : "MANAGER, RECEPTIONIST, VETERINARIAN, GROOMER or CASHIER"
+            "description" : "What they do",
+            "enum" : [ "MANAGER", "RECEPTIONIST", "VETERINARIAN", "GROOMER", "CASHIER" ]
           },
           "unitIds" : {
             "type" : "array",
@@ -14194,7 +14251,8 @@
           },
           "profile" : {
             "type" : "string",
-            "description" : "MANAGER, RECEPTIONIST, VETERINARIAN, GROOMER or CASHIER"
+            "description" : "What they do",
+            "enum" : [ "MANAGER", "RECEPTIONIST", "VETERINARIAN", "GROOMER", "CASHIER" ]
           },
           "unitIds" : {
             "type" : "array",
@@ -14342,7 +14400,8 @@
         "properties" : {
           "status" : {
             "type" : "string",
-            "description" : "The status it goes to: one the current one leads to"
+            "description" : "The status it goes to: one the current one leads to",
+            "enum" : [ "SCHEDULED", "CONFIRMED", "IN_PROGRESS", "READY", "PICKED_UP", "CANCELLED" ]
           },
           "note" : {
             "type" : "string",
@@ -14360,7 +14419,8 @@
           },
           "status" : {
             "type" : "string",
-            "description" : "The status it led to"
+            "description" : "The status it led to",
+            "enum" : [ "SCHEDULED", "CONFIRMED", "IN_PROGRESS", "READY", "PICKED_UP", "CANCELLED" ]
           },
           "userId" : {
             "type" : "integer",
@@ -14419,7 +14479,8 @@
           },
           "status" : {
             "type" : "string",
-            "description" : "SCHEDULED, CONFIRMED, IN_PROGRESS, READY, PICKED_UP or CANCELLED"
+            "description" : "Where it is",
+            "enum" : [ "SCHEDULED", "CONFIRMED", "IN_PROGRESS", "READY", "PICKED_UP", "CANCELLED" ]
           },
           "notes" : {
             "type" : "string",
@@ -14458,7 +14519,8 @@
           },
           "category" : {
             "type" : "string",
-            "description" : "The first service's category: the schedule's type"
+            "description" : "The first service's category: the schedule's type",
+            "enum" : [ "BATH", "GROOMING", "BATH_GROOMING", "BEAUTY_CARE", "CONSULTATION", "VACCINATION", "BOARDING" ]
           },
           "color" : {
             "type" : "string",

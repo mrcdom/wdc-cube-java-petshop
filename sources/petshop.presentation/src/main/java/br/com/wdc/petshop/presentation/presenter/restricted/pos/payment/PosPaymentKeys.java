@@ -2,7 +2,7 @@ package br.com.wdc.petshop.presentation.presenter.restricted.pos.payment;
 
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.CubePlace;
-import br.com.wdc.petshop.api.sale.SaleStructs;
+import br.com.wdc.petshop.api.sale.SaleStructs.PaymentMethod;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.pos.PosKeys;
 
@@ -26,13 +26,12 @@ public class PosPaymentKeys extends PosKeys {
     }
 
     /** One of the payment methods; {@code null}: none chosen. */
-    public String method() {
-        var method = intent().getParameterAsString(P.METHOD, null);
-        return method != null && SaleStructs.METHODS.contains(method) ? method : null;
+    public PaymentMethod method() {
+        return codeOf(PaymentMethod.class, intent().getParameterAsString(P.METHOD, null));
     }
 
-    public PosPaymentKeys withMethod(String method) {
-        intent().setParameter(P.METHOD, method);
+    public PosPaymentKeys withMethod(PaymentMethod method) {
+        intent().setParameter(P.METHOD, method == null ? null : method.name());
         return this;
     }
 }

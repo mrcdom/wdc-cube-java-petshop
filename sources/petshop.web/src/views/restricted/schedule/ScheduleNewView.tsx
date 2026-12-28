@@ -36,7 +36,7 @@ const STEPS = ["customer", "pet", "services", "time", "confirm"] as const
 export const NOTES_MAX = 500
 
 /** All: the professionals' first option. */
-const ALL = "*"
+const ALL = "*" as const
 
 /** The services chosen, in the order offered. */
 export function chosenOf(s: ScheduleNewState) {

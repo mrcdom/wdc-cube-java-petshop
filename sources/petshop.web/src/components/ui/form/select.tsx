@@ -9,13 +9,14 @@ import { Show, type Element } from 'solid-js';
 import { Icon } from '../icon/icon';
 import Sel from '@root/global-sel';
 
-export type SelectOption = { value: string; label: string; disabled?: boolean };
+/** An option; its value is the code it stands for (an enum's name, an id). */
+export type SelectOption<T extends string = string> = { value: T; label: string; disabled?: boolean };
 
-export type SelectProps = {
+export type SelectProps<T extends string = string> = {
   label?: string;
-  options: readonly SelectOption[];
-  value: string | undefined;
-  onChange: (value: string) => void;
+  options: readonly SelectOption<T>[];
+  value: T | undefined;
+  onChange: (value: T) => void;
   placeholder?: string;
   disabled?: boolean;
   class?: JSX.ClassValue;
@@ -25,16 +26,16 @@ export type SelectProps = {
 };
 
 /** Single-option select, by value (text). */
-export function Select(props: SelectProps): Element {
+export function Select<T extends string = string>(props: SelectProps<T>): Element {
   const selected = () => props.options.find((option) => option.value === props.value) ?? null;
   let trigger: HTMLButtonElement | undefined;
   // inside a dialog, the list opens in it: a modal dialog hides from assistive technologies whatever is outside it
   // (`aria-hidden`), a list portalled to the body included (its options would be read as nothing)
   const mount = () => trigger?.closest<HTMLElement>('[role="dialog"], [role="alertdialog"]') ?? undefined;
   return (
-    <KSelect<SelectOption>
+    <KSelect<SelectOption<T>>
       class={[Sel.field, props.class]}
-      options={props.options as SelectOption[]}
+      options={props.options as SelectOption<T>[]}
       optionValue="value"
       optionTextValue="label"
       optionDisabled="disabled"
@@ -56,7 +57,7 @@ export function Select(props: SelectProps): Element {
         <KSelect.Label class={Sel.fieldLabel}>{props.label}</KSelect.Label>
       </Show>
       <KSelect.Trigger ref={(el) => (trigger = el as HTMLButtonElement)} class={[Sel.input, Sel.selectTrigger]} aria-label={props.ariaLabel}>
-        <KSelect.Value<SelectOption> class={Sel.selectValue}>{(state) => state.selectedOption()?.label}</KSelect.Value>
+        <KSelect.Value<SelectOption<T>> class={Sel.selectValue}>{(state) => state.selectedOption()?.label}</KSelect.Value>
         <KSelect.Icon class={Sel.selectIcon}>
           <Icon name="chevron-down" size={16} />
         </KSelect.Icon>

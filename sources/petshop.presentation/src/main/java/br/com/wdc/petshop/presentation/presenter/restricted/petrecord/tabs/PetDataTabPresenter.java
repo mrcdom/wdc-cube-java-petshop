@@ -16,18 +16,20 @@ import br.com.wdc.petshop.api.pet.BreedQuery;
 import br.com.wdc.petshop.api.pet.BreedQuery.BreedRow;
 import br.com.wdc.petshop.api.pet.PetCreate;
 import br.com.wdc.petshop.api.pet.PetStructs;
+import br.com.wdc.petshop.api.pet.PetStructs.AnimalSize;
 import br.com.wdc.petshop.api.pet.PetStructs.PetFields;
 import br.com.wdc.petshop.api.pet.PetStructs.PetRow;
+import br.com.wdc.petshop.api.pet.PetStructs.Sex;
 import br.com.wdc.petshop.api.pet.PetUpdate;
 import br.com.wdc.petshop.i18n.Message;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.component.customerpicker.CustomerPickerPresenter;
-import br.com.wdc.petshop.presentation.presenter.restricted.pets.PetsKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.PetRecordPresenter;
 import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.PetRecordTab;
 import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.tabs.PetDataTabScope.BreedChoice;
+import br.com.wdc.petshop.presentation.presenter.restricted.pets.PetsKeys;
 
 /**
  * The pet record's Data tab: the registration of a new pet (its customer the mount's, or chosen in the picker) or the
@@ -164,14 +166,14 @@ public class PetDataTabPresenter extends ChildPresenter<PetshopApplication, PetR
         }
     }
 
-    private void onSyncSize(String size) {
-        if (size != null && PetStructs.SIZES.contains(size)) {
+    private void onSyncSize(AnimalSize size) {
+        if (size != null) {
             changing(() -> this.scope.size.set(size));
         }
     }
 
-    private void onSyncSex(String sex) {
-        if ("M".equals(sex) || "F".equals(sex)) {
+    private void onSyncSex(Sex sex) {
+        if (sex != null) {
             changing(() -> this.scope.sex.set(sex));
         }
     }
@@ -222,7 +224,7 @@ public class PetDataTabPresenter extends ChildPresenter<PetshopApplication, PetR
     private void changing(Runnable write) {
         var s = this.scope;
         Supplier<String> snapshot = () -> String.join("|", s.name.get(), s.speciesId.get(), String.valueOf(s.breedId
-                .get()), s.size.get(), s.sex.get(), s.coat.get(), s.birth.get(), String.valueOf(s.neutered.get()),
+                .get()), String.valueOf(s.size.get()), String.valueOf(s.sex.get()), s.coat.get(), s.birth.get(), String.valueOf(s.neutered.get()),
                 s.allergies.get());
         var before = snapshot.get();
         write.run();
@@ -350,8 +352,8 @@ public class PetDataTabPresenter extends ChildPresenter<PetshopApplication, PetR
         s.name.set("");
         s.speciesId.set("dog");
         s.breedId.set(null);
-        s.size.set("M");
-        s.sex.set("M");
+        s.size.set(AnimalSize.M);
+        s.sex.set(Sex.M);
         s.coat.set("");
         s.birth.set("");
         s.neutered.set(false);

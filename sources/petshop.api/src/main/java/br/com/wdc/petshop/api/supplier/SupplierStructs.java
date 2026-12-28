@@ -6,8 +6,10 @@ import java.util.Set;
 import br.com.wdc.framework.api.ApiError;
 import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.JsonCodec;
+import br.com.wdc.framework.api.ParamType;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
@@ -18,12 +20,27 @@ import io.swagger.v3.oas.annotations.media.Schema;
 public final class SupplierStructs {
 
     /** Who registers and changes suppliers and their purchase orders. */
-    public static final Set<String> WRITERS = Set.of("MANAGER");
-
-    /** The purchase orders' statuses, in their order: a status only moves forward. */
-    public static final List<String> ORDER_STATUSES = List.of("DRAFT", "SENT", "RECEIVED");
+    public static final Set<Profile> WRITERS = Set.of(Profile.MANAGER);
 
     private SupplierStructs() {
+    }
+
+    /** Where an order to a supplier is. */
+    @Schema(description = "Where an order to a supplier is")
+    public enum PurchaseOrderStatus {
+
+        /** Being written. */
+        DRAFT,
+
+        /** Sent to the supplier. */
+        SENT,
+
+        /** Its goods in the stock. */
+        RECEIVED;
+
+        public static final JsonCodec<PurchaseOrderStatus> CODEC = Codecs.enumOf(PurchaseOrderStatus::valueOf);
+
+        public static final ParamType<PurchaseOrderStatus> PARAM = ParamType.enumOf(values(), PurchaseOrderStatus::valueOf);
     }
 
     /** The failures of the subject {@code supplier}. */
@@ -95,7 +112,6 @@ public final class SupplierStructs {
             return this.message;
         }
     }
-
 
     /**
      * A supplier, with its product and open order counts
@@ -292,7 +308,7 @@ public final class SupplierStructs {
      * @param id the order's key
      * @param supplierId its supplier
      * @param unitId the unit it is for
-     * @param status DRAFT, SENT or RECEIVED
+     * @param status where it is
      * @param items its items, in their order
      * @param total the items' cost, in cents
      * @param createdAt when it was made, YYYY-MM-DDTHH:MM
@@ -302,7 +318,7 @@ public final class SupplierStructs {
             @Schema(description = "The order's key") Long id,
             @Schema(description = "Its supplier") Long supplierId,
             @Schema(description = "The unit it is for") Long unitId,
-            @Schema(description = "DRAFT, SENT or RECEIVED") String status,
+            @Schema(description = "Where it is") PurchaseOrderStatus status,
             @Schema(description = "Its items, in their order") List<OrderItemRow> items,
             @Schema(description = "The items' cost, in cents") Integer total,
             @Schema(description = "When it was made, YYYY-MM-DDTHH:MM") String createdAt) {
@@ -322,7 +338,7 @@ public final class SupplierStructs {
                 out.name("unitId");
                 Codecs.LONG.write(out, value.unitId);
                 out.name("status");
-                Codecs.STRING.write(out, value.status);
+                PurchaseOrderStatus.CODEC.write(out, value.status);
                 out.name("items");
                 Codecs.listOf(OrderItemRow.CODEC).write(out, value.items);
                 out.name("total");
@@ -340,7 +356,7 @@ public final class SupplierStructs {
                 Long id = null;
                 Long supplierId = null;
                 Long unitId = null;
-                String status = null;
+                PurchaseOrderStatus status = null;
                 List<OrderItemRow> items = List.of();
                 Integer total = null;
                 String createdAt = null;
@@ -350,7 +366,7 @@ public final class SupplierStructs {
                     case "id" -> id = Codecs.LONG.read(in);
                     case "supplierId" -> supplierId = Codecs.LONG.read(in);
                     case "unitId" -> unitId = Codecs.LONG.read(in);
-                    case "status" -> status = Codecs.STRING.read(in);
+                    case "status" -> status = PurchaseOrderStatus.CODEC.read(in);
                     case "items" -> items = Codecs.listOf(OrderItemRow.CODEC).read(in);
                     case "total" -> total = Codecs.INT.read(in);
                     case "createdAt" -> createdAt = Codecs.STRING.read(in);

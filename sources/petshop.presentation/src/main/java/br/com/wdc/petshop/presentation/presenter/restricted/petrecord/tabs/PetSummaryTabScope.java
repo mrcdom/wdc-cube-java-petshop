@@ -5,6 +5,8 @@ import java.util.Objects;
 import br.com.wdc.framework.cube.Download;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
+import br.com.wdc.petshop.api.pet.PetStructs.AnimalSize;
+import br.com.wdc.petshop.api.pet.PetStructs.Sex;
 
 /** The pet record's Summary tab: the pet at a glance and its next vaccine. */
 public class PetSummaryTabScope extends Scope {
@@ -36,9 +38,9 @@ public class PetSummaryTabScope extends Scope {
         /** Empty when none. */
         public String breedName;
 
-        public String size;
+        public AnimalSize size;
 
-        public String sex;
+        public Sex sex;
 
         public Boolean neutered;
 

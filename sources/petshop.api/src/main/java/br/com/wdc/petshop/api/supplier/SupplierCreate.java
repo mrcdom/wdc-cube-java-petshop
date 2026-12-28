@@ -13,12 +13,13 @@ import br.com.wdc.framework.api.ApiTiming;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.petshop.api.supplier.SupplierStructs.SupplierFields;
 import br.com.wdc.petshop.api.supplier.SupplierStructs.SupplierRow;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 
 /** Registers a supplier (profile MANAGER): a valid CNPJ no other supplier has. */
 public final class SupplierCreate implements ApiAction<SupplierCreate.Outcome> {
 
     /** Who may carry it out. */
-    public static final Set<String> ROLES = SupplierStructs.WRITERS;
+    public static final Set<String> ROLES = Profile.roles(SupplierStructs.WRITERS);
 
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();

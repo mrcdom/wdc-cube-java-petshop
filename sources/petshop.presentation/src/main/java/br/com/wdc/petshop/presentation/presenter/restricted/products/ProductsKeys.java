@@ -8,7 +8,7 @@ import java.util.List;
 
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.CubePlace;
-import br.com.wdc.petshop.api.catalog.CatalogStructs;
+import br.com.wdc.petshop.api.catalog.CatalogStructs.StockFilter;
 import br.com.wdc.petshop.api.catalog.ProductQuery;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
@@ -81,8 +81,7 @@ public class ProductsKeys extends RestrictedKeys {
                 .getParameterAsString(P.NAME, null), MAX_EXACT),
                 textOf(intent().getParameterAsString(P.SKU, null), MAX_EXACT), category(), tagsOf(intent()
                         .getParameterAsString(P.TAGS, null)),
-                price == null ? null : price[0], price == null ? null : price[1], stockOf(intent().getParameterAsString(
-                        P.STOCK, null)),
+                price == null ? null : price[0], price == null ? null : price[1], codeOf(StockFilter.class, intent().getParameterAsString(P.STOCK, null)),
                 page(), size(), sortOf(intent().getParameterAsString(P.SORT, null)));
     }
 
@@ -94,7 +93,7 @@ public class ProductsKeys extends RestrictedKeys {
         intent().setParameter(P.TAGS, where.tags()
                 .isEmpty() ? null : String.join(",", where.tags()));
         intent().setParameter(P.PRICE, priceText(where.priceMin(), where.priceMax()));
-        intent().setParameter(P.STOCK, where.stock());
+        intent().setParameter(P.STOCK, where.stock() == null ? null : where.stock().name());
         intent().setParameter(P.PAGE, where.page() > 1 ? Integer.valueOf(where.page()) : null);
         intent().setParameter(P.SIZE, where.size() == PAGE_SIZES.get(0) ? null : Integer.valueOf(where.size()));
         intent().setParameter(P.SORT, where.sort()
@@ -148,11 +147,6 @@ public class ProductsKeys extends RestrictedKeys {
             }
         }
         return List.copyOf(tags);
-    }
-
-    /** One of the stock filters ({@link CatalogStructs#STOCK_FILTERS}); {@code null} otherwise. */
-    public static String stockOf(String text) {
-        return text != null && CatalogStructs.STOCK_FILTERS.contains(text) ? text : null;
     }
 
     /** The price range {@code a..b} in reais, within the bounds, in cents; the whole range, or none, is {@code null}. */

@@ -10,29 +10,29 @@ import static org.junit.Assert.assertTrue;
 import java.time.LocalDate;
 import java.util.List;
 
-import org.junit.After;
-import org.junit.AfterClass;
-import org.junit.Before;
-import org.junit.BeforeClass;
-import org.junit.Test;
-
 import br.com.wdc.framework.cube.ConfirmScope;
-import br.com.wdc.petshop.api.cash.CashRegisterCreate.NewRegister;
 import br.com.wdc.petshop.api.cash.CashRegisterCreate;
+import br.com.wdc.petshop.api.cash.CashRegisterCreate.NewRegister;
 import br.com.wdc.petshop.api.cash.CashRegisterQuery;
+import br.com.wdc.petshop.api.cash.CashStructs.CashMovementKind;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductRow;
 import br.com.wdc.petshop.api.catalog.ProductQuery;
 import br.com.wdc.petshop.api.impl.Pace;
-import br.com.wdc.petshop.api.sale.SaleCreate.NewSale;
+import br.com.wdc.petshop.api.pet.PetStructs.AnimalSize;
 import br.com.wdc.petshop.api.sale.SaleCreate;
+import br.com.wdc.petshop.api.sale.SaleCreate.NewSale;
 import br.com.wdc.petshop.api.sale.SaleGet;
+import br.com.wdc.petshop.api.sale.SaleStructs.PaymentMethod;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleItemInput;
-import br.com.wdc.petshop.api.sale.SaleUpdate.SaleChanges;
+import br.com.wdc.petshop.api.sale.SaleStructs.SaleItemKind;
+import br.com.wdc.petshop.api.sale.SaleStructs.SaleStatus;
 import br.com.wdc.petshop.api.sale.SaleUpdate;
+import br.com.wdc.petshop.api.sale.SaleUpdate.SaleChanges;
 import br.com.wdc.petshop.presentation.presenter.account.signin.SignInScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.cash.CashKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.cash.CashScope;
+import br.com.wdc.petshop.presentation.presenter.restricted.cash.CashScope.RegisterStatus;
 import br.com.wdc.petshop.presentation.presenter.restricted.cash.closing.CashClosingKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.cash.closing.CashClosingScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.cash.withdrawal.CashWithdrawalScope;
@@ -42,6 +42,11 @@ import br.com.wdc.petshop.presentation.presenter.restricted.pos.payment.PosPayme
 import br.com.wdc.petshop.presentation.presenter.restricted.pos.payment.PosPaymentScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.pos.receipt.PosReceiptKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.pos.receipt.PosReceiptScope;
+import org.junit.After;
+import org.junit.AfterClass;
+import org.junit.Before;
+import org.junit.BeforeClass;
+import org.junit.Test;
 
 /** The point of sale, its payment and receipt, and the cash register's day, on a test host over a server of their own. */
 public class PosCashTest {
@@ -114,7 +119,7 @@ public class PosCashTest {
 
         var shortcut = pos.shortcuts.get()
                 .get(0);
-        pos.onSize.run("XL");
+        pos.onSize.run(AnimalSize.XL);
         var xl = pos.shortcuts.get()
                 .get(0).price;
         pos.onAddShortcut.run(shortcut.refId);
@@ -132,7 +137,7 @@ public class PosCashTest {
         var payment = (PosPaymentScope) this.app.getRootScope().modal.get();
         assertEquals(pos.total.get(), payment.total.get());
         assertNotNull("no method yet", payment.blocker.get());
-        payment.onMethod.run("CASH");
+        payment.onMethod.run(PaymentMethod.CASH);
         assertEquals("pos-payment?pv-sale=" + saleId + "&pg-method=CASH", address());
         payment.onSyncReceived.run("1,00");
         assertFalse("less than the total", payment.canConfirm.get());
@@ -151,7 +156,7 @@ public class PosCashTest {
         assertNull("the cart is empty: the sale left it", pos.sale.get());
         assertTrue(pos.lines.get()
                 .isEmpty());
-        assertEquals("PAID", this.app.actions()
+        assertEquals(SaleStatus.PAID, this.app.actions()
                 .run(new SaleGet().withSaleId(saleId))
                 .sale()
                 .sale()
@@ -175,14 +180,14 @@ public class PosCashTest {
                 .id();
         var discount = (product.price() % 100 - 13 + 100) % 100;
         actions.run(new SaleUpdate().withSaleId(saleId)
-                .withChanges(new SaleChanges(null, List.of(new SaleItemInput("PRODUCT", product.id(), 1, discount,
+                .withChanges(new SaleChanges(null, List.of(new SaleItemInput(SaleItemKind.PRODUCT, product.id(), 1, discount,
                         null)), null)));
         this.app.flip("pos?pv-sale=" + saleId);
         assertEquals(1, pos().lines.get()
                 .size());
         pos().onCheckout.run();
         var payment = (PosPaymentScope) this.app.getRootScope().modal.get();
-        payment.onMethod.run("CREDIT");
+        payment.onMethod.run(PaymentMethod.CREDIT);
         this.app.host.hold();
         payment.onConfirm.run();
         this.app.host.runAllHeld();
@@ -202,7 +207,7 @@ public class PosCashTest {
         question.onYes.run();
         assertNull(pos().sale.get());
         assertEquals("pos", address());
-        assertEquals("CANCELLED", actions.run(new SaleGet().withSaleId(saleId))
+        assertEquals(SaleStatus.CANCELLED, actions.run(new SaleGet().withSaleId(saleId))
                 .sale()
                 .sale()
                 .status());
@@ -219,11 +224,11 @@ public class PosCashTest {
         assertTrue(cash.canOperate.get());
         assertFalse(cash.history.get()
                 .isEmpty());
-        if ("NO_REGISTER".equals(cash.status.get())) {
+        if (cash.status.get() == RegisterStatus.NO_REGISTER) {
             cash.onSyncOpening.run("150,00");
             cash.onOpenRegister.run();
         }
-        assertEquals("OPEN", cash.status.get());
+        assertEquals(RegisterStatus.OPEN, cash.status.get());
         var expected = cash.expected.get();
         var topUps = cash.topUps.get();
 
@@ -233,7 +238,7 @@ public class PosCashTest {
         movement.onSyncAmount.run(String.valueOf(expected / 100 + 1) + ",00");
         assertNotNull("more than the drawer", movement.amountError.get());
         assertFalse(movement.canSave.get());
-        movement.onKind.run("TOP_UP");
+        movement.onKind.run(CashMovementKind.TOP_UP);
         movement.onSyncAmount.run("50,00");
         assertEquals(Integer.valueOf(expected + 5_000), movement.after.get());
         movement.onSave.run();
@@ -274,7 +279,7 @@ public class PosCashTest {
             closing.onConfirm.run();
         }
         assertSame(CashKeys.PLACE, this.app.lastPlace());
-        assertEquals("CLOSED", cash.status.get());
+        assertEquals(RegisterStatus.CLOSED, cash.status.get());
         assertEquals(Integer.valueOf(3 * 20_000 + 7 * 5), cash.closing.get());
 
         cash.onSelectDate.run(LocalDate.now()

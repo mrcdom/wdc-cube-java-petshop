@@ -5,6 +5,7 @@ import java.util.List;
 
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.CubePlace;
+import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerSituation;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 
@@ -17,9 +18,6 @@ public class CustomersKeys extends RestrictedKeys {
     public static final String PREFIX = "cl";
 
     public static final CubePlace PLACE = RestrictedKeys.PLACE.child("customers", CustomersPresenter::new);
-
-    /** The situations the list filters by. */
-    public static final List<String> SITUATIONS = List.of("ACTIVE", "INACTIVE", "DEBTOR");
 
     /** The fields the list sorts by (the actions' own). */
     public static final List<String> SORT_FIELDS = List.of("id", "name", "cpf", "createdAt", "balance", "petCount",
@@ -72,13 +70,12 @@ public class CustomersKeys extends RestrictedKeys {
     }
 
     /** One of {@link #SITUATIONS}; {@code null} for every one. */
-    public String situation() {
-        var situation = intent().getParameterAsString(P.SITUATION, null);
-        return situation != null && SITUATIONS.contains(situation) ? situation : null;
+    public CustomerSituation situation() {
+        return codeOf(CustomerSituation.class, intent().getParameterAsString(P.SITUATION, null));
     }
 
-    public CustomersKeys withSituation(String situation) {
-        intent().setParameter(P.SITUATION, situation);
+    public CustomersKeys withSituation(CustomerSituation situation) {
+        intent().setParameter(P.SITUATION, situation == null ? null : situation.name());
         return this;
     }
 

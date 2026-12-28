@@ -5,6 +5,8 @@ import java.util.List;
 
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
 import br.com.wdc.petshop.api.customer.CustomerQuery;
+import br.com.wdc.petshop.api.customer.CustomerStructs;
+import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.domain.SortTerm;
 import br.com.wdc.petshop.domain.customer.CustomerCriteria;
 import br.com.wdc.petshop.domain.customer.CustomerSituation;
@@ -19,15 +21,8 @@ final class AuxCustomerFilters {
     static final int MAX_SORT_TERMS = 4;
 
     /** The situation of the request; {@code null} for none; an unknown one is an invalid input. */
-    static CustomerSituation situationOf(String situation) {
-        if (situation == null || situation.isBlank()) {
-            return null;
-        }
-        try {
-            return CustomerSituation.valueOf(situation.trim());
-        } catch (IllegalArgumentException unknown) {
-            throw new InvalidRequestException("situation: one of ACTIVE, INACTIVE or DEBTOR");
-        }
+    static CustomerSituation situationOf(CustomerStructs.CustomerSituation situation) {
+        return Codes.as(CustomerSituation.class, situation);
     }
 
     /** The list's filters: the words, the situation today, the unit. */

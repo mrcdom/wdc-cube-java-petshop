@@ -7,13 +7,14 @@ import { t, tm } from "@root/i18n"
 import { profileLabel } from "../schedule/labels"
 import { typed } from "./labels"
 import Sel from "./settings-sel"
+import { Profile } from "@root/generated/contract/br/com/wdc/petshop/api/user/Profile"
 
 export type SettingsUserEvents = Pick<
   SettingsUserEmitter,
   "onClose" | "onSyncName" | "onSyncLogin" | "onSyncPassword" | "onProfile" | "onUnit" | "onSave" | "onDelete"
 >
 
-export const PROFILES = ["MANAGER", "RECEPTIONIST", "VETERINARIAN", "GROOMER", "CASHIER"]
+export const PROFILES = Object.values(Profile)
 
 export function SettingsUserScreen(props: { scope: SettingsUserState; send: SettingsUserEvents }): Element {
   const s = props.scope

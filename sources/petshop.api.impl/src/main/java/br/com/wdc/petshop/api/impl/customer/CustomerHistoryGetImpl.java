@@ -11,12 +11,15 @@ import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
-import br.com.wdc.petshop.api.customer.CustomerHistoryGet;
 import br.com.wdc.petshop.api.customer.CustomerHistoryGet.CustomerHistory;
 import br.com.wdc.petshop.api.customer.CustomerHistoryGet.HistorySale;
 import br.com.wdc.petshop.api.customer.CustomerHistoryGet.HistoryVisit;
+import br.com.wdc.petshop.api.customer.CustomerHistoryGet;
 import br.com.wdc.petshop.api.customer.CustomerStructs;
+import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
+import br.com.wdc.petshop.api.sale.SaleStructs;
+import br.com.wdc.petshop.api.visit.VisitStructs;
 import br.com.wdc.petshop.domain.AnimalSize;
 import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.customer.CustomerCriteria;
@@ -127,8 +130,7 @@ public final class CustomerHistoryGetImpl implements ApiImpl<CustomerHistoryGet,
                             visit.professional() == null ? ""
                                     : Objects.requireNonNullElse(visit.professional()
                                             .name(), ""),
-                            visit.status()
-                                    .name(),
+                            Codes.as(VisitStructs.VisitStatus.class, visit.status()),
                             price);
                 })
                 .toList();
@@ -168,12 +170,11 @@ public final class CustomerHistoryGetImpl implements ApiImpl<CustomerHistoryGet,
                                         PaymentMethod.CASH), null))),
                         0, LIMIT)
                 .stream()
-                .map(sale -> new HistorySale(sale.id(), AuxCustomerRows.MINUTE.format(sale.at()), sale.status()
-                        .name(), sale.total(), sale.itemCount(),
+                .map(sale -> new HistorySale(sale.id(), AuxCustomerRows.MINUTE.format(sale.at()), Codes.as(
+                        SaleStructs.SaleStatus.class, sale.status()), sale.total(), sale.itemCount(),
                         sale.payments()
                                 .stream()
-                                .map(payment -> payment.method()
-                                        .name())
+                                .map(payment -> Codes.as(SaleStructs.PaymentMethod.class, payment.method()))
                                 .distinct()
                                 .toList()))
                 .toList();

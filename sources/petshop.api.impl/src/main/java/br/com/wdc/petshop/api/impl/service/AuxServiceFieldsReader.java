@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import br.com.wdc.framework.api.ApiException;
+import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.service.ServiceStructs;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServiceFields;
 import br.com.wdc.petshop.api.service.ServiceStructs.SizePrice;
@@ -26,10 +27,8 @@ final class AuxServiceFieldsReader {
         if (fields == null) {
             throw new ApiException(ServiceStructs.Error.INVALID_NAME);
         }
-        ServiceCategory category;
-        try {
-            category = ServiceCategory.valueOf(fields.category());
-        } catch (IllegalArgumentException | NullPointerException wrong) {
+        var category = Codes.as(ServiceCategory.class, fields.category());
+        if (category == null) {
             throw new ApiException(ServiceStructs.Error.INVALID_CATEGORY);
         }
         var name = fields.name() == null ? ""
@@ -60,8 +59,7 @@ final class AuxServiceFieldsReader {
         for (var size : AnimalSize.values()) {
             var price = prices == null ? null
                     : prices.stream()
-                            .filter(each -> each != null && size.name()
-                                    .equals(each.size()))
+                            .filter(each -> each != null && Codes.as(AnimalSize.class, each.size()) == size)
                             .findFirst()
                             .orElse(null);
             if (price == null || price.cents() == null || price.cents() < 0 || price.cents() > MAX_PRICE) {

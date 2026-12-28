@@ -4,7 +4,7 @@ import java.util.List;
 
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.CubePlace;
-import br.com.wdc.petshop.api.pet.PetStructs;
+import br.com.wdc.petshop.api.pet.PetStructs.AnimalSize;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 
@@ -79,13 +79,12 @@ public class PetsKeys extends RestrictedKeys {
     }
 
     /** One of the sizes (S, M, L, XL); {@code null} for every one. */
-    public String size() {
-        var size = intent().getParameterAsString(P.SIZE, null);
-        return size != null && PetStructs.SIZES.contains(size) ? size : null;
+    public AnimalSize size() {
+        return codeOf(AnimalSize.class, intent().getParameterAsString(P.SIZE, null));
     }
 
-    public PetsKeys withSize(String size) {
-        intent().setParameter(P.SIZE, size);
+    public PetsKeys withSize(AnimalSize size) {
+        intent().setParameter(P.SIZE, size == null ? null : size.name());
         return this;
     }
 

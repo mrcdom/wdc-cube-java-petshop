@@ -13,6 +13,7 @@ import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.JsonCodec;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /** The users of the staff, by name. */
@@ -41,7 +42,7 @@ public final class UserQuery implements ApiAction<UserQuery.Outcome> {
      * @param id the user's key
      * @param login what they sign in with
      * @param name their name
-     * @param profile MANAGER, RECEPTIONIST, VETERINARIAN, GROOMER or CASHIER
+     * @param profile what they do
      * @param unitIds the units they work in
      */
     @Schema(description = "A user of the staff")
@@ -49,7 +50,7 @@ public final class UserQuery implements ApiAction<UserQuery.Outcome> {
             @Schema(description = "The user's key") Long id,
             @Schema(description = "What they sign in with") String login,
             @Schema(description = "Their name") String name,
-            @Schema(description = "MANAGER, RECEPTIONIST, VETERINARIAN, GROOMER or CASHIER") String profile,
+            @Schema(description = "What they do") Profile profile,
             @Schema(description = "The units they work in") List<Long> unitIds) {
 
         public static final JsonCodec<UserRow> CODEC = new JsonCodec<>() {
@@ -67,7 +68,7 @@ public final class UserQuery implements ApiAction<UserQuery.Outcome> {
                 out.name("name");
                 Codecs.STRING.write(out, value.name);
                 out.name("profile");
-                Codecs.STRING.write(out, value.profile);
+                Profile.CODEC.write(out, value.profile);
                 out.name("unitIds");
                 Codecs.listOf(Codecs.LONG).write(out, value.unitIds);
                 out.endObject();
@@ -81,7 +82,7 @@ public final class UserQuery implements ApiAction<UserQuery.Outcome> {
                 Long id = null;
                 String login = null;
                 String name = null;
-                String profile = null;
+                Profile profile = null;
                 List<Long> unitIds = List.of();
                 in.beginObject();
                 while (in.hasNext()) {
@@ -89,7 +90,7 @@ public final class UserQuery implements ApiAction<UserQuery.Outcome> {
                     case "id" -> id = Codecs.LONG.read(in);
                     case "login" -> login = Codecs.STRING.read(in);
                     case "name" -> name = Codecs.STRING.read(in);
-                    case "profile" -> profile = Codecs.STRING.read(in);
+                    case "profile" -> profile = Profile.CODEC.read(in);
                     case "unitIds" -> unitIds = Codecs.listOf(Codecs.LONG).read(in);
                     default -> in.skipValue();
                     }

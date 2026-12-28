@@ -6,6 +6,8 @@ import java.util.List;
 
 import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerRow;
+import br.com.wdc.petshop.api.customer.CustomerStructs;
+import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.domain.customer.Customer;
 import br.com.wdc.petshop.domain.customer.CustomerPhone;
 import br.com.wdc.petshop.domain.customer.CustomerSituation;
@@ -59,9 +61,7 @@ public final class AuxCustomerRows {
                         .id(),
                 customer.unit()
                         .name(),
-                customer.petCount(), customer.situation() == null ? null
-                        : customer.situation()
-                                .name());
+                customer.petCount(), Codes.as(CustomerStructs.CustomerSituation.class, customer.situation()));
     }
 
 }

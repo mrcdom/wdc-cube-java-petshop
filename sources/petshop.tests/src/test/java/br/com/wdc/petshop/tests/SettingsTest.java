@@ -7,13 +7,8 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
-import org.junit.After;
-import org.junit.AfterClass;
-import org.junit.Before;
-import org.junit.BeforeClass;
-import org.junit.Test;
-
 import br.com.wdc.framework.cube.ConfirmScope;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import br.com.wdc.petshop.presentation.StorageKeys;
 import br.com.wdc.petshop.presentation.presenter.account.signin.SignInScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedScope;
@@ -25,6 +20,11 @@ import br.com.wdc.petshop.presentation.presenter.restricted.settings.UnitSection
 import br.com.wdc.petshop.presentation.presenter.restricted.settings.UsersSectionScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.settings.user.SettingsUserKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.settings.user.SettingsUserScope;
+import org.junit.After;
+import org.junit.AfterClass;
+import org.junit.Before;
+import org.junit.BeforeClass;
+import org.junit.Test;
 
 /** The settings: the store's details, its hours, the users and their dialog, the appearance; on a test host. */
 public class SettingsTest {
@@ -159,7 +159,7 @@ public class SettingsTest {
         dialog.onSave.run();
         assertTrue(dialog.messageIsError.get());
         dialog.onSyncLogin.run("gil.souza");
-        dialog.onProfile.run("GROOMER");
+        dialog.onProfile.run(Profile.GROOMER);
         dialog.onSyncPassword.run("abc");
         dialog.onSave.run();
         assertTrue("a short password", dialog.messageIsError.get());
@@ -202,8 +202,8 @@ public class SettingsTest {
         users.onOpenUser.run(ana.id);
         dialog = dialog();
         assertTrue(dialog.isSelf.get());
-        dialog.onProfile.run("CASHIER");
-        assertEquals("MANAGER", dialog.profile.get());
+        dialog.onProfile.run(Profile.CASHIER);
+        assertEquals(Profile.MANAGER, dialog.profile.get());
         dialog.onDelete.run();
         assertNull(this.app.getRootScope().dialog.get());
         dialog.onClose.run();

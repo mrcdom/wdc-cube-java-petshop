@@ -16,6 +16,7 @@ import br.com.wdc.framework.api.ParamType;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductRow;
+import br.com.wdc.petshop.api.catalog.CatalogStructs.StockFilter;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
@@ -50,7 +51,7 @@ public final class ProductQuery implements ApiAction<ProductQuery.Outcome> {
 
     private final Integer priceMax;
 
-    private final String stock;
+    private final StockFilter stock;
 
     private final Boolean active;
 
@@ -71,7 +72,7 @@ public final class ProductQuery implements ApiAction<ProductQuery.Outcome> {
     }
 
     private ProductQuery(String search, Long unitId, Long categoryId, List<String> tags, Integer priceMin,
-            Integer priceMax, String stock, Boolean active, Long supplierId, String name, String sku,
+            Integer priceMax, StockFilter stock, Boolean active, Long supplierId, String name, String sku,
                     List<String> sort, Integer page, Integer size) {
         this.search = search;
         this.unitId = unitId;
@@ -149,13 +150,13 @@ public final class ProductQuery implements ApiAction<ProductQuery.Outcome> {
         return priceMax;
     }
 
-    /** Only this stock status: OK, LOW, OUT_OF_STOCK, or ALERT (low or out of stock). */
-    public ProductQuery withStock(String stock) {
+    /** Only those of this stock (ALERT: low or out of stock). */
+    public ProductQuery withStock(StockFilter stock) {
         return new ProductQuery(search, unitId, categoryId, tags, priceMin, priceMax, stock, active, supplierId, name,
                 sku, sort, page, size);
     }
 
-    public String stock() {
+    public StockFilter stock() {
         return stock;
     }
 
@@ -317,8 +318,8 @@ public final class ProductQuery implements ApiAction<ProductQuery.Outcome> {
                 "Only from this price, in cents").atLeast(0);
         private final ActionParam<Integer> priceMax = query("priceMax", ParamType.INT,
                 "Only up to this price, in cents").atLeast(0);
-        private final ActionParam<String> stock = query("stock", ParamType.STRING,
-                "Only this stock status: OK, LOW, OUT_OF_STOCK, or ALERT (low or out of stock)");
+        private final ActionParam<StockFilter> stock = query("stock", StockFilter.PARAM,
+                "Only those of this stock (ALERT: low or out of stock)");
         private final ActionParam<Boolean> active = query("active", ParamType.BOOLEAN,
                 "Only the active (true) or the inactive (false); all when absent");
         private final ActionParam<Long> supplierId = query("supplier", ParamType.LONG,

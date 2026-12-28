@@ -25,6 +25,7 @@ import br.com.wdc.petshop.api.catalog.ProductCreate;
 import br.com.wdc.petshop.api.catalog.ProductDelete;
 import br.com.wdc.petshop.api.catalog.ProductGet;
 import br.com.wdc.petshop.api.catalog.ProductUpdate;
+import br.com.wdc.petshop.api.stock.StockStructs.StockMovementKind;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.MoneyText;
@@ -266,7 +267,7 @@ public class ProductDetailPresenter extends AbstractCubePresenter<PetshopApplica
         var productId = this.scope.product.get();
         if (productId != null) {
             new StockMovementKeys(this.app).withProduct(productId)
-                    .withKind("IN")
+                    .withKind(StockMovementKind.IN)
                     .flip();
         }
     }

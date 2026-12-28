@@ -23,7 +23,7 @@ const STATUSES: Record<string, string> = {
 export type SalesEvents = Pick<SalesEmitter, "onSeller" | "onMethod" | "onSort" | "onPage" | "onOpen" | "onExport" | "onRetry">
 
 /** "All" in a filter's choices. */
-const ALL = "*"
+const ALL = "*" as const
 
 /** The columns: a sortable one's id is the actions' field. */
 export const columns = (): GridColumn<Row>[] => [
@@ -104,7 +104,7 @@ export function SalesScreen(props: {
           label={t("sales.paymentLabel")}
           options={methodOptions()}
           value={s.method ?? ALL}
-          onChange={(value) => send.onMethod(value === ALL ? "" : value)}
+          onChange={(value) => send.onMethod(value === ALL ? null : value)}
         />
         <span class={[Sel.toolbarNote, Sel.summary]}>{summary()}</span>
       </div>

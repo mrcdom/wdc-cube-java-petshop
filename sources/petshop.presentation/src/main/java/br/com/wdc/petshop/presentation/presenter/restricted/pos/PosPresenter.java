@@ -11,17 +11,21 @@ import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
-import br.com.wdc.petshop.api.catalog.ProductQuery;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductRow;
+import br.com.wdc.petshop.api.catalog.ProductQuery;
+import br.com.wdc.petshop.api.pet.PetStructs.AnimalSize;
 import br.com.wdc.petshop.api.sale.SaleCreate;
 import br.com.wdc.petshop.api.sale.SaleCreate.NewSale;
 import br.com.wdc.petshop.api.sale.SaleGet;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleDetail;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleItemInput;
+import br.com.wdc.petshop.api.sale.SaleStructs.SaleItemKind;
+import br.com.wdc.petshop.api.sale.SaleStructs.SaleStatus;
 import br.com.wdc.petshop.api.sale.SaleUpdate;
 import br.com.wdc.petshop.api.sale.SaleUpdate.CustomerChoice;
 import br.com.wdc.petshop.api.sale.SaleUpdate.SaleChanges;
 import br.com.wdc.petshop.api.service.ServiceQuery;
+import br.com.wdc.petshop.api.service.ServiceStructs.ServiceCategory;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServiceRow;
 import br.com.wdc.petshop.i18n.Message;
 import br.com.wdc.petshop.i18n.Messages;
@@ -57,10 +61,9 @@ public class PosPresenter extends AbstractCubePresenter<PetshopApplication, PosS
     public static final int MAX_QUANTITY = 999;
 
     /** The sizes the services are priced at, from the smallest. */
-    public static final List<String> SIZES = List.of("S", "M", "L", "XL");
-
+    
     /** The services' category sold elsewhere (boarding has its own flow). */
-    static final String NOT_AT_THE_COUNTER = "BOARDING";
+    static final ServiceCategory NOT_AT_THE_COUNTER = ServiceCategory.BOARDING;
 
     private final CustomerPickerPresenter customerPicker;
 
@@ -209,15 +212,15 @@ public class PosPresenter extends AbstractCubePresenter<PetshopApplication, PosS
                 .ifPresent(service -> add(serviceHitOf(service, this.scope.size.get())));
     }
 
-    private void onSize(String size) {
-        if (size == null || !SIZES.contains(size) || size.equals(this.scope.size.get())) {
+    private void onSize(AnimalSize size) {
+        if (size == null || size == this.scope.size.get()) {
             return;
         }
         this.scope.size.set(size);
         this.scope.shortcuts.set(shortcutsOf(this.services, size));
         this.scope.results.set(this.scope.results.get()
                 .stream()
-                .map(hit -> !"SERVICE".equals(hit.kind) ? hit
+                .map(hit -> hit.kind != SaleItemKind.SERVICE ? hit
                         : this.services.stream()
                                 .filter(service -> Objects.equals(service.id(), hit.refId))
                                 .findFirst()
@@ -286,7 +289,7 @@ public class PosPresenter extends AbstractCubePresenter<PetshopApplication, PosS
         var index = -1;
         for (var i = 0; i < lines.size(); i++) {
             var line = lines.get(i);
-            if (line.kind.equals(hit.kind) && Objects.equals(line.refId, hit.refId) && ("PRODUCT".equals(hit.kind)
+            if (line.kind.equals(hit.kind) && Objects.equals(line.refId, hit.refId) && (hit.kind == SaleItemKind.PRODUCT
                     || Objects.equals(line.price, hit.price))) {
                 index = i;
                 break;
@@ -297,7 +300,7 @@ public class PosPresenter extends AbstractCubePresenter<PetshopApplication, PosS
             items.set(index, new SaleItemInput(item.kind(), item.refId(), Math.min(item.quantity() + 1, MAX_QUANTITY),
                     item.discount(), null));
         } else {
-            items.add(new SaleItemInput(hit.kind, hit.refId, 1, 0, "SERVICE".equals(hit.kind) ? this.scope.size.get()
+            items.add(new SaleItemInput(hit.kind, hit.refId, 1, 0, hit.kind == SaleItemKind.SERVICE ? this.scope.size.get()
                     : null));
         }
         save(items);
@@ -385,7 +388,7 @@ public class PosPresenter extends AbstractCubePresenter<PetshopApplication, PosS
             try {
                 this.app.actions()
                         .run(new SaleUpdate().withSaleId(saleId)
-                                .withChanges(new SaleChanges("CANCELLED", null, null)));
+                                .withChanges(new SaleChanges(SaleStatus.CANCELLED, null, null)));
             } catch (ApiException refused) {
                 if (!ApiErrorMessages.isTheRequests(refused)) {
                     throw refused;
@@ -485,7 +488,7 @@ public class PosPresenter extends AbstractCubePresenter<PetshopApplication, PosS
         var s = this.scope;
         var sale = detail.sale();
         s.loading.set(false);
-        if (!"DRAFT".equals(sale.status())) {
+        if (sale.status() != SaleStatus.DRAFT) {
             // an old address, or another tab: the sale left the point of sale; the address loses its number
             s.notice.set(Messages.posAlreadyClosed(sale.id(), statusOf(sale.status())));
             this.app.replaceHistoryEntry();
@@ -546,21 +549,21 @@ public class PosPresenter extends AbstractCubePresenter<PetshopApplication, PosS
 
     static Hit productHitOf(ProductRow product) {
         var stock = product.stock() == null ? 0 : product.stock();
-        return new Hit("p" + product.id(), "PRODUCT", product.id(), product.name(), product.sku(), product
+        return new Hit("p" + product.id(), SaleItemKind.PRODUCT, product.id(), product.name(), product.sku(), product
                 .categoryName(), null, product.price(), stock, Boolean.TRUE.equals(product.active()) && stock > 0);
     }
 
-    static Hit serviceHitOf(ServiceRow service, String size) {
-        return new Hit("s" + service.id(), "SERVICE", service.id(), service.name(), "", service.category(), service
+    static Hit serviceHitOf(ServiceRow service, AnimalSize size) {
+        return new Hit("s" + service.id(), SaleItemKind.SERVICE, service.id(), service.name(), "", "", service
                 .minutes(), priceOf(service, size), null, true);
     }
 
     /** The counter services, one of each category first, at {@code size}'s price. */
-    static List<Shortcut> shortcutsOf(List<ServiceRow> services, String size) {
+    static List<Shortcut> shortcutsOf(List<ServiceRow> services, AnimalSize size) {
         var counter = services.stream()
                 .filter(PosPresenter::atTheCounter)
                 .toList();
-        var seen = new LinkedHashSet<String>();
+        var seen = new LinkedHashSet<ServiceCategory>();
         var firsts = new ArrayList<ServiceRow>();
         for (var service : counter) {
             if (seen.add(service.category())) {
@@ -579,14 +582,13 @@ public class PosPresenter extends AbstractCubePresenter<PetshopApplication, PosS
     }
 
     static boolean atTheCounter(ServiceRow service) {
-        return !NOT_AT_THE_COUNTER.equals(service.category()) && priceOf(service, "M") > 0;
+        return service.category() != NOT_AT_THE_COUNTER && priceOf(service, AnimalSize.M) > 0;
     }
 
-    static int priceOf(ServiceRow service, String size) {
+    static int priceOf(ServiceRow service, AnimalSize size) {
         return service.prices()
                 .stream()
-                .filter(price -> price.size()
-                        .equals(size))
+                .filter(price -> price.size() == size)
                 .mapToInt(price -> price.cents())
                 .findFirst()
                 .orElse(0);
@@ -601,10 +603,10 @@ public class PosPresenter extends AbstractCubePresenter<PetshopApplication, PosS
     }
 
     /** A sale's status, in words. */
-    static Message statusOf(String status) {
+    static Message statusOf(SaleStatus status) {
         return switch (status) {
-        case "PAID" -> Messages.salesStatusPaid();
-        case "CANCELLED" -> Messages.salesStatusCancelled();
+        case PAID -> Messages.salesStatusPaid();
+        case CANCELLED -> Messages.salesStatusCancelled();
         default -> Messages.salesStatusDraft();
         };
     }

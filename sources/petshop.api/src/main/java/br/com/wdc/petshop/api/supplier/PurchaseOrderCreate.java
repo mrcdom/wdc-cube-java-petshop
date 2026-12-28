@@ -20,13 +20,14 @@ import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import br.com.wdc.petshop.api.supplier.SupplierStructs.OrderItemFields;
 import br.com.wdc.petshop.api.supplier.SupplierStructs.OrderRow;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /** A draft purchase order to a supplier, for one of the user's units (profile MANAGER). */
 public final class PurchaseOrderCreate implements ApiAction<PurchaseOrderCreate.Outcome> {
 
     /** Who may carry it out. */
-    public static final Set<String> ROLES = SupplierStructs.WRITERS;
+    public static final Set<String> ROLES = Profile.roles(SupplierStructs.WRITERS);
 
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();

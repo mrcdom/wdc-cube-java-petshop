@@ -11,6 +11,7 @@ import br.com.wdc.framework.api.ApiAction;
 import br.com.wdc.framework.api.ApiReply;
 import br.com.wdc.framework.api.ApiTiming;
 import br.com.wdc.framework.api.HttpMethod;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import br.com.wdc.petshop.api.visit.VisitStructs.NewVisit;
 import br.com.wdc.petshop.api.visit.VisitStructs.VisitRow;
 
@@ -21,7 +22,7 @@ import br.com.wdc.petshop.api.visit.VisitStructs.VisitRow;
 public final class VisitCreate implements ApiAction<VisitCreate.Outcome> {
 
     /** Who may carry it out. */
-    public static final Set<String> ROLES = VisitStructs.BOOKERS;
+    public static final Set<String> ROLES = Profile.roles(VisitStructs.BOOKERS);
 
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();

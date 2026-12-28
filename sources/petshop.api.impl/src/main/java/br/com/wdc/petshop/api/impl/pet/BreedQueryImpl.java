@@ -7,9 +7,11 @@ import java.util.Locale;
 
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
+import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
-import br.com.wdc.petshop.api.pet.BreedQuery;
 import br.com.wdc.petshop.api.pet.BreedQuery.BreedRow;
+import br.com.wdc.petshop.api.pet.BreedQuery;
+import br.com.wdc.petshop.api.pet.PetStructs;
 import br.com.wdc.petshop.domain.breed.Breed;
 import br.com.wdc.petshop.domain.breed.BreedCriteria;
 import br.com.wdc.petshop.domain.breed.BreedRepository;
@@ -41,9 +43,7 @@ public final class BreedQueryImpl implements ApiImpl<BreedQuery, List<BreedRow>>
                         .thenComparing(Breed::id))
                 .map(each -> new BreedRow(each.id(), each.species() == null ? "" : each.species()
                         .id(), each.group() == null ? "" : each.group(), each.name() == null ? "" : each.name(), each
-                                .size() == null ? null
-                                        : each.size()
-                                                .name(),
+                                .size() == null ? null : Codes.as(PetStructs.AnimalSize.class, each.size()),
                         pets.count(new PetCriteria().withBreedId(each.id()))))
                 .toList();
     }

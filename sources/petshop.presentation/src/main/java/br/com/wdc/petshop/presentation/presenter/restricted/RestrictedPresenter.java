@@ -10,6 +10,7 @@ import br.com.wdc.framework.cube.CubePlace;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.ScopeSlot;
 import br.com.wdc.petshop.api.profile.ProfileQuery.Profile;
+import br.com.wdc.petshop.api.user.UserStructs;
 import br.com.wdc.petshop.i18n.Message;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
@@ -256,14 +257,13 @@ public class RestrictedPresenter extends AbstractCubePresenter<PetshopApplicatio
         return (sections.isEmpty() ? Section.values()[0] : sections.getFirst()).place();
     }
 
-    private static Message profileLabelOf(String profile) {
-        return switch (profile == null ? "" : profile) {
-        case "MANAGER" -> Messages.profilesManager();
-        case "RECEPTIONIST" -> Messages.profilesReceptionist();
-        case "VETERINARIAN" -> Messages.profilesVeterinarian();
-        case "GROOMER" -> Messages.profilesGroomer();
-        case "CASHIER" -> Messages.profilesCashier();
-        default -> Message.of("profiles." + profile.toLowerCase(java.util.Locale.ROOT));
+    private static Message profileLabelOf(UserStructs.Profile profile) {
+        return switch (profile) {
+        case MANAGER -> Messages.profilesManager();
+        case RECEPTIONIST -> Messages.profilesReceptionist();
+        case VETERINARIAN -> Messages.profilesVeterinarian();
+        case GROOMER -> Messages.profilesGroomer();
+        case CASHIER -> Messages.profilesCashier();
         };
     }
 }

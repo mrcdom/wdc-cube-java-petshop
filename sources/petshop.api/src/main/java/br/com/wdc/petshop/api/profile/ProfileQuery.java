@@ -13,6 +13,7 @@ import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.JsonCodec;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
+import br.com.wdc.petshop.api.user.UserStructs;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
@@ -45,8 +46,7 @@ public final class ProfileQuery implements ApiAction<ProfileQuery.Outcome> {
      * @param id       the user's key
      * @param login    what they sign in with
      * @param name     their name
-     * @param profile  what they do: {@code MANAGER}, {@code RECEPTIONIST}, {@code VETERINARIAN}, {@code GROOMER} or
-     *                 {@code CASHIER}
+     * @param profile what the user does
      * @param initials the initials of the avatar
      * @param hue      the hue of the avatar, 0 to 359
      * @param units    the units they work in, by key
@@ -55,7 +55,7 @@ public final class ProfileQuery implements ApiAction<ProfileQuery.Outcome> {
             @Schema(description = "The user's key") Long id,
             @Schema(description = "What the user signs in with") String login,
             @Schema(description = "The user's name") String name,
-            @Schema(description = "What the user does: MANAGER, RECEPTIONIST, VETERINARIAN, GROOMER or CASHIER") String profile,
+            @Schema(description = "What the user does") UserStructs.Profile profile,
             @Schema(description = "The initials of the avatar") String initials,
             @Schema(description = "The hue of the avatar, 0 to 359") Integer hue,
             @Schema(description = "The units the user works in, by key") List<UnitSummary> units) {
@@ -77,7 +77,7 @@ public final class ProfileQuery implements ApiAction<ProfileQuery.Outcome> {
                 out.name("name");
                 Codecs.STRING.write(out, value.name);
                 out.name("profile");
-                Codecs.STRING.write(out, value.profile);
+                UserStructs.Profile.CODEC.write(out, value.profile);
                 out.name("initials");
                 Codecs.STRING.write(out, value.initials);
                 out.name("hue");
@@ -95,7 +95,7 @@ public final class ProfileQuery implements ApiAction<ProfileQuery.Outcome> {
                 Long id = null;
                 String login = null;
                 String name = null;
-                String profile = null;
+                UserStructs.Profile profile = null;
                 String initials = null;
                 Integer hue = null;
                 List<UnitSummary> units = List.of();
@@ -105,7 +105,7 @@ public final class ProfileQuery implements ApiAction<ProfileQuery.Outcome> {
                     case "id" -> id = Codecs.LONG.read(in);
                     case "login" -> login = Codecs.STRING.read(in);
                     case "name" -> name = Codecs.STRING.read(in);
-                    case "profile" -> profile = Codecs.STRING.read(in);
+                    case "profile" -> profile = UserStructs.Profile.CODEC.read(in);
                     case "initials" -> initials = Codecs.STRING.read(in);
                     case "hue" -> hue = Codecs.INT.read(in);
                     case "units" -> units = this.unitsCodec.read(in);

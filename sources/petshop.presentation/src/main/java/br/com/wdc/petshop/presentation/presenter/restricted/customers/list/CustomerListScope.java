@@ -9,6 +9,7 @@ import br.com.wdc.framework.cube.EventOf;
 import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
+import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerSituation;
 import br.com.wdc.petshop.i18n.Message;
 
 /**
@@ -24,7 +25,7 @@ public class CustomerListScope extends Scope {
     public final Prop<String> search = prop("");
 
     /** ACTIVE, INACTIVE or DEBTOR; {@code null} for every one. */
-    public final Prop<String> situation = prop();
+    public final Prop<CustomerSituation> situation = prop();
 
     /** The unit filter; {@code null} for every unit. */
     public final Prop<Long> unit = prop();
@@ -61,7 +62,7 @@ public class CustomerListScope extends Scope {
     public final EventOf<String> onSearch = eventOf(1, FormParam.asString("p.text"));
 
     /** Filters by a situation; empty for every one. */
-    public final EventOf<String> onSituation = eventOf(2, FormParam.asString("p.situation"));
+    public final EventOf<CustomerSituation> onSituation = eventOf(2, FormParam.asEnum("p.situation", CustomerSituation.class));
 
     /** Filters by a unit; none, or 0, for every unit. */
     public final EventOf<Long> onUnit = eventOf(3, FormParam.asLong("p.unitId"));
@@ -102,7 +103,7 @@ public class CustomerListScope extends Scope {
         public Integer petCount;
 
         /** ACTIVE, INACTIVE or DEBTOR. */
-        public String situation;
+        public CustomerSituation situation;
 
         /** In cents: negative is a debt. */
         public Integer balance;
@@ -114,7 +115,7 @@ public class CustomerListScope extends Scope {
         }
 
         public Row(Long id, String name, String cpf, String phone, String email, String unitName, Integer petCount,
-                String situation, Integer balance, String createdAt) {
+                CustomerSituation situation, Integer balance, String createdAt) {
             this.id = id;
             this.name = name;
             this.cpf = cpf;
@@ -146,14 +147,14 @@ public class CustomerListScope extends Scope {
     /** A situation's customers. */
     public static final class SituationCount {
 
-        public String situation;
+        public CustomerSituation situation;
 
         public Integer count;
 
         public SituationCount() {
         }
 
-        public SituationCount(String situation, Integer count) {
+        public SituationCount(CustomerSituation situation, Integer count) {
             this.situation = situation;
             this.count = count;
         }

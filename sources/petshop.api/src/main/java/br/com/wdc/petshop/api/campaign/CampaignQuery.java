@@ -10,7 +10,7 @@ import br.com.wdc.framework.api.ApiAction;
 import br.com.wdc.framework.api.ApiReply;
 import br.com.wdc.framework.api.ApiTiming;
 import br.com.wdc.framework.api.HttpMethod;
-import br.com.wdc.framework.api.ParamType;
+import br.com.wdc.petshop.api.campaign.CampaignStructs.CampaignStatus;
 import br.com.wdc.petshop.api.campaign.CampaignStructs.CampaignSummary;
 
 /** The campaigns, by key; of a status, when asked. */
@@ -19,22 +19,22 @@ public final class CampaignQuery implements ApiAction<CampaignQuery.Outcome> {
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
-    private final String status;
+    private final CampaignStatus status;
 
     public CampaignQuery() {
         this(null);
     }
 
-    private CampaignQuery(String status) {
+    private CampaignQuery(CampaignStatus status) {
         this.status = status;
     }
 
-    /** Only those of the status: DRAFT, SCHEDULED or SENT. */
-    public CampaignQuery withStatus(String status) {
+    /** Only those of the status. */
+    public CampaignQuery withStatus(CampaignStatus status) {
         return new CampaignQuery(status);
     }
 
-    public String status() {
+    public CampaignStatus status() {
         return status;
     }
 
@@ -55,8 +55,8 @@ public final class CampaignQuery implements ApiAction<CampaignQuery.Outcome> {
     /** {@code GET /campaigns}. */
     public static final class Contract extends ActionContract<CampaignQuery, List<CampaignSummary>, Outcome> {
 
-        private final ActionParam<String> status = query("status", ParamType.STRING,
-                "Only those of the status: DRAFT, SCHEDULED or SENT");
+        private final ActionParam<CampaignStatus> status = query("status", CampaignStatus.PARAM,
+                "Only those of the status");
 
         private Contract() {
             super(HttpMethod.GET, "/campaigns", "campaign",

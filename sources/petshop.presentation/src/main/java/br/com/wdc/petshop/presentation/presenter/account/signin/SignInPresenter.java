@@ -10,6 +10,7 @@ import br.com.wdc.framework.commons.lang.Spaces;
 import br.com.wdc.framework.commons.log.Log;
 import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.account.forgot.ForgotPasswordKeys;
@@ -27,11 +28,11 @@ public class SignInPresenter extends AbstractCubePresenter<PetshopApplication, S
 
     /** One user of each profile, as the TypeScript pet shop's sign-in lists them. */
     static final List<DemoUser> DEMO_USERS = List.of(
-            new DemoUser("ana", "MANAGER"),
-            new DemoUser("bruno", "RECEPTIONIST"),
-            new DemoUser("carla", "VETERINARIAN"),
-            new DemoUser("davi", "GROOMER"),
-            new DemoUser("elisa", "CASHIER"));
+            new DemoUser("ana", Profile.MANAGER),
+            new DemoUser("bruno", Profile.RECEPTIONIST),
+            new DemoUser("carla", Profile.VETERINARIAN),
+            new DemoUser("davi", Profile.GROOMER),
+            new DemoUser("elisa", Profile.CASHIER));
 
     /** The demonstration's password, everyone's (the seed's). */
     static final String DEMO_PASSWORD = "petshop";

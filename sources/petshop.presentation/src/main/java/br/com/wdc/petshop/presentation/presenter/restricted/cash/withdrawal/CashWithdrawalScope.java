@@ -5,6 +5,7 @@ import br.com.wdc.framework.cube.EventOf;
 import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
+import br.com.wdc.petshop.api.cash.CashStructs.CashMovementKind;
 import br.com.wdc.petshop.i18n.Message;
 
 /** A withdrawal or a top-up of today's register ({@link CashWithdrawalPresenter}): the kind, the amount and the note. */
@@ -13,7 +14,7 @@ public class CashWithdrawalScope extends Scope {
     public static final String CLASS_ID = "6d8bddd2c849";
 
     /** WITHDRAWAL or TOP_UP. */
-    public final Prop<String> kind = prop("WITHDRAWAL");
+    public final Prop<CashMovementKind> kind = prop(CashMovementKind.WITHDRAWAL);
 
     /** The amount, as typed. */
     public final Prop<String> amount = prop("");
@@ -35,7 +36,7 @@ public class CashWithdrawalScope extends Scope {
     /** Why it was refused, or why it cannot be. */
     public final Prop<Message> error = prop();
 
-    public final EventOf<String> onKind = eventOf(1, FormParam.asString("p.kind"));
+    public final EventOf<CashMovementKind> onKind = eventOf(1, FormParam.asEnum("p.kind", CashMovementKind.class));
 
     public final EventOf<String> onSyncAmount = silentEventOf(2, FormParam.asString("p.amount"));
 

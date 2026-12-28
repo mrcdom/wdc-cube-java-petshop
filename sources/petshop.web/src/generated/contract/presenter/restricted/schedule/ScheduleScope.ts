@@ -2,10 +2,12 @@
 import bridge from "@root/bridge"
 import type { ScopeError } from "../../../br/com/wdc/framework/cube/ScopeError"
 import type { Message } from "../../../br/com/wdc/petshop/i18n/Message"
+import type { ServiceCategory } from "../../../br/com/wdc/petshop/api/service/ServiceCategory"
 import type { Column } from "./Column"
 import type { Card } from "./Card"
 import type { ProfessionalOption } from "./ProfessionalOption"
 import type { KindOption } from "./KindOption"
+import type { VisitStatus } from "../../../br/com/wdc/petshop/api/visit/VisitStatus"
 
 /** The schedule (SchedulePresenter): a day, a column per professional, or a week, a column per day; the visits as cards placed by their times, the boarding of the day apart, the reminders of the visits of today and tomorrow not confirmed. The view words the dates, the statuses, the kinds and the profiles. */
 export type ScheduleState = {
@@ -17,7 +19,7 @@ export type ScheduleState = {
   date?: string
   view?: string
   professional?: number
-  kind?: string
+  kind?: ServiceCategory
   dayStart?: number
   dayEnd?: number
   columns?: Column[]
@@ -70,7 +72,7 @@ export class ScheduleEmitter {
     bridge.submit(vsid, 5)
   }
 
-  readonly onPickKind = (kind: string): void => {
+  readonly onPickKind = (kind: ServiceCategory | null): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.kind", kind)
     bridge.submit(vsid, 6)
@@ -97,7 +99,7 @@ export class ScheduleEmitter {
     bridge.submit(vsid, 10)
   }
 
-  readonly onAdvance = (visitId: number, status: string): void => {
+  readonly onAdvance = (visitId: number, status: VisitStatus | null): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.visitId", visitId)
     bridge.setFormField(vsid, "p.status", status)

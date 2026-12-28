@@ -14,8 +14,8 @@ import br.com.wdc.petshop.api.catalog.ProductGet;
 import br.com.wdc.petshop.api.stock.StockMovementCreate;
 import br.com.wdc.petshop.api.stock.StockMovementCreate.NewMovement;
 import br.com.wdc.petshop.api.stock.StockMovementQuery;
-import br.com.wdc.petshop.api.stock.StockStructs;
 import br.com.wdc.petshop.api.stock.StockStructs.MovementRow;
+import br.com.wdc.petshop.api.stock.StockStructs.StockMovementKind;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
@@ -119,8 +119,8 @@ public class StockMovementPresenter extends AbstractCubePresenter<PetshopApplica
         }
     }
 
-    private void onKind(String kind) {
-        if (kind != null && StockStructs.KINDS.contains(kind) && !kind.equals(this.scope.kind.get())) {
+    private void onKind(StockMovementKind kind) {
+        if (kind != null && kind != this.scope.kind.get()) {
             this.scope.kind.set(kind);
             enable();
         }
@@ -152,7 +152,7 @@ public class StockMovementPresenter extends AbstractCubePresenter<PetshopApplica
         try {
             this.app.actions()
                     .run(new StockMovementCreate().withMovement(new NewMovement(this.unitId, s.product.get(), kind,
-                            "ADJUSTMENT".equals(kind) ? delta : Math.abs(delta))));
+                            kind == StockMovementKind.ADJUSTMENT ? delta : Math.abs(delta))));
         } catch (ApiException refused) {
             if (!ApiErrorMessages.isTheRequests(refused)) {
                 throw refused;
@@ -250,10 +250,10 @@ public class StockMovementPresenter extends AbstractCubePresenter<PetshopApplica
         }
         var value = Integer.parseInt(text);
         var kind = this.scope.kind.get();
-        if (value == 0 || Math.abs(value) > MAX_QUANTITY || !"ADJUSTMENT".equals(kind) && value < 0) {
+        if (value == 0 || Math.abs(value) > MAX_QUANTITY || kind != StockMovementKind.ADJUSTMENT && value < 0) {
             return null;
         }
-        return "OUT".equals(kind) ? -value : value;
+        return kind == StockMovementKind.OUT ? -value : value;
     }
 
     private void enable() {
@@ -267,7 +267,7 @@ public class StockMovementPresenter extends AbstractCubePresenter<PetshopApplica
         if (!shown) {
             s.quantityError.set(null);
         } else if (delta == null) {
-            s.quantityError.set("ADJUSTMENT".equals(s.kind.get()) ? Messages.stockMovementDiffError()
+            s.quantityError.set(s.kind.get() == StockMovementKind.ADJUSTMENT ? Messages.stockMovementDiffError()
                     : Messages.stockMovementQuantityError());
         } else if (short_) {
             s.quantityError.set(Messages.stockMovementNoStock(String.valueOf(current)));

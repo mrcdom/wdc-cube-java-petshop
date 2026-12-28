@@ -11,6 +11,7 @@ import br.com.wdc.framework.cube.EventOf3;
 import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
+import br.com.wdc.petshop.api.catalog.CatalogStructs.CategoryRelationKind;
 import br.com.wdc.petshop.i18n.Message;
 
 /**
@@ -19,6 +20,36 @@ import br.com.wdc.petshop.i18n.Message;
  * parent and relations). The view words the relations' kinds.
  */
 public class ProductCategoriesScope extends Scope {
+
+    /** How the graph links two concepts. */
+    public enum LinkKind {
+
+        /** A category holds the child: the tree. */
+        CONTAINS,
+
+        /** The child is a kind of the parent. */
+        IS_A,
+
+        /** They go together. */
+        COMPATIBLE_WITH;
+    }
+
+    /** What a concept's menu offers, in the menu's order. */
+    public enum MenuOption {
+
+        /** Show it. */
+        FOCUS,
+
+        /** Add a category under it. */
+        ADD_CHILD,
+
+        /** Show its products. */
+        PRODUCTS,
+
+        /** Delete it. */
+        DELETE;
+    }
+
 
     public static final String CLASS_ID = "6a6f2479b8c5";
 
@@ -91,7 +122,8 @@ public class ProductCategoriesScope extends Scope {
     public final Event onDelete = event(7);
 
     /** A relation of the focus leaves: its kind and its target. */
-    public final EventOf2<String, Long> onRemoveRelation = eventOf2(8, FormParam.asString("p.kind"), FormParam.asLong(
+    public final EventOf2<CategoryRelationKind, Long> onRemoveRelation = eventOf2(8, FormParam.asEnum("p.kind",
+            CategoryRelationKind.class), FormParam.asLong(
             "p.targetId"));
 
     /** Two concepts linked in the graph: the first becomes compatible with the second. */
@@ -106,8 +138,8 @@ public class ProductCategoriesScope extends Scope {
     public final EventOf3<String, Integer, Integer> onMoveConcept = silentEventOf3(11, FormParam.asString("p.concept"),
             FormParam.asInt("p.x"), FormParam.asInt("p.y"));
 
-    /** An option of a concept's menu: FOCUS, ADD_CHILD, DELETE or PRODUCTS. */
-    public final EventOf2<String, String> onMenu = eventOf2(12, FormParam.asString("p.option"), FormParam.asString(
+    /** An option of a concept's menu, and the concept. */
+    public final EventOf2<MenuOption, String> onMenu = eventOf2(12, FormParam.asEnum("p.option", MenuOption.class), FormParam.asString(
             "p.concept"));
 
     /** branch or all. */
@@ -208,12 +240,12 @@ public class ProductCategoriesScope extends Scope {
         public String to;
 
         /** CONTAINS, IS_A or COMPATIBLE_WITH */
-        public String kind;
+        public LinkKind kind;
 
         public Link() {
         }
 
-        public Link(String from, String to, String kind) {
+        public Link(String from, String to, LinkKind kind) {
             this.from = from;
             this.to = to;
             this.kind = kind;
@@ -264,7 +296,7 @@ public class ProductCategoriesScope extends Scope {
     public static final class RelationItem {
 
         /** IS_A or COMPATIBLE_WITH */
-        public String kind;
+        public CategoryRelationKind kind;
 
         public Long targetId;
 
@@ -273,7 +305,7 @@ public class ProductCategoriesScope extends Scope {
         public RelationItem() {
         }
 
-        public RelationItem(String kind, Long targetId, String targetName) {
+        public RelationItem(CategoryRelationKind kind, Long targetId, String targetName) {
             this.kind = kind;
             this.targetId = targetId;
             this.targetName = targetName;

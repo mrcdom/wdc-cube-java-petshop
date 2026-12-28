@@ -12,11 +12,12 @@ import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
-import br.com.wdc.petshop.api.catalog.CatalogStructs;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.CategoryFields;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.CategoryRow;
+import br.com.wdc.petshop.api.catalog.CatalogStructs;
 import br.com.wdc.petshop.api.catalog.CategoryQuery;
 import br.com.wdc.petshop.api.catalog.CategoryUpdate;
+import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
 import br.com.wdc.petshop.domain.category.Category;
 import br.com.wdc.petshop.domain.category.CategoryAttribute;
@@ -106,7 +107,7 @@ public final class CategoryUpdateImpl implements ApiImpl<CategoryUpdate, List<Ca
                 throw new ApiException(CatalogStructs.Error.INVALID_CATEGORY);
             }
             for (var relation : fields.relations() == null ? List.<CatalogStructs.Relation>of() : fields.relations()) {
-                if (relation == null || !CatalogStructs.RELATION_KINDS.contains(relation.kind())) {
+                if (relation == null || relation.kind() == null) {
                     throw new ApiException(CatalogStructs.Error.INVALID_CATEGORY);
                 }
             }
@@ -170,7 +171,7 @@ public final class CategoryUpdateImpl implements ApiImpl<CategoryUpdate, List<Ca
                 .withRelations((fields.relations() == null ? List.<CatalogStructs.Relation>of() : fields.relations())
                         .stream()
                         .filter(Objects::nonNull)
-                        .map(relation -> new CategoryRelation().withKind(CategoryRelationKind.valueOf(relation.kind()))
+                        .map(relation -> new CategoryRelation().withKind(Codes.as(CategoryRelationKind.class, relation.kind()))
                                 .withTarget(new Category().withId(relation.targetId())))
                         .toList());
     }

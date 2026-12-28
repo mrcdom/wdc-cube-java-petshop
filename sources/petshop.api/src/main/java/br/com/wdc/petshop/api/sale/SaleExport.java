@@ -15,6 +15,8 @@ import br.com.wdc.framework.api.JsonCodec;
 import br.com.wdc.framework.api.ParamType;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
+import br.com.wdc.petshop.api.sale.SaleStructs.PaymentMethod;
+import br.com.wdc.petshop.api.sale.SaleStructs.SaleStatus;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleSummary;
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -37,9 +39,9 @@ public final class SaleExport implements ApiAction<SaleExport.Outcome> {
 
     private final Long sellerId;
 
-    private final String method;
+    private final PaymentMethod method;
 
-    private final String status;
+    private final SaleStatus status;
 
     private final Long customerId;
 
@@ -51,8 +53,8 @@ public final class SaleExport implements ApiAction<SaleExport.Outcome> {
         this(null, null, null, null, null, null, null, null, null, null);
     }
 
-    private SaleExport(Long unitId, String period, String from, String to, Long sellerId, String method,
-            String status, Long customerId, String search, List<String> sort) {
+    private SaleExport(Long unitId, String period, String from, String to, Long sellerId, PaymentMethod method,
+            SaleStatus status, Long customerId, String search, List<String> sort) {
         this.unitId = unitId;
         this.period = period;
         this.from = from;
@@ -111,20 +113,20 @@ public final class SaleExport implements ApiAction<SaleExport.Outcome> {
     }
 
     /** Only those paid with the method. */
-    public SaleExport withMethod(String method) {
+    public SaleExport withMethod(PaymentMethod method) {
         return new SaleExport(unitId, period, from, to, sellerId, method, status, customerId, search, sort);
     }
 
-    public String method() {
+    public PaymentMethod method() {
         return method;
     }
 
     /** Only those of the status; every one but drafts when absent. */
-    public SaleExport withStatus(String status) {
+    public SaleExport withStatus(SaleStatus status) {
         return new SaleExport(unitId, period, from, to, sellerId, method, status, customerId, search, sort);
     }
 
-    public String status() {
+    public SaleStatus status() {
         return status;
     }
 
@@ -233,8 +235,8 @@ public final class SaleExport implements ApiAction<SaleExport.Outcome> {
                 "The first day, YYYY-MM-DD; prevails over the period");
         private final ActionParam<String> to = query("to", ParamType.STRING, "The last day, YYYY-MM-DD");
         private final ActionParam<Long> sellerId = query("seller", ParamType.LONG, "Only the seller's").atLeast(1);
-        private final ActionParam<String> method = query("method", ParamType.STRING, "Only those paid with the method");
-        private final ActionParam<String> status = query("status", ParamType.STRING,
+        private final ActionParam<PaymentMethod> method = query("method", PaymentMethod.PARAM, "Only those paid with the method");
+        private final ActionParam<SaleStatus> status = query("status", SaleStatus.PARAM,
                 "Only those of the status; every one but drafts when absent");
         private final ActionParam<Long> customerId = query("customer", ParamType.LONG,
                 "Only the customer's").atLeast(1);

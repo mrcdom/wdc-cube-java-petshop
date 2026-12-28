@@ -9,6 +9,7 @@ import br.com.wdc.framework.cube.EventOf2;
 import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
+import br.com.wdc.petshop.api.supplier.SupplierStructs.PurchaseOrderStatus;
 import br.com.wdc.petshop.i18n.Message;
 
 /**
@@ -26,7 +27,7 @@ public class SupplierOrderScope extends Scope {
     public final Prop<String> supplierName = prop("");
 
     /** DRAFT, SENT or RECEIVED. */
-    public final Prop<String> status = prop("DRAFT");
+    public final Prop<PurchaseOrderStatus> status = prop(PurchaseOrderStatus.DRAFT);
 
     /** When it was made, {@code YYYY-MM-DDTHH:MM}; empty for a new one. */
     public final Prop<String> createdAt = prop("");

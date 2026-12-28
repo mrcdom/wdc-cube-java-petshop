@@ -10,6 +10,7 @@ import br.com.wdc.petshop.api.pet.PedigreeGet;
 import br.com.wdc.petshop.api.pet.PedigreeGet.Pedigree;
 import br.com.wdc.petshop.api.pet.PedigreeGet.PedigreeNode;
 import br.com.wdc.petshop.api.pet.PetStructs.PetRow;
+import br.com.wdc.petshop.api.pet.PetStructs.Sex;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
@@ -123,7 +124,7 @@ public class PetPedigreeTabPresenter
     }
 
     /** The node at {@code path}: an unknown one (no pet) only as far as the parents. */
-    static PedigreeItem itemOf(PedigreeNode node, String path, String sex, Pictures pictures) {
+    static PedigreeItem itemOf(PedigreeNode node, String path, Sex sex, Pictures pictures) {
         var item = new PedigreeItem();
         item.path = path;
         item.sex = sex;
@@ -142,8 +143,8 @@ public class PetPedigreeTabPresenter
         item.picture = pictures.pet(node.id(), node.mainPhotoId(), null);
         var parents = new ArrayList<PedigreeItem>();
         if (depth < GENERATIONS) {
-            var father = itemOf(node.father(), path.isEmpty() ? "father" : path + ".father", "M", pictures);
-            var mother = itemOf(node.mother(), path.isEmpty() ? "mother" : path + ".mother", "F", pictures);
+            var father = itemOf(node.father(), path.isEmpty() ? "father" : path + ".father", Sex.M, pictures);
+            var mother = itemOf(node.mother(), path.isEmpty() ? "mother" : path + ".mother", Sex.F, pictures);
             // past the parents, an unknown ancestor is worth no node
             for (var parent : List.of(father, mother)) {
                 if (depth == 0 || parent.petId != null) {

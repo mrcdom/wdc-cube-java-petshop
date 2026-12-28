@@ -18,13 +18,14 @@ import br.com.wdc.framework.api.ParamType;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import br.com.wdc.petshop.api.stock.StockStructs.LevelRow;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /** Changes a product's level at a unit (profile MANAGER): its minimum, batch and expiry. */
 public final class StockLevelUpdate implements ApiAction<StockLevelUpdate.Outcome> {
 
     /** Who may carry it out. */
-    public static final Set<String> ROLES = StockStructs.MANAGERS;
+    public static final Set<String> ROLES = Profile.roles(StockStructs.MANAGERS);
 
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();

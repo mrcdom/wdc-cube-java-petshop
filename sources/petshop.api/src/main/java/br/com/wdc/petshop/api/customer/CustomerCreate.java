@@ -13,6 +13,7 @@ import br.com.wdc.framework.api.ApiTiming;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerFields;
 import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerRow;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 
 /**
  * Registers a customer, with a zero balance: a valid CPF no one else has, at least one phone (profiles MANAGER,
@@ -21,7 +22,7 @@ import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerRow;
 public final class CustomerCreate implements ApiAction<CustomerCreate.Outcome> {
 
     /** Who may carry it out. */
-    public static final Set<String> ROLES = CustomerStructs.WRITERS;
+    public static final Set<String> ROLES = Profile.roles(CustomerStructs.WRITERS);
 
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();

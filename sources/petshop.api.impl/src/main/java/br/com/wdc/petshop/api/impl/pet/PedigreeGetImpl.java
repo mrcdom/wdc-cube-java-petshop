@@ -8,11 +8,13 @@ import java.util.Locale;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
+import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
-import br.com.wdc.petshop.api.pet.PedigreeGet;
 import br.com.wdc.petshop.api.pet.PedigreeGet.Pedigree;
 import br.com.wdc.petshop.api.pet.PedigreeGet.PedigreeChild;
 import br.com.wdc.petshop.api.pet.PedigreeGet.PedigreeNode;
+import br.com.wdc.petshop.api.pet.PedigreeGet;
+import br.com.wdc.petshop.api.pet.PetStructs;
 import br.com.wdc.petshop.domain.breed.Breed;
 import br.com.wdc.petshop.domain.filerecord.FileRecord;
 import br.com.wdc.petshop.domain.pet.Pet;
@@ -84,10 +86,8 @@ public final class PedigreeGetImpl implements ApiImpl<PedigreeGet, Pedigree> {
                         : null);
     }
 
-    private static String sexOf(Pet pet) {
-        return pet.sex() == null ? PetSex.M.name()
-                : pet.sex()
-                        .name();
+    private static PetStructs.Sex sexOf(Pet pet) {
+        return pet.sex() == null ? PetStructs.Sex.M : Codes.as(PetStructs.Sex.class, pet.sex());
     }
 
     private static String dayOf(LocalDate day) {

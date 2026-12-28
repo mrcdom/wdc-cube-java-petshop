@@ -4,7 +4,10 @@ import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.campaign.CampaignStructs.Audience;
 import br.com.wdc.petshop.api.campaign.CampaignStructs.CampaignRow;
 import br.com.wdc.petshop.api.campaign.CampaignStructs.CampaignSummary;
+import br.com.wdc.petshop.api.campaign.CampaignStructs;
+import br.com.wdc.petshop.api.customer.CustomerStructs;
 import br.com.wdc.petshop.api.file.FileStructs.FileSummary;
+import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.domain.campaign.Campaign;
 import br.com.wdc.petshop.domain.campaign.CampaignAudience;
 import br.com.wdc.petshop.domain.campaign.CampaignRecipient;
@@ -57,9 +60,8 @@ final class AuxCampaignRows {
 
     /** An audience, as the actions answer it. */
     static Audience audienceOf(CampaignAudience audience) {
-        var situation = audience.situation();
-        return new Audience(audience.speciesId(), audience.unitId(), audience.marketing(), situation == null ? null
-                : situation.name());
+        return new Audience(audience.speciesId(), audience.unitId(), audience.marketing(), Codes.as(
+                CustomerStructs.CustomerSituation.class, audience.situation()));
     }
 
     static FileSummary bannerOf(Campaign campaign) {
@@ -69,15 +71,15 @@ final class AuxCampaignRows {
     }
 
     static CampaignSummary summaryOf(Campaign campaign) {
-        return new CampaignSummary(campaign.id(), campaign.title(), campaign.status()
-                .name(), audienceOf(CampaignAudience.of(campaign)), campaign.recipientCount() == null ? 0 : campaign.recipientCount(),
+        return new CampaignSummary(campaign.id(), campaign.title(), Codes.as(CampaignStructs.CampaignStatus.class, campaign
+                .status()), audienceOf(CampaignAudience.of(campaign)), campaign.recipientCount() == null ? 0 : campaign.recipientCount(),
                 bannerOf(campaign));
     }
 
     /** The row of a campaign read with {@code projection(true)}. */
     static CampaignRow rowOf(Campaign campaign) {
-        return new CampaignRow(campaign.id(), campaign.title(), campaign.html(), campaign.status()
-                .name(), audienceOf(CampaignAudience.of(campaign)), campaign.recipientCount() == null ? 0 : campaign.recipientCount(),
+        return new CampaignRow(campaign.id(), campaign.title(), campaign.html(), Codes.as(CampaignStructs.CampaignStatus.class, campaign
+                .status()), audienceOf(CampaignAudience.of(campaign)), campaign.recipientCount() == null ? 0 : campaign.recipientCount(),
                 bannerOf(campaign));
     }
 }

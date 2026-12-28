@@ -15,12 +15,13 @@ import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.ParamType;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServiceFields;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServiceRow;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 
 /** Changes a service's registration (profile MANAGER): every field, as a registration writes them. */
 public final class ServiceUpdate implements ApiAction<ServiceUpdate.Outcome> {
 
     /** Who may carry it out. */
-    public static final Set<String> ROLES = ServiceStructs.WRITERS;
+    public static final Set<String> ROLES = Profile.roles(ServiceStructs.WRITERS);
 
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();

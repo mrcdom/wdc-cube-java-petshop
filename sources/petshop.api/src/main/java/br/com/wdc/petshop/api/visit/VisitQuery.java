@@ -11,7 +11,9 @@ import br.com.wdc.framework.api.ApiReply;
 import br.com.wdc.framework.api.ApiTiming;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.ParamType;
+import br.com.wdc.petshop.api.service.ServiceStructs.ServiceCategory;
 import br.com.wdc.petshop.api.visit.VisitStructs.VisitRow;
+import br.com.wdc.petshop.api.visit.VisitStructs.VisitStatus;
 
 /** The visits of a unit in a range of days, by start, then professional; a groomer sees their own. */
 public final class VisitQuery implements ApiAction<VisitQuery.Outcome> {
@@ -27,16 +29,16 @@ public final class VisitQuery implements ApiAction<VisitQuery.Outcome> {
 
     private final Long professionalId;
 
-    private final String category;
+    private final ServiceCategory category;
 
-    private final List<String> statuses;
+    private final List<VisitStatus> statuses;
 
     public VisitQuery() {
         this(null, null, null, null, null, null);
     }
 
-    private VisitQuery(Long unitId, String from, String to, Long professionalId, String category,
-            List<String> statuses) {
+    private VisitQuery(Long unitId, String from, String to, Long professionalId, ServiceCategory category,
+            List<VisitStatus> statuses) {
         this.unitId = unitId;
         this.from = from;
         this.to = to;
@@ -82,20 +84,20 @@ public final class VisitQuery implements ApiAction<VisitQuery.Outcome> {
     }
 
     /** Only those whose first service is of the category. */
-    public VisitQuery withCategory(String category) {
+    public VisitQuery withCategory(ServiceCategory category) {
         return new VisitQuery(unitId, from, to, professionalId, category, statuses);
     }
 
-    public String category() {
+    public ServiceCategory category() {
         return category;
     }
 
     /** Only those in the statuses. */
-    public VisitQuery withStatuses(List<String> statuses) {
+    public VisitQuery withStatuses(List<VisitStatus> statuses) {
         return new VisitQuery(unitId, from, to, professionalId, category, statuses);
     }
 
-    public List<String> statuses() {
+    public List<VisitStatus> statuses() {
         return statuses;
     }
 
@@ -124,9 +126,9 @@ public final class VisitQuery implements ApiAction<VisitQuery.Outcome> {
                 "The last day, YYYY-MM-DD: the first when absent");
         private final ActionParam<Long> professionalId = query("professional", ParamType.LONG,
                 "Only the professional's").atLeast(1);
-        private final ActionParam<String> category = query("category", ParamType.STRING,
+        private final ActionParam<ServiceCategory> category = query("category", ServiceCategory.PARAM,
                 "Only those whose first service is of the category");
-        private final ActionParam<List<String>> statuses = queryList("status", ParamType.STRING,
+        private final ActionParam<List<VisitStatus>> statuses = queryList("status", VisitStatus.PARAM,
                 "Only those in the statuses");
 
         private Contract() {

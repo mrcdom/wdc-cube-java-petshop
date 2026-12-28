@@ -20,7 +20,9 @@ import br.com.wdc.petshop.api.pet.PetStructs.PetRow;
 import br.com.wdc.petshop.api.service.ServiceCategoryQuery;
 import br.com.wdc.petshop.api.service.ServiceQuery;
 import br.com.wdc.petshop.api.service.ServiceStructs.CategoryRow;
+import br.com.wdc.petshop.api.service.ServiceStructs.ServiceCategory;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServiceRow;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import br.com.wdc.petshop.api.visit.FreeSlotQuery;
 import br.com.wdc.petshop.api.visit.FreeSlotQuery.FreeSlot;
 import br.com.wdc.petshop.api.visit.VisitCreate;
@@ -60,7 +62,7 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
     /** The services and their categories, once they come. */
     private List<ServiceRow> services;
 
-    private Map<String, String> teams = Map.of();
+    private Map<ServiceCategory, Profile> teams = Map.of();
 
     private boolean catalogAsked;
 
@@ -412,13 +414,14 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
                 .size()) {
             s.services.set(chosen);
         }
-        var teams = new LinkedHashSet<String>();
+        var teams = new LinkedHashSet<Profile>();
         for (var id : chosen) {
             this.services.stream()
                     .filter(service -> service.id()
                             .equals(id))
                     .findFirst()
-                    .ifPresent(service -> teams.add(this.teams.getOrDefault(service.category(), "")));
+                    .map(service -> this.teams.get(service.category()))
+                    .ifPresent(teams::add);
         }
         s.mixedTeams.set(teams.size() > 1 ? List.copyOf(teams) : List.of());
     }
@@ -535,7 +538,7 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
 
     private void catalogLoaded(Catalog catalog) {
         this.services = catalog.services();
-        var teams = new LinkedHashMap<String, String>();
+        var teams = new LinkedHashMap<ServiceCategory, Profile>();
         catalog.categories()
                 .forEach(category -> teams.put(category.id(), category.handledBy()));
         this.teams = Map.copyOf(teams);

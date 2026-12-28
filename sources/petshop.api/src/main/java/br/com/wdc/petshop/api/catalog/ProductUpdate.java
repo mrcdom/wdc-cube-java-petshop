@@ -15,6 +15,7 @@ import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.ParamType;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductFields;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductRow;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 
 /**
  * Changes a product's registration (profile MANAGER): every field, as a registration writes them; the name in the
@@ -23,7 +24,7 @@ import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductRow;
 public final class ProductUpdate implements ApiAction<ProductUpdate.Outcome> {
 
     /** Who may carry it out. */
-    public static final Set<String> ROLES = CatalogStructs.WRITERS;
+    public static final Set<String> ROLES = Profile.roles(CatalogStructs.WRITERS);
 
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();

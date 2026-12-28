@@ -10,10 +10,11 @@ import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
-import br.com.wdc.petshop.api.catalog.CatalogStructs;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductDetail;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductLevel;
+import br.com.wdc.petshop.api.catalog.CatalogStructs;
 import br.com.wdc.petshop.api.catalog.ProductGet;
+import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
 import br.com.wdc.petshop.domain.category.Category;
 import br.com.wdc.petshop.domain.product.Product;
@@ -84,8 +85,8 @@ public final class ProductGetImpl implements ApiImpl<ProductGet, ProductDetail> 
                 product.supplier() == null ? ""
                         : text(product.supplier()
                                 .name()),
-                product.active(), stock, minimum, StockStatus.of(stock, minimum)
-                        .name(),
+                product.active(), stock, minimum, Codes.as(CatalogStructs.StockStatus.class, StockStatus.of(stock,
+                        minimum)),
                 levels.stream()
                         .sorted(Comparator.comparing(level -> text(level.unit()
                                 .name()), collator))
@@ -96,8 +97,8 @@ public final class ProductGetImpl implements ApiImpl<ProductGet, ProductDetail> 
                                 level.quantity(), level.minimum(), text(level.batch()), level.expires() == null ? null
                                         : level.expires()
                                                 .toString(),
-                                StockStatus.of(level.quantity(), level.minimum())
-                                        .name()))
+                                Codes.as(CatalogStructs.StockStatus.class, StockStatus.of(level.quantity(), level
+                                        .minimum()))))
                         .toList());
     }
 

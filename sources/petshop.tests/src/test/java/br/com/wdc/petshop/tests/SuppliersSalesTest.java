@@ -10,12 +10,9 @@ import static org.junit.Assert.assertTrue;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
-import org.junit.After;
-import org.junit.AfterClass;
-import org.junit.Before;
-import org.junit.BeforeClass;
-import org.junit.Test;
-
+import br.com.wdc.petshop.api.sale.SaleStructs.PaymentMethod;
+import br.com.wdc.petshop.api.sale.SaleStructs.SaleStatus;
+import br.com.wdc.petshop.api.supplier.SupplierStructs.PurchaseOrderStatus;
 import br.com.wdc.petshop.presentation.component.productpicker.ProductPickerScope;
 import br.com.wdc.petshop.presentation.presenter.account.signin.SignInScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedScope;
@@ -31,6 +28,11 @@ import br.com.wdc.petshop.presentation.presenter.restricted.suppliers.detail.ord
 import br.com.wdc.petshop.presentation.presenter.restricted.suppliers.list.SupplierListKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.suppliers.list.SupplierListPresenter;
 import br.com.wdc.petshop.presentation.presenter.restricted.suppliers.list.SupplierListScope;
+import org.junit.After;
+import org.junit.AfterClass;
+import org.junit.Before;
+import org.junit.BeforeClass;
+import org.junit.Test;
 
 /** The suppliers' and the sales' sections, on a test host over a server of their own. */
 public class SuppliersSalesTest {
@@ -167,7 +169,7 @@ public class SuppliersSalesTest {
         assertSame(SupplierOrderKeys.PLACE, this.app.lastPlace());
         var dialog = order();
         assertEquals(detail.title.get(), dialog.supplierName.get());
-        assertEquals("DRAFT", dialog.status.get());
+        assertEquals(PurchaseOrderStatus.DRAFT, dialog.status.get());
         assertFalse("no items", dialog.canSave.get());
 
         var picker = (ProductPickerScope) dialog.picker.get();
@@ -200,13 +202,13 @@ public class SuppliersSalesTest {
                 .get(0).id);
 
         dialog.onSend.run();
-        assertEquals("SENT", dialog.status.get());
+        assertEquals(PurchaseOrderStatus.SENT, dialog.status.get());
         assertFalse(dialog.editable.get());
         assertTrue(dialog.canReceive.get());
         dialog.onReceive.run();
-        assertEquals("RECEIVED", dialog.status.get());
+        assertEquals(PurchaseOrderStatus.RECEIVED, dialog.status.get());
         assertFalse(dialog.canReceive.get());
-        assertEquals("RECEIVED", detail.orders.get()
+        assertEquals(PurchaseOrderStatus.RECEIVED, detail.orders.get()
                 .get(0).status);
 
         dialog.onClose.run();
@@ -233,11 +235,11 @@ public class SuppliersSalesTest {
         assertFalse(sales.sellers.get()
                 .isEmpty());
 
-        sales.onMethod.run("PIX");
+        sales.onMethod.run(PaymentMethod.PIX);
         assertEquals("sales?vd-method=PIX", address());
         assertTrue(sales.rows.get()
                 .stream()
-                .allMatch(sale -> sale.methods.contains("PIX")));
+                .allMatch(sale -> sale.methods.contains(PaymentMethod.PIX)));
         sales.onSort.run("total:desc");
         sales.onPage.run(2);
         assertEquals("sales?vd-method=PIX&vd-page=2&vd-sort=total%3Adesc", address());
@@ -283,7 +285,7 @@ public class SuppliersSalesTest {
         this.app.flip("sales?vd-period=30d");
         var paid = sales().rows.get()
                 .stream()
-                .filter(sale -> "PAID".equals(sale.status))
+                .filter(sale -> sale.status == SaleStatus.PAID)
                 .findFirst()
                 .orElseThrow();
         sales().onOpen.run(paid.id);
@@ -313,9 +315,9 @@ public class SuppliersSalesTest {
         dialog = sale();
         assertTrue(dialog.canCancel.get());
         dialog.onCancel.run();
-        assertEquals("CANCELLED", dialog.status.get());
+        assertEquals(SaleStatus.CANCELLED, dialog.status.get());
         assertFalse(dialog.canCancel.get());
-        assertEquals("the list was told", "CANCELLED", sales().rows.get()
+        assertEquals("the list was told", SaleStatus.CANCELLED, sales().rows.get()
                 .stream()
                 .filter(sale -> sale.id.equals(paid.id))
                 .findFirst()

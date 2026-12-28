@@ -8,8 +8,10 @@ import java.util.Locale;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
-import br.com.wdc.petshop.api.user.UserQuery;
+import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.user.UserQuery.UserRow;
+import br.com.wdc.petshop.api.user.UserQuery;
+import br.com.wdc.petshop.api.user.UserStructs;
 import br.com.wdc.petshop.domain.security.Profile;
 import br.com.wdc.petshop.domain.unit.Unit;
 import br.com.wdc.petshop.domain.unit.UnitCriteria;
@@ -38,8 +40,8 @@ public final class UserQueryImpl implements ApiImpl<UserQuery, List<UserRow>> {
                 .stream()
                 .sorted(Comparator.comparing((User user) -> user.name() == null ? "" : user.name(), collator)
                         .thenComparing(User::id))
-                .map(user -> new UserRow(user.id(), user.login(), user.name(), user.profile()
-                        .name(), user.units() == null ? List.of()
+                .map(user -> new UserRow(user.id(), user.login(), user.name(), Codes.as(UserStructs.Profile.class, user
+                        .profile()), user.units() == null ? List.of()
                                 : user.units()
                                         .stream()
                                         .map(Unit::id)

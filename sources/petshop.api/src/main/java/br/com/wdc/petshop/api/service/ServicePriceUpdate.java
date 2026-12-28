@@ -18,13 +18,14 @@ import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServicePrices;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServiceRow;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /** Saves the price table (profile MANAGER): each service's prices for the four sizes, at once. */
 public final class ServicePriceUpdate implements ApiAction<ServicePriceUpdate.Outcome> {
 
     /** Who may carry it out. */
-    public static final Set<String> ROLES = ServiceStructs.WRITERS;
+    public static final Set<String> ROLES = Profile.roles(ServiceStructs.WRITERS);
 
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();

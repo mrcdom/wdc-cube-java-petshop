@@ -11,17 +11,13 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.List;
 
-import org.junit.After;
-import org.junit.AfterClass;
-import org.junit.BeforeClass;
-import org.junit.Test;
-
 import br.com.wdc.framework.api.ActionRunner;
 import br.com.wdc.framework.api.Api;
 import br.com.wdc.framework.api.ApiError;
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.petshop.api.pet.PetQuery;
 import br.com.wdc.petshop.api.service.ServiceQuery;
+import br.com.wdc.petshop.api.service.ServiceStructs.ServiceCategory;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServiceRow;
 import br.com.wdc.petshop.api.visit.FreeSlotQuery;
 import br.com.wdc.petshop.api.visit.FreeSlotQuery.FreeSlot;
@@ -35,8 +31,13 @@ import br.com.wdc.petshop.api.visit.VisitStructs.NewVisit;
 import br.com.wdc.petshop.api.visit.VisitStructs.VisitChanges;
 import br.com.wdc.petshop.api.visit.VisitStructs.VisitEventFields;
 import br.com.wdc.petshop.api.visit.VisitStructs.VisitRow;
+import br.com.wdc.petshop.api.visit.VisitStructs.VisitStatus;
 import br.com.wdc.petshop.api.visit.VisitUpdate;
 import br.com.wdc.petshop.presentation.presenter.account.signin.SignInScope;
+import org.junit.After;
+import org.junit.AfterClass;
+import org.junit.BeforeClass;
+import org.junit.Test;
 
 /**
  * The schedule's actions (subject {@code visit}): the hours, the free times, the booking and its rules, the
@@ -103,7 +104,7 @@ public class VisitActionsTest {
                 .orElseThrow();
     }
 
-    private static ServiceRow service(ActionRunner actions, String category) {
+    private static ServiceRow service(ActionRunner actions, ServiceCategory category) {
         return actions.run(new ServiceQuery().withCategory(category))
                 .services()
                 .get(0);
@@ -165,8 +166,8 @@ public class VisitActionsTest {
     public void aBooking_onAFreeTime_takesIt_andTheRulesOfATime() {
         var desk = as("bruno");
         var day = openDay(desk);
-        var consultation = service(desk, "CONSULTATION");
-        var bath = service(desk, "BATH");
+        var consultation = service(desk, ServiceCategory.CONSULTATION);
+        var bath = service(desk, ServiceCategory.BATH);
         var natalia = userId(desk, "natalia");
         var sandra = userId(desk, "sandra");
         var pet = pet(desk);
@@ -177,10 +178,10 @@ public class VisitActionsTest {
         var visit = desk.run(new VisitCreate().withVisit(new NewVisit(UNIT, pet, List.of(consultation.id()), natalia,
                 slot.start(), "Primeira consulta")))
                 .visit();
-        assertEquals("SCHEDULED", visit.status());
+        assertEquals(VisitStatus.SCHEDULED, visit.status());
         assertEquals(slot.start(), visit.start());
         assertEquals(slot.end(), visit.end());
-        assertEquals("CONSULTATION", visit.category());
+        assertEquals(ServiceCategory.CONSULTATION, visit.category());
         assertEquals(List.of(consultation.name()), visit.serviceNames());
         assertEquals("Primeira consulta", visit.notes());
         assertEquals(1, visit.events()
@@ -220,17 +221,17 @@ public class VisitActionsTest {
         // the schedule shows it; the groomer sees their own
         var shown = desk.run(new VisitQuery().withUnitId(UNIT)
                 .withFrom(day.toString())
-                .withStatuses(List.of("SCHEDULED")))
+                .withStatuses(List.of(VisitStatus.SCHEDULED)))
                 .visits();
         assertTrue(shown.stream()
                 .anyMatch(row -> row.id()
                         .equals(visit.id())));
         assertTrue(desk.run(new VisitQuery().withUnitId(UNIT)
                 .withFrom(day.toString())
-                .withCategory("BATH"))
+                .withCategory(ServiceCategory.BATH))
                 .visits()
                 .stream()
-                .allMatch(row -> "BATH".equals(row.category())));
+                .allMatch(row -> row.category() == ServiceCategory.BATH));
         assertTrue(as("sandra").run(new VisitQuery().withFrom(day.toString()))
                 .visits()
                 .stream()
@@ -252,7 +253,7 @@ public class VisitActionsTest {
                 .opensAt() == null) {
             day = day.plusDays(1);
         }
-        var consultation = service(desk, "CONSULTATION");
+        var consultation = service(desk, ServiceCategory.CONSULTATION);
         var natalia = userId(desk, "natalia");
         var first = slotOf(desk, day, consultation.id(), natalia);
         var visit = desk.run(new VisitCreate().withVisit(new NewVisit(UNIT, pet(desk), List.of(consultation.id()),
@@ -286,24 +287,24 @@ public class VisitActionsTest {
 
         // the status machine
         assertFails(VisitStructs.Error.TRANSITION, () -> desk.run(new VisitEventCreate().withVisitId(id)
-                .withEvent(new VisitEventFields("READY", ""))));
+                .withEvent(new VisitEventFields(VisitStatus.READY, ""))));
         assertFails(VisitStructs.Error.INVALID_STATUS, () -> desk.run(new VisitEventCreate().withVisitId(id)
-                .withEvent(new VisitEventFields("LOST", ""))));
+                .withEvent(new VisitEventFields(null, ""))));
         var confirmed = desk.run(new VisitEventCreate().withVisitId(id)
-                .withEvent(new VisitEventFields("CONFIRMED", "Por telefone")))
+                .withEvent(new VisitEventFields(VisitStatus.CONFIRMED, "Por telefone")))
                 .visit();
-        assertEquals("CONFIRMED", confirmed.status());
+        assertEquals(VisitStatus.CONFIRMED, confirmed.status());
         assertEquals("Por telefone", confirmed.events()
                 .get(2)
                 .note());
         desk.run(new VisitEventCreate().withVisitId(id)
-                .withEvent(new VisitEventFields("IN_PROGRESS", "")));
+                .withEvent(new VisitEventFields(VisitStatus.IN_PROGRESS, "")));
         assertFails(VisitStructs.Error.MOVE_STATUS, () -> desk.run(new VisitUpdate().withVisitId(id)
                 .withChanges(new VisitChanges(first.start(), null, List.of(), null))));
         var row = desk.run(new VisitGet().withVisitId(id))
                 .visit();
-        assertEquals("IN_PROGRESS", row.status());
-        assertEquals(List.of("SCHEDULED", "SCHEDULED", "CONFIRMED", "IN_PROGRESS"), row.events()
+        assertEquals(VisitStatus.IN_PROGRESS, row.status());
+        assertEquals(List.of(VisitStatus.SCHEDULED, VisitStatus.SCHEDULED, VisitStatus.CONFIRMED, VisitStatus.IN_PROGRESS), row.events()
                 .stream()
                 .map(event -> event.status())
                 .toList());

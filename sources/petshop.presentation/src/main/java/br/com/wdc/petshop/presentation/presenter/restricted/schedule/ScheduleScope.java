@@ -12,6 +12,9 @@ import br.com.wdc.framework.cube.EventOf3;
 import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
+import br.com.wdc.petshop.api.service.ServiceStructs.ServiceCategory;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
+import br.com.wdc.petshop.api.visit.VisitStructs.VisitStatus;
 import br.com.wdc.petshop.i18n.Message;
 
 /**
@@ -46,7 +49,7 @@ public class ScheduleScope extends Scope {
     public final Prop<Long> professional = prop();
 
     /** The kind filtered by; {@code null}: every one. */
-    public final Prop<String> kind = prop();
+    public final Prop<ServiceCategory> kind = prop();
 
     /** The grid's first and last minute: the earliest opening and the latest closing of the days shown. */
     public final Prop<Integer> dayStart = prop(8 * 60);
@@ -93,7 +96,7 @@ public class ScheduleScope extends Scope {
     public final EventOf<Long> onPickProfessional = eventOf(5, FormParam.asLong("p.professionalId"));
 
     /** A kind; none (or empty): every one. */
-    public final EventOf<String> onPickKind = eventOf(6, FormParam.asString("p.kind"));
+    public final EventOf<ServiceCategory> onPickKind = eventOf(6, FormParam.asEnum("p.kind", ServiceCategory.class));
 
     public final Event onNew = event(7);
 
@@ -105,8 +108,8 @@ public class ScheduleScope extends Scope {
     public final EventOf<Long> onOpen = eventOf(10, FormParam.asLong("p.visitId"));
 
     /** Moves a visit to a status it goes to. */
-    public final EventOf2<Long, String> onAdvance = eventOf2(11, FormParam.asLong("p.visitId"), FormParam.asString(
-            "p.status"));
+    public final EventOf2<Long, VisitStatus> onAdvance = eventOf2(11, FormParam.asLong("p.visitId"), FormParam.asEnum(
+            "p.status", VisitStatus.class));
 
     /** A card dropped on a column, at a minute of the day (the view turns the place into it). */
     public final EventOf3<Long, String, Integer> onDrop = eventOf3(12, FormParam.asLong("p.visitId"),
@@ -148,7 +151,7 @@ public class ScheduleScope extends Scope {
         public Integer lanes;
 
         /** SCHEDULED, CONFIRMED, IN_PROGRESS, READY, PICKED_UP or CANCELLED */
-        public String status;
+        public VisitStatus status;
 
         /** Its kind's color, #rrggbb */
         public String color;
@@ -165,15 +168,15 @@ public class ScheduleScope extends Scope {
         public Boolean movable;
 
         /** The statuses it goes to next, for its menu */
-        public List<String> steps;
+        public List<VisitStatus> steps;
 
         public Card() {
         }
 
         public Card(Long id, Long petId, String petName, String customerName, String professionalName,
                 List<String> serviceNames, String start, String end, Integer startMinute, Integer endMinute,
-                        Integer lane, Integer lanes, String status, String color, Integer price, String notes,
-                                Download picture, Boolean movable, List<String> steps) {
+                        Integer lane, Integer lanes, VisitStatus status, String color, Integer price, String notes,
+                                Download picture, Boolean movable, List<VisitStatus> steps) {
             this.id = id;
             this.petId = petId;
             this.petName = petName;
@@ -236,7 +239,7 @@ public class ScheduleScope extends Scope {
         public String title;
 
         /** The professional's profile; null in the week */
-        public String profile;
+        public Profile profile;
 
         /** YYYY-MM-DD */
         public String day;
@@ -258,7 +261,7 @@ public class ScheduleScope extends Scope {
         public Column() {
         }
 
-        public Column(String id, String title, String profile, String day, Long professionalId, Boolean today,
+        public Column(String id, String title, Profile profile, String day, Long professionalId, Boolean today,
                 Boolean closed, Integer guests, List<Card> cards) {
             this.id = id;
             this.title = title;
@@ -296,12 +299,12 @@ public class ScheduleScope extends Scope {
 
         public String name;
 
-        public String profile;
+        public Profile profile;
 
         public ProfessionalOption() {
         }
 
-        public ProfessionalOption(Long id, String name, String profile) {
+        public ProfessionalOption(Long id, String name, Profile profile) {
             this.id = id;
             this.name = name;
             this.profile = profile;
@@ -323,14 +326,14 @@ public class ScheduleScope extends Scope {
     public static final class KindOption {
 
         /** A services' category */
-        public String id;
+        public ServiceCategory id;
 
         public String color;
 
         public KindOption() {
         }
 
-        public KindOption(String id, String color) {
+        public KindOption(ServiceCategory id, String color) {
             this.id = id;
             this.color = color;
         }

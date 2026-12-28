@@ -9,8 +9,9 @@ import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.criteria.Words;
 import br.com.wdc.framework.domain.repository.DistinctValues;
 import br.com.wdc.petshop.api.catalog.CatalogStructs;
-import br.com.wdc.petshop.api.catalog.ProductSuggest;
 import br.com.wdc.petshop.api.catalog.ProductSuggest.Suggestion;
+import br.com.wdc.petshop.api.catalog.ProductSuggest.SuggestionKind;
+import br.com.wdc.petshop.api.catalog.ProductSuggest;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
 import br.com.wdc.petshop.api.impl.catalog.AuxProductFilters.Filters;
 import br.com.wdc.petshop.domain.product.ProductRepository;
@@ -45,8 +46,8 @@ public final class ProductSuggestImpl implements ApiImpl<ProductSuggest, List<Su
         record Ranked(Suggestion suggestion, int rank, int index) {
         }
         var all = new ArrayList<Ranked>();
-        for (var kind : List.of("NAME", "SKU")) {
-            for (var value : products.distinctValues(kind.equals("NAME") ? "name" : "sku", criteria, options)
+        for (var kind : SuggestionKind.values()) {
+            for (var value : products.distinctValues(kind == SuggestionKind.NAME ? "name" : "sku", criteria, options)
                     .values()) {
                 if (value.value() == null) {
                     continue;

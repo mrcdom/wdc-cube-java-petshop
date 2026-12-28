@@ -15,6 +15,7 @@ import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.ParamType;
 import br.com.wdc.petshop.api.pet.PetStructs.PetFields;
 import br.com.wdc.petshop.api.pet.PetStructs.PetRow;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 
 /**
  * Changes a pet's registration: every field, as a creation writes them, the photos only removed or reordered
@@ -23,7 +24,7 @@ import br.com.wdc.petshop.api.pet.PetStructs.PetRow;
 public final class PetUpdate implements ApiAction<PetUpdate.Outcome> {
 
     /** Who may carry it out. */
-    public static final Set<String> ROLES = PetStructs.WRITERS;
+    public static final Set<String> ROLES = Profile.roles(PetStructs.WRITERS);
 
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();

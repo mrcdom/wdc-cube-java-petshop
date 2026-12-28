@@ -15,6 +15,7 @@ import br.com.wdc.framework.api.JsonCodec;
 import br.com.wdc.framework.api.ParamType;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
+import br.com.wdc.petshop.api.catalog.CatalogStructs.StockFilter;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
@@ -38,7 +39,7 @@ public final class ProductFacetsGet implements ApiAction<ProductFacetsGet.Outcom
 
     private final Integer priceMax;
 
-    private final String stock;
+    private final StockFilter stock;
 
     private final Boolean active;
 
@@ -53,7 +54,7 @@ public final class ProductFacetsGet implements ApiAction<ProductFacetsGet.Outcom
     }
 
     private ProductFacetsGet(String search, Long unitId, Long categoryId, List<String> tags, Integer priceMin,
-            Integer priceMax, String stock, Boolean active, Long supplierId, String name, String sku) {
+            Integer priceMax, StockFilter stock, Boolean active, Long supplierId, String name, String sku) {
         this.search = search;
         this.unitId = unitId;
         this.categoryId = categoryId;
@@ -127,13 +128,13 @@ public final class ProductFacetsGet implements ApiAction<ProductFacetsGet.Outcom
         return priceMax;
     }
 
-    /** Only this stock status: OK, LOW, OUT_OF_STOCK, or ALERT (low or out of stock). */
-    public ProductFacetsGet withStock(String stock) {
+    /** Only those of this stock (ALERT: low or out of stock). */
+    public ProductFacetsGet withStock(StockFilter stock) {
         return new ProductFacetsGet(search, unitId, categoryId, tags, priceMin, priceMax, stock, active, supplierId,
                 name, sku);
     }
 
-    public String stock() {
+    public StockFilter stock() {
         return stock;
     }
 
@@ -354,12 +355,12 @@ public final class ProductFacetsGet implements ApiAction<ProductFacetsGet.Outcom
     /**
      * A stock filter's products
      *
-     * @param status OK, LOW, OUT_OF_STOCK or ALERT
+     * @param status the stock
      * @param count its products
      */
     @Schema(description = "A stock filter's products")
     public record StockCount(
-            @Schema(description = "OK, LOW, OUT_OF_STOCK or ALERT") String status,
+            @Schema(description = "The stock") StockFilter status,
             @Schema(description = "Its products") Integer count) {
 
         public static final JsonCodec<StockCount> CODEC = new JsonCodec<>() {
@@ -371,7 +372,7 @@ public final class ProductFacetsGet implements ApiAction<ProductFacetsGet.Outcom
                 }
                 out.beginObject();
                 out.name("status");
-                Codecs.STRING.write(out, value.status);
+                StockFilter.CODEC.write(out, value.status);
                 out.name("count");
                 Codecs.INT.write(out, value.count);
                 out.endObject();
@@ -382,12 +383,12 @@ public final class ProductFacetsGet implements ApiAction<ProductFacetsGet.Outcom
                 if (Codecs.isNull(in)) {
                     return null;
                 }
-                String status = null;
+                StockFilter status = null;
                 Integer count = null;
                 in.beginObject();
                 while (in.hasNext()) {
                     switch (in.nextName()) {
-                    case "status" -> status = Codecs.STRING.read(in);
+                    case "status" -> status = StockFilter.CODEC.read(in);
                     case "count" -> count = Codecs.INT.read(in);
                     default -> in.skipValue();
                     }
@@ -466,8 +467,8 @@ public final class ProductFacetsGet implements ApiAction<ProductFacetsGet.Outcom
                 "Only from this price, in cents").atLeast(0);
         private final ActionParam<Integer> priceMax = query("priceMax", ParamType.INT,
                 "Only up to this price, in cents").atLeast(0);
-        private final ActionParam<String> stock = query("stock", ParamType.STRING,
-                "Only this stock status: OK, LOW, OUT_OF_STOCK, or ALERT (low or out of stock)");
+        private final ActionParam<StockFilter> stock = query("stock", StockFilter.PARAM,
+                "Only those of this stock (ALERT: low or out of stock)");
         private final ActionParam<Boolean> active = query("active", ParamType.BOOLEAN,
                 "Only the active (true) or the inactive (false); all when absent");
         private final ActionParam<Long> supplierId = query("supplier", ParamType.LONG,

@@ -9,7 +9,7 @@ import br.com.wdc.framework.cube.Delivery;
 import br.com.wdc.framework.cube.ScopeSlot;
 import br.com.wdc.petshop.api.cash.CashMovementCreate;
 import br.com.wdc.petshop.api.cash.CashMovementCreate.NewMovement;
-import br.com.wdc.petshop.api.cash.CashStructs;
+import br.com.wdc.petshop.api.cash.CashStructs.CashMovementKind;
 import br.com.wdc.petshop.api.cash.CashStructs.CashSummary;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
@@ -81,8 +81,8 @@ public class CashWithdrawalPresenter extends AbstractCubePresenter<PetshopApplic
         super.release();
     }
 
-    private void onKind(String kind) {
-        if (kind != null && CashStructs.MOVEMENT_KINDS.contains(kind)) {
+    private void onKind(CashMovementKind kind) {
+        if (kind != null) {
             this.scope.kind.set(kind);
             enable();
         }
@@ -151,7 +151,7 @@ public class CashWithdrawalPresenter extends AbstractCubePresenter<PetshopApplic
         var s = this.scope;
         var amount = MoneyText.centsOf(s.amount.get());
         var drawer = s.drawer.get();
-        var withdrawal = "WITHDRAWAL".equals(s.kind.get());
+        var withdrawal = s.kind.get() == CashMovementKind.WITHDRAWAL;
         var tooBig = withdrawal && amount != null && drawer != null && amount > drawer;
         s.amountError.set(tooBig ? Messages.cashWithdrawalTooBig() : null);
         Integer after = null;

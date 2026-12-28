@@ -3,6 +3,7 @@ import bridge from "@root/bridge"
 import type { ScopeError } from "../../../br/com/wdc/framework/cube/ScopeError"
 import type { Message } from "../../../br/com/wdc/petshop/i18n/Message"
 import type { Hit } from "./Hit"
+import type { AnimalSize } from "../../../br/com/wdc/petshop/api/pet/AnimalSize"
 import type { Shortcut } from "./Shortcut"
 import type { Line } from "./Line"
 
@@ -18,7 +19,7 @@ export type PosState = {
   searched?: string
   searching?: boolean
   results?: Hit[]
-  size?: string
+  size?: AnimalSize
   shortcuts?: Shortcut[]
   lines?: Line[]
   total?: number
@@ -58,7 +59,7 @@ export class PosEmitter {
     bridge.submit(vsid, 4)
   }
 
-  readonly onSize = (size: string): void => {
+  readonly onSize = (size: AnimalSize | null): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.size", size)
     bridge.submit(vsid, 5)

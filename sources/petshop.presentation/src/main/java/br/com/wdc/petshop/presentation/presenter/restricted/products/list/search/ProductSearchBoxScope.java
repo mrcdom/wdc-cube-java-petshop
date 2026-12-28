@@ -8,6 +8,7 @@ import br.com.wdc.framework.cube.EventOf;
 import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
+import br.com.wdc.petshop.api.catalog.ProductSuggest.SuggestionKind;
 
 /**
  * The products' search box ({@link ProductSearchBoxPresenter}): the search applied (from the address) and the
@@ -43,7 +44,7 @@ public class ProductSearchBoxScope extends Scope {
         public String id;
 
         /** NAME or SKU */
-        public String kind;
+        public SuggestionKind kind;
 
         /** The exact name or SKU the list is filtered by, when chosen */
         public String value;
@@ -54,7 +55,7 @@ public class ProductSearchBoxScope extends Scope {
         public Suggestion() {
         }
 
-        public Suggestion(String id, String kind, String value, Integer count) {
+        public Suggestion(String id, SuggestionKind kind, String value, Integer count) {
             this.id = id;
             this.kind = kind;
             this.value = value;

@@ -20,7 +20,7 @@ export type PetListEvents = Pick<
 export const SEARCH_DELAY = 400
 
 /** "All" in a filter's choices. */
-const ALL = "*"
+const ALL = "*" as const
 
 function withCount(label: string, count: number | undefined): string {
   return count === undefined ? label : t("pets.list.withCount", { label, qty: formatNumber(count) })
@@ -132,7 +132,7 @@ export function PetListScreen(props: { scope: PetListState; send: PetListEvents 
           label={t("pets.list.size")}
           options={sizeOptions()}
           value={s.size ?? ALL}
-          onChange={(value) => send.onSize(value === ALL ? "" : value)}
+          onChange={(value) => send.onSize(value === ALL ? null : value)}
         />
         <Button disabled={!filtered()} onClick={() => send.onClearFilters()}>
           {t("pets.list.clear")}

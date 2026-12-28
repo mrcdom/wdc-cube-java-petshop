@@ -12,13 +12,14 @@ import br.com.wdc.framework.api.ApiReply;
 import br.com.wdc.framework.api.ApiTiming;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.petshop.api.user.UserQuery.UserRow;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import br.com.wdc.petshop.api.user.UserStructs.UserFields;
 
 /** Registers a user (profile MANAGER): a login no one has; without a password, the demonstration's. */
 public final class UserCreate implements ApiAction<UserCreate.Outcome> {
 
     /** Who may carry it out. */
-    public static final Set<String> ROLES = UserStructs.WRITERS;
+    public static final Set<String> ROLES = Profile.roles(UserStructs.WRITERS);
 
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();

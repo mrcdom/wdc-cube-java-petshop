@@ -13,6 +13,7 @@ import { type Draw, drawView } from "../../draw"
 import { kindLabel } from "../sales/labels"
 import { CellNumber } from "./CellNumber"
 import Sel from "./pos-sel"
+import { AnimalSize } from "@root/generated/contract/br/com/wdc/petshop/api/pet/AnimalSize"
 
 export type PosEvents = Pick<
   PosEmitter,
@@ -31,7 +32,7 @@ export type PosEvents = Pick<
 /** How long the typing rests before the search goes. */
 export const SEARCH_DELAY = 250
 
-const SIZES = ["S", "M", "L", "XL"]
+const SIZES = Object.values(AnimalSize)
 
 /** What a hit says under its name: a product's SKU and category, a service's minutes and size. */
 export function hitDetail(hit: Hit, size: string): string {

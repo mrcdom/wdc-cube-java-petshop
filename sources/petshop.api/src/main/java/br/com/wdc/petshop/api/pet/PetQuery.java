@@ -15,6 +15,7 @@ import br.com.wdc.framework.api.JsonCodec;
 import br.com.wdc.framework.api.ParamType;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
+import br.com.wdc.petshop.api.pet.PetStructs.AnimalSize;
 import br.com.wdc.petshop.api.pet.PetStructs.PetRow;
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -41,7 +42,7 @@ public final class PetQuery implements ApiAction<PetQuery.Outcome> {
 
     private final String speciesId;
 
-    private final String animalSize;
+    private final AnimalSize animalSize;
 
     private final Long customerId;
 
@@ -55,7 +56,7 @@ public final class PetQuery implements ApiAction<PetQuery.Outcome> {
         this(null, null, null, null, null, null, null);
     }
 
-    private PetQuery(String search, String speciesId, String animalSize, Long customerId, List<String> sort,
+    private PetQuery(String search, String speciesId, AnimalSize animalSize, Long customerId, List<String> sort,
             Integer page, Integer size) {
         this.search = search;
         this.speciesId = speciesId;
@@ -86,11 +87,11 @@ public final class PetQuery implements ApiAction<PetQuery.Outcome> {
     }
 
     /** Only those of the size: S, M, L or XL. */
-    public PetQuery withAnimalSize(String animalSize) {
+    public PetQuery withAnimalSize(AnimalSize animalSize) {
         return new PetQuery(search, speciesId, animalSize, customerId, sort, page, size);
     }
 
-    public String animalSize() {
+    public AnimalSize animalSize() {
         return animalSize;
     }
 
@@ -209,7 +210,7 @@ public final class PetQuery implements ApiAction<PetQuery.Outcome> {
         private final ActionParam<String> search = query("q", ParamType.STRING,
                 "The words to find, each in the name, the customer's, the breed's or the species', accents aside");
         private final ActionParam<String> speciesId = query("species", ParamType.STRING, "Only those of the species");
-        private final ActionParam<String> animalSize = query("animalSize", ParamType.STRING,
+        private final ActionParam<AnimalSize> animalSize = query("animalSize", AnimalSize.PARAM,
                 "Only those of the size: S, M, L or XL");
         private final ActionParam<Long> customerId = query("customer", ParamType.LONG,
                 "Only the customer's").atLeast(1);

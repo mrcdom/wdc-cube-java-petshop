@@ -40,7 +40,7 @@ export type CampaignEditorEvents = Pick<
 >
 
 /** Any: the filters' first option. */
-const ANY = "*"
+const ANY = "*" as const
 
 /** The e-mail as the preview draws it: the banner, then the body. */
 export function previewHtml(html: string | undefined, bannerUrl: string | undefined): string {
@@ -166,7 +166,7 @@ export function CampaignEditorScreen(props: { scope: CampaignEditorState; send: 
                   ...SITUATIONS.map((id) => ({ value: id, label: audienceSituationLabel(id) })),
                 ]}
                 value={s.situation ?? ANY}
-                onChange={(value) => send.onSituation(value === ANY ? "" : value)}
+                onChange={(value) => send.onSituation(value === ANY ? null : value)}
                 disabled={readOnly()}
               />
             </div>

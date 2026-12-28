@@ -1,9 +1,8 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.campaigns;
 
-import java.util.List;
-
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.CubePlace;
+import br.com.wdc.petshop.api.campaign.CampaignStructs.CampaignStatus;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 
@@ -16,9 +15,6 @@ public class CampaignsKeys extends RestrictedKeys {
     public static final String PREFIX = "cm";
 
     public static final CubePlace PLACE = RestrictedKeys.PLACE.child("campaigns", CampaignsPresenter::new);
-
-    /** The statuses. */
-    public static final List<String> STATUSES = List.of("DRAFT", "SCHEDULED", "SENT");
 
     private static final class P {
         static final String STATUS = PREFIX + "-status";
@@ -42,12 +38,12 @@ public class CampaignsKeys extends RestrictedKeys {
     }
 
     /** One of {@link #STATUSES}; {@code null}: every one. */
-    public String status() {
-        return statusOf(intent().getParameterAsString(P.STATUS, null));
+    public CampaignStatus status() {
+        return codeOf(CampaignStatus.class, intent().getParameterAsString(P.STATUS, null));
     }
 
-    public CampaignsKeys withStatus(String status) {
-        intent().setParameter(P.STATUS, statusOf(status));
+    public CampaignsKeys withStatus(CampaignStatus status) {
+        intent().setParameter(P.STATUS, status == null ? null : status.name());
         return this;
     }
 
@@ -58,9 +54,5 @@ public class CampaignsKeys extends RestrictedKeys {
     public CampaignsKeys withOwner(CampaignsPresenter owner) {
         intent().setAttribute(A.OWNER, owner);
         return this;
-    }
-
-    public static String statusOf(String text) {
-        return text != null && STATUSES.contains(text) ? text : null;
     }
 }

@@ -11,6 +11,7 @@ import br.com.wdc.petshop.api.pet.PetFacetsGet.PetFacets;
 import br.com.wdc.petshop.api.pet.PetQuery;
 import br.com.wdc.petshop.api.pet.PetQuery.PetPage;
 import br.com.wdc.petshop.api.pet.PetStructs;
+import br.com.wdc.petshop.api.pet.PetStructs.AnimalSize;
 import br.com.wdc.petshop.api.pet.PetStructs.PetRow;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
@@ -98,11 +99,10 @@ public class PetListPresenter extends AbstractCubePresenter<PetshopApplication, 
         }
     }
 
-    private void onSize(String size) {
-        var chosen = size != null && PetStructs.SIZES.contains(size) ? size : null;
+    private void onSize(AnimalSize size) {
         var where = where();
-        if (!Objects.equals(chosen, where.size())) {
-            moveTo(new PetsWhere(where.search(), where.species(), chosen, 1, where.view()));
+        if (size != where.size()) {
+            moveTo(new PetsWhere(where.search(), where.species(), size, 1, where.view()));
         }
     }
 
@@ -256,7 +256,8 @@ public class PetListPresenter extends AbstractCubePresenter<PetshopApplication, 
                 .toList());
         this.scope.sizeCounts.set(facets.sizes()
                 .stream()
-                .map(each -> new FacetCount(each.size(), "", each.count()))
+                .map(each -> new FacetCount(each.size()
+                        .name(), "", each.count()))
                 .toList());
     }
 

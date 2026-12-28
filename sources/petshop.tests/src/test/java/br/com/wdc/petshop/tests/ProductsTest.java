@@ -10,26 +10,30 @@ import static org.junit.Assert.assertTrue;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
-import org.junit.After;
-import org.junit.AfterClass;
-import org.junit.Before;
-import org.junit.BeforeClass;
-import org.junit.Test;
-
 import br.com.wdc.framework.cube.ChosenFile;
 import br.com.wdc.framework.cube.ConfirmScope;
+import br.com.wdc.petshop.api.catalog.CatalogStructs.StockFilter;
+import br.com.wdc.petshop.api.catalog.CatalogStructs.StockStatus;
+import br.com.wdc.petshop.api.catalog.ProductSuggest.SuggestionKind;
 import br.com.wdc.petshop.api.impl.Pace;
 import br.com.wdc.petshop.presentation.presenter.account.signin.SignInScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.categories.ProductCategoriesKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.categories.ProductCategoriesScope;
+import br.com.wdc.petshop.presentation.presenter.restricted.products.categories.ProductCategoriesScope.LinkKind;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.detail.ProductDetailKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.detail.ProductDetailScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.list.ProductListKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.list.ProductListScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.list.importing.ProductImportKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.list.importing.ProductImportScope;
+import br.com.wdc.petshop.presentation.presenter.restricted.products.list.importing.ProductImportScope.ImportPhase;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.list.search.ProductSearchBoxScope;
+import org.junit.After;
+import org.junit.AfterClass;
+import org.junit.Before;
+import org.junit.BeforeClass;
+import org.junit.Test;
 
 /** The products' section: the list with its panel and search box, the record, and the import. */
 public class ProductsTest {
@@ -111,10 +115,10 @@ public class ProductsTest {
         list.onPriceBucket.run(1);
         assertNull("the bucket again: no price filter", list.priceMin.get());
 
-        list.onStock.run("ALERT");
+        list.onStock.run(StockFilter.ALERT);
         assertTrue(list.rows.get()
                 .stream()
-                .noneMatch(row -> row.stockStatus.equals("OK")));
+                .noneMatch(row -> row.stockStatus == StockStatus.OK));
         list.onRemoveFilter.run("tag:" + tag.tag);
         assertEquals(List.of(), list.selectedTags.get());
         list.onClearFilters.run();
@@ -142,7 +146,7 @@ public class ProductsTest {
                 .isEmpty());
         assertEquals(picked.value, box.search.get());
         assertEquals(picked.count, list.total.get());
-        assertTrue(address(), address().contains(picked.kind.equals("SKU") ? "pr-sku=" : "pr-name="));
+        assertTrue(address(), address().contains(picked.kind == SuggestionKind.SKU ? "pr-sku=" : "pr-name="));
         box.onSearch.run("  ");
         assertNull(list.name.get());
         assertNull(list.search.get());
@@ -246,7 +250,7 @@ public class ProductsTest {
         this.app.host.hold();
         dialog.onFile.run(chosen("produtos.csv", csv));
         this.app.host.runAllHeld();
-        assertEquals("DONE", dialog.phase.get());
+        assertEquals(ImportPhase.DONE, dialog.phase.get());
         assertEquals(2, dialog.created.get()
                 .intValue());
         assertEquals(1, dialog.errors.get()
@@ -259,13 +263,13 @@ public class ProductsTest {
                 .intValue());
 
         dialog.onRestart.run();
-        assertEquals("CHOOSING", dialog.phase.get());
+        assertEquals(ImportPhase.CHOOSING, dialog.phase.get());
         this.app.host.hold();
         dialog.onFile.run(chosen("mais.csv", "sku;name;category;price\n;Importado C;" + category + ";5\n"));
-        assertEquals("IMPORTING", dialog.phase.get());
+        assertEquals(ImportPhase.IMPORTING, dialog.phase.get());
         dialog.onStop.run();
         this.app.host.runAllHeld();
-        assertEquals("FAILED", dialog.phase.get());
+        assertEquals(ImportPhase.FAILED, dialog.phase.get());
         assertNotNull(dialog.failure.get());
         dialog.onClose.run();
         assertNull(this.app.getRootScope().modal.get());
@@ -296,8 +300,7 @@ public class ProductsTest {
         assertNotNull(editor.deleteHint.get());
         assertTrue("the branch: the focus and its children", editor.graph.get().concepts.size() > 1);
         assertTrue(editor.graph.get().links.stream()
-                .allMatch(link -> link.kind.equals("CONTAINS") || link.kind.equals("IS_A") || link.kind.equals(
-                        "COMPATIBLE_WITH")));
+                .allMatch(link -> link.kind == LinkKind.CONTAINS || link.kind == LinkKind.IS_A || link.kind == LinkKind.COMPATIBLE_WITH));
         assertTrue("never inside itself or its descendants", editor.parentOptions.get()
                 .stream()
                 .noneMatch(option -> root.id.equals(option.id)));

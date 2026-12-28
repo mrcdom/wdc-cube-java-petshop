@@ -3,7 +3,9 @@ package br.com.wdc.petshop.api.impl.user;
 import java.util.List;
 
 import br.com.wdc.framework.domain.projection.ProjectionValues;
+import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.user.UserQuery.UserRow;
+import br.com.wdc.petshop.api.user.UserStructs;
 import br.com.wdc.petshop.domain.security.Profile;
 import br.com.wdc.petshop.domain.unit.Unit;
 import br.com.wdc.petshop.domain.unit.UnitCriteria;
@@ -26,9 +28,7 @@ final class AuxUserRows {
     }
 
     static UserRow rowOf(User user) {
-        return new UserRow(user.id(), user.login(), user.name(), user.profile() == null ? null
-                : user.profile()
-                        .name(),
+        return new UserRow(user.id(), user.login(), user.name(), Codes.as(UserStructs.Profile.class, user.profile()),
                 unitIdsOf(user));
     }
 

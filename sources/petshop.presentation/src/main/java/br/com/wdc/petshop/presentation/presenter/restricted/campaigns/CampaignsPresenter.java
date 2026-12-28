@@ -9,6 +9,7 @@ import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
 import br.com.wdc.petshop.api.campaign.CampaignQuery;
 import br.com.wdc.petshop.api.campaign.CampaignStructs.Audience;
+import br.com.wdc.petshop.api.campaign.CampaignStructs.CampaignStatus;
 import br.com.wdc.petshop.api.campaign.CampaignStructs.CampaignSummary;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
@@ -26,7 +27,7 @@ import br.com.wdc.petshop.presentation.presenter.restricted.campaigns.editor.Cam
 public class CampaignsPresenter extends AbstractCubePresenter<PetshopApplication, CampaignsScope> {
 
     /** What the list at hand (or on its way) is for: the status. */
-    private String loadedFor;
+    private CampaignStatus loadedFor;
 
     private boolean loaded;
 
@@ -86,10 +87,9 @@ public class CampaignsPresenter extends AbstractCubePresenter<PetshopApplication
         reload();
     }
 
-    private void onFilter(String status) {
-        var chosen = CampaignsKeys.statusOf(status);
-        if (!Objects.equals(chosen, this.scope.status.get())) {
-            this.scope.status.set(chosen);
+    private void onFilter(CampaignStatus status) {
+        if (status != this.scope.status.get()) {
+            this.scope.status.set(status);
             reload();
         }
     }

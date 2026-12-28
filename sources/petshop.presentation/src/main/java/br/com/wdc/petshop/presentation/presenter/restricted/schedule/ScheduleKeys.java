@@ -6,6 +6,7 @@ import java.util.List;
 
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.CubePlace;
+import br.com.wdc.petshop.api.service.ServiceStructs.ServiceCategory;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 
@@ -21,10 +22,6 @@ public class ScheduleKeys extends RestrictedKeys {
 
     /** The views: a column per professional on a day, or a column per day of a week. */
     public static final List<String> VIEWS = List.of("day", "week");
-
-    /** The kinds: the services' categories. */
-    public static final List<String> KINDS = List.of("BATH", "GROOMING", "BATH_GROOMING", "BEAUTY_CARE",
-            "CONSULTATION", "VACCINATION", "BOARDING");
 
     private static final class P {
         static final String DATE = PREFIX + "-date";
@@ -84,13 +81,12 @@ public class ScheduleKeys extends RestrictedKeys {
     }
 
     /** One of {@link #KINDS}; {@code null}: every kind. */
-    public String kind() {
-        var kind = intent().getParameterAsString(P.KIND, null);
-        return kindOf(kind);
+    public ServiceCategory kind() {
+        return codeOf(ServiceCategory.class, intent().getParameterAsString(P.KIND, null));
     }
 
-    public ScheduleKeys withKind(String kind) {
-        intent().setParameter(P.KIND, kindOf(kind));
+    public ScheduleKeys withKind(ServiceCategory kind) {
+        intent().setParameter(P.KIND, kind == null ? null : kind.name());
         return this;
     }
 
@@ -102,11 +98,6 @@ public class ScheduleKeys extends RestrictedKeys {
     public ScheduleKeys withOwner(SchedulePresenter owner) {
         intent().setAttribute(A.OWNER, owner);
         return this;
-    }
-
-    /** One of {@link #KINDS}; {@code null} when it is none. */
-    public static String kindOf(String text) {
-        return text != null && KINDS.contains(text) ? text : null;
     }
 
     /** A day, YYYY-MM-DD; {@code null} when it is none. */

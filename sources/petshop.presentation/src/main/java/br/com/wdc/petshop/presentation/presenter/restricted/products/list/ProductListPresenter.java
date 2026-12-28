@@ -12,6 +12,7 @@ import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
 import br.com.wdc.petshop.api.catalog.CatalogStructs;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductRow;
+import br.com.wdc.petshop.api.catalog.CatalogStructs.StockFilter;
 import br.com.wdc.petshop.api.catalog.ProductFacetsGet;
 import br.com.wdc.petshop.api.catalog.ProductFacetsGet.ProductFacets;
 import br.com.wdc.petshop.api.catalog.ProductQuery;
@@ -206,12 +207,11 @@ public class ProductListPresenter extends AbstractCubePresenter<PetshopApplicati
         }
     }
 
-    private void onStock(String stock) {
-        var chosen = ProductsKeys.stockOf(stock);
+    private void onStock(StockFilter stock) {
         var where = where();
-        if (!Objects.equals(chosen, where.stock())) {
+        if (stock != where.stock()) {
             moveTo(where.filtered(where.search(), where.name(), where.sku(), where.category(), where.tags(), where
-                    .priceMin(), where.priceMax(), chosen));
+                    .priceMin(), where.priceMax(), stock));
         }
     }
 

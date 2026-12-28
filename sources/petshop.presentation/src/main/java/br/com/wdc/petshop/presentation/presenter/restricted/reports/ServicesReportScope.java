@@ -7,6 +7,7 @@ import br.com.wdc.framework.cube.ErrorProp;
 import br.com.wdc.framework.cube.Event;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
+import br.com.wdc.petshop.api.service.ServiceStructs.ServiceCategory;
 import br.com.wdc.petshop.i18n.Message;
 
 /** The services' tab: the done services' revenue, and the visits per week and category. */
@@ -27,7 +28,7 @@ public class ServicesReportScope extends Scope {
     public final Prop<ChartNode> revenue = prop();
 
     /** The services' categories, in their order. */
-    public final Prop<List<String>> categories = prop(List.of());
+    public final Prop<List<ServiceCategory>> categories = prop(List.of());
 
     public final Prop<List<WeekRow>> weeks = prop(List.of());
 

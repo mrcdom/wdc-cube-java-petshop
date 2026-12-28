@@ -9,6 +9,7 @@ import br.com.wdc.framework.cube.EventOf2;
 import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import br.com.wdc.petshop.i18n.Message;
 
 /** A user's dialog ({@link SettingsUserPresenter}): their name, login, profile, stores and a new password. */
@@ -31,7 +32,7 @@ public class SettingsUserScope extends Scope {
     public final Prop<String> login = prop("");
 
     /** MANAGER, RECEPTIONIST, VETERINARIAN, GROOMER or CASHIER. */
-    public final Prop<String> profile = prop("RECEPTIONIST");
+    public final Prop<Profile> profile = prop(Profile.RECEPTIONIST);
 
     /** The stores to check. */
     public final Prop<List<UnitCheck>> units = prop(List.of());
@@ -55,7 +56,7 @@ public class SettingsUserScope extends Scope {
 
     public final EventOf<String> onSyncPassword = eventOf(4, FormParam.asString("p.text"));
 
-    public final EventOf<String> onProfile = eventOf(5, FormParam.asString("p.profile"));
+    public final EventOf<Profile> onProfile = eventOf(5, FormParam.asEnum("p.profile", Profile.class));
 
     /** A store checked (1) or not (0). */
     public final EventOf2<Long, Integer> onUnit = eventOf2(6, FormParam.asLong("p.unitId"), FormParam.asInt("p.on"));

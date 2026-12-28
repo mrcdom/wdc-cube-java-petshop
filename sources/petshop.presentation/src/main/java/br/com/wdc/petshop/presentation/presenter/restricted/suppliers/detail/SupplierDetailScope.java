@@ -10,6 +10,7 @@ import br.com.wdc.framework.cube.EventOf3;
 import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
+import br.com.wdc.petshop.api.supplier.SupplierStructs.PurchaseOrderStatus;
 import br.com.wdc.petshop.i18n.Message;
 
 /**
@@ -151,7 +152,7 @@ public class SupplierDetailScope extends Scope {
         public String createdAt;
 
         /** DRAFT, SENT or RECEIVED. */
-        public String status;
+        public PurchaseOrderStatus status;
 
         /** The sum of its items' quantities. */
         public Integer units;
@@ -162,7 +163,7 @@ public class SupplierDetailScope extends Scope {
         public OrderLine() {
         }
 
-        public OrderLine(Long id, String createdAt, String status, Integer units, Integer total) {
+        public OrderLine(Long id, String createdAt, PurchaseOrderStatus status, Integer units, Integer total) {
             this.id = id;
             this.createdAt = createdAt;
             this.status = status;

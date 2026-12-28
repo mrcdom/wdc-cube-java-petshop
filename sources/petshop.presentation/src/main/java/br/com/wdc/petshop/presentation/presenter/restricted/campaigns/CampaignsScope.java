@@ -10,6 +10,8 @@ import br.com.wdc.framework.cube.EventOf;
 import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
+import br.com.wdc.petshop.api.campaign.CampaignStructs.CampaignStatus;
+import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerSituation;
 import br.com.wdc.petshop.i18n.Message;
 
 /** The campaigns ({@link CampaignsPresenter}): the status filter and the cards. */
@@ -22,7 +24,7 @@ public class CampaignsScope extends Scope {
     public final ErrorProp<Message> error = errorProp();
 
     /** The status shown (from the address); {@code null}: every one. */
-    public final Prop<String> status = prop();
+    public final Prop<CampaignStatus> status = prop();
 
     public final Prop<List<Row>> rows = prop(List.of());
 
@@ -30,7 +32,7 @@ public class CampaignsScope extends Scope {
     public final Prop<List<UnitName>> units = prop(List.of());
 
     /** A status; none (or empty): every one. */
-    public final EventOf<String> onFilter = eventOf(1, FormParam.asString("p.status"));
+    public final EventOf<CampaignStatus> onFilter = eventOf(1, FormParam.asEnum("p.status", CampaignStatus.class));
 
     public final Event onNew = event(2);
 
@@ -46,7 +48,7 @@ public class CampaignsScope extends Scope {
         public String title;
 
         /** DRAFT, SCHEDULED or SENT */
-        public String status;
+        public CampaignStatus status;
 
         /** Who it goes to; the view words it */
         public AudienceItem audience;
@@ -59,7 +61,7 @@ public class CampaignsScope extends Scope {
         public Row() {
         }
 
-        public Row(Long id, String title, String status, AudienceItem audience, Integer recipientCount,
+        public Row(Long id, String title, CampaignStatus status, AudienceItem audience, Integer recipientCount,
                 Download banner) {
             this.id = id;
             this.title = title;
@@ -97,12 +99,12 @@ public class CampaignsScope extends Scope {
         public Boolean marketing;
 
         /** ACTIVE, INACTIVE or DEBTOR; null: in any */
-        public String situation;
+        public CustomerSituation situation;
 
         public AudienceItem() {
         }
 
-        public AudienceItem(String speciesId, Long unitId, Boolean marketing, String situation) {
+        public AudienceItem(String speciesId, Long unitId, Boolean marketing, CustomerSituation situation) {
             this.speciesId = speciesId;
             this.unitId = unitId;
             this.marketing = marketing;

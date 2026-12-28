@@ -13,12 +13,13 @@ import br.com.wdc.framework.api.ApiTiming;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductFields;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductRow;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 
 /** Registers a product (profile MANAGER): a new SKU, and no stock at every unit. */
 public final class ProductCreate implements ApiAction<ProductCreate.Outcome> {
 
     /** Who may carry it out. */
-    public static final Set<String> ROLES = CatalogStructs.WRITERS;
+    public static final Set<String> ROLES = Profile.roles(CatalogStructs.WRITERS);
 
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();

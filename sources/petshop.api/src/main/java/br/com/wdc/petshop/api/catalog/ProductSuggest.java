@@ -15,6 +15,7 @@ import br.com.wdc.framework.api.JsonCodec;
 import br.com.wdc.framework.api.ParamType;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
+import br.com.wdc.petshop.api.catalog.CatalogStructs.StockFilter;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
@@ -38,7 +39,7 @@ public final class ProductSuggest implements ApiAction<ProductSuggest.Outcome> {
 
     private final Integer priceMax;
 
-    private final String stock;
+    private final StockFilter stock;
 
     private final Boolean active;
 
@@ -49,7 +50,7 @@ public final class ProductSuggest implements ApiAction<ProductSuggest.Outcome> {
     }
 
     private ProductSuggest(String search, Long unitId, Long categoryId, List<String> tags, Integer priceMin,
-            Integer priceMax, String stock, Boolean active, Long supplierId) {
+            Integer priceMax, StockFilter stock, Boolean active, Long supplierId) {
         this.search = search;
         this.unitId = unitId;
         this.categoryId = categoryId;
@@ -115,12 +116,12 @@ public final class ProductSuggest implements ApiAction<ProductSuggest.Outcome> {
         return priceMax;
     }
 
-    /** Only this stock status: OK, LOW, OUT_OF_STOCK, or ALERT (low or out of stock). */
-    public ProductSuggest withStock(String stock) {
+    /** Only those of this stock (ALERT: low or out of stock). */
+    public ProductSuggest withStock(StockFilter stock) {
         return new ProductSuggest(search, unitId, categoryId, tags, priceMin, priceMax, stock, active, supplierId);
     }
 
-    public String stock() {
+    public StockFilter stock() {
         return stock;
     }
 
@@ -147,6 +148,21 @@ public final class ProductSuggest implements ApiAction<ProductSuggest.Outcome> {
         return CONTRACT;
     }
 
+    /** What a suggestion matched. */
+    @Schema(description = "What a suggestion matched")
+    public enum SuggestionKind {
+
+        /** The product's name. */
+        NAME,
+
+        /** Its SKU. */
+        SKU;
+
+        public static final JsonCodec<SuggestionKind> CODEC = Codecs.enumOf(SuggestionKind::valueOf);
+
+        public static final ParamType<SuggestionKind> PARAM = ParamType.enumOf(values(), SuggestionKind::valueOf);
+    }
+
     /**
      * What it answers.
      *
@@ -159,13 +175,13 @@ public final class ProductSuggest implements ApiAction<ProductSuggest.Outcome> {
     /**
      * What the search box suggests: a product's name or a SKU
      *
-     * @param kind NAME or SKU
+     * @param kind what it matched
      * @param value the name, in the request's language, or the SKU
      * @param count the products that hold it, under the filters
      */
     @Schema(description = "What the search box suggests: a product's name or a SKU")
     public record Suggestion(
-            @Schema(description = "NAME or SKU") String kind,
+            @Schema(description = "What it matched") SuggestionKind kind,
             @Schema(description = "The name, in the request's language, or the SKU") String value,
             @Schema(description = "The products that hold it, under the filters") Integer count) {
 
@@ -178,7 +194,7 @@ public final class ProductSuggest implements ApiAction<ProductSuggest.Outcome> {
                 }
                 out.beginObject();
                 out.name("kind");
-                Codecs.STRING.write(out, value.kind);
+                SuggestionKind.CODEC.write(out, value.kind);
                 out.name("value");
                 Codecs.STRING.write(out, value.value);
                 out.name("count");
@@ -191,13 +207,13 @@ public final class ProductSuggest implements ApiAction<ProductSuggest.Outcome> {
                 if (Codecs.isNull(in)) {
                     return null;
                 }
-                String kind = null;
+                SuggestionKind kind = null;
                 String value = null;
                 Integer count = null;
                 in.beginObject();
                 while (in.hasNext()) {
                     switch (in.nextName()) {
-                    case "kind" -> kind = Codecs.STRING.read(in);
+                    case "kind" -> kind = SuggestionKind.CODEC.read(in);
                     case "value" -> value = Codecs.STRING.read(in);
                     case "count" -> count = Codecs.INT.read(in);
                     default -> in.skipValue();
@@ -224,8 +240,8 @@ public final class ProductSuggest implements ApiAction<ProductSuggest.Outcome> {
                 "Only from this price, in cents").atLeast(0);
         private final ActionParam<Integer> priceMax = query("priceMax", ParamType.INT,
                 "Only up to this price, in cents").atLeast(0);
-        private final ActionParam<String> stock = query("stock", ParamType.STRING,
-                "Only this stock status: OK, LOW, OUT_OF_STOCK, or ALERT (low or out of stock)");
+        private final ActionParam<StockFilter> stock = query("stock", StockFilter.PARAM,
+                "Only those of this stock (ALERT: low or out of stock)");
         private final ActionParam<Boolean> active = query("active", ParamType.BOOLEAN,
                 "Only the active (true) or the inactive (false); all when absent");
         private final ActionParam<Long> supplierId = query("supplier", ParamType.LONG,

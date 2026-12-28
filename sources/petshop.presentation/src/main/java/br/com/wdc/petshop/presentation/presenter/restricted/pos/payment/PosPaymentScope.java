@@ -7,6 +7,7 @@ import br.com.wdc.framework.cube.EventOf;
 import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
+import br.com.wdc.petshop.api.sale.SaleStructs.PaymentMethod;
 import br.com.wdc.petshop.i18n.Message;
 
 /**
@@ -21,10 +22,10 @@ public class PosPaymentScope extends Scope {
     public final Prop<Long> sale = prop();
 
     /** CASH, PIX, DEBIT, CREDIT or ON_ACCOUNT; {@code null}: none chosen. */
-    public final Prop<String> method = prop();
+    public final Prop<PaymentMethod> method = prop();
 
     /** The methods, in their order. */
-    public final Prop<List<String>> methods = prop(List.of());
+    public final Prop<List<PaymentMethod>> methods = prop(List.of());
 
     public final Prop<Boolean> loading = prop(false);
 
@@ -60,7 +61,7 @@ public class PosPaymentScope extends Scope {
     public final Prop<Double> progress = prop(0.0);
 
     /** Chooses a method. */
-    public final EventOf<String> onMethod = eventOf(1, FormParam.asString("p.method"));
+    public final EventOf<PaymentMethod> onMethod = eventOf(1, FormParam.asEnum("p.method", PaymentMethod.class));
 
     /** Chooses the installments, 1 up to the most. */
     public final EventOf<Integer> onInstallments = eventOf(2, FormParam.asInt("p.installments"));

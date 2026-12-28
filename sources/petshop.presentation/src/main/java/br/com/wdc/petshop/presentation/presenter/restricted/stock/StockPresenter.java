@@ -12,7 +12,9 @@ import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
+import br.com.wdc.petshop.api.catalog.CatalogStructs.StockStatus;
 import br.com.wdc.petshop.api.stock.StockQuery;
+import br.com.wdc.petshop.api.stock.StockStructs.StockMovementKind;
 import br.com.wdc.petshop.api.stock.StockStructs.StockRow;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
@@ -153,7 +155,7 @@ public class StockPresenter extends AbstractCubePresenter<PetshopApplication, St
         }
     }
 
-    private void onMove(Long productId, String kind) {
+    private void onMove(Long productId, StockMovementKind kind) {
         if (productId != null) {
             new StockMovementKeys(this.app).withProduct(productId)
                     .withKind(kind)
@@ -225,10 +227,10 @@ public class StockPresenter extends AbstractCubePresenter<PetshopApplication, St
                 .mapToInt(StockRow::value)
                 .sum());
         s.alertCount.set((int) rows.stream()
-                .filter(row -> !"OK".equals(row.status()))
+                .filter(row -> row.status() != StockStatus.OK)
                 .count());
         s.zeroCount.set((int) rows.stream()
-                .filter(row -> "OUT_OF_STOCK".equals(row.status()))
+                .filter(row -> row.status() == StockStatus.OUT_OF_STOCK)
                 .count());
         var asked = s.page.get();
         showPage();
@@ -255,7 +257,7 @@ public class StockPresenter extends AbstractCubePresenter<PetshopApplication, St
         var search = where.search()
                 .toLowerCase(Locale.ROOT);
         var listed = this.all.stream()
-                .filter(row -> !where.alerts() || !"OK".equals(row.status()))
+                .filter(row -> !where.alerts() || row.status() != StockStatus.OK)
                 .filter(row -> search.isEmpty() || holds(row, search))
                 .sorted(order(where))
                 .toList();
@@ -336,7 +338,7 @@ public class StockPresenter extends AbstractCubePresenter<PetshopApplication, St
         return order.thenComparing(StockRow::productId);
     }
 
-    private static final List<String> SEVERITY = List.of("OK", "LOW", "OUT_OF_STOCK");
+    private static final List<StockStatus> SEVERITY = List.of(StockStatus.OK, StockStatus.LOW, StockStatus.OUT_OF_STOCK);
 
     private static Comparator<StockRow> by(String field, Collator collator) {
         return switch (field) {

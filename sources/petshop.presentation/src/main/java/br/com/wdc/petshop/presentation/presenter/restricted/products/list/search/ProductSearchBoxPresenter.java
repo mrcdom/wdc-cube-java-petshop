@@ -5,7 +5,9 @@ import java.util.List;
 import br.com.wdc.framework.cube.AbstractPresenter;
 import br.com.wdc.framework.cube.ChildPresenter;
 import br.com.wdc.framework.cube.Delivery;
+import br.com.wdc.petshop.api.catalog.CatalogStructs.StockFilter;
 import br.com.wdc.petshop.api.catalog.ProductSuggest;
+import br.com.wdc.petshop.api.catalog.ProductSuggest.SuggestionKind;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.ProductsKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.list.search.ProductSearchBoxScope.Suggestion;
@@ -30,7 +32,7 @@ public class ProductSearchBoxPresenter
 
     /** The list's filters the suggestions are asked over. */
     public record Filters(Long unitId, Long categoryId, List<String> tags, Integer priceMin, Integer priceMax,
-            String stock) {
+            StockFilter stock) {
     }
 
     private final OnApply onApply;
@@ -98,7 +100,7 @@ public class ProductSearchBoxPresenter
         }
         var value = ProductsKeys.textOf(chosen.value, ProductsKeys.MAX_EXACT);
         this.scope.search.set(value);
-        if ("SKU".equals(chosen.kind)) {
+        if (chosen.kind == SuggestionKind.SKU) {
             this.onApply.apply(null, null, value);
         } else {
             this.onApply.apply(null, value, null);

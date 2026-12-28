@@ -9,6 +9,8 @@ import br.com.wdc.framework.cube.EventOf2;
 import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
+import br.com.wdc.petshop.api.service.ServiceStructs.ServiceCategory;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import br.com.wdc.petshop.i18n.Message;
 import br.com.wdc.petshop.presentation.presenter.restricted.structs.PetCard;
 
@@ -46,7 +48,7 @@ public class ScheduleNewScope extends Scope {
     public final Prop<List<Long>> services = prop(List.of());
 
     /** The teams of the services chosen, when more than one: they do not fit one booking. */
-    public final Prop<List<String>> mixedTeams = prop(List.of());
+    public final Prop<List<Profile>> mixedTeams = prop(List.of());
 
     /** The day of the times, YYYY-MM-DD, and today (the earliest). */
     public final Prop<String> date = prop("");
@@ -119,7 +121,7 @@ public class ScheduleNewScope extends Scope {
 
         public String name;
 
-        public String category;
+        public ServiceCategory category;
 
         public Integer minutes;
 
@@ -129,7 +131,7 @@ public class ScheduleNewScope extends Scope {
         public ServiceChoice() {
         }
 
-        public ServiceChoice(Long id, String name, String category, Integer minutes, Integer price) {
+        public ServiceChoice(Long id, String name, ServiceCategory category, Integer minutes, Integer price) {
             this.id = id;
             this.name = name;
             this.category = category;

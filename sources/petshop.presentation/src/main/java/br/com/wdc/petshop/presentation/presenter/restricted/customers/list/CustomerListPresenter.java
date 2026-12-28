@@ -12,6 +12,7 @@ import br.com.wdc.petshop.api.customer.CustomerQuery;
 import br.com.wdc.petshop.api.customer.CustomerQuery.CustomerPage;
 import br.com.wdc.petshop.api.customer.CustomerStructs;
 import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerRow;
+import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerSituation;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
@@ -94,11 +95,10 @@ public class CustomerListPresenter extends AbstractCubePresenter<PetshopApplicat
         }
     }
 
-    private void onSituation(String situation) {
-        var chosen = situation != null && CustomersKeys.SITUATIONS.contains(situation) ? situation : null;
+    private void onSituation(CustomerSituation situation) {
         var where = where();
-        if (!Objects.equals(chosen, where.situation())) {
-            moveTo(new CustomersWhere(where.search(), chosen, where.unit(), 1, where.sort()));
+        if (situation != where.situation()) {
+            moveTo(new CustomersWhere(where.search(), situation, where.unit(), 1, where.sort()));
         }
     }
 

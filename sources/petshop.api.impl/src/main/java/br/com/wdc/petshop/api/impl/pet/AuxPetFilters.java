@@ -4,7 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
+import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.pet.PetQuery;
+import br.com.wdc.petshop.api.pet.PetStructs;
 import br.com.wdc.petshop.domain.AnimalSize;
 import br.com.wdc.petshop.domain.SortTerm;
 import br.com.wdc.petshop.domain.pet.PetCriteria;
@@ -19,15 +21,8 @@ final class AuxPetFilters {
     static final int MAX_SORT_TERMS = 4;
 
     /** A size of the request (S, M, L or XL); {@code null} for none; another, an invalid input. */
-    static AnimalSize sizeOf(String size) {
-        if (size == null || size.isEmpty()) {
-            return null;
-        }
-        try {
-            return AnimalSize.valueOf(size);
-        } catch (IllegalArgumentException wrong) {
-            throw new InvalidRequestException("animalSize: S, M, L or XL");
-        }
+    static AnimalSize sizeOf(PetStructs.AnimalSize size) {
+        return Codes.as(AnimalSize.class, size);
     }
 
     static PetCriteria filters(String search, String speciesId, AnimalSize size, Long customerId) {

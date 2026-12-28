@@ -20,6 +20,8 @@ import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleDetail;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleItemInput;
+import br.com.wdc.petshop.api.sale.SaleStructs.SaleStatus;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
@@ -29,7 +31,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 public final class SaleUpdate implements ApiAction<SaleUpdate.Outcome> {
 
     /** Who may carry it out. */
-    public static final Set<String> ROLES = SaleStructs.CANCELLERS;
+    public static final Set<String> ROLES = Profile.roles(SaleStructs.CANCELLERS);
 
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
@@ -82,14 +84,14 @@ public final class SaleUpdate implements ApiAction<SaleUpdate.Outcome> {
     /**
      * What a change of a sale writes; a field left null stays as it is
      *
-     * @param status CANCELLED: a draft discarded, or a paid sale refunded; null: no cancellation
+     * @param status cANCELLED: a draft discarded, or a paid sale refunded; null: no cancellation
      * @param items A draft's items, the whole list; null: the same
      * @param customer A draft's customer; null: the same
      */
     @Schema(description = "What a change of a sale writes; a field left null stays as it is")
     public record SaleChanges(
             @Schema(description = "CANCELLED: a draft discarded, or a paid sale refunded; null: no cancellation")
-                    String status,
+                    SaleStatus status,
             @Schema(description = "A draft's items, the whole list; null: the same") List<SaleItemInput> items,
             @Schema(description = "A draft's customer; null: the same") CustomerChoice customer) {
 
@@ -102,7 +104,7 @@ public final class SaleUpdate implements ApiAction<SaleUpdate.Outcome> {
                 }
                 out.beginObject();
                 out.name("status");
-                Codecs.STRING.write(out, value.status);
+                SaleStatus.CODEC.write(out, value.status);
                 out.name("items");
                 Codecs.listOf(SaleItemInput.CODEC).write(out, value.items);
                 out.name("customer");
@@ -115,13 +117,13 @@ public final class SaleUpdate implements ApiAction<SaleUpdate.Outcome> {
                 if (Codecs.isNull(in)) {
                     return null;
                 }
-                String status = null;
+                SaleStatus status = null;
                 List<SaleItemInput> items = List.of();
                 CustomerChoice customer = null;
                 in.beginObject();
                 while (in.hasNext()) {
                     switch (in.nextName()) {
-                    case "status" -> status = Codecs.STRING.read(in);
+                    case "status" -> status = SaleStatus.CODEC.read(in);
                     case "items" -> items = Codecs.listOf(SaleItemInput.CODEC).read(in);
                     case "customer" -> customer = CustomerChoice.CODEC.read(in);
                     default -> in.skipValue();

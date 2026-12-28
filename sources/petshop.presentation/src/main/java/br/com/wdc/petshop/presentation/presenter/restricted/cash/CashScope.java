@@ -9,6 +9,8 @@ import br.com.wdc.framework.cube.EventOf;
 import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
+import br.com.wdc.petshop.api.cash.CashStructs.CashMovementKind;
+import br.com.wdc.petshop.api.sale.SaleStructs.PaymentMethod;
 import br.com.wdc.petshop.i18n.Message;
 
 /**
@@ -16,6 +18,20 @@ import br.com.wdc.petshop.i18n.Message;
  * and the history of the last 30 days. The view words and formats what it draws.
  */
 public class CashScope extends Scope {
+
+    /** Where the day's register is. */
+    public enum RegisterStatus {
+
+        /** None opened that day. */
+        NO_REGISTER,
+
+        /** Open: money comes in and goes out. */
+        OPEN,
+
+        /** Closed with its count. */
+        CLOSED;
+    }
+
 
     public static final String CLASS_ID = "7095c21b3c6c";
 
@@ -31,7 +47,7 @@ public class CashScope extends Scope {
     public final ErrorProp<Message> error = errorProp();
 
     /** NO_REGISTER, OPEN or CLOSED. */
-    public final Prop<String> status = prop("NO_REGISTER");
+    public final Prop<RegisterStatus> status = prop(RegisterStatus.NO_REGISTER);
 
     /** In cents, the day's register's. */
     public final Prop<Integer> opening = prop(0);
@@ -92,7 +108,7 @@ public class CashScope extends Scope {
     public static final class MethodLine {
 
         /** CASH, PIX, DEBIT, CREDIT or ON_ACCOUNT. */
-        public String method;
+        public PaymentMethod method;
 
         /** In cents. */
         public Integer amount;
@@ -100,7 +116,7 @@ public class CashScope extends Scope {
         public MethodLine() {
         }
 
-        public MethodLine(String method, Integer amount) {
+        public MethodLine(PaymentMethod method, Integer amount) {
             this.method = method;
             this.amount = amount;
         }
@@ -127,7 +143,7 @@ public class CashScope extends Scope {
         public String at;
 
         /** WITHDRAWAL or TOP_UP. */
-        public String kind;
+        public CashMovementKind kind;
 
         /** In cents: negative for a withdrawal. */
         public Integer amount;
@@ -137,7 +153,7 @@ public class CashScope extends Scope {
         public MovementLine() {
         }
 
-        public MovementLine(String key, String at, String kind, Integer amount, String note) {
+        public MovementLine(String key, String at, CashMovementKind kind, Integer amount, String note) {
             this.key = key;
             this.at = at;
             this.kind = kind;

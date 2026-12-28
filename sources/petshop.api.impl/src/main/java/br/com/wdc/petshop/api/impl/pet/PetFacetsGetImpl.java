@@ -7,11 +7,13 @@ import java.util.Locale;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
+import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
-import br.com.wdc.petshop.api.pet.PetFacetsGet;
 import br.com.wdc.petshop.api.pet.PetFacetsGet.PetFacets;
 import br.com.wdc.petshop.api.pet.PetFacetsGet.SizeCount;
 import br.com.wdc.petshop.api.pet.PetFacetsGet.SpeciesCount;
+import br.com.wdc.petshop.api.pet.PetFacetsGet;
+import br.com.wdc.petshop.api.pet.PetStructs;
 import br.com.wdc.petshop.domain.AnimalSize;
 import br.com.wdc.petshop.domain.pet.PetRepository;
 import br.com.wdc.petshop.domain.species.Species;
@@ -47,7 +49,7 @@ public final class PetFacetsGetImpl implements ApiImpl<PetFacetsGet, PetFacets> 
                         pets.count(AuxPetFilters.filters(action.search(), each.id(), size, action.customerId()))))
                 .toList();
         var sizes = java.util.Arrays.stream(AnimalSize.values())
-                .map(each -> new SizeCount(each.name(),
+                .map(each -> new SizeCount(Codes.as(PetStructs.AnimalSize.class, each),
                         pets.count(AuxPetFilters.filters(action.search(), speciesId, each,
                                 action.customerId()))))
                 .toList();

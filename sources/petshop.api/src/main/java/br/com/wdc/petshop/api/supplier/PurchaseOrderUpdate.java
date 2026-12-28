@@ -20,6 +20,8 @@ import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import br.com.wdc.petshop.api.supplier.SupplierStructs.OrderItemFields;
 import br.com.wdc.petshop.api.supplier.SupplierStructs.OrderRow;
+import br.com.wdc.petshop.api.supplier.SupplierStructs.PurchaseOrderStatus;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
@@ -29,7 +31,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 public final class PurchaseOrderUpdate implements ApiAction<PurchaseOrderUpdate.Outcome> {
 
     /** Who may carry it out. */
-    public static final Set<String> ROLES = SupplierStructs.WRITERS;
+    public static final Set<String> ROLES = Profile.roles(SupplierStructs.WRITERS);
 
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
@@ -94,13 +96,13 @@ public final class PurchaseOrderUpdate implements ApiAction<PurchaseOrderUpdate.
     /**
      * What a purchase order's change writes
      *
-     * @param status the new status (DRAFT, SENT or RECEIVED), not before the order's; null: the same
+     * @param status the new status, not before the order's; null: the same
      * @param items the items, a draft's only; null: the same
      */
     @Schema(description = "What a purchase order's change writes")
     public record OrderChanges(
-            @Schema(description = "The new status (DRAFT, SENT or RECEIVED), not before the order's; null: the same")
-                    String status,
+            @Schema(description = "The new status, not before the order's; null: the same")
+                    PurchaseOrderStatus status,
             @Schema(description = "The items, a draft's only; null: the same") List<OrderItemFields> items) {
 
         public static final JsonCodec<OrderChanges> CODEC = new JsonCodec<>() {
@@ -112,7 +114,7 @@ public final class PurchaseOrderUpdate implements ApiAction<PurchaseOrderUpdate.
                 }
                 out.beginObject();
                 out.name("status");
-                Codecs.STRING.write(out, value.status);
+                PurchaseOrderStatus.CODEC.write(out, value.status);
                 out.name("items");
                 Codecs.listOf(OrderItemFields.CODEC).write(out, value.items);
                 out.endObject();
@@ -123,12 +125,12 @@ public final class PurchaseOrderUpdate implements ApiAction<PurchaseOrderUpdate.
                 if (Codecs.isNull(in)) {
                     return null;
                 }
-                String status = null;
+                PurchaseOrderStatus status = null;
                 List<OrderItemFields> items = List.of();
                 in.beginObject();
                 while (in.hasNext()) {
                     switch (in.nextName()) {
-                    case "status" -> status = Codecs.STRING.read(in);
+                    case "status" -> status = PurchaseOrderStatus.CODEC.read(in);
                     case "items" -> items = Codecs.listOf(OrderItemFields.CODEC).read(in);
                     default -> in.skipValue();
                     }

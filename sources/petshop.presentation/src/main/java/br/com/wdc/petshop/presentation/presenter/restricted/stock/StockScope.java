@@ -10,6 +10,8 @@ import br.com.wdc.framework.cube.EventOf2;
 import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
+import br.com.wdc.petshop.api.catalog.CatalogStructs.StockStatus;
+import br.com.wdc.petshop.api.stock.StockStructs.StockMovementKind;
 import br.com.wdc.petshop.i18n.Message;
 
 /**
@@ -92,8 +94,8 @@ public class StockScope extends Scope {
     public final EventOf<Integer> onPage = eventOf(5, FormParam.asInt("p.page"));
 
     /** Moves a product's stock, in a dialog: the product and the kind (IN, OUT or ADJUSTMENT). */
-    public final EventOf2<Long, String> onMove = eventOf2(6, FormParam.asLong("p.productId"), FormParam.asString(
-            "p.kind"));
+    public final EventOf2<Long, StockMovementKind> onMove = eventOf2(6, FormParam.asLong("p.productId"), FormParam
+            .asEnum("p.kind", StockMovementKind.class));
 
     /** Moves the stock of a product the dialog asks for. */
     public final Event onNewMovement = event(7);
@@ -126,7 +128,7 @@ public class StockScope extends Scope {
         public Integer shortage;
 
         /** OK, LOW or OUT_OF_STOCK */
-        public String status;
+        public StockStatus status;
 
         /** In cents */
         public Integer cost;
@@ -146,7 +148,7 @@ public class StockScope extends Scope {
         public Row() {
         }
 
-        public Row(Long productId, String sku, String productName, String categoryName, String supplierName, Integer quantity, Integer minimum, Integer shortage, String status, Integer cost, Integer value, String batch, String expires, String group) {
+        public Row(Long productId, String sku, String productName, String categoryName, String supplierName, Integer quantity, Integer minimum, Integer shortage, StockStatus status, Integer cost, Integer value, String batch, String expires, String group) {
             this.productId = productId;
             this.sku = sku;
             this.productName = productName;

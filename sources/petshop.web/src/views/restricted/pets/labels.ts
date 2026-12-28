@@ -1,6 +1,7 @@
 // The words of the pets' codes and facts: the species, the sex, the size, the age, "dog · Labrador".
 import { formatAge, todayIso } from "@root/format"
 import { t, type MessageKey } from "@root/i18n"
+import { AnimalSize } from "@root/generated/contract/br/com/wdc/petshop/api/pet/AnimalSize"
 
 /** The text of `key`, or `fallback` when the catalog has none. */
 function textOr(key: string, fallback: string): string {
@@ -41,4 +42,4 @@ export function detailLabel(pet: { sex?: string; birth?: string | null }): strin
 export const SPECIES = ["dog", "cat", "bird", "rodent", "reptile", "fish"] as const
 
 /** The sizes, from the smallest. */
-export const SIZES = ["S", "M", "L", "XL"] as const
+export const SIZES = Object.values(AnimalSize)

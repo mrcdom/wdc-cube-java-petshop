@@ -1,5 +1,7 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.pets;
 
+import br.com.wdc.petshop.api.pet.PetStructs.AnimalSize;
+
 /**
  * Where the pet list is: the search, the species, the size, the page (from 1) and the view.
  *
@@ -8,7 +10,7 @@ package br.com.wdc.petshop.presentation.presenter.restricted.pets;
  * @param size    {@code null} for every one
  * @param view    {@code cards} or {@code grid}
  */
-public record PetsWhere(String search, String species, String size, int page, String view) {
+public record PetsWhere(String search, String species, AnimalSize size, int page, String view) {
 
     /** The same filters, on another page. */
     public PetsWhere onPage(int page) {

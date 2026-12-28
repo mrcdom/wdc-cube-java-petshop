@@ -4,9 +4,11 @@ import java.time.LocalDate;
 import java.util.List;
 
 import br.com.wdc.framework.domain.projection.ProjectionValues;
+import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.impl.file.AuxFileStorage;
 import br.com.wdc.petshop.api.pet.PetStructs.PetRow;
 import br.com.wdc.petshop.api.pet.PetStructs.Weighing;
+import br.com.wdc.petshop.api.pet.PetStructs;
 import br.com.wdc.petshop.domain.AnimalSize;
 import br.com.wdc.petshop.domain.breed.Breed;
 import br.com.wdc.petshop.domain.customer.Customer;
@@ -74,12 +76,8 @@ final class AuxPetRows {
                 pet.breed() == null ? ""
                         : text(pet.breed()
                                 .name()),
-                pet.size() == null ? AnimalSize.M.name()
-                        : pet.size()
-                                .name(),
-                pet.sex() == null ? PetSex.M.name()
-                        : pet.sex()
-                                .name(),
+                pet.size() == null ? PetStructs.AnimalSize.M : Codes.as(PetStructs.AnimalSize.class, pet.size()),
+                pet.sex() == null ? PetStructs.Sex.M : Codes.as(PetStructs.Sex.class, pet.sex()),
                 text(pet.coat()), pet.birth() == null ? null
                         : pet.birth()
                                 .toString(),

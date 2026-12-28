@@ -9,6 +9,7 @@ import br.com.wdc.framework.cube.EventOf;
 import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
+import br.com.wdc.petshop.api.visit.VisitStructs.VisitStatus;
 import br.com.wdc.petshop.i18n.Message;
 
 /**
@@ -41,7 +42,7 @@ public class ScheduleVisitScope extends Scope {
 
     public final Prop<String> end = prop("");
 
-    public final Prop<String> status = prop("SCHEDULED");
+    public final Prop<VisitStatus> status = prop(VisitStatus.SCHEDULED);
 
     public final Prop<String> color = prop("#888888");
 
@@ -58,7 +59,7 @@ public class ScheduleVisitScope extends Scope {
     public final Prop<List<TimelineItem>> timeline = prop(List.of());
 
     /** The statuses it goes to next. */
-    public final Prop<List<String>> steps = prop(List.of());
+    public final Prop<List<VisitStatus>> steps = prop(List.of());
 
     /** The user moves its status and saves its notes. */
     public final Prop<Boolean> canEdit = prop(false);
@@ -67,7 +68,7 @@ public class ScheduleVisitScope extends Scope {
 
     public final Event onClose = event(1);
 
-    public final EventOf<String> onAdvance = eventOf(2, FormParam.asString("p.status"));
+    public final EventOf<VisitStatus> onAdvance = eventOf(2, FormParam.asEnum("p.status", VisitStatus.class));
 
     public final Event onSaveNotes = event(3);
 
@@ -82,7 +83,7 @@ public class ScheduleVisitScope extends Scope {
     public static final class TimelineItem {
 
         /** The status it led to */
-        public String status;
+        public VisitStatus status;
 
         /** YYYY-MM-DDTHH:MM */
         public String at;
@@ -95,7 +96,7 @@ public class ScheduleVisitScope extends Scope {
         public TimelineItem() {
         }
 
-        public TimelineItem(String status, String at, String who, String note) {
+        public TimelineItem(VisitStatus status, String at, String who, String note) {
             this.status = status;
             this.at = at;
             this.who = who;

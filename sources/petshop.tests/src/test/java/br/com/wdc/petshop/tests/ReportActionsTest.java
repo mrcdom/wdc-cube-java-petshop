@@ -8,11 +8,6 @@ import static org.junit.Assert.assertTrue;
 
 import java.util.List;
 
-import org.junit.After;
-import org.junit.AfterClass;
-import org.junit.BeforeClass;
-import org.junit.Test;
-
 import br.com.wdc.framework.api.ActionRunner;
 import br.com.wdc.framework.api.ApiError;
 import br.com.wdc.framework.api.ApiException;
@@ -25,7 +20,12 @@ import br.com.wdc.petshop.api.report.SalesReportGet;
 import br.com.wdc.petshop.api.report.StateReportGet;
 import br.com.wdc.petshop.api.report.TreeReportGet;
 import br.com.wdc.petshop.api.report.VisitWeeksGet;
+import br.com.wdc.petshop.api.visit.VisitStructs.VisitStatus;
 import br.com.wdc.petshop.presentation.presenter.account.signin.SignInScope;
+import org.junit.After;
+import org.junit.AfterClass;
+import org.junit.BeforeClass;
+import org.junit.Test;
 
 /** The reports' actions (subject {@code report}), over the seeded sales, stock, visits and customers. */
 public class ReportActionsTest {
@@ -241,7 +241,7 @@ public class ReportActionsTest {
                 .size() <= 8);
         assertTrue(all.next()
                 .stream()
-                .allMatch(visit -> List.of("SCHEDULED", "CONFIRMED")
+                .allMatch(visit -> List.of(VisitStatus.SCHEDULED, VisitStatus.CONFIRMED)
                         .contains(visit.status())));
         var one = manager.run(new DashboardGet().withUnitId(1L)
                 .withPeriod("7d"))

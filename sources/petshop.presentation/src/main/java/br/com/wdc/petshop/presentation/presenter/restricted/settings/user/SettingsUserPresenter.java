@@ -12,7 +12,7 @@ import br.com.wdc.petshop.api.user.UserCreate;
 import br.com.wdc.petshop.api.user.UserDelete;
 import br.com.wdc.petshop.api.user.UserGet;
 import br.com.wdc.petshop.api.user.UserQuery.UserRow;
-import br.com.wdc.petshop.api.user.UserStructs;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import br.com.wdc.petshop.api.user.UserStructs.UserFields;
 import br.com.wdc.petshop.api.user.UserUpdate;
 import br.com.wdc.petshop.i18n.Message;
@@ -72,8 +72,8 @@ public class SettingsUserPresenter extends AbstractCubePresenter<PetshopApplicat
         this.scope.password.setSilently(text == null ? "" : text);
     }
 
-    private void onProfile(String profile) {
-        if (UserStructs.PROFILES.contains(profile) && !Boolean.TRUE.equals(this.scope.isSelf.get())) {
+    private void onProfile(Profile profile) {
+        if (profile != null && !Boolean.TRUE.equals(this.scope.isSelf.get())) {
             this.scope.profile.set(profile);
         }
     }
@@ -134,7 +134,7 @@ public class SettingsUserPresenter extends AbstractCubePresenter<PetshopApplicat
         s.isSelf.set(user != null && profile != null && Objects.equals(user.id(), profile.id()));
         s.name.set(user == null ? "" : user.name());
         s.login.set(user == null ? "" : user.login());
-        s.profile.set(user == null ? "RECEPTIONIST" : user.profile());
+        s.profile.set(user == null ? Profile.RECEPTIONIST : user.profile());
         s.units.set(units.stream()
                 .map(unit -> new UnitCheck(unit.id(), unit.name(), user == null ? unit.id()
                         .equals(units.get(0)
@@ -173,7 +173,7 @@ public class SettingsUserPresenter extends AbstractCubePresenter<PetshopApplicat
         } else if (isNew && !s.login.get()
                 .matches(LOGIN)) {
             problem = Messages.settingsUserLoginInvalid();
-        } else if (!UserStructs.PROFILES.contains(s.profile.get())) {
+        } else if (s.profile.get() == null) {
             problem = Messages.settingsUserProfileRequired();
         } else if (unitIds.isEmpty()) {
             problem = Messages.settingsUserUnitRequired();

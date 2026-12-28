@@ -7,6 +7,7 @@ import java.util.regex.Pattern;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.security.PasswordVerifiers;
+import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.user.UserStructs;
 import br.com.wdc.petshop.api.user.UserStructs.UserFields;
 import br.com.wdc.petshop.domain.security.Profile;
@@ -64,10 +65,10 @@ final class AuxUserFieldsReader {
     }
 
     static Profile profile(UserFields fields) {
-        if (fields.profile() == null || !UserStructs.PROFILES.contains(fields.profile())) {
+        if (fields.profile() == null) {
             throw new ApiException(UserStructs.Error.INVALID_PROFILE);
         }
-        return Profile.valueOf(fields.profile());
+        return Codes.as(Profile.class, fields.profile());
     }
 
     /** The units: at least one, each existing, without repetition, in the order given. */

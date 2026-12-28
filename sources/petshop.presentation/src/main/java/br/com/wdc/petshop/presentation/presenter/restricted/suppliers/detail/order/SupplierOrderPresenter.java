@@ -17,6 +17,7 @@ import br.com.wdc.petshop.api.supplier.PurchaseOrderUpdate.OrderChanges;
 import br.com.wdc.petshop.api.supplier.SupplierGet;
 import br.com.wdc.petshop.api.supplier.SupplierStructs.OrderItemFields;
 import br.com.wdc.petshop.api.supplier.SupplierStructs.OrderRow;
+import br.com.wdc.petshop.api.supplier.SupplierStructs.PurchaseOrderStatus;
 import br.com.wdc.petshop.api.supplier.SupplierStructs.SupplierRow;
 import br.com.wdc.petshop.i18n.Message;
 import br.com.wdc.petshop.i18n.Messages;
@@ -208,13 +209,13 @@ public class SupplierOrderPresenter extends AbstractCubePresenter<PetshopApplica
 
     private void onSend() {
         if (Boolean.TRUE.equals(this.scope.canSend.get()) && save()) {
-            advance("SENT", Messages.suppliersOrderSent());
+            advance(PurchaseOrderStatus.SENT, Messages.suppliersOrderSent());
         }
     }
 
     private void onReceive() {
         if (Boolean.TRUE.equals(this.scope.canReceive.get())) {
-            advance("RECEIVED", Messages.suppliersOrderReceived());
+            advance(PurchaseOrderStatus.RECEIVED, Messages.suppliersOrderReceived());
         }
     }
 
@@ -269,7 +270,7 @@ public class SupplierOrderPresenter extends AbstractCubePresenter<PetshopApplica
         return true;
     }
 
-    private void advance(String status, Message done) {
+    private void advance(PurchaseOrderStatus status, Message done) {
         var orderId = this.scope.order.get();
         if (orderId == null) {
             return;
@@ -346,7 +347,7 @@ public class SupplierOrderPresenter extends AbstractCubePresenter<PetshopApplica
         if (loaded.order() != null) {
             showOrder(loaded.order());
         } else {
-            s.status.set("DRAFT");
+            s.status.set(PurchaseOrderStatus.DRAFT);
             s.createdAt.set("");
             s.items.set(List.of());
             s.dirty.set(false);
@@ -375,7 +376,7 @@ public class SupplierOrderPresenter extends AbstractCubePresenter<PetshopApplica
 
     private void enable() {
         var s = this.scope;
-        var editable = "DRAFT".equals(s.status.get()) && !s.saving.get() && !s.loading.get();
+        var editable = s.status.get() == PurchaseOrderStatus.DRAFT && !s.saving.get() && !s.loading.get();
         var hasItems = !s.items.get()
                 .isEmpty();
         s.editable.set(editable);
@@ -383,7 +384,7 @@ public class SupplierOrderPresenter extends AbstractCubePresenter<PetshopApplica
         s.canAdd.set(editable && s.pickedId.get() != null && quantity() != null);
         s.canSave.set(editable && hasItems && (s.dirty.get() || s.order.get() == null));
         s.canSend.set(editable && hasItems);
-        s.canReceive.set("SENT".equals(s.status.get()) && !s.saving.get() && !s.loading.get());
+        s.canReceive.set(s.status.get() == PurchaseOrderStatus.SENT && !s.saving.get() && !s.loading.get());
     }
 
     /** The quantity typed, when it is 1 to {@link #MAX_QUANTITY}. */

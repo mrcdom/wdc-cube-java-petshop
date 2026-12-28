@@ -4,7 +4,7 @@ import java.util.List;
 
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
-import br.com.wdc.framework.domain.exception.InvalidRequestException;
+import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
 import br.com.wdc.petshop.api.service.ServiceQuery;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServiceRow;
@@ -25,14 +25,7 @@ public final class ServiceQueryImpl implements ApiImpl<ServiceQuery, List<Servic
         var services = ServiceRepository.BEAN.get()
                 .with(PetshopAmbients.of(context));
         var criteria = new ServiceCriteria();
-        if (action.category() != null && !action.category()
-                .isEmpty()) {
-            try {
-                criteria.withCategory(ServiceCategory.valueOf(action.category()));
-            } catch (IllegalArgumentException wrong) {
-                throw new InvalidRequestException("category: one of the services' categories");
-            }
-        }
+        criteria.withCategory(Codes.as(ServiceCategory.class, action.category()));
         return services.fetch(criteria.withProjection(services.newProjection()), 0, MOST)
                 .stream()
                 .sorted(java.util.Comparator.comparing(Service::id))

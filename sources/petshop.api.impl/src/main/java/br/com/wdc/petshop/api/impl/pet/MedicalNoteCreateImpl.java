@@ -12,6 +12,7 @@ import br.com.wdc.petshop.api.impl.PetshopAmbients;
 import br.com.wdc.petshop.api.pet.MedicalNoteCreate;
 import br.com.wdc.petshop.api.pet.MedicalNoteQuery.MedicalNoteRow;
 import br.com.wdc.petshop.api.pet.PetStructs;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import br.com.wdc.petshop.domain.filerecord.FileRecord;
 import br.com.wdc.petshop.domain.filerecord.FileRecordCriteria;
 import br.com.wdc.petshop.domain.filerecord.FileRecordRepository;
@@ -33,9 +34,7 @@ public final class MedicalNoteCreateImpl implements ApiImpl<MedicalNoteCreate, M
     @Override
     public MedicalNoteRow run(MedicalNoteCreate action, ApiContext context) {
         var user = context.requireUser();
-        if (user.roles()
-                .stream()
-                .noneMatch(PetStructs.NOTE_WRITERS::contains)) {
+        if (!Profile.holds(user.roles(), PetStructs.NOTE_WRITERS)) {
             throw new ApiException(PetStructs.Error.VET_ONLY);
         }
         var ambient = PetshopAmbients.of(context);

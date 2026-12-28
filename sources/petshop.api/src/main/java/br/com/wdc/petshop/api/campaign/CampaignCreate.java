@@ -13,12 +13,13 @@ import br.com.wdc.framework.api.ApiTiming;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.petshop.api.campaign.CampaignStructs.CampaignFields;
 import br.com.wdc.petshop.api.campaign.CampaignStructs.CampaignRow;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 
 /** Registers a campaign (profile MANAGER): a draft, or scheduled with its audience's recipients fixed. */
 public final class CampaignCreate implements ApiAction<CampaignCreate.Outcome> {
 
     /** Who may carry it out. */
-    public static final Set<String> ROLES = CampaignStructs.WRITERS;
+    public static final Set<String> ROLES = Profile.roles(CampaignStructs.WRITERS);
 
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();

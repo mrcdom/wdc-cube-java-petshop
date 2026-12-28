@@ -10,19 +10,17 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import org.junit.After;
-import org.junit.AfterClass;
-import org.junit.BeforeClass;
-import org.junit.Test;
-
 import br.com.wdc.framework.api.ActionRunner;
 import br.com.wdc.framework.api.Api;
 import br.com.wdc.framework.api.ApiError;
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.petshop.api.catalog.CatalogStructs;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.CategoryFields;
+import br.com.wdc.petshop.api.catalog.CatalogStructs.CategoryRelationKind;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductFields;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductRow;
+import br.com.wdc.petshop.api.catalog.CatalogStructs.StockFilter;
+import br.com.wdc.petshop.api.catalog.CatalogStructs.StockStatus;
 import br.com.wdc.petshop.api.catalog.CategoryQuery;
 import br.com.wdc.petshop.api.catalog.CategoryUpdate;
 import br.com.wdc.petshop.api.catalog.CategoryUpdate.CategoryModel;
@@ -35,10 +33,15 @@ import br.com.wdc.petshop.api.catalog.ProductImport.ImportFile;
 import br.com.wdc.petshop.api.catalog.ProductImport.ImportProgress;
 import br.com.wdc.petshop.api.catalog.ProductQuery;
 import br.com.wdc.petshop.api.catalog.ProductSuggest;
+import br.com.wdc.petshop.api.catalog.ProductSuggest.SuggestionKind;
 import br.com.wdc.petshop.api.catalog.ProductUpdate;
 import br.com.wdc.petshop.api.catalog.TagQuery;
 import br.com.wdc.petshop.api.impl.Pace;
 import br.com.wdc.petshop.presentation.presenter.account.signin.SignInScope;
+import org.junit.After;
+import org.junit.AfterClass;
+import org.junit.BeforeClass;
+import org.junit.Test;
 
 /** The catalog's actions: the list with its filters, facets and suggestions, a product's registration, the import, and the categories. */
 public class CatalogActionsTest {
@@ -145,13 +148,13 @@ public class CatalogActionsTest {
                 .withPriceMax(50)));
 
         var alerts = actions.run(new ProductQuery().withUnitId(1L)
-                .withStock("ALERT")
+                .withStock(StockFilter.ALERT)
                 .withSize(100))
                 .page();
         assertTrue(alerts.items()
                 .stream()
                 .noneMatch(row -> row.stockStatus()
-                        .equals("OK")));
+                         == StockStatus.OK));
 
         var tags = actions.run(new TagQuery())
                 .tags();
@@ -183,7 +186,7 @@ public class CatalogActionsTest {
                         .stream()
                         .mapToInt(count -> count.count())
                         .sum());
-        assertEquals(CatalogStructs.STOCK_FILTERS, facets.stock()
+        assertEquals(List.of(StockFilter.values()), facets.stock()
                 .stream()
                 .map(count -> count.status())
                 .toList());
@@ -211,7 +214,7 @@ public class CatalogActionsTest {
         assertTrue(suggestions.size() <= CatalogStructs.SUGGESTIONS_MAX);
         var first = suggestions.get(0);
         if (first.kind()
-                .equals("NAME")) {
+                 == SuggestionKind.NAME) {
             assertEquals("chosen, the list holds its count", first.count(), actions.run(new ProductQuery().withName(
                     first.value()))
                     .page()
@@ -368,7 +371,7 @@ public class CatalogActionsTest {
                 .max()
                 .orElseThrow() + 1;
         model.add(new CategoryFields(newId, root.id(), "Categoria de teste", List.of("Cor"), List.of(
-                new CatalogStructs.Relation("COMPATIBLE_WITH", root.id()))));
+                new CatalogStructs.Relation(CategoryRelationKind.COMPATIBLE_WITH, root.id()))));
         var saved = manager.run(new CategoryUpdate().withModel(new CategoryModel(model)))
                 .categories();
         assertEquals(before.size() + 1, saved.size());

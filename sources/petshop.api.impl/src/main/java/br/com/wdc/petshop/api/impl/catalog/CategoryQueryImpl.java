@@ -6,7 +6,9 @@ import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.CategoryRow;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.Relation;
+import br.com.wdc.petshop.api.catalog.CatalogStructs;
 import br.com.wdc.petshop.api.catalog.CategoryQuery;
+import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
 
 /** The categories of products, for any member of the staff, each with its products and its descendants'. */
@@ -29,8 +31,8 @@ public final class CategoryQueryImpl implements ApiImpl<CategoryQuery, List<Cate
                         category.relations() == null ? List.of()
                                 : category.relations()
                                         .stream()
-                                        .map(relation -> new Relation(relation.kind()
-                                                .name(),
+                                        .map(relation -> new Relation(Codes.as(
+                                                CatalogStructs.CategoryRelationKind.class, relation.kind()),
                                                 relation.target() == null ? null
                                                         : relation.target()
                                                                 .id()))

@@ -9,15 +9,10 @@ import static org.junit.Assert.assertTrue;
 import java.util.List;
 import java.util.function.Function;
 
-import org.junit.After;
-import org.junit.AfterClass;
-import org.junit.BeforeClass;
-import org.junit.Test;
-
+import br.com.wdc.framework.api.ActionRunner;
 import br.com.wdc.framework.api.Api;
 import br.com.wdc.framework.api.ApiError;
 import br.com.wdc.framework.api.ApiException;
-import br.com.wdc.framework.api.ActionRunner;
 import br.com.wdc.petshop.api.customer.CustomerCreate;
 import br.com.wdc.petshop.api.customer.CustomerDelete;
 import br.com.wdc.petshop.api.customer.CustomerFacetsGet;
@@ -26,11 +21,17 @@ import br.com.wdc.petshop.api.customer.CustomerHistoryGet;
 import br.com.wdc.petshop.api.customer.CustomerQuery;
 import br.com.wdc.petshop.api.customer.CustomerStructs;
 import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerFields;
+import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerSituation;
 import br.com.wdc.petshop.api.customer.CustomerUpdate;
 import br.com.wdc.petshop.api.pet.PetQuery;
+import br.com.wdc.petshop.api.pet.PetStructs.Sex;
 import br.com.wdc.petshop.domain.pet.PetCriteria;
 import br.com.wdc.petshop.domain.pet.PetRepository;
 import br.com.wdc.petshop.presentation.presenter.account.signin.SignInScope;
+import org.junit.After;
+import org.junit.AfterClass;
+import org.junit.BeforeClass;
+import org.junit.Test;
 
 /** The subject {@code customer}'s actions, as each profile runs them, on a server of their own. */
 public class CustomerActionsTest {
@@ -98,7 +99,7 @@ public class CustomerActionsTest {
     @Test
     public void theList_filtersBySituationAndUnit_andSortsByAnyField() {
         var actions = as("bruno");
-        var debtors = actions.run(new CustomerQuery().withSituation("DEBTOR")
+        var debtors = actions.run(new CustomerQuery().withSituation(CustomerSituation.DEBTOR)
                 .withUnitId(2L)
                 .withSize(100))
                 .page();
@@ -106,7 +107,7 @@ public class CustomerActionsTest {
                 .isEmpty());
         assertTrue(debtors.items()
                 .stream()
-                .allMatch(row -> "DEBTOR".equals(row.situation()) && row.unitId() == 2L && row.balance() < 0));
+                .allMatch(row -> row.situation() == CustomerSituation.DEBTOR && row.unitId() == 2L && row.balance() < 0));
 
         var byBalance = actions.run(new CustomerQuery().withSort(List.of("balance:asc", "name:asc"))
                 .withSize(30))
@@ -131,21 +132,20 @@ public class CustomerActionsTest {
         assertEquals("Belo Horizonte comes first", "Belo Horizonte", byUnit.get(0)
                 .unitName());
         assertFails(Api.Error.INVALID_INPUT, () -> actions.run(new CustomerQuery().withSort(List.of("email:asc"))));
-        assertFails(Api.Error.INVALID_INPUT, () -> actions.run(new CustomerQuery().withSituation("HAPPY")));
     }
 
     @Test
     public void theFacets_countEachValue_withoutItsOwnFilter() {
         var actions = as("ana");
-        var facets = actions.run(new CustomerFacetsGet().withSituation("ACTIVE")
+        var facets = actions.run(new CustomerFacetsGet().withSituation(CustomerSituation.ACTIVE)
                 .withUnitId(1L))
                 .facets();
-        var list = actions.run(new CustomerQuery().withSituation("ACTIVE")
+        var list = actions.run(new CustomerQuery().withSituation(CustomerSituation.ACTIVE)
                 .withUnitId(1L)
                 .withSize(1))
                 .page();
         assertEquals(list.totalItems(), facets.total());
-        assertEquals(List.of("ACTIVE", "INACTIVE", "DEBTOR"), facets.situations()
+        assertEquals(List.of(CustomerSituation.ACTIVE, CustomerSituation.INACTIVE, CustomerSituation.DEBTOR), facets.situations()
                 .stream()
                 .map(each -> each.situation())
                 .toList());
@@ -162,7 +162,7 @@ public class CustomerActionsTest {
                         .stream()
                         .map(each -> each.name())
                         .toList());
-        var active = actions.run(new CustomerQuery().withSituation("ACTIVE")
+        var active = actions.run(new CustomerQuery().withSituation(CustomerSituation.ACTIVE)
                 .withSize(1))
                 .page()
                 .totalItems();
@@ -203,7 +203,7 @@ public class CustomerActionsTest {
         assertEquals("01310100", created.cep());
         assertEquals(0, created.balance()
                 .intValue());
-        assertEquals("ACTIVE", created.situation());
+        assertEquals(CustomerSituation.ACTIVE, created.situation());
         assertEquals(0, created.petCount()
                 .intValue());
         assertFails(CustomerStructs.Error.CPF_TAKEN, () -> cashier.run(new CustomerCreate().withFields(fields(
@@ -315,7 +315,7 @@ public class CustomerActionsTest {
         }
         assertTrue(pets.stream()
                 .allMatch(pet -> !pet.speciesName()
-                        .isEmpty() && List.of("M", "F")
+                        .isEmpty() && List.of(Sex.M, Sex.F)
                                 .contains(pet.sex())));
     }
 

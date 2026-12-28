@@ -8,19 +8,21 @@ import { RadioGroup as KRadioGroup } from '@kobalte/core/radio-group';
 import { For, Show, type Element } from 'solid-js';
 import Sel from '@root/global-sel';
 
-export type ChoiceOption = { value: string; label: string };
+/** A choice; its value is the code it stands for (an enum's name, an id). */
+export type ChoiceOption<T extends string = string> = { value: T; label: string };
 
 /** Inline radio group. */
-export function RadioGroup(props: {
+export function RadioGroup<T extends string = string>(props: {
   label?: string;
-  options: readonly ChoiceOption[];
-  value: string;
-  onChange: (value: string) => void;
+  options: readonly ChoiceOption<T>[];
+  value: T | undefined;
+  onChange: (value: T) => void;
   disabled?: boolean;
   class?: JSX.ClassValue;
 }): Element {
+  // Kobalte hands back the string of the option chosen: one of the options' values
   return (
-    <KRadioGroup class={[Sel.radio, props.class]} value={props.value} onChange={props.onChange} disabled={props.disabled}>
+    <KRadioGroup class={[Sel.radio, props.class]} value={props.value} onChange={(value) => props.onChange(value as T)} disabled={props.disabled}>
       <Show when={props.label}>
         <KRadioGroup.Label class={Sel.fieldLabel}>{props.label}</KRadioGroup.Label>
       </Show>

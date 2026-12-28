@@ -8,10 +8,12 @@ import java.util.Locale;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
-import br.com.wdc.petshop.api.customer.CustomerFacetsGet;
 import br.com.wdc.petshop.api.customer.CustomerFacetsGet.CustomerFacets;
 import br.com.wdc.petshop.api.customer.CustomerFacetsGet.SituationCount;
 import br.com.wdc.petshop.api.customer.CustomerFacetsGet.UnitCount;
+import br.com.wdc.petshop.api.customer.CustomerFacetsGet;
+import br.com.wdc.petshop.api.customer.CustomerStructs;
+import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
 import br.com.wdc.petshop.domain.customer.CustomerRepository;
 import br.com.wdc.petshop.domain.customer.CustomerSituation;
@@ -35,7 +37,7 @@ public final class CustomerFacetsGetImpl implements ApiImpl<CustomerFacetsGet, C
         var situations = new ArrayList<SituationCount>();
         for (var each : CustomerSituation.values()) {
             situations.add(
-                    new SituationCount(each.name(), customers.count(AuxCustomerFilters.filters(action.search(), each,
+                    new SituationCount(Codes.as(CustomerStructs.CustomerSituation.class, each), customers.count(AuxCustomerFilters.filters(action.search(), each,
                             action.unitId()))));
         }
         var pv = ProjectionValues.INSTANCE;

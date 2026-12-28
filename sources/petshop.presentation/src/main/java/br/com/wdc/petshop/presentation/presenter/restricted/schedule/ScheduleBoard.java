@@ -17,10 +17,13 @@ import java.util.stream.IntStream;
 
 import br.com.wdc.framework.cube.Download;
 import br.com.wdc.petshop.api.service.ServiceStructs.CategoryRow;
+import br.com.wdc.petshop.api.service.ServiceStructs.ServiceCategory;
 import br.com.wdc.petshop.api.user.UserQuery.UserRow;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import br.com.wdc.petshop.api.visit.OpeningHoursQuery.OpeningDay;
 import br.com.wdc.petshop.api.visit.VisitStructs;
 import br.com.wdc.petshop.api.visit.VisitStructs.VisitRow;
+import br.com.wdc.petshop.api.visit.VisitStructs.VisitStatus;
 import br.com.wdc.petshop.presentation.presenter.restricted.schedule.ScheduleScope.Card;
 import br.com.wdc.petshop.presentation.presenter.restricted.schedule.ScheduleScope.Column;
 import br.com.wdc.petshop.presentation.presenter.restricted.schedule.ScheduleScope.KindOption;
@@ -37,17 +40,17 @@ final class ScheduleBoard {
     static final int SLOT_MINUTES = VisitStructs.SLOT_MINUTES;
 
     /** The profiles that are the schedule's columns. */
-    static final List<String> STAFF = List.of("VETERINARIAN", "GROOMER");
+    static final List<Profile> STAFF = List.of(Profile.VETERINARIAN, Profile.GROOMER);
 
     /** The columns' order of the profiles. */
-    private static final Map<String, Integer> PROFILE_ORDER = Map.of("VETERINARIAN", 0, "GROOMER", 1, "RECEPTIONIST",
-            2, "MANAGER", 3, "CASHIER", 4);
+    private static final Map<Profile, Integer> PROFILE_ORDER = Map.of(Profile.VETERINARIAN, 0, Profile.GROOMER, 1,
+            Profile.RECEPTIONIST, 2, Profile.MANAGER, 3, Profile.CASHIER, 4);
 
     private ScheduleBoard() {
     }
 
     /** What the schedule asks: the unit, the days, the filters, and today (the reminders' days). */
-    record Query(long unitId, LocalDate from, LocalDate to, Long professionalId, String kind, LocalDate today) {
+    record Query(long unitId, LocalDate from, LocalDate to, Long professionalId, ServiceCategory kind, LocalDate today) {
     }
 
     /** What a load brings: the visits asked for, the reminders, the days' hours. */
@@ -164,13 +167,13 @@ final class ScheduleBoard {
         var days = daysOf(query.from(), view);
         var shown = loaded.visits()
                 .stream()
-                .filter(visit -> !"CANCELLED".equals(visit.status()))
+                .filter(visit -> visit.status() != VisitStatus.CANCELLED)
                 .toList();
         var timed = shown.stream()
-                .filter(visit -> !"BOARDING".equals(visit.category()))
+                .filter(visit -> visit.category() != ServiceCategory.BOARDING)
                 .toList();
         var lodging = shown.stream()
-                .filter(visit -> "BOARDING".equals(visit.category()))
+                .filter(visit -> visit.category() == ServiceCategory.BOARDING)
                 .toList();
         var columns = new ArrayList<Column>();
         if ("week".equals(view)) {
@@ -217,7 +220,7 @@ final class ScheduleBoard {
                                 .toList(),
                 loaded.reminders()
                         .stream()
-                        .filter(visit -> "SCHEDULED".equals(visit.status()))
+                        .filter(visit -> visit.status() == VisitStatus.SCHEDULED)
                         .sorted(byStart)
                         .map(cardOf)
                         .toList());
@@ -249,7 +252,7 @@ final class ScheduleBoard {
     }
 
     /** Who is looking: a groomer sees their own column. */
-    record Me(Long id, String profile) {
+    record Me(Long id, Profile profile) {
     }
 
     /** Veterinarians, then groomers, ...; within a profile, by name. */
@@ -265,7 +268,7 @@ final class ScheduleBoard {
      * filtered by; a groomer, their own.
      */
     static List<UserRow> staffOf(List<UserRow> users, Query query, List<VisitRow> visits, Me me) {
-        if ("GROOMER".equals(me.profile())) {
+        if (me.profile() == Profile.GROOMER) {
             return users.stream()
                     .filter(user -> Objects.equals(user.id(), me.id()))
                     .toList();
@@ -294,8 +297,7 @@ final class ScheduleBoard {
     /** The kind filter's options: the categories, in their order. */
     static List<KindOption> kindsOf(List<CategoryRow> categories) {
         return categories.stream()
-                .filter(category -> ScheduleKeys.KINDS.contains(category.id()))
-                .map(category -> new KindOption(category.id(), category.color()))
+                                .map(category -> new KindOption(category.id(), category.color()))
                 .toList();
     }
 
@@ -303,8 +305,9 @@ final class ScheduleBoard {
     static Card cardOf(VisitRow visit, Download picture, boolean canMove) {
         return new Card(visit.id(), visit.petId(), visit.petName(), visit.customerName(), visit.professionalName(),
                 visit.serviceNames(), visit.start(), visit.end(), minuteOf(visit.start()), endMinuteOf(visit), 0, 1,
-                visit.status(), visit.color(), visit.price(), visit.notes(), picture, canMove && VisitStructs.movable(
-                        visit.status()), VisitStructs.NEXT.getOrDefault(visit.status(), List.of()));
+                visit.status(), visit.color(), visit.price(), visit.notes(), picture, canMove && visit.status()
+                        .movable(), visit.status()
+                                .next());
     }
 
     /**

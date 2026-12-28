@@ -18,10 +18,27 @@ import br.com.wdc.petshop.i18n.Message;
  */
 public class ProductImportScope extends Scope {
 
+    /** Where an import is. */
+    public enum ImportPhase {
+
+        /** The file not chosen yet. */
+        CHOOSING,
+
+        /** The rows going in. */
+        IMPORTING,
+
+        /** Every row read. */
+        DONE,
+
+        /** It stopped, and says why. */
+        FAILED;
+    }
+
+
     public static final String CLASS_ID = "256d54a00329";
 
     /** CHOOSING, IMPORTING, DONE or FAILED. */
-    public final Prop<String> phase = prop("CHOOSING");
+    public final Prop<ImportPhase> phase = prop(ImportPhase.CHOOSING);
 
     public final Prop<String> fileName = prop("");
 

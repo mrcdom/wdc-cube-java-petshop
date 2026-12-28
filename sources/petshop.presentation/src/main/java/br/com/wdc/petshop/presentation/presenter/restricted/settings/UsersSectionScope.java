@@ -9,6 +9,7 @@ import br.com.wdc.framework.cube.EventOf;
 import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import br.com.wdc.petshop.i18n.Message;
 
 /** The users and profiles ({@link UsersSectionPresenter}): the staff, by name; a row opens the user's dialog. */
@@ -47,7 +48,7 @@ public class UsersSectionScope extends Scope {
         public String login;
 
         /** MANAGER, RECEPTIONIST, VETERINARIAN, GROOMER or CASHIER */
-        public String profile;
+        public Profile profile;
 
         /** The names of the stores they work in */
         public List<String> units;
@@ -55,7 +56,7 @@ public class UsersSectionScope extends Scope {
         public UserItem() {
         }
 
-        public UserItem(Long id, String name, String login, String profile, List<String> units) {
+        public UserItem(Long id, String name, String login, Profile profile, List<String> units) {
             this.id = id;
             this.name = name;
             this.login = login;

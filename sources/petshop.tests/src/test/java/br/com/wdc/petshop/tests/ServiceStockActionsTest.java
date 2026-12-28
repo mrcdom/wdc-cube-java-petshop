@@ -10,24 +10,22 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import org.junit.After;
-import org.junit.AfterClass;
-import org.junit.BeforeClass;
-import org.junit.Test;
-
 import br.com.wdc.framework.api.ActionRunner;
 import br.com.wdc.framework.api.Api;
 import br.com.wdc.framework.api.ApiError;
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.petshop.api.catalog.CatalogStructs;
+import br.com.wdc.petshop.api.catalog.CatalogStructs.StockStatus;
 import br.com.wdc.petshop.api.catalog.CategoryQuery;
 import br.com.wdc.petshop.api.catalog.ProductGet;
+import br.com.wdc.petshop.api.pet.PetStructs.AnimalSize;
 import br.com.wdc.petshop.api.service.ServiceCategoryQuery;
 import br.com.wdc.petshop.api.service.ServiceCreate;
 import br.com.wdc.petshop.api.service.ServicePriceUpdate;
 import br.com.wdc.petshop.api.service.ServicePriceUpdate.PriceTable;
 import br.com.wdc.petshop.api.service.ServiceQuery;
 import br.com.wdc.petshop.api.service.ServiceStructs;
+import br.com.wdc.petshop.api.service.ServiceStructs.ServiceCategory;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServiceFields;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServicePrices;
 import br.com.wdc.petshop.api.service.ServiceStructs.SizePrice;
@@ -42,8 +40,13 @@ import br.com.wdc.petshop.api.stock.StockMovementCreate.NewMovement;
 import br.com.wdc.petshop.api.stock.StockMovementQuery;
 import br.com.wdc.petshop.api.stock.StockQuery;
 import br.com.wdc.petshop.api.stock.StockStructs;
+import br.com.wdc.petshop.api.stock.StockStructs.StockMovementKind;
 import br.com.wdc.petshop.api.stock.StockStructs.StockRow;
 import br.com.wdc.petshop.presentation.presenter.account.signin.SignInScope;
+import org.junit.After;
+import org.junit.AfterClass;
+import org.junit.BeforeClass;
+import org.junit.Test;
 
 /** The services' catalog and the stock's actions (subjects {@code service}, {@code stock} and {@code catalog}). */
 public class ServiceStockActionsTest {
@@ -90,7 +93,8 @@ public class ServiceStockActionsTest {
     }
 
     private static List<SizePrice> prices(int s, int m, int l, int xl) {
-        return List.of(new SizePrice("S", s), new SizePrice("M", m), new SizePrice("L", l), new SizePrice("XL", xl));
+        return List.of(new SizePrice(AnimalSize.S, s), new SizePrice(AnimalSize.M, m), new SizePrice(AnimalSize.L, l),
+                new SizePrice(AnimalSize.XL, xl));
     }
 
     // :: Services
@@ -99,8 +103,8 @@ public class ServiceStockActionsTest {
     public void theServicesCategories_inTheirOrder() {
         var categories = as("bruno").run(new ServiceCategoryQuery())
                 .categories();
-        assertEquals(List.of("BATH", "GROOMING", "BATH_GROOMING", "BEAUTY_CARE", "CONSULTATION", "VACCINATION",
-                "BOARDING"), categories.stream()
+        assertEquals(List.of(ServiceCategory.BATH, ServiceCategory.GROOMING, ServiceCategory.BATH_GROOMING, ServiceCategory.BEAUTY_CARE, ServiceCategory.CONSULTATION, ServiceCategory.VACCINATION,
+                ServiceCategory.BOARDING), categories.stream()
                         .map(category -> category.id())
                         .toList());
         assertTrue(categories.stream()
@@ -125,7 +129,7 @@ public class ServiceStockActionsTest {
     @Test
     public void aService_registeredChangedAndPriced_byAManager() {
         var manager = as("ana");
-        var fields = new ServiceFields("BATH", "Banho de teste", 45, prices(5000, 6000, 7000, 8000), null);
+        var fields = new ServiceFields(ServiceCategory.BATH, "Banho de teste", 45, prices(5000, 6000, 7000, 8000), null);
         var created = manager.run(new ServiceCreate().withFields(fields))
                 .service();
         assertEquals("Banho de teste", created.name());
@@ -133,21 +137,21 @@ public class ServiceStockActionsTest {
                 .categories()
                 .get(0);
         assertEquals("no color: its category's", bath.color(), created.color());
-        assertTrue(manager.run(new ServiceQuery().withCategory("BATH"))
+        assertTrue(manager.run(new ServiceQuery().withCategory(ServiceCategory.BATH))
                 .services()
                 .stream()
                 .allMatch(service -> service.category()
-                        .equals("BATH")));
-        assertTrue(manager.run(new ServiceQuery().withCategory("BATH"))
+                         == ServiceCategory.BATH));
+        assertTrue(manager.run(new ServiceQuery().withCategory(ServiceCategory.BATH))
                 .services()
                 .stream()
                 .anyMatch(service -> service.id()
                         .equals(created.id())));
 
         var changed = manager.run(new ServiceUpdate().withServiceId(created.id())
-                .withFields(new ServiceFields("GROOMING", "Tosa de teste", 60, prices(1, 2, 3, 4), "#123abc")))
+                .withFields(new ServiceFields(ServiceCategory.GROOMING, "Tosa de teste", 60, prices(1, 2, 3, 4), "#123abc")))
                 .service();
-        assertEquals("GROOMING", changed.category());
+        assertEquals(ServiceCategory.GROOMING, changed.category());
         assertEquals(60, changed.minutes()
                 .intValue());
         assertEquals("#123abc", changed.color());
@@ -159,22 +163,22 @@ public class ServiceStockActionsTest {
                 .prices());
 
         assertFails(ServiceStructs.Error.INVALID_NAME, () -> manager.run(new ServiceCreate().withFields(
-                new ServiceFields("BATH", " ", 45, prices(1, 2, 3, 4), null))));
+                new ServiceFields(ServiceCategory.BATH, " ", 45, prices(1, 2, 3, 4), null))));
         assertFails(ServiceStructs.Error.INVALID_MINUTES, () -> manager.run(new ServiceCreate().withFields(
-                new ServiceFields("BATH", "X", 4, prices(1, 2, 3, 4), null))));
+                new ServiceFields(ServiceCategory.BATH, "X", 4, prices(1, 2, 3, 4), null))));
         assertFails(ServiceStructs.Error.INVALID_CATEGORY, () -> manager.run(new ServiceCreate().withFields(
-                new ServiceFields("SWIM", "X", 45, prices(1, 2, 3, 4), null))));
+                new ServiceFields(null, "X", 45, prices(1, 2, 3, 4), null))));
         assertFails(ServiceStructs.Error.INVALID_PRICES, () -> manager.run(new ServiceCreate().withFields(
-                new ServiceFields("BATH", "X", 45, prices(1, 2, 3, 10_000_001), null))));
+                new ServiceFields(ServiceCategory.BATH, "X", 45, prices(1, 2, 3, 10_000_001), null))));
         assertFails(ServiceStructs.Error.INVALID_PRICES, () -> manager.run(new ServiceCreate().withFields(
-                new ServiceFields("BATH", "X", 45, List.of(new SizePrice("S", 1)), null))));
+                new ServiceFields(ServiceCategory.BATH, "X", 45, List.of(new SizePrice(AnimalSize.S, 1)), null))));
         assertFails(ServiceStructs.Error.INVALID_COLOR, () -> manager.run(new ServiceCreate().withFields(
-                new ServiceFields("BATH", "X", 45, prices(1, 2, 3, 4), "red"))));
+                new ServiceFields(ServiceCategory.BATH, "X", 45, prices(1, 2, 3, 4), "red"))));
         assertFails(ServiceStructs.Error.SERVICE_NOT_FOUND, () -> manager.run(new ServicePriceUpdate().withTable(
                 new PriceTable(List.of(new ServicePrices(created.id(), prices(9, 9, 9, 9)), new ServicePrices(
                         999_999L, prices(1, 2, 3, 4)))))));
         assertEquals("nothing written when one fails", prices(100, 200, 300, 400), manager.run(new ServiceQuery()
-                .withCategory("GROOMING"))
+                .withCategory(ServiceCategory.GROOMING))
                 .services()
                 .stream()
                 .filter(service -> service.id()
@@ -203,10 +207,9 @@ public class ServiceStockActionsTest {
                 .rows();
         assertTrue(alerts.stream()
                 .noneMatch(row -> row.status()
-                        .equals("OK")));
+                         == StockStatus.OK));
         assertEquals(rows.stream()
-                .filter(row -> !row.status()
-                        .equals("OK"))
+                .filter(row -> row.status() != StockStatus.OK)
                 .count(), alerts.size());
         assertFails(StockStructs.Error.UNIT_NOT_YOURS, () -> actions.run(new StockQuery().withUnitId(1L)));
 
@@ -263,22 +266,22 @@ public class ServiceStockActionsTest {
                 .findFirst()
                 .orElseThrow();
         var id = row.productId();
-        var in = cashier.run(new StockMovementCreate().withMovement(new NewMovement(UNIT, id, "IN", 5)))
+        var in = cashier.run(new StockMovementCreate().withMovement(new NewMovement(UNIT, id, StockMovementKind.IN, 5)))
                 .level();
         assertEquals(row.quantity() + 5, in.quantity()
                 .intValue());
-        var out = cashier.run(new StockMovementCreate().withMovement(new NewMovement(UNIT, id, "OUT", 2)))
+        var out = cashier.run(new StockMovementCreate().withMovement(new NewMovement(UNIT, id, StockMovementKind.OUT, 2)))
                 .level();
         assertEquals(row.quantity() + 3, out.quantity()
                 .intValue());
-        var adjusted = cashier.run(new StockMovementCreate().withMovement(new NewMovement(UNIT, id, "ADJUSTMENT",
+        var adjusted = cashier.run(new StockMovementCreate().withMovement(new NewMovement(UNIT, id, StockMovementKind.ADJUSTMENT,
                 -3)))
                 .level();
         assertEquals(row.quantity(), adjusted.quantity());
         var last = cashier.run(new StockMovementQuery().withProductId(id))
                 .movements();
         // the same second: by key
-        assertEquals(Set.of("ADJUSTMENT", "OUT", "IN"), last.subList(0, 3)
+        assertEquals(Set.of(StockMovementKind.ADJUSTMENT, StockMovementKind.OUT, StockMovementKind.IN), last.subList(0, 3)
                 .stream()
                 .map(movement -> movement.kind())
                 .collect(Collectors.toSet()));
@@ -286,15 +289,15 @@ public class ServiceStockActionsTest {
                 .stream()
                 .anyMatch(movement -> movement.quantity() == -2));
         assertFails(StockStructs.Error.SHORT, () -> cashier.run(new StockMovementCreate().withMovement(
-                new NewMovement(UNIT, id, "OUT", row.quantity() + 1))));
+                new NewMovement(UNIT, id, StockMovementKind.OUT, row.quantity() + 1))));
         assertFails(StockStructs.Error.QUANTITY_ZERO, () -> cashier.run(new StockMovementCreate().withMovement(
-                new NewMovement(UNIT, id, "IN", 0))));
+                new NewMovement(UNIT, id, StockMovementKind.IN, 0))));
         assertFails(StockStructs.Error.INVALID_QUANTITY, () -> cashier.run(new StockMovementCreate().withMovement(
-                new NewMovement(UNIT, id, "OUT", -1))));
+                new NewMovement(UNIT, id, StockMovementKind.OUT, -1))));
         assertFails(StockStructs.Error.UNIT_NOT_YOURS, () -> cashier.run(new StockMovementCreate().withMovement(
-                new NewMovement(1L, id, "IN", 1))));
+                new NewMovement(1L, id, StockMovementKind.IN, 1))));
         assertFails(StockStructs.Error.PRODUCT_NOT_FOUND, () -> cashier.run(new StockMovementCreate().withMovement(
-                new NewMovement(UNIT, 999_999L, "IN", 1))));
+                new NewMovement(UNIT, 999_999L, StockMovementKind.IN, 1))));
         assertFails(Api.Error.FORBIDDEN, () -> cashier.run(new InventoryCreate().withInventory(new Inventory(UNIT,
                 List.of()))));
 

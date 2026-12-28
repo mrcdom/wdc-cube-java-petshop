@@ -6,13 +6,14 @@ import java.util.List;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.repository.DistinctValues;
+import br.com.wdc.petshop.api.catalog.CatalogStructs.StockFilter;
 import br.com.wdc.petshop.api.catalog.CatalogStructs;
-import br.com.wdc.petshop.api.catalog.ProductFacetsGet;
 import br.com.wdc.petshop.api.catalog.ProductFacetsGet.CategoryCount;
 import br.com.wdc.petshop.api.catalog.ProductFacetsGet.PriceCount;
 import br.com.wdc.petshop.api.catalog.ProductFacetsGet.ProductFacets;
 import br.com.wdc.petshop.api.catalog.ProductFacetsGet.StockCount;
 import br.com.wdc.petshop.api.catalog.ProductFacetsGet.TagCount;
+import br.com.wdc.petshop.api.catalog.ProductFacetsGet;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
 import br.com.wdc.petshop.api.impl.catalog.AuxProductFilters.Filters;
 import br.com.wdc.petshop.domain.product.ProductRepository;
@@ -51,7 +52,7 @@ public final class ProductFacetsGetImpl implements ApiImpl<ProductFacetsGet, Pro
                 .toList();
         var stock = new ArrayList<StockCount>();
         var withoutStock = filters.withoutStock();
-        for (var status : CatalogStructs.STOCK_FILTERS) {
+        for (var status : StockFilter.values()) {
             var one = new Filters(withoutStock.categoryId(), withoutStock.tags(), withoutStock.priceMin(), withoutStock
                     .priceMax(), status, withoutStock.active(), withoutStock.supplierId(), withoutStock.search(),
                     withoutStock.name(), withoutStock.sku());

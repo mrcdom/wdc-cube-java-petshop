@@ -6,18 +6,18 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
+import br.com.wdc.petshop.api.pet.PetStructs.AnimalSize;
 import br.com.wdc.petshop.api.service.ServiceCategoryQuery;
 import br.com.wdc.petshop.api.service.ServicePriceUpdate;
 import br.com.wdc.petshop.api.service.ServicePriceUpdate.PriceTable;
 import br.com.wdc.petshop.api.service.ServiceQuery;
-import br.com.wdc.petshop.api.service.ServiceStructs;
 import br.com.wdc.petshop.api.service.ServiceStructs.CategoryRow;
+import br.com.wdc.petshop.api.service.ServiceStructs.ServiceCategory;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServiceFields;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServicePrices;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServiceRow;
@@ -41,11 +41,10 @@ import br.com.wdc.petshop.presentation.presenter.restricted.services.newservice.
 public class ServicesPresenter extends AbstractCubePresenter<PetshopApplication, ServicesScope> {
 
     /** The services' categories, in their order. */
-    public static final List<String> CATEGORIES = List.of("BATH", "GROOMING", "BATH_GROOMING", "BEAUTY_CARE",
-            "CONSULTATION", "VACCINATION", "BOARDING");
+    public static final List<ServiceCategory> CATEGORIES = List.of(ServiceCategory.values());
 
     /** The sizes, from the smallest. */
-    public static final List<String> SIZES = ServiceStructs.SIZES;
+    public static final List<AnimalSize> SIZES = List.of(AnimalSize.values());
 
     /** The field of the duration; the others are the sizes. */
     public static final String MINUTES = "minutes";
@@ -61,7 +60,7 @@ public class ServicesPresenter extends AbstractCubePresenter<PetshopApplication,
     public static final int MAX_ADJUST = 100;
 
     /** A change not yet saved: the duration, the prices of some sizes. */
-    private record Edit(Integer minutes, Map<String, Integer> prices) {
+    private record Edit(Integer minutes, Map<AnimalSize, Integer> prices) {
 
         boolean isEmpty() {
             return this.minutes == null && this.prices.isEmpty();
@@ -137,9 +136,8 @@ public class ServicesPresenter extends AbstractCubePresenter<PetshopApplication,
 
     // :: Events
 
-    private void onCategory(String code) {
-        var category = ServicesKeys.categoryOf(code == null || code.isEmpty() ? null : code);
-        if (!Objects.equals(category, this.scope.category.get())) {
+    private void onCategory(ServiceCategory category) {
+        if (category != this.scope.category.get()) {
             this.scope.category.set(category);
             showRows();
         }
@@ -165,16 +163,17 @@ public class ServicesPresenter extends AbstractCubePresenter<PetshopApplication,
                 return;
             }
             edit = new Edit(minutes.equals(service.minutes()) ? null : minutes, edit.prices());
-        } else if (SIZES.contains(field)) {
+        } else if (sizeOf(field) != null) {
+            var size = sizeOf(field);
             var cents = MoneyText.centsOf(value);
             if (cents == null || cents < 0 || cents > MAX_CENTS) {
                 return;
             }
             var prices = new LinkedHashMap<>(edit.prices());
-            if (cents.equals(priceOf(service, field))) {
-                prices.remove(field);
+            if (cents.equals(priceOf(service, size))) {
+                prices.remove(size);
             } else {
-                prices.put(field, cents);
+                prices.put(size, cents);
             }
             edit = new Edit(edit.minutes(), Map.copyOf(prices));
         } else {
@@ -199,7 +198,7 @@ public class ServicesPresenter extends AbstractCubePresenter<PetshopApplication,
         var shown = visible();
         for (var service : shown) {
             var edit = this.edits.getOrDefault(service.id(), new Edit(null, Map.of()));
-            var prices = new LinkedHashMap<String, Integer>();
+            var prices = new LinkedHashMap<AnimalSize, Integer>();
             for (var size : SIZES) {
                 var base = edit.prices()
                         .getOrDefault(size, priceOf(service, size));
@@ -337,10 +336,19 @@ public class ServicesPresenter extends AbstractCubePresenter<PetshopApplication,
                 .orElse(null);
     }
 
-    private static int priceOf(ServiceRow service, String size) {
+    /** The size a grid's column is of; {@code null} for the duration's. */
+    private static AnimalSize sizeOf(String field) {
+        return SIZES.stream()
+                .filter(size -> size.name()
+                        .equals(field))
+                .findFirst()
+                .orElse(null);
+    }
+
+    private static int priceOf(ServiceRow service, AnimalSize size) {
         return service.prices()
                 .stream()
-                .filter(price -> size.equals(price.size()))
+                .filter(price -> price.size() == size)
                 .map(price -> price.cents())
                 .findFirst()
                 .orElse(0);
@@ -398,7 +406,7 @@ public class ServicesPresenter extends AbstractCubePresenter<PetshopApplication,
                     : edit.prices()
                             .get(size);
             if (cents != null) {
-                changed.add(size);
+                changed.add(size.name());
             }
             prices.add(cents != null ? cents : priceOf(service, size));
         }

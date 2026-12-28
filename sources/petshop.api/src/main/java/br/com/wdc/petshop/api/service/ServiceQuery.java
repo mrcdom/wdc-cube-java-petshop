@@ -10,7 +10,7 @@ import br.com.wdc.framework.api.ApiAction;
 import br.com.wdc.framework.api.ApiReply;
 import br.com.wdc.framework.api.ApiTiming;
 import br.com.wdc.framework.api.HttpMethod;
-import br.com.wdc.framework.api.ParamType;
+import br.com.wdc.petshop.api.service.ServiceStructs.ServiceCategory;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServiceRow;
 
 /**
@@ -22,22 +22,22 @@ public final class ServiceQuery implements ApiAction<ServiceQuery.Outcome> {
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
-    private final String category;
+    private final ServiceCategory category;
 
     public ServiceQuery() {
         this(null);
     }
 
-    private ServiceQuery(String category) {
+    private ServiceQuery(ServiceCategory category) {
         this.category = category;
     }
 
     /** Only the category's. */
-    public ServiceQuery withCategory(String category) {
+    public ServiceQuery withCategory(ServiceCategory category) {
         return new ServiceQuery(category);
     }
 
-    public String category() {
+    public ServiceCategory category() {
         return category;
     }
 
@@ -58,7 +58,7 @@ public final class ServiceQuery implements ApiAction<ServiceQuery.Outcome> {
     /** {@code GET /services}. */
     public static final class Contract extends ActionContract<ServiceQuery, List<ServiceRow>, Outcome> {
 
-        private final ActionParam<String> category = query("category", ParamType.STRING, "Only the category's");
+        private final ActionParam<ServiceCategory> category = query("category", ServiceCategory.PARAM, "Only the category's");
 
         private Contract() {
             super(HttpMethod.GET, "/services", "service",

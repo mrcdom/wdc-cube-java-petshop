@@ -5,8 +5,10 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 import br.com.wdc.framework.domain.projection.ProjectionValues;
+import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.supplier.SupplierStructs.OrderItemRow;
 import br.com.wdc.petshop.api.supplier.SupplierStructs.OrderRow;
+import br.com.wdc.petshop.api.supplier.SupplierStructs;
 import br.com.wdc.petshop.domain.product.Product;
 import br.com.wdc.petshop.domain.purchaseorder.PurchaseOrder;
 import br.com.wdc.petshop.domain.purchaseorder.PurchaseOrderItem;
@@ -64,8 +66,7 @@ final class AuxPurchaseOrderRows {
                 order.unit() == null ? null
                         : order.unit()
                                 .id(),
-                order.status()
-                        .name(),
+                Codes.as(SupplierStructs.PurchaseOrderStatus.class, order.status()),
                 rows, total, order.createdAt() == null ? "" : MINUTE.format(order.createdAt()));
     }
 

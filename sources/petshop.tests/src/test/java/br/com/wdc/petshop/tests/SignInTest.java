@@ -6,14 +6,14 @@ import static org.junit.Assert.assertTrue;
 
 import java.util.List;
 
-import org.junit.AfterClass;
-import org.junit.BeforeClass;
-import org.junit.Test;
-
 import br.com.wdc.framework.api.Api;
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.petshop.api.profile.ProfileQuery;
 import br.com.wdc.petshop.api.profile.ProfileQuery.UnitSummary;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
+import org.junit.AfterClass;
+import org.junit.BeforeClass;
+import org.junit.Test;
 
 /** The staff sign in over REST with SCRAM, and the pet shop says who they are. */
 public class SignInTest {
@@ -43,7 +43,7 @@ public class SignInTest {
                 .run(new ProfileQuery())
                 .profile();
         assertEquals("ana", profile.login());
-        assertEquals("MANAGER", profile.profile());
+        assertEquals(Profile.MANAGER, profile.profile());
         assertEquals("AR", profile.initials());
         assertEquals(200, profile.hue()
                 .intValue());

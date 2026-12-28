@@ -11,6 +11,7 @@ import br.com.wdc.petshop.api.impl.stock.AuxStockMovement;
 import br.com.wdc.petshop.api.sale.SaleStructs;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleDetail;
 import br.com.wdc.petshop.api.sale.SaleUpdate;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.customer.Customer;
 import br.com.wdc.petshop.domain.customer.CustomerRepository;
@@ -41,7 +42,7 @@ public final class SaleUpdateImpl implements ApiImpl<SaleUpdate, SaleDetail> {
             throw new InvalidRequestException("changes: the status, the items or the customer");
         }
         if (changes.status() != null) {
-            if (!"CANCELLED".equals(changes.status())) {
+            if (changes.status() != SaleStructs.SaleStatus.CANCELLED) {
                 throw new InvalidRequestException("status: CANCELLED");
             }
             return cancel(sale, user, sales, context, ambient);
@@ -86,9 +87,7 @@ public final class SaleUpdateImpl implements ApiImpl<SaleUpdate, SaleDetail> {
             throw new ApiException(SaleStructs.Error.ALREADY_CANCELLED);
         }
         if (sale.status() == SaleStatus.PAID) {
-            if (user.roles()
-                    .stream()
-                    .noneMatch(SaleStructs.REFUNDERS::contains)) {
+            if (!Profile.holds(user.roles(), SaleStructs.REFUNDERS)) {
                 throw new ApiException(SaleStructs.Error.CANCEL_MANAGER_ONLY);
             }
             for (var item : sale.items()) {

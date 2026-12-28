@@ -5,7 +5,7 @@ import java.util.List;
 
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.CubePlace;
-import br.com.wdc.petshop.api.sale.SaleStructs;
+import br.com.wdc.petshop.api.sale.SaleStructs.PaymentMethod;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.component.periodpicker.Period;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
@@ -80,12 +80,12 @@ public class SalesKeys extends RestrictedKeys {
     }
 
     /** One of the payment methods; {@code null}: every one. */
-    public String method() {
-        return methodOf(intent().getParameterAsString(P.METHOD, null));
+    public PaymentMethod method() {
+        return codeOf(PaymentMethod.class, intent().getParameterAsString(P.METHOD, null));
     }
 
-    public SalesKeys withMethod(String method) {
-        intent().setParameter(P.METHOD, method);
+    public SalesKeys withMethod(PaymentMethod method) {
+        intent().setParameter(P.METHOD, method == null ? null : method.name());
         return this;
     }
 
@@ -118,11 +118,6 @@ public class SalesKeys extends RestrictedKeys {
     public SalesKeys withOwner(SalesPresenter owner) {
         intent().setAttribute(A.OWNER, owner);
         return this;
-    }
-
-    /** A method's code when it is one of {@link SaleStructs#METHODS}; {@code null} otherwise. */
-    public static String methodOf(String text) {
-        return text != null && SaleStructs.METHODS.contains(text) ? text : null;
     }
 
     /**

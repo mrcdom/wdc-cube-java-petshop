@@ -15,6 +15,7 @@ import br.com.wdc.framework.api.JsonCodec;
 import br.com.wdc.framework.api.ParamType;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
+import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerSituation;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
@@ -28,7 +29,7 @@ public final class CustomerFacetsGet implements ApiAction<CustomerFacetsGet.Outc
 
     private final String search;
 
-    private final String situation;
+    private final CustomerSituation situation;
 
     private final Long unitId;
 
@@ -36,7 +37,7 @@ public final class CustomerFacetsGet implements ApiAction<CustomerFacetsGet.Outc
         this(null, null, null);
     }
 
-    private CustomerFacetsGet(String search, String situation, Long unitId) {
+    private CustomerFacetsGet(String search, CustomerSituation situation, Long unitId) {
         this.search = search;
         this.situation = situation;
         this.unitId = unitId;
@@ -51,12 +52,12 @@ public final class CustomerFacetsGet implements ApiAction<CustomerFacetsGet.Outc
         return search;
     }
 
-    /** The list's situation: ACTIVE, INACTIVE or DEBTOR. */
-    public CustomerFacetsGet withSituation(String situation) {
+    /** The list's situation. */
+    public CustomerFacetsGet withSituation(CustomerSituation situation) {
         return new CustomerFacetsGet(search, situation, unitId);
     }
 
-    public String situation() {
+    public CustomerSituation situation() {
         return situation;
     }
 
@@ -139,12 +140,12 @@ public final class CustomerFacetsGet implements ApiAction<CustomerFacetsGet.Outc
     /**
      * How many customers are in a situation
      *
-     * @param situation aCTIVE, INACTIVE or DEBTOR
+     * @param situation the situation
      * @param count how many customers
      */
     @Schema(description = "How many customers are in a situation")
     public record SituationCount(
-            @Schema(description = "ACTIVE, INACTIVE or DEBTOR") String situation,
+            @Schema(description = "The situation") CustomerSituation situation,
             @Schema(description = "How many customers") Integer count) {
 
         public static final JsonCodec<SituationCount> CODEC = new JsonCodec<>() {
@@ -156,7 +157,7 @@ public final class CustomerFacetsGet implements ApiAction<CustomerFacetsGet.Outc
                 }
                 out.beginObject();
                 out.name("situation");
-                Codecs.STRING.write(out, value.situation);
+                CustomerSituation.CODEC.write(out, value.situation);
                 out.name("count");
                 Codecs.INT.write(out, value.count);
                 out.endObject();
@@ -167,12 +168,12 @@ public final class CustomerFacetsGet implements ApiAction<CustomerFacetsGet.Outc
                 if (Codecs.isNull(in)) {
                     return null;
                 }
-                String situation = null;
+                CustomerSituation situation = null;
                 Integer count = null;
                 in.beginObject();
                 while (in.hasNext()) {
                     switch (in.nextName()) {
-                    case "situation" -> situation = Codecs.STRING.read(in);
+                    case "situation" -> situation = CustomerSituation.CODEC.read(in);
                     case "count" -> count = Codecs.INT.read(in);
                     default -> in.skipValue();
                     }
@@ -240,8 +241,8 @@ public final class CustomerFacetsGet implements ApiAction<CustomerFacetsGet.Outc
     public static final class Contract extends ActionContract<CustomerFacetsGet, CustomerFacets, Outcome> {
 
         private final ActionParam<String> search = query("q", ParamType.STRING, "The words to find, as the list's");
-        private final ActionParam<String> situation = query("situation", ParamType.STRING,
-                "The list's situation: ACTIVE, INACTIVE or DEBTOR");
+        private final ActionParam<CustomerSituation> situation = query("situation", CustomerSituation.PARAM,
+                "The list's situation");
         private final ActionParam<Long> unitId = query("unit", ParamType.LONG, "The list's unit").atLeast(1);
 
         private Contract() {

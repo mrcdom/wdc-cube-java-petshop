@@ -22,9 +22,7 @@ public final class UserUpdateImpl implements ApiImpl<UserUpdate, UserRow> {
         var stored = new AuxUserLookup().find(action.userId());
         var self = stored.id()
                 .equals(caller.userId());
-        var manager = caller.roles()
-                .stream()
-                .anyMatch(UserStructs.WRITERS::contains);
+        var manager = UserStructs.Profile.holds(caller.roles(), UserStructs.WRITERS);
         if (!self && !manager) {
             throw new ApiException(UserStructs.Error.NOT_YOURSELF);
         }

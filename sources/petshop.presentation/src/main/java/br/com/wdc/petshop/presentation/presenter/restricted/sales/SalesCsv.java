@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
 
+import br.com.wdc.petshop.api.sale.SaleStructs.PaymentMethod;
+import br.com.wdc.petshop.api.sale.SaleStructs.SaleStatus;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleSummary;
 import br.com.wdc.petshop.i18n.Message;
 import br.com.wdc.petshop.i18n.Messages;
@@ -52,28 +54,28 @@ public final class SalesCsv {
     }
 
     /** The methods of a sale, as the list words them ("Pix + Cash", "Credit 3x"). */
-    static String methodsOf(List<String> methods, int installments, String language) {
+    static String methodsOf(List<PaymentMethod> methods, int installments, String language) {
         var text = methods.stream()
                 .map(method -> methodOf(method).in(language))
                 .collect(Collectors.joining(" + "));
         return installments > 1 ? text + " " + installments + "x" : text;
     }
 
-    static Message methodOf(String method) {
+    static Message methodOf(PaymentMethod method) {
         return switch (method) {
-        case "CASH" -> Messages.salesMethodCash();
-        case "PIX" -> Messages.salesMethodPix();
-        case "DEBIT" -> Messages.salesMethodDebit();
-        case "CREDIT" -> Messages.salesMethodCredit();
-        default -> Messages.salesMethodOnAccount();
+        case CASH -> Messages.salesMethodCash();
+        case PIX -> Messages.salesMethodPix();
+        case DEBIT -> Messages.salesMethodDebit();
+        case CREDIT -> Messages.salesMethodCredit();
+        case ON_ACCOUNT -> Messages.salesMethodOnAccount();
         };
     }
 
-    static Message statusOf(String status) {
+    static Message statusOf(SaleStatus status) {
         return switch (status) {
-        case "PAID" -> Messages.salesStatusPaid();
-        case "CANCELLED" -> Messages.salesStatusCancelled();
-        default -> Messages.salesStatusDraft();
+        case PAID -> Messages.salesStatusPaid();
+        case CANCELLED -> Messages.salesStatusCancelled();
+        case DRAFT -> Messages.salesStatusDraft();
         };
     }
 

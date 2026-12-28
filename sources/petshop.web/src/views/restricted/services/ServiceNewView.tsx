@@ -6,11 +6,12 @@ import { Button, DialogFrame, Select, TextField } from "@root/components/ui"
 import { t, tm } from "@root/i18n"
 import { categoryLabel, sizeLabel } from "./labels"
 import Sel from "./services-sel"
+import { AnimalSize } from "@root/generated/contract/br/com/wdc/petshop/api/pet/AnimalSize"
 
 export type ServiceNewEvents = Pick<ServiceNewEmitter, "onSyncName" | "onCategory" | "onSyncMinutes" | "onSyncPrice" | "onSave" | "onClose">
 
 /** The sizes, when the scope has not said them yet. */
-const SIZES = ["S", "M", "L", "XL"]
+const SIZES = Object.values(AnimalSize)
 
 export function ServiceNewScreen(props: { scope: ServiceNewState; send: ServiceNewEvents }): Element {
   const s = props.scope
@@ -44,8 +45,10 @@ export function ServiceNewScreen(props: { scope: ServiceNewState; send: ServiceN
             class={Sel.formSpan8}
             label={t("services.form.category")}
             placeholder={t("services.form.choose")}
-            options={(s.categories ?? []).map((category) => ({ value: category.id ?? "", label: categoryLabel(category.id) }))}
-            value={s.category ?? ""}
+            options={(s.categories ?? []).flatMap((category) =>
+              category.id ? [{ value: category.id, label: categoryLabel(category.id) }] : [],
+            )}
+            value={s.category}
             onChange={(value) => send.onCategory(value)}
             error={s.categoryError ? tm(s.categoryError) : undefined}
           />

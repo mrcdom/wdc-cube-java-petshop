@@ -6,9 +6,11 @@ import java.util.Set;
 import br.com.wdc.framework.api.ApiError;
 import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.JsonCodec;
+import br.com.wdc.framework.api.ParamType;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import br.com.wdc.petshop.api.file.FileStructs.FileSummary;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
@@ -18,21 +20,54 @@ import io.swagger.v3.oas.annotations.media.Schema;
 public final class PetStructs {
 
     /** Who registers and changes pets, and their vaccines. */
-    public static final Set<String> WRITERS = Set.of("MANAGER", "RECEPTIONIST", "VETERINARIAN");
+    public static final Set<Profile> WRITERS = Set.of(Profile.MANAGER, Profile.RECEPTIONIST, Profile.VETERINARIAN);
 
     /** Who deletes pets. */
-    public static final Set<String> DELETERS = Set.of("MANAGER", "RECEPTIONIST");
+    public static final Set<Profile> DELETERS = Set.of(Profile.MANAGER, Profile.RECEPTIONIST);
 
     /** Who adds photos of pets. */
-    public static final Set<String> PHOTOGRAPHERS = Set.of("MANAGER", "RECEPTIONIST", "VETERINARIAN", "GROOMER");
+    public static final Set<Profile> PHOTOGRAPHERS = Set.of(Profile.MANAGER, Profile.RECEPTIONIST, Profile.VETERINARIAN, Profile.GROOMER);
 
     /** Who writes in the medical notes. */
-    public static final Set<String> NOTE_WRITERS = Set.of("MANAGER", "VETERINARIAN");
-
-    /** The sizes, from the smallest. */
-    public static final List<String> SIZES = List.of("S", "M", "L", "XL");
+    public static final Set<Profile> NOTE_WRITERS = Set.of(Profile.MANAGER, Profile.VETERINARIAN);
 
     private PetStructs() {
+    }
+
+    /** A pet's sex. */
+    @Schema(description = "A pet's sex")
+    public enum Sex {
+
+        /** Male. */
+        M,
+
+        /** Female. */
+        F;
+
+        public static final JsonCodec<Sex> CODEC = Codecs.enumOf(Sex::valueOf);
+
+        public static final ParamType<Sex> PARAM = ParamType.enumOf(values(), Sex::valueOf);
+    }
+
+    /** An animal's size, which a service's price goes by. */
+    @Schema(description = "An animal's size, which a service's price goes by")
+    public enum AnimalSize {
+
+        /** Small. */
+        S,
+
+        /** Medium. */
+        M,
+
+        /** Large. */
+        L,
+
+        /** Extra large. */
+        XL;
+
+        public static final JsonCodec<AnimalSize> CODEC = Codecs.enumOf(AnimalSize::valueOf);
+
+        public static final ParamType<AnimalSize> PARAM = ParamType.enumOf(values(), AnimalSize::valueOf);
     }
 
     /** The failures of the subject {@code pet}. */
@@ -121,7 +156,6 @@ public final class PetStructs {
         }
     }
 
-
     /**
      * A pet, with its customer's, species' and breed's names
      *
@@ -133,8 +167,8 @@ public final class PetStructs {
      * @param speciesName the species' name, in the request's language
      * @param breedId the breed; null when none
      * @param breedName the breed's name, in the request's language; empty when none
-     * @param size S, M, L or XL
-     * @param sex M or F
+     * @param size its size
+     * @param sex its sex
      * @param coat the coat, in the request's language
      * @param birth the birth day, YYYY-MM-DD; null when unknown
      * @param neutered whether it is neutered
@@ -157,8 +191,8 @@ public final class PetStructs {
             @Schema(description = "The species' name, in the request's language") String speciesName,
             @Schema(description = "The breed; null when none") Long breedId,
             @Schema(description = "The breed's name, in the request's language; empty when none") String breedName,
-            @Schema(description = "S, M, L or XL") String size,
-            @Schema(description = "M or F") String sex,
+            @Schema(description = "Its size") AnimalSize size,
+            @Schema(description = "Its sex") Sex sex,
             @Schema(description = "The coat, in the request's language") String coat,
             @Schema(description = "The birth day, YYYY-MM-DD; null when unknown") String birth,
             @Schema(description = "Whether it is neutered") Boolean neutered,
@@ -196,9 +230,9 @@ public final class PetStructs {
                 out.name("breedName");
                 Codecs.STRING.write(out, value.breedName);
                 out.name("size");
-                Codecs.STRING.write(out, value.size);
+                AnimalSize.CODEC.write(out, value.size);
                 out.name("sex");
-                Codecs.STRING.write(out, value.sex);
+                Sex.CODEC.write(out, value.sex);
                 out.name("coat");
                 Codecs.STRING.write(out, value.coat);
                 out.name("birth");
@@ -237,8 +271,8 @@ public final class PetStructs {
                 String speciesName = null;
                 Long breedId = null;
                 String breedName = null;
-                String size = null;
-                String sex = null;
+                AnimalSize size = null;
+                Sex sex = null;
                 String coat = null;
                 String birth = null;
                 Boolean neutered = null;
@@ -261,8 +295,8 @@ public final class PetStructs {
                     case "speciesName" -> speciesName = Codecs.STRING.read(in);
                     case "breedId" -> breedId = Codecs.LONG.read(in);
                     case "breedName" -> breedName = Codecs.STRING.read(in);
-                    case "size" -> size = Codecs.STRING.read(in);
-                    case "sex" -> sex = Codecs.STRING.read(in);
+                    case "size" -> size = AnimalSize.CODEC.read(in);
+                    case "sex" -> sex = Sex.CODEC.read(in);
                     case "coat" -> coat = Codecs.STRING.read(in);
                     case "birth" -> birth = Codecs.STRING.read(in);
                     case "neutered" -> neutered = Codecs.BOOLEAN.read(in);
@@ -292,8 +326,8 @@ public final class PetStructs {
      * @param name the name, 1 to 40 letters
      * @param speciesId the species
      * @param breedId the breed, of the species; null when none
-     * @param size S, M, L or XL
-     * @param sex M or F
+     * @param size its size
+     * @param sex its sex
      * @param coat the coat, up to 40 letters, in the request's language
      * @param birth the birth day, YYYY-MM-DD, not in the future; null when unknown
      * @param neutered whether it is neutered
@@ -310,8 +344,8 @@ public final class PetStructs {
             @Schema(description = "The name, 1 to 40 letters") String name,
             @Schema(description = "The species") String speciesId,
             @Schema(description = "The breed, of the species; null when none") Long breedId,
-            @Schema(description = "S, M, L or XL") String size,
-            @Schema(description = "M or F") String sex,
+            @Schema(description = "Its size") AnimalSize size,
+            @Schema(description = "Its sex") Sex sex,
             @Schema(description = "The coat, up to 40 letters, in the request's language") String coat,
             @Schema(description = "The birth day, YYYY-MM-DD, not in the future; null when unknown") String birth,
             @Schema(description = "Whether it is neutered") Boolean neutered,
@@ -340,9 +374,9 @@ public final class PetStructs {
                 out.name("breedId");
                 Codecs.LONG.write(out, value.breedId);
                 out.name("size");
-                Codecs.STRING.write(out, value.size);
+                AnimalSize.CODEC.write(out, value.size);
                 out.name("sex");
-                Codecs.STRING.write(out, value.sex);
+                Sex.CODEC.write(out, value.sex);
                 out.name("coat");
                 Codecs.STRING.write(out, value.coat);
                 out.name("birth");
@@ -373,8 +407,8 @@ public final class PetStructs {
                 String name = null;
                 String speciesId = null;
                 Long breedId = null;
-                String size = null;
-                String sex = null;
+                AnimalSize size = null;
+                Sex sex = null;
                 String coat = null;
                 String birth = null;
                 Boolean neutered = null;
@@ -391,8 +425,8 @@ public final class PetStructs {
                     case "name" -> name = Codecs.STRING.read(in);
                     case "speciesId" -> speciesId = Codecs.STRING.read(in);
                     case "breedId" -> breedId = Codecs.LONG.read(in);
-                    case "size" -> size = Codecs.STRING.read(in);
-                    case "sex" -> sex = Codecs.STRING.read(in);
+                    case "size" -> size = AnimalSize.CODEC.read(in);
+                    case "sex" -> sex = Sex.CODEC.read(in);
                     case "coat" -> coat = Codecs.STRING.read(in);
                     case "birth" -> birth = Codecs.STRING.read(in);
                     case "neutered" -> neutered = Codecs.BOOLEAN.read(in);

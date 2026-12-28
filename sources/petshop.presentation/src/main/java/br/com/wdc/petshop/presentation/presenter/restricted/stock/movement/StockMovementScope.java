@@ -8,7 +8,7 @@ import br.com.wdc.framework.cube.EventOf;
 import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
-import br.com.wdc.petshop.api.stock.StockStructs;
+import br.com.wdc.petshop.api.stock.StockStructs.StockMovementKind;
 import br.com.wdc.petshop.i18n.Message;
 
 /**
@@ -37,10 +37,10 @@ public class StockMovementScope extends Scope {
     public final Prop<Integer> minimum = prop(0);
 
     /** The kinds, in their order. */
-    public final Prop<List<String>> kinds = prop(StockStructs.KINDS);
+    public final Prop<List<StockMovementKind>> kinds = prop(List.of(StockMovementKind.values()));
 
     /** IN, OUT or ADJUSTMENT. */
-    public final Prop<String> kind = prop("IN");
+    public final Prop<StockMovementKind> kind = prop(StockMovementKind.IN);
 
     /** The quantity (an adjustment's difference), as typed. */
     public final Prop<String> quantity = prop("");
@@ -64,7 +64,7 @@ public class StockMovementScope extends Scope {
     /** Why the save was refused, or the product could not come (kept: a failed navigation does not take it back). */
     public final Prop<Message> failure = keptProp(null);
 
-    public final EventOf<String> onKind = eventOf(1, FormParam.asString("p.kind"));
+    public final EventOf<StockMovementKind> onKind = eventOf(1, FormParam.asEnum("p.kind", StockMovementKind.class));
 
     public final EventOf<String> onSyncQuantity = silentEventOf(2, FormParam.asString("p.quantity"));
 
@@ -85,7 +85,7 @@ public class StockMovementScope extends Scope {
         public String at;
 
         /** IN, OUT or ADJUSTMENT */
-        public String kind;
+        public StockMovementKind kind;
 
         /** Negative left the stock */
         public Integer quantity;
@@ -93,7 +93,7 @@ public class StockMovementScope extends Scope {
         public Recent() {
         }
 
-        public Recent(Long id, String at, String kind, Integer quantity) {
+        public Recent(Long id, String at, StockMovementKind kind, Integer quantity) {
             this.id = id;
             this.at = at;
             this.kind = kind;

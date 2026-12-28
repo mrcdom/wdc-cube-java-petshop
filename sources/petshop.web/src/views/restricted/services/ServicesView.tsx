@@ -9,6 +9,7 @@ import { formatMoney } from "@root/format"
 import { t, tm } from "@root/i18n"
 import { categoryLabel, formatMinutes, sizeLabel, sizePriceLabel } from "./labels"
 import Sel from "./services-sel"
+import { AnimalSize } from "@root/generated/contract/br/com/wdc/petshop/api/pet/AnimalSize"
 
 export type ServicesEvents = Pick<
   ServicesEmitter,
@@ -16,10 +17,10 @@ export type ServicesEvents = Pick<
 >
 
 /** The tab of every category. */
-const ALL = "*"
+const ALL = "*" as const
 
 /** The sizes, when the scope has not said them yet. */
-const SIZES = ["S", "M", "L", "XL"]
+const SIZES = Object.values(AnimalSize)
 
 /** An adjustment the presentation takes: -50% to 100%, not 0. */
 export function adjustValid(text: string): boolean {
@@ -114,7 +115,7 @@ export function ServicesScreen(props: { scope: ServicesState; send: ServicesEven
         ariaLabel={t("services.categories")}
         tabs={(s.tabs ?? []).map((tab) => ({ value: tab.category ?? ALL, label: tabLabel(tab.category, tab.count) }))}
         value={s.category ?? ALL}
-        onChange={(value) => send.onCategory(value === ALL ? "" : value)}
+        onChange={(value) => send.onCategory(value === ALL ? null : value)}
       />
       <div class={[Sel.toolbar, Sel.servicesToolbar]}>
         <TextField

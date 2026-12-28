@@ -11,19 +11,16 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.List;
 
-import org.junit.After;
-import org.junit.AfterClass;
-import org.junit.Before;
-import org.junit.BeforeClass;
-import org.junit.Test;
-
 import br.com.wdc.petshop.api.pet.PetQuery;
 import br.com.wdc.petshop.api.service.ServiceQuery;
+import br.com.wdc.petshop.api.service.ServiceStructs.ServiceCategory;
 import br.com.wdc.petshop.api.user.UserQuery;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import br.com.wdc.petshop.api.visit.FreeSlotQuery;
 import br.com.wdc.petshop.api.visit.OpeningHoursQuery;
 import br.com.wdc.petshop.api.visit.VisitCreate;
 import br.com.wdc.petshop.api.visit.VisitStructs.NewVisit;
+import br.com.wdc.petshop.api.visit.VisitStructs.VisitStatus;
 import br.com.wdc.petshop.presentation.component.customerpicker.CustomerPickerScope;
 import br.com.wdc.petshop.presentation.presenter.account.signin.SignInScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedScope;
@@ -32,6 +29,11 @@ import br.com.wdc.petshop.presentation.presenter.restricted.schedule.ScheduleSco
 import br.com.wdc.petshop.presentation.presenter.restricted.schedule.ScheduleScope.Card;
 import br.com.wdc.petshop.presentation.presenter.restricted.schedule.newvisit.ScheduleNewScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.schedule.visit.ScheduleVisitScope;
+import org.junit.After;
+import org.junit.AfterClass;
+import org.junit.Before;
+import org.junit.BeforeClass;
+import org.junit.Test;
 
 /** The schedule, its new booking's wizard and its visit's dialog, on a test host over a server of their own. */
 public class ScheduleTest {
@@ -109,7 +111,7 @@ public class ScheduleTest {
         assertEquals("Natália Campos", s.columns.get()
                 .get(0).title);
         s.onPickProfessional.run(0L);
-        s.onPickKind.run("BATH");
+        s.onPickKind.run(ServiceCategory.BATH);
         assertTrue(s.columns.get()
                 .stream()
                 .flatMap(column -> column.cards.stream())
@@ -123,7 +125,7 @@ public class ScheduleTest {
         var day = openDay();
         var natalia = userId("natalia");
         var consultation = this.app.actions()
-                .run(new ServiceQuery().withCategory("CONSULTATION"))
+                .run(new ServiceQuery().withCategory(ServiceCategory.CONSULTATION))
                 .services()
                 .get(0);
         var slots = this.app.actions()
@@ -141,7 +143,7 @@ public class ScheduleTest {
         var s = schedule();
         var card = cardOf(s, visit.id());
         assertTrue(card.movable);
-        assertEquals(List.of("CONFIRMED", "IN_PROGRESS", "CANCELLED"), card.steps);
+        assertEquals(List.of(VisitStatus.CONFIRMED, VisitStatus.IN_PROGRESS, VisitStatus.CANCELLED), card.steps);
 
         // dropped on a free time
         var target = slots.get(slots.size() - 1)
@@ -158,9 +160,9 @@ public class ScheduleTest {
         s.onDismissNotice.run();
         assertNull(s.notice.get());
 
-        s.onAdvance.run(visit.id(), "CONFIRMED");
-        assertEquals("CONFIRMED", cardOf(s, visit.id()).status);
-        s.onAdvance.run(visit.id(), "IN_PROGRESS");
+        s.onAdvance.run(visit.id(), VisitStatus.CONFIRMED);
+        assertEquals(VisitStatus.CONFIRMED, cardOf(s, visit.id()).status);
+        s.onAdvance.run(visit.id(), VisitStatus.IN_PROGRESS);
         assertFalse("started: it no longer moves", cardOf(s, visit.id()).movable);
     }
 
@@ -200,17 +202,17 @@ public class ScheduleTest {
         // the services: one team only
         var consultation = wizard.serviceChoices.get()
                 .stream()
-                .filter(choice -> choice.category.equals("CONSULTATION"))
+                .filter(choice -> choice.category == ServiceCategory.CONSULTATION)
                 .findFirst()
                 .orElseThrow();
         var bath = wizard.serviceChoices.get()
                 .stream()
-                .filter(choice -> choice.category.equals("BATH"))
+                .filter(choice -> choice.category == ServiceCategory.BATH)
                 .findFirst()
                 .orElseThrow();
         wizard.onToggleService.run(consultation.id);
         wizard.onToggleService.run(bath.id);
-        assertEquals(List.of("VETERINARIAN", "GROOMER"), wizard.mixedTeams.get());
+        assertEquals(List.of(Profile.VETERINARIAN, Profile.GROOMER), wizard.mixedTeams.get());
         assertEquals(3, wizard.reachable.get()
                 .intValue());
         wizard.onToggleService.run(bath.id);
@@ -252,20 +254,20 @@ public class ScheduleTest {
         s.onOpen.run(card.id);
         var dialog = visitDialog();
         assertEquals(card.id, dialog.visit.get());
-        assertEquals("SCHEDULED", dialog.status.get());
+        assertEquals(VisitStatus.SCHEDULED, dialog.status.get());
         assertEquals(1, dialog.timeline.get()
                 .size());
         assertTrue(address().startsWith("schedule-visit?"));
-        dialog.onAdvance.run("CONFIRMED");
-        assertEquals("CONFIRMED", dialog.status.get());
-        assertEquals("the most recent first", "CONFIRMED", dialog.timeline.get()
+        dialog.onAdvance.run(VisitStatus.CONFIRMED);
+        assertEquals(VisitStatus.CONFIRMED, dialog.status.get());
+        assertEquals("the most recent first", VisitStatus.CONFIRMED, dialog.timeline.get()
                 .get(0).status);
         dialog.onSyncNotes.run("Trazer a carteira");
         dialog.onSaveNotes.run();
         assertEquals("Trazer a carteira", dialog.notes.get());
         dialog.onClose.run();
         assertNull(this.app.getRootScope().modal.get());
-        assertEquals("CONFIRMED", cardOf(schedule(), card.id).status);
+        assertEquals(VisitStatus.CONFIRMED, cardOf(schedule(), card.id).status);
     }
 
     @Test

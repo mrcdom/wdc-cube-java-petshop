@@ -15,6 +15,8 @@ import { formatCnpj, formatMoney } from "@root/format"
 import { t } from "@root/i18n"
 import { button, childViews, click, draw, field, recorder, type } from "./support"
 import GlobalSel from "@root/global-sel"
+import { PaymentMethod } from "@root/generated/contract/br/com/wdc/petshop/api/sale/PaymentMethod"
+import { SaleStatus } from "@root/generated/contract/br/com/wdc/petshop/api/sale/SaleStatus"
 
 const SUPPLIER = {
   id: 3,
@@ -153,9 +155,9 @@ const SALE = {
   customerName: "",
   sellerName: "Elisa",
   itemCount: 3,
-  methods: ["CREDIT"],
+  methods: [PaymentMethod.CREDIT],
   installments: 3,
-  status: "PAID",
+  status: SaleStatus.PAID,
   total: 12000,
 }
 

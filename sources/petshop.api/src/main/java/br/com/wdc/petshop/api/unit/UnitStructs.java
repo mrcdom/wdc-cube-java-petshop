@@ -8,6 +8,7 @@ import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.JsonCodec;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
@@ -16,7 +17,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 public final class UnitStructs {
 
     /** Who changes a unit. */
-    public static final Set<String> WRITERS = Set.of("MANAGER");
+    public static final Set<Profile> WRITERS = Set.of(Profile.MANAGER);
 
     private UnitStructs() {
     }

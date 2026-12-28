@@ -4,10 +4,11 @@ import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
+import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.impl.UserUnits;
 import br.com.wdc.petshop.api.stock.StockMovementCreate;
-import br.com.wdc.petshop.api.stock.StockStructs;
 import br.com.wdc.petshop.api.stock.StockStructs.LevelRow;
+import br.com.wdc.petshop.api.stock.StockStructs;
 import br.com.wdc.petshop.domain.stockmovement.StockMovementKind;
 
 /**
@@ -24,10 +25,8 @@ public final class StockMovementCreateImpl implements ApiImpl<StockMovementCreat
             throw new InvalidRequestException("movement: the unit, the product, the kind and the quantity");
         }
         var unitId = UserUnits.chosen(fields.unitId(), context, StockStructs.Error.UNIT_NOT_YOURS);
-        StockMovementKind kind;
-        try {
-            kind = StockMovementKind.valueOf(fields.kind());
-        } catch (IllegalArgumentException | NullPointerException wrong) {
+        var kind = Codes.as(StockMovementKind.class, fields.kind());
+        if (kind == null) {
             throw new InvalidRequestException("kind: IN, OUT or ADJUSTMENT");
         }
         var quantity = fields.quantity();

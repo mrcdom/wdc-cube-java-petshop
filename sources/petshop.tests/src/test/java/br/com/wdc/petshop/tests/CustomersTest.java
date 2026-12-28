@@ -9,14 +9,9 @@ import static org.junit.Assert.assertTrue;
 
 import java.util.List;
 
-import org.junit.After;
-import org.junit.AfterClass;
-import org.junit.Before;
-import org.junit.BeforeClass;
-import org.junit.Test;
-
 import br.com.wdc.framework.cube.UndoProbe;
 import br.com.wdc.petshop.api.customer.CustomerQuery;
+import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerSituation;
 import br.com.wdc.petshop.presentation.presenter.account.signin.SignInScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.customers.detail.CustomerDetailKeys;
@@ -32,6 +27,11 @@ import br.com.wdc.petshop.presentation.presenter.restricted.customers.list.Custo
 import br.com.wdc.petshop.presentation.presenter.restricted.customers.list.newcustomer.CustomerNewKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.customers.list.newcustomer.CustomerNewScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.dashboard.DashboardKeys;
+import org.junit.After;
+import org.junit.AfterClass;
+import org.junit.Before;
+import org.junit.BeforeClass;
+import org.junit.Test;
 
 /** The customers' section on a test host over a server of its own: the list, the registration, the record. */
 public class CustomersTest {
@@ -73,7 +73,7 @@ public class CustomersTest {
                 .size());
         assertTrue(list.total.get() > CustomerListPresenter.PAGE_SIZE);
         assertTrue(list.canCreate.get());
-        assertEquals(List.of("ACTIVE", "INACTIVE", "DEBTOR"), list.situationCounts.get()
+        assertEquals(List.of(CustomerSituation.ACTIVE, CustomerSituation.INACTIVE, CustomerSituation.DEBTOR), list.situationCounts.get()
                 .stream()
                 .map(each -> each.situation)
                 .toList());
@@ -94,19 +94,19 @@ public class CustomersTest {
         signIn("ana");
         new CustomerListKeys(this.app).flip();
         var list = list();
-        list.onSituation.run("DEBTOR");
+        list.onSituation.run(CustomerSituation.DEBTOR);
         assertEquals("customers-list?cl-situation=DEBTOR", address());
         assertTrue(list.rows.get()
                 .stream()
-                .allMatch(row -> "DEBTOR".equals(row.situation)));
+                .allMatch(row -> row.situation == CustomerSituation.DEBTOR));
         var debtors = list.total.get();
         assertEquals("the situation's count is the list's", debtors, list.situationCounts.get()
                 .stream()
-                .filter(each -> each.situation.equals("DEBTOR"))
+                .filter(each -> each.situation == CustomerSituation.DEBTOR)
                 .findFirst()
                 .orElseThrow().count);
 
-        list.onSituation.run("");
+        list.onSituation.run(null);
         list.onSort.run("balance:asc,bogus:asc");
         assertEquals("the unknown term is dropped", List.of("balance:asc"), list.sort.get());
         var rows = list.rows.get();

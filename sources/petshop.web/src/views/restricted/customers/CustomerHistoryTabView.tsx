@@ -47,7 +47,7 @@ const columns = (): GridColumn<HistoryEvent>[] => [
     id: "situation",
     header: t("customers.history.columns.situation"),
     width: "120px",
-    cell: (e) => (e.kind === "sale" ? saleStatusLabel(e.status) : visitStatusLabel(e.status)),
+    cell: (e) => (e.kind === "sale" ? saleStatusLabel(e.saleStatus) : visitStatusLabel(e.visitStatus)),
   },
   {
     id: "amount",

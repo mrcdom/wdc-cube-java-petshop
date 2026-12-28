@@ -10,7 +10,9 @@ import br.com.wdc.framework.cube.EventOf;
 import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
+import br.com.wdc.petshop.api.pet.PetStructs.AnimalSize;
 import br.com.wdc.petshop.api.pet.PetStructs.PetRow;
+import br.com.wdc.petshop.api.pet.PetStructs.Sex;
 import br.com.wdc.petshop.i18n.Message;
 
 /**
@@ -84,10 +86,10 @@ public class PetRecordScope extends Scope {
         public String breedName;
 
         /** M or F. */
-        public String sex;
+        public Sex sex;
 
         /** S, M, L or XL. */
-        public String size;
+        public AnimalSize size;
 
         /** {@code YYYY-MM-DD}; {@code null} when unknown. */
         public String birth;

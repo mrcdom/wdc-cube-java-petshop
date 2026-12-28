@@ -13,12 +13,13 @@ import br.com.wdc.framework.api.ApiTiming;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServiceFields;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServiceRow;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 
 /** Registers a service (profile MANAGER); with no color, its category's. */
 public final class ServiceCreate implements ApiAction<ServiceCreate.Outcome> {
 
     /** Who may carry it out. */
-    public static final Set<String> ROLES = ServiceStructs.WRITERS;
+    public static final Set<String> ROLES = Profile.roles(ServiceStructs.WRITERS);
 
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();

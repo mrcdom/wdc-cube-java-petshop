@@ -65,4 +65,21 @@ public class RootKeys extends CubeKeys<PetshopApplication> {
         intent().setScopeSlot(A.MODAL_SLOT, slot);
         return this;
     }
+
+    // :: A code in the address
+
+    /**
+     * The item of {@code type} named {@code text} (a parameter of the address, {@code Enum.name()} when written);
+     * {@code null} for none: an address is the user's to type.
+     */
+    public static <E extends Enum<E>> E codeOf(Class<E> type, String text) {
+        if (text == null || text.isBlank()) {
+            return null;
+        }
+        try {
+            return Enum.valueOf(type, text.strip());
+        } catch (IllegalArgumentException unknown) {
+            return null;
+        }
+    }
 }

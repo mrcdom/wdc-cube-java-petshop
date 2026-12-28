@@ -10,8 +10,10 @@ import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
 import br.com.wdc.petshop.api.service.ServiceCategoryQuery;
 import br.com.wdc.petshop.api.service.ServiceStructs.CategoryRow;
+import br.com.wdc.petshop.api.service.ServiceStructs.ServiceCategory;
 import br.com.wdc.petshop.api.user.UserQuery;
 import br.com.wdc.petshop.api.user.UserQuery.UserRow;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import br.com.wdc.petshop.api.visit.OpeningHoursQuery;
 import br.com.wdc.petshop.api.visit.OpeningHoursQuery.OpeningDay;
 import br.com.wdc.petshop.api.visit.VisitEventCreate;
@@ -20,6 +22,7 @@ import br.com.wdc.petshop.api.visit.VisitStructs;
 import br.com.wdc.petshop.api.visit.VisitStructs.VisitChanges;
 import br.com.wdc.petshop.api.visit.VisitStructs.VisitEventFields;
 import br.com.wdc.petshop.api.visit.VisitStructs.VisitRow;
+import br.com.wdc.petshop.api.visit.VisitStructs.VisitStatus;
 import br.com.wdc.petshop.api.visit.VisitUpdate;
 import br.com.wdc.petshop.i18n.Message;
 import br.com.wdc.petshop.i18n.Messages;
@@ -90,7 +93,7 @@ public class SchedulePresenter extends AbstractCubePresenter<PetshopApplication,
             var profile = this.app.getProfile();
             var role = profile == null ? null : profile.profile();
             s.canCreate.set(role != null && VisitStructs.BOOKERS.contains(role));
-            s.canFilterProfessional.set(!"GROOMER".equals(role));
+            s.canFilterProfessional.set(role != Profile.GROOMER);
         }
         // today is read on every pass: after midnight, the screen follows the new day on its next trip
         var today = LocalDate.now()
@@ -199,8 +202,8 @@ public class SchedulePresenter extends AbstractCubePresenter<PetshopApplication,
         }
     }
 
-    private void onPickKind(String kind) {
-        var chosen = ScheduleKeys.kindOf(kind);
+    private void onPickKind(ServiceCategory kind) {
+        var chosen = kind;
         if (!Objects.equals(chosen, this.scope.kind.get())) {
             this.scope.kind.set(chosen);
             ensureLoaded();
@@ -232,9 +235,10 @@ public class SchedulePresenter extends AbstractCubePresenter<PetshopApplication,
     }
 
     /** Moves the visit's status; a refusal says why, and the schedule is read again. */
-    private void onAdvance(Long visitId, String status) {
+    private void onAdvance(Long visitId, VisitStatus status) {
         var visit = visitInHand(visitId);
-        if (visit == null || status == null || !VisitStructs.NEXT.getOrDefault(visit.status(), List.of())
+        if (visit == null || status == null || !visit.status()
+                .next()
                 .contains(status)) {
             return;
         }
@@ -272,7 +276,8 @@ public class SchedulePresenter extends AbstractCubePresenter<PetshopApplication,
                 .findFirst()
                 .orElse(null);
         if (visit == null || column == null || Boolean.TRUE.equals(column.closed) || !Boolean.TRUE.equals(
-                this.scope.canCreate.get()) || !VisitStructs.movable(visit.status())) {
+                this.scope.canCreate.get()) || !visit.status()
+                .movable()) {
             return;
         }
         var start = ScheduleBoard.droppedStart(visit, LocalDate.parse(column.day), minute, column.professionalId);
@@ -350,7 +355,7 @@ public class SchedulePresenter extends AbstractCubePresenter<PetshopApplication,
                 .withTo(query.today()
                         .plusDays(1)
                         .toString())
-                .withStatuses(List.of("SCHEDULED")))
+                .withStatuses(List.of(VisitStatus.SCHEDULED)))
                 .visits();
         var hours = actions.run(new OpeningHoursQuery().withUnitId(query.unitId())
                 .withFrom(query.from()

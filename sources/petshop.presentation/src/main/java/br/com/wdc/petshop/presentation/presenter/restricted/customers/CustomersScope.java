@@ -4,6 +4,7 @@ import java.util.List;
 
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
+import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerSituation;
 
 /**
  * The section's state, which no view draws (no {@code CLASS_ID}): in props, so a failed navigation gives it back
@@ -13,7 +14,7 @@ public class CustomersScope extends Scope {
 
     public final Prop<String> search = prop();
 
-    public final Prop<String> situation = prop();
+    public final Prop<CustomerSituation> situation = prop();
 
     public final Prop<Long> unit = prop();
 

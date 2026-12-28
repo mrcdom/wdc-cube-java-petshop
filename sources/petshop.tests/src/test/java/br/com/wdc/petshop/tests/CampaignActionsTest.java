@@ -8,11 +8,6 @@ import static org.junit.Assert.assertTrue;
 
 import java.util.List;
 
-import org.junit.After;
-import org.junit.AfterClass;
-import org.junit.BeforeClass;
-import org.junit.Test;
-
 import br.com.wdc.framework.api.ActionRunner;
 import br.com.wdc.framework.api.Api;
 import br.com.wdc.framework.api.ApiError;
@@ -25,8 +20,13 @@ import br.com.wdc.petshop.api.campaign.CampaignQuery;
 import br.com.wdc.petshop.api.campaign.CampaignStructs;
 import br.com.wdc.petshop.api.campaign.CampaignStructs.Audience;
 import br.com.wdc.petshop.api.campaign.CampaignStructs.CampaignFields;
+import br.com.wdc.petshop.api.campaign.CampaignStructs.CampaignStatus;
 import br.com.wdc.petshop.api.campaign.CampaignUpdate;
 import br.com.wdc.petshop.presentation.presenter.account.signin.SignInScope;
+import org.junit.After;
+import org.junit.AfterClass;
+import org.junit.BeforeClass;
+import org.junit.Test;
 
 /** The campaigns' actions (subject {@code campaign}): the list, the save, the audience, the rules of a sent one. */
 public class CampaignActionsTest {
@@ -79,20 +79,20 @@ public class CampaignActionsTest {
                 .campaigns();
         assertFalse(all.isEmpty());
         var sent = all.stream()
-                .filter(campaign -> "SENT".equals(campaign.status()))
+                .filter(campaign -> campaign.status() == CampaignStatus.SENT)
                 .findFirst()
                 .orElseThrow();
         assertTrue(sent.recipientCount() > 0);
-        assertTrue(manager.run(new CampaignQuery().withStatus("DRAFT"))
+        assertTrue(manager.run(new CampaignQuery().withStatus(CampaignStatus.DRAFT))
                 .campaigns()
                 .stream()
-                .allMatch(campaign -> "DRAFT".equals(campaign.status())));
+                .allMatch(campaign -> campaign.status() == CampaignStatus.DRAFT));
 
         // a draft: no recipients; the e-mail sanitized
         var draft = manager.run(new CampaignCreate().withFields(new CampaignFields("Banho de verão",
                 "<p>Olá!<script>alert(1)</script></p>", DOG_OWNERS_BY_EMAIL, null, null)))
                 .campaign();
-        assertEquals("DRAFT", draft.status());
+        assertEquals(CampaignStatus.DRAFT, draft.status());
         assertEquals(0, draft.recipientCount()
                 .intValue());
         assertFalse(draft.html()
@@ -115,12 +115,12 @@ public class CampaignActionsTest {
 
         // scheduled: the recipients fixed
         var scheduled = manager.run(new CampaignUpdate().withCampaignId(draft.id())
-                .withFields(new CampaignFields("Banho de verão", draft.html(), DOG_OWNERS_BY_EMAIL, "SCHEDULED",
+                .withFields(new CampaignFields("Banho de verão", draft.html(), DOG_OWNERS_BY_EMAIL, CampaignStatus.SCHEDULED,
                         sent.banner() == null ? null
                                 : sent.banner()
                                         .id())))
                 .campaign();
-        assertEquals("SCHEDULED", scheduled.status());
+        assertEquals(CampaignStatus.SCHEDULED, scheduled.status());
         assertEquals(preview.total(), scheduled.recipientCount());
         assertEquals(manager.run(new CampaignGet().withCampaignId(draft.id()))
                 .campaign(), scheduled);
@@ -129,9 +129,9 @@ public class CampaignActionsTest {
         assertFails(CampaignStructs.Error.INVALID_TITLE, () -> manager.run(new CampaignCreate().withFields(
                 new CampaignFields("Oi", "", null, null, null))));
         assertFails(CampaignStructs.Error.INVALID_STATUS, () -> manager.run(new CampaignCreate().withFields(
-                new CampaignFields("Enviada já", "", null, "SENT", null))));
+                new CampaignFields("Enviada já", "", null, CampaignStatus.SENT, null))));
         for (var unknown : List.of(new Audience("unicorn", null, false, null), new Audience(null, 999_999L, false,
-                null), new Audience(null, null, false, "HAPPY"))) {
+                null))) {
             assertFails(CampaignStructs.Error.INVALID_AUDIENCE, () -> manager.run(new CampaignCreate().withFields(
                     new CampaignFields("Para ninguém", "", unknown, null, null))));
             assertFails(CampaignStructs.Error.INVALID_AUDIENCE, () -> manager.run(new CampaignAudienceCount()

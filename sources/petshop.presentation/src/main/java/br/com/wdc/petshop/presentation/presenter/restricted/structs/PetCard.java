@@ -3,7 +3,9 @@ package br.com.wdc.petshop.presentation.presenter.restricted.structs;
 import java.util.Objects;
 
 import br.com.wdc.framework.cube.Download;
+import br.com.wdc.petshop.api.pet.PetStructs.AnimalSize;
 import br.com.wdc.petshop.api.pet.PetStructs.PetRow;
+import br.com.wdc.petshop.api.pet.PetStructs.Sex;
 import br.com.wdc.petshop.presentation.component.picture.Pictures;
 
 /** A pet as its card (and its row of the grid) shows it: the view words the codes and the age. */
@@ -22,10 +24,10 @@ public class PetCard {
     public String breedName;
 
     /** M or F. */
-    public String sex;
+    public Sex sex;
 
     /** S, M, L or XL. */
-    public String size;
+    public AnimalSize size;
 
     /** {@code YYYY-MM-DD}; {@code null} when unknown. */
     public String birth;

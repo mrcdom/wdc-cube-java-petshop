@@ -8,10 +8,11 @@ import java.util.Map;
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
+import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
 import br.com.wdc.petshop.api.visit.VisitEventCreate;
-import br.com.wdc.petshop.api.visit.VisitStructs;
 import br.com.wdc.petshop.api.visit.VisitStructs.VisitRow;
+import br.com.wdc.petshop.api.visit.VisitStructs;
 import br.com.wdc.petshop.domain.user.User;
 import br.com.wdc.petshop.domain.visit.VisitEvent;
 import br.com.wdc.petshop.domain.visit.VisitRepository;
@@ -27,17 +28,16 @@ public final class VisitEventCreateImpl implements ApiImpl<VisitEventCreate, Vis
         var stored = new AuxVisitLookup(ambient).find(action.visitId());
         var fields = action.event();
         var asked = fields == null ? null : fields.status();
-        if (asked == null || !VisitStructs.STATUSES.contains(asked)) {
+        if (asked == null) {
             throw new ApiException(VisitStructs.Error.INVALID_STATUS);
         }
-        var current = stored.status()
-                .name();
-        if (!VisitStructs.NEXT.get(current)
+        var current = Codes.as(VisitStructs.VisitStatus.class, stored.status());
+        if (!current.next()
                 .contains(asked)) {
-            throw new ApiException(VisitStructs.Error.TRANSITION, Map.of("from", current, "to", asked));
+            throw new ApiException(VisitStructs.Error.TRANSITION, Map.of("from", current.name(), "to", asked.name()));
         }
         var note = AuxVisitFieldsReader.notes(fields.note(), VisitStructs.NOTE_MAX);
-        var status = VisitStatus.valueOf(asked);
+        var status = Codes.as(VisitStatus.class, asked);
         var events = new ArrayList<>(stored.events());
         events.add(new VisitEvent().withAt(LocalDateTime.now(context.clock())
                 .truncatedTo(ChronoUnit.MINUTES))

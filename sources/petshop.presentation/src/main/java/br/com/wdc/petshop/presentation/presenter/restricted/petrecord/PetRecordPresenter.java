@@ -15,6 +15,7 @@ import br.com.wdc.petshop.api.pet.PetGet;
 import br.com.wdc.petshop.api.pet.PetStructs;
 import br.com.wdc.petshop.api.pet.PetStructs.PetRow;
 import br.com.wdc.petshop.api.pet.PetStructs.VaccineRow;
+import br.com.wdc.petshop.api.user.UserStructs;
 import br.com.wdc.petshop.i18n.Message;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
@@ -136,9 +137,9 @@ public abstract class PetRecordPresenter extends AbstractCubePresenter<PetshopAp
     }
 
     /** The profile at hand, as the record's tabs decide what to offer. */
-    public String profile() {
+    public UserStructs.Profile profile() {
         var profile = this.app.getProfile();
-        return profile == null ? "" : profile.profile();
+        return profile == null ? null : profile.profile();
     }
 
     /** A new pet was registered: the record becomes its record, on the Photos tab (the next step), in place. */

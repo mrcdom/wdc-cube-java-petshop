@@ -8,7 +8,12 @@ import { type ChoiceOption } from './radio-group';
 import Sel from '@root/global-sel';
 
 /** Segmented toggle (Cards | Grid). */
-export function Segmented(props: { options: readonly ChoiceOption[]; value: string; onChange: (value: string) => void; ariaLabel?: string }): Element {
+export function Segmented<T extends string = string>(props: {
+  options: readonly ChoiceOption<T>[];
+  value: T;
+  onChange: (value: T) => void;
+  ariaLabel?: string;
+}): Element {
   return (
     <div class={Sel.segmented} role="radiogroup" aria-label={props.ariaLabel}>
       <For each={props.options}>

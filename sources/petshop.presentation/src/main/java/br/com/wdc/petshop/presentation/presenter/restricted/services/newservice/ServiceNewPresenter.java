@@ -10,9 +10,11 @@ import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
 import br.com.wdc.framework.cube.ScopeSlot;
+import br.com.wdc.petshop.api.pet.PetStructs.AnimalSize;
 import br.com.wdc.petshop.api.service.ServiceCategoryQuery;
 import br.com.wdc.petshop.api.service.ServiceCreate;
 import br.com.wdc.petshop.api.service.ServiceStructs.CategoryRow;
+import br.com.wdc.petshop.api.service.ServiceStructs.ServiceCategory;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServiceFields;
 import br.com.wdc.petshop.api.service.ServiceStructs.SizePrice;
 import br.com.wdc.petshop.i18n.Messages;
@@ -90,10 +92,10 @@ public class ServiceNewPresenter extends AbstractCubePresenter<PetshopApplicatio
         check();
     }
 
-    private void onCategory(String code) {
+    private void onCategory(ServiceCategory category) {
         var chosen = this.scope.categories.get()
                 .stream()
-                .filter(choice -> choice.id.equals(code))
+                .filter(choice -> choice.id == category)
                 .findFirst();
         this.scope.category.set(chosen.map(choice -> choice.id)
                 .orElse(null));
@@ -105,7 +107,7 @@ public class ServiceNewPresenter extends AbstractCubePresenter<PetshopApplicatio
         check();
     }
 
-    private void onSyncPrice(String size, String typed) {
+    private void onSyncPrice(AnimalSize size, String typed) {
         var index = ServicesPresenter.SIZES.indexOf(size);
         if (index < 0) {
             return;
@@ -172,7 +174,7 @@ public class ServiceNewPresenter extends AbstractCubePresenter<PetshopApplicatio
         var minutes = minutesOf(s.minutes.get());
         var minutesWrong = minutes == null || minutes < ServicesPresenter.MIN_MINUTES
                 || minutes > ServicesPresenter.MAX_MINUTES;
-        var wrongPrices = new ArrayList<String>();
+        var wrongPrices = new ArrayList<AnimalSize>();
         for (var i = 0; i < ServicesPresenter.SIZES.size(); i++) {
             var cents = MoneyText.centsOf(s.prices.get()
                     .get(i));

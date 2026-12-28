@@ -2,6 +2,7 @@
 import bridge from "@root/bridge"
 import type { PetCard } from "../../structs/PetCard"
 import type { ServiceChoice } from "./ServiceChoice"
+import type { Profile } from "../../../../br/com/wdc/petshop/api/user/Profile"
 import type { ProfessionalChoice } from "./ProfessionalChoice"
 import type { SlotGroup } from "./SlotGroup"
 import type { Message } from "../../../../br/com/wdc/petshop/i18n/Message"
@@ -19,7 +20,7 @@ export type ScheduleNewState = {
   pet?: number
   serviceChoices?: ServiceChoice[]
   services?: number[]
-  mixedTeams?: string[]
+  mixedTeams?: Profile[]
   date?: string
   today?: string
   professionalChoices?: ProfessionalChoice[]

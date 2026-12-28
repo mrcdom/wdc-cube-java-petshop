@@ -4,10 +4,12 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 import br.com.wdc.framework.domain.projection.ProjectionValues;
+import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.sale.SaleStructs.Payment;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleDetail;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleItemDetail;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleSummary;
+import br.com.wdc.petshop.api.sale.SaleStructs;
 import br.com.wdc.petshop.domain.product.Product;
 import br.com.wdc.petshop.domain.sale.Sale;
 import br.com.wdc.petshop.domain.sale.SaleItem;
@@ -59,17 +61,15 @@ final class AuxSaleRows {
                 sale.customer() == null ? ""
                         : text(sale.customer()
                                 .name()),
-                sale.status()
-                        .name(),
+                Codes.as(SaleStructs.SaleStatus.class, sale.status()),
                 sale.total(), sale.at() == null ? "" : MINUTE.format(sale.at()), sale.itemCount() == null ? 0
                         : sale.itemCount(),
                 payments.stream()
-                        .map(payment -> new Payment(payment.method()
-                                .name(), payment.amount(), payment.installments()))
+                        .map(payment -> new Payment(Codes.as(SaleStructs.PaymentMethod.class, payment.method()),
+                                payment.amount(), payment.installments()))
                         .toList(),
                 payments.stream()
-                        .map(payment -> payment.method()
-                                .name())
+                        .map(payment -> Codes.as(SaleStructs.PaymentMethod.class, payment.method()))
                         .distinct()
                         .toList());
     }
@@ -77,8 +77,8 @@ final class AuxSaleRows {
     static SaleDetail detailOf(Sale sale) {
         var items = sale.items() == null ? List.<SaleItem>of() : sale.items();
         return new SaleDetail(summaryOf(sale), items.stream()
-                .map(item -> new SaleItemDetail(item.kind()
-                        .name(), item.refId(), nameOf(item), item.quantity(), item.price(), item.discount(),
+                .map(item -> new SaleItemDetail(Codes.as(SaleStructs.SaleItemKind.class, item.kind()), item
+                        .refId(), nameOf(item), item.quantity(), item.price(), item.discount(),
                         item
                                 .price() * item.quantity() - item.discount()))
                 .toList());

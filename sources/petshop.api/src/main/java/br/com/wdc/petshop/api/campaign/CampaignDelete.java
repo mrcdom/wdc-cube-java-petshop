@@ -12,12 +12,13 @@ import br.com.wdc.framework.api.ApiReply;
 import br.com.wdc.framework.api.ApiTiming;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.ParamType;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 
 /** Deletes a campaign not sent (profile MANAGER), with its recipients. */
 public final class CampaignDelete implements ApiAction<CampaignDelete.Outcome> {
 
     /** Who may carry it out. */
-    public static final Set<String> ROLES = CampaignStructs.WRITERS;
+    public static final Set<String> ROLES = Profile.roles(CampaignStructs.WRITERS);
 
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();

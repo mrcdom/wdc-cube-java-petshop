@@ -10,6 +10,9 @@ import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.cash.CashStructs.CashSummary;
 import br.com.wdc.petshop.api.cash.CashStructs.MethodTotal;
 import br.com.wdc.petshop.api.cash.CashStructs.Movement;
+import br.com.wdc.petshop.api.cash.CashStructs;
+import br.com.wdc.petshop.api.impl.Codes;
+import br.com.wdc.petshop.api.sale.SaleStructs;
 import br.com.wdc.petshop.domain.cashregister.CashMovement;
 import br.com.wdc.petshop.domain.cashregister.CashMovementKind;
 import br.com.wdc.petshop.domain.cashregister.CashRegister;
@@ -95,16 +98,16 @@ final class AuxCashRows {
                 register.date()
                         .toString(),
                 register.opening(), movements.stream()
-                        .map(movement -> new Movement(movement.kind()
-                                .name(), movement.amount(),
+                        .map(movement -> new Movement(Codes.as(CashStructs.CashMovementKind.class, movement
+                                .kind()), movement.amount(),
                                 movement.at() == null ? ""
                                         : MINUTE.format(movement.at()),
                                 movement.note() == null ? "" : movement.note()))
                         .toList(),
                 register.closing(), register.difference(), sales.size(), byMethod.entrySet()
                         .stream()
-                        .map(entry -> new MethodTotal(entry.getKey()
-                                .name(), entry.getValue()))
+                        .map(entry -> new MethodTotal(Codes.as(SaleStructs.PaymentMethod.class, entry.getKey()),
+                                entry.getValue()))
                         .toList(),
                 cashIn, ExpectedCash.of(register, cashIn));
     }

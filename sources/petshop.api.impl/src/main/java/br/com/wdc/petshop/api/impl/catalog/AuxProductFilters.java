@@ -4,8 +4,9 @@ import java.util.List;
 import java.util.Set;
 
 import br.com.wdc.framework.api.ApiException;
-import br.com.wdc.framework.domain.exception.InvalidRequestException;
+import br.com.wdc.petshop.api.catalog.CatalogStructs.StockFilter;
 import br.com.wdc.petshop.api.catalog.CatalogStructs;
+import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.domain.product.ProductCriteria;
 import br.com.wdc.petshop.domain.stocklevel.StockStatus;
 
@@ -21,7 +22,7 @@ final class AuxProductFilters {
     }
 
     /** What the list's actions filter by. */
-    record Filters(Long categoryId, List<String> tags, Integer priceMin, Integer priceMax, String stock, Boolean active,
+    record Filters(Long categoryId, List<String> tags, Integer priceMin, Integer priceMax, StockFilter stock, Boolean active,
             Long supplierId, String search, String name, String sku) {
 
         Filters withoutCategory() {
@@ -46,11 +47,7 @@ final class AuxProductFilters {
         if (filters.priceMin() != null && filters.priceMax() != null && filters.priceMin() > filters.priceMax()) {
             throw new ApiException(CatalogStructs.Error.PRICE_RANGE);
         }
-        var stock = filters.stock() == null || filters.stock()
-                .isEmpty() ? null : filters.stock();
-        if (stock != null && !CatalogStructs.STOCK_FILTERS.contains(stock)) {
-            throw new InvalidRequestException("stock: OK, LOW, OUT_OF_STOCK or ALERT");
-        }
+        var stock = filters.stock();
         var criteria = new ProductCriteria().withSearch(blankless(filters.search()))
                 .withSupplierId(filters.supplierId())
                 .withActive(filters.active())
@@ -70,10 +67,10 @@ final class AuxProductFilters {
             criteria.price()
                     .between(filters.priceMin(), filters.priceMax());
         }
-        if ("ALERT".equals(stock)) {
+        if (stock == StockFilter.ALERT) {
             criteria.withAlert(Boolean.TRUE);
         } else if (stock != null) {
-            criteria.withStockStatus(StockStatus.valueOf(stock));
+            criteria.withStockStatus(Codes.as(StockStatus.class, stock));
         }
         return criteria;
     }

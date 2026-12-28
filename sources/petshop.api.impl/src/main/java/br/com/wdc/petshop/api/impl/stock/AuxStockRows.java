@@ -4,9 +4,12 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
 import br.com.wdc.framework.domain.projection.ProjectionValues;
+import br.com.wdc.petshop.api.catalog.CatalogStructs;
+import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.stock.StockStructs.LevelRow;
 import br.com.wdc.petshop.api.stock.StockStructs.MovementRow;
 import br.com.wdc.petshop.api.stock.StockStructs.StockRow;
+import br.com.wdc.petshop.api.stock.StockStructs;
 import br.com.wdc.petshop.domain.category.Category;
 import br.com.wdc.petshop.domain.product.Product;
 import br.com.wdc.petshop.domain.stocklevel.StockLevel;
@@ -61,9 +64,8 @@ final class AuxStockRows {
                 product.supplier() == null ? ""
                         : text(product.supplier()
                                 .name()),
-                cost, product.price() == null ? 0 : product.price(), Math.max(0, level.quantity()) * cost, StockStatus
-                        .of(level.quantity(), level.minimum())
-                        .name());
+                cost, product.price() == null ? 0 : product.price(), Math.max(0, level.quantity()) * cost, Codes.as(
+                        CatalogStructs.StockStatus.class, StockStatus.of(level.quantity(), level.minimum())));
     }
 
     static LevelRow levelOf(StockLevel level, long productId, long unitId) {
@@ -76,8 +78,7 @@ final class AuxStockRows {
                 .id(),
                 movement.unit()
                         .id(),
-                movement.kind()
-                        .name(),
+                Codes.as(StockStructs.StockMovementKind.class, movement.kind()),
                 movement.quantity(), movement.at() == null ? "" : MINUTE.format(movement.at()), movement
                         .user() == null ? null
                                 : movement.user()

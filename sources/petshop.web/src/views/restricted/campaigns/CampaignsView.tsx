@@ -7,13 +7,14 @@ import { formatNumber } from "@root/format"
 import { t, tm } from "@root/i18n"
 import { STATUS_TONES, describeAudience, statusLabel } from "./labels"
 import Sel from "./campaigns-sel"
+import { CampaignStatus } from "@root/generated/contract/br/com/wdc/petshop/api/campaign/CampaignStatus"
 
 export type CampaignsEvents = Pick<CampaignsEmitter, "onFilter" | "onNew" | "onOpen" | "onRetry">
 
 /** Every status: the filter's first option. */
-const ALL = "*"
+const ALL = "*" as const
 
-const FILTERS = ["DRAFT", "SCHEDULED", "SENT"]
+const FILTERS = Object.values(CampaignStatus)
 
 export function CampaignsScreen(props: { scope: CampaignsState; send: CampaignsEvents }): Element {
   const s = props.scope
@@ -38,7 +39,7 @@ export function CampaignsScreen(props: { scope: CampaignsState; send: CampaignsE
             ...FILTERS.map((status) => ({ value: status, label: t(`campaigns.statusFilter.${status.toLowerCase()}` as never) })),
           ]}
           value={s.status ?? ALL}
-          onChange={(value) => send.onFilter(value === ALL ? "" : value)}
+          onChange={(value) => send.onFilter(value === ALL ? null : value)}
         />
       </div>
       <Show when={s.error}>

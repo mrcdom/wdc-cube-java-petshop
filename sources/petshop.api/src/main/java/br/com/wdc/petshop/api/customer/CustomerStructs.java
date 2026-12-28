@@ -6,8 +6,10 @@ import java.util.Set;
 import br.com.wdc.framework.api.ApiError;
 import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.JsonCodec;
+import br.com.wdc.framework.api.ParamType;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
@@ -17,12 +19,30 @@ import io.swagger.v3.oas.annotations.media.Schema;
 public final class CustomerStructs {
 
     /** Who registers and changes customers. */
-    public static final Set<String> WRITERS = Set.of("MANAGER", "RECEPTIONIST", "CASHIER");
+    public static final Set<Profile> WRITERS = Set.of(Profile.MANAGER, Profile.RECEPTIONIST, Profile.CASHIER);
 
     /** Who deletes customers. */
-    public static final Set<String> DELETERS = Set.of("MANAGER", "RECEPTIONIST");
+    public static final Set<Profile> DELETERS = Set.of(Profile.MANAGER, Profile.RECEPTIONIST);
 
     private CustomerStructs() {
+    }
+
+    /** Where a customer stands on a day. */
+    @Schema(description = "Where a customer stands on a day")
+    public enum CustomerSituation {
+
+        /** A visit, a sale or the registration in the last days. */
+        ACTIVE,
+
+        /** None of them in the last days. */
+        INACTIVE,
+
+        /** A negative balance. */
+        DEBTOR;
+
+        public static final JsonCodec<CustomerSituation> CODEC = Codecs.enumOf(CustomerSituation::valueOf);
+
+        public static final ParamType<CustomerSituation> PARAM = ParamType.enumOf(values(), CustomerSituation::valueOf);
     }
 
     /** The failures of the subject {@code customer}. */
@@ -106,7 +126,7 @@ public final class CustomerStructs {
      * @param unitId the unit they are registered at
      * @param unitName the unit's name
      * @param petCount how many pets they have
-     * @param situation aCTIVE, INACTIVE or DEBTOR, today
+     * @param situation where they stand today
      */
     @Schema(description = "A customer, with their unit's name, their pet count and their situation today")
     public record CustomerRow(
@@ -124,7 +144,7 @@ public final class CustomerStructs {
             @Schema(description = "The unit they are registered at") Long unitId,
             @Schema(description = "The unit's name") String unitName,
             @Schema(description = "How many pets they have") Integer petCount,
-            @Schema(description = "ACTIVE, INACTIVE or DEBTOR, today") String situation) {
+            @Schema(description = "Where they stand today") CustomerSituation situation) {
 
         public static final JsonCodec<CustomerRow> CODEC = new JsonCodec<>() {
             @Override
@@ -163,7 +183,7 @@ public final class CustomerStructs {
                 out.name("petCount");
                 Codecs.INT.write(out, value.petCount);
                 out.name("situation");
-                Codecs.STRING.write(out, value.situation);
+                CustomerSituation.CODEC.write(out, value.situation);
                 out.endObject();
             }
 
@@ -186,7 +206,7 @@ public final class CustomerStructs {
                 Long unitId = null;
                 String unitName = null;
                 Integer petCount = null;
-                String situation = null;
+                CustomerSituation situation = null;
                 in.beginObject();
                 while (in.hasNext()) {
                     switch (in.nextName()) {
@@ -204,7 +224,7 @@ public final class CustomerStructs {
                     case "unitId" -> unitId = Codecs.LONG.read(in);
                     case "unitName" -> unitName = Codecs.STRING.read(in);
                     case "petCount" -> petCount = Codecs.INT.read(in);
-                    case "situation" -> situation = Codecs.STRING.read(in);
+                    case "situation" -> situation = CustomerSituation.CODEC.read(in);
                     default -> in.skipValue();
                     }
                 }

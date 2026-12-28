@@ -11,6 +11,8 @@ import br.com.wdc.framework.cube.Delivery;
 import br.com.wdc.petshop.api.customer.CustomerHistoryGet;
 import br.com.wdc.petshop.api.customer.CustomerHistoryGet.CustomerHistory;
 import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerRow;
+import br.com.wdc.petshop.api.sale.SaleStructs.SaleStatus;
+import br.com.wdc.petshop.api.visit.VisitStructs.VisitStatus;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
@@ -68,14 +70,14 @@ public class CustomerHistoryTabPresenter
         s.events.set(eventsOf(history));
         s.spent.set(history.sales()
                 .stream()
-                .filter(sale -> "PAID".equals(sale.status()))
+                .filter(sale -> sale.status() == SaleStatus.PAID)
                 .mapToInt(sale -> sale.total())
                 .sum());
         var now = LocalDateTime.now(this.app.clock())
                 .format(MINUTE);
         var done = history.visits()
                 .stream()
-                .filter(visit -> !"CANCELLED".equals(visit.status()) && visit.start()
+                .filter(visit -> visit.status() != VisitStatus.CANCELLED && visit.start()
                         .compareTo(now) <= 0)
                 .toList();
         s.visitCount.set(done.size());
@@ -97,11 +99,11 @@ public class CustomerHistoryTabPresenter
         var events = new ArrayList<HistoryEvent>();
         for (var visit : history.visits()) {
             events.add(new HistoryEvent("a" + visit.id(), visit.start(), "visit", visit.petName(), visit
-                    .serviceNames(), visit.professionalName(), 0, List.of(), visit.status(), visit.price()));
+                    .serviceNames(), visit.professionalName(), 0, List.of(), visit.status(), null, visit.price()));
         }
         for (var sale : history.sales()) {
             events.add(new HistoryEvent("v" + sale.id(), sale.at(), "sale", "", List.of(), "", sale.itemCount(), sale
-                    .methods(), sale.status(), sale.total()));
+                    .methods(), null, sale.status(), sale.total()));
         }
         // stable: each list comes in its own order already
         events.sort(Comparator.comparing((HistoryEvent event) -> event.at)

@@ -14,6 +14,7 @@ import { t, tm, type MessageKey } from "@root/i18n"
 import { segmentOf } from "../customers/labels"
 import Sel from "./categories-sel"
 import ProductsSel from "./products-sel"
+import { MenuOption } from "@root/generated/contract/presenter/restricted/products/categories/MenuOption"
 
 export type ProductCategoriesEvents = Pick<
   ProductCategoriesEmitter,
@@ -40,7 +41,7 @@ export type ProductCategoriesEvents = Pick<
 const VIEWS = ["branch", "all"]
 
 /** A concept's menu: the options the presentation takes. */
-const MENU = ["FOCUS", "ADD_CHILD", "PRODUCTS", "DELETE"]
+const MENU = Object.values(MenuOption)
 
 /** A line's kind: CONTAINS, IS_A or COMPATIBLE_WITH. */
 export const kindLabel = (kind: string | undefined) =>
@@ -186,11 +187,12 @@ export function ProductCategoriesScreen(props: { scope: ProductCategoriesState; 
               label: t(`products.categories.menu.${segmentOf(code)}` as MessageKey),
               danger: code === "DELETE",
             }))}
-            onSelect={(id) => send.onMenu("FOCUS", id)}
+            onSelect={(id) => send.onMenu(MenuOption.FOCUS, id)}
             onMove={(id, x, y) => send.onMoveConcept(id, Math.round(x), Math.round(y))}
             onConnect={(from, to) => send.onConnect(from, to)}
             onRename={(id, value) => send.onRename(id, value)}
-            onMenu={(code, id) => send.onMenu(code, id)}
+            // the editor hands back the code of the option chosen: one of MENU's
+            onMenu={(code, id) => send.onMenu(code as MenuOption, id)}
           />
         </div>
 
@@ -236,7 +238,7 @@ export function ProductCategoriesScreen(props: { scope: ProductCategoriesState; 
                               type="button"
                               class={Sel.chipRemove}
                               aria-label={t("products.categories.removeRelation", { label })}
-                              onClick={() => send.onRemoveRelation(relation.kind ?? "", relation.targetId ?? 0)}
+                              onClick={() => send.onRemoveRelation(relation.kind ?? null, relation.targetId ?? 0)}
                             >
                               ×
                             </button>

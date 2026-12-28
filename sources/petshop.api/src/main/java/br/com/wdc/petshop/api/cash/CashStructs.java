@@ -6,8 +6,11 @@ import java.util.Set;
 import br.com.wdc.framework.api.ApiError;
 import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.JsonCodec;
+import br.com.wdc.framework.api.ParamType;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
+import br.com.wdc.petshop.api.sale.SaleStructs.PaymentMethod;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
@@ -17,12 +20,24 @@ import io.swagger.v3.oas.annotations.media.Schema;
 public final class CashStructs {
 
     /** Who opens, moves and closes the registers. */
-    public static final Set<String> OPERATORS = Set.of("MANAGER", "CASHIER");
-
-    /** The movements' kinds. */
-    public static final List<String> MOVEMENT_KINDS = List.of("WITHDRAWAL", "TOP_UP");
+    public static final Set<Profile> OPERATORS = Set.of(Profile.MANAGER, Profile.CASHIER);
 
     private CashStructs() {
+    }
+
+    /** Money put into or taken from a register. */
+    @Schema(description = "Money put into or taken from a register")
+    public enum CashMovementKind {
+
+        /** Taken out. */
+        WITHDRAWAL,
+
+        /** Put in. */
+        TOP_UP;
+
+        public static final JsonCodec<CashMovementKind> CODEC = Codecs.enumOf(CashMovementKind::valueOf);
+
+        public static final ParamType<CashMovementKind> PARAM = ParamType.enumOf(values(), CashMovementKind::valueOf);
     }
 
     /** The failures of the subject {@code cash}. */
@@ -73,7 +88,6 @@ public final class CashStructs {
             return this.message;
         }
     }
-
 
     /**
      * A unit's cash register of a day, with the day's totals
@@ -187,14 +201,14 @@ public final class CashStructs {
     /**
      * A movement of a register's cash
      *
-     * @param kind WITHDRAWAL or TOP_UP
+     * @param kind taken out or put in
      * @param amount in cents
      * @param at when, YYYY-MM-DDTHH:MM
      * @param note what it was for; empty for nothing said
      */
     @Schema(description = "A movement of a register's cash")
     public record Movement(
-            @Schema(description = "WITHDRAWAL or TOP_UP") String kind,
+            @Schema(description = "Taken out or put in") CashMovementKind kind,
             @Schema(description = "In cents") Integer amount,
             @Schema(description = "When, YYYY-MM-DDTHH:MM") String at,
             @Schema(description = "What it was for; empty for nothing said") String note) {
@@ -208,7 +222,7 @@ public final class CashStructs {
                 }
                 out.beginObject();
                 out.name("kind");
-                Codecs.STRING.write(out, value.kind);
+                CashMovementKind.CODEC.write(out, value.kind);
                 out.name("amount");
                 Codecs.INT.write(out, value.amount);
                 out.name("at");
@@ -223,14 +237,14 @@ public final class CashStructs {
                 if (Codecs.isNull(in)) {
                     return null;
                 }
-                String kind = null;
+                CashMovementKind kind = null;
                 Integer amount = null;
                 String at = null;
                 String note = null;
                 in.beginObject();
                 while (in.hasNext()) {
                     switch (in.nextName()) {
-                    case "kind" -> kind = Codecs.STRING.read(in);
+                    case "kind" -> kind = CashMovementKind.CODEC.read(in);
                     case "amount" -> amount = Codecs.INT.read(in);
                     case "at" -> at = Codecs.STRING.read(in);
                     case "note" -> note = Codecs.STRING.read(in);
@@ -246,12 +260,12 @@ public final class CashStructs {
     /**
      * What a method brought in
      *
-     * @param method CASH, PIX, DEBIT, CREDIT or ON_ACCOUNT
+     * @param method the method
      * @param amount in cents
      */
     @Schema(description = "What a method brought in")
     public record MethodTotal(
-            @Schema(description = "CASH, PIX, DEBIT, CREDIT or ON_ACCOUNT") String method,
+            @Schema(description = "The method") PaymentMethod method,
             @Schema(description = "In cents") Integer amount) {
 
         public static final JsonCodec<MethodTotal> CODEC = new JsonCodec<>() {
@@ -263,7 +277,7 @@ public final class CashStructs {
                 }
                 out.beginObject();
                 out.name("method");
-                Codecs.STRING.write(out, value.method);
+                PaymentMethod.CODEC.write(out, value.method);
                 out.name("amount");
                 Codecs.INT.write(out, value.amount);
                 out.endObject();
@@ -274,12 +288,12 @@ public final class CashStructs {
                 if (Codecs.isNull(in)) {
                     return null;
                 }
-                String method = null;
+                PaymentMethod method = null;
                 Integer amount = null;
                 in.beginObject();
                 while (in.hasNext()) {
                     switch (in.nextName()) {
-                    case "method" -> method = Codecs.STRING.read(in);
+                    case "method" -> method = PaymentMethod.CODEC.read(in);
                     case "amount" -> amount = Codecs.INT.read(in);
                     default -> in.skipValue();
                     }

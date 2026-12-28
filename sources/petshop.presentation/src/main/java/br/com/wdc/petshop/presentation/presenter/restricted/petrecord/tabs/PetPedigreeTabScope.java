@@ -10,6 +10,7 @@ import br.com.wdc.framework.cube.EventOf;
 import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
+import br.com.wdc.petshop.api.pet.PetStructs.Sex;
 import br.com.wdc.petshop.i18n.Message;
 
 /** The pet record's Pedigree tab: the pet and its ancestors up to the great-grandparents, and its offspring. */
@@ -52,7 +53,7 @@ public class PetPedigreeTabScope extends Scope {
         public String birth;
 
         /** M or F. */
-        public String sex;
+        public Sex sex;
 
         public Download picture;
 
@@ -84,7 +85,7 @@ public class PetPedigreeTabScope extends Scope {
 
         public String name;
 
-        public String sex;
+        public Sex sex;
 
         public String birth;
 

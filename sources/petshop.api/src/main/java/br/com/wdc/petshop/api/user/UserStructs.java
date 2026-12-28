@@ -1,11 +1,15 @@
 package br.com.wdc.petshop.api.user;
 
+import java.util.Collection;
+import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
 import br.com.wdc.framework.api.ApiError;
 import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.JsonCodec;
+import br.com.wdc.framework.api.ParamType;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -17,13 +21,48 @@ import io.swagger.v3.oas.annotations.media.Schema;
 public final class UserStructs {
 
     /** Who registers and deletes users. */
-    public static final Set<String> WRITERS = Set.of("MANAGER");
-
-    /** The profiles. */
-    public static final List<String> PROFILES = List.of("MANAGER", "RECEPTIONIST", "VETERINARIAN", "GROOMER",
-            "CASHIER");
+    public static final Set<Profile> WRITERS = Set.of(Profile.MANAGER);
 
     private UserStructs() {
+    }
+
+    /** What a user does, which says what they may do. */
+    @Schema(description = "What a user does, which says what they may do")
+    public enum Profile {
+
+        /** Runs the units. */
+        MANAGER,
+
+        /** At the front desk. */
+        RECEPTIONIST,
+
+        /** Sees the animals. */
+        VETERINARIAN,
+
+        /** Bathes and grooms them. */
+        GROOMER,
+
+        /** At the register. */
+        CASHIER;
+
+        public static final JsonCodec<Profile> CODEC = Codecs.enumOf(Profile::valueOf);
+
+        public static final ParamType<Profile> PARAM = ParamType.enumOf(values(), Profile::valueOf);
+
+        /** The names the framework's security knows the profiles by: an action's roles, a signed-in user's. */
+        public static Set<String> roles(Set<Profile> profiles) {
+            var roles = new LinkedHashSet<String>();
+            for (var profile : profiles) {
+                roles.add(profile.name());
+            }
+            return Collections.unmodifiableSet(roles);
+        }
+
+        /** Whether a user who holds these roles (the framework's names) has one of the profiles. */
+        public static boolean holds(Collection<String> roles, Set<Profile> profiles) {
+            return roles != null && profiles.stream()
+                    .anyMatch(profile -> roles.contains(profile.name()));
+        }
     }
 
     /** The failures of the subject {@code user}. */
@@ -87,13 +126,12 @@ public final class UserStructs {
         }
     }
 
-
     /**
      * What a user's save writes
      *
      * @param name their name, 3 to 60 letters
      * @param login what they sign in with, 3 to 20 of a-z, 0-9, . _ -: a new user's only
-     * @param profile MANAGER, RECEPTIONIST, VETERINARIAN, GROOMER or CASHIER
+     * @param profile what they do
      * @param unitIds the units they work in: at least one
      * @param password A new password, 6 to 64 letters; null keeps it (a new user's, the demonstration's)
      */
@@ -102,7 +140,7 @@ public final class UserStructs {
             @Schema(description = "Their name, 3 to 60 letters") String name,
             @Schema(description = "What they sign in with, 3 to 20 of a-z, 0-9, . _ -: a new user's only")
                     String login,
-            @Schema(description = "MANAGER, RECEPTIONIST, VETERINARIAN, GROOMER or CASHIER") String profile,
+            @Schema(description = "What they do") Profile profile,
             @Schema(description = "The units they work in: at least one") List<Long> unitIds,
             @Schema(description = "A new password, 6 to 64 letters; null keeps it (a new user's, the demonstration's)")
                     String password) {
@@ -120,7 +158,7 @@ public final class UserStructs {
                 out.name("login");
                 Codecs.STRING.write(out, value.login);
                 out.name("profile");
-                Codecs.STRING.write(out, value.profile);
+                Profile.CODEC.write(out, value.profile);
                 out.name("unitIds");
                 Codecs.listOf(Codecs.LONG).write(out, value.unitIds);
                 out.name("password");
@@ -135,7 +173,7 @@ public final class UserStructs {
                 }
                 String name = null;
                 String login = null;
-                String profile = null;
+                Profile profile = null;
                 List<Long> unitIds = List.of();
                 String password = null;
                 in.beginObject();
@@ -143,7 +181,7 @@ public final class UserStructs {
                     switch (in.nextName()) {
                     case "name" -> name = Codecs.STRING.read(in);
                     case "login" -> login = Codecs.STRING.read(in);
-                    case "profile" -> profile = Codecs.STRING.read(in);
+                    case "profile" -> profile = Profile.CODEC.read(in);
                     case "unitIds" -> unitIds = Codecs.listOf(Codecs.LONG).read(in);
                     case "password" -> password = Codecs.STRING.read(in);
                     default -> in.skipValue();

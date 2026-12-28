@@ -6,8 +6,11 @@ import java.util.Set;
 import br.com.wdc.framework.api.ApiError;
 import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.JsonCodec;
+import br.com.wdc.framework.api.ParamType;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
+import br.com.wdc.petshop.api.pet.PetStructs.AnimalSize;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
@@ -16,22 +19,16 @@ import io.swagger.v3.oas.annotations.media.Schema;
 public final class SaleStructs {
 
     /** Who sells: opens, changes, pays and cancels drafts. */
-    public static final Set<String> SELLERS = Set.of("MANAGER", "RECEPTIONIST", "CASHIER");
+    public static final Set<Profile> SELLERS = Set.of(Profile.MANAGER, Profile.RECEPTIONIST, Profile.CASHIER);
 
     /** Who cancels sales: a draft; a paid sale only {@link #REFUNDERS}. */
-    public static final Set<String> CANCELLERS = SELLERS;
+    public static final Set<Profile> CANCELLERS = SELLERS;
 
     /** Who refunds a paid sale. */
-    public static final Set<String> REFUNDERS = Set.of("MANAGER");
+    public static final Set<Profile> REFUNDERS = Set.of(Profile.MANAGER);
 
     /** The periods a query ends today with. */
     public static final List<String> PERIODS = List.of("today", "7d", "30d", "month", "90d", "6m");
-
-    /** The payment methods. */
-    public static final List<String> METHODS = List.of("CASH", "PIX", "DEBIT", "CREDIT", "ON_ACCOUNT");
-
-    /** The statuses. */
-    public static final List<String> STATUSES = List.of("DRAFT", "PAID", "CANCELLED");
 
     /** The fields the sales sort by. */
     public static final List<String> SORT_FIELDS = List.of("id", "at", "total", "sellerName", "customerName",
@@ -39,6 +36,63 @@ public final class SaleStructs {
             "itemCount", "status");
 
     private SaleStructs() {
+    }
+
+    /** What a sale's item is. */
+    @Schema(description = "What a sale's item is")
+    public enum SaleItemKind {
+
+        /** A product. */
+        PRODUCT,
+
+        /** A service. */
+        SERVICE;
+
+        public static final JsonCodec<SaleItemKind> CODEC = Codecs.enumOf(SaleItemKind::valueOf);
+
+        public static final ParamType<SaleItemKind> PARAM = ParamType.enumOf(values(), SaleItemKind::valueOf);
+    }
+
+    /** How a sale is paid. */
+    @Schema(description = "How a sale is paid")
+    public enum PaymentMethod {
+
+        /** In cash. */
+        CASH,
+
+        /** By Pix. */
+        PIX,
+
+        /** By debit card. */
+        DEBIT,
+
+        /** By credit card, in installments. */
+        CREDIT,
+
+        /** On the customer's account. */
+        ON_ACCOUNT;
+
+        public static final JsonCodec<PaymentMethod> CODEC = Codecs.enumOf(PaymentMethod::valueOf);
+
+        public static final ParamType<PaymentMethod> PARAM = ParamType.enumOf(values(), PaymentMethod::valueOf);
+    }
+
+    /** Where a sale is. */
+    @Schema(description = "Where a sale is")
+    public enum SaleStatus {
+
+        /** At the counter, not paid. */
+        DRAFT,
+
+        /** Paid. */
+        PAID,
+
+        /** A draft discarded, or a paid sale refunded. */
+        CANCELLED;
+
+        public static final JsonCodec<SaleStatus> CODEC = Codecs.enumOf(SaleStatus::valueOf);
+
+        public static final ParamType<SaleStatus> PARAM = ParamType.enumOf(values(), SaleStatus::valueOf);
     }
 
     /** The failures of the subject {@code sale}. */
@@ -123,7 +177,6 @@ public final class SaleStructs {
         }
     }
 
-
     /**
      * A sale, with its seller's, customer's and unit's names
      *
@@ -134,7 +187,7 @@ public final class SaleStructs {
      * @param sellerName its seller's name
      * @param customerId its customer; null for none
      * @param customerName its customer's name; empty for none
-     * @param status DRAFT, PAID or CANCELLED
+     * @param status where it is
      * @param total the total, in cents
      * @param at when it was made, YYYY-MM-DDTHH:MM
      * @param itemCount the sum of its items' quantities
@@ -150,12 +203,12 @@ public final class SaleStructs {
             @Schema(description = "Its seller's name") String sellerName,
             @Schema(description = "Its customer; null for none") Long customerId,
             @Schema(description = "Its customer's name; empty for none") String customerName,
-            @Schema(description = "DRAFT, PAID or CANCELLED") String status,
+            @Schema(description = "Where it is") SaleStatus status,
             @Schema(description = "The total, in cents") Integer total,
             @Schema(description = "When it was made, YYYY-MM-DDTHH:MM") String at,
             @Schema(description = "The sum of its items' quantities") Integer itemCount,
             @Schema(description = "Its payments, in their order") List<Payment> payments,
-            @Schema(description = "The methods used, each once") List<String> methods) {
+            @Schema(description = "The methods used, each once") List<PaymentMethod> methods) {
 
         public static final JsonCodec<SaleSummary> CODEC = new JsonCodec<>() {
             @Override
@@ -180,7 +233,7 @@ public final class SaleStructs {
                 out.name("customerName");
                 Codecs.STRING.write(out, value.customerName);
                 out.name("status");
-                Codecs.STRING.write(out, value.status);
+                SaleStatus.CODEC.write(out, value.status);
                 out.name("total");
                 Codecs.INT.write(out, value.total);
                 out.name("at");
@@ -190,7 +243,7 @@ public final class SaleStructs {
                 out.name("payments");
                 Codecs.listOf(Payment.CODEC).write(out, value.payments);
                 out.name("methods");
-                Codecs.listOf(Codecs.STRING).write(out, value.methods);
+                Codecs.listOf(PaymentMethod.CODEC).write(out, value.methods);
                 out.endObject();
             }
 
@@ -206,12 +259,12 @@ public final class SaleStructs {
                 String sellerName = null;
                 Long customerId = null;
                 String customerName = null;
-                String status = null;
+                SaleStatus status = null;
                 Integer total = null;
                 String at = null;
                 Integer itemCount = null;
                 List<Payment> payments = List.of();
-                List<String> methods = List.of();
+                List<PaymentMethod> methods = List.of();
                 in.beginObject();
                 while (in.hasNext()) {
                     switch (in.nextName()) {
@@ -222,12 +275,12 @@ public final class SaleStructs {
                     case "sellerName" -> sellerName = Codecs.STRING.read(in);
                     case "customerId" -> customerId = Codecs.LONG.read(in);
                     case "customerName" -> customerName = Codecs.STRING.read(in);
-                    case "status" -> status = Codecs.STRING.read(in);
+                    case "status" -> status = SaleStatus.CODEC.read(in);
                     case "total" -> total = Codecs.INT.read(in);
                     case "at" -> at = Codecs.STRING.read(in);
                     case "itemCount" -> itemCount = Codecs.INT.read(in);
                     case "payments" -> payments = Codecs.listOf(Payment.CODEC).read(in);
-                    case "methods" -> methods = Codecs.listOf(Codecs.STRING).read(in);
+                    case "methods" -> methods = Codecs.listOf(PaymentMethod.CODEC).read(in);
                     default -> in.skipValue();
                     }
                 }
@@ -241,13 +294,13 @@ public final class SaleStructs {
     /**
      * A payment of a sale
      *
-     * @param method CASH, PIX, DEBIT, CREDIT or ON_ACCOUNT
+     * @param method the method
      * @param amount the amount, in cents
      * @param installments in how many installments
      */
     @Schema(description = "A payment of a sale")
     public record Payment(
-            @Schema(description = "CASH, PIX, DEBIT, CREDIT or ON_ACCOUNT") String method,
+            @Schema(description = "The method") PaymentMethod method,
             @Schema(description = "The amount, in cents") Integer amount,
             @Schema(description = "In how many installments") Integer installments) {
 
@@ -260,7 +313,7 @@ public final class SaleStructs {
                 }
                 out.beginObject();
                 out.name("method");
-                Codecs.STRING.write(out, value.method);
+                PaymentMethod.CODEC.write(out, value.method);
                 out.name("amount");
                 Codecs.INT.write(out, value.amount);
                 out.name("installments");
@@ -273,13 +326,13 @@ public final class SaleStructs {
                 if (Codecs.isNull(in)) {
                     return null;
                 }
-                String method = null;
+                PaymentMethod method = null;
                 Integer amount = null;
                 Integer installments = null;
                 in.beginObject();
                 while (in.hasNext()) {
                     switch (in.nextName()) {
-                    case "method" -> method = Codecs.STRING.read(in);
+                    case "method" -> method = PaymentMethod.CODEC.read(in);
                     case "amount" -> amount = Codecs.INT.read(in);
                     case "installments" -> installments = Codecs.INT.read(in);
                     default -> in.skipValue();
@@ -341,7 +394,7 @@ public final class SaleStructs {
     /**
      * An item of a sale
      *
-     * @param kind PRODUCT or SERVICE
+     * @param kind what it is
      * @param refId the product or the service
      * @param name its name, in the request's language
      * @param quantity how many
@@ -351,7 +404,7 @@ public final class SaleStructs {
      */
     @Schema(description = "An item of a sale")
     public record SaleItemDetail(
-            @Schema(description = "PRODUCT or SERVICE") String kind,
+            @Schema(description = "What it is") SaleItemKind kind,
             @Schema(description = "The product or the service") Long refId,
             @Schema(description = "Its name, in the request's language") String name,
             @Schema(description = "How many") Integer quantity,
@@ -368,7 +421,7 @@ public final class SaleStructs {
                 }
                 out.beginObject();
                 out.name("kind");
-                Codecs.STRING.write(out, value.kind);
+                SaleItemKind.CODEC.write(out, value.kind);
                 out.name("refId");
                 Codecs.LONG.write(out, value.refId);
                 out.name("name");
@@ -389,7 +442,7 @@ public final class SaleStructs {
                 if (Codecs.isNull(in)) {
                     return null;
                 }
-                String kind = null;
+                SaleItemKind kind = null;
                 Long refId = null;
                 String name = null;
                 Integer quantity = null;
@@ -399,7 +452,7 @@ public final class SaleStructs {
                 in.beginObject();
                 while (in.hasNext()) {
                     switch (in.nextName()) {
-                    case "kind" -> kind = Codecs.STRING.read(in);
+                    case "kind" -> kind = SaleItemKind.CODEC.read(in);
                     case "refId" -> refId = Codecs.LONG.read(in);
                     case "name" -> name = Codecs.STRING.read(in);
                     case "quantity" -> quantity = Codecs.INT.read(in);
@@ -418,20 +471,20 @@ public final class SaleStructs {
     /**
      * An item a draft writes: its price is the catalog's
      *
-     * @param kind PRODUCT or SERVICE
+     * @param kind what it is
      * @param refId the product or the service
      * @param quantity how many, 1 to 999
      * @param discount the discount, in cents; null: none
-     * @param size A service's size (S, M, L or XL),
+     * @param size a service's size, whose price it takes; null: the price it had at the same position, or M's
              whose price it takes; null: the price it had at the same position, or M's
      */
     @Schema(description = "An item a draft writes: its price is the catalog's")
     public record SaleItemInput(
-            @Schema(description = "PRODUCT or SERVICE") String kind,
+            @Schema(description = "What it is") SaleItemKind kind,
             @Schema(description = "The product or the service") Long refId,
             @Schema(description = "How many, 1 to 999") Integer quantity,
             @Schema(description = "The discount, in cents; null: none") Integer discount,
-            @Schema(description = "A service's size (S, M, L or XL), whose price it takes; null: the price it had at the same position, or M's") String size) {
+            @Schema(description = "A service's size, whose price it takes; null: the price it had at the same position, or M's") AnimalSize size) {
 
         public static final JsonCodec<SaleItemInput> CODEC = new JsonCodec<>() {
             @Override
@@ -442,7 +495,7 @@ public final class SaleStructs {
                 }
                 out.beginObject();
                 out.name("kind");
-                Codecs.STRING.write(out, value.kind);
+                SaleItemKind.CODEC.write(out, value.kind);
                 out.name("refId");
                 Codecs.LONG.write(out, value.refId);
                 out.name("quantity");
@@ -450,7 +503,7 @@ public final class SaleStructs {
                 out.name("discount");
                 Codecs.INT.write(out, value.discount);
                 out.name("size");
-                Codecs.STRING.write(out, value.size);
+                AnimalSize.CODEC.write(out, value.size);
                 out.endObject();
             }
 
@@ -459,19 +512,19 @@ public final class SaleStructs {
                 if (Codecs.isNull(in)) {
                     return null;
                 }
-                String kind = null;
+                SaleItemKind kind = null;
                 Long refId = null;
                 Integer quantity = null;
                 Integer discount = null;
-                String size = null;
+                AnimalSize size = null;
                 in.beginObject();
                 while (in.hasNext()) {
                     switch (in.nextName()) {
-                    case "kind" -> kind = Codecs.STRING.read(in);
+                    case "kind" -> kind = SaleItemKind.CODEC.read(in);
                     case "refId" -> refId = Codecs.LONG.read(in);
                     case "quantity" -> quantity = Codecs.INT.read(in);
                     case "discount" -> discount = Codecs.INT.read(in);
-                    case "size" -> size = Codecs.STRING.read(in);
+                    case "size" -> size = AnimalSize.CODEC.read(in);
                     default -> in.skipValue();
                     }
                 }

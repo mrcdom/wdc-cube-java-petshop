@@ -15,12 +15,13 @@ import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.ParamType;
 import br.com.wdc.petshop.api.campaign.CampaignStructs.CampaignFields;
 import br.com.wdc.petshop.api.campaign.CampaignStructs.CampaignRow;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 
 /** Saves a campaign not sent (profile MANAGER): every field; scheduled, its audience's recipients fixed again. */
 public final class CampaignUpdate implements ApiAction<CampaignUpdate.Outcome> {
 
     /** Who may carry it out. */
-    public static final Set<String> ROLES = CampaignStructs.WRITERS;
+    public static final Set<String> ROLES = Profile.roles(CampaignStructs.WRITERS);
 
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();

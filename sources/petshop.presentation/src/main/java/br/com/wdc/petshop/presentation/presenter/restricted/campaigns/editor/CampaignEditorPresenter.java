@@ -16,7 +16,9 @@ import br.com.wdc.petshop.api.campaign.CampaignStructs;
 import br.com.wdc.petshop.api.campaign.CampaignStructs.Audience;
 import br.com.wdc.petshop.api.campaign.CampaignStructs.CampaignFields;
 import br.com.wdc.petshop.api.campaign.CampaignStructs.CampaignRow;
+import br.com.wdc.petshop.api.campaign.CampaignStructs.CampaignStatus;
 import br.com.wdc.petshop.api.campaign.CampaignUpdate;
+import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerSituation;
 import br.com.wdc.petshop.i18n.Message;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
@@ -115,7 +117,7 @@ public class CampaignEditorPresenter extends AbstractCubePresenter<PetshopApplic
     }
 
     private boolean readOnly() {
-        return "SENT".equals(this.scope.status.get());
+        return this.scope.status.get() == CampaignStatus.SENT;
     }
 
     // :: Showing
@@ -126,7 +128,7 @@ public class CampaignEditorPresenter extends AbstractCubePresenter<PetshopApplic
         s.html.set(Messages.campaignsEditorNewHtml()
                 .in(br.com.wdc.petshop.i18n.PetshopMessages.language(this.app.clientLocale()
                         .language())));
-        s.status.set("DRAFT");
+        s.status.set(CampaignStatus.DRAFT);
         s.banner.set(null);
         this.bannerId = null;
         // a new campaign goes, at first, to every customer who takes the e-mails
@@ -203,9 +205,8 @@ public class CampaignEditorPresenter extends AbstractCubePresenter<PetshopApplic
                 .anyMatch(unit -> unit.id.equals(unitId)) ? unitId : null);
     }
 
-    private void onSituation(String situation) {
-        this.scope.situation.set(situation != null && CampaignStructs.SITUATIONS.contains(
-                situation) ? situation : null);
+    private void onSituation(CustomerSituation situation) {
+        this.scope.situation.set(situation);
     }
 
     private void onMarketing(Integer on) {
@@ -213,11 +214,11 @@ public class CampaignEditorPresenter extends AbstractCubePresenter<PetshopApplic
     }
 
     private void onSave() {
-        save("DRAFT");
+        save(CampaignStatus.DRAFT);
     }
 
     private void onSchedule() {
-        save("SCHEDULED");
+        save(CampaignStatus.SCHEDULED);
     }
 
     /** The tab: no stop of its own for Back (written over the editor's entry). */
@@ -268,7 +269,7 @@ public class CampaignEditorPresenter extends AbstractCubePresenter<PetshopApplic
     }
 
     /** Saves; the title first, in its tab, when too short. A new campaign gets its id in the address, in place. */
-    private void save(String status) {
+    private void save(CampaignStatus status) {
         var s = this.scope;
         if (readOnly()) {
             return;
@@ -301,7 +302,7 @@ public class CampaignEditorPresenter extends AbstractCubePresenter<PetshopApplic
         this.loadedFor = String.valueOf(saved.id());
         s.campaignId.set(saved.id());
         show(saved);
-        say("SCHEDULED".equals(status) ? Messages.campaignsEditorScheduled(saved.recipientCount())
+        say(status == CampaignStatus.SCHEDULED ? Messages.campaignsEditorScheduled(saved.recipientCount())
                 : Messages.campaignsEditorDraftSaved(), false);
         if (id == null) {
             this.app.replaceHistoryEntry();

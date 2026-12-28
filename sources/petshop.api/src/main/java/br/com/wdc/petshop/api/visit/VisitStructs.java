@@ -1,14 +1,16 @@
 package br.com.wdc.petshop.api.visit;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 import br.com.wdc.framework.api.ApiError;
 import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.JsonCodec;
+import br.com.wdc.framework.api.ParamType;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
+import br.com.wdc.petshop.api.service.ServiceStructs.ServiceCategory;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
@@ -18,20 +20,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 public final class VisitStructs {
 
     /** Who books and reschedules visits. */
-    public static final Set<String> BOOKERS = Set.of("MANAGER", "RECEPTIONIST", "VETERINARIAN");
-
-    /** The statuses of a visit, in the order a visit goes through them; or cancelled. */
-    public static final List<String> STATUSES = List.of("SCHEDULED", "CONFIRMED", "IN_PROGRESS", "READY", "PICKED_UP",
-            "CANCELLED");
-
-    /** The statuses each one leads to. */
-    public static final Map<String, List<String>> NEXT = Map.of(
-            "SCHEDULED", List.of("CONFIRMED", "IN_PROGRESS", "CANCELLED"),
-            "CONFIRMED", List.of("IN_PROGRESS", "CANCELLED"),
-            "IN_PROGRESS", List.of("READY"),
-            "READY", List.of("PICKED_UP"),
-            "PICKED_UP", List.of(),
-            "CANCELLED", List.of());
+    public static final Set<Profile> BOOKERS = Set.of(Profile.MANAGER, Profile.RECEPTIONIST, Profile.VETERINARIAN);
 
     /** The longest notes of a visit. */
     public static final int NOTES_MAX = 500;
@@ -45,12 +34,50 @@ public final class VisitStructs {
     /** The free times' step, in minutes. */
     public static final int SLOT_MINUTES = 15;
 
-    /** The statuses that a visit moves in: it has not started. */
-    public static boolean movable(String status) {
-        return "SCHEDULED".equals(status) || "CONFIRMED".equals(status);
+    private VisitStructs() {
     }
 
-    private VisitStructs() {
+    /** Where a visit is. */
+    @Schema(description = "Where a visit is")
+    public enum VisitStatus {
+
+        /** Booked. */
+        SCHEDULED,
+
+        /** Confirmed by the customer. */
+        CONFIRMED,
+
+        /** Being carried out. */
+        IN_PROGRESS,
+
+        /** Done, the pet waiting. */
+        READY,
+
+        /** The pet gone home. */
+        PICKED_UP,
+
+        /** Called off. */
+        CANCELLED;
+
+        public static final JsonCodec<VisitStatus> CODEC = Codecs.enumOf(VisitStatus::valueOf);
+
+        public static final ParamType<VisitStatus> PARAM = ParamType.enumOf(values(), VisitStatus::valueOf);
+
+        /** Whether a visit in it moves to another time: it has not started. */
+        public boolean movable() {
+            return this == SCHEDULED || this == CONFIRMED;
+        }
+
+        /** The statuses a visit in this one goes to, in the order the schedule offers them. */
+        public List<VisitStatus> next() {
+            return switch (this) {
+            case SCHEDULED -> List.of(CONFIRMED, IN_PROGRESS, CANCELLED);
+            case CONFIRMED -> List.of(IN_PROGRESS, CANCELLED);
+            case IN_PROGRESS -> List.of(READY);
+            case READY -> List.of(PICKED_UP);
+            case PICKED_UP, CANCELLED -> List.of();
+            };
+        }
     }
 
     /** The failures of the subject {@code visit}. */
@@ -142,7 +169,6 @@ public final class VisitStructs {
         }
     }
 
-
     /**
      * A visit of the schedule, with its pet, customer, services and professional
      *
@@ -153,7 +179,7 @@ public final class VisitStructs {
      * @param professionalId who serves it
      * @param start when it starts, YYYY-MM-DDTHH:MM
      * @param end when it ends, likewise
-     * @param status SCHEDULED, CONFIRMED, IN_PROGRESS, READY, PICKED_UP or CANCELLED
+     * @param status where it is
      * @param notes its notes, in the request's language
      * @param events its timeline, in order
      * @param petName the pet's name
@@ -175,7 +201,7 @@ public final class VisitStructs {
             @Schema(description = "Who serves it") Long professionalId,
             @Schema(description = "When it starts, YYYY-MM-DDTHH:MM") String start,
             @Schema(description = "When it ends, likewise") String end,
-            @Schema(description = "SCHEDULED, CONFIRMED, IN_PROGRESS, READY, PICKED_UP or CANCELLED") String status,
+            @Schema(description = "Where it is") VisitStatus status,
             @Schema(description = "Its notes, in the request's language") String notes,
             @Schema(description = "Its timeline, in order") List<VisitEventRow> events,
             @Schema(description = "The pet's name") String petName,
@@ -183,7 +209,7 @@ public final class VisitStructs {
             @Schema(description = "The pet's owner") Long customerId,
             @Schema(description = "Their name") String customerName,
             @Schema(description = "The services' names, in the request's language") List<String> serviceNames,
-            @Schema(description = "The first service's category: the schedule's type") String category,
+            @Schema(description = "The first service's category: the schedule's type") ServiceCategory category,
             @Schema(description = "The first service's color, #rrggbb") String color,
             @Schema(description = "The professional's name") String professionalName,
             @Schema(description = "Its price by the pet's size, in cents") Integer price) {
@@ -211,7 +237,7 @@ public final class VisitStructs {
                 out.name("end");
                 Codecs.STRING.write(out, value.end);
                 out.name("status");
-                Codecs.STRING.write(out, value.status);
+                VisitStatus.CODEC.write(out, value.status);
                 out.name("notes");
                 Codecs.STRING.write(out, value.notes);
                 out.name("events");
@@ -227,7 +253,7 @@ public final class VisitStructs {
                 out.name("serviceNames");
                 Codecs.listOf(Codecs.STRING).write(out, value.serviceNames);
                 out.name("category");
-                Codecs.STRING.write(out, value.category);
+                ServiceCategory.CODEC.write(out, value.category);
                 out.name("color");
                 Codecs.STRING.write(out, value.color);
                 out.name("professionalName");
@@ -249,7 +275,7 @@ public final class VisitStructs {
                 Long professionalId = null;
                 String start = null;
                 String end = null;
-                String status = null;
+                VisitStatus status = null;
                 String notes = null;
                 List<VisitEventRow> events = List.of();
                 String petName = null;
@@ -257,7 +283,7 @@ public final class VisitStructs {
                 Long customerId = null;
                 String customerName = null;
                 List<String> serviceNames = List.of();
-                String category = null;
+                ServiceCategory category = null;
                 String color = null;
                 String professionalName = null;
                 Integer price = null;
@@ -271,7 +297,7 @@ public final class VisitStructs {
                     case "professionalId" -> professionalId = Codecs.LONG.read(in);
                     case "start" -> start = Codecs.STRING.read(in);
                     case "end" -> end = Codecs.STRING.read(in);
-                    case "status" -> status = Codecs.STRING.read(in);
+                    case "status" -> status = VisitStatus.CODEC.read(in);
                     case "notes" -> notes = Codecs.STRING.read(in);
                     case "events" -> events = Codecs.listOf(VisitEventRow.CODEC).read(in);
                     case "petName" -> petName = Codecs.STRING.read(in);
@@ -279,7 +305,7 @@ public final class VisitStructs {
                     case "customerId" -> customerId = Codecs.LONG.read(in);
                     case "customerName" -> customerName = Codecs.STRING.read(in);
                     case "serviceNames" -> serviceNames = Codecs.listOf(Codecs.STRING).read(in);
-                    case "category" -> category = Codecs.STRING.read(in);
+                    case "category" -> category = ServiceCategory.CODEC.read(in);
                     case "color" -> color = Codecs.STRING.read(in);
                     case "professionalName" -> professionalName = Codecs.STRING.read(in);
                     case "price" -> price = Codecs.INT.read(in);
@@ -306,7 +332,7 @@ public final class VisitStructs {
     @Schema(description = "A change of a visit's status, in its timeline")
     public record VisitEventRow(
             @Schema(description = "When, YYYY-MM-DDTHH:MM") String at,
-            @Schema(description = "The status it led to") String status,
+            @Schema(description = "The status it led to") VisitStatus status,
             @Schema(description = "Who recorded it") Long userId,
             @Schema(description = "Their name") String userName,
             @Schema(description = "Its note, in the request's language; empty for none") String note) {
@@ -322,7 +348,7 @@ public final class VisitStructs {
                 out.name("at");
                 Codecs.STRING.write(out, value.at);
                 out.name("status");
-                Codecs.STRING.write(out, value.status);
+                VisitStatus.CODEC.write(out, value.status);
                 out.name("userId");
                 Codecs.LONG.write(out, value.userId);
                 out.name("userName");
@@ -338,7 +364,7 @@ public final class VisitStructs {
                     return null;
                 }
                 String at = null;
-                String status = null;
+                VisitStatus status = null;
                 Long userId = null;
                 String userName = null;
                 String note = null;
@@ -346,7 +372,7 @@ public final class VisitStructs {
                 while (in.hasNext()) {
                     switch (in.nextName()) {
                     case "at" -> at = Codecs.STRING.read(in);
-                    case "status" -> status = Codecs.STRING.read(in);
+                    case "status" -> status = VisitStatus.CODEC.read(in);
                     case "userId" -> userId = Codecs.LONG.read(in);
                     case "userName" -> userName = Codecs.STRING.read(in);
                     case "note" -> note = Codecs.STRING.read(in);
@@ -499,7 +525,7 @@ public final class VisitStructs {
      */
     @Schema(description = "A change of a visit's status")
     public record VisitEventFields(
-            @Schema(description = "The status it goes to: one the current one leads to") String status,
+            @Schema(description = "The status it goes to: one the current one leads to") VisitStatus status,
             @Schema(description = "Its note, up to 300 letters; empty for none") String note) {
 
         public static final JsonCodec<VisitEventFields> CODEC = new JsonCodec<>() {
@@ -511,7 +537,7 @@ public final class VisitStructs {
                 }
                 out.beginObject();
                 out.name("status");
-                Codecs.STRING.write(out, value.status);
+                VisitStatus.CODEC.write(out, value.status);
                 out.name("note");
                 Codecs.STRING.write(out, value.note);
                 out.endObject();
@@ -522,12 +548,12 @@ public final class VisitStructs {
                 if (Codecs.isNull(in)) {
                     return null;
                 }
-                String status = null;
+                VisitStatus status = null;
                 String note = null;
                 in.beginObject();
                 while (in.hasNext()) {
                     switch (in.nextName()) {
-                    case "status" -> status = Codecs.STRING.read(in);
+                    case "status" -> status = VisitStatus.CODEC.read(in);
                     case "note" -> note = Codecs.STRING.read(in);
                     default -> in.skipValue();
                     }

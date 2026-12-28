@@ -12,6 +12,7 @@ import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
 import br.com.wdc.petshop.api.sale.SaleReceiptGet;
+import br.com.wdc.petshop.api.sale.SaleStructs;
 import br.com.wdc.petshop.domain.sale.Sale;
 import br.com.wdc.petshop.domain.sale.SaleRepository;
 import br.com.wdc.petshop.domain.sale.SaleStatus;
@@ -100,8 +101,9 @@ public final class SaleReceiptGetImpl implements ApiImpl<SaleReceiptGet, byte[]>
     }
 
     /** A payment method's segment of a catalog key ({@code ON_ACCOUNT} → {@code onAccount}). */
-    static String methodSegment(String method) {
-        var lower = method.toLowerCase(Locale.ROOT);
+    static String methodSegment(SaleStructs.PaymentMethod method) {
+        var lower = method.name()
+                .toLowerCase(Locale.ROOT);
         var out = new StringBuilder();
         var upper = false;
         for (var c : lower.toCharArray()) {

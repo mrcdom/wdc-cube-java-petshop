@@ -7,12 +7,13 @@ import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
-import br.com.wdc.petshop.api.profile.ProfileQuery;
+import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.profile.ProfileQuery.UnitSummary;
+import br.com.wdc.petshop.api.profile.ProfileQuery;
+import br.com.wdc.petshop.api.user.UserStructs;
 import br.com.wdc.petshop.domain.security.Profile;
 import br.com.wdc.petshop.domain.unit.Unit;
 import br.com.wdc.petshop.domain.unit.UnitCriteria;
-
 import br.com.wdc.petshop.domain.user.User;
 import br.com.wdc.petshop.domain.user.UserAvatar;
 import br.com.wdc.petshop.domain.user.UserRepository;
@@ -45,7 +46,7 @@ public final class ProfileQueryImpl implements ApiImpl<ProfileQuery, ProfileQuer
                         .stream()
                         .map(unit -> new UnitSummary(unit.id(), unit.name(), unit.city(), unit.state()))
                         .toList();
-        return new ProfileQuery.Profile(user.id(), user.login(), user.name(), user.profile()
-                .name(), UserAvatar.initialsOf(user.name()), UserAvatar.hueOf(user.id()), units);
+        return new ProfileQuery.Profile(user.id(), user.login(), user.name(), Codes.as(UserStructs.Profile.class, user
+                .profile()), UserAvatar.initialsOf(user.name()), UserAvatar.hueOf(user.id()), units);
     }
 }

@@ -7,14 +7,14 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
+import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
-import br.com.wdc.petshop.api.pet.PetStructs;
 import br.com.wdc.petshop.api.pet.PetStructs.PetFields;
+import br.com.wdc.petshop.api.pet.PetStructs;
 import br.com.wdc.petshop.domain.AnimalSize;
 import br.com.wdc.petshop.domain.breed.Breed;
 import br.com.wdc.petshop.domain.breed.BreedRepository;
@@ -87,18 +87,14 @@ final class AuxPetFieldsReader {
                 throw new ApiException(PetStructs.Error.BREED_NOT_OF_SPECIES);
             }
         }
-        AnimalSize size;
-        try {
-            size = AnimalSize.valueOf(Objects.requireNonNullElse(fields.size(), ""));
-        } catch (IllegalArgumentException wrong) {
+        if (fields.size() == null) {
             throw new ApiException(PetStructs.Error.INVALID_SIZE);
         }
-        PetSex sex;
-        try {
-            sex = PetSex.valueOf(Objects.requireNonNullElse(fields.sex(), ""));
-        } catch (IllegalArgumentException wrong) {
+        var size = Codes.as(AnimalSize.class, fields.size());
+        if (fields.sex() == null) {
             throw new ApiException(PetStructs.Error.INVALID_SEX);
         }
+        var sex = Codes.as(PetSex.class, fields.sex());
         var coat = text(fields.coat(), 40, "coat");
         var allergies = text(fields.allergies(), 200, "allergies");
         var birth = day(fields.birth(), PetStructs.Error.INVALID_BIRTH);

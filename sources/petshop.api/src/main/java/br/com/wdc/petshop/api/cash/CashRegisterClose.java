@@ -18,6 +18,7 @@ import br.com.wdc.framework.api.ParamType;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import br.com.wdc.petshop.api.cash.CashStructs.CashSummary;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
@@ -27,7 +28,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 public final class CashRegisterClose implements ApiAction<CashRegisterClose.Outcome> {
 
     /** Who may carry it out. */
-    public static final Set<String> ROLES = CashStructs.OPERATORS;
+    public static final Set<String> ROLES = Profile.roles(CashStructs.OPERATORS);
 
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();

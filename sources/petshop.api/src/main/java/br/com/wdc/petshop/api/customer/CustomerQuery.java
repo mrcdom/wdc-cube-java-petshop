@@ -16,6 +16,7 @@ import br.com.wdc.framework.api.ParamType;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerRow;
+import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerSituation;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
@@ -39,7 +40,7 @@ public final class CustomerQuery implements ApiAction<CustomerQuery.Outcome> {
 
     private final String search;
 
-    private final String situation;
+    private final CustomerSituation situation;
 
     private final Long unitId;
 
@@ -53,7 +54,7 @@ public final class CustomerQuery implements ApiAction<CustomerQuery.Outcome> {
         this(null, null, null, null, null, null);
     }
 
-    private CustomerQuery(String search, String situation, Long unitId, List<String> sort, Integer page, Integer size) {
+    private CustomerQuery(String search, CustomerSituation situation, Long unitId, List<String> sort, Integer page, Integer size) {
         this.search = search;
         this.situation = situation;
         this.unitId = unitId;
@@ -71,12 +72,12 @@ public final class CustomerQuery implements ApiAction<CustomerQuery.Outcome> {
         return search;
     }
 
-    /** Only those in the situation today: ACTIVE, INACTIVE or DEBTOR. */
-    public CustomerQuery withSituation(String situation) {
+    /** Only those in the situation today. */
+    public CustomerQuery withSituation(CustomerSituation situation) {
         return new CustomerQuery(search, situation, unitId, sort, page, size);
     }
 
-    public String situation() {
+    public CustomerSituation situation() {
         return situation;
     }
 
@@ -194,8 +195,8 @@ public final class CustomerQuery implements ApiAction<CustomerQuery.Outcome> {
 
         private final ActionParam<String> search = query("q", ParamType.STRING,
                 "The words to find, each in the name, the CPF, the e-mail or a phone, accents and case aside");
-        private final ActionParam<String> situation = query("situation", ParamType.STRING,
-                "Only those in the situation today: ACTIVE, INACTIVE or DEBTOR");
+        private final ActionParam<CustomerSituation> situation = query("situation", CustomerSituation.PARAM,
+                "Only those in the situation today");
         private final ActionParam<Long> unitId = query("unit", ParamType.LONG,
                 "Only those registered at the unit").atLeast(1);
         private final ActionParam<List<String>> sort = queryList("sort", ParamType.STRING,

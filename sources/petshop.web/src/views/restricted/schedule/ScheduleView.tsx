@@ -49,7 +49,7 @@ export type ScheduleEvents = Pick<
 export const PX_PER_MIN = 1.2
 
 /** All: the filters' first option. */
-const ALL = "*"
+const ALL = "*" as const
 
 /** "18 appointments · 2 canceled". */
 export function summaryOf(s: ScheduleState): string {
@@ -246,10 +246,10 @@ export function ScheduleScreen(props: { scope: ScheduleState; send: ScheduleEven
             label={t("schedule.side.kind")}
             options={[
               { value: ALL, label: t("schedule.allKinds") },
-              ...(s.kinds ?? []).map((kind) => ({ value: kind.id ?? "", label: categoryLabel(kind.id) })),
+              ...(s.kinds ?? []).flatMap((kind) => (kind.id ? [{ value: kind.id, label: categoryLabel(kind.id) }] : [])),
             ]}
             value={s.kind ?? ALL}
-            onChange={(value) => send.onPickKind(value === ALL ? "" : value)}
+            onChange={(value) => send.onPickKind(value === ALL ? null : value)}
           />
           <div>
             <div class={Sel.fieldLabel}>{t("schedule.side.kinds")}</div>

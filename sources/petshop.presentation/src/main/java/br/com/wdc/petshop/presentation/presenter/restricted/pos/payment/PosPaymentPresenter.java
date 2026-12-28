@@ -12,16 +12,16 @@ import br.com.wdc.petshop.api.sale.PaymentAuthorize;
 import br.com.wdc.petshop.api.sale.PaymentAuthorize.Authorizing;
 import br.com.wdc.petshop.api.sale.PaymentAuthorize.Payments;
 import br.com.wdc.petshop.api.sale.SaleGet;
-import br.com.wdc.petshop.api.sale.SaleStructs;
 import br.com.wdc.petshop.api.sale.SaleStructs.Payment;
+import br.com.wdc.petshop.api.sale.SaleStructs.PaymentMethod;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleDetail;
+import br.com.wdc.petshop.api.sale.SaleStructs.SaleStatus;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.MoneyText;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.pos.PosKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.pos.PosPresenter;
-
 import br.com.wdc.petshop.presentation.presenter.restricted.pos.receipt.PosReceiptKeys;
 
 /**
@@ -59,7 +59,7 @@ public class PosPaymentPresenter extends AbstractCubePresenter<PetshopApplicatio
     public PosPaymentPresenter(PetshopApplication app) {
         super(app, new PosPaymentScope());
         var s = this.scope;
-        s.methods.set(SaleStructs.METHODS);
+        s.methods.set(List.of(PaymentMethod.values()));
         s.onMethod.bind(this::onMethod);
         s.onInstallments.bind(this::onInstallments);
         s.onSyncReceived.bind(this::onSyncReceived);
@@ -102,8 +102,8 @@ public class PosPaymentPresenter extends AbstractCubePresenter<PetshopApplicatio
 
     // :: Events
 
-    private void onMethod(String method) {
-        if (method == null || !SaleStructs.METHODS.contains(method) || method.equals(this.scope.method.get())
+    private void onMethod(PaymentMethod method) {
+        if (method == null || method == this.scope.method.get()
                 || this.scope.authorizing.get()) {
             return;
         }
@@ -131,7 +131,7 @@ public class PosPaymentPresenter extends AbstractCubePresenter<PetshopApplicatio
         if (saleId == null || method == null || !Boolean.TRUE.equals(s.canConfirm.get())) {
             return;
         }
-        var installments = "CREDIT".equals(method) ? s.installments.get() : 1;
+        var installments = method == PaymentMethod.CREDIT ? s.installments.get() : 1;
         var amount = s.total.get();
         s.error.set(null);
         s.progress.set(0.0);
@@ -221,12 +221,12 @@ public class PosPaymentPresenter extends AbstractCubePresenter<PetshopApplicatio
             return;
         }
         s.loading.set(false);
-        if ("PAID".equals(sale.status())) {
+        if (sale.status() == SaleStatus.PAID) {
             // a reload in the middle of the authorization, or an old address: it was paid already
             showReceipt(sale.id());
             return;
         }
-        if (!"DRAFT".equals(sale.status())) {
+        if (sale.status() != SaleStatus.DRAFT) {
             s.error.set(Messages.posPaymentNotReceivable(sale.id(), statusOf(sale.status())));
             enable();
             return;
@@ -258,10 +258,10 @@ public class PosPaymentPresenter extends AbstractCubePresenter<PetshopApplicatio
         if (!s.loading.get() && total > 0) {
             if (method == null) {
                 blocker = Messages.posPaymentChooseMethod();
-            } else if ("ON_ACCOUNT".equals(method) && s.customerName.get()
+            } else if (method == PaymentMethod.ON_ACCOUNT && s.customerName.get()
                     .isEmpty()) {
                 blocker = Messages.posPaymentNeedsCustomer();
-            } else if ("CASH".equals(method)) {
+            } else if (method == PaymentMethod.CASH) {
                 var received = MoneyText.centsOf(s.received.get());
                 if (received == null) {
                     blocker = Messages.posPaymentInformReceived();
@@ -274,10 +274,10 @@ public class PosPaymentPresenter extends AbstractCubePresenter<PetshopApplicatio
         s.canConfirm.set(!s.loading.get() && !s.authorizing.get() && total > 0 && method != null && blocker == null);
     }
 
-    private static br.com.wdc.petshop.i18n.Message statusOf(String status) {
+    private static br.com.wdc.petshop.i18n.Message statusOf(SaleStatus status) {
         return switch (status) {
-        case "PAID" -> Messages.salesStatusPaid();
-        case "CANCELLED" -> Messages.salesStatusCancelled();
+        case PAID -> Messages.salesStatusPaid();
+        case CANCELLED -> Messages.salesStatusCancelled();
         default -> Messages.salesStatusDraft();
         };
     }

@@ -15,12 +15,13 @@ import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.ParamType;
 import br.com.wdc.petshop.api.unit.UnitStructs.UnitDetail;
 import br.com.wdc.petshop.api.unit.UnitStructs.UnitFields;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 
 /** Saves one of the user's units (profile MANAGER): its name, goal, hours and holidays. */
 public final class UnitUpdate implements ApiAction<UnitUpdate.Outcome> {
 
     /** Who may carry it out. */
-    public static final Set<String> ROLES = UnitStructs.WRITERS;
+    public static final Set<String> ROLES = Profile.roles(UnitStructs.WRITERS);
 
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();

@@ -10,6 +10,9 @@ import br.com.wdc.framework.cube.EventOf3;
 import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
+import br.com.wdc.petshop.api.pet.PetStructs.AnimalSize;
+import br.com.wdc.petshop.api.sale.SaleStructs.SaleItemKind;
+import br.com.wdc.petshop.api.service.ServiceStructs.ServiceCategory;
 import br.com.wdc.petshop.i18n.Message;
 
 /**
@@ -51,7 +54,7 @@ public class PosScope extends Scope {
     public final Prop<List<Hit>> results = prop(List.of());
 
     /** The size the services are priced at: S, M, L or XL. */
-    public final Prop<String> size = prop("M");
+    public final Prop<AnimalSize> size = prop(AnimalSize.M);
 
     /** The counter services' shortcuts, at the size's price. */
     public final Prop<List<Shortcut>> shortcuts = prop(List.of());
@@ -78,7 +81,7 @@ public class PosScope extends Scope {
     public final EventOf<Long> onAddShortcut = eventOf(4, FormParam.asLong("p.serviceId"));
 
     /** Prices the services at a size. */
-    public final EventOf<String> onSize = eventOf(5, FormParam.asString("p.size"));
+    public final EventOf<AnimalSize> onSize = eventOf(5, FormParam.asEnum("p.size", AnimalSize.class));
 
     /** An item edited: its key, its quantity and its discount in cents. */
     public final EventOf3<String, Integer, Integer> onEditLine = eventOf3(6, FormParam.asString("p.key"), FormParam
@@ -101,7 +104,7 @@ public class PosScope extends Scope {
         public String key;
 
         /** PRODUCT or SERVICE. */
-        public String kind;
+        public SaleItemKind kind;
 
         public Long refId;
 
@@ -127,7 +130,7 @@ public class PosScope extends Scope {
         public Hit() {
         }
 
-        public Hit(String key, String kind, Long refId, String name, String sku, String category, Integer minutes,
+        public Hit(String key, SaleItemKind kind, Long refId, String name, String sku, String category, Integer minutes,
                 Integer price, Integer stock, Boolean available) {
             this.key = key;
             this.kind = kind;
@@ -166,7 +169,7 @@ public class PosScope extends Scope {
         public String name;
 
         /** Its category, as the schedule names it. */
-        public String category;
+        public ServiceCategory category;
 
         /** Its color on the schedule, {@code #rrggbb}. */
         public String color;
@@ -177,7 +180,7 @@ public class PosScope extends Scope {
         public Shortcut() {
         }
 
-        public Shortcut(Long refId, String name, String category, String color, Integer price) {
+        public Shortcut(Long refId, String name, ServiceCategory category, String color, Integer price) {
             this.refId = refId;
             this.name = name;
             this.category = category;
@@ -205,7 +208,7 @@ public class PosScope extends Scope {
         public String key;
 
         /** PRODUCT or SERVICE. */
-        public String kind;
+        public SaleItemKind kind;
 
         public Long refId;
 
@@ -225,7 +228,7 @@ public class PosScope extends Scope {
         public Line() {
         }
 
-        public Line(String key, String kind, Long refId, String name, Integer quantity, Integer price,
+        public Line(String key, SaleItemKind kind, Long refId, String name, Integer quantity, Integer price,
                 Integer discount, Integer subtotal) {
             this.key = key;
             this.kind = kind;

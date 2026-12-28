@@ -6,11 +6,12 @@ import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
+import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
 import br.com.wdc.petshop.api.impl.stock.AuxStockMovement;
 import br.com.wdc.petshop.api.supplier.PurchaseOrderUpdate;
-import br.com.wdc.petshop.api.supplier.SupplierStructs;
 import br.com.wdc.petshop.api.supplier.SupplierStructs.OrderRow;
+import br.com.wdc.petshop.api.supplier.SupplierStructs;
 import br.com.wdc.petshop.domain.product.Product;
 import br.com.wdc.petshop.domain.purchaseorder.PurchaseOrder;
 import br.com.wdc.petshop.domain.purchaseorder.PurchaseOrderItem;
@@ -40,11 +41,7 @@ public final class PurchaseOrderUpdateImpl implements ApiImpl<PurchaseOrderUpdat
         var changes = action.changes();
         var status = current.status();
         if (changes != null && changes.status() != null) {
-            try {
-                status = PurchaseOrderStatus.valueOf(changes.status());
-            } catch (IllegalArgumentException wrong) {
-                throw new ApiException(SupplierStructs.Error.ORDER_BACK);
-            }
+            status = Codes.as(PurchaseOrderStatus.class, changes.status());
         }
         if (status.ordinal() < current.status()
                 .ordinal()) {

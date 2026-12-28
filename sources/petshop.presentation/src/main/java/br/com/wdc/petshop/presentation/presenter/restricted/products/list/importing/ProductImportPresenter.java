@@ -22,6 +22,7 @@ import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.list.ProductListKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.list.ProductListPresenter;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.list.importing.ProductImportScope.ErrorRow;
+import br.com.wdc.petshop.presentation.presenter.restricted.products.list.importing.ProductImportScope.ImportPhase;
 
 /**
  * The import of a spreadsheet, in a dialog over the list: the file read from the client and imported off the turn,
@@ -75,7 +76,7 @@ public class ProductImportPresenter extends AbstractCubePresenter<PetshopApplica
     }
 
     private boolean busy() {
-        return "IMPORTING".equals(this.scope.phase.get());
+        return this.scope.phase.get() == ImportPhase.IMPORTING;
     }
 
     /** The file asked of the client on the turn, read and imported off it. */
@@ -84,7 +85,7 @@ public class ProductImportPresenter extends AbstractCubePresenter<PetshopApplica
             return;
         }
         var s = this.scope;
-        s.phase.set("IMPORTING");
+        s.phase.set(ImportPhase.IMPORTING);
         s.fileName.set(file.name());
         s.progress.set(0);
         s.rows.set(0);
@@ -122,7 +123,7 @@ public class ProductImportPresenter extends AbstractCubePresenter<PetshopApplica
             return;
         }
         this.importing.cancel();
-        this.scope.phase.set("FAILED");
+        this.scope.phase.set(ImportPhase.FAILED);
         this.scope.failure.set(Messages.productsImportCancelled());
     }
 
@@ -131,7 +132,7 @@ public class ProductImportPresenter extends AbstractCubePresenter<PetshopApplica
             return;
         }
         var s = this.scope;
-        s.phase.set("CHOOSING");
+        s.phase.set(ImportPhase.CHOOSING);
         s.fileName.set("");
         s.failure.set(null);
         s.errors.set(java.util.List.of());
@@ -165,7 +166,7 @@ public class ProductImportPresenter extends AbstractCubePresenter<PetshopApplica
         s.rows.set(lines);
         s.total.set(lines);
         s.progress.set(100);
-        s.phase.set("DONE");
+        s.phase.set(ImportPhase.DONE);
         // whoever changed the catalog tells the list
         if (result.created() + result.updated() > 0 && this.list != null) {
             this.list.refresh();
@@ -174,7 +175,7 @@ public class ProductImportPresenter extends AbstractCubePresenter<PetshopApplica
 
     private void importFailed(Exception caught) throws Exception {
         var s = this.scope;
-        s.phase.set("FAILED");
+        s.phase.set(ImportPhase.FAILED);
         if (caught instanceof ApiException refused && ApiErrorMessages.isTheRequests(refused)) {
             s.failure.set(ApiErrorMessages.of(refused));
             return;

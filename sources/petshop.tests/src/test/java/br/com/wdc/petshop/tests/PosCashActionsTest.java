@@ -9,46 +9,51 @@ import static org.junit.Assert.assertTrue;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.junit.After;
-import org.junit.AfterClass;
-import org.junit.BeforeClass;
-import org.junit.Test;
-
 import br.com.wdc.framework.api.ActionRunner;
 import br.com.wdc.framework.api.Api;
 import br.com.wdc.framework.api.ApiError;
 import br.com.wdc.framework.api.ApiException;
-import br.com.wdc.petshop.api.cash.CashMovementCreate.NewMovement;
 import br.com.wdc.petshop.api.cash.CashMovementCreate;
-import br.com.wdc.petshop.api.cash.CashRegisterClose.Closing;
+import br.com.wdc.petshop.api.cash.CashMovementCreate.NewMovement;
 import br.com.wdc.petshop.api.cash.CashRegisterClose;
-import br.com.wdc.petshop.api.cash.CashRegisterCreate.NewRegister;
+import br.com.wdc.petshop.api.cash.CashRegisterClose.Closing;
 import br.com.wdc.petshop.api.cash.CashRegisterCreate;
+import br.com.wdc.petshop.api.cash.CashRegisterCreate.NewRegister;
 import br.com.wdc.petshop.api.cash.CashRegisterGet;
 import br.com.wdc.petshop.api.cash.CashRegisterQuery;
-import br.com.wdc.petshop.api.cash.CashStructs.CashSummary;
 import br.com.wdc.petshop.api.cash.CashStructs;
+import br.com.wdc.petshop.api.cash.CashStructs.CashMovementKind;
+import br.com.wdc.petshop.api.cash.CashStructs.CashSummary;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductRow;
 import br.com.wdc.petshop.api.catalog.ProductQuery;
 import br.com.wdc.petshop.api.customer.CustomerQuery;
 import br.com.wdc.petshop.api.impl.Pace;
-import br.com.wdc.petshop.api.sale.PaymentAuthorize.Payments;
+import br.com.wdc.petshop.api.pet.PetStructs.AnimalSize;
 import br.com.wdc.petshop.api.sale.PaymentAuthorize;
-import br.com.wdc.petshop.api.sale.SaleCreate.NewSale;
+import br.com.wdc.petshop.api.sale.PaymentAuthorize.Payments;
 import br.com.wdc.petshop.api.sale.SaleCreate;
+import br.com.wdc.petshop.api.sale.SaleCreate.NewSale;
+import br.com.wdc.petshop.api.sale.SaleStructs;
 import br.com.wdc.petshop.api.sale.SaleStructs.Payment;
+import br.com.wdc.petshop.api.sale.SaleStructs.PaymentMethod;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleDetail;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleItemInput;
-import br.com.wdc.petshop.api.sale.SaleStructs;
+import br.com.wdc.petshop.api.sale.SaleStructs.SaleItemKind;
+import br.com.wdc.petshop.api.sale.SaleStructs.SaleStatus;
+import br.com.wdc.petshop.api.sale.SaleUpdate;
 import br.com.wdc.petshop.api.sale.SaleUpdate.CustomerChoice;
 import br.com.wdc.petshop.api.sale.SaleUpdate.SaleChanges;
-import br.com.wdc.petshop.api.sale.SaleUpdate;
 import br.com.wdc.petshop.api.service.ServiceQuery;
+import br.com.wdc.petshop.api.service.ServiceStructs.ServiceCategory;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServiceRow;
 import br.com.wdc.petshop.domain.customer.CustomerRepository;
 import br.com.wdc.petshop.domain.stocklevel.StockLevelKey;
 import br.com.wdc.petshop.domain.stocklevel.StockLevelRepository;
 import br.com.wdc.petshop.presentation.presenter.account.signin.SignInScope;
+import org.junit.After;
+import org.junit.AfterClass;
+import org.junit.BeforeClass;
+import org.junit.Test;
 
 /** The point of sale's and the cash register's actions (subjects {@code sale}, {@code service} and {@code cash}). */
 public class PosCashActionsTest {
@@ -143,8 +148,8 @@ public class PosCashActionsTest {
         var services = as("elisa").run(new ServiceQuery())
                 .services();
         assertFalse(services.isEmpty());
-        var categories = List.of("BATH", "GROOMING", "BATH_GROOMING", "BEAUTY_CARE", "CONSULTATION", "VACCINATION",
-                "BOARDING");
+        var categories = List.of(ServiceCategory.BATH, ServiceCategory.GROOMING, ServiceCategory.BATH_GROOMING, ServiceCategory.BEAUTY_CARE, ServiceCategory.CONSULTATION, ServiceCategory.VACCINATION,
+                ServiceCategory.BOARDING);
         for (var i = 1; i < services.size(); i++) {
             assertTrue(categories.indexOf(services.get(i - 1)
                     .category()) <= categories.indexOf(services.get(i)
@@ -155,7 +160,7 @@ public class PosCashActionsTest {
                         .stream()
                         .map(price -> price.size())
                         .toList()
-                        .equals(List.of("S", "M", "L", "XL"))));
+                        .equals(List.of(AnimalSize.S, AnimalSize.M, AnimalSize.L, AnimalSize.XL))));
     }
 
     // :: The day: open, sell, move, close
@@ -176,13 +181,13 @@ public class PosCashActionsTest {
 
         var product = productWithStock(actions, UNIT, 3);
         var sale = draft(actions, UNIT, null);
-        assertEquals("DRAFT", sale.sale()
+        assertEquals(SaleStatus.DRAFT, sale.sale()
                 .status());
         assertEquals("elisa's", "Elisa", sale.sale()
                 .sellerName()
                 .split(" ")[0]);
         sale = items(actions, sale.sale()
-                .id(), new SaleItemInput("PRODUCT", product.id(), 2, null, null));
+                .id(), new SaleItemInput(SaleItemKind.PRODUCT, product.id(), 2, null, null));
         var saleId = sale.sale()
                 .id();
         assertEquals(2 * product.price(), sale.sale()
@@ -199,7 +204,7 @@ public class PosCashActionsTest {
         var cashier = as("elisa");
         CashSummary register;
         if (today.isEmpty()) {
-            assertFails(SaleStructs.Error.REGISTER_CLOSED, () -> pay(cashier, saleId, new Payment("CASH", 2 * product
+            assertFails(SaleStructs.Error.REGISTER_CLOSED, () -> pay(cashier, saleId, new Payment(PaymentMethod.CASH, 2 * product
                     .price(), 1)));
             register = cashier.run(new CashRegisterCreate().withRegister(new NewRegister(UNIT, 20_000)))
                     .register();
@@ -214,11 +219,11 @@ public class PosCashActionsTest {
 
         var start = register;
         var before = stockOf(product.id(), UNIT);
-        var paid = pay(cashier, saleId, new Payment("CASH", 2 * product.price(), 1));
-        assertEquals("PAID", paid.sale()
+        var paid = pay(cashier, saleId, new Payment(PaymentMethod.CASH, 2 * product.price(), 1));
+        assertEquals(SaleStatus.PAID, paid.sale()
                 .status());
         assertEquals(before - 2, stockOf(product.id(), UNIT));
-        assertFails(SaleStructs.Error.ALREADY_CLOSED, () -> pay(cashier, saleId, new Payment("CASH", 2 * product
+        assertFails(SaleStructs.Error.ALREADY_CLOSED, () -> pay(cashier, saleId, new Payment(PaymentMethod.CASH, 2 * product
                 .price(), 1)));
         assertFails(SaleStructs.Error.DRAFT_ONLY, () -> items(cashier, saleId));
 
@@ -228,7 +233,7 @@ public class PosCashActionsTest {
                 .intValue());
         assertEquals(start.cashSales() + 2 * product.price(), register.cashSales()
                 .intValue());
-        assertEquals(cashSalesOf(start, "CASH") + 2 * product.price(), cashSalesOf(register, "CASH"));
+        assertEquals(cashSalesOf(start, PaymentMethod.CASH) + 2 * product.price(), cashSalesOf(register, PaymentMethod.CASH));
         var expected = start.expected() + 2 * product.price();
         assertEquals(expected, register.expected()
                 .intValue());
@@ -238,15 +243,15 @@ public class PosCashActionsTest {
 
         assertFails(CashStructs.Error.WITHDRAWAL_TOO_HIGH, () -> cashier.run(new CashMovementCreate().withRegisterId(
                 registerId)
-                .withMovement(new NewMovement("WITHDRAWAL", expected + 1, null))));
+                .withMovement(new NewMovement(CashMovementKind.WITHDRAWAL, expected + 1, null))));
         cashier.run(new CashMovementCreate().withRegisterId(registerId)
-                .withMovement(new NewMovement("TOP_UP", 5_000, "  troco extra ")));
+                .withMovement(new NewMovement(CashMovementKind.TOP_UP, 5_000, "  troco extra ")));
         register = cashier.run(new CashMovementCreate().withRegisterId(registerId)
-                .withMovement(new NewMovement("WITHDRAWAL", 3_000, null)))
+                .withMovement(new NewMovement(CashMovementKind.WITHDRAWAL, 3_000, null)))
                 .register();
         assertEquals(expected + 5_000 - 3_000, register.expected()
                 .intValue());
-        assertEquals(List.of("TOP_UP", "WITHDRAWAL"), register.movements()
+        assertEquals(List.of(CashMovementKind.TOP_UP, CashMovementKind.WITHDRAWAL), register.movements()
                 .subList(movements, movements + 2)
                 .stream()
                 .map(movement -> movement.kind())
@@ -273,17 +278,16 @@ public class PosCashActionsTest {
                 .intValue());
         assertFails(CashStructs.Error.ALREADY_CLOSED, () -> cashier.run(new CashMovementCreate().withRegisterId(
                 registerId)
-                .withMovement(new NewMovement("TOP_UP", 100, null))));
+                .withMovement(new NewMovement(CashMovementKind.TOP_UP, 100, null))));
         cashier.run(new SaleUpdate().withSaleId(left.sale()
                 .id())
-                .withChanges(new SaleChanges("CANCELLED", null, null)));
+                .withChanges(new SaleChanges(SaleStatus.CANCELLED, null, null)));
     }
 
-    private static int cashSalesOf(CashSummary register, String method) {
+    private static int cashSalesOf(CashSummary register, PaymentMethod method) {
         return register.byMethod()
                 .stream()
-                .filter(total -> total.method()
-                        .equals(method))
+                .filter(total -> total.method() == method)
                 .mapToInt(total -> total.amount())
                 .sum();
     }
@@ -297,7 +301,7 @@ public class PosCashActionsTest {
         ServiceRow service = actions.run(new ServiceQuery())
                 .services()
                 .stream()
-                .filter(each -> !"BOARDING".equals(each.category()))
+                .filter(each -> each.category() != ServiceCategory.BOARDING)
                 .findFirst()
                 .orElseThrow();
         int priceL = service.prices()
@@ -321,24 +325,24 @@ public class PosCashActionsTest {
         var ana = as("ana");
         assertFails(SaleStructs.Error.CUSTOMER_MISSING, () -> ana.run(new SaleCreate().withSale(new NewSale(OTHER,
                 999_999L))));
-        assertFails(SaleStructs.Error.DISCOUNT_TOO_HIGH, () -> items(ana, saleId, new SaleItemInput("PRODUCT", product
+        assertFails(SaleStructs.Error.DISCOUNT_TOO_HIGH, () -> items(ana, saleId, new SaleItemInput(SaleItemKind.PRODUCT, product
                 .id(), 1, product.price() + 1, null)));
-        assertFails(SaleStructs.Error.PRODUCT_MISSING, () -> items(ana, saleId, new SaleItemInput("PRODUCT", 999_999L,
+        assertFails(SaleStructs.Error.PRODUCT_MISSING, () -> items(ana, saleId, new SaleItemInput(SaleItemKind.PRODUCT, 999_999L,
                 1, null, null)));
 
-        sale = items(ana, saleId, new SaleItemInput("PRODUCT", product.id(), 1, 100, null), new SaleItemInput(
-                "SERVICE", service.id(), 1, null, "L"));
+        sale = items(ana, saleId, new SaleItemInput(SaleItemKind.PRODUCT, product.id(), 1, 100, null), new SaleItemInput(
+                SaleItemKind.SERVICE, service.id(), 1, null, AnimalSize.L));
         assertEquals(product.price() - 100 + priceL, sale.sale()
                 .total()
                 .intValue());
         // the whole list again: the service with no size keeps the price it had
-        sale = items(ana, saleId, new SaleItemInput("PRODUCT", product.id(), 2, 100, null), new SaleItemInput(
-                "SERVICE", service.id(), 1, null, null));
+        sale = items(ana, saleId, new SaleItemInput(SaleItemKind.PRODUCT, product.id(), 2, 100, null), new SaleItemInput(
+                SaleItemKind.SERVICE, service.id(), 1, null, null));
         assertEquals(priceL, sale.items()
                 .get(1)
                 .price()
                 .intValue());
-        sale = items(ana, saleId, new SaleItemInput("SERVICE", service.id(), 1, null, null));
+        sale = items(ana, saleId, new SaleItemInput(SaleItemKind.SERVICE, service.id(), 1, null, null));
         assertEquals("another position: M's price", priceM, sale.items()
                 .get(0)
                 .price()
@@ -365,27 +369,27 @@ public class PosCashActionsTest {
         // a total ending in 13 cents: the card is declined, and nothing is written
         var cents = product.price() % 100;
         var discount = (cents - 13 + 100) % 100;
-        sale = items(ana, saleId, new SaleItemInput("PRODUCT", product.id(), 1, discount, null));
+        sale = items(ana, saleId, new SaleItemInput(SaleItemKind.PRODUCT, product.id(), 1, discount, null));
         var total = sale.sale()
                 .total();
         assertEquals(13, total % 100);
         var stock = stockOf(product.id(), OTHER);
-        assertFails(SaleStructs.Error.PAYMENT_SUM, () -> pay(ana, saleId, new Payment("PIX", total - 1, 1)));
-        assertFails(SaleStructs.Error.INSTALLMENTS_CREDIT, () -> pay(ana, saleId, new Payment("DEBIT", total, 3)));
-        assertFails(SaleStructs.Error.CREDIT_NEEDS_CUSTOMER, () -> pay(ana, saleId, new Payment("ON_ACCOUNT", total,
+        assertFails(SaleStructs.Error.PAYMENT_SUM, () -> pay(ana, saleId, new Payment(PaymentMethod.PIX, total - 1, 1)));
+        assertFails(SaleStructs.Error.INSTALLMENTS_CREDIT, () -> pay(ana, saleId, new Payment(PaymentMethod.DEBIT, total, 3)));
+        assertFails(SaleStructs.Error.CREDIT_NEEDS_CUSTOMER, () -> pay(ana, saleId, new Payment(PaymentMethod.ON_ACCOUNT, total,
                 1)));
         assertFails(SaleStructs.Error.PAYMENT_REQUIRED, () -> pay(ana, saleId));
-        assertFails(SaleStructs.Error.CARD_DECLINED, () -> pay(ana, saleId, new Payment("CREDIT", total, 2)));
+        assertFails(SaleStructs.Error.CARD_DECLINED, () -> pay(ana, saleId, new Payment(PaymentMethod.CREDIT, total, 2)));
         assertEquals(stock, stockOf(product.id(), OTHER));
-        assertEquals("DRAFT", ana.run(new br.com.wdc.petshop.api.sale.SaleGet().withSaleId(saleId))
+        assertEquals(SaleStatus.DRAFT, ana.run(new br.com.wdc.petshop.api.sale.SaleGet().withSaleId(saleId))
                 .sale()
                 .sale()
                 .status());
 
         // not enough stock
         if (stock < 999) {
-            items(ana, saleId, new SaleItemInput("PRODUCT", product.id(), stock + 1, null, null));
-            var short_ = assertThrows(ApiException.class, () -> pay(ana, saleId, new Payment("PIX", (stock + 1)
+            items(ana, saleId, new SaleItemInput(SaleItemKind.PRODUCT, product.id(), stock + 1, null, null));
+            var short_ = assertThrows(ApiException.class, () -> pay(ana, saleId, new Payment(PaymentMethod.PIX, (stock + 1)
                     * product.price(), 1)));
             assertEquals(SaleStructs.Error.STOCK_SHORT.code(), short_.code());
             assertEquals(String.valueOf(stock), short_.params()
@@ -393,15 +397,15 @@ public class PosCashActionsTest {
         }
 
         // store credit: the customer's balance owes it
-        items(ana, saleId, new SaleItemInput("PRODUCT", product.id(), 1, null, null));
+        items(ana, saleId, new SaleItemInput(SaleItemKind.PRODUCT, product.id(), 1, null, null));
         ana.run(new SaleUpdate().withSaleId(saleId)
                 .withChanges(new SaleChanges(null, null, new CustomerChoice(customerId))));
         var balance = CustomerRepository.BEAN.get()
                 .fetchById(customerId, null)
                 .balance();
-        var paid = pay(ana, saleId, new Payment("ON_ACCOUNT", 1000, 1), new Payment("CREDIT", product.price() - 1000,
+        var paid = pay(ana, saleId, new Payment(PaymentMethod.ON_ACCOUNT, 1000, 1), new Payment(PaymentMethod.CREDIT, product.price() - 1000,
                 3));
-        assertEquals(List.of("ON_ACCOUNT", "CREDIT"), paid.sale()
+        assertEquals(List.of(PaymentMethod.ON_ACCOUNT, PaymentMethod.CREDIT), paid.sale()
                 .methods());
         assertEquals(balance - 1000, CustomerRepository.BEAN.get()
                 .fetchById(customerId, null)
@@ -429,14 +433,14 @@ public class PosCashActionsTest {
         try {
             var local = draft(ana, OTHER, null);
             var total = items(ana, local.sale()
-                    .id(), new SaleItemInput("PRODUCT", product.id(), 1, discount, null)).sale()
+                    .id(), new SaleItemInput(SaleItemKind.PRODUCT, product.id(), 1, discount, null)).sale()
                             .total();
             var reports = new ArrayList<Integer>();
             var paid = ana.run(new PaymentAuthorize().withSaleId(local.sale()
                     .id())
-                    .withPayments(new Payments(List.of(new Payment("DEBIT", total, 1)))), report -> reports.add(report
+                    .withPayments(new Payments(List.of(new Payment(PaymentMethod.DEBIT, total, 1)))), report -> reports.add(report
                             .percent()));
-            assertEquals("PAID", paid.sale()
+            assertEquals(SaleStatus.PAID, paid.sale()
                     .sale()
                     .status());
             assertFalse(reports.isEmpty());
@@ -452,15 +456,15 @@ public class PosCashActionsTest {
                 rest.signIn("ana", "petshop");
                 var sale = draft(rest.actions(), OTHER, null);
                 total = items(rest.actions(), sale.sale()
-                        .id(), new SaleItemInput("PRODUCT", product.id(), 1, discount, null)).sale()
+                        .id(), new SaleItemInput(SaleItemKind.PRODUCT, product.id(), 1, discount, null)).sale()
                                 .total();
                 var followed = new ArrayList<Integer>();
                 var overRest = rest.actions()
                         .run(new PaymentAuthorize().withSaleId(sale.sale()
                                 .id())
-                                .withPayments(new Payments(List.of(new Payment("CREDIT", total, 2)))),
+                                .withPayments(new Payments(List.of(new Payment(PaymentMethod.CREDIT, total, 2)))),
                                 report -> followed.add(report.percent()));
-                assertEquals("PAID", overRest.sale()
+                assertEquals(SaleStatus.PAID, overRest.sale()
                         .sale()
                         .status());
                 assertTrue(followed.toString(), followed.stream()

@@ -16,6 +16,8 @@ import br.com.wdc.framework.api.JsonCodec;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import br.com.wdc.petshop.api.stock.StockStructs.LevelRow;
+import br.com.wdc.petshop.api.stock.StockStructs.StockMovementKind;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
@@ -25,7 +27,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 public final class StockMovementCreate implements ApiAction<StockMovementCreate.Outcome> {
 
     /** Who may carry it out. */
-    public static final Set<String> ROLES = StockStructs.MOVERS;
+    public static final Set<String> ROLES = Profile.roles(StockStructs.MOVERS);
 
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
@@ -68,14 +70,14 @@ public final class StockMovementCreate implements ApiAction<StockMovementCreate.
      *
      * @param unitId the unit: one of the user's
      * @param productId the product
-     * @param kind IN, OUT or ADJUSTMENT
+     * @param kind how it changes the stock
      * @param quantity how many, 1 to 100,000; an adjustment's, -100,000 to 100,000, not 0
      */
     @Schema(description = "What a movement writes")
     public record NewMovement(
             @Schema(description = "The unit: one of the user's") Long unitId,
             @Schema(description = "The product") Long productId,
-            @Schema(description = "IN, OUT or ADJUSTMENT") String kind,
+            @Schema(description = "How it changes the stock") StockMovementKind kind,
             @Schema(description = "How many, 1 to 100,000; an adjustment's, -100,000 to 100,000, not 0")
                     Integer quantity) {
 
@@ -92,7 +94,7 @@ public final class StockMovementCreate implements ApiAction<StockMovementCreate.
                 out.name("productId");
                 Codecs.LONG.write(out, value.productId);
                 out.name("kind");
-                Codecs.STRING.write(out, value.kind);
+                StockMovementKind.CODEC.write(out, value.kind);
                 out.name("quantity");
                 Codecs.INT.write(out, value.quantity);
                 out.endObject();
@@ -105,14 +107,14 @@ public final class StockMovementCreate implements ApiAction<StockMovementCreate.
                 }
                 Long unitId = null;
                 Long productId = null;
-                String kind = null;
+                StockMovementKind kind = null;
                 Integer quantity = null;
                 in.beginObject();
                 while (in.hasNext()) {
                     switch (in.nextName()) {
                     case "unitId" -> unitId = Codecs.LONG.read(in);
                     case "productId" -> productId = Codecs.LONG.read(in);
-                    case "kind" -> kind = Codecs.STRING.read(in);
+                    case "kind" -> kind = StockMovementKind.CODEC.read(in);
                     case "quantity" -> quantity = Codecs.INT.read(in);
                     default -> in.skipValue();
                     }

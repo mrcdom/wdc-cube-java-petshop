@@ -37,7 +37,7 @@ export type ProductListEvents = Pick<
 >
 
 /** Every stock filter, among the choices. */
-const ALL = "*"
+const ALL = "*" as const
 
 /** The filters in force, as chips: the id the presentation removes, and the label. */
 export function activeFilters(s: ProductListState): { id: string; label: string }[] {
@@ -212,7 +212,7 @@ export function ProductListScreen(props: { scope: ProductListState; send: Produc
               label={t("products.list.stock")}
               options={stockOptions()}
               value={s.stock ?? ALL}
-              onChange={(value) => send.onStock(value === ALL ? "" : value)}
+              onChange={(value) => send.onStock(value === ALL ? null : value)}
             />
           </Collapsible.Content>
         </Collapsible>

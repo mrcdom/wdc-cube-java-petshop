@@ -1,10 +1,10 @@
 package br.com.wdc.petshop.presentation.presenter.restricted;
 
-import static br.com.wdc.petshop.presentation.presenter.restricted.Section.Who.CASHIER;
-import static br.com.wdc.petshop.presentation.presenter.restricted.Section.Who.GROOMER;
-import static br.com.wdc.petshop.presentation.presenter.restricted.Section.Who.MANAGER;
-import static br.com.wdc.petshop.presentation.presenter.restricted.Section.Who.RECEPTIONIST;
-import static br.com.wdc.petshop.presentation.presenter.restricted.Section.Who.VETERINARIAN;
+import static br.com.wdc.petshop.api.user.UserStructs.Profile.CASHIER;
+import static br.com.wdc.petshop.api.user.UserStructs.Profile.GROOMER;
+import static br.com.wdc.petshop.api.user.UserStructs.Profile.MANAGER;
+import static br.com.wdc.petshop.api.user.UserStructs.Profile.RECEPTIONIST;
+import static br.com.wdc.petshop.api.user.UserStructs.Profile.VETERINARIAN;
 
 import java.util.Arrays;
 import java.util.List;
@@ -12,6 +12,7 @@ import java.util.Set;
 import java.util.function.Supplier;
 
 import br.com.wdc.framework.cube.CubePlace;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import br.com.wdc.petshop.i18n.Message;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.presenter.restricted.breeds.BreedsKeys;
@@ -53,27 +54,15 @@ public enum Section {
     BREEDS("breeds", () -> BreedsKeys.PLACE, Messages::sectionsBreeds, MANAGER),
     SETTINGS("settings", () -> SettingsKeys.PLACE, Messages::sectionsSettings, MANAGER);
 
-    /** The profiles, by the codes the session carries (the presentation does not see the domain's enum). */
-    static final class Who {
-        static final String MANAGER = "MANAGER";
-        static final String RECEPTIONIST = "RECEPTIONIST";
-        static final String VETERINARIAN = "VETERINARIAN";
-        static final String GROOMER = "GROOMER";
-        static final String CASHIER = "CASHIER";
-
-        private Who() {
-        }
-    }
-
     private final String id;
 
     private final Supplier<CubePlace> place;
 
     private final Supplier<Message> label;
 
-    private final Set<String> profiles;
+    private final Set<Profile> profiles;
 
-    Section(String id, Supplier<CubePlace> place, Supplier<Message> label, String... profiles) {
+    Section(String id, Supplier<CubePlace> place, Supplier<Message> label, Profile... profiles) {
         this.id = id;
         this.place = place;
         this.label = label;
@@ -95,13 +84,13 @@ public enum Section {
         return this.label.get();
     }
 
-    /** Whether {@code profile} (a code such as {@code MANAGER}) enters it. */
-    public boolean admits(String profile) {
+    /** Whether {@code profile} enters it. */
+    public boolean admits(Profile profile) {
         return this.profiles.contains(profile);
     }
 
     /** The sections {@code profile} enters, in the menu's order. */
-    public static List<Section> of(String profile) {
+    public static List<Section> of(Profile profile) {
         return Arrays.stream(values())
                 .filter(section -> section.admits(profile))
                 .toList();

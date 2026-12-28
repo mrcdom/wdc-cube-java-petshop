@@ -14,6 +14,7 @@ import br.com.wdc.petshop.api.cash.CashRegisterCreate;
 import br.com.wdc.petshop.api.cash.CashRegisterCreate.NewRegister;
 import br.com.wdc.petshop.api.cash.CashRegisterQuery;
 import br.com.wdc.petshop.api.cash.CashStructs;
+import br.com.wdc.petshop.api.cash.CashStructs.CashMovementKind;
 import br.com.wdc.petshop.api.cash.CashStructs.CashSummary;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
@@ -24,6 +25,7 @@ import br.com.wdc.petshop.presentation.presenter.restricted.Section;
 import br.com.wdc.petshop.presentation.presenter.restricted.cash.CashScope.HistoryLine;
 import br.com.wdc.petshop.presentation.presenter.restricted.cash.CashScope.MethodLine;
 import br.com.wdc.petshop.presentation.presenter.restricted.cash.CashScope.MovementLine;
+import br.com.wdc.petshop.presentation.presenter.restricted.cash.CashScope.RegisterStatus;
 import br.com.wdc.petshop.presentation.presenter.restricted.cash.closing.CashClosingKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.cash.withdrawal.CashWithdrawalKeys;
 
@@ -173,12 +175,12 @@ public class CashPresenter extends AbstractCubePresenter<PetshopApplication, Cas
 
     private boolean canOpen() {
         var s = this.scope;
-        return s.canOperate.get() && isToday() && "NO_REGISTER".equals(s.status.get()) && !s.loading.get() && !s.error
+        return s.canOperate.get() && isToday() && s.status.get() == RegisterStatus.NO_REGISTER && !s.loading.get() && !s.error
                 .isSet();
     }
 
     private boolean canMove() {
-        return this.scope.canOperate.get() && isToday() && "OPEN".equals(this.scope.status.get());
+        return this.scope.canOperate.get() && isToday() && this.scope.status.get() == RegisterStatus.OPEN;
     }
 
     // :: Loading
@@ -212,11 +214,12 @@ public class CashPresenter extends AbstractCubePresenter<PetshopApplication, Cas
         var s = this.scope;
         var register = loaded.day();
         s.loading.set(false);
-        s.status.set(register == null ? "NO_REGISTER" : register.closing() == null ? "OPEN" : "CLOSED");
+        s.status.set(register == null ? RegisterStatus.NO_REGISTER
+                : register.closing() == null ? RegisterStatus.OPEN : RegisterStatus.CLOSED);
         s.opening.set(register == null ? 0 : register.opening());
         s.cashSales.set(register == null ? 0 : register.cashSales());
-        s.topUps.set(register == null ? 0 : totalOf(register, "TOP_UP"));
-        s.withdrawals.set(register == null ? 0 : totalOf(register, "WITHDRAWAL"));
+        s.topUps.set(register == null ? 0 : totalOf(register, CashMovementKind.TOP_UP));
+        s.withdrawals.set(register == null ? 0 : totalOf(register, CashMovementKind.WITHDRAWAL));
         s.expected.set(register == null ? 0 : register.expected());
         s.closing.set(register == null ? null : register.closing());
         s.difference.set(register == null ? null : register.difference());
@@ -240,7 +243,7 @@ public class CashPresenter extends AbstractCubePresenter<PetshopApplication, Cas
     // :: The lines
 
     /** The sum of a register's movements of {@code kind}. */
-    public static int totalOf(CashSummary register, String kind) {
+    public static int totalOf(CashSummary register, CashMovementKind kind) {
         return register.movements()
                 .stream()
                 .filter(movement -> movement.kind()
@@ -263,8 +266,8 @@ public class CashPresenter extends AbstractCubePresenter<PetshopApplication, Cas
         var movements = register.movements();
         for (var i = movements.size() - 1; i >= 0; i--) {
             var movement = movements.get(i);
-            lines.add(new MovementLine(String.valueOf(i), movement.at(), movement.kind(), "WITHDRAWAL".equals(movement
-                    .kind()) ? -movement.amount() : movement.amount(), movement.note()));
+            lines.add(new MovementLine(String.valueOf(i), movement.at(), movement.kind(), movement
+                    .kind() == CashMovementKind.WITHDRAWAL ? -movement.amount() : movement.amount(), movement.note()));
         }
         return List.copyOf(lines);
     }

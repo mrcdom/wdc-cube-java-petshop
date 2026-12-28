@@ -9,6 +9,8 @@ import br.com.wdc.framework.cube.EventOf2;
 import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
+import br.com.wdc.petshop.api.pet.PetStructs.AnimalSize;
+import br.com.wdc.petshop.api.service.ServiceStructs.ServiceCategory;
 import br.com.wdc.petshop.i18n.Message;
 import br.com.wdc.petshop.presentation.presenter.restricted.services.ServicesPresenter;
 
@@ -23,13 +25,13 @@ public class ServiceNewScope extends Scope {
     public final Prop<String> name = prop("");
 
     /** The category's code; {@code null}: none chosen. */
-    public final Prop<String> category = prop();
+    public final Prop<ServiceCategory> category = prop();
 
     /** The duration, in minutes, as typed. */
     public final Prop<String> minutes = prop("60");
 
     /** The sizes, from the smallest. */
-    public final Prop<List<String>> sizes = prop(ServicesPresenter.SIZES);
+    public final Prop<List<AnimalSize>> sizes = prop(ServicesPresenter.SIZES);
 
     /** The price for each size, in reais, as typed. */
     public final Prop<List<String>> prices = prop(List.of("", "", "", ""));
@@ -47,19 +49,19 @@ public class ServiceNewScope extends Scope {
     public final Prop<Message> minutesError = prop();
 
     /** The sizes whose price is missing or wrong. */
-    public final Prop<List<String>> priceErrors = prop(List.of());
+    public final Prop<List<AnimalSize>> priceErrors = prop(List.of());
 
     /** Why the save was refused (kept: a failed navigation does not take it back). */
     public final Prop<Message> failure = keptProp(null);
 
     public final EventOf<String> onSyncName = silentEventOf(1, FormParam.asString("p.name"));
 
-    public final EventOf<String> onCategory = eventOf(2, FormParam.asString("p.category"));
+    public final EventOf<ServiceCategory> onCategory = eventOf(2, FormParam.asEnum("p.category", ServiceCategory.class));
 
     public final EventOf<String> onSyncMinutes = silentEventOf(3, FormParam.asString("p.minutes"));
 
     /** A size's price typed: the size and the text. */
-    public final EventOf2<String, String> onSyncPrice = silentEventOf2(4, FormParam.asString("p.size"), FormParam
+    public final EventOf2<AnimalSize, String> onSyncPrice = silentEventOf2(4, FormParam.asEnum("p.size", AnimalSize.class), FormParam
             .asString("p.price"));
 
     public final Event onSave = event(5);
@@ -71,7 +73,7 @@ public class ServiceNewScope extends Scope {
     public static final class CategoryChoice {
 
         /** Its code */
-        public String id;
+        public ServiceCategory id;
 
         /** #rrggbb */
         public String color;
@@ -79,7 +81,7 @@ public class ServiceNewScope extends Scope {
         public CategoryChoice() {
         }
 
-        public CategoryChoice(String id, String color) {
+        public CategoryChoice(ServiceCategory id, String color) {
             this.id = id;
             this.color = color;
         }

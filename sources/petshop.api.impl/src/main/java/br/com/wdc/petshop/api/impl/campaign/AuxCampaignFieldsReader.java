@@ -4,8 +4,9 @@ import java.util.ArrayList;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
-import br.com.wdc.petshop.api.campaign.CampaignStructs;
 import br.com.wdc.petshop.api.campaign.CampaignStructs.CampaignFields;
+import br.com.wdc.petshop.api.campaign.CampaignStructs;
+import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.impl.pet.AuxNoteHtml;
 import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.campaign.Campaign;
@@ -48,12 +49,7 @@ final class AuxCampaignFieldsReader {
         if (title.length() < MIN_TITLE || title.length() > MAX_TITLE) {
             throw new ApiException(CampaignStructs.Error.INVALID_TITLE);
         }
-        CampaignStatus status;
-        try {
-            status = fields.status() == null ? CampaignStatus.DRAFT : CampaignStatus.valueOf(fields.status());
-        } catch (IllegalArgumentException wrong) {
-            throw new ApiException(CampaignStructs.Error.INVALID_STATUS);
-        }
+        var status = fields.status() == null ? CampaignStatus.DRAFT : Codes.as(CampaignStatus.class, fields.status());
         if (status == CampaignStatus.SENT) {
             throw new ApiException(CampaignStructs.Error.INVALID_STATUS);
         }

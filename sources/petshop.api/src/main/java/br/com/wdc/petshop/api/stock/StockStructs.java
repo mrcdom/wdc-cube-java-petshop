@@ -1,13 +1,15 @@
 package br.com.wdc.petshop.api.stock;
 
-import java.util.List;
 import java.util.Set;
 
 import br.com.wdc.framework.api.ApiError;
 import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.JsonCodec;
+import br.com.wdc.framework.api.ParamType;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
+import br.com.wdc.petshop.api.catalog.CatalogStructs.StockStatus;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
@@ -18,15 +20,30 @@ import io.swagger.v3.oas.annotations.media.Schema;
 public final class StockStructs {
 
     /** Who moves the stock in, out or adjusts it. */
-    public static final Set<String> MOVERS = Set.of("MANAGER", "RECEPTIONIST", "CASHIER");
+    public static final Set<Profile> MOVERS = Set.of(Profile.MANAGER, Profile.RECEPTIONIST, Profile.CASHIER);
 
     /** Who counts the stock and changes its levels. */
-    public static final Set<String> MANAGERS = Set.of("MANAGER");
-
-    /** The movements' kinds. */
-    public static final List<String> KINDS = List.of("IN", "OUT", "ADJUSTMENT");
+    public static final Set<Profile> MANAGERS = Set.of(Profile.MANAGER);
 
     private StockStructs() {
+    }
+
+    /** How a stock movement changes the stock. */
+    @Schema(description = "How a stock movement changes the stock")
+    public enum StockMovementKind {
+
+        /** Goods in. */
+        IN,
+
+        /** Goods out. */
+        OUT,
+
+        /** The count set. */
+        ADJUSTMENT;
+
+        public static final JsonCodec<StockMovementKind> CODEC = Codecs.enumOf(StockMovementKind::valueOf);
+
+        public static final ParamType<StockMovementKind> PARAM = ParamType.enumOf(values(), StockMovementKind::valueOf);
     }
 
     /** The failures of the subject {@code stock}. */
@@ -81,7 +98,6 @@ public final class StockStructs {
         }
     }
 
-
     /**
      * A product's stock at a unit, with the product's data
      *
@@ -100,7 +116,7 @@ public final class StockStructs {
      * @param cost its cost, in cents
      * @param price its price, in cents
      * @param value the value tied up: quantity times cost, in cents
-     * @param status OK, LOW or OUT_OF_STOCK
+     * @param status how it stands
      */
     @Schema(description = "A product's stock at a unit, with the product's data")
     public record StockRow(
@@ -119,7 +135,7 @@ public final class StockStructs {
             @Schema(description = "Its cost, in cents") Integer cost,
             @Schema(description = "Its price, in cents") Integer price,
             @Schema(description = "The value tied up: quantity times cost, in cents") Integer value,
-            @Schema(description = "OK, LOW or OUT_OF_STOCK") String status) {
+            @Schema(description = "How it stands") StockStatus status) {
 
         public static final JsonCodec<StockRow> CODEC = new JsonCodec<>() {
             @Override
@@ -160,7 +176,7 @@ public final class StockStructs {
                 out.name("value");
                 Codecs.INT.write(out, value.value);
                 out.name("status");
-                Codecs.STRING.write(out, value.status);
+                StockStatus.CODEC.write(out, value.status);
                 out.endObject();
             }
 
@@ -184,7 +200,7 @@ public final class StockStructs {
                 Integer cost = null;
                 Integer price = null;
                 Integer value = null;
-                String status = null;
+                StockStatus status = null;
                 in.beginObject();
                 while (in.hasNext()) {
                     switch (in.nextName()) {
@@ -203,7 +219,7 @@ public final class StockStructs {
                     case "cost" -> cost = Codecs.INT.read(in);
                     case "price" -> price = Codecs.INT.read(in);
                     case "value" -> value = Codecs.INT.read(in);
-                    case "status" -> status = Codecs.STRING.read(in);
+                    case "status" -> status = StockStatus.CODEC.read(in);
                     default -> in.skipValue();
                     }
                 }
@@ -291,7 +307,7 @@ public final class StockStructs {
      * @param id the movement's key
      * @param productId the product
      * @param unitId the unit
-     * @param kind IN, OUT or ADJUSTMENT
+     * @param kind how it changed the stock
      * @param quantity how many: negative leaves the stock
      * @param at when, YYYY-MM-DDTHH:MM
      * @param userId who moved it
@@ -301,7 +317,7 @@ public final class StockStructs {
             @Schema(description = "The movement's key") Long id,
             @Schema(description = "The product") Long productId,
             @Schema(description = "The unit") Long unitId,
-            @Schema(description = "IN, OUT or ADJUSTMENT") String kind,
+            @Schema(description = "How it changed the stock") StockMovementKind kind,
             @Schema(description = "How many: negative leaves the stock") Integer quantity,
             @Schema(description = "When, YYYY-MM-DDTHH:MM") String at,
             @Schema(description = "Who moved it") Long userId) {
@@ -321,7 +337,7 @@ public final class StockStructs {
                 out.name("unitId");
                 Codecs.LONG.write(out, value.unitId);
                 out.name("kind");
-                Codecs.STRING.write(out, value.kind);
+                StockMovementKind.CODEC.write(out, value.kind);
                 out.name("quantity");
                 Codecs.INT.write(out, value.quantity);
                 out.name("at");
@@ -339,7 +355,7 @@ public final class StockStructs {
                 Long id = null;
                 Long productId = null;
                 Long unitId = null;
-                String kind = null;
+                StockMovementKind kind = null;
                 Integer quantity = null;
                 String at = null;
                 Long userId = null;
@@ -349,7 +365,7 @@ public final class StockStructs {
                     case "id" -> id = Codecs.LONG.read(in);
                     case "productId" -> productId = Codecs.LONG.read(in);
                     case "unitId" -> unitId = Codecs.LONG.read(in);
-                    case "kind" -> kind = Codecs.STRING.read(in);
+                    case "kind" -> kind = StockMovementKind.CODEC.read(in);
                     case "quantity" -> quantity = Codecs.INT.read(in);
                     case "at" -> at = Codecs.STRING.read(in);
                     case "userId" -> userId = Codecs.LONG.read(in);

@@ -6,6 +6,9 @@ import java.util.List;
 import java.util.Objects;
 
 import br.com.wdc.framework.domain.projection.ProjectionValues;
+import br.com.wdc.petshop.api.impl.Codes;
+import br.com.wdc.petshop.api.service.ServiceStructs;
+import br.com.wdc.petshop.api.visit.VisitStructs;
 import br.com.wdc.petshop.api.visit.VisitStructs.VisitEventRow;
 import br.com.wdc.petshop.api.visit.VisitStructs.VisitRow;
 import br.com.wdc.petshop.domain.AnimalSize;
@@ -103,8 +106,8 @@ final class AuxVisitRows {
         var events = visit.events() == null ? List.<VisitEventRow>of()
                 : visit.events()
                         .stream()
-                        .map(event -> new VisitEventRow(MINUTE.format(event.at()), event.status()
-                                .name(),
+                        .map(event -> new VisitEventRow(MINUTE.format(event.at()), Codes.as(
+                                VisitStructs.VisitStatus.class, event.status()),
                                 event.user() == null ? null
                                         : event.user()
                                                 .id(),
@@ -122,8 +125,8 @@ final class AuxVisitRows {
                 visit.professional() == null ? null
                         : visit.professional()
                                 .id(),
-                MINUTE.format(visit.start()), MINUTE.format(visit.end()), visit.status()
-                        .name(),
+                MINUTE.format(visit.start()), MINUTE.format(visit.end()), Codes.as(
+                        VisitStructs.VisitStatus.class, visit.status()),
                 Objects.requireNonNullElse(visit.notes(), ""), events,
                 pet == null ? "" : Objects.requireNonNullElse(pet.name(), ""),
                 pet == null || pet.species() == null ? ""
@@ -134,9 +137,7 @@ final class AuxVisitRows {
                 services.stream()
                         .map(service -> Objects.requireNonNullElse(service.name(), ""))
                         .toList(),
-                first == null || first.category() == null ? ""
-                        : first.category()
-                                .name(),
+                first == null ? null : Codes.as(ServiceStructs.ServiceCategory.class, first.category()),
                 first == null || first.color() == null ? "#888888" : first.color(),
                 visit.professional() == null ? ""
                         : Objects.requireNonNullElse(visit.professional()

@@ -12,6 +12,7 @@ import br.com.wdc.framework.cube.Dialogs;
 import br.com.wdc.framework.cube.session.SessionApplication;
 import br.com.wdc.petshop.api.profile.ProfileQuery;
 import br.com.wdc.petshop.api.profile.ProfileQuery.Profile;
+import br.com.wdc.petshop.api.user.UserStructs;
 import br.com.wdc.petshop.i18n.Message;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.component.picture.Pictures;
@@ -215,8 +216,9 @@ public abstract class PetshopApplication extends SessionApplication {
         var current = this.profile;
         if (current != null && Objects.equals(current.id(), user.id()) && !user.roles()
                 .isEmpty()) {
-            this.profile = new Profile(current.id(), current.login(), current.name(), user.roles()
-                    .getFirst(), current.initials(), current.hue(), current.units());
+            this.profile = new Profile(current.id(), current.login(), current.name(), UserStructs.Profile.valueOf(user
+                    .roles()
+                    .getFirst()), current.initials(), current.hue(), current.units());
         }
     }
 

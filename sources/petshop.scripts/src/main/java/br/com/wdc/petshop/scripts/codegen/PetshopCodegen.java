@@ -174,8 +174,8 @@ public final class PetshopCodegen {
                 .withPresentation(PetshopApplication.class.getPackageName())
                 .withClassLoader(PetshopApplication.class.getClassLoader())
                 .withDialogMessage(Message.class)
-                .withSources(Path.of("petshop.presentation/src/main/java"), Path.of("petshop.i18n/src/main/java"),
-                        Path.of(FRAMEWORK + "br.com.wdc.framework.cube/src/main/java"))
+                .withSources(Path.of("petshop.presentation/src/main/java"), Path.of("petshop.api/src/main/java"), Path.of(
+                        "petshop.i18n/src/main/java"), Path.of(FRAMEWORK + "br.com.wdc.framework.cube/src/main/java"))
                 .withTypeScript(Path.of(WEB + "src/generated/contract"))
                 .withBridgeImport("@root/bridge");
     }

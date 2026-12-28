@@ -6,6 +6,8 @@ import type { Item } from "./Item"
 import type { Graph } from "./Graph"
 import type { ParentOption } from "./ParentOption"
 import type { RelationItem } from "./RelationItem"
+import type { CategoryRelationKind } from "../../../../br/com/wdc/petshop/api/catalog/CategoryRelationKind"
+import type { MenuOption } from "./MenuOption"
 
 /** The category model's editor (ProductCategoriesPresenter): the working copy's tree, the graph it draws (the branch of the category in focus or the whole catalog), and the form of the category in focus (its name, attributes, parent and relations). The view words the relations' kinds. */
 export type ProductCategoriesState = {
@@ -77,7 +79,7 @@ export class ProductCategoriesEmitter {
     bridge.submit(vsid, 7)
   }
 
-  readonly onRemoveRelation = (kind: string, targetId: number): void => {
+  readonly onRemoveRelation = (kind: CategoryRelationKind | null, targetId: number): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.kind", kind)
     bridge.setFormField(vsid, "p.targetId", targetId)
@@ -106,7 +108,7 @@ export class ProductCategoriesEmitter {
     bridge.submitSilent(vsid, 11)
   }
 
-  readonly onMenu = (option: string, concept: string): void => {
+  readonly onMenu = (option: MenuOption | null, concept: string): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.option", option)
     bridge.setFormField(vsid, "p.concept", concept)

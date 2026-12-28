@@ -15,6 +15,9 @@ import br.com.wdc.framework.api.JsonCodec;
 import br.com.wdc.framework.api.ParamType;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
+import br.com.wdc.petshop.api.sale.SaleStructs.PaymentMethod;
+import br.com.wdc.petshop.api.sale.SaleStructs.SaleStatus;
+import br.com.wdc.petshop.api.visit.VisitStructs.VisitStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
@@ -114,7 +117,7 @@ public final class CustomerHistoryGet implements ApiAction<CustomerHistoryGet.Ou
      * @param petName the pet's name
      * @param serviceNames its services' names, in the request's language
      * @param professionalName who serves it
-     * @param status sCHEDULED, CONFIRMED, IN_PROGRESS, READY, PICKED_UP or CANCELLED
+     * @param status where it is
      * @param price its services' prices for the pet's size, in cents
      */
     @Schema(description = "A visit of one of the customer's pets")
@@ -124,7 +127,7 @@ public final class CustomerHistoryGet implements ApiAction<CustomerHistoryGet.Ou
             @Schema(description = "The pet's name") String petName,
             @Schema(description = "Its services' names, in the request's language") List<String> serviceNames,
             @Schema(description = "Who serves it") String professionalName,
-            @Schema(description = "SCHEDULED, CONFIRMED, IN_PROGRESS, READY, PICKED_UP or CANCELLED") String status,
+            @Schema(description = "Where it is") VisitStatus status,
             @Schema(description = "Its services' prices for the pet's size, in cents") Integer price) {
 
         public static final JsonCodec<HistoryVisit> CODEC = new JsonCodec<>() {
@@ -146,7 +149,7 @@ public final class CustomerHistoryGet implements ApiAction<CustomerHistoryGet.Ou
                 out.name("professionalName");
                 Codecs.STRING.write(out, value.professionalName);
                 out.name("status");
-                Codecs.STRING.write(out, value.status);
+                VisitStatus.CODEC.write(out, value.status);
                 out.name("price");
                 Codecs.INT.write(out, value.price);
                 out.endObject();
@@ -162,7 +165,7 @@ public final class CustomerHistoryGet implements ApiAction<CustomerHistoryGet.Ou
                 String petName = null;
                 List<String> serviceNames = List.of();
                 String professionalName = null;
-                String status = null;
+                VisitStatus status = null;
                 Integer price = null;
                 in.beginObject();
                 while (in.hasNext()) {
@@ -172,7 +175,7 @@ public final class CustomerHistoryGet implements ApiAction<CustomerHistoryGet.Ou
                     case "petName" -> petName = Codecs.STRING.read(in);
                     case "serviceNames" -> serviceNames = Codecs.listOf(Codecs.STRING).read(in);
                     case "professionalName" -> professionalName = Codecs.STRING.read(in);
-                    case "status" -> status = Codecs.STRING.read(in);
+                    case "status" -> status = VisitStatus.CODEC.read(in);
                     case "price" -> price = Codecs.INT.read(in);
                     default -> in.skipValue();
                     }
@@ -188,20 +191,20 @@ public final class CustomerHistoryGet implements ApiAction<CustomerHistoryGet.Ou
      *
      * @param id the sale's key
      * @param at when it was made, YYYY-MM-DDTHH:MM
-     * @param status dRAFT, PAID or CANCELLED
+     * @param status where it is
      * @param total the total, in cents
      * @param itemCount the sum of the items' quantities
-     * @param methods the payment methods used, each once: CASH, PIX, DEBIT, CREDIT or ON_ACCOUNT
+     * @param methods the payment methods used, each once
      */
     @Schema(description = "A purchase of the customer")
     public record HistorySale(
             @Schema(description = "The sale's key") Long id,
             @Schema(description = "When it was made, YYYY-MM-DDTHH:MM") String at,
-            @Schema(description = "DRAFT, PAID or CANCELLED") String status,
+            @Schema(description = "Where it is") SaleStatus status,
             @Schema(description = "The total, in cents") Integer total,
             @Schema(description = "The sum of the items' quantities") Integer itemCount,
-            @Schema(description = "The payment methods used, each once: CASH, PIX, DEBIT, CREDIT or ON_ACCOUNT")
-                    List<String> methods) {
+            @Schema(description = "The payment methods used, each once")
+                    List<PaymentMethod> methods) {
 
         public static final JsonCodec<HistorySale> CODEC = new JsonCodec<>() {
             @Override
@@ -216,13 +219,13 @@ public final class CustomerHistoryGet implements ApiAction<CustomerHistoryGet.Ou
                 out.name("at");
                 Codecs.STRING.write(out, value.at);
                 out.name("status");
-                Codecs.STRING.write(out, value.status);
+                SaleStatus.CODEC.write(out, value.status);
                 out.name("total");
                 Codecs.INT.write(out, value.total);
                 out.name("itemCount");
                 Codecs.INT.write(out, value.itemCount);
                 out.name("methods");
-                Codecs.listOf(Codecs.STRING).write(out, value.methods);
+                Codecs.listOf(PaymentMethod.CODEC).write(out, value.methods);
                 out.endObject();
             }
 
@@ -233,19 +236,19 @@ public final class CustomerHistoryGet implements ApiAction<CustomerHistoryGet.Ou
                 }
                 Long id = null;
                 String at = null;
-                String status = null;
+                SaleStatus status = null;
                 Integer total = null;
                 Integer itemCount = null;
-                List<String> methods = List.of();
+                List<PaymentMethod> methods = List.of();
                 in.beginObject();
                 while (in.hasNext()) {
                     switch (in.nextName()) {
                     case "id" -> id = Codecs.LONG.read(in);
                     case "at" -> at = Codecs.STRING.read(in);
-                    case "status" -> status = Codecs.STRING.read(in);
+                    case "status" -> status = SaleStatus.CODEC.read(in);
                     case "total" -> total = Codecs.INT.read(in);
                     case "itemCount" -> itemCount = Codecs.INT.read(in);
-                    case "methods" -> methods = Codecs.listOf(Codecs.STRING).read(in);
+                    case "methods" -> methods = Codecs.listOf(PaymentMethod.CODEC).read(in);
                     default -> in.skipValue();
                     }
                 }

@@ -12,6 +12,7 @@ import br.com.wdc.framework.api.ApiReply;
 import br.com.wdc.framework.api.ApiTiming;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.ParamType;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 
 /**
  * Deletes a customer with no visit or purchase on record; their pets, with their vaccines and medical notes, go
@@ -20,7 +21,7 @@ import br.com.wdc.framework.api.ParamType;
 public final class CustomerDelete implements ApiAction<CustomerDelete.Outcome> {
 
     /** Who may carry it out. */
-    public static final Set<String> ROLES = CustomerStructs.DELETERS;
+    public static final Set<String> ROLES = Profile.roles(CustomerStructs.DELETERS);
 
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();

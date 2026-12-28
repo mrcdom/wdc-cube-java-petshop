@@ -10,12 +10,14 @@ import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
 import br.com.wdc.framework.cube.ScopeSlot;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import br.com.wdc.petshop.api.visit.VisitEventCreate;
 import br.com.wdc.petshop.api.visit.VisitGet;
 import br.com.wdc.petshop.api.visit.VisitStructs;
 import br.com.wdc.petshop.api.visit.VisitStructs.VisitChanges;
 import br.com.wdc.petshop.api.visit.VisitStructs.VisitEventFields;
 import br.com.wdc.petshop.api.visit.VisitStructs.VisitRow;
+import br.com.wdc.petshop.api.visit.VisitStructs.VisitStatus;
 import br.com.wdc.petshop.api.visit.VisitUpdate;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
@@ -33,7 +35,8 @@ import br.com.wdc.petshop.presentation.presenter.restricted.schedule.visit.Sched
 public class ScheduleVisitPresenter extends AbstractCubePresenter<PetshopApplication, ScheduleVisitScope> {
 
     /** Who moves the status and saves the notes. */
-    public static final Set<String> EDITORS = Set.of("MANAGER", "RECEPTIONIST", "VETERINARIAN", "GROOMER");
+    public static final Set<Profile> EDITORS = Set.of(Profile.MANAGER, Profile.RECEPTIONIST, Profile.VETERINARIAN,
+            Profile.GROOMER);
 
     /** The modal layer, from the level above on each trip: the release takes the dialog away. */
     private ScopeSlot modalSlot;
@@ -115,10 +118,11 @@ public class ScheduleVisitPresenter extends AbstractCubePresenter<PetshopApplica
         new ScheduleKeys(this.app).flipReplacing();
     }
 
-    private void onAdvance(String status) {
+    private void onAdvance(VisitStatus status) {
         var s = this.scope;
         var id = s.visit.get();
-        if (id == null || status == null || !VisitStructs.NEXT.getOrDefault(s.status.get(), List.of())
+        if (id == null || status == null || !s.status.get()
+                .next()
                 .contains(status)) {
             return;
         }
@@ -248,6 +252,7 @@ public class ScheduleVisitPresenter extends AbstractCubePresenter<PetshopApplica
             timeline.add(new TimelineItem(event.status(), event.at(), event.userName(), event.note()));
         }
         s.timeline.set(List.copyOf(timeline));
-        s.steps.set(VisitStructs.NEXT.getOrDefault(row.status(), List.of()));
+        s.steps.set(row.status()
+                .next());
     }
 }
