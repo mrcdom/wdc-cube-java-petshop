@@ -2843,6 +2843,11 @@ public final class Messages {
         return Message.of(PetshopMessages.DASHBOARD_GOAL_REMAINING, "money", money);
     }
 
+    /** Could not load the dashboard. */
+    public static Message dashboardLoadFailed() {
+        return Message.of(PetshopMessages.DASHBOARD_LOAD_FAILED);
+    }
+
     /** Loading the indicators... */
     public static Message dashboardLoading() {
         return Message.of(PetshopMessages.DASHBOARD_LOADING);

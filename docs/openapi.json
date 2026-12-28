@@ -2057,6 +2057,103 @@
         } ]
       }
     },
+    "/dashboard" : {
+      "get" : {
+        "tags" : [ "report" ],
+        "summary" : "The dashboard",
+        "operationId" : "DashboardGet",
+        "parameters" : [ {
+          "name" : "unit",
+          "in" : "query",
+          "description" : "The unit; every one of the user's when absent",
+          "schema" : {
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "period",
+          "in" : "query",
+          "description" : "today, 7d, 30d, month, 90d or 6m; 30d when absent",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Dashboard"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`report.UNIT_NOT_YOURS`: The unit is not one of the user's.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
     "/files" : {
       "post" : {
         "tags" : [ "file" ],
@@ -9331,6 +9428,22 @@
         },
         "description" : "What an inventory count adjusted"
       },
+      "Alerts" : {
+        "type" : "object",
+        "properties" : {
+          "lowStock" : {
+            "type" : "integer",
+            "description" : "The levels low or out of stock",
+            "format" : "int64"
+          },
+          "expiring" : {
+            "type" : "integer",
+            "description" : "The levels expiring within 30 days",
+            "format" : "int64"
+          }
+        },
+        "description" : "The stock's alerts"
+      },
       "Authorizing" : {
         "type" : "object",
         "properties" : {
@@ -9341,6 +9454,27 @@
           }
         },
         "description" : "How far the issuer's authorization got: what the payment reports while it waits"
+      },
+      "Banner" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "description" : "The campaign",
+            "format" : "int64"
+          },
+          "title" : {
+            "type" : "string",
+            "description" : "Its title"
+          },
+          "banner" : {
+            "description" : "Its banner's file",
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/FileSummary"
+            } ]
+          }
+        },
+        "description" : "A campaign on air, with its banner"
       },
       "BasketGraph" : {
         "type" : "object",
@@ -9930,6 +10064,93 @@
         },
         "description" : "A customer, with their unit's name, their pet count and their situation today"
       },
+      "DailyTotal" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "description" : "YYYY-MM-DD"
+          },
+          "revenue" : {
+            "type" : "integer",
+            "description" : "In cents",
+            "format" : "int64"
+          },
+          "count" : {
+            "type" : "integer",
+            "description" : "How many",
+            "format" : "int64"
+          }
+        },
+        "description" : "A day's paid sales"
+      },
+      "Dashboard" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "description" : "Today, YYYY-MM-DD"
+          },
+          "visits" : {
+            "description" : "Today's visits",
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/VisitCounts"
+            } ]
+          },
+          "occupancy" : {
+            "type" : "number",
+            "description" : "Today's booked minutes over the professionals' capacity, 0 to 1",
+            "format" : "double"
+          },
+          "sales" : {
+            "description" : "Today's paid sales",
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/SalesToday"
+            } ]
+          },
+          "goal" : {
+            "description" : "The month's goal",
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/Goal"
+            } ]
+          },
+          "daily" : {
+            "type" : "array",
+            "description" : "Each day of the period",
+            "items" : {
+              "$ref" : "#/components/schemas/DailyTotal"
+            }
+          },
+          "topProducts" : {
+            "type" : "array",
+            "description" : "The 20 most sold in the period",
+            "items" : {
+              "$ref" : "#/components/schemas/TopProduct"
+            }
+          },
+          "campaigns" : {
+            "type" : "array",
+            "description" : "The campaigns not drafts that have a banner",
+            "items" : {
+              "$ref" : "#/components/schemas/Banner"
+            }
+          },
+          "next" : {
+            "type" : "array",
+            "description" : "The next 8 visits scheduled or confirmed, from now",
+            "items" : {
+              "$ref" : "#/components/schemas/VisitRow"
+            }
+          },
+          "alerts" : {
+            "description" : "The stock's alerts",
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/Alerts"
+            } ]
+          }
+        },
+        "description" : "The day's figures, the month's goal, and the period's"
+      },
       "Deleted" : {
         "type" : "object",
         "properties" : {
@@ -9986,6 +10207,22 @@
           }
         },
         "description" : "A professional's free time"
+      },
+      "Goal" : {
+        "type" : "object",
+        "properties" : {
+          "monthly" : {
+            "type" : "integer",
+            "description" : "The units' goals summed, in cents",
+            "format" : "int64"
+          },
+          "achieved" : {
+            "type" : "integer",
+            "description" : "The month's paid revenue so far, in cents",
+            "format" : "int64"
+          }
+        },
+        "description" : "The month's goal"
       },
       "HistorySale" : {
         "type" : "object",
@@ -11787,6 +12024,27 @@
         },
         "description" : "The paid sales: by unit and day, by payment method, by seller"
       },
+      "SalesToday" : {
+        "type" : "object",
+        "properties" : {
+          "count" : {
+            "type" : "integer",
+            "description" : "How many",
+            "format" : "int64"
+          },
+          "revenue" : {
+            "type" : "integer",
+            "description" : "In cents",
+            "format" : "int64"
+          },
+          "ticket" : {
+            "type" : "integer",
+            "description" : "The average sale, in cents",
+            "format" : "int64"
+          }
+        },
+        "description" : "Today's paid sales"
+      },
       "SellerTotal" : {
         "type" : "object",
         "properties" : {
@@ -12304,6 +12562,35 @@
         },
         "description" : "What a sign-out ends: the session of the refresh token, and the persistent sign-in of the persistent token"
       },
+      "TopProduct" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "description" : "The product",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "Its name, in the request's language"
+          },
+          "shortName" : {
+            "type" : "string",
+            "description" : "Its line (kind and brand), or its name when it has none"
+          },
+          "quantity" : {
+            "type" : "integer",
+            "description" : "How many sold",
+            "format" : "int64"
+          },
+          "revenue" : {
+            "type" : "integer",
+            "description" : "In cents",
+            "format" : "int64"
+          }
+        },
+        "description" : "A best seller of the period"
+      },
       "UnitColumn" : {
         "type" : "object",
         "properties" : {
@@ -12513,6 +12800,37 @@
           }
         },
         "description" : "What a change of a visit writes: the fields given, the others kept"
+      },
+      "VisitCounts" : {
+        "type" : "object",
+        "properties" : {
+          "total" : {
+            "type" : "integer",
+            "description" : "Every one",
+            "format" : "int64"
+          },
+          "done" : {
+            "type" : "integer",
+            "description" : "Ready or picked up",
+            "format" : "int64"
+          },
+          "inProgress" : {
+            "type" : "integer",
+            "description" : "In progress",
+            "format" : "int64"
+          },
+          "upcoming" : {
+            "type" : "integer",
+            "description" : "Scheduled or confirmed",
+            "format" : "int64"
+          },
+          "cancelled" : {
+            "type" : "integer",
+            "description" : "Cancelled",
+            "format" : "int64"
+          }
+        },
+        "description" : "Today's visits by how they stand"
       },
       "VisitEventFields" : {
         "type" : "object",

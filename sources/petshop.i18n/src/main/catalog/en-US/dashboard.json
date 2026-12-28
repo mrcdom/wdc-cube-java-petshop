@@ -19,6 +19,7 @@
   "dashboard.goal.ofGoal": "{percent}% of goal",
   "dashboard.goal.reached": "Goal reached: {percent}%",
   "dashboard.goal.remaining": "{money} to go",
+  "dashboard.loadFailed": "Could not load the dashboard.",
   "dashboard.loading": "Loading the indicators...",
   "dashboard.moveDown": "Move {title} down",
   "dashboard.moveUp": "Move {title} up",

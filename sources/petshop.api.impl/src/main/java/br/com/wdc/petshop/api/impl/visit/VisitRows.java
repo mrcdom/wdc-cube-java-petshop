@@ -52,7 +52,7 @@ import br.com.wdc.petshop.domain.visit.VisitStatus;
  * the services, and the rules of a time (the professional's team and roster, the unit's hours, the other visits), as
  * the TypeScript pet shop's {@code schedule_mapping}.
  */
-final class VisitRows {
+public final class VisitRows {
 
     /** A visit's start and end, as the actions write them. */
     static final DateTimeFormatter MINUTE = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
@@ -112,7 +112,7 @@ final class VisitRows {
     }
 
     /** The row of a visit read with {@link #rowProjection()}. */
-    static VisitRow rowOf(Visit visit) {
+    public static VisitRow rowOf(Visit visit) {
         var pet = visit.pet();
         var customer = pet == null ? null : pet.customer();
         var services = servicesOf(visit);
@@ -186,7 +186,7 @@ final class VisitRows {
     }
 
     /** The rows of every visit that matches, in the criteria's order, block by block. */
-    static List<VisitRow> rows(VisitCriteria criteria, PetshopAmbient ambient) {
+    public static List<VisitRow> rows(VisitCriteria criteria, PetshopAmbient ambient) {
         var visits = VisitRepository.BEAN.get()
                 .with(ambient);
         var rows = new ArrayList<VisitRow>();
@@ -322,7 +322,7 @@ final class VisitRows {
     // :: The rules of a time
 
     /** The unit with its hours and holidays. */
-    static Unit unit(long unitId) {
+    public static Unit unit(long unitId) {
         var pv = ProjectionValues.INSTANCE;
         return UnitRepository.BEAN.get()
                 .fetchById(unitId, new Unit().withId(pv.i64)
@@ -333,7 +333,7 @@ final class VisitRows {
     }
 
     /** The unit's hours on the day, in minutes; {@code null} when it is closed (a holiday, or its weekday). */
-    static int[] openHours(Unit unit, LocalDate date) {
+    public static int[] openHours(Unit unit, LocalDate date) {
         if (unit == null || unit.holidays() != null && unit.holidays()
                 .stream()
                 .anyMatch(holiday -> date.equals(holiday.day()))) {
@@ -366,7 +366,7 @@ final class VisitRows {
     }
 
     /** The unit a professional works at on a day: those with two alternate. */
-    static long workUnitOf(User user, LocalDate date) {
+    public static long workUnitOf(User user, LocalDate date) {
         var units = unitsOf(user);
         return units.get(Math.floorMod(date.toEpochDay(), units.size()));
     }

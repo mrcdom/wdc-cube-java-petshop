@@ -28,7 +28,6 @@ import br.com.wdc.petshop.presentation.presenter.account.signin.SignInKeys;
 import br.com.wdc.petshop.presentation.presenter.account.signin.SignInScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedScope;
-import br.com.wdc.petshop.presentation.presenter.restricted.SectionScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.dashboard.DashboardKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.pets.list.PetListKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.pos.PosKeys;
@@ -163,7 +162,7 @@ public class ShellTest {
                 .current());
         assertTrue(shell.menu.get()
                 .getFirst().current.get());
-        assertEquals("dashboard", section().section.get());
+        assertTrue("the dashboard's screen", shell().content.get() instanceof br.com.wdc.petshop.presentation.presenter.restricted.dashboard.DashboardScope);
     }
 
     @Test
@@ -204,7 +203,7 @@ public class ShellTest {
         assertSame(DashboardKeys.PLACE, this.app.lastPlace());
         assertEquals("dashboard?lj-unit=3", this.app.host.history()
                 .current());
-        assertEquals(Long.valueOf(3), section().unitId.get());
+        assertEquals(Long.valueOf(3), shell().unitId.get());
 
         shell().onSelectUnit.run(99L);
         assertEquals("not one of the user's units: nothing changes", Long.valueOf(3), shell().unitId.get());
@@ -365,9 +364,5 @@ public class ShellTest {
 
     private RestrictedScope shell() {
         return (RestrictedScope) this.app.content();
-    }
-
-    private SectionScope section() {
-        return (SectionScope) shell().content.get();
     }
 }

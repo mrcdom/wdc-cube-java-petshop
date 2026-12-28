@@ -107,6 +107,15 @@ import { ScheduleNewView } from "./restricted/schedule/ScheduleNewView"
 import { ScheduleVisitView } from "./restricted/schedule/ScheduleVisitView"
 import { BreedsEmitter } from "@root/generated/contract/presenter/restricted/breeds/BreedsScope"
 import { BreedsView } from "./restricted/breeds/BreedsView"
+import { DashboardEmitter } from "@root/generated/contract/presenter/restricted/dashboard/DashboardScope"
+import { DashboardView } from "./restricted/dashboard/DashboardView"
+import { ScheduleCardEmitter } from "@root/generated/contract/presenter/restricted/dashboard/ScheduleCardScope"
+import { SalesCardEmitter } from "@root/generated/contract/presenter/restricted/dashboard/SalesCardScope"
+import { GoalCardEmitter } from "@root/generated/contract/presenter/restricted/dashboard/GoalCardScope"
+import { CampaignsCardEmitter } from "@root/generated/contract/presenter/restricted/dashboard/CampaignsCardScope"
+import { ProductsCardEmitter } from "@root/generated/contract/presenter/restricted/dashboard/ProductsCardScope"
+import { AlertsCardEmitter } from "@root/generated/contract/presenter/restricted/dashboard/AlertsCardScope"
+import { ScheduleCardView, SalesCardView, GoalCardView, CampaignsCardView, ProductsCardView, AlertsCardView } from "./restricted/dashboard/cards"
 import { ReportsEmitter } from "@root/generated/contract/presenter/restricted/reports/ReportsScope"
 import { ReportsView } from "./restricted/reports/ReportsView"
 import { SalesReportEmitter } from "@root/generated/contract/presenter/restricted/reports/SalesReportScope"
@@ -167,6 +176,13 @@ export const VIEWS: Registration[] = [
   { emitter: ScheduleNewEmitter, view: ScheduleNewView },
   { emitter: ScheduleVisitEmitter, view: ScheduleVisitView },
   { emitter: BreedsEmitter, view: BreedsView },
+  { emitter: DashboardEmitter, view: DashboardView },
+  { emitter: ScheduleCardEmitter, view: ScheduleCardView },
+  { emitter: SalesCardEmitter, view: SalesCardView },
+  { emitter: GoalCardEmitter, view: GoalCardView },
+  { emitter: CampaignsCardEmitter, view: CampaignsCardView },
+  { emitter: ProductsCardEmitter, view: ProductsCardView },
+  { emitter: AlertsCardEmitter, view: AlertsCardView },
   { emitter: ReportsEmitter, view: ReportsView },
   { emitter: SalesReportEmitter, view: SalesReportView },
   { emitter: UnitsReportEmitter, view: UnitsReportView },

@@ -585,6 +585,7 @@ public final class PetshopMessages {
     public static final String DASHBOARD_GOAL_OF_GOAL = "dashboard.goal.ofGoal";
     public static final String DASHBOARD_GOAL_REACHED = "dashboard.goal.reached";
     public static final String DASHBOARD_GOAL_REMAINING = "dashboard.goal.remaining";
+    public static final String DASHBOARD_LOAD_FAILED = "dashboard.loadFailed";
     public static final String DASHBOARD_LOADING = "dashboard.loading";
     public static final String DASHBOARD_MOVE_DOWN = "dashboard.moveDown";
     public static final String DASHBOARD_MOVE_UP = "dashboard.moveUp";
@@ -2978,6 +2979,8 @@ public final class PetshopMessages {
                 return "{percent}% of goal";
             case "dashboard.goal.reached":
                 return "Goal reached: {percent}%";
+            case "dashboard.loadFailed":
+                return "Could not load the dashboard.";
             case "dashboard.remove":
                 return "Remove {title} from the dashboard";
             case "dashboard.resetCards":
@@ -6408,6 +6411,8 @@ public final class PetshopMessages {
                 return "{percent}% dell\u2019obiettivo";
             case "dashboard.goal.reached":
                 return "Obiettivo raggiunto: {percent}%";
+            case "dashboard.loadFailed":
+                return "Impossibile caricare il pannello.";
             case "dashboard.remove":
                 return "Togli {title} dal cruscotto";
             case "dashboard.resetCards":
@@ -9838,6 +9843,8 @@ public final class PetshopMessages {
                 return "{percent}% da meta";
             case "dashboard.goal.reached":
                 return "Meta batida: {percent}%";
+            case "dashboard.loadFailed":
+                return "N\u00e3o foi poss\u00edvel carregar o painel.";
             case "dashboard.remove":
                 return "Tirar {title} do painel";
             case "dashboard.resetCards":

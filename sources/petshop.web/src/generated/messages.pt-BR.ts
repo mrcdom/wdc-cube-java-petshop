@@ -569,6 +569,7 @@ const texts: Record<string, string> = {
   "dashboard.goal.ofGoal": "{percent}% da meta",
   "dashboard.goal.reached": "Meta batida: {percent}%",
   "dashboard.goal.remaining": "Faltam {money}",
+  "dashboard.loadFailed": "Não foi possível carregar o painel.",
   "dashboard.loading": "Carregando os indicadores...",
   "dashboard.moveDown": "Descer {title}",
   "dashboard.moveUp": "Subir {title}",

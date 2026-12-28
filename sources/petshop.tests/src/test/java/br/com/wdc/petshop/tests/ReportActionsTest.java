@@ -17,6 +17,7 @@ import br.com.wdc.framework.api.ActionRunner;
 import br.com.wdc.framework.api.ApiError;
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.petshop.api.report.BasketGet;
+import br.com.wdc.petshop.api.report.DashboardGet;
 import br.com.wdc.petshop.api.report.ReferralsGet;
 import br.com.wdc.petshop.api.report.ReportStructs;
 import br.com.wdc.petshop.api.report.ReportStructs.ReportNode;
@@ -205,6 +206,52 @@ public class ReportActionsTest {
                         .equals(center)));
         assertFails(ReportStructs.Error.PRODUCT_NOT_FOUND, () -> manager.run(new BasketGet().withProductId(
                 999_999_999L)));
+    }
+
+    @Test
+    public void theDashboard_inOneRequest() {
+        var manager = as("ana");
+        var all = manager.run(new DashboardGet())
+                .dashboard();
+        assertEquals(java.time.LocalDate.now()
+                .toString(), all.date());
+        assertEquals(30, all.daily()
+                .size());
+        assertEquals(all.visits()
+                .total()
+                .longValue(), all.visits()
+                        .done() + all.visits()
+                                .inProgress() + all.visits()
+                                        .upcoming() + all.visits()
+                                                .cancelled());
+        assertTrue(all.occupancy() >= 0 && all.occupancy() <= 1);
+        assertTrue(all.goal()
+                .monthly() > 0);
+        assertTrue(all.topProducts()
+                .size() <= 20);
+        for (var i = 1; i < all.topProducts()
+                .size(); i++) {
+            assertTrue(all.topProducts()
+                    .get(i - 1)
+                    .quantity() >= all.topProducts()
+                            .get(i)
+                            .quantity());
+        }
+        assertTrue(all.next()
+                .size() <= 8);
+        assertTrue(all.next()
+                .stream()
+                .allMatch(visit -> List.of("SCHEDULED", "CONFIRMED")
+                        .contains(visit.status())));
+        var one = manager.run(new DashboardGet().withUnitId(1L)
+                .withPeriod("7d"))
+                .dashboard();
+        assertEquals(7, one.daily()
+                .size());
+        assertTrue(one.goal()
+                .monthly() < all.goal()
+                        .monthly());
+        assertFails(ReportStructs.Error.UNIT_NOT_YOURS, () -> as("bruno").run(new DashboardGet().withUnitId(2L)));
     }
 
     /** Each node's children by value, the largest first, none without value. */

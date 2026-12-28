@@ -50,6 +50,7 @@ import br.com.wdc.petshop.api.pet.VaccineQuery;
 import br.com.wdc.petshop.api.pet.VaccineReplace;
 import br.com.wdc.petshop.api.profile.ProfileQuery;
 import br.com.wdc.petshop.api.report.BasketGet;
+import br.com.wdc.petshop.api.report.DashboardGet;
 import br.com.wdc.petshop.api.report.ReferralsGet;
 import br.com.wdc.petshop.api.report.SalesReportGet;
 import br.com.wdc.petshop.api.report.StateReportGet;
@@ -174,7 +175,8 @@ public final class PetshopApi {
             TreeReportGet.CONTRACT,
             VisitWeeksGet.CONTRACT,
             ReferralsGet.CONTRACT,
-            BasketGet.CONTRACT), SessionApi.ALL.stream())
+            BasketGet.CONTRACT,
+            DashboardGet.CONTRACT), SessionApi.ALL.stream())
             .<ActionContract<?, ?, ?>>map(contract -> contract)
             .toList();
 

@@ -2,6 +2,7 @@ package br.com.wdc.petshop.api.impl.report;
 
 import br.com.wdc.framework.api.server.ApiRegistry;
 import br.com.wdc.petshop.api.report.BasketGet;
+import br.com.wdc.petshop.api.report.DashboardGet;
 import br.com.wdc.petshop.api.report.ReferralsGet;
 import br.com.wdc.petshop.api.report.SalesReportGet;
 import br.com.wdc.petshop.api.report.StateReportGet;
@@ -20,6 +21,7 @@ public final class ReportApiImpls {
                 .register(TreeReportGet.CONTRACT, new TreeReportGetImpl())
                 .register(VisitWeeksGet.CONTRACT, new VisitWeeksGetImpl())
                 .register(ReferralsGet.CONTRACT, new ReferralsGetImpl())
-                .register(BasketGet.CONTRACT, new BasketGetImpl());
+                .register(BasketGet.CONTRACT, new BasketGetImpl())
+                .register(DashboardGet.CONTRACT, new DashboardGetImpl());
     }
 }

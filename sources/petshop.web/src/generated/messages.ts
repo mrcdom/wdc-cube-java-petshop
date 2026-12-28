@@ -575,6 +575,7 @@ export type MessageKey =
   | "dashboard.goal.ofGoal"
   | "dashboard.goal.reached"
   | "dashboard.goal.remaining"
+  | "dashboard.loadFailed"
   | "dashboard.loading"
   | "dashboard.moveDown"
   | "dashboard.moveUp"
@@ -2267,6 +2268,7 @@ const TEXTS: Partial<Record<Language, Record<string, string>>> = {
     "dashboard.goal.ofGoal": "{percent}% of goal",
     "dashboard.goal.reached": "Goal reached: {percent}%",
     "dashboard.goal.remaining": "{money} to go",
+    "dashboard.loadFailed": "Could not load the dashboard.",
     "dashboard.loading": "Loading the indicators...",
     "dashboard.moveDown": "Move {title} down",
     "dashboard.moveUp": "Move {title} up",
