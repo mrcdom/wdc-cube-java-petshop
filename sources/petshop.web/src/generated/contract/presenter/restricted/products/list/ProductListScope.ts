@@ -126,4 +126,9 @@ export class ProductListEmitter {
     const { vsid } = this.view
     bridge.submit(vsid, 14)
   }
+
+  readonly onCategories = (): void => {
+    const { vsid } = this.view
+    bridge.submit(vsid, 15)
+  }
 }

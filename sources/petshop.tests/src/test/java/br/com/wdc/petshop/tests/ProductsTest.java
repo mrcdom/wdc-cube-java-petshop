@@ -21,6 +21,8 @@ import br.com.wdc.framework.cube.ConfirmScope;
 import br.com.wdc.petshop.api.impl.Pace;
 import br.com.wdc.petshop.presentation.presenter.account.signin.SignInScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedScope;
+import br.com.wdc.petshop.presentation.presenter.restricted.products.categories.ProductCategoriesKeys;
+import br.com.wdc.petshop.presentation.presenter.restricted.products.categories.ProductCategoriesScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.detail.ProductDetailKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.detail.ProductDetailScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.list.ProductListKeys;
@@ -272,6 +274,78 @@ public class ProductsTest {
                 .intValue());
     }
 
+    @Test
+    public void theCategoryModel_editedInAWorkingCopy_andSavedWhole() {
+        signIn("ana");
+        this.app.flip("products");
+        var root = list().categories.get()
+                .stream()
+                .filter(category -> category.parentId == null)
+                .findFirst()
+                .orElseThrow();
+        list().onCategory.run(root.id);
+        list().onCategories.run();
+        assertSame(ProductCategoriesKeys.PLACE, this.app.lastPlace());
+        assertEquals("products-categories?pr-category=" + root.id + "&pc-focus=" + root.id, address());
+        var editor = categories();
+        var before = editor.items.get()
+                .size();
+        assertEquals(root.name, editor.name.get());
+        assertTrue(editor.focusHasChildren.get());
+        assertFalse(editor.canDelete.get());
+        assertNotNull(editor.deleteHint.get());
+        assertTrue("the branch: the focus and its children", editor.graph.get().concepts.size() > 1);
+        assertTrue(editor.graph.get().links.stream()
+                .allMatch(link -> link.kind.equals("CONTAINS") || link.kind.equals("IS_A") || link.kind.equals(
+                        "COMPATIBLE_WITH")));
+        assertTrue("never inside itself or its descendants", editor.parentOptions.get()
+                .stream()
+                .noneMatch(option -> root.id.equals(option.id)));
+
+        editor.onAddChild.run();
+        var added = editor.focus.get();
+        assertNotNull(added);
+        assertEquals(before + 1, editor.items.get()
+                .size());
+        assertTrue(editor.dirty.get());
+        assertTrue(editor.canDelete.get());
+        editor.onSyncName.run("Categoria de teste");
+        editor.onSyncAttributes.run("Cor\nTamanho\n\nCor");
+        assertEquals(List.of("Cor", "Tamanho"), editor.graph.get().concepts.stream()
+                .filter(concept -> concept.id.equals("c" + added))
+                .findFirst()
+                .orElseThrow().attributes);
+        editor.onConnect.run("c" + added, "c" + root.id);
+        assertEquals(1, editor.relations.get()
+                .size());
+        editor.onSave.run();
+        assertNotNull(editor.notice.get());
+        assertFalse(editor.dirty.get());
+        assertTrue(editor.items.get()
+                .stream()
+                .anyMatch(item -> item.name.equals("Categoria de teste")));
+
+        editor.onGraphView.run("all");
+        assertEquals("all", this.app.clientPersistentStore()
+                .get(br.com.wdc.petshop.presentation.StorageKeys.CATEGORY_GRAPH));
+        assertEquals(editor.items.get()
+                .size(), editor.graph.get().concepts.size());
+        editor.onMoveConcept.run("c" + added, 120, 80);
+        assertTrue(this.app.clientPersistentStore()
+                .get(br.com.wdc.petshop.presentation.StorageKeys.CATEGORY_PLACES)
+                .contains("c" + added + ":120,80"));
+
+        editor.onDelete.run();
+        assertEquals(before, editor.items.get()
+                .size());
+        editor.onSave.run();
+        assertFalse(editor.dirty.get());
+
+        editor.onShowProducts.run();
+        assertSame(ProductListKeys.PLACE, this.app.lastPlace());
+        assertEquals(root.count, list().total.get());
+    }
+
     // :: Helpers
 
     /** A leaf category, from a new record's choices. */
@@ -311,6 +385,10 @@ public class ProductsTest {
 
     private ProductDetailScope record() {
         return (ProductDetailScope) shell().content.get();
+    }
+
+    private ProductCategoriesScope categories() {
+        return (ProductCategoriesScope) shell().content.get();
     }
 
     private ProductImportScope importing() {

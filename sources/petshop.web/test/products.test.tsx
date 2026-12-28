@@ -9,6 +9,8 @@ import { type ProductSearchBoxEvents, ProductSearchBoxScreen, SUGGEST_DELAY } fr
 import { type ProductImportEvents, ProductImportScreen } from "@root/views/restricted/products/ProductImportView"
 import { type ProductDetailEvents, ProductDetailScreen, marginLabel } from "@root/views/restricted/products/ProductDetailView"
 import { buildTree } from "@root/views/restricted/products/CategoryTree"
+import { type ProductCategoriesEvents, ProductCategoriesScreen, depthOf, kindLabel } from "@root/views/restricted/products/ProductCategoriesView"
+import type { ProductCategoriesState } from "@root/generated/contract/presenter/restricted/products/categories/ProductCategoriesScope"
 import { tagLabel } from "@root/views/restricted/products/labels"
 import { formatMoney } from "@root/format"
 import { t } from "@root/i18n"
@@ -195,6 +197,48 @@ describe("the product's record", () => {
       { event: "onSave", args: [] },
       { event: "onDelete", args: [] },
       { event: "onBack", args: [] },
+    ])
+  })
+})
+
+describe("the category model's editor", () => {
+  test("words the lines, draws the tree and the focus's form, and sends the gestures", () => {
+    expect(kindLabel("CONTAINS")).toBe(t("products.categories.contains"))
+    expect(kindLabel("COMPATIBLE_WITH")).toBe(t("products.categories.relations.compatibleWith"))
+    const items = [
+      { id: 1, name: "Cães", count: 30 },
+      { id: 2, parentId: 1, name: "Brinquedos", count: 0 },
+    ]
+    expect(depthOf(items, 2)).toBe(1)
+    const { send, sent } = recorder<ProductCategoriesEvents>()
+    const state: ProductCategoriesState = {
+      canWrite: true,
+      dirty: true,
+      items,
+      focus: 2,
+      graphView: "branch",
+      graph: { concepts: [], links: [], positioned: true },
+      name: "Brinquedos",
+      attributes: "Cor",
+      parentId: 1,
+      parentOptions: [{ path: "" }, { id: 1, path: "Cães" }],
+      relations: [{ kind: "COMPATIBLE_WITH", targetId: 1, targetName: "Cães" }],
+      focusCount: 0,
+      canDelete: true,
+    }
+    const host = draw(() => <ProductCategoriesScreen scope={state} send={send} />)
+    expect(host.textContent).toContain(`${t("products.categories.relations.compatibleWith")} Cães`)
+    click(host.querySelector(".cat-list button"))
+    type(field(host, t("products.categories.name")), "Bolas")
+    click(host.querySelector(".relations .chip-x"))
+    click(button(host, t("products.categories.addChild")))
+    click(button(host, t("products.categories.save")))
+    expect(sent).toEqual([
+      { event: "onSelect", args: [1] },
+      { event: "onSyncName", args: ["Bolas"] },
+      { event: "onRemoveRelation", args: ["COMPATIBLE_WITH", 1] },
+      { event: "onAddChild", args: [] },
+      { event: "onSave", args: [] },
     ])
   })
 })

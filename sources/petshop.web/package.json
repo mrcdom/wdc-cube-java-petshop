@@ -21,12 +21,17 @@
     "@tiptap/extension-table": "3.35.2",
     "@tiptap/pm": "3.35.2",
     "@tiptap/starter-kit": "3.35.2",
+    "cytoscape": "3.35.0",
+    "cytoscape-dagre": "4.1.0",
+    "cytoscape-edgehandles": "4.0.1",
     "echarts": "6.1.0",
     "lucide": "1.89.0",
     "solid-js": "2.0.5"
   },
   "devDependencies": {
     "@solidjs/vite-plugin": "3.0.1",
+    "@types/cytoscape-dagre": "2.3.4",
+    "@types/cytoscape-edgehandles": "4.0.5",
     "happy-dom": "^21.0.4",
     "typescript": "7.0.2",
     "vite": "8.4.2",

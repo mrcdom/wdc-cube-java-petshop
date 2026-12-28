@@ -140,6 +140,9 @@ public class ProductListScope extends Scope {
     /** Reads the page and the catalog's tables again. */
     public final Event onRefresh = event(14);
 
+    /** The category model's editor, the category in force in focus. */
+    public final Event onCategories = event(15);
+
     /** A product of the page */
     public static final class Row {
 

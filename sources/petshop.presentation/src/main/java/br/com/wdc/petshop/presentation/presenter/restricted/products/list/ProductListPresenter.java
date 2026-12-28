@@ -25,6 +25,7 @@ import br.com.wdc.petshop.presentation.presenter.restricted.products.ProductsKey
 import br.com.wdc.petshop.presentation.presenter.restricted.products.ProductsPresenter;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.ProductsPresenter.Lookups;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.ProductsWhere;
+import br.com.wdc.petshop.presentation.presenter.restricted.products.categories.ProductCategoriesKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.detail.ProductDetailKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.list.ProductListScope.CategoryOption;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.list.ProductListScope.PriceBucket;
@@ -102,6 +103,7 @@ public class ProductListPresenter extends AbstractCubePresenter<PetshopApplicati
         s.onNew.bind(this::onNew);
         s.onImport.bind(this::onImport);
         s.onRefresh.bind(this::onRefresh);
+        s.onCategories.bind(this::onCategories);
     }
 
     @Override
@@ -304,6 +306,11 @@ public class ProductListPresenter extends AbstractCubePresenter<PetshopApplicati
 
     private void onRefresh() {
         refresh();
+    }
+
+    private void onCategories() {
+        new ProductCategoriesKeys(this.app).withFocus(where().category())
+                .flip();
     }
 
     // :: State

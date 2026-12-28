@@ -11,4 +11,10 @@ public interface StorageKeys {
      * preference, not the screen's identity, so it stays out of the address.
      */
     String MENU = "petshop.menu";
+
+    /** The category editor's graph view ({@code branch} or {@code all}), in the persistent storage. */
+    String CATEGORY_GRAPH = "petshop.categories.graph";
+
+    /** The concepts' places in the whole catalog's graph ({@code c1:10,20;c2:30,40}), in the persistent storage. */
+    String CATEGORY_PLACES = "petshop.categories.places";
 }

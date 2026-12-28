@@ -97,6 +97,8 @@ import { ProductListView } from "./restricted/products/ProductListView"
 import { ProductSearchBoxView } from "./restricted/products/ProductSearchBoxView"
 import { ProductImportView } from "./restricted/products/ProductImportView"
 import { ProductDetailView } from "./restricted/products/ProductDetailView"
+import { ProductCategoriesEmitter } from "@root/generated/contract/presenter/restricted/products/categories/ProductCategoriesScope"
+import { ProductCategoriesView } from "./restricted/products/ProductCategoriesView"
 import { CashClosingView } from "./restricted/cash/CashClosingView"
 
 export type Registration = { emitter: { readonly CLASS_ID: string }; view: Component<ViewProps> }
@@ -138,6 +140,7 @@ export const VIEWS: Registration[] = [
   { emitter: ProductSearchBoxEmitter, view: ProductSearchBoxView },
   { emitter: ProductImportEmitter, view: ProductImportView },
   { emitter: ProductDetailEmitter, view: ProductDetailView },
+  { emitter: ProductCategoriesEmitter, view: ProductCategoriesView },
   { emitter: CustomerPetsTabEmitter, view: CustomerPetsTabView },
   { emitter: CustomerHistoryTabEmitter, view: CustomerHistoryTabView },
   { emitter: CustomerDeleteEmitter, view: CustomerDeleteView },

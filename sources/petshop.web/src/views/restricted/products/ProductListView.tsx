@@ -33,6 +33,7 @@ export type ProductListEvents = Pick<
   | "onNew"
   | "onImport"
   | "onRefresh"
+  | "onCategories"
 >
 
 /** Every stock filter, among the choices. */
@@ -158,14 +159,17 @@ export function ProductListScreen(props: { scope: ProductListState; send: Produc
           title={t("products.title")}
           subtitle={`${total()}${s.unitName ? t("products.list.unitStock", { name: s.unitName }) : ""}`}
           actions={
-            <Show when={s.canWrite}>
+            <>
+              <Button onClick={() => send.onCategories()}>{t("products.list.categories")}</Button>
+              <Show when={s.canWrite}>
               <Button icon="upload" onClick={() => send.onImport()}>
                 {t("products.list.import")}
               </Button>
               <Button variant="primary" onClick={() => send.onNew()}>
                 {t("products.list.newProduct")}
               </Button>
-            </Show>
+              </Show>
+            </>
           }
         />
         <div class="toolbar">{props.draw(s.searchBoxViewId)}</div>
