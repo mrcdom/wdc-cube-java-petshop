@@ -14,19 +14,20 @@ public final class UserCreateImpl implements ApiImpl<UserCreate, UserRow> {
     @Override
     public UserRow run(UserCreate action, ApiContext context) {
         context.requireRole(UserCreate.ROLES);
-        var fields = Users.required(action.fields());
-        var name = Users.name(fields);
-        var login = Users.login(fields);
-        var profile = Users.profile(fields);
-        var units = Users.units(fields);
-        var password = Users.password(fields);
+        var fields = AuxUserFieldsReader.required(action.fields());
+        var name = AuxUserFieldsReader.name(fields);
+        var login = new AuxUserFieldsReader().login(fields);
+        var profile = AuxUserFieldsReader.profile(fields);
+        var units = new AuxUserFieldsReader().units(fields);
+        var password = AuxUserFieldsReader.password(fields);
         var user = new User().withName(name)
                 .withLogin(login)
                 .withProfile(profile)
                 .withUnits(units)
-                .withPassword(password != null ? password : PasswordVerifiers.fromPassword(Users.DEMO_PASSWORD));
+                .withPassword(password != null ? password
+                        : PasswordVerifiers.fromPassword(AuxUserFieldsReader.DEMO_PASSWORD));
         UserRepository.BEAN.get()
                 .insert(user);
-        return Users.rowOf(Users.find(user.id()));
+        return AuxUserRows.rowOf(new AuxUserLookup().find(user.id()));
     }
 }

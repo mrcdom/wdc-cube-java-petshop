@@ -43,9 +43,9 @@ public final class CashRegisterQueryImpl implements ApiImpl<CashRegisterQuery, L
         }
         return CashRegisterRepository.BEAN.get()
                 .with(PetshopAmbients.of(context))
-                .fetch(criteria.withProjection(CashRows.projection()), 0, CashRows.MOST)
+                .fetch(criteria.withProjection(AuxCashRows.projection()), 0, AuxCashRows.MOST)
                 .stream()
-                .map(CashRows::summaryOf)
+                .map(AuxCashRows::summaryOf)
                 .toList();
     }
 }

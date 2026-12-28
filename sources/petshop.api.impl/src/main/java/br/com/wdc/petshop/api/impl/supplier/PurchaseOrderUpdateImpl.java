@@ -7,7 +7,7 @@ import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
-import br.com.wdc.petshop.api.impl.stock.StockMoves;
+import br.com.wdc.petshop.api.impl.stock.AuxStockMovement;
 import br.com.wdc.petshop.api.supplier.PurchaseOrderUpdate;
 import br.com.wdc.petshop.api.supplier.SupplierStructs;
 import br.com.wdc.petshop.api.supplier.SupplierStructs.OrderRow;
@@ -17,7 +17,6 @@ import br.com.wdc.petshop.domain.purchaseorder.PurchaseOrderItem;
 import br.com.wdc.petshop.domain.purchaseorder.PurchaseOrderRepository;
 import br.com.wdc.petshop.domain.purchaseorder.PurchaseOrderStatus;
 import br.com.wdc.petshop.domain.stockmovement.StockMovementKind;
-import br.com.wdc.petshop.domain.supplier.SupplierRepository;
 
 /**
  * Changes a purchase order: its status only moves forward, its items change only in a draft; once received, its items
@@ -29,11 +28,11 @@ public final class PurchaseOrderUpdateImpl implements ApiImpl<PurchaseOrderUpdat
     public OrderRow run(PurchaseOrderUpdate action, ApiContext context) {
         context.requireRole(PurchaseOrderUpdate.ROLES);
         var ambient = PetshopAmbients.of(context);
-        var supplierId = SupplierRows.require(SupplierRepository.BEAN.get()
-                .with(ambient), action.supplierId());
+        var supplierId = new AuxSupplierLookup(ambient).require(action.supplierId());
         var orders = PurchaseOrderRepository.BEAN.get()
                 .with(ambient);
-        var current = action.orderId() == null ? null : orders.fetchById(action.orderId(), PurchaseOrders.projection());
+        var current = action.orderId() == null ? null
+                : orders.fetchById(action.orderId(), AuxPurchaseOrderRows.projection());
         if (current == null || !Objects.equals(current.supplier()
                 .id(), supplierId)) {
             throw new ApiException(SupplierStructs.Error.ORDER_NOT_FOUND);
@@ -56,14 +55,15 @@ public final class PurchaseOrderUpdateImpl implements ApiImpl<PurchaseOrderUpdat
             if (current.status() != PurchaseOrderStatus.DRAFT) {
                 throw new ApiException(SupplierStructs.Error.ORDER_ITEMS);
             }
-            items = PurchaseOrders.read(changes.items(), supplierId, ambient);
+            items = new AuxPurchaseOrderFieldsReader(ambient).itemsOf(changes.items(), supplierId);
         }
         if (status == PurchaseOrderStatus.RECEIVED && current.status() != PurchaseOrderStatus.RECEIVED) {
             for (var item : items) {
-                StockMoves.move(item.product()
-                        .id(), current.unit()
+                new AuxStockMovement(context).move(item.product()
+                        .id(),
+                        current.unit()
                                 .id(),
-                        StockMovementKind.IN, item.quantity(), context, ambient);
+                        StockMovementKind.IN, item.quantity());
             }
         }
         var pv = ProjectionValues.INSTANCE;
@@ -80,6 +80,6 @@ public final class PurchaseOrderUpdateImpl implements ApiImpl<PurchaseOrderUpdat
                 .withItems(pv.singletonList(new PurchaseOrderItem().withProduct(new Product().withId(pv.i64))
                         .withQuantity(pv.i32)
                         .withCost(pv.i32), null)));
-        return PurchaseOrders.rowOf(orders.fetchById(current.id(), PurchaseOrders.projection()));
+        return AuxPurchaseOrderRows.rowOf(orders.fetchById(current.id(), AuxPurchaseOrderRows.projection()));
     }
 }

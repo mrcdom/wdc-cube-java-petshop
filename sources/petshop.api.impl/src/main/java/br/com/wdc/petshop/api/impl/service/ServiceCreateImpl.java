@@ -16,8 +16,8 @@ public final class ServiceCreateImpl implements ApiImpl<ServiceCreate, ServiceRo
         context.requireRole(ServiceCreate.ROLES);
         var services = ServiceRepository.BEAN.get()
                 .with(PetshopAmbients.of(context));
-        var service = ServiceRows.read(action.fields(), new Service());
+        var service = AuxServiceFieldsReader.read(action.fields(), new Service());
         services.insert(service);
-        return ServiceRows.rowOf(ServiceRows.find(services, service.id()));
+        return AuxServiceRows.rowOf(new AuxServiceLookup(PetshopAmbients.of(context)).find(service.id()));
     }
 }

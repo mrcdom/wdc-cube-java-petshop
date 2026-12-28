@@ -9,7 +9,7 @@ import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.customer.CustomerDelete;
 import br.com.wdc.petshop.api.customer.CustomerStructs;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
-import br.com.wdc.petshop.api.impl.pet.PetRemoval;
+import br.com.wdc.petshop.api.impl.pet.AuxPetRemoval;
 import br.com.wdc.petshop.domain.customer.CustomerCriteria;
 import br.com.wdc.petshop.domain.customer.CustomerRepository;
 import br.com.wdc.petshop.domain.pet.Pet;
@@ -50,7 +50,7 @@ public final class CustomerDeleteImpl implements ApiImpl<CustomerDelete, Void> {
             throw new ApiException(CustomerStructs.Error.CUSTOMER_IN_USE);
         }
         for (var petId : petIds) {
-            PetRemoval.remove(pets, petId);
+            new AuxPetRemoval(ambient).remove(petId);
         }
         customers.delete(new CustomerCriteria().withCustomerId(customerId));
         return null;

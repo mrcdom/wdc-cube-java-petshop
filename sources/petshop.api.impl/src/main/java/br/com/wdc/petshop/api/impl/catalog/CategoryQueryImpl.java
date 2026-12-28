@@ -15,7 +15,7 @@ public final class CategoryQueryImpl implements ApiImpl<CategoryQuery, List<Cate
     @Override
     public List<CategoryRow> run(CategoryQuery action, ApiContext context) {
         context.requireUser();
-        var categories = Categories.read(PetshopAmbients.of(context));
+        var categories = AuxCategoryTree.read(PetshopAmbients.of(context));
         var counts = categories.productCounts();
         return categories.all()
                 .stream()
@@ -30,7 +30,8 @@ public final class CategoryQueryImpl implements ApiImpl<CategoryQuery, List<Cate
                                 : category.relations()
                                         .stream()
                                         .map(relation -> new Relation(relation.kind()
-                                                .name(), relation.target() == null ? null
+                                                .name(),
+                                                relation.target() == null ? null
                                                         : relation.target()
                                                                 .id()))
                                         .toList(),

@@ -15,7 +15,6 @@ import br.com.wdc.petshop.domain.purchaseorder.PurchaseOrder;
 import br.com.wdc.petshop.domain.purchaseorder.PurchaseOrderRepository;
 import br.com.wdc.petshop.domain.purchaseorder.PurchaseOrderStatus;
 import br.com.wdc.petshop.domain.supplier.Supplier;
-import br.com.wdc.petshop.domain.supplier.SupplierRepository;
 import br.com.wdc.petshop.domain.unit.Unit;
 
 /** A draft purchase order, made now, for one of the caller's units. */
@@ -25,8 +24,7 @@ public final class PurchaseOrderCreateImpl implements ApiImpl<PurchaseOrderCreat
     public OrderRow run(PurchaseOrderCreate action, ApiContext context) {
         context.requireRole(PurchaseOrderCreate.ROLES);
         var ambient = PetshopAmbients.of(context);
-        var supplierId = SupplierRows.require(SupplierRepository.BEAN.get()
-                .with(ambient), action.supplierId());
+        var supplierId = new AuxSupplierLookup(ambient).require(action.supplierId());
         var order = action.order();
         var unitId = order == null ? null : order.unitId();
         if (unitId == null || !UserUnits.of(context)
@@ -38,10 +36,10 @@ public final class PurchaseOrderCreateImpl implements ApiImpl<PurchaseOrderCreat
         var made = new PurchaseOrder().withSupplier(new Supplier().withId(supplierId))
                 .withUnit(new Unit().withId(unitId))
                 .withStatus(PurchaseOrderStatus.DRAFT)
-                .withItems(PurchaseOrders.read(order.items(), supplierId, ambient))
+                .withItems(new AuxPurchaseOrderFieldsReader(ambient).itemsOf(order.items(), supplierId))
                 .withCreatedAt(LocalDateTime.now(context.clock())
                         .truncatedTo(ChronoUnit.SECONDS));
         orders.insert(made);
-        return PurchaseOrders.rowOf(orders.fetchById(made.id(), PurchaseOrders.projection()));
+        return AuxPurchaseOrderRows.rowOf(orders.fetchById(made.id(), AuxPurchaseOrderRows.projection()));
     }
 }

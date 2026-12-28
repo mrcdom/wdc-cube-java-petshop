@@ -37,7 +37,7 @@ public final class VisitUpdateImpl implements ApiImpl<VisitUpdate, VisitRow> {
             throw new InvalidRequestException("changes: the start, the professional, the services or the notes");
         }
         var ambient = PetshopAmbients.of(context);
-        var stored = VisitRows.find(action.visitId(), ambient);
+        var stored = new AuxVisitLookup(ambient).find(action.visitId());
         var serviceIds = changes.serviceIds() == null || changes.serviceIds()
                 .isEmpty() ? null : changes.serviceIds();
         var moving = changes.start() != null || changes.professionalId() != null || serviceIds != null;
@@ -50,7 +50,7 @@ public final class VisitUpdateImpl implements ApiImpl<VisitUpdate, VisitRow> {
             if (stored.status() != VisitStatus.SCHEDULED && stored.status() != VisitStatus.CONFIRMED) {
                 throw new ApiException(VisitStructs.Error.MOVE_STATUS);
             }
-            start = changes.start() != null ? VisitRows.start(changes.start()) : start;
+            start = changes.start() != null ? AuxVisitFieldsReader.start(changes.start()) : start;
             professionalId = changes.professionalId() != null ? changes.professionalId() : professionalId;
             var ids = serviceIds != null ? serviceIds
                     : stored.services()
@@ -58,15 +58,16 @@ public final class VisitUpdateImpl implements ApiImpl<VisitUpdate, VisitRow> {
                             .map(line -> line.service()
                                     .id())
                             .toList();
-            var services = VisitRows.services(ids, ambient);
-            end = VisitRows.checkSlot(stored.unit()
-                    .id(), services, VisitRows.professional(professionalId), start, stored.id(), ambient);
+            var services = new AuxVisitFieldsReader(ambient).services(ids);
+            end = new AuxSlotCheck(ambient).checkSlot(stored.unit()
+                    .id(), services, new AuxVisitLookup(ambient).professional(professionalId), start, stored.id());
             lines = new ArrayList<>();
             for (var service : services) {
                 lines.add(new VisitService().withService(new Service().withId(service.id())));
             }
         }
-        var notes = changes.notes() != null ? VisitRows.notes(changes.notes(), VisitStructs.NOTES_MAX) : stored.notes();
+        var notes = changes.notes() != null ? AuxVisitFieldsReader.notes(changes.notes(), VisitStructs.NOTES_MAX)
+                : stored.notes();
         var events = new ArrayList<>(stored.events());
         if (!Objects.equals(start, stored.start())) {
             events.add(new VisitEvent().withAt(LocalDateTime.now(context.clock())
@@ -77,7 +78,7 @@ public final class VisitUpdateImpl implements ApiImpl<VisitUpdate, VisitRow> {
         }
         VisitRepository.BEAN.get()
                 .with(ambient)
-                .update(VisitRows.recordProjection()
+                .update(AuxVisitRows.recordProjection()
                         .withId(stored.id())
                         .withUnit(stored.unit())
                         .withPet(stored.pet())
@@ -87,15 +88,15 @@ public final class VisitUpdateImpl implements ApiImpl<VisitUpdate, VisitRow> {
                         .withEnd(end)
                         .withStatus(stored.status())
                         .withNotes(notes)
-                        .withEvents(events), stored, VisitRows.recordProjection());
-        return VisitRows.row(stored.id(), ambient);
+                        .withEvents(events), stored, AuxVisitRows.recordProjection());
+        return new AuxVisitLookup(ambient).row(stored.id());
     }
 
     /** The rescheduling's note, in every language. */
     static TranslatedText movedNote(LocalDateTime before, LocalDateTime after) {
-        var from = VisitRows.MINUTE.format(before)
+        var from = AuxVisitRows.MINUTE.format(before)
                 .replace('T', ' ');
-        var to = VisitRows.MINUTE.format(after)
+        var to = AuxVisitRows.MINUTE.format(after)
                 .replace('T', ' ');
         var note = Messages.scheduleMovedNote(from, to);
         return new TranslatedText(note.in("en-US"), note.in("pt-BR"), note.in("it-IT"));

@@ -27,12 +27,12 @@ public final class SaleReceiptGetImpl implements ApiImpl<SaleReceiptGet, byte[]>
         var sales = SaleRepository.BEAN.get()
                 .with(PetshopAmbients.of(context));
         var pv = ProjectionValues.INSTANCE;
-        var projection = SaleRows.detailProjection(sales)
+        var projection = AuxSaleRows.detailProjection(sales)
                 .withUnit(new Unit().withId(pv.i64)
                         .withName(pv.str)
                         .withCity(pv.str)
                         .withState(pv.str));
-        var sale = SaleRows.find(sales, action.saleId(), projection, context);
+        var sale = new AuxSaleLookup(context).find(action.saleId(), projection);
         return html(sale, context.language()).getBytes(StandardCharsets.UTF_8);
     }
 
@@ -42,7 +42,7 @@ public final class SaleReceiptGetImpl implements ApiImpl<SaleReceiptGet, byte[]>
         money.setCurrency(Currency.getInstance("BRL"));
         var when = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT)
                 .withLocale(locale);
-        var detail = SaleRows.detailOf(sale);
+        var detail = AuxSaleRows.detailOf(sale);
         var summary = detail.sale();
         var unit = sale.unit();
         var lines = new StringBuilder();

@@ -12,6 +12,6 @@ public final class CampaignGetImpl implements ApiImpl<CampaignGet, CampaignRow> 
     @Override
     public CampaignRow run(CampaignGet action, ApiContext context) {
         context.requireUser();
-        return Campaigns.row(action.campaignId(), PetshopAmbients.of(context));
+        return new AuxCampaignLookup(PetshopAmbients.of(context)).row(action.campaignId());
     }
 }

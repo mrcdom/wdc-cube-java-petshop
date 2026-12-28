@@ -36,7 +36,7 @@ public final class ServiceQueryImpl implements ApiImpl<ServiceQuery, List<Servic
         return services.fetch(criteria.withProjection(services.newProjection()), 0, MOST)
                 .stream()
                 .sorted(java.util.Comparator.comparing(Service::id))
-                .map(ServiceRows::rowOf)
+                .map(AuxServiceRows::rowOf)
                 .toList();
     }
 }

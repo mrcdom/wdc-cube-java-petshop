@@ -20,7 +20,7 @@ public final class UserDeleteImpl implements ApiImpl<UserDelete, Void> {
     @Override
     public Void run(UserDelete action, ApiContext context) {
         var caller = context.requireRole(UserDelete.ROLES);
-        var stored = Users.find(action.userId());
+        var stored = new AuxUserLookup().find(action.userId());
         if (stored.id()
                 .equals(caller.userId())) {
             throw new ApiException(UserStructs.Error.DELETE_SELF);

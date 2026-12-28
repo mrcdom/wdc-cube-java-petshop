@@ -7,7 +7,7 @@ import br.com.wdc.petshop.api.campaign.CampaignAudience;
 import br.com.wdc.petshop.api.campaign.CampaignAudience.AudiencePreview;
 import br.com.wdc.petshop.api.campaign.CampaignStructs;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
-import br.com.wdc.petshop.api.impl.customer.CustomerRows;
+import br.com.wdc.petshop.api.impl.customer.AuxCustomerRows;
 import br.com.wdc.petshop.domain.customer.CustomerCriteria;
 import br.com.wdc.petshop.domain.customer.CustomerRepository;
 
@@ -18,24 +18,24 @@ public final class CampaignAudienceImpl implements ApiImpl<CampaignAudience, Aud
     public AudiencePreview run(CampaignAudience action, ApiContext context) {
         context.requireUser();
         var ambient = PetshopAmbients.of(context);
-        var campaign = Campaigns.row(action.campaignId(), ambient);
+        var campaign = new AuxCampaignLookup(ambient).row(action.campaignId());
         var asked = action.filter() == null ? null
                 : action.filter()
                         .audienceFilter();
         var filter = asked != null ? asked.strip() : campaign.audienceFilter();
-        if (filter != null && filter.length() > Campaigns.MAX_AUDIENCE) {
+        if (filter != null && filter.length() > AuxAudienceResolver.MAX_FILTER) {
             throw new ApiException(CampaignStructs.Error.INVALID_CONTENT);
         }
-        var ids = Campaigns.audienceOf(filter, ambient);
+        var ids = new AuxAudienceResolver(ambient).customersOf(filter);
         var first = ids.subList(0, Math.min(ids.size(), CampaignStructs.SAMPLE));
         var sample = first.isEmpty() ? java.util.List.<br.com.wdc.petshop.api.customer.CustomerStructs.CustomerRow>of()
                 : CustomerRepository.BEAN.get()
                         .with(ambient)
                         .fetch(new CustomerCriteria().customerId()
                                 .in(first)
-                                .withProjection(CustomerRows.projection()), 0, CampaignStructs.SAMPLE)
+                                .withProjection(AuxCustomerRows.projection()), 0, CampaignStructs.SAMPLE)
                         .stream()
-                        .map(CustomerRows::rowOf)
+                        .map(AuxCustomerRows::rowOf)
                         .toList();
         return new AudiencePreview(filter, ids.size(), sample);
     }

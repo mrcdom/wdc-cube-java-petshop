@@ -30,9 +30,9 @@ public final class PetFacetsGetImpl implements ApiImpl<PetFacetsGet, PetFacets> 
         var ambient = PetshopAmbients.of(context);
         var pets = PetRepository.BEAN.get()
                 .with(ambient);
-        var size = PetRows.sizeOf(action.animalSize());
+        var size = AuxPetFilters.sizeOf(action.animalSize());
         var speciesId = action.speciesId();
-        var total = pets.count(PetRows.filters(action.search(), speciesId, size, action.customerId()));
+        var total = pets.count(AuxPetFilters.filters(action.search(), speciesId, size, action.customerId()));
         var pv = ProjectionValues.INSTANCE;
         var collator = Collator.getInstance(Locale.forLanguageTag(context.language()));
         collator.setStrength(Collator.PRIMARY);
@@ -43,12 +43,13 @@ public final class PetFacetsGetImpl implements ApiImpl<PetFacetsGet, PetFacets> 
                 .stream()
                 .sorted(Comparator.comparing((Species each) -> each.name() == null ? "" : each.name(), collator)
                         .thenComparing(Species::id))
-                .map(each -> new SpeciesCount(each.id(), each.name() == null ? "" : each.name(), pets.count(PetRows
-                        .filters(action.search(), each.id(), size, action.customerId()))))
+                .map(each -> new SpeciesCount(each.id(), each.name() == null ? "" : each.name(),
+                        pets.count(AuxPetFilters.filters(action.search(), each.id(), size, action.customerId()))))
                 .toList();
         var sizes = java.util.Arrays.stream(AnimalSize.values())
-                .map(each -> new SizeCount(each.name(), pets.count(PetRows.filters(action.search(), speciesId, each,
-                        action.customerId()))))
+                .map(each -> new SizeCount(each.name(),
+                        pets.count(AuxPetFilters.filters(action.search(), speciesId, each,
+                                action.customerId()))))
                 .toList();
         return new PetFacets(total, species, sizes);
     }

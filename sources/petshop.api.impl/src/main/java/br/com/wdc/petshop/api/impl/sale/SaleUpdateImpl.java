@@ -4,19 +4,19 @@ import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
-import br.com.wdc.petshop.domain.sale.SaleItem;
-import br.com.wdc.petshop.domain.PetshopAmbient;
-import br.com.wdc.framework.domain.security.SecurityContext;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
+import br.com.wdc.framework.domain.security.SecurityContext;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
-import br.com.wdc.petshop.api.impl.stock.StockMoves;
+import br.com.wdc.petshop.api.impl.stock.AuxStockMovement;
 import br.com.wdc.petshop.api.sale.SaleStructs;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleDetail;
 import br.com.wdc.petshop.api.sale.SaleUpdate;
+import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.customer.Customer;
 import br.com.wdc.petshop.domain.customer.CustomerRepository;
 import br.com.wdc.petshop.domain.sale.PaymentMethod;
 import br.com.wdc.petshop.domain.sale.Sale;
+import br.com.wdc.petshop.domain.sale.SaleItem;
 import br.com.wdc.petshop.domain.sale.SaleItemKind;
 import br.com.wdc.petshop.domain.sale.SaleRepository;
 import br.com.wdc.petshop.domain.sale.SaleStatus;
@@ -35,7 +35,7 @@ public final class SaleUpdateImpl implements ApiImpl<SaleUpdate, SaleDetail> {
         var ambient = PetshopAmbients.of(context);
         var sales = SaleRepository.BEAN.get()
                 .with(ambient);
-        var sale = SaleRows.find(sales, action.saleId(), SaleRows.detailProjection(sales), context);
+        var sale = new AuxSaleLookup(context).find(action.saleId(), AuxSaleRows.detailProjection(sales));
         var changes = action.changes();
         if (changes == null || changes.status() == null && changes.items() == null && changes.customer() == null) {
             throw new InvalidRequestException("changes: the status, the items or the customer");
@@ -49,11 +49,12 @@ public final class SaleUpdateImpl implements ApiImpl<SaleUpdate, SaleDetail> {
         if (sale.status() != SaleStatus.DRAFT) {
             throw new ApiException(SaleStructs.Error.DRAFT_ONLY);
         }
-        var items = changes.items() == null ? sale.items() : SaleDrafts.itemsOf(changes.items(), sale.items(), ambient);
+        var items = changes.items() == null ? sale.items()
+                : new AuxSaleFieldsReader(ambient).itemsOf(changes.items(), sale.items());
         var customer = sale.customer();
         if (changes.customer() != null) {
-            var customerId = SaleDrafts.customerOf(changes.customer()
-                    .id(), ambient);
+            var customerId = new AuxSaleFieldsReader(ambient).customerOf(changes.customer()
+                    .id());
             customer = customerId == null ? null : new Customer().withId(customerId);
         }
         var pv = ProjectionValues.INSTANCE;
@@ -66,7 +67,8 @@ public final class SaleUpdateImpl implements ApiImpl<SaleUpdate, SaleDetail> {
                                 .withDiscount(item.discount()))
                         .toList())
                 .withCustomer(customer)
-                .withTotal(SaleDrafts.totalOf(items)), sale, new Sale().withItems(pv.singletonList(new SaleItem()
+                .withTotal(AuxSaleFieldsReader.totalOf(items)), sale,
+                new Sale().withItems(pv.singletonList(new SaleItem()
                         .withKind(SaleItemKind.PRODUCT)
                         .withRefId(pv.i64)
                         .withQuantity(pv.i32)
@@ -74,7 +76,7 @@ public final class SaleUpdateImpl implements ApiImpl<SaleUpdate, SaleDetail> {
                         .withDiscount(pv.i32), null))
                         .withCustomer(new Customer().withId(pv.i64))
                         .withTotal(pv.i32));
-        return SaleRows.detailOf(sales.fetchById(sale.id(), SaleRows.detailProjection(sales)));
+        return AuxSaleRows.detailOf(sales.fetchById(sale.id(), AuxSaleRows.detailProjection(sales)));
     }
 
     /** Cancels: a draft discarded; a paid sale refunded, by a manager alone. */
@@ -91,8 +93,8 @@ public final class SaleUpdateImpl implements ApiImpl<SaleUpdate, SaleDetail> {
             }
             for (var item : sale.items()) {
                 if (item.kind() == SaleItemKind.PRODUCT) {
-                    StockMoves.move(item.refId(), sale.unit()
-                            .id(), StockMovementKind.IN, item.quantity(), context, ambient);
+                    new AuxStockMovement(context).move(item.refId(), sale.unit()
+                            .id(), StockMovementKind.IN, item.quantity());
                 }
             }
             var onAccount = sale.payments()
@@ -117,6 +119,6 @@ public final class SaleUpdateImpl implements ApiImpl<SaleUpdate, SaleDetail> {
         }
         sales.update(new Sale().withId(sale.id())
                 .withStatus(SaleStatus.CANCELLED), sale, new Sale().withStatus(SaleStatus.DRAFT));
-        return SaleRows.detailOf(sales.fetchById(sale.id(), SaleRows.detailProjection(sales)));
+        return AuxSaleRows.detailOf(sales.fetchById(sale.id(), AuxSaleRows.detailProjection(sales)));
     }
 }

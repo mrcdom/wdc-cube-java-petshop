@@ -34,7 +34,7 @@ public final class PedigreeGetImpl implements ApiImpl<PedigreeGet, Pedigree> {
         context.requireUser();
         var pets = PetRepository.BEAN.get()
                 .with(PetshopAmbients.of(context));
-        var petId = PetRows.require(pets, action.petId());
+        var petId = new AuxPetLookup(PetshopAmbients.of(context)).require(action.petId());
         var pet = pets.fetchById(petId, ancestry(GENERATIONS));
         var collator = Collator.getInstance(Locale.forLanguageTag(context.language()));
         collator.setStrength(Collator.PRIMARY);
@@ -45,7 +45,8 @@ public final class PedigreeGetImpl implements ApiImpl<PedigreeGet, Pedigree> {
                         .withName(pv.str)
                         .withSex(PetSex.M)
                         .withBirth(LocalDate.MIN)
-                        .withMainPhoto(new FileRecord().withId(pv.i64))), 0, 500)
+                        .withMainPhoto(new FileRecord().withId(pv.i64))),
+                0, 500)
                 .stream()
                 .sorted(Comparator.comparing((Pet child) -> child.name() == null ? "" : child.name(), collator)
                         .thenComparing(Pet::id))
@@ -84,8 +85,9 @@ public final class PedigreeGetImpl implements ApiImpl<PedigreeGet, Pedigree> {
     }
 
     private static String sexOf(Pet pet) {
-        return pet.sex() == null ? PetSex.M.name() : pet.sex()
-                .name();
+        return pet.sex() == null ? PetSex.M.name()
+                : pet.sex()
+                        .name();
     }
 
     private static String dayOf(LocalDate day) {
@@ -93,7 +95,8 @@ public final class PedigreeGetImpl implements ApiImpl<PedigreeGet, Pedigree> {
     }
 
     private static Long photoOf(Pet pet) {
-        return pet.mainPhoto() == null ? null : pet.mainPhoto()
-                .id();
+        return pet.mainPhoto() == null ? null
+                : pet.mainPhoto()
+                        .id();
     }
 }

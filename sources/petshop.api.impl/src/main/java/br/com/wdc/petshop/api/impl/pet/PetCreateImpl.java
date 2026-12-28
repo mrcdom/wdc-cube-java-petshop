@@ -18,8 +18,8 @@ public final class PetCreateImpl implements ApiImpl<PetCreate, PetRow> {
         context.requireRole(PetCreate.ROLES);
         var pets = PetRepository.BEAN.get()
                 .with(PetshopAmbients.of(context));
-        var pet = PetFieldsReader.read(action.fields(), new Pet(), List.of(), context, pets);
+        var pet = new AuxPetFieldsReader(context).read(action.fields(), new Pet(), List.of());
         pets.insert(pet);
-        return PetRows.find(pets, pet.id());
+        return new AuxPetLookup(PetshopAmbients.of(context)).row(pet.id());
     }
 }

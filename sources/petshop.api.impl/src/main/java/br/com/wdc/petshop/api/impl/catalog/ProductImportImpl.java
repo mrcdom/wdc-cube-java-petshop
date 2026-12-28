@@ -18,7 +18,7 @@ import br.com.wdc.petshop.api.catalog.ProductImport.ImportProgress;
 import br.com.wdc.petshop.api.catalog.ProductImport.ImportResult;
 import br.com.wdc.petshop.api.impl.Pace;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
-import br.com.wdc.petshop.api.impl.catalog.Products.Fields;
+import br.com.wdc.petshop.api.impl.catalog.AuxProductFieldsReader.Fields;
 import br.com.wdc.petshop.domain.product.Product;
 import br.com.wdc.petshop.domain.product.ProductCriteria;
 import br.com.wdc.petshop.domain.product.ProductRepository;
@@ -44,8 +44,9 @@ public final class ProductImportImpl implements ApiImpl<ProductImport, ImportRes
     public ImportResult run(ProductImport action, ApiContext context) {
         context.requireRole(ProductImport.ROLES);
         var text = action.file() == null || action.file()
-                .csv() == null ? "" : action.file()
-                        .csv();
+                .csv() == null ? ""
+                        : action.file()
+                                .csv();
         var lines = Arrays.stream(text.replaceFirst("^﻿", "")
                 .split("\\r?\\n"))
                 .filter(line -> !line.isBlank())
@@ -63,13 +64,15 @@ public final class ProductImportImpl implements ApiImpl<ProductImport, ImportRes
             }
         }
         var ambient = PetshopAmbients.of(context);
-        var categories = Categories.read(ambient);
+        var categories = AuxCategoryTree.read(ambient);
+        var reader = new AuxProductFieldsReader(ambient);
+        var registration = new AuxProductRegistration(ambient);
         var products = ProductRepository.BEAN.get()
                 .with(ambient);
         var bySku = new HashMap<String, Product>();
         var total = products.count(new ProductCriteria());
         for (var offset = 0; offset < total; offset += 1000) {
-            products.fetch(new ProductCriteria().withProjection(Products.recordProjection()), offset, 1000)
+            products.fetch(new ProductCriteria().withProjection(AuxProductRows.recordProjection()), offset, 1000)
                     .forEach(product -> bySku.put(product.sku(), product));
         }
         var language = PetshopMessages.language(context.language());
@@ -97,12 +100,12 @@ public final class ProductImportImpl implements ApiImpl<ProductImport, ImportRes
                 }
                 var fields = fieldsOf(line, current);
                 if (current != null) {
-                    var next = Products.read(fields, current.id(), ambient, categories);
-                    Products.update(current, next, ambient);
+                    var next = reader.read(fields, current.id(), categories);
+                    registration.update(current, next);
                     bySku.put(sku, next.withSku(sku));
                     updated++;
                 } else {
-                    Products.insert(Products.read(fields, null, ambient, categories), ambient);
+                    registration.insert(reader.read(fields, null, categories));
                     created++;
                 }
             } catch (ApiException refused) {
@@ -137,7 +140,8 @@ public final class ProductImportImpl implements ApiImpl<ProductImport, ImportRes
                 category.isEmpty() ? base.categoryId() : number(category), supplier.isEmpty() ? base.supplierId()
                         : number(supplier),
                 tags.isEmpty() ? base.tags() : List.of(tags.split("\\|")), cents, cost.isEmpty() ? current == null
-                        ? (int) Math.round(cents * 0.6) : base.cost() : money(cost),
+                        ? (int) Math.round(cents * 0.6)
+                        : base.cost() : money(cost),
                 base.active());
     }
 

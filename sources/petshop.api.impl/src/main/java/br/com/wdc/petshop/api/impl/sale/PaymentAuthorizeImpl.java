@@ -17,13 +17,13 @@ import br.com.wdc.framework.domain.exception.InvalidRequestException;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Pace;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
-import br.com.wdc.petshop.api.impl.cash.CashRows;
-import br.com.wdc.petshop.api.impl.stock.StockMoves;
-import br.com.wdc.petshop.api.sale.PaymentAuthorize.Authorizing;
+import br.com.wdc.petshop.api.impl.cash.AuxCashLookup;
+import br.com.wdc.petshop.api.impl.stock.AuxStockMovement;
 import br.com.wdc.petshop.api.sale.PaymentAuthorize;
+import br.com.wdc.petshop.api.sale.PaymentAuthorize.Authorizing;
+import br.com.wdc.petshop.api.sale.SaleStructs;
 import br.com.wdc.petshop.api.sale.SaleStructs.Payment;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleDetail;
-import br.com.wdc.petshop.api.sale.SaleStructs;
 import br.com.wdc.petshop.domain.cashregister.CashRegister;
 import br.com.wdc.petshop.domain.customer.Customer;
 import br.com.wdc.petshop.domain.customer.CustomerRepository;
@@ -61,8 +61,8 @@ public final class PaymentAuthorizeImpl implements ApiImpl<PaymentAuthorize, Sal
         var sales = SaleRepository.BEAN.get()
                 .with(ambient);
         var pv = ProjectionValues.INSTANCE;
-        var sale = SaleRows.find(sales, action.saleId(), SaleRows.detailProjection(sales)
-                .withCashRegister(new CashRegister().withId(pv.i64)), context);
+        var sale = new AuxSaleLookup(context).find(action.saleId(), AuxSaleRows.detailProjection(sales)
+                .withCashRegister(new CashRegister().withId(pv.i64)));
         if (sale.status() != SaleStatus.DRAFT) {
             throw new ApiException(SaleStructs.Error.ALREADY_CLOSED);
         }
@@ -124,7 +124,7 @@ public final class PaymentAuthorizeImpl implements ApiImpl<PaymentAuthorize, Sal
         }
         var unitId = sale.unit()
                 .id();
-        var registerId = CashRows.openRegisterOf(unitId, context.today(), ambient);
+        var registerId = new AuxCashLookup(context).openRegisterOf(unitId, context.today());
         if (registerId == null) {
             throw new ApiException(SaleStructs.Error.REGISTER_CLOSED);
         }
@@ -137,12 +137,14 @@ public final class PaymentAuthorizeImpl implements ApiImpl<PaymentAuthorize, Sal
             var level = levels.fetchById(new StockLevelKey(item.refId(), unitId), null);
             var available = level == null ? 0 : level.quantity();
             if (available < item.quantity()) {
-                throw new ApiException(SaleStructs.Error.STOCK_SHORT, Map.of("item", SaleRows.nameOf(item), "quantity",
-                        String.valueOf(available)));
+                throw new ApiException(SaleStructs.Error.STOCK_SHORT,
+                        Map.of("item", AuxSaleRows.nameOf(item), "quantity",
+                                String.valueOf(available)));
             }
         }
         var card = payments.stream()
-                .anyMatch(payment -> payment.method() == PaymentMethod.CREDIT || payment.method() == PaymentMethod.DEBIT);
+                .anyMatch(
+                        payment -> payment.method() == PaymentMethod.CREDIT || payment.method() == PaymentMethod.DEBIT);
         awaitIssuer(card, context.progress(action));
         // the demo's issuer: a card whose amount ends in 13 cents is declined, and nothing is written
         if (payments.stream()
@@ -152,7 +154,7 @@ public final class PaymentAuthorizeImpl implements ApiImpl<PaymentAuthorize, Sal
         }
         for (var item : sale.items()) {
             if (item.kind() == SaleItemKind.PRODUCT) {
-                StockMoves.move(item.refId(), unitId, StockMovementKind.OUT, -item.quantity(), context, ambient);
+                new AuxStockMovement(context).move(item.refId(), unitId, StockMovementKind.OUT, -item.quantity());
             }
         }
         if (onAccount > 0) {
@@ -164,13 +166,14 @@ public final class PaymentAuthorizeImpl implements ApiImpl<PaymentAuthorize, Sal
                 .withPayments(java.util.List.copyOf(payments))
                 .withCashRegister(new CashRegister().withId(registerId))
                 .withAt(LocalDateTime.now(context.clock())
-                        .truncatedTo(ChronoUnit.SECONDS)), sale, new Sale().withStatus(SaleStatus.DRAFT)
-                                .withPayments(pv.singletonList(new SalePayment().withMethod(PaymentMethod.CASH)
-                                        .withAmount(pv.i32)
-                                        .withInstallments(pv.i32), null))
-                                .withCashRegister(new CashRegister().withId(pv.i64))
-                                .withAt(LocalDateTime.MIN));
-        return SaleRows.detailOf(sales.fetchById(sale.id(), SaleRows.detailProjection(sales)));
+                        .truncatedTo(ChronoUnit.SECONDS)),
+                sale, new Sale().withStatus(SaleStatus.DRAFT)
+                        .withPayments(pv.singletonList(new SalePayment().withMethod(PaymentMethod.CASH)
+                                .withAmount(pv.i32)
+                                .withInstallments(pv.i32), null))
+                        .withCashRegister(new CashRegister().withId(pv.i64))
+                        .withAt(LocalDateTime.MIN));
+        return AuxSaleRows.detailOf(sales.fetchById(sale.id(), AuxSaleRows.detailProjection(sales)));
     }
 
     /** The demo's issuer: a card takes 1.8 to 3.5 seconds, anything else half a second, at the demo's pace. */

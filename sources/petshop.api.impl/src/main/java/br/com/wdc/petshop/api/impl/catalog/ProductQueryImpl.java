@@ -9,7 +9,7 @@ import br.com.wdc.petshop.api.catalog.ProductQuery;
 import br.com.wdc.petshop.api.catalog.ProductQuery.ProductPage;
 import br.com.wdc.petshop.api.impl.Pages;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
-import br.com.wdc.petshop.api.impl.catalog.ProductLists.Filters;
+import br.com.wdc.petshop.api.impl.catalog.AuxProductFilters.Filters;
 import br.com.wdc.petshop.domain.SortTerm;
 import br.com.wdc.petshop.domain.product.ProductCriteria;
 import br.com.wdc.petshop.domain.product.ProductRepository;
@@ -26,14 +26,14 @@ public final class ProductQueryImpl implements ApiImpl<ProductQuery, ProductPage
         var ambient = PetshopAmbients.of(context);
         var products = ProductRepository.BEAN.get()
                 .with(ambient.withStockUnit(action.unitId()));
-        var categories = Categories.read(ambient);
-        var criteria = ProductLists.criteriaOf(filtersOf(action), categories)
+        var categories = AuxCategoryTree.read(ambient);
+        var criteria = AuxProductFilters.criteriaOf(filtersOf(action), categories)
                 .withOrderBy(orderOf(action.sort()));
         var total = products.count(criteria);
         var pages = Pages.of(action.page(), action.size(), ProductQuery.DEFAULT_SIZE, total);
-        var rows = products.fetch(criteria.withProjection(ProductLists.rowProjection()), pages.offset(), pages.size())
+        var rows = products.fetch(criteria.withProjection(AuxProductRows.rowProjection()), pages.offset(), pages.size())
                 .stream()
-                .map(product -> ProductLists.rowOf(product, categories))
+                .map(product -> AuxProductRows.rowOf(product, categories))
                 .toList();
         return new ProductPage(rows, pages.page(), pages.totalPages(), total);
     }
@@ -48,9 +48,11 @@ public final class ProductQueryImpl implements ApiImpl<ProductQuery, ProductPage
         var terms = new ArrayList<SortTerm<ProductCriteria.Field>>();
         for (var term : sort == null ? java.util.List.<String>of() : sort) {
             var parts = term.split(":", -1);
-            if (parts.length != 2 || !ProductQuery.SORT_FIELDS.contains(parts[0]) || !parts[1].equals("asc") && !parts[1]
-                    .equals("desc")) {
-                throw new InvalidRequestException("sort: field:asc or field:desc, the fields of " + ProductQuery.SORT_FIELDS);
+            if (parts.length != 2 || !ProductQuery.SORT_FIELDS.contains(parts[0])
+                    || !parts[1].equals("asc") && !parts[1]
+                            .equals("desc")) {
+                throw new InvalidRequestException(
+                        "sort: field:asc or field:desc, the fields of " + ProductQuery.SORT_FIELDS);
             }
             var field = switch (parts[0]) {
             case "id" -> ProductCriteria.Field.ID;

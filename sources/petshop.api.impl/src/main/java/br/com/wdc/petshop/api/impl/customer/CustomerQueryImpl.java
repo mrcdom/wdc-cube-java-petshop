@@ -16,14 +16,15 @@ public final class CustomerQueryImpl implements ApiImpl<CustomerQuery, CustomerP
         context.requireUser();
         var customers = CustomerRepository.BEAN.get()
                 .with(PetshopAmbients.of(context));
-        var criteria = CustomerRows.filters(action.search(), CustomerRows.situationOf(action.situation()), action
-                .unitId())
-                .withOrderBy(CustomerRows.orderOf(action.sort()));
+        var criteria = AuxCustomerFilters
+                .filters(action.search(), AuxCustomerFilters.situationOf(action.situation()), action
+                        .unitId())
+                .withOrderBy(AuxCustomerFilters.orderOf(action.sort()));
         var total = customers.count(criteria);
         var pages = Pages.of(action.page(), action.size(), CustomerQuery.DEFAULT_SIZE, total);
-        var rows = customers.fetch(criteria.withProjection(CustomerRows.projection()), pages.offset(), pages.size())
+        var rows = customers.fetch(criteria.withProjection(AuxCustomerRows.projection()), pages.offset(), pages.size())
                 .stream()
-                .map(CustomerRows::rowOf)
+                .map(AuxCustomerRows::rowOf)
                 .toList();
         return new CustomerPage(rows, pages.page(), pages.totalPages(), total);
     }

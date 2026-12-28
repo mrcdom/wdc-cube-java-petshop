@@ -19,11 +19,11 @@ public final class CustomerCreateImpl implements ApiImpl<CustomerCreate, Custome
         context.requireRole(CustomerCreate.ROLES);
         var customers = CustomerRepository.BEAN.get()
                 .with(PetshopAmbients.of(context));
-        var customer = CustomerFieldsReader.read(action.fields(), new Customer(), null, context, customers)
+        var customer = new AuxCustomerFieldsReader(context).read(action.fields(), new Customer(), null)
                 .withBalance(0)
                 .withCreatedAt(LocalDateTime.now(context.clock())
                         .truncatedTo(ChronoUnit.MINUTES));
         customers.insert(customer);
-        return CustomerRows.find(customers, customer.id());
+        return new AuxCustomerLookup(PetshopAmbients.of(context)).row(customer.id());
     }
 }

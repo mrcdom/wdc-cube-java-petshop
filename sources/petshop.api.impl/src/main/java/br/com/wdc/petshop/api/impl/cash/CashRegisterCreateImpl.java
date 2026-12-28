@@ -46,6 +46,6 @@ public final class CashRegisterCreateImpl implements ApiImpl<CashRegisterCreate,
                 .withOpening(opening)
                 .withMovements(List.of());
         registers.insert(register);
-        return CashRows.summaryOf(registers.fetchById(register.id(), CashRows.projection()));
+        return AuxCashRows.summaryOf(registers.fetchById(register.id(), AuxCashRows.projection()));
     }
 }

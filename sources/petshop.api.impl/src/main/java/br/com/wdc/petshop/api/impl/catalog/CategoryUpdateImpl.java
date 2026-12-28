@@ -45,7 +45,7 @@ public final class CategoryUpdateImpl implements ApiImpl<CategoryUpdate, List<Ca
                         : action.model()
                                 .categories();
         var byId = check(model);
-        var before = Categories.read(ambient);
+        var before = AuxCategoryTree.read(ambient);
         for (var category : before.all()) {
             if (!byId.containsKey(category.id()) && category.productCount() != null && category.productCount() > 0) {
                 throw new ApiException(CatalogStructs.Error.CATEGORY_IN_USE, Map.of("id", String.valueOf(category
@@ -98,8 +98,9 @@ public final class CategoryUpdateImpl implements ApiImpl<CategoryUpdate, List<Ca
     static Map<Long, CategoryFields> check(List<CategoryFields> model) {
         var byId = new HashMap<Long, CategoryFields>();
         for (var fields : model) {
-            var name = fields == null || fields.name() == null ? "" : fields.name()
-                    .strip();
+            var name = fields == null || fields.name() == null ? ""
+                    : fields.name()
+                            .strip();
             if (fields == null || fields.id() == null || fields.id() < 1 || name.isEmpty() || name
                     .length() > MAX_NAME) {
                 throw new ApiException(CatalogStructs.Error.INVALID_CATEGORY);

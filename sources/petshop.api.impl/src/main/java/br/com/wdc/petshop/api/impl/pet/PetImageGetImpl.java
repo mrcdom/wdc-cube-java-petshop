@@ -32,9 +32,12 @@ public final class PetImageGetImpl implements ApiImpl<PetImageGet, byte[]> {
         if (pet == null) {
             throw new ApiException(PetStructs.Error.PET_NOT_FOUND);
         }
-        return PetPortraits.svg(pet.id(), pet.name(), pet.species() == null ? null : pet.species()
-                .id(), pet.coat(), pet.breed() == null ? null : pet.breed()
-                        .group(),
+        return AuxPetPortraits.svg(pet.id(), pet.name(), pet.species() == null ? null
+                : pet.species()
+                        .id(),
+                pet.coat(), pet.breed() == null ? null
+                        : pet.breed()
+                                .group(),
                 action.variant() == null ? 0 : action.variant());
     }
 }

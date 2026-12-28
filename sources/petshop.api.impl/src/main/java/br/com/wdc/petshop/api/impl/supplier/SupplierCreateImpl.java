@@ -16,8 +16,8 @@ public final class SupplierCreateImpl implements ApiImpl<SupplierCreate, Supplie
         context.requireRole(SupplierCreate.ROLES);
         var suppliers = SupplierRepository.BEAN.get()
                 .with(PetshopAmbients.of(context));
-        var supplier = SupplierFieldsReader.read(action.fields(), new Supplier(), suppliers);
+        var supplier = new AuxSupplierFieldsReader(PetshopAmbients.of(context)).read(action.fields(), new Supplier());
         suppliers.insert(supplier);
-        return SupplierRows.find(suppliers, supplier.id());
+        return new AuxSupplierLookup(PetshopAmbients.of(context)).row(supplier.id());
     }
 }

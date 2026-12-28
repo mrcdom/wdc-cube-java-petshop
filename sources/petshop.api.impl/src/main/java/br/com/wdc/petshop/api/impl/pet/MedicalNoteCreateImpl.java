@@ -19,7 +19,6 @@ import br.com.wdc.petshop.domain.medicalnote.MedicalNote;
 import br.com.wdc.petshop.domain.medicalnote.MedicalNoteAttachment;
 import br.com.wdc.petshop.domain.medicalnote.MedicalNoteRepository;
 import br.com.wdc.petshop.domain.pet.Pet;
-import br.com.wdc.petshop.domain.pet.PetRepository;
 import br.com.wdc.petshop.domain.user.User;
 
 /**
@@ -40,10 +39,9 @@ public final class MedicalNoteCreateImpl implements ApiImpl<MedicalNoteCreate, M
             throw new ApiException(PetStructs.Error.VET_ONLY);
         }
         var ambient = PetshopAmbients.of(context);
-        var petId = PetRows.require(PetRepository.BEAN.get()
-                .with(ambient), action.petId());
+        var petId = new AuxPetLookup(ambient).require(action.petId());
         var note = action.note();
-        var html = NoteHtml.sanitized(note == null ? "" : note.html());
+        var html = AuxNoteHtml.sanitized(note == null ? "" : note.html());
         if (html.isBlank() || html.length() > MAX_HTML) {
             throw new ApiException(PetStructs.Error.INVALID_NOTE);
         }
@@ -65,6 +63,6 @@ public final class MedicalNoteCreateImpl implements ApiImpl<MedicalNoteCreate, M
                         .map(id -> new MedicalNoteAttachment().withFile(new FileRecord().withId(id)))
                         .toList());
         notes.insert(written);
-        return MedicalNotes.rowOf(notes.fetchById(written.id(), MedicalNotes.projection()));
+        return AuxMedicalNoteRows.rowOf(notes.fetchById(written.id(), AuxMedicalNoteRows.projection()));
     }
 }

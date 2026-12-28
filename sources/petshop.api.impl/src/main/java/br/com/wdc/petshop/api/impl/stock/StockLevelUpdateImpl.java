@@ -8,6 +8,7 @@ import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
+import br.com.wdc.petshop.api.impl.UserUnits;
 import br.com.wdc.petshop.api.stock.StockLevelUpdate;
 import br.com.wdc.petshop.api.stock.StockStructs;
 import br.com.wdc.petshop.api.stock.StockStructs.LevelRow;
@@ -21,7 +22,7 @@ public final class StockLevelUpdateImpl implements ApiImpl<StockLevelUpdate, Lev
     @Override
     public LevelRow run(StockLevelUpdate action, ApiContext context) {
         context.requireRole(StockLevelUpdate.ROLES);
-        var unitId = StockRows.unitOf(action.unitId(), context);
+        var unitId = UserUnits.chosen(action.unitId(), context, StockStructs.Error.UNIT_NOT_YOURS);
         var levels = StockLevelRepository.BEAN.get()
                 .with(PetshopAmbients.of(context));
         var key = new StockLevelKey(action.productId(), unitId);
@@ -31,9 +32,10 @@ public final class StockLevelUpdateImpl implements ApiImpl<StockLevelUpdate, Lev
         }
         var changes = action.changes();
         var minimum = changes == null ? null : changes.minimum();
-        var batch = changes == null || changes.batch() == null ? "" : changes.batch()
-                .strip();
-        if (minimum == null || minimum < 0 || minimum > 10 * StockMovementCreateImpl.MAX_QUANTITY || batch
+        var batch = changes == null || changes.batch() == null ? ""
+                : changes.batch()
+                        .strip();
+        if (minimum == null || minimum < 0 || minimum > 10 * AuxStockMovement.MAX_QUANTITY || batch
                 .length() > 20) {
             throw new ApiException(StockStructs.Error.INVALID_LEVEL);
         }
@@ -51,9 +53,10 @@ public final class StockLevelUpdateImpl implements ApiImpl<StockLevelUpdate, Lev
                 .withUnit(level.unit())
                 .withMinimum(minimum)
                 .withBatch(batch)
-                .withExpires(expires), level, new StockLevel().withMinimum(pv.i32)
+                .withExpires(expires), level,
+                new StockLevel().withMinimum(pv.i32)
                         .withBatch(pv.str)
                         .withExpires(LocalDate.MIN));
-        return StockRows.levelOf(levels.fetchById(key, null), action.productId(), unitId);
+        return AuxStockRows.levelOf(levels.fetchById(key, null), action.productId(), unitId);
     }
 }

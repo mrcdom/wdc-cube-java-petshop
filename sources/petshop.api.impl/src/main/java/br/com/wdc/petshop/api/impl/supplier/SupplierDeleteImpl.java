@@ -22,7 +22,7 @@ public final class SupplierDeleteImpl implements ApiImpl<SupplierDelete, Void> {
         var ambient = PetshopAmbients.of(context);
         var suppliers = SupplierRepository.BEAN.get()
                 .with(ambient);
-        var supplierId = SupplierRows.require(suppliers, action.supplierId());
+        var supplierId = new AuxSupplierLookup(ambient).require(action.supplierId());
         var products = ProductRepository.BEAN.get()
                 .with(ambient)
                 .count(new ProductCriteria().withSupplierId(supplierId));

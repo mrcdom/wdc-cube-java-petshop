@@ -94,7 +94,8 @@ public final class CustomerHistoryGetImpl implements ApiImpl<CustomerHistoryGet,
                                         .withName(pv.str))
                                 .withServices(pv.singletonList(new VisitService().withService(new Service().withId(
                                         pv.i64)
-                                        .withName(pv.str)), null))), 0, MOST_VISITS);
+                                        .withName(pv.str)), null))),
+                        0, MOST_VISITS);
         var prices = pricesOf(ambient);
         var petOrder = new HashMap<Long, Integer>();
         for (var i = 0; i < pets.size(); i++) {
@@ -116,14 +117,16 @@ public final class CustomerHistoryGetImpl implements ApiImpl<CustomerHistoryGet,
                                     .getOrDefault(visit.pet()
                                             .size(), 0))
                             .sum();
-                    return new HistoryVisit(visit.id(), CustomerRows.MINUTE.format(visit.start()), visit.pet()
-                            .name(), services.stream()
+                    return new HistoryVisit(visit.id(), AuxCustomerRows.MINUTE.format(visit.start()), visit.pet()
+                            .name(),
+                            services.stream()
                                     .filter(line -> line.service() != null)
                                     .map(line -> line.service()
                                             .name())
                                     .toList(),
-                            visit.professional() == null ? "" : Objects.requireNonNullElse(visit.professional()
-                                    .name(), ""),
+                            visit.professional() == null ? ""
+                                    : Objects.requireNonNullElse(visit.professional()
+                                            .name(), ""),
                             visit.status()
                                     .name(),
                             price);
@@ -139,7 +142,8 @@ public final class CustomerHistoryGetImpl implements ApiImpl<CustomerHistoryGet,
                 .with(ambient)
                 .fetch(new ServiceCriteria().withProjection(new Service().withId(pv.i64)
                         .withPrices(pv.singletonList(new ServicePrice().withSize(AnimalSize.M)
-                                .withCents(pv.i32), null))), 0, 1000)) {
+                                .withCents(pv.i32), null))),
+                        0, 1000)) {
             var bySize = new HashMap<AnimalSize, Integer>();
             service.prices()
                     .forEach(price -> bySize.put(price.size(), price.cents()));
@@ -161,10 +165,12 @@ public final class CustomerHistoryGetImpl implements ApiImpl<CustomerHistoryGet,
                                 .withTotal(pv.i32)
                                 .withItemCount(pv.i32)
                                 .withPayments(pv.singletonList(new SalePayment().withMethod(
-                                        PaymentMethod.CASH), null))), 0, LIMIT)
+                                        PaymentMethod.CASH), null))),
+                        0, LIMIT)
                 .stream()
-                .map(sale -> new HistorySale(sale.id(), CustomerRows.MINUTE.format(sale.at()), sale.status()
-                        .name(), sale.total(), sale.itemCount(), sale.payments()
+                .map(sale -> new HistorySale(sale.id(), AuxCustomerRows.MINUTE.format(sale.at()), sale.status()
+                        .name(), sale.total(), sale.itemCount(),
+                        sale.payments()
                                 .stream()
                                 .map(payment -> payment.method()
                                         .name())

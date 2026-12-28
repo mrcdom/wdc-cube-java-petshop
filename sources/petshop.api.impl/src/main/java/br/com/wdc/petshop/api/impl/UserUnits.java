@@ -3,6 +3,7 @@ package br.com.wdc.petshop.api.impl;
 import java.util.List;
 
 import br.com.wdc.framework.api.Api;
+import br.com.wdc.framework.api.ApiError;
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
@@ -33,5 +34,15 @@ public final class UserUnits {
                         .stream()
                         .map(Unit::id)
                         .toList();
+    }
+
+    /** The unit asked for, one of the caller's; their first when none is asked; {@code notYours} otherwise. */
+    public static long chosen(Long asked, ApiContext context, ApiError notYours) {
+        var units = of(context);
+        var unitId = asked != null ? asked : units.isEmpty() ? null : units.get(0);
+        if (unitId == null || !units.contains(unitId)) {
+            throw new ApiException(notYours);
+        }
+        return unitId;
     }
 }

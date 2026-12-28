@@ -16,18 +16,20 @@ public final class SaleQueryImpl implements ApiImpl<SaleQuery, SalesPage> {
         context.requireUser();
         var sales = SaleRepository.BEAN.get()
                 .with(PetshopAmbients.of(context));
-        var query = SaleRows.query(new SaleRows.Filters(action.unitId(), action.period(), action.from(), action.to(),
-                action.sellerId(), action.method(), action.status(), action.customerId(), action.search(), action
-                        .sort()),
+        var query = AuxSaleFilters.query(
+                new AuxSaleFilters.Filters(action.unitId(), action.period(), action.from(), action.to(),
+                        action.sellerId(), action.method(), action.status(), action.customerId(), action.search(),
+                        action
+                                .sort()),
                 context);
         var total = sales.count(query.withSearch());
         var pages = Pages.of(action.page(), action.size(), SaleQuery.DEFAULT_SIZE, total);
         var rows = sales.fetch(query.withSearch()
                 .withProjection(sales.rowProjection()), pages.offset(), pages.size())
                 .stream()
-                .map(SaleRows::summaryOf)
+                .map(AuxSaleRows::summaryOf)
                 .toList();
-        return new SalesPage(rows, pages.page(), pages.totalPages(), total, SaleRows.paidSum(sales, query
+        return new SalesPage(rows, pages.page(), pages.totalPages(), total, AuxSaleFilters.paidSum(sales, query
                 .paidBeforeSearch()));
     }
 }

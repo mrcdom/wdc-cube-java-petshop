@@ -11,6 +11,6 @@ public final class UserGetImpl implements ApiImpl<UserGet, UserRow> {
     @Override
     public UserRow run(UserGet action, ApiContext context) {
         context.requireUser();
-        return Users.rowOf(Users.find(action.userId()));
+        return AuxUserRows.rowOf(new AuxUserLookup().find(action.userId()));
     }
 }

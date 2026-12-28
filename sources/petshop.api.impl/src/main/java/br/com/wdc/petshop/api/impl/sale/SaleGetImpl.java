@@ -15,6 +15,7 @@ public final class SaleGetImpl implements ApiImpl<SaleGet, SaleDetail> {
         context.requireUser();
         var sales = SaleRepository.BEAN.get()
                 .with(PetshopAmbients.of(context));
-        return SaleRows.detailOf(SaleRows.find(sales, action.saleId(), SaleRows.detailProjection(sales), context));
+        return AuxSaleRows
+                .detailOf(new AuxSaleLookup(context).find(action.saleId(), AuxSaleRows.detailProjection(sales)));
     }
 }

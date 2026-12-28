@@ -10,6 +10,7 @@ import java.util.TreeMap;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
+import br.com.wdc.petshop.api.impl.Blocks;
 import br.com.wdc.petshop.api.report.VisitWeeksGet;
 import br.com.wdc.petshop.api.report.VisitWeeksGet.VisitWeek;
 import br.com.wdc.petshop.domain.service.Service;
@@ -27,13 +28,13 @@ public final class VisitWeeksGetImpl implements ApiImpl<VisitWeeksGet, List<Visi
 
     @Override
     public List<VisitWeek> run(VisitWeeksGet action, ApiContext context) {
-        var scope = ReportScope.of(action.unitId(), action.period(), "90d", context);
+        var scope = AuxReportScope.of(action.unitId(), action.period(), "90d", context);
         var pv = ProjectionValues.INSTANCE;
         var categories = new HashMap<Long, ServiceCategory>();
         ServiceRepository.BEAN.get()
                 .with(scope.ambient())
                 .fetch(new ServiceCriteria().withProjection(new Service().withId(pv.i64)
-                        .withCategory(ServiceCategory.BATH)), 0, ReportScope.BLOCK)
+                        .withCategory(ServiceCategory.BATH)), 0, Blocks.SIZE)
                 .forEach(service -> categories.put(service.id(), service.category()));
         var weeks = new TreeMap<String, long[]>();
         for (var day : VisitRepository.BEAN.get()
@@ -46,7 +47,8 @@ public final class VisitWeeksGetImpl implements ApiImpl<VisitWeeksGet, List<Visi
                     .toString();
             var category = day.firstServiceId() == null ? null : categories.get(day.firstServiceId());
             weeks.computeIfAbsent(monday, _ -> new long[ServiceCategory.values().length])[(category == null
-                    ? ServiceCategory.BATH : category).ordinal()] += day.count();
+                    ? ServiceCategory.BATH
+                    : category).ordinal()] += day.count();
         }
         return weeks.entrySet()
                 .stream()

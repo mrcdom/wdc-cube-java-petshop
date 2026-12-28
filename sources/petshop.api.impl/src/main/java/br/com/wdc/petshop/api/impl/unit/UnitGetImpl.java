@@ -11,6 +11,6 @@ public final class UnitGetImpl implements ApiImpl<UnitGet, UnitDetail> {
     @Override
     public UnitDetail run(UnitGet action, ApiContext context) {
         context.requireUser();
-        return Units.detailOf(Units.ofUser(action.unitId(), context));
+        return AuxUnitRows.detailOf(new AuxUnitLookup(context).find(action.unitId()));
     }
 }

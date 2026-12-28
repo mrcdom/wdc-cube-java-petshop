@@ -6,7 +6,6 @@ import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
 import br.com.wdc.petshop.api.pet.PetDelete;
 import br.com.wdc.petshop.api.pet.PetStructs;
-import br.com.wdc.petshop.domain.pet.PetRepository;
 import br.com.wdc.petshop.domain.visit.VisitCriteria;
 import br.com.wdc.petshop.domain.visit.VisitRepository;
 
@@ -17,15 +16,13 @@ public final class PetDeleteImpl implements ApiImpl<PetDelete, Void> {
     public Void run(PetDelete action, ApiContext context) {
         context.requireRole(PetDelete.ROLES);
         var ambient = PetshopAmbients.of(context);
-        var pets = PetRepository.BEAN.get()
-                .with(ambient);
-        var petId = PetRows.require(pets, action.petId());
+        var petId = new AuxPetLookup(ambient).require(action.petId());
         if (VisitRepository.BEAN.get()
                 .with(ambient)
                 .count(new VisitCriteria().withPetId(petId)) > 0) {
             throw new ApiException(PetStructs.Error.PET_IN_USE);
         }
-        PetRemoval.remove(pets, petId);
+        new AuxPetRemoval(ambient).remove(petId);
         return null;
     }
 }

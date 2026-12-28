@@ -9,10 +9,10 @@ import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.criteria.Words;
 import br.com.wdc.framework.domain.repository.DistinctValues;
 import br.com.wdc.petshop.api.catalog.CatalogStructs;
-import br.com.wdc.petshop.api.catalog.ProductSuggest.Suggestion;
 import br.com.wdc.petshop.api.catalog.ProductSuggest;
+import br.com.wdc.petshop.api.catalog.ProductSuggest.Suggestion;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
-import br.com.wdc.petshop.api.impl.catalog.ProductLists.Filters;
+import br.com.wdc.petshop.api.impl.catalog.AuxProductFilters.Filters;
 import br.com.wdc.petshop.domain.product.ProductRepository;
 
 /**
@@ -25,16 +25,19 @@ public final class ProductSuggestImpl implements ApiImpl<ProductSuggest, List<Su
     @Override
     public List<Suggestion> run(ProductSuggest action, ApiContext context) {
         context.requireUser();
-        var text = action.search() == null ? "" : action.search()
-                .strip();
+        var text = action.search() == null ? ""
+                : action.search()
+                        .strip();
         if (text.isEmpty()) {
             return List.of();
         }
         var ambient = PetshopAmbients.of(context);
         var products = ProductRepository.BEAN.get()
                 .with(ambient.withStockUnit(action.unitId()));
-        var criteria = ProductLists.criteriaOf(new Filters(action.categoryId(), action.tags(), action.priceMin(), action
-                .priceMax(), action.stock(), action.active(), action.supplierId(), null, null, null), Categories.read(
+        var criteria = AuxProductFilters.criteriaOf(
+                new Filters(action.categoryId(), action.tags(), action.priceMin(), action
+                        .priceMax(), action.stock(), action.active(), action.supplierId(), null, null, null),
+                AuxCategoryTree.read(
                         ambient));
         var options = DistinctValues.Options.limit(CatalogStructs.SUGGESTIONS_MAX)
                 .withText(text);

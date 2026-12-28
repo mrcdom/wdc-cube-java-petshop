@@ -10,6 +10,7 @@ import java.util.Map;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
+import br.com.wdc.petshop.api.impl.Blocks;
 import br.com.wdc.petshop.api.report.ReportStructs;
 import br.com.wdc.petshop.api.report.SalesReportGet;
 import br.com.wdc.petshop.api.report.SalesReportGet.MethodTotal;
@@ -34,8 +35,8 @@ public final class SalesReportGetImpl implements ApiImpl<SalesReportGet, SalesRe
 
     @Override
     public SalesReport run(SalesReportGet action, ApiContext context) {
-        var chain = ReportScope.of(null, action.period(), ReportStructs.DEFAULT_PERIOD, context);
-        var scope = ReportScope.of(action.unitId(), action.period(), ReportStructs.DEFAULT_PERIOD, context);
+        var chain = AuxReportScope.of(null, action.period(), ReportStructs.DEFAULT_PERIOD, context);
+        var scope = AuxReportScope.of(action.unitId(), action.period(), ReportStructs.DEFAULT_PERIOD, context);
         var sales = SaleRepository.BEAN.get()
                 .with(scope.ambient());
         var units = unitsOf(chain.units());
@@ -77,7 +78,8 @@ public final class SalesReportGetImpl implements ApiImpl<SalesReportGet, SalesRe
                 .stream()
                 .map(each -> new MethodTotal(each.getKey()
                         .name(), each.getValue()))
-                .toList(), sellers.entrySet()
+                .toList(),
+                sellers.entrySet()
                         .stream()
                         .map(each -> new SellerTotal(each.getKey(), names.getOrDefault(each.getKey(), ""), each
                                 .getValue()[0], each.getValue()[1]))
@@ -93,7 +95,8 @@ public final class SalesReportGetImpl implements ApiImpl<SalesReportGet, SalesRe
                 .fetch(new UnitCriteria().unitId()
                         .in(ids)
                         .withProjection(new Unit().withId(pv.i64)
-                                .withName(pv.str)), 0, ReportScope.BLOCK)
+                                .withName(pv.str)),
+                        0, Blocks.SIZE)
                 .stream()
                 .sorted(Comparator.comparing(Unit::id))
                 .map(unit -> new UnitColumn(unit.id(), unit.name()))
@@ -108,7 +111,8 @@ public final class SalesReportGetImpl implements ApiImpl<SalesReportGet, SalesRe
                     .fetch(new UserCriteria().userId()
                             .in(ids)
                             .withProjection(new User().withId(pv.i64)
-                                    .withName(pv.str)), 0, ReportScope.BLOCK)
+                                    .withName(pv.str)),
+                            0, Blocks.SIZE)
                     .forEach(user -> names.put(user.id(), user.name()));
         }
         return names;

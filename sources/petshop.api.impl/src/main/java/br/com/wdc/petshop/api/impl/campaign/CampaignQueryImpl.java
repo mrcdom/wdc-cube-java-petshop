@@ -7,6 +7,7 @@ import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
 import br.com.wdc.petshop.api.campaign.CampaignQuery;
 import br.com.wdc.petshop.api.campaign.CampaignStructs.CampaignSummary;
+import br.com.wdc.petshop.api.impl.Blocks;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
 import br.com.wdc.petshop.domain.campaign.CampaignCriteria;
 import br.com.wdc.petshop.domain.campaign.CampaignRepository;
@@ -29,10 +30,10 @@ public final class CampaignQueryImpl implements ApiImpl<CampaignQuery, List<Camp
         }
         var campaigns = CampaignRepository.BEAN.get()
                 .with(PetshopAmbients.of(context));
-        return Campaigns.all((offset, limit) -> campaigns.fetch(criteria.withProjection(Campaigns.projection(false)),
+        return Blocks.all((offset, limit) -> campaigns.fetch(criteria.withProjection(AuxCampaignRows.projection(false)),
                 offset, limit))
                 .stream()
-                .map(Campaigns::summaryOf)
+                .map(AuxCampaignRows::summaryOf)
                 .toList();
     }
 }

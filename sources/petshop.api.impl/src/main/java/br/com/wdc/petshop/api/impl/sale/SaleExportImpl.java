@@ -21,9 +21,11 @@ public final class SaleExportImpl implements ApiImpl<SaleExport, SalesExport> {
         context.requireUser();
         var sales = SaleRepository.BEAN.get()
                 .with(PetshopAmbients.of(context));
-        var query = SaleRows.query(new SaleRows.Filters(action.unitId(), action.period(), action.from(), action.to(),
-                action.sellerId(), action.method(), action.status(), action.customerId(), action.search(), action
-                        .sort()),
+        var query = AuxSaleFilters.query(
+                new AuxSaleFilters.Filters(action.unitId(), action.period(), action.from(), action.to(),
+                        action.sellerId(), action.method(), action.status(), action.customerId(), action.search(),
+                        action
+                                .sort()),
                 context);
         var total = sales.count(query.withSearch());
         var criteria = query.withSearch()
@@ -31,9 +33,9 @@ public final class SaleExportImpl implements ApiImpl<SaleExport, SalesExport> {
         var items = new ArrayList<SaleSummary>();
         for (var offset = 0; offset < Math.min(total, SaleExport.MOST); offset += BLOCK) {
             sales.fetch(criteria, offset, Math.min(BLOCK, SaleExport.MOST - offset))
-                    .forEach(sale -> items.add(SaleRows.summaryOf(sale)));
+                    .forEach(sale -> items.add(AuxSaleRows.summaryOf(sale)));
         }
-        return new SalesExport(java.util.List.copyOf(items), total, SaleRows.paidSum(sales, query
+        return new SalesExport(java.util.List.copyOf(items), total, AuxSaleFilters.paidSum(sales, query
                 .paidBeforeSearch()));
     }
 }

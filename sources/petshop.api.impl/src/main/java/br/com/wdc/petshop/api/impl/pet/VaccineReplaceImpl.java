@@ -15,7 +15,6 @@ import br.com.wdc.petshop.api.pet.PetStructs.VaccineFields;
 import br.com.wdc.petshop.api.pet.PetStructs.VaccineRow;
 import br.com.wdc.petshop.api.pet.VaccineReplace;
 import br.com.wdc.petshop.domain.pet.Pet;
-import br.com.wdc.petshop.domain.pet.PetRepository;
 import br.com.wdc.petshop.domain.vaccine.Vaccine;
 import br.com.wdc.petshop.domain.vaccine.VaccineCriteria;
 import br.com.wdc.petshop.domain.vaccine.VaccineRepository;
@@ -30,12 +29,11 @@ public final class VaccineReplaceImpl implements ApiImpl<VaccineReplace, List<Va
     public List<VaccineRow> run(VaccineReplace action, ApiContext context) {
         context.requireRole(VaccineReplace.ROLES);
         var ambient = PetshopAmbients.of(context);
-        var petId = PetRows.require(PetRepository.BEAN.get()
-                .with(ambient), action.petId());
+        var petId = new AuxPetLookup(ambient).require(action.petId());
         var vaccines = VaccineRepository.BEAN.get()
                 .with(ambient);
         var current = new HashMap<Long, Vaccine>();
-        for (var vaccine : vaccines.fetch(new VaccineCriteria().withPetId(petId), 0, VaccineRows.MOST)) {
+        for (var vaccine : vaccines.fetch(new VaccineCriteria().withPetId(petId), 0, AuxVaccineRows.MOST)) {
             current.put(vaccine.id(), vaccine);
         }
         var items = new ArrayList<Vaccine>();
@@ -63,7 +61,7 @@ public final class VaccineReplaceImpl implements ApiImpl<VaccineReplace, List<Va
                 vaccines.update(item, current.get(item.id()), vaccines.newProjection());
             }
         }
-        return VaccineRows.of(vaccines, petId);
+        return new AuxVaccineLookup(ambient).rowsOf(petId);
     }
 
     private static Vaccine read(VaccineFields fields, long petId, Map<Long, Vaccine> current) {
@@ -73,15 +71,17 @@ public final class VaccineReplaceImpl implements ApiImpl<VaccineReplace, List<Va
         if (fields.id() != null && !current.containsKey(fields.id())) {
             throw new ApiException(PetStructs.Error.VACCINE_NOT_OF_PET, Map.of("id", String.valueOf(fields.id())));
         }
-        var name = fields.name() == null ? "" : fields.name()
-                .strip();
-        var batch = fields.batch() == null ? "" : fields.batch()
-                .strip();
-        var date = PetFieldsReader.day(fields.date(), PetStructs.Error.INVALID_VACCINE);
+        var name = fields.name() == null ? ""
+                : fields.name()
+                        .strip();
+        var batch = fields.batch() == null ? ""
+                : fields.batch()
+                        .strip();
+        var date = AuxPetFieldsReader.day(fields.date(), PetStructs.Error.INVALID_VACCINE);
         if (name.isEmpty() || name.length() > 60 || batch.length() > 30 || date == null) {
             throw new ApiException(PetStructs.Error.INVALID_VACCINE);
         }
-        var next = PetFieldsReader.day(fields.next(), PetStructs.Error.INVALID_VACCINE);
+        var next = AuxPetFieldsReader.day(fields.next(), PetStructs.Error.INVALID_VACCINE);
         if (next != null && next.isBefore(date)) {
             throw new ApiException(PetStructs.Error.VACCINE_NEXT_BEFORE);
         }

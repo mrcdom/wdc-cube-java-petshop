@@ -28,7 +28,7 @@ public final class CashMovementCreateImpl implements ApiImpl<CashMovementCreate,
         context.requireRole(CashMovementCreate.ROLES);
         var registers = CashRegisterRepository.BEAN.get()
                 .with(PetshopAmbients.of(context));
-        var register = CashRows.find(registers, action.registerId(), context);
+        var register = new AuxCashLookup(context).find(action.registerId());
         if (register.closing() != null) {
             throw new ApiException(CashStructs.Error.ALREADY_CLOSED);
         }
@@ -41,12 +41,13 @@ public final class CashMovementCreateImpl implements ApiImpl<CashMovementCreate,
         if (amount == null || amount < 1 || amount > CashRegisterCreateImpl.MAX_AMOUNT) {
             throw new ApiException(CashStructs.Error.INVALID_AMOUNT);
         }
-        if (kind == CashMovementKind.WITHDRAWAL && amount > CashRows.summaryOf(register)
+        if (kind == CashMovementKind.WITHDRAWAL && amount > AuxCashRows.summaryOf(register)
                 .expected()) {
             throw new ApiException(CashStructs.Error.WITHDRAWAL_TOO_HIGH);
         }
-        var note = fields.note() == null ? "" : fields.note()
-                .strip();
+        var note = fields.note() == null ? ""
+                : fields.note()
+                        .strip();
         if (note.length() > MAX_NOTE) {
             throw new InvalidRequestException("note: up to " + MAX_NOTE + " letters");
         }
@@ -63,8 +64,9 @@ public final class CashMovementCreateImpl implements ApiImpl<CashMovementCreate,
                         .truncatedTo(ChronoUnit.SECONDS))
                 .withNote(note));
         registers.update(new CashRegister().withId(register.id())
-                .withMovements(java.util.List.copyOf(movements)), register, new CashRegister().withMovements(CashRows
+                .withMovements(java.util.List.copyOf(movements)), register,
+                new CashRegister().withMovements(AuxCashRows
                         .movementsProjection()));
-        return CashRows.summaryOf(registers.fetchById(register.id(), CashRows.projection()));
+        return AuxCashRows.summaryOf(registers.fetchById(register.id(), AuxCashRows.projection()));
     }
 }

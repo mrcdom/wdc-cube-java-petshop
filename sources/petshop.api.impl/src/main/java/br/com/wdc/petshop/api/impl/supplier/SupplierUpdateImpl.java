@@ -16,10 +16,12 @@ public final class SupplierUpdateImpl implements ApiImpl<SupplierUpdate, Supplie
         context.requireRole(SupplierUpdate.ROLES);
         var suppliers = SupplierRepository.BEAN.get()
                 .with(PetshopAmbients.of(context));
-        var projection = SupplierRows.projection();
-        var current = suppliers.fetchById(SupplierRows.require(suppliers, action.supplierId()), projection);
-        var changed = SupplierFieldsReader.read(action.fields(), new Supplier().withId(current.id()), suppliers);
+        var projection = AuxSupplierRows.projection();
+        var current = suppliers
+                .fetchById(new AuxSupplierLookup(PetshopAmbients.of(context)).require(action.supplierId()), projection);
+        var changed = new AuxSupplierFieldsReader(PetshopAmbients.of(context)).read(action.fields(),
+                new Supplier().withId(current.id()));
         suppliers.update(changed, current, projection);
-        return SupplierRows.find(suppliers, current.id());
+        return new AuxSupplierLookup(PetshopAmbients.of(context)).row(current.id());
     }
 }

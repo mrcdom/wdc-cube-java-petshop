@@ -30,7 +30,7 @@ public final class BasketGetImpl implements ApiImpl<BasketGet, BasketGraph> {
 
     @Override
     public BasketGraph run(BasketGet action, ApiContext context) {
-        var scope = ReportScope.of(action.unitId(), action.period(), "90d", context);
+        var scope = AuxReportScope.of(action.unitId(), action.period(), "90d", context);
         var sales = SaleRepository.BEAN.get()
                 .with(scope.ambient());
         var productId = action.productId();

@@ -7,6 +7,7 @@ import java.util.TreeMap;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
+import br.com.wdc.petshop.api.impl.Blocks;
 import br.com.wdc.petshop.api.report.ReportStructs;
 import br.com.wdc.petshop.api.report.StateReportGet;
 import br.com.wdc.petshop.api.report.StateReportGet.StateRow;
@@ -22,14 +23,15 @@ public final class StateReportGetImpl implements ApiImpl<StateReportGet, List<St
 
     @Override
     public List<StateRow> run(StateReportGet action, ApiContext context) {
-        var scope = ReportScope.of(null, action.period(), ReportStructs.DEFAULT_PERIOD, context);
+        var scope = AuxReportScope.of(null, action.period(), ReportStructs.DEFAULT_PERIOD, context);
         var pv = ProjectionValues.INSTANCE;
         var stateOf = new java.util.HashMap<Long, String>();
         UnitRepository.BEAN.get()
                 .fetch(new UnitCriteria().unitId()
                         .in(scope.units())
                         .withProjection(new Unit().withId(pv.i64)
-                                .withState(pv.str)), 0, ReportScope.BLOCK)
+                                .withState(pv.str)),
+                        0, Blocks.SIZE)
                 .forEach(unit -> stateOf.put(unit.id(), unit.state()));
         Map<String, long[]> byState = new TreeMap<>();
         var customers = CustomerRepository.BEAN.get()

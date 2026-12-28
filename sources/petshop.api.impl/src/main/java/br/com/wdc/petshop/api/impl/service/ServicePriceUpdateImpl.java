@@ -41,12 +41,12 @@ public final class ServicePriceUpdateImpl implements ApiImpl<ServicePriceUpdate,
                 throw new ApiException(ServiceStructs.Error.SERVICE_NOT_FOUND);
             }
             changes.add(new Change(before, new Service().withId(before.id())
-                    .withPrices(ServiceRows.pricesOf(entry.prices()))));
+                    .withPrices(AuxServiceFieldsReader.pricesOf(entry.prices()))));
         }
         var rows = new ArrayList<ServiceRow>();
         for (var change : changes) {
             services.update(change.after(), change.before(), projection);
-            rows.add(ServiceRows.rowOf(ServiceRows.find(services, change.before()
+            rows.add(AuxServiceRows.rowOf(new AuxServiceLookup(PetshopAmbients.of(context)).find(change.before()
                     .id())));
         }
         return List.copyOf(rows);

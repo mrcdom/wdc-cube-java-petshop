@@ -24,7 +24,7 @@ public final class VisitEventCreateImpl implements ApiImpl<VisitEventCreate, Vis
     public VisitRow run(VisitEventCreate action, ApiContext context) {
         var user = context.requireUser();
         var ambient = PetshopAmbients.of(context);
-        var stored = VisitRows.find(action.visitId(), ambient);
+        var stored = new AuxVisitLookup(ambient).find(action.visitId());
         var fields = action.event();
         var asked = fields == null ? null : fields.status();
         if (asked == null || !VisitStructs.STATUSES.contains(asked)) {
@@ -36,7 +36,7 @@ public final class VisitEventCreateImpl implements ApiImpl<VisitEventCreate, Vis
                 .contains(asked)) {
             throw new ApiException(VisitStructs.Error.TRANSITION, Map.of("from", current, "to", asked));
         }
-        var note = VisitRows.notes(fields.note(), VisitStructs.NOTE_MAX);
+        var note = AuxVisitFieldsReader.notes(fields.note(), VisitStructs.NOTE_MAX);
         var status = VisitStatus.valueOf(asked);
         var events = new ArrayList<>(stored.events());
         events.add(new VisitEvent().withAt(LocalDateTime.now(context.clock())
@@ -44,10 +44,10 @@ public final class VisitEventCreateImpl implements ApiImpl<VisitEventCreate, Vis
                 .withStatus(status)
                 .withUser(new User().withId(user.userId()))
                 .withNote(note));
-        var projection = VisitRows.recordProjection();
+        var projection = AuxVisitRows.recordProjection();
         VisitRepository.BEAN.get()
                 .with(ambient)
-                .update(VisitRows.recordProjection()
+                .update(AuxVisitRows.recordProjection()
                         .withId(stored.id())
                         .withUnit(stored.unit())
                         .withPet(stored.pet())
@@ -58,6 +58,6 @@ public final class VisitEventCreateImpl implements ApiImpl<VisitEventCreate, Vis
                         .withStatus(status)
                         .withNotes(stored.notes())
                         .withEvents(events), stored, projection);
-        return VisitRows.row(stored.id(), ambient);
+        return new AuxVisitLookup(ambient).row(stored.id());
     }
 }

@@ -20,16 +20,13 @@ public final class CampaignUpdateImpl implements ApiImpl<CampaignUpdate, Campaig
         var ambient = PetshopAmbients.of(context);
         var campaigns = CampaignRepository.BEAN.get()
                 .with(ambient);
-        var stored = action.campaignId() == null ? null
-                : campaigns.fetchById(action.campaignId(), Campaigns.recordProjection());
-        if (stored == null) {
-            throw new ApiException(CampaignStructs.Error.CAMPAIGN_NOT_FOUND);
-        }
+        var lookup = new AuxCampaignLookup(ambient);
+        var stored = lookup.find(action.campaignId(), AuxCampaignRows.recordProjection());
         if (stored.status() == CampaignStatus.SENT) {
             throw new ApiException(CampaignStructs.Error.SENT_READ_ONLY);
         }
-        var changed = Campaigns.read(action.fields(), new Campaign().withId(stored.id()), ambient);
-        campaigns.update(changed, stored, Campaigns.recordProjection());
-        return Campaigns.row(stored.id(), ambient);
+        var changed = new AuxCampaignFieldsReader(ambient).read(action.fields(), new Campaign().withId(stored.id()));
+        campaigns.update(changed, stored, AuxCampaignRows.recordProjection());
+        return lookup.row(stored.id());
     }
 }

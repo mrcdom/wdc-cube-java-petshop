@@ -16,9 +16,9 @@ public final class ServiceUpdateImpl implements ApiImpl<ServiceUpdate, ServiceRo
         context.requireRole(ServiceUpdate.ROLES);
         var services = ServiceRepository.BEAN.get()
                 .with(PetshopAmbients.of(context));
-        var current = ServiceRows.find(services, action.serviceId());
-        var changed = ServiceRows.read(action.fields(), new Service().withId(current.id()));
+        var current = new AuxServiceLookup(PetshopAmbients.of(context)).find(action.serviceId());
+        var changed = AuxServiceFieldsReader.read(action.fields(), new Service().withId(current.id()));
         services.update(changed, current, services.newProjection());
-        return ServiceRows.rowOf(ServiceRows.find(services, current.id()));
+        return AuxServiceRows.rowOf(new AuxServiceLookup(PetshopAmbients.of(context)).find(current.id()));
     }
 }

@@ -13,7 +13,8 @@ import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
-import br.com.wdc.petshop.api.impl.catalog.Categories;
+import br.com.wdc.petshop.api.impl.Blocks;
+import br.com.wdc.petshop.api.impl.catalog.AuxCategoryTree;
 import br.com.wdc.petshop.api.report.ReportStructs;
 import br.com.wdc.petshop.api.report.ReportStructs.ReportNode;
 import br.com.wdc.petshop.api.report.TreeReportGet;
@@ -61,7 +62,7 @@ public final class TreeReportGetImpl implements ApiImpl<TreeReportGet, ReportNod
         if (name == null || !ReportStructs.TREES.contains(name)) {
             throw new ApiException(ReportStructs.Error.TREE_NOT_FOUND);
         }
-        var scope = ReportScope.of(action.unitId(), action.period(), ReportStructs.DEFAULT_PERIOD, context);
+        var scope = AuxReportScope.of(action.unitId(), action.period(), ReportStructs.DEFAULT_PERIOD, context);
         return switch (name) {
         case "catalog" -> catalog(scope);
         case "top-products" -> topProducts(scope);
@@ -72,7 +73,7 @@ public final class TreeReportGetImpl implements ApiImpl<TreeReportGet, ReportNod
     }
 
     /** The paid revenue over the category tree, the first products of each leaf. */
-    static ReportNode catalog(ReportScope scope) {
+    static ReportNode catalog(AuxReportScope scope) {
         var revenue = new HashMap<Long, Long>();
         SaleRepository.BEAN.get()
                 .with(scope.ambient())
@@ -88,20 +89,20 @@ public final class TreeReportGetImpl implements ApiImpl<TreeReportGet, ReportNod
                         .add(id);
             }
         }
-        return categoryTree(Categories.read(scope.ambient()), _ -> 0L, categoryId -> byCategory
+        return categoryTree(AuxCategoryTree.read(scope.ambient()), _ -> 0L, categoryId -> byCategory
                 .getOrDefault(categoryId, List.of())
                 .stream()
                 .sorted(Comparator.comparing((Long id) -> revenue.get(id))
                         .reversed())
                 .limit(LEAF_PRODUCTS)
-                .map(id -> ReportScope.node("p" + id, "product", Objects.requireNonNullElse(products.get(id)
+                .map(id -> node("p" + id, "product", Objects.requireNonNullElse(products.get(id)
                         .name(), ""), revenue.get(id), List.of()))
                 .toList());
     }
 
     /** The top categories by revenue, with their customers, and the first products of each. */
-    static ReportNode topProducts(ReportScope scope) {
-        var categories = Categories.read(scope.ambient());
+    static ReportNode topProducts(AuxReportScope scope) {
+        var categories = AuxCategoryTree.read(scope.ambient());
         var parents = new LinkedHashMap<Long, Long>();
         categories.all()
                 .forEach(category -> parents.put(category.id(), categories.parentOf(category)));
@@ -121,9 +122,10 @@ public final class TreeReportGetImpl implements ApiImpl<TreeReportGet, ReportNod
         for (var category : top) {
             var of = categories.of(category.categoryId());
             children.add(new ReportNode("c" + category.categoryId(), "category", of == null ? "" : of.name(), category
-                    .revenue(), category.customers(), products.stream()
+                    .revenue(), category.customers(),
+                    products.stream()
                             .filter(each -> each.categoryId() == category.categoryId())
-                            .map(each -> ReportScope.node("p" + each.productId(), "product", names.getOrDefault(each
+                            .map(each -> node("p" + each.productId(), "product", names.getOrDefault(each
                                     .productId(), ""), each.revenue(), List.of()))
                             .toList()));
         }
@@ -133,7 +135,7 @@ public final class TreeReportGetImpl implements ApiImpl<TreeReportGet, ReportNod
     }
 
     /** The stock's value (the positive quantities times the cost) over the category tree. */
-    static ReportNode stockValue(ReportScope scope) {
+    static ReportNode stockValue(AuxReportScope scope) {
         var products = products(scope);
         var values = new HashMap<Long, Long>();
         for (var totals : StockLevelRepository.BEAN.get()
@@ -146,12 +148,12 @@ public final class TreeReportGetImpl implements ApiImpl<TreeReportGet, ReportNod
                         .id(), totals.positive() * product.cost(), Long::sum);
             }
         }
-        return categoryTree(Categories.read(scope.ambient()), categoryId -> values.getOrDefault(categoryId, 0L),
+        return categoryTree(AuxCategoryTree.read(scope.ambient()), categoryId -> values.getOrDefault(categoryId, 0L),
                 null);
     }
 
     /** The different pets the visits (not cancelled) saw, by species and breed. */
-    static ReportNode petsBySpecies(ReportScope scope) {
+    static ReportNode petsBySpecies(AuxReportScope scope) {
         var counts = new HashMap<Long, Long>();
         VisitRepository.BEAN.get()
                 .with(scope.ambient())
@@ -160,7 +162,7 @@ public final class TreeReportGetImpl implements ApiImpl<TreeReportGet, ReportNod
                         .ne(VisitStatus.CANCELLED))
                 .forEach(each -> counts.put(each.breedId(), each.pets()));
         var pv = ProjectionValues.INSTANCE;
-        var breeds = ReportScope.all((offset, limit) -> BreedRepository.BEAN.get()
+        var breeds = Blocks.all((offset, limit) -> BreedRepository.BEAN.get()
                 .with(scope.ambient())
                 .fetch(new BreedCriteria().withProjection(new Breed().withId(pv.i64)
                         .withSpecies(new Species().withId(pv.str))
@@ -169,24 +171,24 @@ public final class TreeReportGetImpl implements ApiImpl<TreeReportGet, ReportNod
         for (var species : SpeciesRepository.BEAN.get()
                 .with(scope.ambient())
                 .fetch(new SpeciesCriteria().withProjection(new Species().withId(pv.str)
-                        .withName(pv.str)), 0, ReportScope.BLOCK)) {
-            children.add(ReportScope.node(species.id(), "species", species.name(), 0, breeds.stream()
+                        .withName(pv.str)), 0, Blocks.SIZE)) {
+            children.add(node(species.id(), "species", species.name(), 0, breeds.stream()
                     .filter(breed -> breed.species() != null && species.id()
                             .equals(breed.species()
                                     .id()))
-                    .map(breed -> ReportScope.node("r" + breed.id(), "breed", breed.name(), counts.getOrDefault(breed
+                    .map(breed -> node("r" + breed.id(), "breed", breed.name(), counts.getOrDefault(breed
                             .id(), 0L), List.of()))
                     .toList()));
         }
-        return ReportScope.prune(ReportScope.node("root", "root", "", 0, children));
+        return prune(node("root", "root", "", 0, children));
     }
 
     /** The done visits' service lines: their price by the pet's size, by category, service and size. */
-    static ReportNode serviceRevenue(ReportScope scope) {
+    static ReportNode serviceRevenue(AuxReportScope scope) {
         var services = ServiceRepository.BEAN.get()
                 .with(scope.ambient());
         var all = services.fetch(new ServiceCriteria().withProjection(services.newProjection()), 0,
-                ReportScope.BLOCK);
+                Blocks.SIZE);
         var byId = new HashMap<Long, Service>();
         all.forEach(service -> byId.put(service.id(), service));
         var bySize = new HashMap<Long, Map<AnimalSize, Long>>();
@@ -209,26 +211,27 @@ public final class TreeReportGetImpl implements ApiImpl<TreeReportGet, ReportNod
         }
         var categories = new ArrayList<ReportNode>();
         for (var category : ServiceCategory.values()) {
-            categories.add(ReportScope.node(category.name(), "serviceCategory", category.name(), 0, all.stream()
+            categories.add(node(category.name(), "serviceCategory", category.name(), 0, all.stream()
                     .filter(service -> service.category() == category)
-                    .map(service -> ReportScope.node("s" + service.id(), "service", service.name(), 0, bySize
+                    .map(service -> node("s" + service.id(), "service", service.name(), 0, bySize
                             .getOrDefault(service.id(), Map.of())
                             .entrySet()
                             .stream()
-                            .map(each -> ReportScope.node("s" + service.id() + "-" + each.getKey()
+                            .map(each -> node("s" + service.id() + "-" + each.getKey()
                                     .name(), "size", each.getKey()
-                                            .name(), each.getValue(), List.of()))
+                                            .name(),
+                                    each.getValue(), List.of()))
                             .toList()))
                     .toList()));
         }
-        return ReportScope.prune(ReportScope.node("root", "root", "", 0, categories));
+        return prune(node("root", "root", "", 0, categories));
     }
 
     /** Every product's name, category and cost, by key. */
-    private static Map<Long, Product> products(ReportScope scope) {
+    private static Map<Long, Product> products(AuxReportScope scope) {
         var pv = ProjectionValues.INSTANCE;
         var byId = new HashMap<Long, Product>();
-        ReportScope.all((offset, limit) -> ProductRepository.BEAN.get()
+        Blocks.all((offset, limit) -> ProductRepository.BEAN.get()
                 .with(scope.ambient())
                 .fetch(new ProductCriteria().withProjection(new Product().withId(pv.i64)
                         .withName(pv.str)
@@ -239,13 +242,13 @@ public final class TreeReportGetImpl implements ApiImpl<TreeReportGet, ReportNod
     }
 
     /** The category tree: a leaf's value, or its children (its products). */
-    private static ReportNode categoryTree(Categories categories, Function<Long, Long> leafValue,
+    private static ReportNode categoryTree(AuxCategoryTree categories, Function<Long, Long> leafValue,
             Function<Long, List<ReportNode>> leafChildren) {
-        return ReportScope.prune(ReportScope.node("root", "root", "", 0, branch(categories, null, leafValue,
+        return prune(node("root", "root", "", 0, branch(categories, null, leafValue,
                 leafChildren, 0)));
     }
 
-    private static List<ReportNode> branch(Categories categories, Long parentId, Function<Long, Long> leafValue,
+    private static List<ReportNode> branch(AuxCategoryTree categories, Long parentId, Function<Long, Long> leafValue,
             Function<Long, List<ReportNode>> leafChildren, int depth) {
         var nodes = new ArrayList<ReportNode>();
         if (depth > 10) {
@@ -258,15 +261,42 @@ public final class TreeReportGetImpl implements ApiImpl<TreeReportGet, ReportNod
             var children = branch(categories, category.id(), leafValue, leafChildren, depth + 1);
             var name = Objects.requireNonNullElse(category.name(), "");
             if (!children.isEmpty()) {
-                nodes.add(ReportScope.node("c" + category.id(), "category", name, 0, children));
+                nodes.add(node("c" + category.id(), "category", name, 0, children));
             } else if (leafChildren != null) {
-                nodes.add(ReportScope.node("c" + category.id(), "category", name, 0, leafChildren.apply(category
+                nodes.add(node("c" + category.id(), "category", name, 0, leafChildren.apply(category
                         .id())));
             } else {
-                nodes.add(ReportScope.node("c" + category.id(), "category", name, leafValue.apply(category.id()),
+                nodes.add(node("c" + category.id(), "category", name, leafValue.apply(category.id()),
                         List.of()));
             }
         }
         return nodes;
+    }
+
+    /** A node of a tree. */
+    private static ReportNode node(String id, String kind, String name, long value, List<ReportNode> children) {
+        return new ReportNode(id, kind, name, value, null, children);
+    }
+
+    /** The tree with its children by value, those of no value left out, and a node's value its children's sum. */
+    private static ReportNode prune(ReportNode node) {
+        if (node.children() == null || node.children()
+                .isEmpty()) {
+            return node;
+        }
+        var children = new ArrayList<ReportNode>();
+        for (var child : node.children()) {
+            var pruned = prune(child);
+            if (pruned.value() > 0) {
+                children.add(pruned);
+            }
+        }
+        children.sort(Comparator.comparing(ReportNode::value)
+                .reversed());
+        var value = node.value() != null && node.value() > 0 ? node.value()
+                : children.stream()
+                        .mapToLong(ReportNode::value)
+                        .sum();
+        return new ReportNode(node.id(), node.kind(), node.name(), value, node.customers(), List.copyOf(children));
     }
 }

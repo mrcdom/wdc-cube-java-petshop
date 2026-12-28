@@ -22,12 +22,12 @@ public final class ProductDeleteImpl implements ApiImpl<ProductDelete, Deleted> 
         var ambient = PetshopAmbients.of(context);
         var products = ProductRepository.BEAN.get()
                 .with(ambient);
-        var product = Products.find(products, action.productId());
+        var product = new AuxProductLookup(ambient).find(action.productId());
         if (SaleRepository.BEAN.get()
                 .with(ambient)
                 .count(new SaleCriteria().withProductId(product.id())) > 0) {
             products.update(new Product().withId(product.id())
-                    .withActive(false), product, Products.recordProjection());
+                    .withActive(false), product, AuxProductRows.recordProjection());
             return new Deleted(true);
         }
         StockLevelRepository.BEAN.get()

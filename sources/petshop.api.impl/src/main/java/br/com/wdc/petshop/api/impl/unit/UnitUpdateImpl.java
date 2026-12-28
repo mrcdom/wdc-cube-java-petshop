@@ -12,10 +12,10 @@ public final class UnitUpdateImpl implements ApiImpl<UnitUpdate, UnitDetail> {
     @Override
     public UnitDetail run(UnitUpdate action, ApiContext context) {
         context.requireRole(UnitUpdate.ROLES);
-        var stored = Units.ofUser(action.unitId(), context);
-        var changed = Units.read(action.fields(), stored.id());
+        var stored = new AuxUnitLookup(context).find(action.unitId());
+        var changed = AuxUnitFieldsReader.read(action.fields(), stored.id());
         var units = UnitRepository.BEAN.get();
-        units.update(changed, stored, Units.saveProjection());
-        return Units.detailOf(units.fetchById(stored.id(), Units.projection()));
+        units.update(changed, stored, AuxUnitRows.saveProjection());
+        return AuxUnitRows.detailOf(units.fetchById(stored.id(), AuxUnitRows.projection()));
     }
 }

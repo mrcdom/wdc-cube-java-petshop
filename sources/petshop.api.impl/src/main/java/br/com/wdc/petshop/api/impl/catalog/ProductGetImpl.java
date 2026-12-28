@@ -60,15 +60,18 @@ public final class ProductGetImpl implements ApiImpl<ProductGet, ProductDetail> 
             throw new ApiException(CatalogStructs.Error.PRODUCT_NOT_FOUND);
         }
         var collator = Collator.getInstance(Locale.forLanguageTag(context.language()));
-        var categoryId = product.category() == null ? null : product.category()
-                .id();
+        var categoryId = product.category() == null ? null
+                : product.category()
+                        .id();
         var levels = product.stockLevels() == null ? List.<StockLevel>of() : product.stockLevels();
         var stock = product.stock() == null ? 0 : product.stock();
         var minimum = product.minimum() == null ? 0 : product.minimum();
         return new ProductDetail(product.id(), text(product.sku()), text(product.ean()), text(product.name()), text(
-                product.line()), categoryId, product.category() == null ? "" : text(product.category()
-                        .name()),
-                Categories.read(ambient)
+                product.line()), categoryId,
+                product.category() == null ? ""
+                        : text(product.category()
+                                .name()),
+                AuxCategoryTree.read(ambient)
                         .pathOf(categoryId),
                 product.tags() == null ? List.of()
                         : product.tags()
@@ -78,15 +81,17 @@ public final class ProductGetImpl implements ApiImpl<ProductGet, ProductDetail> 
                 product.price(), product.cost(), product.supplier() == null ? null
                         : product.supplier()
                                 .id(),
-                product.supplier() == null ? "" : text(product.supplier()
-                        .name()),
+                product.supplier() == null ? ""
+                        : text(product.supplier()
+                                .name()),
                 product.active(), stock, minimum, StockStatus.of(stock, minimum)
                         .name(),
                 levels.stream()
                         .sorted(Comparator.comparing(level -> text(level.unit()
                                 .name()), collator))
                         .map(level -> new ProductLevel(level.unit()
-                                .id(), text(level.unit()
+                                .id(),
+                                text(level.unit()
                                         .name()),
                                 level.quantity(), level.minimum(), text(level.batch()), level.expires() == null ? null
                                         : level.expires()

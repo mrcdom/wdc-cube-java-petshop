@@ -16,17 +16,14 @@ public final class CampaignDeleteImpl implements ApiImpl<CampaignDelete, Void> {
     @Override
     public Void run(CampaignDelete action, ApiContext context) {
         context.requireRole(CampaignDelete.ROLES);
-        var campaigns = CampaignRepository.BEAN.get()
-                .with(PetshopAmbients.of(context));
-        var stored = action.campaignId() == null ? null
-                : campaigns.fetchById(action.campaignId(), Campaigns.projection(false));
-        if (stored == null) {
-            throw new ApiException(CampaignStructs.Error.CAMPAIGN_NOT_FOUND);
-        }
+        var ambient = PetshopAmbients.of(context);
+        var stored = new AuxCampaignLookup(ambient).find(action.campaignId(), AuxCampaignRows.projection(false));
         if (stored.status() == CampaignStatus.SENT) {
             throw new ApiException(CampaignStructs.Error.SENT_DELETE);
         }
-        campaigns.delete(new CampaignCriteria().withCampaignId(stored.id()));
+        CampaignRepository.BEAN.get()
+                .with(ambient)
+                .delete(new CampaignCriteria().withCampaignId(stored.id()));
         return null;
     }
 }

@@ -12,6 +12,6 @@ public final class VisitGetImpl implements ApiImpl<VisitGet, VisitRow> {
     @Override
     public VisitRow run(VisitGet action, ApiContext context) {
         context.requireUser();
-        return VisitRows.row(action.visitId(), PetshopAmbients.of(context));
+        return new AuxVisitLookup(PetshopAmbients.of(context)).row(action.visitId());
     }
 }

@@ -14,9 +14,9 @@ public final class FileCreateImpl implements ApiImpl<FileCreate, List<FileSummar
     @Override
     public List<FileSummary> run(FileCreate action, ApiContext context) {
         context.requireUser();
-        return FileStorage.store(action.files(), FileStructs.TYPES, context)
+        return AuxFileStorage.store(action.files(), FileStructs.TYPES, context)
                 .stream()
-                .map(FileStorage::summaryOf)
+                .map(AuxFileStorage::summaryOf)
                 .toList();
     }
 }

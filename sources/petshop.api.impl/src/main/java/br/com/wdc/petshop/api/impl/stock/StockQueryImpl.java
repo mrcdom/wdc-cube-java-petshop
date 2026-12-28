@@ -10,8 +10,10 @@ import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.repository.RowCap;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
-import br.com.wdc.petshop.api.impl.catalog.Categories;
+import br.com.wdc.petshop.api.impl.UserUnits;
+import br.com.wdc.petshop.api.impl.catalog.AuxCategoryTree;
 import br.com.wdc.petshop.api.stock.StockQuery;
+import br.com.wdc.petshop.api.stock.StockStructs;
 import br.com.wdc.petshop.api.stock.StockStructs.StockRow;
 import br.com.wdc.petshop.domain.stocklevel.StockLevel;
 import br.com.wdc.petshop.domain.stocklevel.StockLevelCriteria;
@@ -29,18 +31,18 @@ public final class StockQueryImpl implements ApiImpl<StockQuery, List<StockRow>>
     @Override
     public List<StockRow> run(StockQuery action, ApiContext context) {
         context.requireUser();
-        var unitId = StockRows.unitOf(action.unitId(), context);
+        var unitId = UserUnits.chosen(action.unitId(), context, StockStructs.Error.UNIT_NOT_YOURS);
         var ambient = PetshopAmbients.of(context);
         var criteria = new StockLevelCriteria().withUnitId(unitId)
                 .withAlert(Boolean.TRUE.equals(action.alert()) ? Boolean.TRUE : null);
         var inCategory = action.categoryId() == null ? null
-                : Categories.read(ambient)
+                : AuxCategoryTree.read(ambient)
                         .withDescendants(action.categoryId());
         var collator = Collator.getInstance(Locale.forLanguageTag(context.language()));
         collator.setStrength(Collator.PRIMARY);
         var repository = StockLevelRepository.BEAN.get()
                 .with(ambient);
-        criteria.withProjection(StockRows.rowProjection());
+        criteria.withProjection(AuxStockRows.rowProjection());
         var levels = new ArrayList<StockLevel>();
         for (var offset = 0; offset < MOST; offset += BLOCK) {
             var block = repository.fetch(criteria, offset, BLOCK);
@@ -53,10 +55,11 @@ public final class StockQueryImpl implements ApiImpl<StockQuery, List<StockRow>>
                 .filter(level -> level.product() != null && level.product()
                         .sku() != null)
                 .filter(level -> inCategory == null || level.product()
-                        .category() != null && inCategory.contains(level.product()
-                                .category()
-                                .id()))
-                .map(StockRows::rowOf)
+                        .category() != null && inCategory.contains(
+                                level.product()
+                                        .category()
+                                        .id()))
+                .map(AuxStockRows::rowOf)
                 .sorted(Comparator.comparing(StockRow::productName, collator)
                         .thenComparing(StockRow::productId))
                 .toList();

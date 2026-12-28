@@ -26,10 +26,11 @@ public final class CustomerUpdateImpl implements ApiImpl<CustomerUpdate, Custome
         if (current == null) {
             throw new ApiException(CustomerStructs.Error.CUSTOMER_NOT_FOUND);
         }
-        var changed = CustomerFieldsReader.read(action.fields(), new Customer().withId(current.id()), current.unit()
-                .id(), context, customers);
+        var changed = new AuxCustomerFieldsReader(context).read(action.fields(), new Customer().withId(current.id()),
+                current.unit()
+                        .id());
         customers.update(changed, current, projection);
-        return CustomerRows.find(customers, current.id());
+        return new AuxCustomerLookup(PetshopAmbients.of(context)).row(current.id());
     }
 
     /** What a registration writes, as an update compares it. */

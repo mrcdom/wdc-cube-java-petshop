@@ -16,14 +16,15 @@ public final class PetQueryImpl implements ApiImpl<PetQuery, PetPage> {
         context.requireUser();
         var pets = PetRepository.BEAN.get()
                 .with(PetshopAmbients.of(context));
-        var criteria = PetRows.filters(action.search(), action.speciesId(), PetRows.sizeOf(action.animalSize()), action
-                .customerId())
-                .withOrderBy(PetRows.orderOf(action.sort()));
+        var criteria = AuxPetFilters
+                .filters(action.search(), action.speciesId(), AuxPetFilters.sizeOf(action.animalSize()), action
+                        .customerId())
+                .withOrderBy(AuxPetFilters.orderOf(action.sort()));
         var total = pets.count(criteria);
         var pages = Pages.of(action.page(), action.size(), PetQuery.DEFAULT_SIZE, total);
-        var rows = pets.fetch(criteria.withProjection(PetRows.projection()), pages.offset(), pages.size())
+        var rows = pets.fetch(criteria.withProjection(AuxPetRows.projection()), pages.offset(), pages.size())
                 .stream()
-                .map(PetRows::rowOf)
+                .map(AuxPetRows::rowOf)
                 .toList();
         return new PetPage(rows, pages.page(), pages.totalPages(), total);
     }

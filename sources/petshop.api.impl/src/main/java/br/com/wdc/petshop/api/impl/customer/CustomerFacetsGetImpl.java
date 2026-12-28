@@ -30,12 +30,13 @@ public final class CustomerFacetsGetImpl implements ApiImpl<CustomerFacetsGet, C
         context.requireUser();
         var customers = CustomerRepository.BEAN.get()
                 .with(PetshopAmbients.of(context));
-        var situation = CustomerRows.situationOf(action.situation());
-        var total = customers.count(CustomerRows.filters(action.search(), situation, action.unitId()));
+        var situation = AuxCustomerFilters.situationOf(action.situation());
+        var total = customers.count(AuxCustomerFilters.filters(action.search(), situation, action.unitId()));
         var situations = new ArrayList<SituationCount>();
         for (var each : CustomerSituation.values()) {
-            situations.add(new SituationCount(each.name(), customers.count(CustomerRows.filters(action.search(), each,
-                    action.unitId()))));
+            situations.add(
+                    new SituationCount(each.name(), customers.count(AuxCustomerFilters.filters(action.search(), each,
+                            action.unitId()))));
         }
         var pv = ProjectionValues.INSTANCE;
         var collator = Collator.getInstance(Locale.forLanguageTag(context.language()));
@@ -45,7 +46,7 @@ public final class CustomerFacetsGetImpl implements ApiImpl<CustomerFacetsGet, C
                 .stream()
                 .sorted(Comparator.comparing(Unit::name, collator)
                         .thenComparing(Unit::id))
-                .map(unit -> new UnitCount(unit.id(), unit.name(), customers.count(CustomerRows.filters(action
+                .map(unit -> new UnitCount(unit.id(), unit.name(), customers.count(AuxCustomerFilters.filters(action
                         .search(), situation, unit.id()))))
                 .toList();
         return new CustomerFacets(total, situations, units);

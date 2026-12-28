@@ -28,7 +28,7 @@ public final class CashRegisterCloseImpl implements ApiImpl<CashRegisterClose, C
         var ambient = PetshopAmbients.of(context);
         var registers = CashRegisterRepository.BEAN.get()
                 .with(ambient);
-        var register = CashRows.find(registers, action.registerId(), context);
+        var register = new AuxCashLookup(context).find(action.registerId());
         if (register.closing() != null) {
             throw new ApiException(CashStructs.Error.ALREADY_CLOSED);
         }
@@ -54,13 +54,14 @@ public final class CashRegisterCloseImpl implements ApiImpl<CashRegisterClose, C
         if (count > 0 && !Boolean.TRUE.equals(fields.force())) {
             throw new ApiException(CashStructs.Error.DRAFT_SALES, Map.of("count", String.valueOf(count)));
         }
-        var expected = CashRows.summaryOf(register)
+        var expected = AuxCashRows.summaryOf(register)
                 .expected();
         var pv = ProjectionValues.INSTANCE;
         registers.update(new CashRegister().withId(register.id())
                 .withClosing(counted)
-                .withDifference(counted - expected), register, new CashRegister().withClosing(pv.i32)
+                .withDifference(counted - expected), register,
+                new CashRegister().withClosing(pv.i32)
                         .withDifference(pv.i32));
-        return CashRows.summaryOf(registers.fetchById(register.id(), CashRows.projection()));
+        return AuxCashRows.summaryOf(registers.fetchById(register.id(), AuxCashRows.projection()));
     }
 }

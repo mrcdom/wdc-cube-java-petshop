@@ -9,6 +9,7 @@ import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
+import br.com.wdc.petshop.api.impl.UserUnits;
 import br.com.wdc.petshop.api.visit.FreeSlotQuery;
 import br.com.wdc.petshop.api.visit.FreeSlotQuery.FreeSlot;
 import br.com.wdc.petshop.api.visit.VisitStructs;
@@ -33,17 +34,17 @@ public final class FreeSlotQueryImpl implements ApiImpl<FreeSlotQuery, List<Free
     @Override
     public List<FreeSlot> run(FreeSlotQuery action, ApiContext context) {
         context.requireUser();
-        var unitId = VisitRows.unitOf(action.unitId(), context);
-        var date = VisitRows.day(action.date(), "date", context.today());
+        var unitId = UserUnits.chosen(action.unitId(), context, VisitStructs.Error.UNIT_NOT_YOURS);
+        var date = AuxVisitFieldsReader.day(action.date(), "date", context.today());
         var ambient = PetshopAmbients.of(context);
-        var services = VisitRows.services(action.serviceIds(), ambient);
+        var services = new AuxVisitFieldsReader(ambient).services(action.serviceIds());
         var minutes = services.stream()
                 .mapToInt(Service::minutes)
                 .sum();
         var team = services.get(0)
                 .category()
                 .handledBy();
-        var hours = VisitRows.openHours(VisitRows.unit(unitId), date);
+        var hours = AuxSlotCheck.openHours(new AuxVisitLookup(ambient).unit(unitId), date);
         if (hours == null) {
             return List.of();
         }
@@ -61,20 +62,21 @@ public final class FreeSlotQueryImpl implements ApiImpl<FreeSlotQuery, List<Free
         var slots = new ArrayList<FreeSlot>();
         for (var user : UserRepository.BEAN.get()
                 .fetch(criteria, 0, MOST_STAFF)) {
-            if (VisitRows.workUnitOf(user, date) != unitId) {
+            if (AuxSlotCheck.workUnitOf(user, date) != unitId) {
                 continue;
             }
-            var busy = team != Profile.RECEPTIONIST ? VisitRows.busyOf(user.id(), date, ambient)
-                    : List.<VisitRows.Busy>of();
+            var busy = team != Profile.RECEPTIONIST ? new AuxSlotCheck(ambient).busyOf(user.id(), date)
+                    : List.<AuxSlotCheck.Busy>of();
             for (var t = hours[0]; t + minutes <= hours[1]; t += VisitStructs.SLOT_MINUTES) {
                 var start = date.atStartOfDay()
                         .plusMinutes(t);
                 var end = start.plusMinutes(minutes);
-                if (!start.isAfter(now) || VisitRows.overlapping(busy, start, end, null) != null) {
+                if (!start.isAfter(now) || AuxSlotCheck.overlapping(busy, start, end, null) != null) {
                     continue;
                 }
-                slots.add(new FreeSlot(user.id(), Objects.requireNonNullElse(user.name(), ""), VisitRows.MINUTE.format(
-                        start), VisitRows.MINUTE.format(end)));
+                slots.add(
+                        new FreeSlot(user.id(), Objects.requireNonNullElse(user.name(), ""), AuxVisitRows.MINUTE.format(
+                                start), AuxVisitRows.MINUTE.format(end)));
             }
         }
         return slots;

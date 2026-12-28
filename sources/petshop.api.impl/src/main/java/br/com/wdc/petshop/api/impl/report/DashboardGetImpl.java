@@ -14,7 +14,9 @@ import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.file.FileStructs.FileSummary;
-import br.com.wdc.petshop.api.impl.visit.VisitRows;
+import br.com.wdc.petshop.api.impl.Blocks;
+import br.com.wdc.petshop.api.impl.visit.AuxSlotCheck;
+import br.com.wdc.petshop.api.impl.visit.AuxVisitLookup;
 import br.com.wdc.petshop.api.report.DashboardGet;
 import br.com.wdc.petshop.api.report.DashboardGet.Alerts;
 import br.com.wdc.petshop.api.report.DashboardGet.Banner;
@@ -71,7 +73,7 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
 
     @Override
     public Dashboard run(DashboardGet action, ApiContext context) {
-        var scope = ReportScope.of(action.unitId(), action.period(), ReportStructs.DEFAULT_PERIOD, context);
+        var scope = AuxReportScope.of(action.unitId(), action.period(), ReportStructs.DEFAULT_PERIOD, context);
         var ambient = scope.ambient();
         var today = scope.to();
         var pv = ProjectionValues.INSTANCE;
@@ -79,7 +81,7 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
         // today's visits, with their first service's category
         var visits = VisitRepository.BEAN.get()
                 .with(ambient);
-        var todays = ReportScope.all((offset, limit) -> visits.fetch(new VisitCriteria().unitId()
+        var todays = Blocks.all((offset, limit) -> visits.fetch(new VisitCriteria().unitId()
                 .in(scope.units())
                 .start()
                 .ge(today.atStartOfDay())
@@ -91,7 +93,8 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
                         .withEnd(LocalDateTime.MIN)
                         .withStatus(VisitStatus.SCHEDULED)
                         .withServices(pv.singletonList(new VisitService().withService(new Service().withId(pv.i64)
-                                .withCategory(ServiceCategory.BATH)), null))), offset, limit));
+                                .withCategory(ServiceCategory.BATH)), null))),
+                offset, limit));
         var counts = new VisitCounts((long) todays.size(), count(todays, VisitStatus.READY, VisitStatus.PICKED_UP),
                 count(todays, VisitStatus.IN_PROGRESS), count(todays, VisitStatus.SCHEDULED, VisitStatus.CONFIRMED),
                 count(todays, VisitStatus.CANCELLED));
@@ -101,10 +104,11 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
                 .fetch(new UnitCriteria().unitId()
                         .in(scope.units())
                         .withProjection(new Unit().withId(pv.i64)
-                                .withMonthlyGoal(pv.i64)), 0, ReportScope.BLOCK);
+                                .withMonthlyGoal(pv.i64)),
+                        0, Blocks.SIZE);
         long capacity = 0;
         for (var unitId : scope.units()) {
-            var hours = VisitRows.openHours(VisitRows.unit(unitId), today);
+            var hours = AuxSlotCheck.openHours(new AuxVisitLookup(ambient).unit(unitId), today);
             if (hours == null) {
                 continue;
             }
@@ -114,9 +118,10 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
                             .in(Profile.VETERINARIAN, Profile.GROOMER)
                             .withProjection(new User().withId(pv.i64)
                                     .withProfile(Profile.MANAGER)
-                                    .withUnits(pv.singletonList(new Unit().withId(pv.i64), new UnitCriteria()))), 0,
-                            ReportScope.BLOCK)) {
-                if (VisitRows.workUnitOf(user, today) == unitId) {
+                                    .withUnits(pv.singletonList(new Unit().withId(pv.i64), new UnitCriteria()))),
+                            0,
+                            Blocks.SIZE)) {
+                if (AuxSlotCheck.workUnitOf(user, today) == unitId) {
                     capacity += hours[1] - hours[0];
                 }
             }
@@ -198,7 +203,8 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
                                     .toList())
                             .withProjection(new Product().withId(pv.i64)
                                     .withName(pv.str)
-                                    .withLine(pv.str)), 0, ReportScope.BLOCK)
+                                    .withLine(pv.str)),
+                            0, Blocks.SIZE)
                     .forEach(product -> named.put(product.id(), product));
         }
         var top = best.stream()
@@ -220,15 +226,19 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
                                 .withBanner(new FileRecord().withId(pv.i64)
                                         .withName(pv.str)
                                         .withType(pv.str)
-                                        .withSize(pv.i32))), 0, ReportScope.BLOCK)
+                                        .withSize(pv.i32))),
+                        0, Blocks.SIZE)
                 .stream()
                 .filter(campaign -> campaign.banner() != null && campaign.banner()
                         .id() != null)
                 .map(campaign -> new Banner(campaign.id(), campaign.title(), new FileSummary(campaign.banner()
-                        .id(), campaign.banner()
-                                .name(), campaign.banner()
-                                        .type(), campaign.banner()
-                                                .size())))
+                        .id(),
+                        campaign.banner()
+                                .name(),
+                        campaign.banner()
+                                .type(),
+                        campaign.banner()
+                                .size())))
                 .toList();
 
         // the next visits from now
@@ -246,9 +256,9 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
                 .toList();
         List<VisitRow> next = new ArrayList<>();
         if (!nextIds.isEmpty()) {
-            var rows = VisitRows.rows(new VisitCriteria().visitId()
+            var rows = new AuxVisitLookup(ambient).rows(new VisitCriteria().visitId()
                     .in(nextIds)
-                    .withOrderBy(VisitCriteria.OrderBy.BY_START), ambient);
+                    .withOrderBy(VisitCriteria.OrderBy.BY_START));
             next.addAll(rows);
         }
 
@@ -258,10 +268,11 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
         var alerts = new Alerts((long) levels.count(new StockLevelCriteria().unitId()
                 .in(scope.units())
                 .alert()
-                .eq(true)), (long) levels.count(new StockLevelCriteria().unitId()
-                        .in(scope.units())
-                        .expires()
-                        .le(today.plusDays(EXPIRING_DAYS))));
+                .eq(true)), (long) levels.count(
+                        new StockLevelCriteria().unitId()
+                                .in(scope.units())
+                                .expires()
+                                .le(today.plusDays(EXPIRING_DAYS))));
 
         return new Dashboard(today.toString(), counts, occupancy, new SalesToday(todayCount, todayRevenue,
                 todayCount == 0 ? 0 : Math.round(todayRevenue / (double) todayCount)), new Goal(goal, monthRevenue),

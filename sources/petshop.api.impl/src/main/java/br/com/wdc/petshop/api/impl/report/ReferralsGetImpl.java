@@ -8,6 +8,7 @@ import java.util.List;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
+import br.com.wdc.petshop.api.impl.Blocks;
 import br.com.wdc.petshop.api.report.ReferralsGet;
 import br.com.wdc.petshop.api.report.ReferralsGet.Link;
 import br.com.wdc.petshop.api.report.ReferralsGet.ReferralGraph;
@@ -23,16 +24,17 @@ public final class ReferralsGetImpl implements ApiImpl<ReferralsGet, ReferralGra
 
     @Override
     public ReferralGraph run(ReferralsGet action, ApiContext context) {
-        var scope = ReportScope.of(action.unitId(), null, ReportStructs.DEFAULT_PERIOD, context);
+        var scope = AuxReportScope.of(action.unitId(), null, ReportStructs.DEFAULT_PERIOD, context);
         var customers = CustomerRepository.BEAN.get()
                 .with(scope.ambient());
         var pv = ProjectionValues.INSTANCE;
-        var referred = ReportScope.all((offset, limit) -> customers.fetch(new CustomerCriteria().unitId()
+        var referred = Blocks.all((offset, limit) -> customers.fetch(new CustomerCriteria().unitId()
                 .in(scope.units())
                 .referredBy()
                 .isNotNull()
                 .withProjection(new Customer().withId(pv.i64)
-                        .withReferredBy(new Customer().withId(pv.i64))), offset, limit));
+                        .withReferredBy(new Customer().withId(pv.i64))),
+                offset, limit));
         var links = referred.stream()
                 .map(customer -> new Link(customer.referredBy()
                         .id(), customer.id()))
@@ -44,12 +46,13 @@ public final class ReferralsGetImpl implements ApiImpl<ReferralsGet, ReferralGra
         });
         var named = new HashMap<Long, Customer>();
         var all = new ArrayList<>(ids);
-        for (var offset = 0; offset < all.size(); offset += ReportScope.BLOCK) {
+        for (var offset = 0; offset < all.size(); offset += Blocks.SIZE) {
             customers.fetch(new CustomerCriteria().customerId()
-                    .in(all.subList(offset, Math.min(all.size(), offset + ReportScope.BLOCK)))
+                    .in(all.subList(offset, Math.min(all.size(), offset + Blocks.SIZE)))
                     .withProjection(new Customer().withId(pv.i64)
                             .withName(pv.str)
-                            .withUnit(new Unit().withId(pv.i64))), 0, ReportScope.BLOCK)
+                            .withUnit(new Unit().withId(pv.i64))),
+                    0, Blocks.SIZE)
                     .forEach(customer -> named.put(customer.id(), customer));
         }
         var referrals = new HashMap<Long, Long>();
@@ -60,7 +63,8 @@ public final class ReferralsGetImpl implements ApiImpl<ReferralsGet, ReferralGra
                     return new ReferralNode(id, customer == null ? "" : customer.name(), customer == null
                             || customer.unit() == null ? null
                                     : customer.unit()
-                                            .id(), referrals.getOrDefault(id, 0L));
+                                            .id(),
+                            referrals.getOrDefault(id, 0L));
                 })
                 .toList();
         return new ReferralGraph(nodes, links);

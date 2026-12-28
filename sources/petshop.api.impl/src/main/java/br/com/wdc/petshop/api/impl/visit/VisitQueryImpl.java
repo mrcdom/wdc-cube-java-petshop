@@ -6,7 +6,9 @@ import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
+import br.com.wdc.petshop.api.impl.UserUnits;
 import br.com.wdc.petshop.api.visit.VisitQuery;
+import br.com.wdc.petshop.api.visit.VisitStructs;
 import br.com.wdc.petshop.api.visit.VisitStructs.VisitRow;
 import br.com.wdc.petshop.domain.visit.VisitCriteria;
 import br.com.wdc.petshop.domain.visit.VisitStatus;
@@ -20,8 +22,8 @@ public final class VisitQueryImpl implements ApiImpl<VisitQuery, List<VisitRow>>
     @Override
     public List<VisitRow> run(VisitQuery action, ApiContext context) {
         var user = context.requireUser();
-        var unitId = VisitRows.unitOf(action.unitId(), context);
-        var range = VisitRows.range(action.from(), action.to(), context);
+        var unitId = UserUnits.chosen(action.unitId(), context, VisitStructs.Error.UNIT_NOT_YOURS);
+        var range = AuxVisitFieldsReader.range(action.from(), action.to(), context);
         var professionalId = user.roles()
                 .contains("GROOMER") ? Long.valueOf(user.userId()) : action.professionalId();
         var criteria = new VisitCriteria().withUnitId(unitId)
@@ -39,7 +41,7 @@ public final class VisitQueryImpl implements ApiImpl<VisitQuery, List<VisitRow>>
                             .map(VisitQueryImpl::statusOf)
                             .toList());
         }
-        var rows = VisitRows.rows(criteria, PetshopAmbients.of(context));
+        var rows = new AuxVisitLookup(PetshopAmbients.of(context)).rows(criteria);
         var category = action.category();
         return category == null || category.isEmpty() ? rows
                 : rows.stream()
@@ -51,7 +53,8 @@ public final class VisitQueryImpl implements ApiImpl<VisitQuery, List<VisitRow>>
         try {
             return VisitStatus.valueOf(text);
         } catch (IllegalArgumentException | NullPointerException wrong) {
-            throw new InvalidRequestException("status: SCHEDULED, CONFIRMED, IN_PROGRESS, READY, PICKED_UP or CANCELLED");
+            throw new InvalidRequestException(
+                    "status: SCHEDULED, CONFIRMED, IN_PROGRESS, READY, PICKED_UP or CANCELLED");
         }
     }
 }

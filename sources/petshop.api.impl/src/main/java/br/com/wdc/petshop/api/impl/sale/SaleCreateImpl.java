@@ -32,7 +32,7 @@ public final class SaleCreateImpl implements ApiImpl<SaleCreate, SaleDetail> {
                 .contains(unitId)) {
             throw new ApiException(SaleStructs.Error.UNIT_NOT_YOURS);
         }
-        var customerId = SaleDrafts.customerOf(fields.customerId(), ambient);
+        var customerId = new AuxSaleFieldsReader(ambient).customerOf(fields.customerId());
         var sales = SaleRepository.BEAN.get()
                 .with(ambient);
         var sale = new Sale().withUnit(new Unit().withId(unitId))
@@ -45,6 +45,6 @@ public final class SaleCreateImpl implements ApiImpl<SaleCreate, SaleDetail> {
                 .withAt(LocalDateTime.now(context.clock())
                         .truncatedTo(ChronoUnit.SECONDS));
         sales.insert(sale);
-        return SaleRows.detailOf(sales.fetchById(sale.id(), SaleRows.detailProjection(sales)));
+        return AuxSaleRows.detailOf(sales.fetchById(sale.id(), AuxSaleRows.detailProjection(sales)));
     }
 }

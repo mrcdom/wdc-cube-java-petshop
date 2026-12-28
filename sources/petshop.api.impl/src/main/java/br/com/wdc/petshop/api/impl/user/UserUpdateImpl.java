@@ -19,7 +19,7 @@ public final class UserUpdateImpl implements ApiImpl<UserUpdate, UserRow> {
     @Override
     public UserRow run(UserUpdate action, ApiContext context) {
         var caller = context.requireUser();
-        var stored = Users.find(action.userId());
+        var stored = new AuxUserLookup().find(action.userId());
         var self = stored.id()
                 .equals(caller.userId());
         var manager = caller.roles()
@@ -28,16 +28,16 @@ public final class UserUpdateImpl implements ApiImpl<UserUpdate, UserRow> {
         if (!self && !manager) {
             throw new ApiException(UserStructs.Error.NOT_YOURSELF);
         }
-        var fields = Users.required(action.fields());
-        var name = Users.name(fields);
-        var profile = manager ? Users.profile(fields) : stored.profile();
+        var fields = AuxUserFieldsReader.required(action.fields());
+        var name = AuxUserFieldsReader.name(fields);
+        var profile = manager ? AuxUserFieldsReader.profile(fields) : stored.profile();
         if (self && profile != stored.profile()) {
             throw new ApiException(UserStructs.Error.OWN_PROFILE);
         }
-        var units = manager ? Users.units(fields) : stored.units();
-        var password = Users.password(fields);
+        var units = manager ? new AuxUserFieldsReader().units(fields) : stored.units();
+        var password = AuxUserFieldsReader.password(fields);
         var pv = ProjectionValues.INSTANCE;
-        var projection = Users.projection()
+        var projection = AuxUserRows.projection()
                 .withPassword(pv.str);
         var changed = new User().withId(stored.id())
                 .withLogin(stored.login())
@@ -47,6 +47,6 @@ public final class UserUpdateImpl implements ApiImpl<UserUpdate, UserRow> {
                 .withPassword(password);
         UserRepository.BEAN.get()
                 .update(changed, stored, projection);
-        return Users.rowOf(Users.find(stored.id()));
+        return AuxUserRows.rowOf(new AuxUserLookup().find(stored.id()));
     }
 }
