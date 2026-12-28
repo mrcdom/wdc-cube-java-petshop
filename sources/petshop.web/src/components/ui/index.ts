@@ -47,7 +47,7 @@ export { DateField, type DateFieldProps } from './form/date-field';
 export { Dropzone, type DropzoneProps } from './form/dropzone';
 export { Segmented } from './form/segmented';
 export { RadioGroup, type ChoiceOption } from './form/radio-group';
-export { Chart, cssVar, type ChartOption, type ChartProps } from './chart/chart';
+export { Chart, CHART_COLORS, cssVar, loadMap, type ChartOption, type ChartProps } from "./chart/chart";
 export { RichEditor, type RichEditorProps } from './rich-editor/rich-editor';
 export { EditCell, type EditCellProps } from './menu/edit-cell';
 export { MenuButton, type MenuAction } from './menu/menu-button';

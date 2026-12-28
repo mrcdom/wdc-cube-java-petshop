@@ -7,6 +7,7 @@
   "breeds.inGroupValue": "{pets} pets",
   "breeds.inSpecies": "Na espécie",
   "breeds.inSpeciesValue": "{share}% dos pets",
+  "breeds.loadFailed": "Não foi possível carregar as raças.",
   "breeds.loading": "Carregando as raças…",
   "breeds.path": "Caminho",
   "breeds.pets": "Pets cadastrados",

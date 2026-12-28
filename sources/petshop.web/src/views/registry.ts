@@ -105,6 +105,8 @@ import { ScheduleVisitEmitter } from "@root/generated/contract/presenter/restric
 import { ScheduleView } from "./restricted/schedule/ScheduleView"
 import { ScheduleNewView } from "./restricted/schedule/ScheduleNewView"
 import { ScheduleVisitView } from "./restricted/schedule/ScheduleVisitView"
+import { BreedsEmitter } from "@root/generated/contract/presenter/restricted/breeds/BreedsScope"
+import { BreedsView } from "./restricted/breeds/BreedsView"
 import { CashClosingView } from "./restricted/cash/CashClosingView"
 
 export type Registration = { emitter: { readonly CLASS_ID: string }; view: Component<ViewProps> }
@@ -150,6 +152,7 @@ export const VIEWS: Registration[] = [
   { emitter: ScheduleEmitter, view: ScheduleView },
   { emitter: ScheduleNewEmitter, view: ScheduleNewView },
   { emitter: ScheduleVisitEmitter, view: ScheduleVisitView },
+  { emitter: BreedsEmitter, view: BreedsView },
   { emitter: CustomerPetsTabEmitter, view: CustomerPetsTabView },
   { emitter: CustomerHistoryTabEmitter, view: CustomerHistoryTabView },
   { emitter: CustomerDeleteEmitter, view: CustomerDeleteView },

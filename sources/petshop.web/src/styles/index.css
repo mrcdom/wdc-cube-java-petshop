@@ -5,6 +5,7 @@
  * here.
  */
 @import './generated/tokens.css';
+@import './tree.css';
 
 :root {
   --brand-900: var(--petshop-color-brand-900);
