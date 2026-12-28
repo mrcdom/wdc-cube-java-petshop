@@ -1,0 +1,225 @@
+package br.com.wdc.petshop.tests;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
+
+import java.util.List;
+
+import org.junit.After;
+import org.junit.AfterClass;
+import org.junit.BeforeClass;
+import org.junit.Test;
+
+import br.com.wdc.framework.api.ActionRunner;
+import br.com.wdc.framework.api.ApiError;
+import br.com.wdc.framework.api.ApiException;
+import br.com.wdc.petshop.api.report.BasketGet;
+import br.com.wdc.petshop.api.report.ReferralsGet;
+import br.com.wdc.petshop.api.report.ReportStructs;
+import br.com.wdc.petshop.api.report.ReportStructs.ReportNode;
+import br.com.wdc.petshop.api.report.SalesReportGet;
+import br.com.wdc.petshop.api.report.StateReportGet;
+import br.com.wdc.petshop.api.report.TreeReportGet;
+import br.com.wdc.petshop.api.report.VisitWeeksGet;
+import br.com.wdc.petshop.presentation.presenter.account.signin.SignInScope;
+
+/** The reports' actions (subject {@code report}), over the seeded sales, stock, visits and customers. */
+public class ReportActionsTest {
+
+    private static TestServer server;
+
+    private PetshopTestApplication app;
+
+    @BeforeClass
+    public static void startServer() throws Exception {
+        server = new TestServer();
+    }
+
+    @AfterClass
+    public static void stopServer() throws Exception {
+        server.close();
+    }
+
+    @After
+    public void stop() {
+        if (this.app != null) {
+            this.app.release();
+        }
+    }
+
+    private ActionRunner as(String login) {
+        if (this.app != null) {
+            this.app.release();
+        }
+        this.app = new PetshopTestApplication();
+        this.app.host.startAt("");
+        var signIn = (SignInScope) this.app.content();
+        signIn.onSignIn.run(login, "petshop");
+        assertEquals(0, signIn.error.code());
+        return this.app.actions();
+    }
+
+    private static void assertFails(ApiError error, Runnable call) {
+        var failure = assertThrows(ApiException.class, call::run);
+        assertEquals(error.code(), failure.code());
+    }
+
+    @Test
+    public void theSales_byUnitAndDay_byMethod_bySeller() {
+        var manager = as("ana");
+        var report = manager.run(new SalesReportGet().withPeriod("30d"))
+                .report();
+        assertEquals("every unit of hers", 4, report.units()
+                .size());
+        assertEquals(30, report.days()
+                .size());
+        var byDays = report.days()
+                .stream()
+                .flatMap(day -> day.values()
+                        .stream())
+                .mapToLong(Long::longValue)
+                .sum();
+        assertTrue(byDays > 0);
+        assertEquals("the sellers sum the same sales", byDays, report.sellers()
+                .stream()
+                .mapToLong(seller -> seller.amount())
+                .sum());
+        for (var i = 1; i < report.sellers()
+                .size(); i++) {
+            assertTrue(report.sellers()
+                    .get(i - 1)
+                    .amount() >= report.sellers()
+                            .get(i)
+                            .amount());
+        }
+        assertTrue(report.methods()
+                .stream()
+                .anyMatch(method -> method.amount() > 0));
+
+        var unit = manager.run(new SalesReportGet().withUnitId(1L))
+                .report();
+        assertEquals("the units compared are the chain's", 4, unit.units()
+                .size());
+        assertTrue(unit.sellers()
+                .stream()
+                .mapToLong(seller -> seller.amount())
+                .sum() < byDays);
+        assertFails(br.com.wdc.framework.api.Api.Error.INVALID_INPUT, () -> manager.run(new SalesReportGet().withPeriod("1y")));
+        assertFails(ReportStructs.Error.UNIT_NOT_YOURS, () -> as("bruno").run(new SalesReportGet().withUnitId(2L)));
+    }
+
+    @Test
+    public void theStates_theTrees_andTheWeeks() {
+        var manager = as("ana");
+        var states = manager.run(new StateReportGet())
+                .states();
+        assertFalse(states.isEmpty());
+        assertTrue(states.stream()
+                .allMatch(state -> state.state()
+                        .length() == 2 && state.customers() > 0));
+        for (var name : ReportStructs.TREES) {
+            var tree = manager.run(new TreeReportGet().withName(name))
+                    .tree();
+            assertEquals(name, "root", tree.kind());
+            assertTrue(name, tree.value() > 0);
+            assertSorted(tree);
+        }
+        var top = manager.run(new TreeReportGet().withName("top-products"))
+                .tree();
+        assertTrue(top.children()
+                .size() <= 8);
+        assertTrue(top.children()
+                .stream()
+                .allMatch(category -> category.customers() != null && category.children()
+                        .size() <= 5));
+        var services = manager.run(new TreeReportGet().withName("service-revenue"))
+                .tree();
+        var size = services.children()
+                .get(0)
+                .children()
+                .get(0)
+                .children()
+                .get(0);
+        assertEquals("size", size.kind());
+        assertTrue(List.of("S", "M", "L", "XL")
+                .contains(size.name()));
+        assertNull(services.customers());
+        assertFails(ReportStructs.Error.TREE_NOT_FOUND, () -> manager.run(new TreeReportGet().withName("weight")));
+
+        var weeks = manager.run(new VisitWeeksGet().withUnitId(1L))
+                .weeks();
+        assertFalse(weeks.isEmpty());
+        assertTrue(weeks.stream()
+                .allMatch(week -> week.counts()
+                        .size() == 7));
+        assertTrue(weeks.get(0)
+                .week()
+                .compareTo(weeks.get(weeks.size() - 1)
+                        .week()) < 0);
+    }
+
+    @Test
+    public void theReferrals_andTheBasket() {
+        var manager = as("ana");
+        var graph = manager.run(new ReferralsGet())
+                .graph();
+        assertFalse(graph.links()
+                .isEmpty());
+        var ids = graph.nodes()
+                .stream()
+                .map(node -> node.id())
+                .toList();
+        assertTrue(graph.links()
+                .stream()
+                .allMatch(link -> ids.contains(link.source()) && ids.contains(link.target())));
+        assertEquals(graph.links()
+                .size(), graph.nodes()
+                        .stream()
+                        .mapToLong(node -> node.referrals())
+                        .sum());
+
+        var basket = manager.run(new BasketGet())
+                .graph();
+        assertTrue(basket.nodes()
+                .get(0)
+                .center());
+        assertTrue(basket.links()
+                .size() <= 12);
+        var center = basket.nodes()
+                .get(0)
+                .id();
+        var other = basket.nodes()
+                .get(1)
+                .id();
+        var again = manager.run(new BasketGet().withProductId(other))
+                .graph();
+        assertEquals(other, again.nodes()
+                .get(0)
+                .id());
+        assertTrue("they sell together both ways", again.nodes()
+                .stream()
+                .anyMatch(node -> node.id()
+                        .equals(center)));
+        assertFails(ReportStructs.Error.PRODUCT_NOT_FOUND, () -> manager.run(new BasketGet().withProductId(
+                999_999_999L)));
+    }
+
+    /** Each node's children by value, the largest first, none without value. */
+    private static void assertSorted(ReportNode node) {
+        for (var i = 0; i < node.children()
+                .size(); i++) {
+            var child = node.children()
+                    .get(i);
+            assertTrue(child.value() > 0);
+            if (i > 0) {
+                assertTrue(node.children()
+                        .get(i - 1)
+                        .value() >= child.value());
+            }
+            assertSorted(child);
+        }
+    }
+}

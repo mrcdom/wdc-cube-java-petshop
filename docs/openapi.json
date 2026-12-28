@@ -26,6 +26,8 @@
     "name" : "profile",
     "description" : "Who is signed in: the profile, the avatar, the units."
   }, {
+    "name" : "report"
+  }, {
     "name" : "sale"
   }, {
     "name" : "service"
@@ -4723,6 +4725,605 @@
         } ]
       }
     },
+    "/reports/bought-together" : {
+      "get" : {
+        "tags" : [ "report" ],
+        "summary" : "The products bought together with one",
+        "operationId" : "BasketGet",
+        "parameters" : [ {
+          "name" : "unit",
+          "in" : "query",
+          "description" : "The unit; every one of the user's when absent",
+          "schema" : {
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "period",
+          "in" : "query",
+          "description" : "today, 7d, 30d, month, 90d or 6m; 90d when absent",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "product",
+          "in" : "query",
+          "description" : "The center product; the one on the most item lines when absent",
+          "schema" : {
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BasketGraph"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`report.UNIT_NOT_YOURS`: The unit is not one of the user's.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "`report.PRODUCT_NOT_FOUND`: No such product, or none sold in the period.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/reports/referrals" : {
+      "get" : {
+        "tags" : [ "report" ],
+        "summary" : "The referrals' network",
+        "operationId" : "ReferralsGet",
+        "parameters" : [ {
+          "name" : "unit",
+          "in" : "query",
+          "description" : "The unit; every one of the user's when absent",
+          "schema" : {
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReferralGraph"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`report.UNIT_NOT_YOURS`: The unit is not one of the user's.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/reports/sales" : {
+      "get" : {
+        "tags" : [ "report" ],
+        "summary" : "The paid sales of a period",
+        "operationId" : "SalesReportGet",
+        "parameters" : [ {
+          "name" : "unit",
+          "in" : "query",
+          "description" : "The unit; every one of the user's when absent",
+          "schema" : {
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "period",
+          "in" : "query",
+          "description" : "today, 7d, 30d, month, 90d or 6m; 30d when absent",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SalesReport"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`report.UNIT_NOT_YOURS`: The unit is not one of the user's.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/reports/states" : {
+      "get" : {
+        "tags" : [ "report" ],
+        "summary" : "The customers and revenue per state",
+        "operationId" : "StateReportGet",
+        "parameters" : [ {
+          "name" : "period",
+          "in" : "query",
+          "description" : "today, 7d, 30d, month, 90d or 6m; 30d when absent",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/StateRow"
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/reports/trees/{name}" : {
+      "get" : {
+        "tags" : [ "report" ],
+        "summary" : "A report's tree",
+        "operationId" : "TreeReportGet",
+        "parameters" : [ {
+          "name" : "name",
+          "in" : "path",
+          "description" : "One of TREES",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "unit",
+          "in" : "query",
+          "description" : "The unit; every one of the user's when absent",
+          "schema" : {
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "period",
+          "in" : "query",
+          "description" : "today, 7d, 30d, month, 90d or 6m; 30d when absent",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReportNode"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`report.UNIT_NOT_YOURS`: The unit is not one of the user's.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "`report.TREE_NOT_FOUND`: No such report.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/reports/visit-weeks" : {
+      "get" : {
+        "tags" : [ "report" ],
+        "summary" : "The visits per week and category",
+        "operationId" : "VisitWeeksGet",
+        "parameters" : [ {
+          "name" : "unit",
+          "in" : "query",
+          "description" : "The unit; every one of the user's when absent",
+          "schema" : {
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "period",
+          "in" : "query",
+          "description" : "today, 7d, 30d, month, 90d or 6m; 30d when absent",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/VisitWeek"
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`report.UNIT_NOT_YOURS`: The unit is not one of the user's.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
     "/sales" : {
       "get" : {
         "tags" : [ "sale" ],
@@ -8741,6 +9342,66 @@
         },
         "description" : "How far the issuer's authorization got: what the payment reports while it waits"
       },
+      "BasketGraph" : {
+        "type" : "object",
+        "properties" : {
+          "nodes" : {
+            "type" : "array",
+            "description" : "The center product, then up to 12 others",
+            "items" : {
+              "$ref" : "#/components/schemas/BasketNode"
+            }
+          },
+          "links" : {
+            "type" : "array",
+            "description" : "Each other one's link to the center",
+            "items" : {
+              "$ref" : "#/components/schemas/BasketLink"
+            }
+          }
+        },
+        "description" : "The products sold with one"
+      },
+      "BasketLink" : {
+        "type" : "object",
+        "properties" : {
+          "source" : {
+            "type" : "integer",
+            "description" : "The center product",
+            "format" : "int64"
+          },
+          "target" : {
+            "type" : "integer",
+            "description" : "The other",
+            "format" : "int64"
+          },
+          "weight" : {
+            "type" : "integer",
+            "description" : "The item lines of it on the center's sales",
+            "format" : "int64"
+          }
+        },
+        "description" : "A product sold with the center one"
+      },
+      "BasketNode" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "description" : "The product",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "Its name, in the request's language"
+          },
+          "center" : {
+            "type" : "boolean",
+            "description" : "The product the others sell with"
+          }
+        },
+        "description" : "A product of the basket"
+      },
       "BreedRow" : {
         "type" : "object",
         "properties" : {
@@ -9535,6 +10196,22 @@
           }
         },
         "description" : "A product's stock at a unit"
+      },
+      "Link" : {
+        "type" : "object",
+        "properties" : {
+          "source" : {
+            "type" : "integer",
+            "description" : "Who referred",
+            "format" : "int64"
+          },
+          "target" : {
+            "type" : "integer",
+            "description" : "Who was referred",
+            "format" : "int64"
+          }
+        },
+        "description" : "Who referred whom"
       },
       "MedicalNoteRow" : {
         "type" : "object",
@@ -10717,6 +11394,51 @@
           }
         }
       },
+      "ReferralGraph" : {
+        "type" : "object",
+        "properties" : {
+          "nodes" : {
+            "type" : "array",
+            "description" : "The customers that referred or were referred",
+            "items" : {
+              "$ref" : "#/components/schemas/ReferralNode"
+            }
+          },
+          "links" : {
+            "type" : "array",
+            "description" : "The referrals",
+            "items" : {
+              "$ref" : "#/components/schemas/Link"
+            }
+          }
+        },
+        "description" : "Who referred whom"
+      },
+      "ReferralNode" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "description" : "The customer",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "Their name"
+          },
+          "unitId" : {
+            "type" : "integer",
+            "description" : "Their unit",
+            "format" : "int64"
+          },
+          "referrals" : {
+            "type" : "integer",
+            "description" : "How many they referred",
+            "format" : "int64"
+          }
+        },
+        "description" : "A customer in the referrals' network"
+      },
       "Relation" : {
         "type" : "object",
         "properties" : {
@@ -10731,6 +11453,41 @@
           }
         },
         "description" : "A relation of a category to another"
+      },
+      "ReportNode" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "description" : "Its id: root, c and a category's key, p and a product's, s and a service's..."
+          },
+          "kind" : {
+            "type" : "string",
+            "description" : "root, category, product, serviceCategory, service, size, species or breed"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "Its name, in the request's language; the code for a service category and a size; empty for the root"
+          },
+          "value" : {
+            "type" : "integer",
+            "description" : "In cents, or a count of pets",
+            "format" : "int64"
+          },
+          "customers" : {
+            "type" : "integer",
+            "description" : "A top category's different customers (top-products); null otherwise",
+            "format" : "int64"
+          },
+          "children" : {
+            "type" : "array",
+            "description" : "Its children, the largest first; those of no value left out",
+            "items" : {
+              "$ref" : "#/components/schemas/ReportNode"
+            }
+          }
+        },
+        "description" : "A node of a report's tree: its value is its own, or its children's sum"
       },
       "Request" : {
         "type" : "object",
@@ -10922,6 +11679,24 @@
         },
         "description" : "A sale, with its seller's, customer's and unit's names"
       },
+      "SalesDay" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "description" : "The day, YYYY-MM-DD"
+          },
+          "values" : {
+            "type" : "array",
+            "description" : "In cents, a unit each, in the order of units",
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          }
+        },
+        "description" : "A day's paid revenue at each unit"
+      },
       "SalesExport" : {
         "type" : "object",
         "properties" : {
@@ -10977,6 +11752,65 @@
           }
         },
         "description" : "A page of sales, with the paid ones' sum"
+      },
+      "SalesReport" : {
+        "type" : "object",
+        "properties" : {
+          "units" : {
+            "type" : "array",
+            "description" : "Every unit of the user's",
+            "items" : {
+              "$ref" : "#/components/schemas/UnitColumn"
+            }
+          },
+          "days" : {
+            "type" : "array",
+            "description" : "Each day of the period, at every unit of the user's",
+            "items" : {
+              "$ref" : "#/components/schemas/SalesDay"
+            }
+          },
+          "methods" : {
+            "type" : "array",
+            "description" : "Each method, at the unit asked (or every one)",
+            "items" : {
+              "$ref" : "#/components/schemas/MethodTotal"
+            }
+          },
+          "sellers" : {
+            "type" : "array",
+            "description" : "Each seller, the largest first, at the unit asked (or every one)",
+            "items" : {
+              "$ref" : "#/components/schemas/SellerTotal"
+            }
+          }
+        },
+        "description" : "The paid sales: by unit and day, by payment method, by seller"
+      },
+      "SellerTotal" : {
+        "type" : "object",
+        "properties" : {
+          "sellerId" : {
+            "type" : "integer",
+            "description" : "The seller; 0 for none",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "Their name"
+          },
+          "amount" : {
+            "type" : "integer",
+            "description" : "In cents",
+            "format" : "int64"
+          },
+          "count" : {
+            "type" : "integer",
+            "description" : "How many sales",
+            "format" : "int64"
+          }
+        },
+        "description" : "A seller's paid sales"
       },
       "ServiceFields" : {
         "type" : "object",
@@ -11212,6 +12046,26 @@
           }
         },
         "description" : "A species, with its breed and pet counts"
+      },
+      "StateRow" : {
+        "type" : "object",
+        "properties" : {
+          "state" : {
+            "type" : "string",
+            "description" : "Its two letters"
+          },
+          "customers" : {
+            "type" : "integer",
+            "description" : "The customers of its units",
+            "format" : "int64"
+          },
+          "revenue" : {
+            "type" : "integer",
+            "description" : "In cents, in the period",
+            "format" : "int64"
+          }
+        },
+        "description" : "A state's customers and paid revenue"
       },
       "StockCount" : {
         "type" : "object",
@@ -11449,6 +12303,21 @@
           }
         },
         "description" : "What a sign-out ends: the session of the refresh token, and the persistent sign-in of the persistent token"
+      },
+      "UnitColumn" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "description" : "The unit",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "Its name"
+          }
+        },
+        "description" : "A unit of the revenue by day"
       },
       "UnitCount" : {
         "type" : "object",
@@ -11783,6 +12652,24 @@
           }
         },
         "description" : "A visit of the schedule, with its pet, customer, services and professional"
+      },
+      "VisitWeek" : {
+        "type" : "object",
+        "properties" : {
+          "week" : {
+            "type" : "string",
+            "description" : "Its Monday, YYYY-MM-DD"
+          },
+          "counts" : {
+            "type" : "array",
+            "description" : "A category each, in the services' categories' order",
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          }
+        },
+        "description" : "A week's visits per category of their first service"
       },
       "Weighing" : {
         "type" : "object",
