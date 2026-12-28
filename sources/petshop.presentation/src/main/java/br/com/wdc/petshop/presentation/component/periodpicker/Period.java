@@ -1,8 +1,8 @@
 package br.com.wdc.petshop.presentation.component.periodpicker;
 
+import br.com.wdc.framework.commons.lang.Coded;
 import br.com.wdc.petshop.api.report.ReportStructs.ReportPeriod;
 import br.com.wdc.petshop.api.sale.SaleStructs.SalePeriod;
-import br.com.wdc.petshop.presentation.Coded;
 
 /**
  * The periods a report, the dashboard, the sales and the cash register read, from today back: the code travels in the

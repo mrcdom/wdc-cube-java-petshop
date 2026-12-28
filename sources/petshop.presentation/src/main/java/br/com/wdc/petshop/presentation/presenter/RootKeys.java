@@ -1,5 +1,10 @@
 package br.com.wdc.petshop.presentation.presenter;
 
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+
+import br.com.wdc.framework.commons.lang.SortTerm;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.CubeKeys;
 import br.com.wdc.framework.cube.CubePlace;
@@ -66,20 +71,19 @@ public class RootKeys extends CubeKeys<PetshopApplication> {
         return this;
     }
 
-    // :: A code in the address
 
     /**
-     * The item of {@code type} named {@code text} (a parameter of the address, {@code Enum.name()} when written);
-     * {@code null} for none: an address is the user's to type.
+     * The terms of an order a screen was handed, as the address reads them ({@code CubeIntent.getParameterAsSort}): a
+     * field once, at most {@code max}.
      */
-    public static <E extends Enum<E>> E codeOf(Class<E> type, String text) {
-        if (text == null || text.isBlank()) {
-            return null;
+    public static <F extends Enum<F>> List<SortTerm<F>> sortOf(List<SortTerm<F>> terms, int max) {
+        var kept = new ArrayList<SortTerm<F>>();
+        var seen = new HashSet<F>();
+        for (var term : terms == null ? List.<SortTerm<F>>of() : terms) {
+            if (kept.size() < max && seen.add(term.field())) {
+                kept.add(term);
+            }
         }
-        try {
-            return Enum.valueOf(type, text.strip());
-        } catch (IllegalArgumentException unknown) {
-            return null;
-        }
+        return List.copyOf(kept);
     }
 }

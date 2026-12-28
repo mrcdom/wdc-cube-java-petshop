@@ -13,6 +13,7 @@ import java.util.Objects;
 import java.util.Set;
 
 import br.com.wdc.framework.api.ApiException;
+import br.com.wdc.framework.commons.lang.Coded;
 import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
@@ -26,7 +27,6 @@ import br.com.wdc.petshop.api.catalog.CategoryUpdate;
 import br.com.wdc.petshop.api.catalog.CategoryUpdate.CategoryModel;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
-import br.com.wdc.petshop.presentation.Coded;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.StorageKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.ProductsPresenter;
@@ -101,7 +101,7 @@ public class ProductCategoriesPresenter extends AbstractCubePresenter<PetshopApp
             var profile = this.app.getProfile();
             this.scope.canWrite.set(profile != null && CatalogStructs.WRITERS.contains(profile.profile()));
             var store = this.app.clientPersistentStore();
-            this.scope.graphView.set(Coded.of(GraphExtent.class, store.get(StorageKeys.CATEGORY_GRAPH), GraphExtent.BRANCH));
+            this.scope.graphView.set(Objects.requireNonNullElse(Coded.of(GraphExtent.values(), store.get(StorageKeys.CATEGORY_GRAPH)), GraphExtent.BRANCH));
             readPlaces(store.get(StorageKeys.CATEGORY_PLACES));
             reload();
         }
@@ -261,7 +261,7 @@ public class ProductCategoriesPresenter extends AbstractCubePresenter<PetshopApp
         if (view != null && view != this.scope.graphView.get()) {
             this.scope.graphView.set(view);
             this.app.clientPersistentStore()
-                    .set(StorageKeys.CATEGORY_GRAPH, view.code());
+                    .set(StorageKeys.CATEGORY_GRAPH, Coded.codeOf(view));
             showGraph();
         }
     }

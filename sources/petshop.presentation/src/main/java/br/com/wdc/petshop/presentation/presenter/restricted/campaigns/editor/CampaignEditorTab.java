@@ -1,27 +1,14 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.campaigns.editor;
 
-import br.com.wdc.petshop.presentation.Coded;
-
-/** A campaign editor's tabs; the first, the default, stays out of the address. */
-public enum CampaignEditorTab implements Coded {
+/** A campaign editor's tabs; the first, the default, stays out of the address, which writes each by its name in lower camel case. */
+public enum CampaignEditorTab {
 
     /** What it says. */
-    CONTENT("content"),
+    CONTENT,
 
     /** Whom it goes to. */
-    AUDIENCE("audience"),
+    AUDIENCE,
 
     /** How it reads. */
-    PREVIEW("preview");
-
-    private final String code;
-
-    CampaignEditorTab(String code) {
-        this.code = code;
-    }
-
-    @Override
-    public String code() {
-        return this.code;
-    }
+    PREVIEW;
 }

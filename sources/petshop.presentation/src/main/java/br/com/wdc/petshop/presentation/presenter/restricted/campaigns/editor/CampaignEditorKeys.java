@@ -2,7 +2,6 @@ package br.com.wdc.petshop.presentation.presenter.restricted.campaigns.editor;
 
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.CubePlace;
-import br.com.wdc.petshop.presentation.Coded;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.campaigns.CampaignsKeys;
 
@@ -39,11 +38,11 @@ public class CampaignEditorKeys extends CampaignsKeys {
 
     /** The tab on show; the first when the address names none. */
     public CampaignEditorTab tab() {
-        return Coded.of(CampaignEditorTab.class, intent().getParameterAsString(P.TAB, null), CampaignEditorTab.CONTENT);
+        return intent().getParameterAsEnum(P.TAB, CampaignEditorTab.class, CampaignEditorTab.CONTENT);
     }
 
     public CampaignEditorKeys withTab(CampaignEditorTab tab) {
-        intent().setParameter(P.TAB, Coded.inAddress(tab, CampaignEditorTab.CONTENT));
+        intent().setParameter(P.TAB, tab == CampaignEditorTab.CONTENT ? null : tab);
         return this;
     }
 }

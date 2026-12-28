@@ -9,6 +9,7 @@ import java.util.Objects;
 import java.util.function.Function;
 
 import br.com.wdc.framework.api.ApiException;
+import br.com.wdc.framework.commons.lang.SortTerm;
 import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
@@ -138,7 +139,7 @@ public class StockPresenter extends AbstractCubePresenter<PetshopApplication, St
         }
     }
 
-    private void onSort(String terms) {
+    private void onSort(List<SortTerm<StockSort>> terms) {
         var sort = StockKeys.sortOf(terms);
         var where = where();
         if (!sort.equals(where.sort())) {
@@ -179,7 +180,7 @@ public class StockPresenter extends AbstractCubePresenter<PetshopApplication, St
     private StockWhere where() {
         var s = this.scope;
         var sort = s.sort.get()
-                .equals(StockKeys.DEFAULT_SORT) ? List.<String>of() : s.sort.get();
+                .equals(StockKeys.DEFAULT_SORT) ? List.<SortTerm<StockSort>>of() : s.sort.get();
         return new StockWhere(s.group.get(), Boolean.TRUE.equals(s.alerts.get()), s.search.get(), s.page.get(), sort);
     }
 
@@ -330,30 +331,29 @@ public class StockPresenter extends AbstractCubePresenter<PetshopApplication, St
         }
         for (var term : where.sort()
                 .isEmpty() ? StockKeys.DEFAULT_SORT : where.sort()) {
-            var parts = term.split(":");
-            var by = by(parts[0], collator);
-            order = order.thenComparing(parts[1].equals("desc") ? by.reversed() : by);
+            var by = by(term.field(), collator);
+            order = order.thenComparing(term.descending() ? by.reversed() : by);
         }
         return order.thenComparing(StockRow::productId);
     }
 
     private static final List<StockStatus> SEVERITY = List.of(StockStatus.OK, StockStatus.LOW, StockStatus.OUT_OF_STOCK);
 
-    private static Comparator<StockRow> by(String field, Collator collator) {
+    private static Comparator<StockRow> by(StockSort field, Collator collator) {
         return switch (field) {
-            case "sku" -> Comparator.comparing(row -> lower(row.sku()));
-            case "categoryName" -> Comparator.comparing(row -> text(row.categoryName()), collator);
-            case "supplierName" -> Comparator.comparing(row -> text(row.supplierName()), collator);
-            case "quantity" -> Comparator.comparingInt(StockRow::quantity);
-            case "minimum" -> Comparator.comparingInt(StockRow::minimum);
-            case "shortage" -> Comparator.comparingInt(StockPresenter::shortageOf);
-            case "status" -> Comparator.comparingInt(row -> SEVERITY.indexOf(row.status()));
-            case "cost" -> Comparator.comparingInt(StockRow::cost);
-            case "value" -> Comparator.comparingInt(StockRow::value);
-            case "batch" -> Comparator.comparing(row -> text(row.batch()), collator);
-            // never expiring, last
-            case "expires" -> Comparator.comparing(row -> row.expires() == null ? "9999-99-99" : row.expires());
-            default -> Comparator.comparing(row -> text(row.productName()), collator);
+        case SKU -> Comparator.comparing(row -> lower(row.sku()));
+        case PRODUCT_NAME -> Comparator.comparing(row -> text(row.productName()), collator);
+        case CATEGORY_NAME -> Comparator.comparing(row -> text(row.categoryName()), collator);
+        case SUPPLIER_NAME -> Comparator.comparing(row -> text(row.supplierName()), collator);
+        case QUANTITY -> Comparator.comparingInt(StockRow::quantity);
+        case MINIMUM -> Comparator.comparingInt(StockRow::minimum);
+        case SHORTAGE -> Comparator.comparingInt(StockPresenter::shortageOf);
+        case STATUS -> Comparator.comparingInt(row -> SEVERITY.indexOf(row.status()));
+        case COST -> Comparator.comparingInt(StockRow::cost);
+        case VALUE -> Comparator.comparingInt(StockRow::value);
+        case BATCH -> Comparator.comparing(row -> text(row.batch()), collator);
+        // never expiring, last
+        case EXPIRES -> Comparator.comparing(row -> row.expires() == null ? "9999-99-99" : row.expires());
         };
     }
 

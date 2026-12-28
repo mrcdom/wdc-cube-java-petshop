@@ -10,7 +10,9 @@ import static org.junit.Assert.assertTrue;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
+import br.com.wdc.framework.commons.lang.SortTerm;
 import br.com.wdc.petshop.api.sale.SaleStructs.PaymentMethod;
+import br.com.wdc.petshop.api.sale.SaleStructs.SaleSort;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleStatus;
 import br.com.wdc.petshop.api.supplier.SupplierStructs.PurchaseOrderStatus;
 import br.com.wdc.petshop.presentation.component.productpicker.ProductPickerScope;
@@ -227,7 +229,7 @@ public class SuppliersSalesTest {
         assertEquals(SalesPresenter.PAGE_SIZE, sales.rows.get()
                 .size());
         assertTrue(sales.sum.get() > 0);
-        assertEquals(List.of("at:desc"), sales.sort.get());
+        assertEquals(List.of(SortTerm.desc(SaleSort.AT)), sales.sort.get());
         var rows = sales.rows.get();
         for (var i = 1; i < rows.size(); i++) {
             assertTrue("the most recent first", rows.get(i - 1).at.compareTo(rows.get(i).at) >= 0);
@@ -236,19 +238,19 @@ public class SuppliersSalesTest {
                 .isEmpty());
 
         sales.onMethod.run(PaymentMethod.PIX);
-        assertEquals("sales?vd-method=PIX", address());
+        assertEquals("sales?vd-method=pix", address());
         assertTrue(sales.rows.get()
                 .stream()
                 .allMatch(sale -> sale.methods.contains(PaymentMethod.PIX)));
-        sales.onSort.run("total:desc");
+        sales.onSort.run(List.of(SortTerm.desc(SaleSort.TOTAL)));
         sales.onPage.run(2);
-        assertEquals("sales?vd-method=PIX&vd-page=2&vd-sort=total%3Adesc", address());
+        assertEquals("sales?vd-method=pix&vd-page=2&vd-sort=total%3Adesc", address());
         var page2 = sales.rows.get();
         for (var i = 1; i < page2.size(); i++) {
             assertTrue(page2.get(i - 1).total >= page2.get(i).total);
         }
-        sales.onSort.run("at:desc");
-        assertEquals("the default order stays out of the address", "sales?vd-method=PIX", address());
+        sales.onSort.run(List.of(SortTerm.desc(SaleSort.AT)));
+        assertEquals("the default order stays out of the address", "sales?vd-method=pix", address());
 
         var seller = sales.sellers.get()
                 .get(0);

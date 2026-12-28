@@ -1,27 +1,14 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.customers.detail;
 
-import br.com.wdc.petshop.presentation.Coded;
-
-/** A customer record's tabs, in the bar's order; the first, the default, stays out of the address. */
-public enum CustomerDetailTab implements Coded {
+/** A customer record's tabs, in the bar's order; the first, the default, stays out of the address, which writes each by its name in lower camel case. */
+public enum CustomerDetailTab {
 
     /** The customer. */
-    DATA("data"),
+    DATA,
 
     /** Their pets. */
-    PETS("pets"),
+    PETS,
 
     /** Their visits and purchases. */
-    HISTORY("history");
-
-    private final String code;
-
-    CustomerDetailTab(String code) {
-        this.code = code;
-    }
-
-    @Override
-    public String code() {
-        return this.code;
-    }
+    HISTORY;
 }

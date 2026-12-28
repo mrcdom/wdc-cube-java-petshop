@@ -34,6 +34,31 @@ public final class PetStructs {
     private PetStructs() {
     }
 
+    /** The fields a list of pets orders by: the criteria's fields of the same names. */
+    public enum PetSort {
+
+        /** Its id. */
+        ID,
+
+        /** Its name. */
+        NAME,
+
+        /** Its customer's name. */
+        CUSTOMER_NAME,
+
+        /** Its species' name. */
+        SPECIES_NAME,
+
+        /** Its breed's name. */
+        BREED_NAME,
+
+        /** Its birth. */
+        BIRTH,
+
+        /** Its size. */
+        SIZE;
+    }
+
     /** A pet's sex. */
     @Schema(description = "A pet's sex")
     public enum Sex {

@@ -2,6 +2,7 @@ package br.com.wdc.petshop.presentation.presenter.restricted.products;
 
 import java.util.List;
 
+import br.com.wdc.framework.commons.lang.SortTerm;
 import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.CategoryRow;
@@ -9,6 +10,7 @@ import br.com.wdc.petshop.api.catalog.CategoryQuery;
 import br.com.wdc.petshop.api.catalog.ProductFacetsGet.TagCount;
 import br.com.wdc.petshop.api.catalog.TagQuery;
 import br.com.wdc.petshop.api.supplier.SupplierQuery;
+import br.com.wdc.petshop.api.supplier.SupplierStructs.SupplierSort;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.Section;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.list.ProductListKeys;
@@ -82,7 +84,7 @@ public class ProductsPresenter extends AbstractCubePresenter<PetshopApplication,
                 .categories(),
                 actions.run(new TagQuery())
                         .tags(),
-                actions.run(new SupplierQuery().withSort(List.of("name:asc"))
+                actions.run(new SupplierQuery().withSort(List.of(SortTerm.asc(SupplierSort.NAME)))
                         .withSize(MAX_SUPPLIERS))
                         .page()
                         .items()

@@ -2,14 +2,14 @@ package br.com.wdc.petshop.presentation.presenter.restricted.products;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 
+import br.com.wdc.framework.commons.lang.SortTerm;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.CubePlace;
+import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductSort;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.StockFilter;
-import br.com.wdc.petshop.api.catalog.ProductQuery;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 
@@ -81,8 +81,8 @@ public class ProductsKeys extends RestrictedKeys {
                 .getParameterAsString(P.NAME, null), MAX_EXACT),
                 textOf(intent().getParameterAsString(P.SKU, null), MAX_EXACT), category(), tagsOf(intent()
                         .getParameterAsString(P.TAGS, null)),
-                price == null ? null : price[0], price == null ? null : price[1], codeOf(StockFilter.class, intent().getParameterAsString(P.STOCK, null)),
-                page(), size(), sortOf(intent().getParameterAsString(P.SORT, null)));
+                price == null ? null : price[0], price == null ? null : price[1], intent().getParameterAsEnum(P.STOCK, StockFilter.class, null),
+                page(), size(), sortOf(intent().getParameterAsSort(P.SORT, ProductSort.class, MAX_SORT_TERMS)));
     }
 
     public ProductsKeys withWhere(ProductsWhere where) {
@@ -93,11 +93,10 @@ public class ProductsKeys extends RestrictedKeys {
         intent().setParameter(P.TAGS, where.tags()
                 .isEmpty() ? null : String.join(",", where.tags()));
         intent().setParameter(P.PRICE, priceText(where.priceMin(), where.priceMax()));
-        intent().setParameter(P.STOCK, where.stock() == null ? null : where.stock().name());
+        intent().setParameter(P.STOCK, where.stock());
         intent().setParameter(P.PAGE, where.page() > 1 ? Integer.valueOf(where.page()) : null);
         intent().setParameter(P.SIZE, where.size() == PAGE_SIZES.get(0) ? null : Integer.valueOf(where.size()));
-        intent().setParameter(P.SORT, where.sort()
-                .isEmpty() ? null : String.join(",", where.sort()));
+        intent().setSortParameter(P.SORT, where.sort());
         return this;
     }
 
@@ -199,19 +198,8 @@ public class ProductsKeys extends RestrictedKeys {
                 .toPlainString();
     }
 
-    /** The terms of an order's text, the unknown ones dropped, at most {@link #MAX_SORT_TERMS}. */
-    public static List<String> sortOf(String text) {
-        var terms = new ArrayList<String>();
-        if (text != null) {
-            for (var term : text.split(",")) {
-                var parts = term.trim()
-                        .split(":", -1);
-                if (parts.length == 2 && ProductQuery.SORT_FIELDS.contains(parts[0]) && (parts[1].equals("asc")
-                        || parts[1].equals("desc")) && terms.size() < MAX_SORT_TERMS) {
-                    terms.add(parts[0] + ":" + parts[1]);
-                }
-            }
-        }
-        return List.copyOf(terms);
+    /** The terms of an order, a field once, at most {@link #MAX_SORT_TERMS}. */
+    public static List<SortTerm<ProductSort>> sortOf(List<SortTerm<ProductSort>> terms) {
+        return sortOf(terms, MAX_SORT_TERMS);
     }
 }

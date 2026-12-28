@@ -2,7 +2,9 @@ package br.com.wdc.petshop.presentation.presenter.restricted.sales;
 
 import java.util.List;
 
+import br.com.wdc.framework.commons.lang.SortTerm;
 import br.com.wdc.petshop.api.sale.SaleStructs.PaymentMethod;
+import br.com.wdc.petshop.api.sale.SaleStructs.SaleSort;
 import br.com.wdc.petshop.presentation.component.periodpicker.Period;
 
 /**
@@ -12,7 +14,7 @@ import br.com.wdc.petshop.presentation.component.periodpicker.Period;
  * @param method {@code null}: every one
  * @param sort   empty: the default
  */
-public record SalesWhere(Period period, Long seller, PaymentMethod method, int page, List<String> sort) {
+public record SalesWhere(Period period, Long seller, PaymentMethod method, int page, List<SortTerm<SaleSort>> sort) {
 
     /** The same filters and order, on another page. */
     public SalesWhere onPage(int page) {

@@ -13,10 +13,12 @@ import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.JsonCodec;
 import br.com.wdc.framework.api.ParamType;
+import br.com.wdc.framework.commons.lang.SortTerm;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerRow;
 import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerSituation;
+import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerSort;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
@@ -31,9 +33,6 @@ public final class CustomerQuery implements ApiAction<CustomerQuery.Outcome> {
     /** The most customers a page has. */
     public static final int MAX_SIZE = 100;
 
-    /** The fields the list sorts by. */
-    public static final List<String> SORT_FIELDS = List.of("id", "name", "cpf", "createdAt", "balance", "petCount",
-            "unitName", "situation");
 
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
@@ -44,7 +43,7 @@ public final class CustomerQuery implements ApiAction<CustomerQuery.Outcome> {
 
     private final Long unitId;
 
-    private final List<String> sort;
+    private final List<SortTerm<CustomerSort>> sort;
 
     private final Integer page;
 
@@ -54,7 +53,7 @@ public final class CustomerQuery implements ApiAction<CustomerQuery.Outcome> {
         this(null, null, null, null, null, null);
     }
 
-    private CustomerQuery(String search, CustomerSituation situation, Long unitId, List<String> sort, Integer page, Integer size) {
+    private CustomerQuery(String search, CustomerSituation situation, Long unitId, List<SortTerm<CustomerSort>> sort, Integer page, Integer size) {
         this.search = search;
         this.situation = situation;
         this.unitId = unitId;
@@ -90,12 +89,12 @@ public final class CustomerQuery implements ApiAction<CustomerQuery.Outcome> {
         return unitId;
     }
 
-    /** The order, each term field:asc or field:desc, the fields of SORT_FIELDS; by name when none. */
-    public CustomerQuery withSort(List<String> sort) {
+    /** The order; by name when none. */
+    public CustomerQuery withSort(List<SortTerm<CustomerSort>> sort) {
         return new CustomerQuery(search, situation, unitId, sort, page, size);
     }
 
-    public List<String> sort() {
+    public List<SortTerm<CustomerSort>> sort() {
         return sort;
     }
 
@@ -199,8 +198,7 @@ public final class CustomerQuery implements ApiAction<CustomerQuery.Outcome> {
                 "Only those in the situation today");
         private final ActionParam<Long> unitId = query("unit", ParamType.LONG,
                 "Only those registered at the unit").atLeast(1);
-        private final ActionParam<List<String>> sort = queryList("sort", ParamType.STRING,
-                "The order, each term field:asc or field:desc, the fields of SORT_FIELDS; by name when none");
+        private final ActionParam<List<SortTerm<CustomerSort>>> sort = sortList("sort", CustomerSort.values(), 4, "The order; by name when none");
         private final ActionParam<Integer> page = query("page", ParamType.INT,
                 "The page, from 0; past the last, the last; 0 when absent").atLeast(0);
         private final ActionParam<Integer> size = query("size", ParamType.INT,

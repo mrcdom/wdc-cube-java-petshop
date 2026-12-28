@@ -3,6 +3,7 @@ package br.com.wdc.petshop.presentation.presenter.restricted.stock;
 import java.util.List;
 import java.util.Objects;
 
+import br.com.wdc.framework.commons.lang.SortTerm;
 import br.com.wdc.framework.cube.ErrorProp;
 import br.com.wdc.framework.cube.Event;
 import br.com.wdc.framework.cube.EventOf;
@@ -53,7 +54,7 @@ public class StockScope extends Scope {
     public final Prop<Integer> pageSize = prop(StockPresenter.PAGE_SIZE);
 
     /** The order in force: {@code field:asc} or {@code field:desc} terms (a grouping orders by its group first). */
-    public final Prop<List<String>> sort = prop(StockKeys.DEFAULT_SORT);
+    public final Prop<List<SortTerm<StockSort>>> sort = prop(StockKeys.DEFAULT_SORT);
 
     public final Prop<List<Row>> rows = prop(List.of());
 
@@ -85,7 +86,7 @@ public class StockScope extends Scope {
     public final EventOf<String> onSearch = eventOf(3, FormParam.asString("p.text"));
 
     /** Sorts by the terms, comma-separated ({@code value:desc}), from the first page. */
-    public final EventOf<String> onSort = eventOf(4, FormParam.asString("p.sort"));
+    public final EventOf<List<SortTerm<StockSort>>> onSort = eventOf(4, FormParam.asSort("p.sort", StockSort.class));
 
     /** Goes to a page, from 1. */
     public final EventOf<Integer> onPage = eventOf(5, FormParam.asInt("p.page"));

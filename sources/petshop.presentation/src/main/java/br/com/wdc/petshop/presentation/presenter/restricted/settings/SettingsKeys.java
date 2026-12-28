@@ -2,7 +2,6 @@ package br.com.wdc.petshop.presentation.presenter.restricted.settings;
 
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.CubePlace;
-import br.com.wdc.petshop.presentation.Coded;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 
@@ -39,11 +38,11 @@ public class SettingsKeys extends RestrictedKeys {
 
     /** The section on show; the first when the address names none. */
     public SettingsSection section() {
-        return Coded.of(SettingsSection.class, intent().getParameterAsString(P.SECTION, null), SettingsSection.UNIT);
+        return intent().getParameterAsEnum(P.SECTION, SettingsSection.class, SettingsSection.UNIT);
     }
 
     public SettingsKeys withSection(SettingsSection section) {
-        intent().setParameter(P.SECTION, Coded.inAddress(section, SettingsSection.UNIT));
+        intent().setParameter(P.SECTION, section == SettingsSection.UNIT ? null : section);
         return this;
     }
 

@@ -7,12 +7,13 @@ import {
   type CustomerListState,
 } from "@root/generated/contract/presenter/restricted/customers/list/CustomerListScope"
 import type { Row } from "@root/generated/contract/presenter/restricted/customers/list/Row"
-import { Button, DataGrid, PageHeader, Pagination, Select, TextField, type GridColumn, type GridSort } from "@root/components/ui"
+import { Button, DataGrid, PageHeader, Pagination, Select, TextField, type GridColumn } from "@root/components/ui"
 import { formatCpf, formatMoney, formatNumber, formatPhone } from "@root/format"
 import { type MessageKey, segmentOf, t, tm } from "@root/i18n"
 import { situationLabel } from "./labels"
 import Sel from "./customers-sel"
 import { CustomerSituation } from "@root/generated/contract/br/com/wdc/petshop/api/customer/CustomerSituation"
+import { CustomerSort } from "@root/generated/contract/br/com/wdc/petshop/api/customer/CustomerSort"
 
 export type CustomerListEvents = Pick<
   CustomerListEmitter,
@@ -47,34 +48,23 @@ function withCount(label: string, count: number | undefined): string {
   return count === undefined ? label : t("customers.list.withCount", { label, qty: formatNumber(count) })
 }
 
-/** The order's terms (`field:asc`) as the grid's, and back. */
-export const gridSortOf = (sort: readonly string[] | undefined): GridSort[] =>
-  (sort ?? []).map((term) => {
-    const [field, direction] = term.split(":")
-    return { field: field ?? "", desc: direction === "desc" }
-  })
-export const sortTextOf = (sort: readonly GridSort[]): string =>
-  sort.map((term) => `${term.field}:${term.desc ? "desc" : "asc"}`).join(",")
-
-/** The columns: a sortable one's id is the actions' field. */
-export const columns = (): GridColumn<Row>[] => [
-  { id: "name", header: t("customers.columns.name"), sortable: true, width: "minmax(200px, 2fr)", cell: (r) => <span>{r.name}</span> },
-  { id: "cpf", header: t("customers.columns.cpf"), sortable: true, width: "140px", cell: (r) => formatCpf(r.cpf) },
+/** The columns: a sortable one orders by its field of the actions' list. */
+export const columns = (): GridColumn<Row, CustomerSort>[] => [
+  { id: "name", sortBy: CustomerSort.NAME, header: t("customers.columns.name"), width: "minmax(200px, 2fr)", cell: (r) => <span>{r.name}</span> },
+  { id: "cpf", sortBy: CustomerSort.CPF, header: t("customers.columns.cpf"), width: "140px", cell: (r) => formatCpf(r.cpf) },
   { id: "phone", header: t("customers.columns.phone"), width: "150px", cell: (r) => formatPhone(r.phone) },
   { id: "email", header: t("customers.columns.email"), width: "minmax(180px, 2fr)", cell: (r) => <span>{r.email}</span> },
-  { id: "unitName", header: t("customers.columns.unit"), sortable: true, width: "140px", cell: (r) => r.unitName },
-  { id: "petCount", header: t("customers.columns.pets"), sortable: true, align: "right", width: "80px", cell: (r) => r.petCount },
+  { id: "unitName", sortBy: CustomerSort.UNIT_NAME, header: t("customers.columns.unit"), width: "140px", cell: (r) => r.unitName },
+  { id: "petCount", sortBy: CustomerSort.PET_COUNT, header: t("customers.columns.pets"), align: "right", width: "80px", cell: (r) => r.petCount },
   {
-    id: "situation",
+    id: "situation", sortBy: CustomerSort.SITUATION,
     header: t("customers.columns.situation"),
-    sortable: true,
     width: "110px",
     cell: (r) => <strong class={SITUATION_CLASSES[r.situation ?? ""]}>{situationLabel(r.situation)}</strong>,
   },
   {
-    id: "balance",
+    id: "balance", sortBy: CustomerSort.BALANCE,
     header: t("customers.columns.balance"),
-    sortable: true,
     align: "right",
     width: "120px",
     cell: (r) => (
@@ -174,8 +164,8 @@ export function CustomerListScreen(props: { scope: CustomerListState; send: Cust
         columns={columns()}
         rows={s.rows ?? []}
         rowKey={(row) => row.id ?? 0}
-        sort={gridSortOf(s.sort)}
-        onSort={(sort) => send.onSort(sortTextOf(sort))}
+        sort={s.sort}
+        onSort={(sort) => send.onSort(sort)}
         onRowClick={(row) => send.onOpen(row.id ?? 0)}
         loading={s.loading}
         error={s.error ? tm(s.error.message) : undefined}

@@ -25,6 +25,28 @@ public final class SupplierStructs {
     private SupplierStructs() {
     }
 
+    /** The fields a list of suppliers orders by: the criteria's fields of the same names. */
+    public enum SupplierSort {
+
+        /** Its id. */
+        ID,
+
+        /** Its name. */
+        NAME,
+
+        /** Its CNPJ. */
+        CNPJ,
+
+        /** The days it takes to deliver. */
+        LEAD_DAYS,
+
+        /** How many products it supplies. */
+        PRODUCT_COUNT,
+
+        /** How many of its orders are open. */
+        OPEN_ORDERS;
+    }
+
     /** Where an order to a supplier is. */
     @Schema(description = "Where an order to a supplier is")
     public enum PurchaseOrderStatus {

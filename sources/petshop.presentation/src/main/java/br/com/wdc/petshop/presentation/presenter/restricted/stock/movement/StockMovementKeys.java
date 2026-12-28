@@ -42,12 +42,12 @@ public class StockMovementKeys extends StockKeys {
 
     /** IN, OUT or ADJUSTMENT. */
     public StockMovementKind kind() {
-        var kind = codeOf(StockMovementKind.class, intent().getParameterAsString(P.KIND, null));
+        var kind = intent().getParameterAsEnum(P.KIND, StockMovementKind.class, null);
         return kind == null ? DEFAULT_KIND : kind;
     }
 
     public StockMovementKeys withKind(StockMovementKind kind) {
-        intent().setParameter(P.KIND, kind == null || kind == DEFAULT_KIND ? null : kind.name());
+        intent().setParameter(P.KIND, kind == DEFAULT_KIND ? null : kind);
         return this;
     }
 }

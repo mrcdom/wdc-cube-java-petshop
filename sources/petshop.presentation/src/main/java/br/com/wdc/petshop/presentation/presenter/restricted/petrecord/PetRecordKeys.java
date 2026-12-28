@@ -2,7 +2,6 @@ package br.com.wdc.petshop.presentation.presenter.restricted.petrecord;
 
 import br.com.wdc.framework.cube.Scope;
 import br.com.wdc.petshop.api.pet.PetStructs.PetRow;
-import br.com.wdc.petshop.presentation.Coded;
 
 /**
  * What each place the pet record is mounted at gives it ({@code pets-detail}, {@code customers-pet}): its keys
@@ -27,14 +26,4 @@ public interface PetRecordKeys {
 
     /** Shows the record where the level above offers. */
     void showInParent(Scope scope);
-
-    /** A tab of the address; the first when it names none. */
-    static PetTab tabOf(String text) {
-        return Coded.of(PetTab.class, text, PetTab.SUMMARY);
-    }
-
-    /** What the address writes for {@code tab}: nothing for the first. */
-    static String tabInAddress(PetTab tab) {
-        return Coded.inAddress(tab, PetTab.SUMMARY);
-    }
 }

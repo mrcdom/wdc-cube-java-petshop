@@ -13,6 +13,7 @@ import br.com.wdc.framework.api.ActionRunner;
 import br.com.wdc.framework.api.Api;
 import br.com.wdc.framework.api.ApiError;
 import br.com.wdc.framework.api.ApiException;
+import br.com.wdc.framework.commons.lang.SortTerm;
 import br.com.wdc.petshop.api.customer.CustomerCreate;
 import br.com.wdc.petshop.api.customer.CustomerDelete;
 import br.com.wdc.petshop.api.customer.CustomerFacetsGet;
@@ -22,6 +23,7 @@ import br.com.wdc.petshop.api.customer.CustomerQuery;
 import br.com.wdc.petshop.api.customer.CustomerStructs;
 import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerFields;
 import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerSituation;
+import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerSort;
 import br.com.wdc.petshop.api.customer.CustomerUpdate;
 import br.com.wdc.petshop.api.pet.PetQuery;
 import br.com.wdc.petshop.api.pet.PetStructs.Sex;
@@ -109,7 +111,7 @@ public class CustomerActionsTest {
                 .stream()
                 .allMatch(row -> row.situation() == CustomerSituation.DEBTOR && row.unitId() == 2L && row.balance() < 0));
 
-        var byBalance = actions.run(new CustomerQuery().withSort(List.of("balance:asc", "name:asc"))
+        var byBalance = actions.run(new CustomerQuery().withSort(List.of(SortTerm.asc(CustomerSort.BALANCE), SortTerm.asc(CustomerSort.NAME)))
                 .withSize(30))
                 .page()
                 .items();
@@ -118,20 +120,19 @@ public class CustomerActionsTest {
                     .balance() <= byBalance.get(i)
                             .balance());
         }
-        var byPets = actions.run(new CustomerQuery().withSort(List.of("petCount:desc"))
+        var byPets = actions.run(new CustomerQuery().withSort(List.of(SortTerm.desc(CustomerSort.PET_COUNT)))
                 .withSize(10))
                 .page()
                 .items();
         assertTrue(byPets.get(0)
                 .petCount() >= byPets.get(9)
                         .petCount());
-        var byUnit = actions.run(new CustomerQuery().withSort(List.of("unitName:asc"))
+        var byUnit = actions.run(new CustomerQuery().withSort(List.of(SortTerm.asc(CustomerSort.UNIT_NAME)))
                 .withSize(1))
                 .page()
                 .items();
         assertEquals("Belo Horizonte comes first", "Belo Horizonte", byUnit.get(0)
                 .unitName());
-        assertFails(Api.Error.INVALID_INPUT, () -> actions.run(new CustomerQuery().withSort(List.of("email:asc"))));
     }
 
     @Test
@@ -262,7 +263,7 @@ public class CustomerActionsTest {
     @Test
     public void aCustomerWithVisits_isNotDeleted() {
         var actions = as("ana");
-        var withPets = actions.run(new CustomerQuery().withSort(List.of("petCount:desc"))
+        var withPets = actions.run(new CustomerQuery().withSort(List.of(SortTerm.desc(CustomerSort.PET_COUNT)))
                 .withSize(1))
                 .page()
                 .items()
@@ -297,7 +298,7 @@ public class CustomerActionsTest {
     @Test
     public void thePets_comeByName_withTheirSpeciesAndBreed() {
         var actions = as("carla");
-        var owner = actions.run(new CustomerQuery().withSort(List.of("petCount:desc"))
+        var owner = actions.run(new CustomerQuery().withSort(List.of(SortTerm.desc(CustomerSort.PET_COUNT)))
                 .withSize(1))
                 .page()
                 .items()
@@ -322,7 +323,7 @@ public class CustomerActionsTest {
     @Test
     public void theHistory_bringsTheVisitsAndPurchases_mostRecentFirst() {
         var actions = as("bruno");
-        var owner = actions.run(new CustomerQuery().withSort(List.of("petCount:desc"))
+        var owner = actions.run(new CustomerQuery().withSort(List.of(SortTerm.desc(CustomerSort.PET_COUNT)))
                 .withSize(1))
                 .page()
                 .items()

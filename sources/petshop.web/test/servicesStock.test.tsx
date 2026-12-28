@@ -17,6 +17,7 @@ import { button, childViews, click, draw, field, recorder, type } from "./suppor
 import GlobalSel from "@root/global-sel"
 import StockSel from "@root/views/restricted/stock/stock-sel"
 import { StockGrouping } from "@root/generated/contract/presenter/restricted/stock/StockGrouping"
+import { StockSort } from "@root/generated/contract/presenter/restricted/stock/StockSort"
 
 describe("the services' price table", () => {
   const TABLE: ServicesState = {
@@ -123,7 +124,7 @@ describe("the stock", () => {
     search: "",
     page: 1,
     pageSize: 50,
-    sort: ["productName:asc"],
+    sort: [{ field: StockSort.PRODUCT_NAME, descending: false }],
     rows: [
       { productId: 1, sku: "A-1", productName: "Osso", categoryName: "Brinquedos", supplierName: "Pet", quantity: 3, minimum: 5, shortage: 2, status: "LOW", cost: 500, value: 1500, batch: "", group: "Brinquedos" },
       { productId: 2, sku: "A-2", productName: "Ração", categoryName: "Rações", supplierName: "Pet", quantity: 0, minimum: 2, shortage: 2, status: "OUT_OF_STOCK", cost: 900, value: 0, batch: "L1", expires: "2027-03-01", group: "Rações" },
@@ -160,7 +161,7 @@ describe("the stock", () => {
     click(button(host, t("stock.newMovement")))
     expect(sent).toEqual([
       { event: "onSearch", args: ["osso"] },
-      { event: "onSort", args: ["value:asc"] },
+      { event: "onSort", args: [[{ field: StockSort.VALUE, descending: false }]] },
       { event: "onAlerts", args: [1] },
       { event: "onCount", args: [] },
       { event: "onNewMovement", args: [] },

@@ -8,11 +8,11 @@ import type { Group } from "@root/generated/contract/presenter/restricted/stock/
 import { Button, Checkbox, DataGrid, MenuButton, PageHeader, Pagination, Select, TextField, type GridColumn } from "@root/components/ui"
 import { formatDate, formatMoney } from "@root/format"
 import { t, tm } from "@root/i18n"
-import { gridSortOf, sortTextOf } from "../customers/CustomerListView"
 import { groupingLabel, kindLabel, quantity, statusClass, statusLabel } from "./labels"
 import Sel from "./stock-sel"
 import { StockMovementKind } from "@root/generated/contract/br/com/wdc/petshop/api/stock/StockMovementKind"
 import { StockGrouping } from "@root/generated/contract/presenter/restricted/stock/StockGrouping"
+import { StockSort } from "@root/generated/contract/presenter/restricted/stock/StockSort"
 
 export type StockEvents = Pick<
   StockEmitter,
@@ -80,12 +80,12 @@ export function StockScreen(props: { scope: StockState; send: StockEvents }): El
       if (entry.group) return sum({ quantity: entry.group.quantity ?? 0, shortage: entry.group.shortage ?? 0, value: entry.group.value ?? 0 })
       return entry.totals ? sum(entry.totals) : ""
     }
-  const columns = (): GridColumn<Entry>[] => [
-    { id: "sku", header: t("stock.col.sku"), sortable: true, width: "110px", cell: cell((r) => r.sku) },
+  const columns = (): GridColumn<Entry, StockSort>[] => [
+    { id: "sku", sortBy: StockSort.SKU, header: t("stock.col.sku"), width: "110px", cell: cell((r) => r.sku) },
     {
       id: "productName",
+      sortBy: StockSort.PRODUCT_NAME,
       header: t("stock.col.product"),
-      sortable: true,
       width: "minmax(220px, 3fr)",
       cell: (entry) =>
         entry.row ? (
@@ -96,12 +96,11 @@ export function StockScreen(props: { scope: StockState; send: StockEvents }): El
           <span>{t("components.ui.total", { count: quantity(entry.totals?.count) })}</span>
         ),
     },
-    { id: "categoryName", header: t("stock.col.category"), sortable: true, width: "minmax(140px, 1.4fr)", cell: cell((r) => <span>{r.categoryName}</span>) },
-    { id: "supplierName", header: t("stock.col.supplier"), sortable: true, width: "minmax(140px, 1.4fr)", cell: cell((r) => <span>{r.supplierName}</span>) },
+    { id: "categoryName", sortBy: StockSort.CATEGORY_NAME, header: t("stock.col.category"), width: "minmax(140px, 1.4fr)", cell: cell((r) => <span>{r.categoryName}</span>) },
+    { id: "supplierName", sortBy: StockSort.SUPPLIER_NAME, header: t("stock.col.supplier"), width: "minmax(140px, 1.4fr)", cell: cell((r) => <span>{r.supplierName}</span>) },
     {
-      id: "quantity",
+      id: "quantity", sortBy: StockSort.QUANTITY,
       header: t("stock.col.quantity"),
-      sortable: true,
       align: "right",
       width: "90px",
       cell: cell(
@@ -109,11 +108,10 @@ export function StockScreen(props: { scope: StockState; send: StockEvents }): El
         (sums) => quantity(sums.quantity),
       ),
     },
-    { id: "minimum", header: t("stock.col.minimum"), sortable: true, align: "right", width: "90px", cell: cell((r) => quantity(r.minimum)) },
+    { id: "minimum", sortBy: StockSort.MINIMUM, header: t("stock.col.minimum"), align: "right", width: "90px", cell: cell((r) => quantity(r.minimum)) },
     {
-      id: "shortage",
+      id: "shortage", sortBy: StockSort.SHORTAGE,
       header: t("stock.col.shortage"),
-      sortable: true,
       align: "right",
       width: "80px",
       cell: cell(
@@ -122,17 +120,15 @@ export function StockScreen(props: { scope: StockState; send: StockEvents }): El
       ),
     },
     {
-      id: "status",
+      id: "status", sortBy: StockSort.STATUS,
       header: t("stock.col.status"),
-      sortable: true,
       width: "110px",
       cell: cell((r) => <strong class={statusClass(r.status)}>{statusLabel(r.status)}</strong>),
     },
-    { id: "cost", header: t("stock.col.cost"), sortable: true, align: "right", width: "110px", cell: cell((r) => formatMoney(r.cost)) },
+    { id: "cost", sortBy: StockSort.COST, header: t("stock.col.cost"), align: "right", width: "110px", cell: cell((r) => formatMoney(r.cost)) },
     {
-      id: "value",
+      id: "value", sortBy: StockSort.VALUE,
       header: t("stock.col.value"),
-      sortable: true,
       align: "right",
       width: "130px",
       cell: cell(
@@ -140,8 +136,8 @@ export function StockScreen(props: { scope: StockState; send: StockEvents }): El
         (sums) => formatMoney(sums.value),
       ),
     },
-    { id: "batch", header: t("stock.col.batch"), sortable: true, width: "100px", cell: cell((r) => <span>{r.batch}</span>) },
-    { id: "expires", header: t("stock.col.expires"), sortable: true, width: "110px", cell: cell((r) => (r.expires ? formatDate(r.expires) : "")) },
+    { id: "batch", sortBy: StockSort.BATCH, header: t("stock.col.batch"), width: "100px", cell: cell((r) => <span>{r.batch}</span>) },
+    { id: "expires", sortBy: StockSort.EXPIRES, header: t("stock.col.expires"), width: "110px", cell: cell((r) => (r.expires ? formatDate(r.expires) : "")) },
     {
       id: "actions",
       header: "",
@@ -229,8 +225,8 @@ export function StockScreen(props: { scope: StockState; send: StockEvents }): El
         rows={entriesOf(s)}
         rowKey={(entry) => entry.key}
         rowClass={(entry) => (entry.group ? Sel.group : entry.totals ? Sel.totals : undefined)}
-        sort={gridSortOf(s.sort)}
-        onSort={(sort) => send.onSort(sortTextOf(sort))}
+        sort={s.sort}
+        onSort={(sort) => send.onSort(sort)}
         loading={s.loading}
         error={s.error ? tm(s.error.message) : undefined}
         onRetry={() => send.onRefresh()}

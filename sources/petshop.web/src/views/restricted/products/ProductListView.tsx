@@ -11,11 +11,11 @@ import { Badge, Button, DataGrid, Icon, PageHeader, Pagination, RangeSlider, Sel
 import { formatMoney, formatNumber } from "@root/format"
 import { t, tm } from "@root/i18n"
 import { type Draw, drawView } from "../../draw"
-import { gridSortOf, sortTextOf } from "../customers/CustomerListView"
 import { statusClass } from "../stock/labels"
 import { CategoryTree } from "./CategoryTree"
 import { priceRangeLabel, stockFilterLabel, stockStatusLabel, tagLabel } from "./labels"
 import Sel from "./products-sel"
+import { ProductSort } from "@root/generated/contract/br/com/wdc/petshop/api/catalog/ProductSort"
 
 export type ProductListEvents = Pick<
   ProductListEmitter,
@@ -69,22 +69,20 @@ function categoryPathOf(s: ProductListState): string {
   return names.join(" › ")
 }
 
-export const columns = (): GridColumn<Row>[] => [
-  { id: "sku", header: t("products.col.sku"), sortable: true, width: "100px", cell: (r) => r.sku },
-  { id: "name", header: t("products.col.product"), sortable: true, width: "minmax(220px, 3fr)", cell: (r) => <span>{r.name}</span> },
+export const columns = (): GridColumn<Row, ProductSort>[] => [
+  { id: "sku", sortBy: ProductSort.SKU, header: t("products.col.sku"), width: "100px", cell: (r) => r.sku },
+  { id: "name", sortBy: ProductSort.NAME, header: t("products.col.product"), width: "minmax(220px, 3fr)", cell: (r) => <span>{r.name}</span> },
   {
-    id: "categoryName",
+    id: "categoryName", sortBy: ProductSort.CATEGORY_NAME,
     header: t("products.col.category"),
-    sortable: true,
     width: "minmax(140px, 1.5fr)",
     cell: (r) => <span title={(r.categoryPath ?? []).join(" › ")}>{r.categoryName}</span>,
   },
-  { id: "supplierName", header: t("products.col.supplier"), sortable: true, width: "minmax(140px, 1.3fr)", cell: (r) => <span>{r.supplierName}</span> },
-  { id: "price", header: t("products.col.price"), sortable: true, align: "right", width: "110px", cell: (r) => formatMoney(r.price) },
+  { id: "supplierName", sortBy: ProductSort.SUPPLIER_NAME, header: t("products.col.supplier"), width: "minmax(140px, 1.3fr)", cell: (r) => <span>{r.supplierName}</span> },
+  { id: "price", sortBy: ProductSort.PRICE, header: t("products.col.price"), align: "right", width: "110px", cell: (r) => formatMoney(r.price) },
   {
-    id: "stock",
+    id: "stock", sortBy: ProductSort.STOCK,
     header: t("products.col.stock"),
-    sortable: true,
     align: "right",
     width: "100px",
     cell: (r) => (
@@ -94,9 +92,8 @@ export const columns = (): GridColumn<Row>[] => [
     ),
   },
   {
-    id: "active",
+    id: "active", sortBy: ProductSort.ACTIVE,
     header: t("products.col.status"),
-    sortable: true,
     width: "100px",
     cell: (r) => (r.active ? <Badge tone="ok">{t("products.active")}</Badge> : <Badge>{t("products.inactive")}</Badge>),
   },
@@ -243,8 +240,8 @@ export function ProductListScreen(props: { scope: ProductListState; send: Produc
           rowKey={(row) => row.id ?? 0}
           columns={columns()}
           rows={s.rows ?? []}
-          sort={gridSortOf(s.sort)}
-          onSort={(sort) => send.onSort(sortTextOf(sort))}
+          sort={s.sort}
+          onSort={(sort) => send.onSort(sort)}
           onRowClick={(row) => send.onOpen(row.id ?? 0)}
           loading={s.loading}
           error={s.error ? tm(s.error.message) : undefined}

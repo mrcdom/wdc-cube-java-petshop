@@ -10,8 +10,6 @@ import {
   type CustomerListEvents,
   CustomerListScreen,
   SEARCH_DELAY,
-  gridSortOf,
-  sortTextOf,
 } from "@root/views/restricted/customers/CustomerListView"
 import { type CustomerFormEvents, CustomerFormScreen } from "@root/views/restricted/customers/CustomerFormView"
 import { type CustomerNewEvents, CustomerNewScreen } from "@root/views/restricted/customers/CustomerNewView"
@@ -36,6 +34,7 @@ import { PaymentMethod } from "@root/generated/contract/br/com/wdc/petshop/api/s
 import { SaleStatus } from "@root/generated/contract/br/com/wdc/petshop/api/sale/SaleStatus"
 import { CustomerDetailTab } from "@root/generated/contract/presenter/restricted/customers/detail/CustomerDetailTab"
 import { HistoryKind } from "@root/generated/contract/presenter/restricted/customers/detail/HistoryKind"
+import { CustomerSort } from "@root/generated/contract/br/com/wdc/petshop/api/customer/CustomerSort"
 
 const ANA = {
   id: 7,
@@ -58,14 +57,6 @@ describe("the codes' words", () => {
       "onAccount",
       "pickedUp",
     ])
-  })
-
-  test("the order's terms go to the grid and back", () => {
-    expect(gridSortOf(["balance:desc", "name:asc"])).toEqual([
-      { field: "balance", desc: true },
-      { field: "name", desc: false },
-    ])
-    expect(sortTextOf([{ field: "petCount", desc: true }])).toBe("petCount:desc")
   })
 })
 
@@ -127,12 +118,12 @@ describe("the customers' list", () => {
 
   test("sorts by a header, opens a row, and registers a new customer", () => {
     const { send, sent } = recorder<CustomerListEvents>()
-    const host = draw(() => <CustomerListScreen scope={{ ...LIST, sort: ["name:asc"] }} send={send} />)
+    const host = draw(() => <CustomerListScreen scope={{ ...LIST, sort: [{ field: CustomerSort.NAME, descending: false }] }} send={send} />)
     click(host.querySelector(`.${GlobalSel.gridSort}`))
     click(host.querySelector(`.${GlobalSel.gridRowClick}`))
     click(button(host, t("customers.list.new")))
     expect(sent).toEqual([
-      { event: "onSort", args: ["name:desc"] },
+      { event: "onSort", args: [[{ field: CustomerSort.NAME, descending: true }]] },
       { event: "onOpen", args: [7] },
       { event: "onNew", args: [] },
     ])
@@ -145,9 +136,9 @@ describe("the customers' list", () => {
     const host = draw(() => <CustomerListScreen scope={scope} send={send} />)
     const names = () => [...host.querySelectorAll(`.${GlobalSel.gridRowClick} [role=cell]:first-child`)].map((cell) => cell.textContent)
     expect(names()).toEqual(["Ana Souza", "Bia Lima"])
-    setScope(reconcile(structuredClone({ ...LIST, rows: [ANA, BIA], sort: ["balance:desc"], loading: true })))
+    setScope(reconcile(structuredClone({ ...LIST, rows: [ANA, BIA], sort: [{ field: CustomerSort.BALANCE, descending: true }], loading: true })))
     flush()
-    setScope(reconcile(structuredClone({ ...LIST, rows: [BIA, ANA], sort: ["balance:desc"], loading: false })))
+    setScope(reconcile(structuredClone({ ...LIST, rows: [BIA, ANA], sort: [{ field: CustomerSort.BALANCE, descending: true }], loading: false })))
     flush()
     expect(names()).toEqual(["Bia Lima", "Ana Souza"])
     setScope(reconcile(structuredClone({ ...LIST, rows: [{ ...BIA, name: "Bia Lima Neto" }] })))

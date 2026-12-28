@@ -59,11 +59,17 @@ only what is the pet shop's own.
   `XxxStructs` (`SaleStructs.PaymentMethod`: `CODEC = Codecs.enumOf`, `PARAM = ParamType.enumOf`), and an
   implementation translates the domain's by name (`Codes.as`). An action's `ROLES` is `Profile.roles(...)`; the
   session's roles are read with `Profile.holds(...)`. The screens' codes (a tab, a view, a metric, the theme) are the
-  presentation's enums. One the address or the browser's store writes is `Coded`: the address holds its code
-  (`Coded.of(Type.class, text, byDefault)`, `Coded.inAddress(value, byDefault)`), the wire its name. A contract's
-  enum in the address goes by its name (`RootKeys.codeOf`). A view takes the values from the generated contract
-  (`Object.values(X)`, `X.CONST`), never a list of strings, and builds a catalog key with `segmentOf(name)`
-  (`i18n.ts`).
+  presentation's enums. The address and the browser's store hold an enum by its code, its name in lower camel case
+  unless it is the framework's `Coded` (framework ADR 0125): a key reads `intent().getParameterAsEnum(name,
+  Type.class, byDefault)` and writes `intent().setParameter(name, constant)`, `null` for the default. A view takes the
+  values from the generated contract (`Object.values(X)`, `X.CONST`), never a list of strings, and builds a catalog
+  key with `segmentOf(name)` (`i18n.ts`).
+- **A list's order is typed terms** (framework ADR 0125): the framework's `SortTerm` over an enum of the list's fields
+  in the contract (`CustomerStructs.CustomerSort`, read by `sortList`), of the criteria's `Field` names, mapped with
+  `SortTerm.as` (`SortFieldsTest`); the keys read and write it with `getParameterAsSort` and `setSortParameter`,
+  a screen takes it with `FormParam.asSort`, and the grid's columns name their field (`sortBy`).
+- **The languages** are the catalog's enum, `PetshopMessages.Language` (framework ADR 0124): the ambient's language,
+  and the switches over the translated columns and the collations.
 - **The species are data** (D62): the rows of `EN_SPECIES`, with their translated names, the one source. The
   application reads them with the profile (`PetshopApplication.species()`); a screen offers them as `SpeciesOption`
   and checks a choice against them, and the views word one by its name. No list of species in the code, and no

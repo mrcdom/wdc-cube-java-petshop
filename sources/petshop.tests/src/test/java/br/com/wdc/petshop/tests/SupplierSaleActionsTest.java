@@ -15,6 +15,7 @@ import br.com.wdc.framework.api.ActionRunner;
 import br.com.wdc.framework.api.Api;
 import br.com.wdc.framework.api.ApiError;
 import br.com.wdc.framework.api.ApiException;
+import br.com.wdc.framework.commons.lang.SortTerm;
 import br.com.wdc.petshop.api.sale.SaleExport;
 import br.com.wdc.petshop.api.sale.SaleGet;
 import br.com.wdc.petshop.api.sale.SaleQuery;
@@ -23,6 +24,7 @@ import br.com.wdc.petshop.api.sale.SaleStructs;
 import br.com.wdc.petshop.api.sale.SaleStructs.PaymentMethod;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleItemKind;
 import br.com.wdc.petshop.api.sale.SaleStructs.SalePeriod;
+import br.com.wdc.petshop.api.sale.SaleStructs.SaleSort;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleStatus;
 import br.com.wdc.petshop.api.sale.SaleUpdate;
 import br.com.wdc.petshop.api.sale.SaleUpdate.SaleChanges;
@@ -40,6 +42,7 @@ import br.com.wdc.petshop.api.supplier.SupplierStructs.Contact;
 import br.com.wdc.petshop.api.supplier.SupplierStructs.OrderItemFields;
 import br.com.wdc.petshop.api.supplier.SupplierStructs.PurchaseOrderStatus;
 import br.com.wdc.petshop.api.supplier.SupplierStructs.SupplierFields;
+import br.com.wdc.petshop.api.supplier.SupplierStructs.SupplierSort;
 import br.com.wdc.petshop.api.supplier.SupplierUpdate;
 import br.com.wdc.petshop.api.user.UserQuery;
 import br.com.wdc.petshop.api.user.UserStructs.Profile;
@@ -121,7 +124,7 @@ public class SupplierSaleActionsTest {
                     .get(i)) <= 0);
         }
 
-        var byProducts = actions.run(new SupplierQuery().withSort(List.of("productCount:desc"))
+        var byProducts = actions.run(new SupplierQuery().withSort(List.of(SortTerm.desc(SupplierSort.PRODUCT_COUNT)))
                 .withSize(100))
                 .page()
                 .items();
@@ -143,7 +146,6 @@ public class SupplierSaleActionsTest {
                 .supplier());
         assertFails(SupplierStructs.Error.SUPPLIER_NOT_FOUND, () -> actions.run(new SupplierGet().withSupplierId(
                 999_999L)));
-        assertThrows(ApiException.class, () -> actions.run(new SupplierQuery().withSort(List.of("color:asc"))));
     }
 
     @Test
@@ -280,7 +282,7 @@ public class SupplierSaleActionsTest {
         var today = LocalDate.now();
         var month = actions.run(new SaleQuery().withPeriod(SalePeriod.DAYS30)
                 .withUnitId(2L)
-                .withSort(List.of("total:desc"))
+                .withSort(List.of(SortTerm.desc(SaleSort.TOTAL)))
                 .withSize(100))
                 .page();
         assertTrue(month.totalItems() > 0);
@@ -324,7 +326,7 @@ public class SupplierSaleActionsTest {
 
         var export = actions.run(new SaleExport().withPeriod(SalePeriod.DAYS30)
                 .withUnitId(2L)
-                .withSort(List.of("total:desc")))
+                .withSort(List.of(SortTerm.desc(SaleSort.TOTAL))))
                 .rows();
         assertEquals(month.totalItems(), export.total());
         assertEquals(month.sum(), export.sum());
@@ -351,7 +353,7 @@ public class SupplierSaleActionsTest {
                 .withPeriod(SalePeriod.MONTHS6)
                 .withMethod(PaymentMethod.ON_ACCOUNT)
                 .withStatus(SaleStatus.PAID)
-                .withSort(List.of("id:asc"))
+                .withSort(List.of(SortTerm.asc(SaleSort.ID)))
                 .withSize(1))
                 .page()
                 .items()

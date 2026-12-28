@@ -6,7 +6,6 @@ import java.time.format.DateTimeParseException;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.CubePlace;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServiceCategory;
-import br.com.wdc.petshop.presentation.Coded;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 
@@ -56,11 +55,11 @@ public class ScheduleKeys extends RestrictedKeys {
 
     /** The days it shows; a day when the address names none. */
     public ScheduleSpan view() {
-        return Coded.of(ScheduleSpan.class, intent().getParameterAsString(P.VIEW, null), ScheduleSpan.DAY);
+        return intent().getParameterAsEnum(P.VIEW, ScheduleSpan.class, ScheduleSpan.DAY);
     }
 
     public ScheduleKeys withView(ScheduleSpan view) {
-        intent().setParameter(P.VIEW, Coded.inAddress(view, ScheduleSpan.DAY));
+        intent().setParameter(P.VIEW, view == ScheduleSpan.DAY ? null : view);
         return this;
     }
 
@@ -77,11 +76,11 @@ public class ScheduleKeys extends RestrictedKeys {
 
     /** One of {@link #KINDS}; {@code null}: every kind. */
     public ServiceCategory kind() {
-        return codeOf(ServiceCategory.class, intent().getParameterAsString(P.KIND, null));
+        return intent().getParameterAsEnum(P.KIND, ServiceCategory.class, null);
     }
 
     public ScheduleKeys withKind(ServiceCategory kind) {
-        intent().setParameter(P.KIND, kind == null ? null : kind.name());
+        intent().setParameter(P.KIND, kind);
         return this;
     }
 

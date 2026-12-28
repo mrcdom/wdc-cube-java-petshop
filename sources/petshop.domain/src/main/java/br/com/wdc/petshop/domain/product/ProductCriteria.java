@@ -5,12 +5,12 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+import br.com.wdc.framework.commons.lang.SortTerm;
 import br.com.wdc.framework.domain.criteria.ComparableCriterion;
 import br.com.wdc.framework.domain.criteria.Criteria;
 import br.com.wdc.framework.domain.criteria.Criterion;
 import br.com.wdc.framework.domain.criteria.TextCriterion;
 import br.com.wdc.petshop.domain.ContainsAllCriterion;
-import br.com.wdc.petshop.domain.SortTerm;
 import br.com.wdc.petshop.domain.WordsCriterion;
 import br.com.wdc.petshop.domain.stocklevel.StockStatus;
 

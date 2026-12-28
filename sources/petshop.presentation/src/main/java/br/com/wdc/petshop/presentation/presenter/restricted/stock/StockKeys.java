@@ -1,11 +1,10 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.stock;
 
-import java.util.ArrayList;
 import java.util.List;
 
+import br.com.wdc.framework.commons.lang.SortTerm;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.CubePlace;
-import br.com.wdc.petshop.presentation.Coded;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 
@@ -19,15 +18,11 @@ public class StockKeys extends RestrictedKeys {
 
     public static final CubePlace PLACE = RestrictedKeys.PLACE.child("stock", StockPresenter::new);
 
-    /** The fields the list sorts by. */
-    public static final List<String> SORT_FIELDS = List.of("sku", "productName", "categoryName", "supplierName",
-            "quantity", "minimum", "shortage", "status", "cost", "value", "batch", "expires");
-
     /** The most terms an order takes. */
     public static final int MAX_SORT_TERMS = 2;
 
     /** The order when none is asked: by the product's name. */
-    public static final List<String> DEFAULT_SORT = List.of("productName:asc");
+    public static final List<SortTerm<StockSort>> DEFAULT_SORT = List.of(SortTerm.asc(StockSort.PRODUCT_NAME));
 
     /** The longest search. */
     public static final int MAX_SEARCH = 80;
@@ -59,11 +54,11 @@ public class StockKeys extends RestrictedKeys {
 
     /** How the rows are grouped; {@code null}: a flat list. */
     public StockGrouping group() {
-        return Coded.of(StockGrouping.class, intent().getParameterAsString(P.GROUP, null));
+        return intent().getParameterAsEnum(P.GROUP, StockGrouping.class, null);
     }
 
     public StockKeys withGroup(StockGrouping group) {
-        intent().setParameter(P.GROUP, Coded.inAddress(group, null));
+        intent().setParameter(P.GROUP, group);
         return this;
     }
 
@@ -99,13 +94,13 @@ public class StockKeys extends RestrictedKeys {
         return this;
     }
 
-    /** The order: terms {@code field:asc} or {@code field:desc} of {@link #SORT_FIELDS}; empty: the default. */
-    public List<String> sort() {
-        return sortOf(intent().getParameterAsString(P.SORT, null));
+    /** The order; empty: the default. */
+    public List<SortTerm<StockSort>> sort() {
+        return sortOf(intent().getParameterAsSort(P.SORT, StockSort.class, MAX_SORT_TERMS));
     }
 
-    public StockKeys withSort(List<String> sort) {
-        intent().setParameter(P.SORT, sort == null || sort.isEmpty() ? null : String.join(",", sort));
+    public StockKeys withSort(List<SortTerm<StockSort>> sort) {
+        intent().setSortParameter(P.SORT, sort);
         return this;
     }
 
@@ -124,22 +119,9 @@ public class StockKeys extends RestrictedKeys {
         return search.length() > MAX_SEARCH ? search.substring(0, MAX_SEARCH) : search;
     }
 
-    /**
-     * The terms of an order's text, the unknown ones dropped, at most {@link #MAX_SORT_TERMS}; the default order is
-     * empty (out of the address).
-     */
-    public static List<String> sortOf(String text) {
-        var terms = new ArrayList<String>();
-        if (text != null) {
-            for (var term : text.split(",")) {
-                var parts = term.trim()
-                        .split(":", -1);
-                if (parts.length == 2 && SORT_FIELDS.contains(parts[0]) && (parts[1].equals("asc") || parts[1]
-                        .equals("desc")) && terms.size() < MAX_SORT_TERMS) {
-                    terms.add(parts[0] + ":" + parts[1]);
-                }
-            }
-        }
-        return terms.equals(DEFAULT_SORT) ? List.of() : List.copyOf(terms);
+    /** The terms of an order, a field once, at most {@link #MAX_SORT_TERMS}; the default order is empty (out of the address). */
+    public static List<SortTerm<StockSort>> sortOf(List<SortTerm<StockSort>> terms) {
+        var kept = sortOf(terms, MAX_SORT_TERMS);
+        return kept.equals(DEFAULT_SORT) ? List.of() : kept;
     }
 }

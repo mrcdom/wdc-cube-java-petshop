@@ -18,25 +18,29 @@ import { Button } from '../form/button';
 import { focusableWhileScrolling } from './scroll-focus';
 import Sel from '@root/global-sel';
 
-/** A sort term (the shape of the domain's `SortTerm`). */
-export type GridSort = { field: string; desc: boolean };
+/**
+ * A term of the order: the view contract's `SortTerm` (framework ADR 0125), over the list's enum of fields `F`, which
+ * the grid hands back as it got it.
+ */
+export type GridSort<F extends string = string> = { field: F; descending: boolean };
 
-export type GridColumn<T> = {
-  /** Column identity; in sortable ones, the presentation's sort code. */
+export type GridColumn<T, F extends string = string> = {
+  /** Column identity. */
   id: string;
   header: string;
   cell: (row: T) => Element;
-  sortable?: boolean;
+  /** The field the column orders by; none: it does not. */
+  sortBy?: F;
   align?: 'left' | 'right' | 'center';
   /** CSS width (`120px`, `2fr`, `minmax(160px, 1fr)`). Default: `1fr`. */
   width?: string;
 };
 
-export type DataGridProps<T> = {
-  columns: readonly GridColumn<T>[];
+export type DataGridProps<T, F extends string = string> = {
+  columns: readonly GridColumn<T, F>[];
   rows: readonly T[];
-  sort?: readonly GridSort[];
-  onSort?: (sort: GridSort[]) => void;
+  sort?: readonly GridSort<F>[];
+  onSort?: (sort: GridSort<F>[]) => void;
   onRowClick?: (row: T) => void;
   loading?: boolean;
   error?: string | undefined;
@@ -56,10 +60,10 @@ export type DataGridProps<T> = {
 };
 
 /** Next sort state when clicking a header: ascending → descending → unsorted. */
-function nextSort(current: readonly GridSort[], field: string): GridSort[] {
+function nextSort<F extends string>(current: readonly GridSort<F>[], field: F): GridSort<F>[] {
   const term = current.find((t) => t.field === field);
-  if (!term) return [{ field, desc: false }];
-  if (!term.desc) return [{ field, desc: true }];
+  if (!term) return [{ field, descending: false }];
+  if (!term.descending) return [{ field, descending: true }];
   return [];
 }
 
@@ -71,19 +75,26 @@ const render = (template: unknown, context: object) => flexRender(template, cont
 /** The grid. */
 const ALIGNS = { left: undefined, right: Sel.gridCellRight, center: Sel.gridCellCenter } as const;
 
-export function DataGrid<T extends RowData>(props: DataGridProps<T>): Element {
+export function DataGrid<T extends RowData, F extends string = string>(props: DataGridProps<T, F>): Element {
   const template = () => props.columns.map((c) => c.width ?? 'minmax(80px, 1fr)').join(' ');
-  const sortOf = (id: string) => props.sort?.find((t) => t.field === id);
   const byId = createMemo(() => new Map(props.columns.map((column) => [column.id, column])));
+  const sortOf = (id: string) => {
+    const field = byId().get(id)?.sortBy;
+    return field === undefined ? undefined : props.sort?.find((t) => t.field === field);
+  };
   const table = createMemo(() => {
     const columns: ColumnDef<typeof features, T>[] = props.columns.map((column) => ({
       id: column.id,
       header: column.header,
       accessorFn: (row: T) => row as never,
       cell: (info) => column.cell(info.row.original),
-      enableSorting: !!column.sortable,
+      enableSorting: column.sortBy !== undefined,
     }));
-    const sorting: SortingState = (props.sort ?? []).map((term) => ({ id: term.field, desc: term.desc }));
+    // TanStack's state names columns: each term by the column that orders by its field
+    const sorting: SortingState = (props.sort ?? []).flatMap((term) => {
+      const column = props.columns.find((each) => each.sortBy === term.field);
+      return column ? [{ id: column.id, desc: term.descending }] : [];
+    });
     return constructTable({
       features,
       columns,
@@ -112,13 +123,13 @@ export function DataGrid<T extends RowData>(props: DataGridProps<T>): Element {
                     <div
                       class={[Sel.gridCell, ALIGNS[column()?.align ?? 'left']]}
                       role="columnheader"
-                      aria-sort={term() ? (term()!.desc ? 'descending' : 'ascending') : 'none'}
+                      aria-sort={term() ? (term()!.descending ? 'descending' : 'ascending') : 'none'}
                     >
                       <Show when={header().column.getCanSort() && props.onSort} fallback={render(header().column.columnDef.header, header().getContext())}>
-                        <button type="button" class={Sel.gridSort} onClick={() => props.onSort!(nextSort(props.sort ?? [], header().id))}>
+                        <button type="button" class={Sel.gridSort} onClick={() => props.onSort!(nextSort(props.sort ?? [], column()!.sortBy!))}>
                           {render(header().column.columnDef.header, header().getContext())}
                           <span class={[Sel.gridSortMark, term() && Sel.gridSortOn]} aria-hidden="true">
-                            {term() ? (term()!.desc ? '↓' : '↑') : '↕'}
+                            {term() ? (term()!.descending ? '↓' : '↑') : '↕'}
                           </span>
                         </button>
                       </Show>

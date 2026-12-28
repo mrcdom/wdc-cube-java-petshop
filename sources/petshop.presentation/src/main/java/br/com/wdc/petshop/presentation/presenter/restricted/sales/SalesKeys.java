@@ -1,12 +1,12 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.sales;
 
-import java.util.ArrayList;
 import java.util.List;
 
+import br.com.wdc.framework.commons.lang.SortTerm;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.CubePlace;
 import br.com.wdc.petshop.api.sale.SaleStructs.PaymentMethod;
-import br.com.wdc.petshop.presentation.Coded;
+import br.com.wdc.petshop.api.sale.SaleStructs.SaleSort;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.component.periodpicker.Period;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
@@ -24,15 +24,11 @@ public class SalesKeys extends RestrictedKeys {
     /** The period when the address carries none: stays out of it. */
     public static final Period DEFAULT_PERIOD = Period.DAYS7;
 
-    /** The fields the list sorts by (the actions' own). */
-    public static final List<String> SORT_FIELDS = List.of("id", "at", "customerName", "sellerName", "itemCount",
-            "status", "total");
-
     /** The most terms an order takes. */
     public static final int MAX_SORT_TERMS = 2;
 
     /** The order when none is asked: the most recent first. */
-    public static final List<String> DEFAULT_SORT = List.of("at:desc");
+    public static final List<SortTerm<SaleSort>> DEFAULT_SORT = List.of(SortTerm.desc(SaleSort.AT));
 
     private static final class P {
         static final String PERIOD = PREFIX + "-period";
@@ -60,11 +56,11 @@ public class SalesKeys extends RestrictedKeys {
     }
 
     public Period period() {
-        return Coded.of(Period.class, intent().getParameterAsString(P.PERIOD, null), DEFAULT_PERIOD);
+        return intent().getParameterAsEnum(P.PERIOD, Period.class, DEFAULT_PERIOD);
     }
 
     public SalesKeys withPeriod(Period period) {
-        intent().setParameter(P.PERIOD, Coded.inAddress(period, DEFAULT_PERIOD));
+        intent().setParameter(P.PERIOD, period == DEFAULT_PERIOD ? null : period);
         return this;
     }
 
@@ -81,11 +77,11 @@ public class SalesKeys extends RestrictedKeys {
 
     /** One of the payment methods; {@code null}: every one. */
     public PaymentMethod method() {
-        return codeOf(PaymentMethod.class, intent().getParameterAsString(P.METHOD, null));
+        return intent().getParameterAsEnum(P.METHOD, PaymentMethod.class, null);
     }
 
     public SalesKeys withMethod(PaymentMethod method) {
-        intent().setParameter(P.METHOD, method == null ? null : method.name());
+        intent().setParameter(P.METHOD, method);
         return this;
     }
 
@@ -100,13 +96,13 @@ public class SalesKeys extends RestrictedKeys {
         return this;
     }
 
-    /** The order: terms {@code field:asc} or {@code field:desc} of {@link #SORT_FIELDS}; empty: the default. */
-    public List<String> sort() {
-        return sortOf(intent().getParameterAsString(P.SORT, null));
+    /** The order; empty: the default. */
+    public List<SortTerm<SaleSort>> sort() {
+        return sortOf(intent().getParameterAsSort(P.SORT, SaleSort.class, MAX_SORT_TERMS));
     }
 
-    public SalesKeys withSort(List<String> sort) {
-        intent().setParameter(P.SORT, sort == null || sort.isEmpty() ? null : String.join(",", sort));
+    public SalesKeys withSort(List<SortTerm<SaleSort>> sort) {
+        intent().setSortParameter(P.SORT, sort);
         return this;
     }
 
@@ -120,22 +116,9 @@ public class SalesKeys extends RestrictedKeys {
         return this;
     }
 
-    /**
-     * The terms of an order's text, the unknown ones dropped, at most {@link #MAX_SORT_TERMS}; the default order is
-     * empty (out of the address).
-     */
-    public static List<String> sortOf(String text) {
-        var terms = new ArrayList<String>();
-        if (text != null) {
-            for (var term : text.split(",")) {
-                var parts = term.trim()
-                        .split(":", -1);
-                if (parts.length == 2 && SORT_FIELDS.contains(parts[0]) && (parts[1].equals("asc") || parts[1]
-                        .equals("desc")) && terms.size() < MAX_SORT_TERMS) {
-                    terms.add(parts[0] + ":" + parts[1]);
-                }
-            }
-        }
-        return terms.equals(DEFAULT_SORT) ? List.of() : List.copyOf(terms);
+    /** The terms of an order, a field once, at most {@link #MAX_SORT_TERMS}; the default order is empty (out of the address). */
+    public static List<SortTerm<SaleSort>> sortOf(List<SortTerm<SaleSort>> terms) {
+        var kept = sortOf(terms, MAX_SORT_TERMS);
+        return kept.equals(DEFAULT_SORT) ? List.of() : kept;
     }
 }

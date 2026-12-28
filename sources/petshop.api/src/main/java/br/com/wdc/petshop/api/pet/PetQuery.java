@@ -13,10 +13,12 @@ import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.JsonCodec;
 import br.com.wdc.framework.api.ParamType;
+import br.com.wdc.framework.commons.lang.SortTerm;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import br.com.wdc.petshop.api.pet.PetStructs.AnimalSize;
 import br.com.wdc.petshop.api.pet.PetStructs.PetRow;
+import br.com.wdc.petshop.api.pet.PetStructs.PetSort;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
@@ -31,9 +33,6 @@ public final class PetQuery implements ApiAction<PetQuery.Outcome> {
     /** The most pets a page has. */
     public static final int MAX_SIZE = 100;
 
-    /** The fields the list sorts by. */
-    public static final List<String> SORT_FIELDS = List.of("id", "name", "customerName", "speciesName", "breedName",
-            "birth", "size");
 
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
@@ -46,7 +45,7 @@ public final class PetQuery implements ApiAction<PetQuery.Outcome> {
 
     private final Long customerId;
 
-    private final List<String> sort;
+    private final List<SortTerm<PetSort>> sort;
 
     private final Integer page;
 
@@ -56,7 +55,7 @@ public final class PetQuery implements ApiAction<PetQuery.Outcome> {
         this(null, null, null, null, null, null, null);
     }
 
-    private PetQuery(String search, String speciesId, AnimalSize animalSize, Long customerId, List<String> sort,
+    private PetQuery(String search, String speciesId, AnimalSize animalSize, Long customerId, List<SortTerm<PetSort>> sort,
             Integer page, Integer size) {
         this.search = search;
         this.speciesId = speciesId;
@@ -104,12 +103,12 @@ public final class PetQuery implements ApiAction<PetQuery.Outcome> {
         return customerId;
     }
 
-    /** The order, each term field:asc or field:desc, the fields of SORT_FIELDS; by name when none. */
-    public PetQuery withSort(List<String> sort) {
+    /** The order; by name when none. */
+    public PetQuery withSort(List<SortTerm<PetSort>> sort) {
         return new PetQuery(search, speciesId, animalSize, customerId, sort, page, size);
     }
 
-    public List<String> sort() {
+    public List<SortTerm<PetSort>> sort() {
         return sort;
     }
 
@@ -214,8 +213,7 @@ public final class PetQuery implements ApiAction<PetQuery.Outcome> {
                 "Only those of the size: S, M, L or XL");
         private final ActionParam<Long> customerId = query("customer", ParamType.LONG,
                 "Only the customer's").atLeast(1);
-        private final ActionParam<List<String>> sort = queryList("sort", ParamType.STRING,
-                "The order, each term field:asc or field:desc, the fields of SORT_FIELDS; by name when none");
+        private final ActionParam<List<SortTerm<PetSort>>> sort = sortList("sort", PetSort.values(), 4, "The order; by name when none");
         private final ActionParam<Integer> page = query("page", ParamType.INT,
                 "The page, from 0; past the last, the last; 0 when absent").atLeast(0);
         private final ActionParam<Integer> size = query("size", ParamType.INT,

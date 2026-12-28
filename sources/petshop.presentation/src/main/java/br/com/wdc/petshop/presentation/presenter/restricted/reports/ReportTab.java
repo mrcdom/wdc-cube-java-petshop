@@ -1,45 +1,32 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.reports;
 
-import br.com.wdc.petshop.presentation.Coded;
-
-/** The reports' tabs, in the bar's order; the first, the default, stays out of the address. */
-public enum ReportTab implements Coded {
+/** The reports' tabs, in the bar's order; the first, the default, stays out of the address, which writes each by its name in lower camel case. */
+public enum ReportTab {
 
     /** The sales by day, method and seller. */
-    SALES("sales"),
+    SALES,
 
     /** The units, and the map by state. */
-    UNITS("units"),
+    UNITS,
 
     /** The services done. */
-    SERVICES("services"),
+    SERVICES,
 
     /** The visited pets by species and breed. */
-    PETS("pets"),
+    PETS,
 
     /** The revenue over the catalog. */
-    CATALOG("catalog"),
+    CATALOG,
 
     /** The top products in the top categories. */
-    TOP("top"),
+    TOP,
 
     /** The stock's value over the catalog. */
-    STOCK("stock"),
+    STOCK,
 
     /** How the customers came. */
-    REFERRALS("referrals"),
+    REFERRALS,
 
     /** What sells with a product. */
-    BASKET("basket");
-
-    private final String code;
-
-    ReportTab(String code) {
-        this.code = code;
-    }
-
-    @Override
-    public String code() {
-        return this.code;
-    }
+    BASKET;
 }

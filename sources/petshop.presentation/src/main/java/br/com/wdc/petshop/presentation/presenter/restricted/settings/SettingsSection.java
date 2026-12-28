@@ -1,30 +1,17 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.settings;
 
-import br.com.wdc.petshop.presentation.Coded;
-
-/** The settings' sections, in the menu's order; the first, the default, stays out of the address. */
-public enum SettingsSection implements Coded {
+/** The settings' sections, in the menu's order; the first, the default, stays out of the address, which writes each by its name in lower camel case. */
+public enum SettingsSection {
 
     /** The unit's data. */
-    UNIT("unit"),
+    UNIT,
 
     /** Its opening hours. */
-    HOURS("hours"),
+    HOURS,
 
     /** Its users. */
-    USERS("users"),
+    USERS,
 
     /** The reader's appearance. */
-    APPEARANCE("appearance");
-
-    private final String code;
-
-    SettingsSection(String code) {
-        this.code = code;
-    }
-
-    @Override
-    public String code() {
-        return this.code;
-    }
+    APPEARANCE;
 }

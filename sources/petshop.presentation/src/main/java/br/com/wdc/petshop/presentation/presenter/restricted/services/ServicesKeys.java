@@ -40,11 +40,11 @@ public class ServicesKeys extends RestrictedKeys {
 
     /** One of the services' categories ({@link ServiceStructs.ServiceRow#category}); {@code null}: every one. */
     public ServiceCategory category() {
-        return codeOf(ServiceCategory.class, intent().getParameterAsString(P.CATEGORY, null));
+        return intent().getParameterAsEnum(P.CATEGORY, ServiceCategory.class, null);
     }
 
     public ServicesKeys withCategory(ServiceCategory category) {
-        intent().setParameter(P.CATEGORY, category == null ? null : category.name());
+        intent().setParameter(P.CATEGORY, category);
         return this;
     }
 

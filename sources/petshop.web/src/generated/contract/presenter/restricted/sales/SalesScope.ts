@@ -2,6 +2,7 @@
 import bridge from "@root/bridge"
 import type { Period } from "../../../component/periodpicker/Period"
 import type { PaymentMethod } from "../../../br/com/wdc/petshop/api/sale/PaymentMethod"
+import type { SaleSort } from "../../../br/com/wdc/petshop/api/sale/SaleSort"
 import type { SellerOption } from "./SellerOption"
 import type { Row } from "./Row"
 import type { ScopeError } from "../../../br/com/wdc/framework/cube/ScopeError"
@@ -17,7 +18,7 @@ export type SalesState = {
   methods?: PaymentMethod[]
   page?: number
   pageSize?: number
-  sort?: string[]
+  sort?: Array<{ field: SaleSort; descending: boolean }>
   sellers?: SellerOption[]
   rows?: Row[]
   total?: number
@@ -50,9 +51,9 @@ export class SalesEmitter {
     bridge.submit(vsid, 2)
   }
 
-  readonly onSort = (sort: string): void => {
+  readonly onSort = (sort: Array<{ field: SaleSort; descending: boolean }>): void => {
     const { vsid } = this.view
-    bridge.setFormField(vsid, "p.sort", sort)
+    bridge.setFormField(vsid, "p.sort", sort.map((t) => (t.descending ? t.field + ":desc" : t.field)).join(","))
     bridge.submit(vsid, 3)
   }
 

@@ -3,7 +3,6 @@ package br.com.wdc.petshop.presentation.presenter.restricted.pets;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.CubePlace;
 import br.com.wdc.petshop.api.pet.PetStructs.AnimalSize;
-import br.com.wdc.petshop.presentation.Coded;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 
@@ -73,11 +72,11 @@ public class PetsKeys extends RestrictedKeys {
 
     /** One of the sizes (S, M, L, XL); {@code null} for every one. */
     public AnimalSize size() {
-        return codeOf(AnimalSize.class, intent().getParameterAsString(P.SIZE, null));
+        return intent().getParameterAsEnum(P.SIZE, AnimalSize.class, null);
     }
 
     public PetsKeys withSize(AnimalSize size) {
-        intent().setParameter(P.SIZE, size == null ? null : size.name());
+        intent().setParameter(P.SIZE, size);
         return this;
     }
 
@@ -94,11 +93,11 @@ public class PetsKeys extends RestrictedKeys {
 
     /** How the list shows them; as cards when the address names none. */
     public PetLayout view() {
-        return Coded.of(PetLayout.class, intent().getParameterAsString(P.VIEW, null), PetLayout.CARDS);
+        return intent().getParameterAsEnum(P.VIEW, PetLayout.class, PetLayout.CARDS);
     }
 
     public PetsKeys withView(PetLayout view) {
-        intent().setParameter(P.VIEW, Coded.inAddress(view, PetLayout.CARDS));
+        intent().setParameter(P.VIEW, view == PetLayout.CARDS ? null : view);
         return this;
     }
 

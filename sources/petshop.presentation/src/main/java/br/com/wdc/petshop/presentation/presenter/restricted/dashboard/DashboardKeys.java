@@ -4,9 +4,9 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 
+import br.com.wdc.framework.commons.lang.Coded;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.CubePlace;
-import br.com.wdc.petshop.presentation.Coded;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.component.periodpicker.Period;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
@@ -43,11 +43,11 @@ public class DashboardKeys extends RestrictedKeys {
     }
 
     public Period period() {
-        return Coded.of(Period.class, intent().getParameterAsString(P.PERIOD, null), DEFAULT_PERIOD);
+        return intent().getParameterAsEnum(P.PERIOD, Period.class, DEFAULT_PERIOD);
     }
 
     public DashboardKeys withPeriod(Period period) {
-        intent().setParameter(P.PERIOD, Coded.inAddress(period, DEFAULT_PERIOD));
+        intent().setParameter(P.PERIOD, period == DEFAULT_PERIOD ? null : period);
         return this;
     }
 
@@ -62,7 +62,7 @@ public class DashboardKeys extends RestrictedKeys {
         }
         var known = new LinkedHashSet<DashboardCardKind>();
         for (var code : text.split(",")) {
-            var card = Coded.of(DashboardCardKind.class, code);
+            var card = Coded.of(DashboardCardKind.values(), code);
             if (card != null) {
                 known.add(card);
             }
@@ -73,7 +73,7 @@ public class DashboardKeys extends RestrictedKeys {
     public DashboardKeys withCards(List<DashboardCardKind> cards) {
         intent().setParameter(P.CARDS, cards == null || cards.equals(CARDS) ? null
                 : cards.isEmpty() ? NONE : String.join(",", cards.stream()
-                        .map(DashboardCardKind::code)
+                        .map(Coded::codeOf)
                         .toList()));
         return this;
     }

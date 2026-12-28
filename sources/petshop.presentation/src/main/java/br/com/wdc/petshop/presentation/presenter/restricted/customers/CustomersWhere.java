@@ -2,7 +2,9 @@ package br.com.wdc.petshop.presentation.presenter.restricted.customers;
 
 import java.util.List;
 
+import br.com.wdc.framework.commons.lang.SortTerm;
 import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerSituation;
+import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerSort;
 
 /**
  * Where the list is: the search, the situation, the unit filter, the page (from 1) and the order.
@@ -10,9 +12,9 @@ import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerSituation;
  * @param search    {@code null} for none
  * @param situation {@code null} for every one
  * @param unit      {@code null} for every unit
- * @param sort      {@code field:asc} terms; empty: by name
+ * @param sort      the order; empty: by name
  */
-public record CustomersWhere(String search, CustomerSituation situation, Long unit, int page, List<String> sort) {
+public record CustomersWhere(String search, CustomerSituation situation, Long unit, int page, List<SortTerm<CustomerSort>> sort) {
 
     public CustomersWhere {
         sort = sort == null ? List.of() : List.copyOf(sort);

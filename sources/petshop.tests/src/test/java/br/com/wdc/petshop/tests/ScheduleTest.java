@@ -117,7 +117,7 @@ public class ScheduleTest {
                 .stream()
                 .flatMap(column -> column.cards.stream())
                 .allMatch(card -> card.color != null));
-        assertEquals("schedule?ag-kind=BATH", address());
+        assertEquals("schedule?ag-kind=bath", address());
     }
 
     @Test

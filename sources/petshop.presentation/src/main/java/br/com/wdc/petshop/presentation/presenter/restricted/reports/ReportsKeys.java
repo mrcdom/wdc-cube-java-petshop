@@ -2,7 +2,6 @@ package br.com.wdc.petshop.presentation.presenter.restricted.reports;
 
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.CubePlace;
-import br.com.wdc.petshop.presentation.Coded;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.component.periodpicker.Period;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
@@ -38,40 +37,40 @@ public class ReportsKeys extends RestrictedKeys {
 
     /** The tab on show; the first when the address names none. */
     public ReportTab tab() {
-        return Coded.of(ReportTab.class, intent().getParameterAsString(P.TAB, null), ReportTab.SALES);
+        return intent().getParameterAsEnum(P.TAB, ReportTab.class, ReportTab.SALES);
     }
 
     public ReportsKeys withTab(ReportTab tab) {
-        intent().setParameter(P.TAB, Coded.inAddress(tab, ReportTab.SALES));
+        intent().setParameter(P.TAB, tab == ReportTab.SALES ? null : tab);
         return this;
     }
 
     public Period period() {
-        return Coded.of(Period.class, intent().getParameterAsString(P.PERIOD, null), DEFAULT_PERIOD);
+        return intent().getParameterAsEnum(P.PERIOD, Period.class, DEFAULT_PERIOD);
     }
 
     public ReportsKeys withPeriod(Period period) {
-        intent().setParameter(P.PERIOD, Coded.inAddress(period, DEFAULT_PERIOD));
+        intent().setParameter(P.PERIOD, period == DEFAULT_PERIOD ? null : period);
         return this;
     }
 
     /** What the sellers' chart measures; the revenue when the address names none. */
     public SalesMetric metric() {
-        return Coded.of(SalesMetric.class, intent().getParameterAsString(P.METRIC, null), SalesMetric.REVENUE);
+        return intent().getParameterAsEnum(P.METRIC, SalesMetric.class, SalesMetric.REVENUE);
     }
 
     public ReportsKeys withMetric(SalesMetric metric) {
-        intent().setParameter(P.METRIC, Coded.inAddress(metric, SalesMetric.REVENUE));
+        intent().setParameter(P.METRIC, metric == SalesMetric.REVENUE ? null : metric);
         return this;
     }
 
     /** What the map measures; the revenue when the address names none. */
     public MapMetric mapMetric() {
-        return Coded.of(MapMetric.class, intent().getParameterAsString(P.MAP_METRIC, null), MapMetric.REVENUE);
+        return intent().getParameterAsEnum(P.MAP_METRIC, MapMetric.class, MapMetric.REVENUE);
     }
 
     public ReportsKeys withMapMetric(MapMetric metric) {
-        intent().setParameter(P.MAP_METRIC, Coded.inAddress(metric, MapMetric.REVENUE));
+        intent().setParameter(P.MAP_METRIC, metric == MapMetric.REVENUE ? null : metric);
         return this;
     }
 

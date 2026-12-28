@@ -3,6 +3,7 @@ package br.com.wdc.petshop.presentation.presenter.restricted.customers.list;
 import java.util.List;
 import java.util.Objects;
 
+import br.com.wdc.framework.commons.lang.SortTerm;
 import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
@@ -13,6 +14,7 @@ import br.com.wdc.petshop.api.customer.CustomerQuery.CustomerPage;
 import br.com.wdc.petshop.api.customer.CustomerStructs;
 import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerRow;
 import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerSituation;
+import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerSort;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
@@ -111,7 +113,7 @@ public class CustomerListPresenter extends AbstractCubePresenter<PetshopApplicat
     }
 
     /** A new order goes back to the first page. */
-    private void onSort(String terms) {
+    private void onSort(List<SortTerm<CustomerSort>> terms) {
         var sort = CustomersKeys.sortOf(terms);
         var where = where();
         if (!sort.equals(where.sort())) {

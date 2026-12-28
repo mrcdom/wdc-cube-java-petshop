@@ -18,6 +18,7 @@ import GlobalSel from "@root/global-sel"
 import { PaymentMethod } from "@root/generated/contract/br/com/wdc/petshop/api/sale/PaymentMethod"
 import { SaleStatus } from "@root/generated/contract/br/com/wdc/petshop/api/sale/SaleStatus"
 import { Period } from "@root/generated/contract/component/periodpicker/Period"
+import { SaleSort } from "@root/generated/contract/br/com/wdc/petshop/api/sale/SaleSort"
 
 const SUPPLIER = {
   id: 3,
@@ -181,7 +182,7 @@ describe("the sales", () => {
       sellers: [{ id: 5, name: "Elisa" }],
       page: 1,
       pageSize: 25,
-      sort: ["at:desc"],
+      sort: [{ field: SaleSort.AT, descending: true }],
       rows: [SALE],
       total: 1,
       sum: 12000,

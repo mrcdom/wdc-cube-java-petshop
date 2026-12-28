@@ -10,8 +10,10 @@ import static org.junit.Assert.assertTrue;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
+import br.com.wdc.framework.commons.lang.SortTerm;
 import br.com.wdc.framework.cube.ChosenFile;
 import br.com.wdc.framework.cube.ConfirmScope;
+import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductSort;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.StockFilter;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.StockStatus;
 import br.com.wdc.petshop.api.catalog.ProductSuggest.SuggestionKind;
@@ -126,7 +128,7 @@ public class ProductsTest {
         list.onClearFilters.run();
         assertEquals("products-list", address());
 
-        list.onSort.run("price:desc");
+        list.onSort.run(List.of(SortTerm.desc(ProductSort.PRICE)));
         list.onPageSize.run(50);
         assertEquals("products-list?pr-size=50&pr-sort=price%3Adesc", address());
         assertEquals(50, list.rows.get()
@@ -157,13 +159,13 @@ public class ProductsTest {
     @Test
     public void theRecord_opensFromTheList_editsSavesAndGoesBack() {
         signIn("ana");
-        this.app.flip("products-list?pr-stock=OK");
+        this.app.flip("products-list?pr-stock=ok");
         var list = list();
         var row = list.rows.get()
                 .get(0);
         list.onOpen.run(row.id);
         assertSame(ProductDetailKeys.PLACE, this.app.lastPlace());
-        assertEquals("products-detail?pr-stock=OK&pd-product=" + row.id, address());
+        assertEquals("products-detail?pr-stock=ok&pd-product=" + row.id, address());
         var record = record();
         assertEquals(row.name, record.title.get());
         assertEquals(row.name, record.name.get());
@@ -183,7 +185,7 @@ public class ProductsTest {
         assertFalse(record.dirty.get());
 
         record.onTab.run(ProductDetailTab.STOCK);
-        assertEquals("products-detail?pr-stock=OK&pd-product=" + row.id + "&pd-tab=stock", address());
+        assertEquals("products-detail?pr-stock=ok&pd-product=" + row.id + "&pd-tab=stock", address());
         record.onSyncPrice.run("123.45");
         record.onSave.run();
         assertNotNull(record.notice.get());
@@ -192,7 +194,7 @@ public class ProductsTest {
 
         record.onBack.run();
         assertSame(ProductListKeys.PLACE, this.app.lastPlace());
-        assertEquals("the list as it was", "products-list?pr-stock=OK", address());
+        assertEquals("the list as it was", "products-list?pr-stock=ok", address());
     }
 
     @Test

@@ -6,6 +6,7 @@ import java.util.Objects;
 import java.util.Set;
 
 import br.com.wdc.framework.api.ApiException;
+import br.com.wdc.framework.commons.lang.SortTerm;
 import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
@@ -15,6 +16,7 @@ import br.com.wdc.petshop.api.sale.SaleQuery;
 import br.com.wdc.petshop.api.sale.SaleQuery.SalesPage;
 import br.com.wdc.petshop.api.sale.SaleStructs;
 import br.com.wdc.petshop.api.sale.SaleStructs.PaymentMethod;
+import br.com.wdc.petshop.api.sale.SaleStructs.SaleSort;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleSummary;
 import br.com.wdc.petshop.api.user.UserQuery;
 import br.com.wdc.petshop.api.user.UserQuery.UserRow;
@@ -156,7 +158,7 @@ public class SalesPresenter extends AbstractCubePresenter<PetshopApplication, Sa
         }
     }
 
-    private void onSort(String terms) {
+    private void onSort(List<SortTerm<SaleSort>> terms) {
         var sort = SalesKeys.sortOf(terms);
         var where = where();
         if (!sort.equals(where.sort())) {
@@ -216,7 +218,7 @@ public class SalesPresenter extends AbstractCubePresenter<PetshopApplication, Sa
     private SalesWhere where() {
         var s = this.scope;
         var sort = s.sort.get()
-                .equals(SalesKeys.DEFAULT_SORT) ? List.<String>of() : s.sort.get();
+                .equals(SalesKeys.DEFAULT_SORT) ? List.<SortTerm<SaleSort>>of() : s.sort.get();
         return new SalesWhere(s.period.get(), s.seller.get(), s.method.get(), s.page.get(), sort);
     }
 
@@ -244,7 +246,7 @@ public class SalesPresenter extends AbstractCubePresenter<PetshopApplication, Sa
         return new Signature(unitId(), where(), LocalDate.now());
     }
 
-    private static List<String> sortOf(SalesWhere where) {
+    private static List<SortTerm<SaleSort>> sortOf(SalesWhere where) {
         return where.sort()
                 .isEmpty() ? SalesKeys.DEFAULT_SORT : where.sort();
     }

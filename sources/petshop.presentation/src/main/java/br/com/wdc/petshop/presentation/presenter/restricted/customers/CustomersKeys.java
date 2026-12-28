@@ -1,11 +1,12 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.customers;
 
-import java.util.ArrayList;
 import java.util.List;
 
+import br.com.wdc.framework.commons.lang.SortTerm;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.CubePlace;
 import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerSituation;
+import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerSort;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 
@@ -18,10 +19,6 @@ public class CustomersKeys extends RestrictedKeys {
     public static final String PREFIX = "cl";
 
     public static final CubePlace PLACE = RestrictedKeys.PLACE.child("customers", CustomersPresenter::new);
-
-    /** The fields the list sorts by (the actions' own). */
-    public static final List<String> SORT_FIELDS = List.of("id", "name", "cpf", "createdAt", "balance", "petCount",
-            "unitName", "situation");
 
     /** The most terms an order takes. */
     public static final int MAX_SORT_TERMS = 4;
@@ -71,11 +68,11 @@ public class CustomersKeys extends RestrictedKeys {
 
     /** One of {@link #SITUATIONS}; {@code null} for every one. */
     public CustomerSituation situation() {
-        return codeOf(CustomerSituation.class, intent().getParameterAsString(P.SITUATION, null));
+        return intent().getParameterAsEnum(P.SITUATION, CustomerSituation.class, null);
     }
 
     public CustomersKeys withSituation(CustomerSituation situation) {
-        intent().setParameter(P.SITUATION, situation == null ? null : situation.name());
+        intent().setParameter(P.SITUATION, situation);
         return this;
     }
 
@@ -101,31 +98,19 @@ public class CustomersKeys extends RestrictedKeys {
         return this;
     }
 
-    /** The order: terms {@code field:asc} or {@code field:desc} of {@link #SORT_FIELDS}; the others dropped. */
-    public List<String> sort() {
-        return sortOf(intent().getParameterAsString(P.SORT, null));
+    /** The order; empty: the list's own. */
+    public List<SortTerm<CustomerSort>> sort() {
+        return sortOf(intent().getParameterAsSort(P.SORT, CustomerSort.class, MAX_SORT_TERMS));
     }
 
-    public CustomersKeys withSort(List<String> sort) {
-        intent().setParameter(P.SORT, sort == null || sort.isEmpty() ? null : String.join(",", sort));
+    public CustomersKeys withSort(List<SortTerm<CustomerSort>> sort) {
+        intent().setSortParameter(P.SORT, sort);
         return this;
     }
 
-    /** The terms of an order's text, the unknown ones dropped, at most {@link #MAX_SORT_TERMS}. */
-    public static List<String> sortOf(String text) {
-        var terms = new ArrayList<String>();
-        if (text == null) {
-            return terms;
-        }
-        for (var term : text.split(",")) {
-            var parts = term.trim()
-                    .split(":", -1);
-            if (parts.length == 2 && SORT_FIELDS.contains(parts[0]) && (parts[1].equals("asc") || parts[1].equals(
-                    "desc")) && terms.size() < MAX_SORT_TERMS) {
-                terms.add(parts[0] + ":" + parts[1]);
-            }
-        }
-        return List.copyOf(terms);
+    /** The terms of an order, a field once, at most {@link #MAX_SORT_TERMS}. */
+    public static List<SortTerm<CustomerSort>> sortOf(List<SortTerm<CustomerSort>> terms) {
+        return sortOf(terms, MAX_SORT_TERMS);
     }
 
     /** The section, which its screens read and hand their state back to. */

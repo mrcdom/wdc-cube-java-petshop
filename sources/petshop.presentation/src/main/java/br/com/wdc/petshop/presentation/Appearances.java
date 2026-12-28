@@ -3,6 +3,7 @@ package br.com.wdc.petshop.presentation;
 import java.util.ArrayList;
 import java.util.List;
 
+import br.com.wdc.framework.commons.lang.Coded;
 import br.com.wdc.framework.commons.storage.ClientStorage;
 import br.com.wdc.petshop.i18n.PetshopMessages.Language;
 import br.com.wdc.petshop.presentation.presenter.RootScope.Appearance;
@@ -25,78 +26,45 @@ public final class Appearances {
     }
 
     /** The page's colours; the first, the default. */
-    public enum Theme implements Coded {
+    public enum Theme {
 
         /** Light. */
-        LIGHT("light"),
+        LIGHT,
 
         /** Dark. */
-        DARK("dark"),
+        DARK,
 
         /** The system's, light or dark. */
-        SYSTEM("system");
-
-        private final String code;
-
-        Theme(String code) {
-            this.code = code;
-        }
-
-        @Override
-        public String code() {
-            return this.code;
-        }
+        SYSTEM;
     }
 
     /** How close the page's elements sit; the first, the default. */
-    public enum Density implements Coded {
+    public enum Density {
 
         /** With room. */
-        COMFORTABLE("comfortable"),
+        COMFORTABLE,
 
         /** Close, more on the screen. */
-        COMPACT("compact");
-
-        private final String code;
-
-        Density(String code) {
-            this.code = code;
-        }
-
-        @Override
-        public String code() {
-            return this.code;
-        }
+        COMPACT;
     }
 
     /** The interface's font; the first, the default. */
-    public enum FontFamily implements Coded {
+    public enum FontFamily {
 
         /** The theme's. */
-        THEME("theme"),
+        THEME,
 
         /** Arial. */
-        ARIAL("arial"),
+        ARIAL,
 
         /** Verdana. */
-        VERDANA("verdana"),
+        VERDANA,
 
         /** Georgia. */
-        GEORGIA("georgia"),
+        GEORGIA,
 
         /** Trebuchet MS. */
-        TREBUCHET("trebuchet");
-
-        private final String code;
-
-        FontFamily(String code) {
-            this.code = code;
-        }
-
-        @Override
-        public String code() {
-            return this.code;
-        }
+        TREBUCHET;
     }
 
     /** The stored one; what is unknown falls back to the default (the storage is input from outside too). */
@@ -114,11 +82,11 @@ public final class Appearances {
             }
             var value = pair[1].strip();
             switch (pair[0].strip()) {
-            case "theme" -> theme = Coded.of(Theme.class, value, theme);
-            case "density" -> density = Coded.of(Density.class, value, density);
+            case "theme" -> theme = orElse(Coded.of(Theme.values(), value), theme);
+            case "density" -> density = orElse(Coded.of(Density.values(), value), density);
             case "size" -> fontSize = value.matches("\\d{1,2}") && FONT_SIZES.contains(Integer.valueOf(value))
                     ? Integer.valueOf(value) : fontSize;
-            case "family" -> fontFamily = Coded.of(FontFamily.class, value, fontFamily);
+            case "family" -> fontFamily = orElse(Coded.of(FontFamily.values(), value), fontFamily);
             case "language" -> language = Language.of(value) != null ? value : null;
             default -> {
             }
@@ -134,13 +102,17 @@ public final class Appearances {
             return;
         }
         var parts = new ArrayList<String>();
-        parts.add("theme=" + appearance.theme.code());
-        parts.add("density=" + appearance.density.code());
+        parts.add("theme=" + Coded.codeOf(appearance.theme));
+        parts.add("density=" + Coded.codeOf(appearance.density));
         parts.add("size=" + appearance.fontSize);
-        parts.add("family=" + appearance.fontFamily.code());
+        parts.add("family=" + Coded.codeOf(appearance.fontFamily));
         if (appearance.language != null) {
             parts.add("language=" + appearance.language);
         }
         store.set(StorageKeys.APPEARANCE, String.join(";", parts));
+    }
+
+    private static <E> E orElse(E value, E fallback) {
+        return value != null ? value : fallback;
     }
 }

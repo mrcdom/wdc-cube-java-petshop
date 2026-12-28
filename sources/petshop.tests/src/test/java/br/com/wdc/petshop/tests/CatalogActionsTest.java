@@ -14,11 +14,13 @@ import br.com.wdc.framework.api.ActionRunner;
 import br.com.wdc.framework.api.Api;
 import br.com.wdc.framework.api.ApiError;
 import br.com.wdc.framework.api.ApiException;
+import br.com.wdc.framework.commons.lang.SortTerm;
 import br.com.wdc.petshop.api.catalog.CatalogStructs;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.CategoryFields;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.CategoryRelationKind;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductFields;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductRow;
+import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductSort;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.StockFilter;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.StockStatus;
 import br.com.wdc.petshop.api.catalog.CategoryQuery;
@@ -133,7 +135,7 @@ public class CatalogActionsTest {
 
         var cheap = actions.run(new ProductQuery().withPriceMin(1000)
                 .withPriceMax(1999)
-                .withSort(List.of("price:desc"))
+                .withSort(List.of(SortTerm.desc(ProductSort.PRICE)))
                 .withSize(50))
                 .page()
                 .items();
@@ -278,7 +280,7 @@ public class CatalogActionsTest {
                 .deactivated());
         assertFails(CatalogStructs.Error.PRODUCT_NOT_FOUND, () -> manager.run(new ProductGet().withProductId(created
                 .id())));
-        var sold = manager.run(new ProductQuery().withSort(List.of("stock:asc"))
+        var sold = manager.run(new ProductQuery().withSort(List.of(SortTerm.asc(ProductSort.STOCK)))
                 .withSize(1))
                 .page()
                 .items()

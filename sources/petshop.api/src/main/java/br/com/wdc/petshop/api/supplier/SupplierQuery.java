@@ -13,9 +13,11 @@ import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.JsonCodec;
 import br.com.wdc.framework.api.ParamType;
+import br.com.wdc.framework.commons.lang.SortTerm;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import br.com.wdc.petshop.api.supplier.SupplierStructs.SupplierRow;
+import br.com.wdc.petshop.api.supplier.SupplierStructs.SupplierSort;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
@@ -30,16 +32,13 @@ public final class SupplierQuery implements ApiAction<SupplierQuery.Outcome> {
     /** The most rows a page has. */
     public static final int MAX_SIZE = 100;
 
-    /** The fields the list sorts by. */
-    public static final List<String> SORT_FIELDS = List.of("id", "name", "cnpj", "leadDays", "productCount",
-            "openOrders");
 
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
     private final String search;
 
-    private final List<String> sort;
+    private final List<SortTerm<SupplierSort>> sort;
 
     private final Integer page;
 
@@ -49,7 +48,7 @@ public final class SupplierQuery implements ApiAction<SupplierQuery.Outcome> {
         this(null, null, null, null);
     }
 
-    private SupplierQuery(String search, List<String> sort, Integer page, Integer size) {
+    private SupplierQuery(String search, List<SortTerm<SupplierSort>> sort, Integer page, Integer size) {
         this.search = search;
         this.sort = sort;
         this.page = page;
@@ -65,12 +64,12 @@ public final class SupplierQuery implements ApiAction<SupplierQuery.Outcome> {
         return search;
     }
 
-    /** The order, each term field:asc or field:desc, the fields of SORT_FIELDS. */
-    public SupplierQuery withSort(List<String> sort) {
+    /** The order; by name when none. */
+    public SupplierQuery withSort(List<SortTerm<SupplierSort>> sort) {
         return new SupplierQuery(search, sort, page, size);
     }
 
-    public List<String> sort() {
+    public List<SortTerm<SupplierSort>> sort() {
         return sort;
     }
 
@@ -170,8 +169,7 @@ public final class SupplierQuery implements ApiAction<SupplierQuery.Outcome> {
 
         private final ActionParam<String> search = query("q", ParamType.STRING,
                 "The words to find, each in the name, the CNPJ or a contact, accents aside");
-        private final ActionParam<List<String>> sort = queryList("sort", ParamType.STRING,
-                "The order, each term field:asc or field:desc, the fields of SORT_FIELDS");
+        private final ActionParam<List<SortTerm<SupplierSort>>> sort = sortList("sort", SupplierSort.values(), 4, "The order; by name when none");
         private final ActionParam<Integer> page = query("page", ParamType.INT,
                 "The page, from 0; past the last, the last; 0 when absent").atLeast(0);
         private final ActionParam<Integer> size = query("size", ParamType.INT,

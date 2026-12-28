@@ -28,12 +28,36 @@ public final class SaleStructs {
     /** Who refunds a paid sale. */
     public static final Set<Profile> REFUNDERS = Set.of(Profile.MANAGER);
 
-    /** The fields the sales sort by. */
-    public static final List<String> SORT_FIELDS = List.of("id", "at", "total", "sellerName", "customerName",
-            "unitName",
-            "itemCount", "status");
 
     private SaleStructs() {
+    }
+
+    /** The fields a list of sales orders by: the criteria's fields of the same names. */
+    public enum SaleSort {
+
+        /** Its id. */
+        ID,
+
+        /** When it was made. */
+        AT,
+
+        /** Its total. */
+        TOTAL,
+
+        /** Its seller's name. */
+        SELLER_NAME,
+
+        /** Its customer's name. */
+        CUSTOMER_NAME,
+
+        /** Its unit's name. */
+        UNIT_NAME,
+
+        /** How many items it has. */
+        ITEM_COUNT,
+
+        /** Where it is. */
+        STATUS;
     }
 
     /** The days a list of sales covers, from today back. */

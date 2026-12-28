@@ -97,13 +97,13 @@ public class PetsTest {
 
         list.onSpecies.run("cat");
         list.onSize.run(AnimalSize.S);
-        assertEquals("pets-list?pe-species=cat&pe-size=S", address());
+        assertEquals("pets-list?pe-species=cat&pe-size=s", address());
         assertTrue(list.pets.get()
                 .stream()
                 .allMatch(pet -> "cat".equals(pet.speciesId) && pet.size == AnimalSize.S));
         var shown = list.pets.get();
         list.onView.run(PetLayout.GRID);
-        assertEquals("pets-list?pe-species=cat&pe-size=S&pe-view=grid", address());
+        assertEquals("pets-list?pe-species=cat&pe-size=s&pe-view=grid", address());
         assertSame("the same page: nothing loaded again", shown, list.pets.get());
 
         list.onClearFilters.run();

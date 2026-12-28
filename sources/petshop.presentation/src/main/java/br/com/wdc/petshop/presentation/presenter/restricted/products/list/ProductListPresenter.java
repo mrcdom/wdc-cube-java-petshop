@@ -7,11 +7,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import br.com.wdc.framework.commons.lang.SortTerm;
 import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
 import br.com.wdc.petshop.api.catalog.CatalogStructs;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductRow;
+import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductSort;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.StockFilter;
 import br.com.wdc.petshop.api.catalog.ProductFacetsGet;
 import br.com.wdc.petshop.api.catalog.ProductFacetsGet.ProductFacets;
@@ -250,7 +252,7 @@ public class ProductListPresenter extends AbstractCubePresenter<PetshopApplicati
     }
 
     /** A new order goes back to the first page. */
-    private void onSort(String terms) {
+    private void onSort(List<SortTerm<ProductSort>> terms) {
         var sort = ProductsKeys.sortOf(terms);
         var w = where();
         if (!sort.equals(w.sort())) {

@@ -62,7 +62,7 @@ public class CampaignsTest {
         assertEquals(4, list.units.get()
                 .size());
         list.onFilter.run(CampaignStatus.SENT);
-        assertEquals("campaigns?cm-status=SENT", address());
+        assertEquals("campaigns?cm-status=sent", address());
         assertTrue(list.rows.get()
                 .stream()
                 .allMatch(row -> row.status == CampaignStatus.SENT));

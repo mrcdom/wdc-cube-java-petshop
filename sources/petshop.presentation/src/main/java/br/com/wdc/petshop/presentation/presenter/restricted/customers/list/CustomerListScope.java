@@ -3,6 +3,7 @@ package br.com.wdc.petshop.presentation.presenter.restricted.customers.list;
 import java.util.List;
 import java.util.Objects;
 
+import br.com.wdc.framework.commons.lang.SortTerm;
 import br.com.wdc.framework.cube.ErrorProp;
 import br.com.wdc.framework.cube.Event;
 import br.com.wdc.framework.cube.EventOf;
@@ -10,6 +11,7 @@ import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
 import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerSituation;
+import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerSort;
 import br.com.wdc.petshop.i18n.Message;
 
 /**
@@ -37,7 +39,7 @@ public class CustomerListScope extends Scope {
     public final Prop<Integer> pageSize = prop(CustomerListPresenter.PAGE_SIZE);
 
     /** The order: {@code field:asc} or {@code field:desc} terms; empty: by name. */
-    public final Prop<List<String>> sort = prop(List.of());
+    public final Prop<List<SortTerm<CustomerSort>>> sort = prop(List.of());
 
     public final Prop<List<Row>> rows = prop(List.of());
 
@@ -68,7 +70,7 @@ public class CustomerListScope extends Scope {
     public final EventOf<Long> onUnit = eventOf(3, FormParam.asLong("p.unitId"));
 
     /** Sorts by the terms, comma-separated ({@code balance:desc,name:asc}), from the first page. */
-    public final EventOf<String> onSort = eventOf(4, FormParam.asString("p.sort"));
+    public final EventOf<List<SortTerm<CustomerSort>>> onSort = eventOf(4, FormParam.asSort("p.sort", CustomerSort.class));
 
     /** Goes to a page, from 1. */
     public final EventOf<Integer> onPage = eventOf(5, FormParam.asInt("p.page"));

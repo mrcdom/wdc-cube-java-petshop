@@ -9,10 +9,10 @@ import { Button, DataGrid, PageHeader, Pagination, Select, type GridColumn } fro
 import { formatDateTime, formatMoney } from "@root/format"
 import { t, tm } from "@root/i18n"
 import { type Draw, drawView } from "../../draw"
-import { gridSortOf, sortTextOf } from "../customers/CustomerListView"
 import { periodLabel } from "../../component/PeriodPickerView"
 import { methodLabel, methodsLabel, statusLabel } from "./labels"
 import Sel from "./sales-sel"
+import { SaleSort } from "@root/generated/contract/br/com/wdc/petshop/api/sale/SaleSort"
 
 const STATUSES: Record<string, string> = {
   DRAFT: Sel.statusDraft,
@@ -26,18 +26,17 @@ export type SalesEvents = Pick<SalesEmitter, "onSeller" | "onMethod" | "onSort" 
 const ALL = "*" as const
 
 /** The columns: a sortable one's id is the actions' field. */
-export const columns = (): GridColumn<Row>[] => [
-  { id: "id", header: t("sales.col.number"), sortable: true, align: "right", width: "80px", cell: (r) => r.id },
-  { id: "at", header: t("sales.col.date"), sortable: true, width: "150px", cell: (r) => formatDateTime(r.at) },
+export const columns = (): GridColumn<Row, SaleSort>[] => [
+  { id: "id", sortBy: SaleSort.ID, header: t("sales.col.number"), align: "right", width: "80px", cell: (r) => r.id },
+  { id: "at", sortBy: SaleSort.AT, header: t("sales.col.date"), width: "150px", cell: (r) => formatDateTime(r.at) },
   {
-    id: "customerName",
+    id: "customerName", sortBy: SaleSort.CUSTOMER_NAME,
     header: t("sales.col.customer"),
-    sortable: true,
     width: "minmax(180px, 2fr)",
     cell: (r) => <span>{r.customerName || "—"}</span>,
   },
-  { id: "sellerName", header: t("sales.col.seller"), sortable: true, width: "minmax(140px, 1fr)", cell: (r) => <span>{r.sellerName}</span> },
-  { id: "itemCount", header: t("sales.col.items"), sortable: true, align: "right", width: "80px", cell: (r) => r.itemCount },
+  { id: "sellerName", sortBy: SaleSort.SELLER_NAME, header: t("sales.col.seller"), width: "minmax(140px, 1fr)", cell: (r) => <span>{r.sellerName}</span> },
+  { id: "itemCount", sortBy: SaleSort.ITEM_COUNT, header: t("sales.col.items"), align: "right", width: "80px", cell: (r) => r.itemCount },
   {
     id: "methods",
     header: t("sales.col.payment"),
@@ -45,13 +44,12 @@ export const columns = (): GridColumn<Row>[] => [
     cell: (r) => <span>{methodsLabel(r.methods, r.installments ?? 1)}</span>,
   },
   {
-    id: "status",
+    id: "status", sortBy: SaleSort.STATUS,
     header: t("sales.col.status"),
-    sortable: true,
     width: "110px",
     cell: (r) => <strong class={STATUSES[r.status ?? ""]}>{statusLabel(r.status)}</strong>,
   },
-  { id: "total", header: t("sales.col.total"), sortable: true, align: "right", width: "120px", cell: (r) => formatMoney(r.total) },
+  { id: "total", sortBy: SaleSort.TOTAL, header: t("sales.col.total"), align: "right", width: "120px", cell: (r) => formatMoney(r.total) },
 ]
 
 export function SalesScreen(props: {
@@ -118,8 +116,8 @@ export function SalesScreen(props: {
         columns={columns()}
         rows={s.rows ?? []}
         rowKey={(row) => row.id ?? 0}
-        sort={gridSortOf(s.sort)}
-        onSort={(sort) => send.onSort(sortTextOf(sort))}
+        sort={s.sort}
+        onSort={(sort) => send.onSort(sort)}
         onRowClick={(row) => send.onOpen(row.id ?? 0)}
         loading={s.loading}
         error={s.error ? tm(s.error.message) : undefined}

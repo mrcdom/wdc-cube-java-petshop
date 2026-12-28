@@ -5,6 +5,7 @@ import type { CategoryOption } from "./CategoryOption"
 import type { TagOption } from "./TagOption"
 import type { StockCount } from "./StockCount"
 import type { PriceBucket } from "./PriceBucket"
+import type { ProductSort } from "../../../../br/com/wdc/petshop/api/catalog/ProductSort"
 import type { Row } from "./Row"
 import type { ScopeError } from "../../../../br/com/wdc/framework/cube/ScopeError"
 
@@ -29,7 +30,7 @@ export type ProductListState = {
   page?: number
   pageSize?: number
   pageSizes?: number[]
-  sort?: string[]
+  sort?: Array<{ field: ProductSort; descending: boolean }>
   rows?: Row[]
   total?: number
   unitName?: string
@@ -89,9 +90,9 @@ export class ProductListEmitter {
     bridge.submit(vsid, 7)
   }
 
-  readonly onSort = (sort: string): void => {
+  readonly onSort = (sort: Array<{ field: ProductSort; descending: boolean }>): void => {
     const { vsid } = this.view
-    bridge.setFormField(vsid, "p.sort", sort)
+    bridge.setFormField(vsid, "p.sort", sort.map((t) => (t.descending ? t.field + ":desc" : t.field)).join(","))
     bridge.submit(vsid, 8)
   }
 

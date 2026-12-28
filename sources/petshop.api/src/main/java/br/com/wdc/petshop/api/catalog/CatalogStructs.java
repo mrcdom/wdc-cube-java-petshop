@@ -27,6 +27,37 @@ public final class CatalogStructs {
     /** The largest price or cost, in cents. */
     public static final int MAX_PRICE = 10_000_000;
 
+    /** The fields a list of products orders by: the criteria's fields of the same names. */
+    public enum ProductSort {
+
+        /** Its id. */
+        ID,
+
+        /** Its SKU. */
+        SKU,
+
+        /** Its name. */
+        NAME,
+
+        /** Its category's name. */
+        CATEGORY_NAME,
+
+        /** Its price. */
+        PRICE,
+
+        /** Its cost. */
+        COST,
+
+        /** Its stock. */
+        STOCK,
+
+        /** Its supplier's name. */
+        SUPPLIER_NAME,
+
+        /** Whether it is on sale. */
+        ACTIVE;
+    }
+
     /** The products a list keeps by their stock. */
     @Schema(description = "The products a list keeps by their stock")
     public enum StockFilter {

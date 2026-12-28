@@ -3,7 +3,6 @@ package br.com.wdc.petshop.presentation.presenter.restricted.customers.detail;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.CubePlace;
 import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerRow;
-import br.com.wdc.petshop.presentation.Coded;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.customers.CustomersKeys;
 
@@ -52,11 +51,11 @@ public class CustomerDetailKeys extends CustomersKeys {
 
     /** The tab on show; the first when the address names none. */
     public CustomerDetailTab tab() {
-        return Coded.of(CustomerDetailTab.class, intent().getParameterAsString(P.TAB, null), CustomerDetailTab.DATA);
+        return intent().getParameterAsEnum(P.TAB, CustomerDetailTab.class, CustomerDetailTab.DATA);
     }
 
     public CustomerDetailKeys withTab(CustomerDetailTab tab) {
-        intent().setParameter(P.TAB, Coded.inAddress(tab, CustomerDetailTab.DATA));
+        intent().setParameter(P.TAB, tab == CustomerDetailTab.DATA ? null : tab);
         return this;
     }
 

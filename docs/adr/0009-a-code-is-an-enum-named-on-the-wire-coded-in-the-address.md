@@ -68,3 +68,27 @@ Two places still carry a code outside the wire, and must keep reading what they 
   `days7`, and `medical_notes`, written by the rule, only by chance stays the same.
 - **One enum for the domain and the contract.** Fewer types, but the contract's vocabulary already differs from the
   domain's (the stock filter's `ALERT`), and the contract would depend on the domain.
+
+## Addendum (2026-12-28): the framework settles the address, and the orders (its ADRs 0124, 0125)
+
+The pet shop asked the framework for what this record answered locally (FR-31, FR-32), and follows what it settled:
+
+- **An enum in the address goes by its code, the name in lower camel case** (`PET_COUNT` → `petCount`), the
+  contract's enums included. The framework's `Coded` (`br.com.wdc.framework.commons.lang.Coded`, `code()` alone)
+  gives other codes. The pet shop's `Coded` went, and with it `Coded.inAddress` and `RootKeys.codeOf`: a key reads
+  with `intent().getParameterAsEnum(name, Type.class, byDefault)` and writes `intent().setParameter(name, constant)`,
+  `null` for the default. Only `PetTab` (`medical_notes`) and `Period` (`7d`) keep codes of their own; the others'
+  were the rule's already.
+  - A contract's enum was written by its name (`?cl-situation=DEBTOR`); it is now `debtor`. An address kept from
+    before reads that parameter as none.
+- **A list's order is typed terms** (`SortTerm<F>`, the framework's, in place of the pet shop's own):
+  - an enum of the fields per list in the contract (`CustomerStructs.CustomerSort`...), of the same names as the
+    criteria's `Field`, read by `sortList` (an unknown field is refused before the implementation), and mapped with
+    `SortTerm.as`, with no `switch`; `SortFieldsTest` maps each constant of each list;
+  - the scopes and the events carry the terms (`FormParam.asSort`), and the views' grid takes and hands back the
+    contract's `{ field, descending }`, each column naming the field it orders by (`sortBy`);
+  - the address holds them by code (`balance:desc,name`), as before: `getParameterAsSort`, `setSortParameter`;
+  - the stock's order, the screen's own, is the presentation's `StockSort`.
+- **The languages are the catalog's enum,** `PetshopMessages.Language`: the ambient's, and the switches over the
+  translated columns and the collations.
+

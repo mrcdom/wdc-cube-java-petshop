@@ -13,9 +13,11 @@ import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.JsonCodec;
 import br.com.wdc.framework.api.ParamType;
+import br.com.wdc.framework.commons.lang.SortTerm;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductRow;
+import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductSort;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.StockFilter;
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -31,10 +33,6 @@ public final class ProductQuery implements ApiAction<ProductQuery.Outcome> {
     /** The most rows a page has. */
     public static final int MAX_SIZE = 100;
 
-    /** The fields the list sorts by. */
-    public static final List<String> SORT_FIELDS = List.of("id", "sku", "name", "categoryName", "price", "cost",
-            "stock",
-            "supplierName", "active");
 
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
@@ -61,7 +59,7 @@ public final class ProductQuery implements ApiAction<ProductQuery.Outcome> {
 
     private final String sku;
 
-    private final List<String> sort;
+    private final List<SortTerm<ProductSort>> sort;
 
     private final Integer page;
 
@@ -73,7 +71,7 @@ public final class ProductQuery implements ApiAction<ProductQuery.Outcome> {
 
     private ProductQuery(String search, Long unitId, Long categoryId, List<String> tags, Integer priceMin,
             Integer priceMax, StockFilter stock, Boolean active, Long supplierId, String name, String sku,
-                    List<String> sort, Integer page, Integer size) {
+                    List<SortTerm<ProductSort>> sort, Integer page, Integer size) {
         this.search = search;
         this.unitId = unitId;
         this.categoryId = categoryId;
@@ -200,13 +198,13 @@ public final class ProductQuery implements ApiAction<ProductQuery.Outcome> {
         return sku;
     }
 
-    /** The order, each term field:asc or field:desc, the fields of SORT_FIELDS. */
-    public ProductQuery withSort(List<String> sort) {
+    /** The order; by name when none. */
+    public ProductQuery withSort(List<SortTerm<ProductSort>> sort) {
         return new ProductQuery(search, unitId, categoryId, tags, priceMin, priceMax, stock, active, supplierId, name,
                 sku, sort, page, size);
     }
 
-    public List<String> sort() {
+    public List<SortTerm<ProductSort>> sort() {
         return sort;
     }
 
@@ -327,8 +325,7 @@ public final class ProductQuery implements ApiAction<ProductQuery.Outcome> {
         private final ActionParam<String> name = query("name", ParamType.STRING,
                 "Only the products of exactly this name, as it reads in the request's language");
         private final ActionParam<String> sku = query("sku", ParamType.STRING, "Only the product of exactly this SKU");
-        private final ActionParam<List<String>> sort = queryList("sort", ParamType.STRING,
-                "The order, each term field:asc or field:desc, the fields of SORT_FIELDS");
+        private final ActionParam<List<SortTerm<ProductSort>>> sort = sortList("sort", ProductSort.values(), 4, "The order; by name when none");
         private final ActionParam<Integer> page = query("page", ParamType.INT,
                 "The page, from 0; past the last, the last; 0 when absent").atLeast(0);
         private final ActionParam<Integer> size = query("size", ParamType.INT,

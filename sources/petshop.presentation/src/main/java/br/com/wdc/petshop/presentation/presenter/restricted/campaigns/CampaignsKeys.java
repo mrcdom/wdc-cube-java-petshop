@@ -39,11 +39,11 @@ public class CampaignsKeys extends RestrictedKeys {
 
     /** One of {@link #STATUSES}; {@code null}: every one. */
     public CampaignStatus status() {
-        return codeOf(CampaignStatus.class, intent().getParameterAsString(P.STATUS, null));
+        return intent().getParameterAsEnum(P.STATUS, CampaignStatus.class, null);
     }
 
     public CampaignsKeys withStatus(CampaignStatus status) {
-        intent().setParameter(P.STATUS, status == null ? null : status.name());
+        intent().setParameter(P.STATUS, status);
         return this;
     }
 

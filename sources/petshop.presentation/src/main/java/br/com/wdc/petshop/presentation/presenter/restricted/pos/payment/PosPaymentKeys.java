@@ -27,11 +27,11 @@ public class PosPaymentKeys extends PosKeys {
 
     /** One of the payment methods; {@code null}: none chosen. */
     public PaymentMethod method() {
-        return codeOf(PaymentMethod.class, intent().getParameterAsString(P.METHOD, null));
+        return intent().getParameterAsEnum(P.METHOD, PaymentMethod.class, null);
     }
 
     public PosPaymentKeys withMethod(PaymentMethod method) {
-        intent().setParameter(P.METHOD, method == null ? null : method.name());
+        intent().setParameter(P.METHOD, method);
         return this;
     }
 }

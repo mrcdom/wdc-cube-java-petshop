@@ -2,16 +2,16 @@ package br.com.wdc.petshop.api.impl.sale;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
-import java.util.ArrayList;
 import java.util.List;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
+import br.com.wdc.framework.commons.lang.SortTerm;
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
 import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.impl.UserUnits;
 import br.com.wdc.petshop.api.sale.SaleStructs;
-import br.com.wdc.petshop.domain.SortTerm;
+import br.com.wdc.petshop.api.sale.SaleStructs.SaleSort;
 import br.com.wdc.petshop.domain.sale.PaymentMethod;
 import br.com.wdc.petshop.domain.sale.SaleCriteria;
 import br.com.wdc.petshop.domain.sale.SaleRepository;
@@ -27,11 +27,10 @@ final class AuxSaleFilters {
     }
 
     /** The most terms an order takes. */
-    static final int MAX_SORT_TERMS = 4;
 
     /** The filters of a query, as its actions give them. */
     record Filters(Long unitId, SaleStructs.SalePeriod period, String from, String to, Long sellerId, SaleStructs.PaymentMethod method, SaleStructs.SaleStatus status,
-            Long customerId, String search, List<String> sort) {
+            Long customerId, String search, List<SortTerm<SaleSort>> sort) {
     }
 
     /** The sales of the filters, the search aside, of every status but the one asked ({@code null}: every one). */
@@ -102,34 +101,10 @@ final class AuxSaleFilters {
                 .sum();
     }
 
-
-    /** The order of the request; the most recent first when none. An unknown field is an invalid input. */
-    static List<SortTerm<SaleCriteria.Field>> orderOf(List<String> sort) {
-        var terms = new ArrayList<SortTerm<SaleCriteria.Field>>();
-        for (var term : sort == null ? List.<String>of() : sort) {
-            var parts = term.split(":", -1);
-            var direction = parts.length > 1 ? parts[1] : "asc";
-            if (!SaleStructs.SORT_FIELDS.contains(parts[0]) || !(direction.equals("asc") || direction.equals(
-                    "desc"))) {
-                throw new InvalidRequestException("sort: field:asc or field:desc, the field one of "
-                        + SaleStructs.SORT_FIELDS);
-            }
-            var field = switch (parts[0]) {
-            case "id" -> SaleCriteria.Field.ID;
-            case "total" -> SaleCriteria.Field.TOTAL;
-            case "sellerName" -> SaleCriteria.Field.SELLER_NAME;
-            case "customerName" -> SaleCriteria.Field.CUSTOMER_NAME;
-            case "unitName" -> SaleCriteria.Field.UNIT_NAME;
-            case "itemCount" -> SaleCriteria.Field.ITEM_COUNT;
-            case "status" -> SaleCriteria.Field.STATUS;
-            default -> SaleCriteria.Field.AT;
-            };
-            terms.add(direction.equals("desc") ? SortTerm.desc(field) : SortTerm.asc(field));
-        }
-        if (terms.size() > MAX_SORT_TERMS) {
-            throw new InvalidRequestException("sort: at most " + MAX_SORT_TERMS + " terms");
-        }
-        return terms.isEmpty() ? List.of(SortTerm.desc(SaleCriteria.Field.AT)) : terms;
+    /** The order asked, the newest first when none: the contract refused a term that does not read. */
+    static List<SortTerm<SaleCriteria.Field>> orderOf(List<SortTerm<SaleSort>> sort) {
+        var order = SortTerm.as(sort, SaleCriteria.Field.class);
+        return order.isEmpty() ? List.of(SortTerm.desc(SaleCriteria.Field.AT)) : order;
     }
 
     private static LocalDate day(String text, String name) {

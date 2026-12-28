@@ -1982,10 +1982,12 @@
         }, {
           "name" : "sort",
           "in" : "query",
-          "description" : "The order, each term field:asc or field:desc, the fields of SORT_FIELDS; by name when none",
+          "description" : "The order; by name when none",
           "schema" : {
+            "maxItems" : 4,
             "type" : "array",
             "items" : {
+              "pattern" : "^(ID|NAME|CPF|CREATED_AT|BALANCE|PET_COUNT|UNIT_NAME|SITUATION)(:(asc|desc))?$",
               "type" : "string"
             }
           }
@@ -2990,10 +2992,12 @@
         }, {
           "name" : "sort",
           "in" : "query",
-          "description" : "The order, each term field:asc or field:desc, the fields of SORT_FIELDS; by name when none",
+          "description" : "The order; by name when none",
           "schema" : {
+            "maxItems" : 4,
             "type" : "array",
             "items" : {
+              "pattern" : "^(ID|NAME|CUSTOMER_NAME|SPECIES_NAME|BREED_NAME|BIRTH|SIZE)(:(asc|desc))?$",
               "type" : "string"
             }
           }
@@ -4430,10 +4434,12 @@
         }, {
           "name" : "sort",
           "in" : "query",
-          "description" : "The order, each term field:asc or field:desc, the fields of SORT_FIELDS",
+          "description" : "The order; by name when none",
           "schema" : {
+            "maxItems" : 4,
             "type" : "array",
             "items" : {
+              "pattern" : "^(ID|SKU|NAME|CATEGORY_NAME|PRICE|COST|STOCK|SUPPLIER_NAME|ACTIVE)(:(asc|desc))?$",
               "type" : "string"
             }
           }
@@ -6114,10 +6120,12 @@
         }, {
           "name" : "sort",
           "in" : "query",
-          "description" : "The order, each term field:asc or field:desc of SORT_FIELDS; newest first when none",
+          "description" : "The order; the newest first when none",
           "schema" : {
+            "maxItems" : 4,
             "type" : "array",
             "items" : {
+              "pattern" : "^(ID|AT|TOTAL|SELLER_NAME|CUSTOMER_NAME|UNIT_NAME|ITEM_COUNT|STATUS)(:(asc|desc))?$",
               "type" : "string"
             }
           }
@@ -6395,10 +6403,12 @@
         }, {
           "name" : "sort",
           "in" : "query",
-          "description" : "The order, each term field:asc or field:desc of SORT_FIELDS; newest first when none",
+          "description" : "The order; the newest first when none",
           "schema" : {
+            "maxItems" : 4,
             "type" : "array",
             "items" : {
+              "pattern" : "^(ID|AT|TOTAL|SELLER_NAME|CUSTOMER_NAME|UNIT_NAME|ITEM_COUNT|STATUS)(:(asc|desc))?$",
               "type" : "string"
             }
           }
@@ -8176,10 +8186,12 @@
         }, {
           "name" : "sort",
           "in" : "query",
-          "description" : "The order, each term field:asc or field:desc, the fields of SORT_FIELDS",
+          "description" : "The order; by name when none",
           "schema" : {
+            "maxItems" : 4,
             "type" : "array",
             "items" : {
+              "pattern" : "^(ID|NAME|CNPJ|LEAD_DAYS|PRODUCT_COUNT|OPEN_ORDERS)(:(asc|desc))?$",
               "type" : "string"
             }
           }

@@ -2,6 +2,8 @@ package br.com.wdc.petshop.presentation.presenter.restricted.products;
 
 import java.util.List;
 
+import br.com.wdc.framework.commons.lang.SortTerm;
+import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductSort;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.StockFilter;
 
 /**
@@ -10,7 +12,7 @@ import br.com.wdc.petshop.api.catalog.CatalogStructs.StockFilter;
  * from 1, its size and the order (empty: by name).
  */
 public record ProductsWhere(String search, String name, String sku, Long category, List<String> tags, Integer priceMin,
-        Integer priceMax, StockFilter stock, int page, int size, List<String> sort) {
+        Integer priceMax, StockFilter stock, int page, int size, List<SortTerm<ProductSort>> sort) {
 
     /** No filter: the first page of every product, by name. */
     public static final ProductsWhere NONE = new ProductsWhere(null, null, null, null, List.of(), null, null, null, 1,

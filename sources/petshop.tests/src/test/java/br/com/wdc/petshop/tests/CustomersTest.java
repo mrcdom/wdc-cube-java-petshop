@@ -9,9 +9,11 @@ import static org.junit.Assert.assertTrue;
 
 import java.util.List;
 
+import br.com.wdc.framework.commons.lang.SortTerm;
 import br.com.wdc.framework.cube.UndoProbe;
 import br.com.wdc.petshop.api.customer.CustomerQuery;
 import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerSituation;
+import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerSort;
 import br.com.wdc.petshop.presentation.presenter.account.signin.SignInScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.customers.detail.CustomerDetailKeys;
@@ -96,7 +98,7 @@ public class CustomersTest {
         new CustomerListKeys(this.app).flip();
         var list = list();
         list.onSituation.run(CustomerSituation.DEBTOR);
-        assertEquals("customers-list?cl-situation=DEBTOR", address());
+        assertEquals("customers-list?cl-situation=debtor", address());
         assertTrue(list.rows.get()
                 .stream()
                 .allMatch(row -> row.situation == CustomerSituation.DEBTOR));
@@ -108,16 +110,16 @@ public class CustomersTest {
                 .orElseThrow().count);
 
         list.onSituation.run(null);
-        list.onSort.run("balance:asc,bogus:asc");
-        assertEquals("the unknown term is dropped", List.of("balance:asc"), list.sort.get());
+        list.onSort.run(List.of(SortTerm.asc(CustomerSort.BALANCE), SortTerm.desc(CustomerSort.BALANCE)));
+        assertEquals("a field once", List.of(SortTerm.asc(CustomerSort.BALANCE)), list.sort.get());
         var rows = list.rows.get();
         for (var i = 1; i < rows.size(); i++) {
             assertTrue(rows.get(i - 1).balance <= rows.get(i).balance);
         }
         list.onPage.run(3);
         assertEquals(Integer.valueOf(3), list.page.get());
-        assertEquals("customers-list?cl-page=3&cl-sort=balance%3Aasc", address());
-        list.onSort.run("name:desc");
+        assertEquals("customers-list?cl-page=3&cl-sort=balance", address());
+        list.onSort.run(List.of(SortTerm.desc(CustomerSort.NAME)));
         assertEquals("a new order, from the first page", Integer.valueOf(1), list.page.get());
 
         list.onSearch.run("  silva ");
@@ -128,7 +130,7 @@ public class CustomersTest {
                         .contains("silva") || row.email.contains("silva")));
         list.onClearFilters.run();
         assertEquals("", list.search.get());
-        assertEquals("the order stays", List.of("name:desc"), list.sort.get());
+        assertEquals("the order stays", List.of(SortTerm.desc(CustomerSort.NAME)), list.sort.get());
 
         this.app.flip("customers-list?cl-unit=2&cl-page=2&cl-sort=petCount:desc");
         list = list();
@@ -142,11 +144,11 @@ public class CustomersTest {
     @Test
     public void aPagePastTheLast_isSetRight_inPlace() {
         signIn("ana");
-        this.app.flip("customers-list?cl-situation=DEBTOR&cl-page=9999");
+        this.app.flip("customers-list?cl-situation=debtor&cl-page=9999");
         var list = list();
         var last = (list.total.get() + CustomerListPresenter.PAGE_SIZE - 1) / CustomerListPresenter.PAGE_SIZE;
         assertEquals(Integer.valueOf(last), list.page.get());
-        assertEquals("customers-list?cl-situation=DEBTOR&cl-page=" + last, address());
+        assertEquals("customers-list?cl-situation=debtor&cl-page=" + last, address());
     }
 
     // :: The record
@@ -154,7 +156,7 @@ public class CustomersTest {
     @Test
     public void aRow_opensItsRecord_atOnce_andBack_findsTheListAsItWas() {
         signIn("bruno");
-        this.app.flip("customers-list?cl-situation=ACTIVE&cl-page=2");
+        this.app.flip("customers-list?cl-situation=active&cl-page=2");
         var row = list().rows.get()
                 .get(3);
         var entries = this.app.host.history()
@@ -163,7 +165,7 @@ public class CustomersTest {
 
         list().onOpen.run(row.id);
         assertSame(CustomerDetailKeys.PLACE, this.app.lastPlace());
-        assertEquals("customers-detail?cl-situation=ACTIVE&cl-page=2&cf-customer=" + row.id, address());
+        assertEquals("customers-detail?cl-situation=active&cl-page=2&cf-customer=" + row.id, address());
         var detail = detail();
         assertEquals(row.name, detail.card.get().name);
         assertEquals(CustomerDetailTab.DATA, detail.tab.get());
@@ -173,7 +175,7 @@ public class CustomersTest {
         assertTrue(detail.canDelete.get());
 
         detail.onSelectTab.run(CustomerDetailTab.PETS);
-        assertEquals("customers-detail?cl-situation=ACTIVE&cl-page=2&cf-customer=" + row.id + "&cf-tab=pets",
+        assertEquals("customers-detail?cl-situation=active&cl-page=2&cf-customer=" + row.id + "&cf-tab=pets",
                 address());
         assertEquals("a tab makes no entry of its own", entries + 1, this.app.host.history()
                 .entries()
@@ -190,7 +192,7 @@ public class CustomersTest {
 
         detail.onBack.run();
         assertSame(CustomerListKeys.PLACE, this.app.lastPlace());
-        assertEquals("customers-list?cl-situation=ACTIVE&cl-page=2", address());
+        assertEquals("customers-list?cl-situation=active&cl-page=2", address());
         assertEquals(Integer.valueOf(2), list().page.get());
     }
 
@@ -246,7 +248,7 @@ public class CustomersTest {
     @Test
     public void aNewCustomer_isRegisteredInADialog_andTheirRecordOpensOnThePets() {
         signIn("bruno");
-        this.app.flip("customers-list?cl-situation=INACTIVE");
+        this.app.flip("customers-list?cl-situation=inactive");
         var listEntry = this.app.host.history()
                 .currentIndex();
         var list = list();
@@ -260,7 +262,7 @@ public class CustomersTest {
 
         dialog.onClose.run();
         assertNull(this.app.getRootScope().modal.get());
-        assertEquals("customers-list?cl-situation=INACTIVE", address());
+        assertEquals("customers-list?cl-situation=inactive", address());
 
         list.onNew.run();
         dialog = (CustomerNewScope) this.app.getRootScope().modal.get();
@@ -304,7 +306,7 @@ public class CustomersTest {
         assertNull(this.app.getRootScope().modal.get());
         assertEquals("the record's entries are gone: back on the list's own", listEntry, this.app.host.history()
                 .currentIndex());
-        assertEquals("customers-list?cl-situation=INACTIVE", address());
+        assertEquals("customers-list?cl-situation=inactive", address());
         assertTrue(list().rows.get()
                 .stream()
                 .noneMatch(row -> row.name.equals("Registrada Agora")));
@@ -314,7 +316,7 @@ public class CustomersTest {
     public void aCustomerWithVisits_isNotDeleted_andTheDialogSaysWhy() {
         signIn("ana");
         var withPets = this.app.actions()
-                .run(new CustomerQuery().withSort(List.of("petCount:desc"))
+                .run(new CustomerQuery().withSort(List.of(SortTerm.desc(CustomerSort.PET_COUNT)))
                         .withSize(1))
                 .page()
                 .items()
@@ -334,7 +336,7 @@ public class CustomersTest {
     public void theTrips_areUndoable() {
         var probe = UndoProbe.install(this.app);
         signIn("ana");
-        this.app.flip("customers-list?cl-situation=DEBTOR");
+        this.app.flip("customers-list?cl-situation=debtor");
         list().onOpen.run(list().rows.get()
                 .get(0).id);
         detail().onSelectTab.run(CustomerDetailTab.HISTORY);

@@ -138,7 +138,7 @@ public class PosCashTest {
         assertEquals(pos.total.get(), payment.total.get());
         assertNotNull("no method yet", payment.blocker.get());
         payment.onMethod.run(PaymentMethod.CASH);
-        assertEquals("pos-payment?pv-sale=" + saleId + "&pg-method=CASH", address());
+        assertEquals("pos-payment?pv-sale=" + saleId + "&pg-method=cash", address());
         payment.onSyncReceived.run("1,00");
         assertFalse("less than the total", payment.canConfirm.get());
         payment.onSyncReceived.run("100000,00");

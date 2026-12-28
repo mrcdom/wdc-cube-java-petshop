@@ -16,6 +16,7 @@ import br.com.wdc.framework.api.ActionRunner;
 import br.com.wdc.framework.api.Api;
 import br.com.wdc.framework.api.ApiError;
 import br.com.wdc.framework.api.ApiException;
+import br.com.wdc.framework.commons.lang.SortTerm;
 import br.com.wdc.petshop.api.customer.CustomerCreate;
 import br.com.wdc.petshop.api.customer.CustomerDelete;
 import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerFields;
@@ -39,6 +40,7 @@ import br.com.wdc.petshop.api.pet.PetStructs;
 import br.com.wdc.petshop.api.pet.PetStructs.AnimalSize;
 import br.com.wdc.petshop.api.pet.PetStructs.PetFields;
 import br.com.wdc.petshop.api.pet.PetStructs.PetRow;
+import br.com.wdc.petshop.api.pet.PetStructs.PetSort;
 import br.com.wdc.petshop.api.pet.PetStructs.Sex;
 import br.com.wdc.petshop.api.pet.PetStructs.VaccineFields;
 import br.com.wdc.petshop.api.pet.PetStructs.Weighing;
@@ -127,13 +129,13 @@ public class PetActionsTest {
                 .stream()
                 .allMatch(pet -> "cat".equals(pet.speciesId()) && pet.size() == AnimalSize.S));
 
-        var bySize = actions.run(new PetQuery().withSort(List.of("size:desc", "name:asc"))
+        var bySize = actions.run(new PetQuery().withSort(List.of(SortTerm.desc(PetSort.SIZE), SortTerm.asc(PetSort.NAME)))
                 .withSize(5))
                 .page()
                 .items();
         assertEquals("the largest first", AnimalSize.XL, bySize.get(0)
                 .size());
-        var byBirth = actions.run(new PetQuery().withSort(List.of("birth:asc"))
+        var byBirth = actions.run(new PetQuery().withSort(List.of(SortTerm.asc(PetSort.BIRTH)))
                 .withSize(30))
                 .page()
                 .items();
@@ -160,7 +162,6 @@ public class PetActionsTest {
         assertTrue(found.stream()
                 .anyMatch(pet -> pet.id()
                         .equals(first.id())));
-        assertFails(Api.Error.INVALID_INPUT, () -> actions.run(new PetQuery().withSort(List.of("coat:asc"))));
     }
 
     @Test

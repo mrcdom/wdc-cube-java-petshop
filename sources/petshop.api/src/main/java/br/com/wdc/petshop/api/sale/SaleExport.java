@@ -13,10 +13,12 @@ import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.JsonCodec;
 import br.com.wdc.framework.api.ParamType;
+import br.com.wdc.framework.commons.lang.SortTerm;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import br.com.wdc.petshop.api.sale.SaleStructs.PaymentMethod;
 import br.com.wdc.petshop.api.sale.SaleStructs.SalePeriod;
+import br.com.wdc.petshop.api.sale.SaleStructs.SaleSort;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleStatus;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleSummary;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -48,14 +50,14 @@ public final class SaleExport implements ApiAction<SaleExport.Outcome> {
 
     private final String search;
 
-    private final List<String> sort;
+    private final List<SortTerm<SaleSort>> sort;
 
     public SaleExport() {
         this(null, null, null, null, null, null, null, null, null, null);
     }
 
     private SaleExport(Long unitId, SalePeriod period, String from, String to, Long sellerId, PaymentMethod method,
-            SaleStatus status, Long customerId, String search, List<String> sort) {
+            SaleStatus status, Long customerId, String search, List<SortTerm<SaleSort>> sort) {
         this.unitId = unitId;
         this.period = period;
         this.from = from;
@@ -149,12 +151,12 @@ public final class SaleExport implements ApiAction<SaleExport.Outcome> {
         return search;
     }
 
-    /** The order, each term field:asc or field:desc of SORT_FIELDS; newest first when none. */
-    public SaleExport withSort(List<String> sort) {
+    /** The order; the newest first when none. */
+    public SaleExport withSort(List<SortTerm<SaleSort>> sort) {
         return new SaleExport(unitId, period, from, to, sellerId, method, status, customerId, search, sort);
     }
 
-    public List<String> sort() {
+    public List<SortTerm<SaleSort>> sort() {
         return sort;
     }
 
@@ -243,8 +245,7 @@ public final class SaleExport implements ApiAction<SaleExport.Outcome> {
                 "Only the customer's").atLeast(1);
         private final ActionParam<String> search = query("q", ParamType.STRING,
                 "The words to find, each in the number, the customer's or the seller's name");
-        private final ActionParam<List<String>> sort = queryList("sort", ParamType.STRING,
-                "The order, each term field:asc or field:desc of SORT_FIELDS; newest first when none");
+        private final ActionParam<List<SortTerm<SaleSort>>> sort = sortList("sort", SaleSort.values(), 4, "The order; the newest first when none");
 
         private Contract() {
             super(HttpMethod.GET, "/sales/export", "sale",

@@ -27,6 +27,34 @@ public final class CustomerStructs {
     private CustomerStructs() {
     }
 
+    /** The fields a list of customers orders by: the criteria's fields of the same names. */
+    public enum CustomerSort {
+
+        /** Their id. */
+        ID,
+
+        /** Their name. */
+        NAME,
+
+        /** Their CPF. */
+        CPF,
+
+        /** When they were registered. */
+        CREATED_AT,
+
+        /** Their balance. */
+        BALANCE,
+
+        /** How many pets they have. */
+        PET_COUNT,
+
+        /** Their unit's name. */
+        UNIT_NAME,
+
+        /** Where they stand. */
+        SITUATION;
+    }
+
     /** Where a customer stands on a day. */
     @Schema(description = "Where a customer stands on a day")
     public enum CustomerSituation {

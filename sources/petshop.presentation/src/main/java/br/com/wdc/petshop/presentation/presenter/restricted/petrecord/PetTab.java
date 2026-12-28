@@ -1,6 +1,6 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.petrecord;
 
-import br.com.wdc.petshop.presentation.Coded;
+import br.com.wdc.framework.commons.lang.Coded;
 
 /** A pet record's tabs, in the bar's order; the first, the default, stays out of the address. */
 public enum PetTab implements Coded {

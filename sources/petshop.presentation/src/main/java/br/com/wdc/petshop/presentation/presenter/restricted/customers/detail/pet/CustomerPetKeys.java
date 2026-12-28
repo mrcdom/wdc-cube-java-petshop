@@ -47,12 +47,12 @@ public class CustomerPetKeys extends CustomerDetailKeys implements PetRecordKeys
 
     @Override
     public PetTab recordTab() {
-        return PetRecordKeys.tabOf(intent().getParameterAsString(P.TAB, null));
+        return intent().getParameterAsEnum(P.TAB, PetTab.class, PetTab.SUMMARY);
     }
 
     @Override
     public CustomerPetKeys withRecordTab(PetTab tab) {
-        intent().setParameter(P.TAB, PetRecordKeys.tabInAddress(tab));
+        intent().setParameter(P.TAB, tab == PetTab.SUMMARY ? null : tab);
         return this;
     }
 

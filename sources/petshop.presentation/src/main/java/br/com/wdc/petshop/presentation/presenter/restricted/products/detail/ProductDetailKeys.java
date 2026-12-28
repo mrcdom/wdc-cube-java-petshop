@@ -3,7 +3,6 @@ package br.com.wdc.petshop.presentation.presenter.restricted.products.detail;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.CubePlace;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductRow;
-import br.com.wdc.petshop.presentation.Coded;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.ProductsKeys;
 
@@ -45,11 +44,11 @@ public class ProductDetailKeys extends ProductsKeys {
 
     /** The tab on show; the first when the address names none. */
     public ProductDetailTab tab() {
-        return Coded.of(ProductDetailTab.class, intent().getParameterAsString(P.TAB, null), ProductDetailTab.DATA);
+        return intent().getParameterAsEnum(P.TAB, ProductDetailTab.class, ProductDetailTab.DATA);
     }
 
     public ProductDetailKeys withTab(ProductDetailTab tab) {
-        intent().setParameter(P.TAB, Coded.inAddress(tab, ProductDetailTab.DATA));
+        intent().setParameter(P.TAB, tab == ProductDetailTab.DATA ? null : tab);
         return this;
     }
 
