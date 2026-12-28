@@ -255,6 +255,7 @@ export type MessageKey =
   | "campaigns.editor.unit"
   | "campaigns.list.count"
   | "campaigns.list.empty"
+  | "campaigns.list.loadFailed"
   | "campaigns.list.loading"
   | "campaigns.list.newCampaign"
   | "campaigns.list.pendingAudience"
@@ -1958,6 +1959,7 @@ const TEXTS: Partial<Record<Language, Record<string, string>>> = {
     "campaigns.editor.unit": "Store",
     "campaigns.list.count": "{count, plural, one {1 campaign} other {# campaigns}}",
     "campaigns.list.empty": "No campaigns with this status.",
+    "campaigns.list.loadFailed": "Could not load the campaigns.",
     "campaigns.list.loading": "Loading…",
     "campaigns.list.newCampaign": "New campaign",
     "campaigns.list.pendingAudience": "audience calculated when scheduling",

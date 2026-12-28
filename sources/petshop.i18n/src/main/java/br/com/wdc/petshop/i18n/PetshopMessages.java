@@ -265,6 +265,7 @@ public final class PetshopMessages {
     public static final String CAMPAIGNS_EDITOR_UNIT = "campaigns.editor.unit";
     public static final String CAMPAIGNS_LIST_COUNT = "campaigns.list.count";
     public static final String CAMPAIGNS_LIST_EMPTY = "campaigns.list.empty";
+    public static final String CAMPAIGNS_LIST_LOAD_FAILED = "campaigns.list.loadFailed";
     public static final String CAMPAIGNS_LIST_LOADING = "campaigns.list.loading";
     public static final String CAMPAIGNS_LIST_NEW_CAMPAIGN = "campaigns.list.newCampaign";
     public static final String CAMPAIGNS_LIST_PENDING_AUDIENCE = "campaigns.list.pendingAudience";
@@ -3853,6 +3854,8 @@ public final class PetshopMessages {
                 return "Give the campaign a title (3 letters or more).";
             case "campaigns.list.count":
                 return "{count, plural, one {1 campaign} other {# campaigns}}";
+            case "campaigns.list.loadFailed":
+                return "Could not load the campaigns.";
             case "campaigns.situation.debtor":
                 return "With outstanding balance";
             case "campaigns.status.sent":
@@ -7305,6 +7308,8 @@ public final class PetshopMessages {
                 return "Dai un titolo alla campagna (3 lettere o pi\u00f9).";
             case "campaigns.list.count":
                 return "{count, plural, one {1 campagna} other {# campagne}}";
+            case "campaigns.list.loadFailed":
+                return "Impossibile caricare le campagne.";
             case "campaigns.situation.debtor":
                 return "Con saldo a debito";
             case "campaigns.status.sent":
@@ -10757,6 +10762,8 @@ public final class PetshopMessages {
                 return "D\u00ea um t\u00edtulo \u00e0 campanha (3 letras ou mais).";
             case "campaigns.list.count":
                 return "{count, plural, =1 {1 campanha} other {# campanhas}}";
+            case "campaigns.list.loadFailed":
+                return "N\u00e3o foi poss\u00edvel carregar as campanhas.";
             case "campaigns.situation.debtor":
                 return "Com saldo devedor";
             case "campaigns.status.sent":

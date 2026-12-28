@@ -1,0 +1,241 @@
+// A campaign's editor, in a dialog: Content (the title and the e-mail in the rich editor), Audience (the filters, the
+// total, the sample and who gets the test) and Preview (the e-mail with its banner, in a sandboxed frame).
+import { Show, createEffect, createSignal, type Element } from "solid-js"
+import bridge, { type ViewProps } from "@root/bridge"
+import { CampaignEditorEmitter, type CampaignEditorState } from "@root/generated/contract/presenter/restricted/campaigns/editor/CampaignEditorScope"
+import type { Recipient } from "@root/generated/contract/presenter/restricted/campaigns/editor/Recipient"
+import {
+  Badge,
+  Button,
+  Checkbox,
+  DataGrid,
+  DialogFrame,
+  RichEditor,
+  Select,
+  TabBar,
+  TextField,
+  type GridColumn,
+} from "@root/components/ui"
+import { formatNumber } from "@root/format"
+import { t, tm } from "@root/i18n"
+import { SITUATIONS, SPECIES, STATUS_TONES, audienceSituationLabel, situationLabel, speciesLabel, statusLabel } from "./labels"
+import "./campaigns.css"
+
+export type CampaignEditorEvents = Pick<
+  CampaignEditorEmitter,
+  | "onClose"
+  | "onSelectTab"
+  | "onSyncSubject"
+  | "onSyncHtml"
+  | "onSpecies"
+  | "onUnit"
+  | "onSituation"
+  | "onMarketing"
+  | "onCalculate"
+  | "onToggleTest"
+  | "onSave"
+  | "onSchedule"
+  | "onDelete"
+  | "onSendTest"
+>
+
+/** Any: the filters' first option. */
+const ANY = "*"
+
+/** The e-mail as the preview draws it: the banner, then the body. */
+export function previewHtml(html: string | undefined, bannerUrl: string | undefined): string {
+  const banner = bannerUrl ? `<p><img src="${bannerUrl}" alt="" style="max-width:100%"></p>` : ""
+  return `<div style="font-family:Arial,sans-serif;max-width:640px;margin:0 auto">${banner}${html ?? ""}</div>`
+}
+
+export function CampaignEditorScreen(props: { scope: CampaignEditorState; send: CampaignEditorEvents }): Element {
+  const s = props.scope
+  const send = props.send
+  const readOnly = () => s.status === "SENT"
+  const isNew = () => s.campaignId == null
+  // what is typed is the view's; a campaign read or saved brings the presentation's
+  const [subject, setSubject] = createSignal(s.subject ?? "")
+  createEffect(
+    () => s.subject ?? "",
+    (value) => {
+      setSubject(value)
+    },
+  )
+  const audienceLabel = () =>
+    isNew()
+      ? t("campaigns.editor.saveFirst")
+      : s.audienceTotal == null
+        ? t("campaigns.editor.chooseAudience")
+        : t("campaigns.editor.audienceTotal", { count: String(s.audienceTotal), total: formatNumber(s.audienceTotal) })
+  const columns = (): GridColumn<Recipient>[] => [
+    {
+      id: "test",
+      header: t("campaigns.editor.colTest"),
+      width: "64px",
+      align: "center",
+      cell: (r) => (
+        <input
+          type="checkbox"
+          class="test-check"
+          aria-label={t("campaigns.editor.testFor", { name: r.name ?? "" })}
+          checked={(s.testIds ?? []).includes(r.id ?? 0)}
+          onChange={() => send.onToggleTest(r.id ?? 0)}
+        />
+      ),
+    },
+    { id: "name", header: t("campaigns.editor.colOwner"), width: "minmax(160px, 2fr)", cell: (r) => <span>{r.name}</span> },
+    { id: "email", header: t("campaigns.editor.colEmail"), width: "minmax(180px, 2fr)", cell: (r) => <span>{r.email}</span> },
+    { id: "unit", header: t("campaigns.editor.colUnit"), width: "120px", cell: (r) => <span>{r.unitName}</span> },
+    { id: "situation", header: t("campaigns.editor.colSituation"), width: "110px", cell: (r) => <span>{situationLabel(r.situation)}</span> },
+    { id: "pets", header: t("campaigns.editor.colPets"), width: "64px", align: "right", cell: (r) => <span>{r.petCount}</span> },
+  ]
+  const title = () => (isNew() ? t("campaigns.editor.newTitle") : t("campaigns.editor.titleOf", { title: s.subject ?? "" }))
+  return (
+    <DialogFrame title={title()} size="lg" onClose={() => send.onClose()}>
+      <div class="stack campaign-editor">
+        <div class="row">
+          <Badge tone={STATUS_TONES[s.status ?? ""] ?? "neutral"}>{statusLabel(s.status)}</Badge>
+          <Show when={readOnly()}>
+            <span class="muted">{t("campaigns.editor.readOnly")}</span>
+          </Show>
+        </div>
+        <TabBar
+          ariaLabel={t("campaigns.editor.tabs")}
+          tabs={[
+            { value: "content", label: t("campaigns.editor.tabContent") },
+            { value: "audience", label: t("campaigns.editor.tabAudience") },
+            { value: "preview", label: t("campaigns.editor.tabPreview") },
+          ]}
+          value={s.tab ?? "content"}
+          onChange={(value) => send.onSelectTab(value)}
+        />
+        <Show when={s.message}>
+          <p class={s.messageIsError ? "form-error" : "notice"} role={s.messageIsError ? "alert" : "status"}>
+            {tm(s.message)}
+          </p>
+        </Show>
+        <Show when={!s.loading} fallback={<p class="muted">{t("campaigns.editor.loading")}</p>}>
+          <Show when={(s.tab ?? "content") === "content"}>
+            <TextField
+              label={t("campaigns.editor.subject")}
+              value={subject()}
+              onInput={(value) => {
+                setSubject(value)
+                send.onSyncSubject(value)
+              }}
+              readOnly={readOnly()}
+            />
+            <div class="field">
+              <span class="field-label">{t("campaigns.editor.email")}</span>
+              <RichEditor
+                value={s.html ?? ""}
+                onChange={(html) => send.onSyncHtml(html)}
+                readOnly={readOnly()}
+                ariaLabel={t("campaigns.editor.body")}
+                placeholder={t("campaigns.editor.bodyPlaceholder")}
+              />
+            </div>
+          </Show>
+          <Show when={s.tab === "audience"}>
+            <div class="form-grid">
+              <Select
+                class="span-4"
+                label={t("campaigns.editor.species")}
+                options={[{ value: ANY, label: t("campaigns.editor.allSpecies") }, ...SPECIES.map((id) => ({ value: id, label: speciesLabel(id) }))]}
+                value={s.species ?? ANY}
+                onChange={(value) => send.onSpecies(value === ANY ? "" : value)}
+                disabled={readOnly()}
+              />
+              <Select
+                class="span-4"
+                label={t("campaigns.editor.unit")}
+                options={[
+                  { value: ANY, label: t("campaigns.editor.allUnits") },
+                  ...(s.units ?? []).map((unit) => ({ value: String(unit.id), label: unit.name ?? "" })),
+                ]}
+                value={s.unitId ? String(s.unitId) : ANY}
+                onChange={(value) => send.onUnit(value === ANY ? 0 : Number(value))}
+                disabled={readOnly()}
+              />
+              <Select
+                class="span-4"
+                label={t("campaigns.editor.ownerSituation")}
+                options={[
+                  { value: ANY, label: t("campaigns.editor.anySituation") },
+                  ...SITUATIONS.map((id) => ({ value: id, label: audienceSituationLabel(id) })),
+                ]}
+                value={s.situation ?? ANY}
+                onChange={(value) => send.onSituation(value === ANY ? "" : value)}
+                disabled={readOnly()}
+              />
+            </div>
+            <div class="row">
+              <Checkbox
+                label={t("campaigns.editor.marketing")}
+                checked={!!s.marketing}
+                onChange={(on) => send.onMarketing(on ? 1 : 0)}
+                disabled={readOnly()}
+              />
+              <div class="spacer" />
+              <Button disabled={!!s.audienceLoading || isNew()} onClick={() => send.onCalculate()}>
+                {s.audienceLoading ? t("campaigns.editor.calculating") : t("campaigns.editor.calculate")}
+              </Button>
+            </div>
+            <strong>{audienceLabel()}</strong>
+            <Show when={s.recipients?.length}>
+              <span class="muted">{t("campaigns.editor.sampleHint")}</span>
+              <DataGrid
+                class="recipients"
+                ariaLabel={t("campaigns.editor.sample")}
+                rowKey={(r) => r.id ?? 0}
+                columns={columns()}
+                rows={s.recipients ?? []}
+                loading={!!s.audienceLoading}
+              />
+            </Show>
+          </Show>
+          <Show when={s.tab === "preview"}>
+            {/* no scripts: the e-mail is only read */}
+            <iframe
+              class="campaign-preview"
+              title={t("campaigns.editor.preview")}
+              sandbox="allow-same-origin"
+              srcdoc={previewHtml(s.html, bridge.downloadUrl(s.banner) ?? undefined)}
+            />
+          </Show>
+        </Show>
+        <div class="form-actions">
+          <Show when={!isNew() && !readOnly()}>
+            <Button variant="danger" disabled={!!s.saving} onClick={() => send.onDelete()}>
+              {t("campaigns.editor.delete")}
+            </Button>
+          </Show>
+          <div class="spacer" />
+          <Show when={!isNew()}>
+            <Button
+              disabled={!!s.saving || !s.testIds?.length}
+              title={s.testIds?.length ? "" : t("campaigns.editor.sendTestHint")}
+              onClick={() => send.onSendTest()}
+            >
+              {t("campaigns.editor.sendTest")}
+              {s.testIds?.length ? ` (${s.testIds.length})` : ""}
+            </Button>
+          </Show>
+          <Button onClick={() => send.onClose()}>{t("campaigns.editor.close")}</Button>
+          <Show when={!readOnly()}>
+            <Button disabled={!!s.saving} onClick={() => send.onSave()}>
+              {s.saving ? t("campaigns.editor.saving") : t("campaigns.editor.saveDraft")}
+            </Button>
+            <Button variant="primary" disabled={!!s.saving || isNew()} onClick={() => send.onSchedule()}>
+              {t("campaigns.editor.schedule")}
+            </Button>
+          </Show>
+        </div>
+      </div>
+    </DialogFrame>
+  )
+}
+
+export function CampaignEditorView(props: ViewProps) {
+  return <CampaignEditorScreen {...bridge.bindView(props, CampaignEditorEmitter)} />
+}

@@ -24,6 +24,7 @@ import br.com.wdc.petshop.presentation.presenter.account.signin.SignInKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.breeds.BreedsKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.campaigns.CampaignsKeys;
+import br.com.wdc.petshop.presentation.presenter.restricted.campaigns.editor.CampaignEditorKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.cash.CashKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.cash.closing.CashClosingKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.cash.withdrawal.CashWithdrawalKeys;
@@ -117,6 +118,7 @@ public abstract class PetshopApplication extends SessionApplication {
             SupplierDetailKeys.PLACE,
             SupplierOrderKeys.PLACE,
             CampaignsKeys.PLACE,
+            CampaignEditorKeys.PLACE,
             ReportsKeys.PLACE,
             BreedsKeys.PLACE,
             SettingsKeys.PLACE);

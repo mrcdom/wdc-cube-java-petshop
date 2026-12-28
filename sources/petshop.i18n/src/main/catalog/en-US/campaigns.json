@@ -54,6 +54,7 @@
   "campaigns.editor.unit": "Store",
   "campaigns.list.count": "{count, plural, one {1 campaign} other {# campaigns}}",
   "campaigns.list.empty": "No campaigns with this status.",
+  "campaigns.list.loadFailed": "Could not load the campaigns.",
   "campaigns.list.loading": "Loading…",
   "campaigns.list.newCampaign": "New campaign",
   "campaigns.list.pendingAudience": "audience calculated when scheduling",

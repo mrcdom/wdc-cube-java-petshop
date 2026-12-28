@@ -107,6 +107,10 @@ import { ScheduleNewView } from "./restricted/schedule/ScheduleNewView"
 import { ScheduleVisitView } from "./restricted/schedule/ScheduleVisitView"
 import { BreedsEmitter } from "@root/generated/contract/presenter/restricted/breeds/BreedsScope"
 import { BreedsView } from "./restricted/breeds/BreedsView"
+import { CampaignsEmitter } from "@root/generated/contract/presenter/restricted/campaigns/CampaignsScope"
+import { CampaignEditorEmitter } from "@root/generated/contract/presenter/restricted/campaigns/editor/CampaignEditorScope"
+import { CampaignsView } from "./restricted/campaigns/CampaignsView"
+import { CampaignEditorView } from "./restricted/campaigns/CampaignEditorView"
 import { DashboardEmitter } from "@root/generated/contract/presenter/restricted/dashboard/DashboardScope"
 import { DashboardView } from "./restricted/dashboard/DashboardView"
 import { ScheduleCardEmitter } from "@root/generated/contract/presenter/restricted/dashboard/ScheduleCardScope"
@@ -176,6 +180,8 @@ export const VIEWS: Registration[] = [
   { emitter: ScheduleNewEmitter, view: ScheduleNewView },
   { emitter: ScheduleVisitEmitter, view: ScheduleVisitView },
   { emitter: BreedsEmitter, view: BreedsView },
+  { emitter: CampaignsEmitter, view: CampaignsView },
+  { emitter: CampaignEditorEmitter, view: CampaignEditorView },
   { emitter: DashboardEmitter, view: DashboardView },
   { emitter: ScheduleCardEmitter, view: ScheduleCardView },
   { emitter: SalesCardEmitter, view: SalesCardView },

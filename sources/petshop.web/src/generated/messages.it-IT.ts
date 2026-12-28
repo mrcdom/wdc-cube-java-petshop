@@ -249,6 +249,7 @@ const texts: Record<string, string> = {
   "campaigns.editor.unit": "Negozio",
   "campaigns.list.count": "{count, plural, one {1 campagna} other {# campagne}}",
   "campaigns.list.empty": "Nessuna campagna in questo stato.",
+  "campaigns.list.loadFailed": "Impossibile caricare le campagne.",
   "campaigns.list.loading": "Caricamento…",
   "campaigns.list.newCampaign": "Nuova campagna",
   "campaigns.list.pendingAudience": "pubblico calcolato alla programmazione",

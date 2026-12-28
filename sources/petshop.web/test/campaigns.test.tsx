@@ -1,0 +1,93 @@
+import { describe, expect, test } from "vitest"
+import { type CampaignsEvents, CampaignsScreen } from "@root/views/restricted/campaigns/CampaignsView"
+import { type CampaignEditorEvents, CampaignEditorScreen, previewHtml } from "@root/views/restricted/campaigns/CampaignEditorView"
+import { describeAudience, statusLabel } from "@root/views/restricted/campaigns/labels"
+import { t } from "@root/i18n"
+import { button, click, draw, field, recorder, type } from "./support"
+
+describe("the campaigns' words", () => {
+  test("word an audience and a status", () => {
+    expect(describeAudience("species=cat;unit=1;situation=active;marketing=1", () => "São Paulo")).toBe(
+      `${t("campaigns.species.cat")} · São Paulo · ${t("campaigns.situation.active").toLowerCase()} · ${t("campaigns.audience.marketingOnly")}`,
+    )
+    expect(describeAudience("", () => undefined)).toBe(t("campaigns.audience.allOwners"))
+    expect(statusLabel("SCHEDULED")).toBe(t("campaigns.status.scheduled"))
+    expect(previewHtml("<p>Oi</p>", "/x.png")).toContain('<img src="/x.png"')
+  })
+})
+
+describe("the campaigns' list", () => {
+  test("draws the cards, filters and opens one", () => {
+    const { send, sent } = recorder<CampaignsEvents>()
+    const host = draw(() => (
+      <CampaignsScreen
+        scope={{
+          loading: false,
+          rows: [
+            { id: 3, title: "Inverno", status: "DRAFT", audienceFilter: "species=dog", recipientCount: 0 },
+            { id: 4, title: "Verão", status: "SENT", audienceFilter: "", recipientCount: 1200 },
+          ],
+          units: [],
+        }}
+        send={send}
+      />
+    ))
+    expect(host.textContent).toContain(t("campaigns.list.pendingAudience"))
+    expect(host.textContent).toContain(t("campaigns.status.sent"))
+    click(host.querySelector(".campaign-card"))
+    click(button(host, t("campaigns.list.newCampaign")))
+    expect(sent).toEqual([
+      { event: "onOpen", args: [3] },
+      { event: "onNew", args: [] },
+    ])
+  })
+})
+
+describe("the campaign's editor", () => {
+  test("a new one: the title typed, saved as a draft; the audience waits for it", () => {
+    const { send, sent } = recorder<CampaignEditorEvents>()
+    draw(() => <CampaignEditorScreen scope={{ tab: "content", status: "DRAFT", subject: "", html: "<p></p>" }} send={send} />)
+    const dialog = document.querySelector("[role=dialog]") as HTMLElement
+    expect(button(dialog, t("campaigns.editor.schedule")).disabled).toBe(true)
+    type(field(dialog, t("campaigns.editor.subject")), "Tosa de inverno")
+    click(button(dialog, t("campaigns.editor.saveDraft")))
+    expect(sent).toEqual([
+      { event: "onSyncSubject", args: ["Tosa de inverno"] },
+      { event: "onSave", args: [] },
+    ])
+  })
+
+  test("the audience's sample picks who gets the test", () => {
+    const { send, sent } = recorder<CampaignEditorEvents>()
+    draw(() => (
+      <CampaignEditorScreen
+        scope={{
+          campaignId: 9,
+          tab: "audience",
+          status: "DRAFT",
+          marketing: true,
+          audienceTotal: 2,
+          recipients: [{ id: 5, name: "Maria", email: "maria@x.com", unitName: "SP", situation: "ACTIVE", petCount: 1 }],
+          testIds: [],
+          units: [],
+        }}
+        send={send}
+      />
+    ))
+    const dialog = document.querySelector("[role=dialog]") as HTMLElement
+    expect(dialog.textContent).toContain(t("campaigns.editor.audienceTotal", { count: "2", total: "2" }))
+    click(dialog.querySelector(".test-check"))
+    click(button(dialog, t("campaigns.editor.calculate")))
+    expect(sent).toEqual([
+      { event: "onToggleTest", args: [5] },
+      { event: "onCalculate", args: [] },
+    ])
+  })
+
+  test("a sent one is read only", () => {
+    draw(() => <CampaignEditorScreen scope={{ campaignId: 4, tab: "content", status: "SENT", subject: "Verão" }} send={recorder<CampaignEditorEvents>().send} />)
+    const dialog = document.querySelector("[role=dialog]") as HTMLElement
+    expect(dialog.textContent).toContain(t("campaigns.editor.readOnly"))
+    expect(dialog.textContent).not.toContain(t("campaigns.editor.saveDraft"))
+  })
+})

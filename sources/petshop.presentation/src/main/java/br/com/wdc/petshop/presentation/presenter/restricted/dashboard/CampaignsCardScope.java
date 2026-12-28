@@ -31,7 +31,7 @@ public class CampaignsCardScope extends Scope {
 
     public final Prop<List<BannerItem>> banners = prop(List.of());
 
-    /** The campaigns' section (a campaign's editor comes with it). */
+    /** A campaign, in its editor. */
     public final EventOf<Long> onOpenCampaign = eventOf(4, FormParam.asLong("p.campaignId"));
 
     /** A campaign on air */

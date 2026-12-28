@@ -1243,6 +1243,11 @@ public final class Messages {
         return Message.of(PetshopMessages.CAMPAIGNS_LIST_EMPTY);
     }
 
+    /** Could not load the campaigns. */
+    public static Message campaignsListLoadFailed() {
+        return Message.of(PetshopMessages.CAMPAIGNS_LIST_LOAD_FAILED);
+    }
+
     /** Loading… */
     public static Message campaignsListLoading() {
         return Message.of(PetshopMessages.CAMPAIGNS_LIST_LOADING);

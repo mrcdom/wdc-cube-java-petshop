@@ -12,7 +12,7 @@ import br.com.wdc.petshop.api.file.FileStructs.FileSummary;
 import br.com.wdc.petshop.api.report.DashboardGet.Dashboard;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.component.periodpicker.Period;
-import br.com.wdc.petshop.presentation.presenter.restricted.campaigns.CampaignsKeys;
+import br.com.wdc.petshop.presentation.presenter.restricted.campaigns.editor.CampaignEditorKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.dashboard.CampaignsCardScope.BannerItem;
 import br.com.wdc.petshop.presentation.presenter.restricted.dashboard.ProductsCardScope.ProductItem;
 import br.com.wdc.petshop.presentation.presenter.restricted.dashboard.SalesCardScope.Day;
@@ -173,7 +173,8 @@ abstract class DashboardCard<S extends Scope> extends ChildPresenter<PetshopAppl
 
         private Campaigns(DashboardPresenter owner, CampaignsCardScope s) {
             super(owner, "campaigns", s, new Frame(s.first, s.last, s.loading, s.onMoveUp, s.onMoveDown, s.onRemove));
-            s.onOpenCampaign.bind(campaignId -> new CampaignsKeys(this.app).flip());
+            s.onOpenCampaign.bind(campaignId -> new CampaignEditorKeys(this.app).withCampaign(campaignId)
+                    .flip());
         }
 
         @Override
