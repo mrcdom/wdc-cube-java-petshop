@@ -1,6 +1,7 @@
 package br.com.wdc.petshop.remote;
 
 import java.nio.file.Path;
+import java.util.Set;
 
 import br.com.wdc.framework.auth.AuthenticationServiceImpl;
 import br.com.wdc.framework.domain.config.AppConfig;
@@ -32,15 +33,23 @@ public final class PetshopRemoteHost {
 
     /**
      * Makes the host: the key from {@code jwtSecret} (the same on every instance), the limits from {@code config}
-     * ({@code server.maxSessions}, {@code server.sessionTtlSeconds}), the contexts from {@code frontendDir}.
+     * ({@code server.maxSessions}, {@code server.sessionTtlSeconds}; per client address
+     * {@code server.sessionsPerAddress} and {@code server.sessionInitsPerMinute}, 0 turning one off), the guards of
+     * the socket's upgrade ({@code server.requireTls}; {@code server.allowedOrigins}, the other sites whose pages may
+     * open one, a page of this host always may), the contexts from {@code frontendDir}.
      */
     public static PetshopRemoteHost create(AppConfig config, String jwtSecret, Path frontendDir,
             TrustedProxies proxies) {
         var security = RemoteAppSecurity.withKey(RemoteSigningKey.from(jwtSecret, SIGNING_KEY_LABEL));
         var hosting = PetshopRemoteApplication.initialize(security)
-                .withLimits(config.getInt("server.maxSessions", -1), config.getInt("server.sessionTtlSeconds", -1));
+                .withLimits(config.getInt("server.maxSessions", -1), config.getInt("server.sessionTtlSeconds", -1))
+                .withAddressLimits(config.getInt("server.sessionsPerAddress", 50),
+                        config.getInt("server.sessionInitsPerMinute", 60));
+        var allowedOrigins = Set.copyOf(config.getList("server.allowedOrigins"));
         var contexts = RemoteHostModule.contextPathsUnder(frontendDir, "remote.");
-        return new PetshopRemoteHost(new RemoteHostModule<>(hosting.registry(), proxies, contexts));
+        return new PetshopRemoteHost(new RemoteHostModule<>(hosting.registry(), proxies, contexts)
+                .withAllowedOrigins(allowedOrigins::contains)
+                .withTlsRequired(config.getBoolean("server.requireTls", false)));
     }
 
     /** The routes. */

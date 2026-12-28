@@ -21,6 +21,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 import br.com.wdc.framework.commons.security.ChannelCrypto;
+import br.com.wdc.framework.cube.remote.RemoteAppSecurity;
 import br.com.wdc.petshop.presentation.presenter.account.signin.SignInScope;
 import br.com.wdc.petshop.remote.PetshopRemoteApplication;
 
@@ -61,11 +62,11 @@ public class RemoteHostTest {
         tab.ws = HTTP.newWebSocketBuilder()
                 .buildAsync(URI.create(server.base()
                         .toString()
-                        .replaceFirst("^http", "ws") + "/dispatcher/" + appId), tab)
+                        .replaceFirst("^http", "ws") + "/dispatcher/" + RemoteAppSecurity.routeOf(appId)), tab)
                 .join();
         try {
             var own = ChannelCrypto.newKeyPair();
-            tab.send("{\"requestId\":-1,\"protocol\":2,\"clientKey\":\""
+            tab.send("{\"requestId\":-1,\"protocol\":3,\"appId\":\"" + appId + "\",\"clientKey\":\""
                     + ChannelCrypto.encodePublicKey(own.getPublic()) + "\"}");
             assertNotNull("the handshake is answered", tab.next(m -> m.contains("\"serverKey\"")));
 
