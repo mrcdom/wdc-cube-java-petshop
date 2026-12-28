@@ -1,0 +1,40 @@
+package br.com.wdc.petshop.api.impl.catalog;
+
+import java.util.List;
+
+import br.com.wdc.framework.api.server.ApiContext;
+import br.com.wdc.framework.api.server.ApiImpl;
+import br.com.wdc.petshop.api.catalog.CatalogStructs.CategoryRow;
+import br.com.wdc.petshop.api.catalog.CatalogStructs.Relation;
+import br.com.wdc.petshop.api.catalog.CategoryQuery;
+import br.com.wdc.petshop.api.impl.PetshopAmbients;
+
+/** The categories of products, for any member of the staff, each with its products and its descendants'. */
+public final class CategoryQueryImpl implements ApiImpl<CategoryQuery, List<CategoryRow>> {
+
+    @Override
+    public List<CategoryRow> run(CategoryQuery action, ApiContext context) {
+        context.requireUser();
+        var categories = Categories.read(PetshopAmbients.of(context));
+        var counts = categories.productCounts();
+        return categories.all()
+                .stream()
+                .map(category -> new CategoryRow(category.id(), categories.parentOf(category), category
+                        .name() == null ? "" : category.name(),
+                        category.attributes() == null ? List.of()
+                                : category.attributes()
+                                        .stream()
+                                        .map(attribute -> attribute.name())
+                                        .toList(),
+                        category.relations() == null ? List.of()
+                                : category.relations()
+                                        .stream()
+                                        .map(relation -> new Relation(relation.kind()
+                                                .name(), relation.target() == null ? null
+                                                        : relation.target()
+                                                                .id()))
+                                        .toList(),
+                        counts.getOrDefault(category.id(), 0)))
+                .toList();
+    }
+}

@@ -153,6 +153,11 @@ public final class Messages {
         return Message.of(PetshopMessages.API_ERROR_CASH_WITHDRAWAL_TOO_HIGH);
     }
 
+    /** Product not found. */
+    public static Message apiErrorCatalogProductNotFound() {
+        return Message.of(PetshopMessages.API_ERROR_CATALOG_PRODUCT_NOT_FOUND);
+    }
+
     /** The ZIP code (CEP) is not in the chain's ranges. */
     public static Message apiErrorCustomerCepNotFound() {
         return Message.of(PetshopMessages.API_ERROR_CUSTOMER_CEP_NOT_FOUND);
@@ -418,9 +423,79 @@ public final class Messages {
         return Message.of(PetshopMessages.API_ERROR_SALE_UNIT_NOT_YOURS);
     }
 
+    /** Unknown service category. */
+    public static Message apiErrorServiceInvalidCategory() {
+        return Message.of(PetshopMessages.API_ERROR_SERVICE_INVALID_CATEGORY);
+    }
+
+    /** A color is written #rrggbb. */
+    public static Message apiErrorServiceInvalidColor() {
+        return Message.of(PetshopMessages.API_ERROR_SERVICE_INVALID_COLOR);
+    }
+
+    /** A service takes 5 to 720 minutes. */
+    public static Message apiErrorServiceInvalidMinutes() {
+        return Message.of(PetshopMessages.API_ERROR_SERVICE_INVALID_MINUTES);
+    }
+
+    /** The name has 1 to 60 letters. */
+    public static Message apiErrorServiceInvalidName() {
+        return Message.of(PetshopMessages.API_ERROR_SERVICE_INVALID_NAME);
+    }
+
+    /** Enter a price for each size, up to R$ 100,000.00. */
+    public static Message apiErrorServiceInvalidPrices() {
+        return Message.of(PetshopMessages.API_ERROR_SERVICE_INVALID_PRICES);
+    }
+
+    /** Service not found. */
+    public static Message apiErrorServiceServiceNotFound() {
+        return Message.of(PetshopMessages.API_ERROR_SERVICE_SERVICE_NOT_FOUND);
+    }
+
     /** The username or the password is wrong. */
     public static Message apiErrorSessionInvalidCredentials() {
         return Message.of(PetshopMessages.API_ERROR_SESSION_INVALID_CREDENTIALS);
+    }
+
+    /** The minimum is not negative, the batch has up to 20 letters and the expiry is a date. */
+    public static Message apiErrorStockInvalidLevel() {
+        return Message.of(PetshopMessages.API_ERROR_STOCK_INVALID_LEVEL);
+    }
+
+    /** Invalid quantity. */
+    public static Message apiErrorStockInvalidQuantity() {
+        return Message.of(PetshopMessages.API_ERROR_STOCK_INVALID_QUANTITY);
+    }
+
+    /** Stock not found. */
+    public static Message apiErrorStockLevelNotFound() {
+        return Message.of(PetshopMessages.API_ERROR_STOCK_LEVEL_NOT_FOUND);
+    }
+
+    /** Product &#123;id&#125; has no stock at this store. */
+    public static Message apiErrorStockNoStock(Object id) {
+        return Message.of(PetshopMessages.API_ERROR_STOCK_NO_STOCK, "id", id);
+    }
+
+    /** Product not found. */
+    public static Message apiErrorStockProductNotFound() {
+        return Message.of(PetshopMessages.API_ERROR_STOCK_PRODUCT_NOT_FOUND);
+    }
+
+    /** Quantity cannot be zero. */
+    public static Message apiErrorStockQuantityZero() {
+        return Message.of(PetshopMessages.API_ERROR_STOCK_QUANTITY_ZERO);
+    }
+
+    /** Insufficient stock (&#123;quantity&#125; available). */
+    public static Message apiErrorStockShort(Object quantity) {
+        return Message.of(PetshopMessages.API_ERROR_STOCK_SHORT, "quantity", quantity);
+    }
+
+    /** The store is not one of yours. */
+    public static Message apiErrorStockUnitNotYours() {
+        return Message.of(PetshopMessages.API_ERROR_STOCK_UNIT_NOT_YOURS);
     }
 
     /** Invalid CNPJ. */

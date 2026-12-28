@@ -33,6 +33,8 @@
     "name" : "session",
     "description" : "Signing in (SCRAM-SHA-256), resuming, renewing and ending a session."
   }, {
+    "name" : "stock"
+  }, {
     "name" : "supplier"
   }, {
     "name" : "user"
@@ -1044,6 +1046,69 @@
           },
           "409" : {
             "description" : "`cash.ALREADY_CLOSED`: The register is closed already.\n\n`cash.WITHDRAWAL_TOO_HIGH`: The withdrawal is more than the drawer holds.\n\n`api.IN_PROGRESS`: A copy of this request is still being carried out. Send it again later.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/categories" : {
+      "get" : {
+        "tags" : [ "catalog" ],
+        "summary" : "The categories",
+        "operationId" : "CategoryQuery",
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CategoryRow"
+                  }
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -3569,6 +3634,96 @@
         } ]
       }
     },
+    "/products/{productId}" : {
+      "get" : {
+        "tags" : [ "catalog" ],
+        "summary" : "A product",
+        "operationId" : "ProductGet",
+        "parameters" : [ {
+          "name" : "productId",
+          "in" : "path",
+          "description" : "The product",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProductDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "`catalog.PRODUCT_NOT_FOUND`: No such product.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
     "/profile" : {
       "get" : {
         "tags" : [ "profile" ],
@@ -4503,6 +4658,14 @@
         "tags" : [ "service" ],
         "summary" : "The services",
         "operationId" : "ServiceQuery",
+        "parameters" : [ {
+          "name" : "category",
+          "in" : "query",
+          "description" : "Only the category's",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
         "responses" : {
           "200" : {
             "description" : "The answer",
@@ -4525,8 +4688,415 @@
               }
             }
           },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
           "401" : {
             "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      },
+      "post" : {
+        "tags" : [ "service" ],
+        "summary" : "Registers a service (profile MANAGER)",
+        "operationId" : "ServiceCreate",
+        "requestBody" : {
+          "description" : "What the registration writes",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ServiceFields"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ServiceRow"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`service.INVALID_CATEGORY`: No such category.\n\n`service.INVALID_NAME`: The name has 1 to 60 letters.\n\n`service.INVALID_MINUTES`: A service takes 5 to 720 minutes.\n\n`service.INVALID_PRICES`: A price for each size, 0 to R$ 100,000.00.\n\n`service.INVALID_COLOR`: A color is #rrggbb.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`api.FORBIDDEN`: You may not do this.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "`api.IN_PROGRESS`: A copy of this request is still being carried out. Send it again later.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/services/categories" : {
+      "get" : {
+        "tags" : [ "service" ],
+        "summary" : "The categories of services",
+        "operationId" : "ServiceCategoryQuery",
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CategoryRow"
+                  }
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/services/prices" : {
+      "patch" : {
+        "tags" : [ "service" ],
+        "summary" : "Saves the price table (profile MANAGER)",
+        "operationId" : "ServicePriceUpdate",
+        "requestBody" : {
+          "description" : "The prices",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PriceTable"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ServiceRow"
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`service.INVALID_PRICES`: A price for each size, 0 to R$ 100,000.00.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`api.FORBIDDEN`: You may not do this.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "`service.SERVICE_NOT_FOUND`: No such service.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "`api.IN_PROGRESS`: A copy of this request is still being carried out. Send it again later.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/services/{serviceId}" : {
+      "put" : {
+        "tags" : [ "service" ],
+        "summary" : "Changes a service (profile MANAGER)",
+        "operationId" : "ServiceUpdate",
+        "parameters" : [ {
+          "name" : "serviceId",
+          "in" : "path",
+          "description" : "The service",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "description" : "What the registration writes",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ServiceFields"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ServiceRow"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`service.INVALID_CATEGORY`: No such category.\n\n`service.INVALID_NAME`: The name has 1 to 60 letters.\n\n`service.INVALID_MINUTES`: A service takes 5 to 720 minutes.\n\n`service.INVALID_PRICES`: A price for each size, 0 to R$ 100,000.00.\n\n`service.INVALID_COLOR`: A color is #rrggbb.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`api.FORBIDDEN`: You may not do this.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "`service.SERVICE_NOT_FOUND`: No such service.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "`api.IN_PROGRESS`: A copy of this request is still being carried out. Send it again later.",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -4722,6 +5292,557 @@
           },
           "401" : {
             "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/stock" : {
+      "get" : {
+        "tags" : [ "stock" ],
+        "summary" : "A unit's stock",
+        "operationId" : "StockQuery",
+        "parameters" : [ {
+          "name" : "unit",
+          "in" : "query",
+          "description" : "The unit: one of the user's; their first when absent",
+          "schema" : {
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "alert",
+          "in" : "query",
+          "description" : "Only the alerts",
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "name" : "category",
+          "in" : "query",
+          "description" : "Only the category's and its descendants'",
+          "schema" : {
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/StockRow"
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`stock.UNIT_NOT_YOURS`: The unit is not one of the user's.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/stock/counts" : {
+      "post" : {
+        "tags" : [ "stock" ],
+        "summary" : "Applies an inventory count (profile MANAGER)",
+        "operationId" : "InventoryCreate",
+        "requestBody" : {
+          "description" : "The count",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Inventory"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Adjusted"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`stock.NO_STOCK`: A product counted has no stock at the unit.\n\n`stock.INVALID_QUANTITY`: A quantity out of range.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`api.FORBIDDEN`: You may not do this.\n\n`stock.UNIT_NOT_YOURS`: The unit is not one of the user's.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "`api.IN_PROGRESS`: A copy of this request is still being carried out. Send it again later.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/stock/movements" : {
+      "get" : {
+        "tags" : [ "stock" ],
+        "summary" : "A unit's movements",
+        "operationId" : "StockMovementQuery",
+        "parameters" : [ {
+          "name" : "unit",
+          "in" : "query",
+          "description" : "The unit: one of the user's; their first when absent",
+          "schema" : {
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "product",
+          "in" : "query",
+          "description" : "Only the product's",
+          "schema" : {
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/MovementRow"
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`stock.UNIT_NOT_YOURS`: The unit is not one of the user's.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      },
+      "post" : {
+        "tags" : [ "stock" ],
+        "summary" : "Moves a product's stock (profiles MANAGER, RECEPTIONIST or CASHIER)",
+        "operationId" : "StockMovementCreate",
+        "requestBody" : {
+          "description" : "The movement",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NewMovement"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LevelRow"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`stock.QUANTITY_ZERO`: A movement moves something.\n\n`stock.INVALID_QUANTITY`: A quantity out of range.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`api.FORBIDDEN`: You may not do this.\n\n`stock.UNIT_NOT_YOURS`: The unit is not one of the user's.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "`stock.PRODUCT_NOT_FOUND`: No such product.\n\n`stock.LEVEL_NOT_FOUND`: The product has no stock at the unit.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "`stock.SHORT`: Not enough stock.\n\n`api.IN_PROGRESS`: A copy of this request is still being carried out. Send it again later.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/stock/{productId}/{unitId}" : {
+      "put" : {
+        "tags" : [ "stock" ],
+        "summary" : "Changes a product's level (profile MANAGER)",
+        "operationId" : "StockLevelUpdate",
+        "parameters" : [ {
+          "name" : "productId",
+          "in" : "path",
+          "description" : "The product",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "unitId",
+          "in" : "path",
+          "description" : "The unit: one of the user's",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "description" : "The changes",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LevelChanges"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LevelRow"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`stock.INVALID_LEVEL`: A minimum is not negative, a batch has up to 20 letters, an expiry is a day.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`api.FORBIDDEN`: You may not do this.\n\n`stock.UNIT_NOT_YOURS`: The unit is not one of the user's.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "`stock.LEVEL_NOT_FOUND`: The product has no stock at the unit.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "`api.IN_PROGRESS`: A copy of this request is still being carried out. Send it again later.",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -5702,6 +6823,17 @@
         },
         "description" : "A failure: its code (`subject.NAME`), a message, and the values the message speaks of"
       },
+      "Adjusted" : {
+        "type" : "object",
+        "properties" : {
+          "adjusted" : {
+            "type" : "integer",
+            "description" : "How many products it adjusted",
+            "format" : "int32"
+          }
+        },
+        "description" : "What an inventory count adjusted"
+      },
       "BreedRow" : {
         "type" : "object",
         "properties" : {
@@ -5802,6 +6934,45 @@
         },
         "description" : "A unit's cash register of a day, with the day's totals"
       },
+      "CategoryRow" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "description" : "The category's key",
+            "format" : "int64"
+          },
+          "parentId" : {
+            "type" : "integer",
+            "description" : "Its parent; null for a root",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "Its name, in the request's language"
+          },
+          "attributes" : {
+            "type" : "array",
+            "description" : "The attributes its products have",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "relations" : {
+            "type" : "array",
+            "description" : "Its relations, in their order",
+            "items" : {
+              "$ref" : "#/components/schemas/Relation"
+            }
+          },
+          "productCount" : {
+            "type" : "integer",
+            "description" : "Its products and its descendants'",
+            "format" : "int32"
+          }
+        },
+        "description" : "A category of products, with its products and its descendants'"
+      },
       "CepAddress" : {
         "type" : "object",
         "properties" : {
@@ -5888,6 +7059,22 @@
           }
         },
         "description" : "A contact at a supplier"
+      },
+      "Count" : {
+        "type" : "object",
+        "properties" : {
+          "productId" : {
+            "type" : "integer",
+            "description" : "The product",
+            "format" : "int64"
+          },
+          "quantity" : {
+            "type" : "integer",
+            "description" : "How many were counted, 0 or more",
+            "format" : "int32"
+          }
+        },
+        "description" : "A product counted"
       },
       "Credentials" : {
         "type" : "object",
@@ -6211,6 +7398,77 @@
         },
         "description" : "A visit of one of the customer's pets"
       },
+      "Inventory" : {
+        "type" : "object",
+        "properties" : {
+          "unitId" : {
+            "type" : "integer",
+            "description" : "The unit: one of the user's",
+            "format" : "int64"
+          },
+          "counts" : {
+            "type" : "array",
+            "description" : "The products counted",
+            "items" : {
+              "$ref" : "#/components/schemas/Count"
+            }
+          }
+        },
+        "description" : "An inventory count of a unit"
+      },
+      "LevelChanges" : {
+        "type" : "object",
+        "properties" : {
+          "minimum" : {
+            "type" : "integer",
+            "description" : "Its minimum, 0 or more",
+            "format" : "int32"
+          },
+          "batch" : {
+            "type" : "string",
+            "description" : "Its batch, up to 20 letters; empty for none"
+          },
+          "expires" : {
+            "type" : "string",
+            "description" : "When it expires, YYYY-MM-DD; null for never"
+          }
+        },
+        "description" : "What a level's change writes: every field"
+      },
+      "LevelRow" : {
+        "type" : "object",
+        "properties" : {
+          "productId" : {
+            "type" : "integer",
+            "description" : "The product",
+            "format" : "int64"
+          },
+          "unitId" : {
+            "type" : "integer",
+            "description" : "The unit",
+            "format" : "int64"
+          },
+          "quantity" : {
+            "type" : "integer",
+            "description" : "How many there are",
+            "format" : "int32"
+          },
+          "minimum" : {
+            "type" : "integer",
+            "description" : "Its minimum, under which it is low",
+            "format" : "int32"
+          },
+          "batch" : {
+            "type" : "string",
+            "description" : "Its batch; empty for none"
+          },
+          "expires" : {
+            "type" : "string",
+            "description" : "When it expires, YYYY-MM-DD; null for never"
+          }
+        },
+        "description" : "A product's stock at a unit"
+      },
       "MedicalNoteRow" : {
         "type" : "object",
         "properties" : {
@@ -6288,6 +7546,45 @@
           }
         },
         "description" : "A movement of a register's cash"
+      },
+      "MovementRow" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "description" : "The movement's key",
+            "format" : "int64"
+          },
+          "productId" : {
+            "type" : "integer",
+            "description" : "The product",
+            "format" : "int64"
+          },
+          "unitId" : {
+            "type" : "integer",
+            "description" : "The unit",
+            "format" : "int64"
+          },
+          "kind" : {
+            "type" : "string",
+            "description" : "IN, OUT or ADJUSTMENT"
+          },
+          "quantity" : {
+            "type" : "integer",
+            "description" : "How many: negative leaves the stock",
+            "format" : "int32"
+          },
+          "at" : {
+            "type" : "string",
+            "description" : "When, YYYY-MM-DDTHH:MM"
+          },
+          "userId" : {
+            "type" : "integer",
+            "description" : "Who moved it",
+            "format" : "int64"
+          }
+        },
+        "description" : "A movement of a product's stock at a unit"
       },
       "NewFile" : {
         "type" : "object",
@@ -6860,6 +8157,150 @@
         },
         "description" : "A pet, with its customer's, species' and breed's names"
       },
+      "PriceTable" : {
+        "type" : "object",
+        "properties" : {
+          "services" : {
+            "type" : "array",
+            "description" : "Each service's prices",
+            "items" : {
+              "$ref" : "#/components/schemas/ServicePrices"
+            }
+          }
+        },
+        "description" : "The prices a price table saves"
+      },
+      "ProductDetail" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "description" : "The product's key",
+            "format" : "int64"
+          },
+          "sku" : {
+            "type" : "string",
+            "description" : "Its SKU"
+          },
+          "ean" : {
+            "type" : "string",
+            "description" : "Its barcode (EAN-13); empty for none"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "Its name, in the request's language"
+          },
+          "line" : {
+            "type" : "string",
+            "description" : "Its kind and brand, the short name; empty for none"
+          },
+          "categoryId" : {
+            "type" : "integer",
+            "description" : "Its category",
+            "format" : "int64"
+          },
+          "categoryName" : {
+            "type" : "string",
+            "description" : "Its category's name, in the request's language"
+          },
+          "categoryPath" : {
+            "type" : "array",
+            "description" : "The names from the root to its category",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "tags" : {
+            "type" : "array",
+            "description" : "Its tags",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "price" : {
+            "type" : "integer",
+            "description" : "Its price, in cents",
+            "format" : "int32"
+          },
+          "cost" : {
+            "type" : "integer",
+            "description" : "Its cost, in cents",
+            "format" : "int32"
+          },
+          "supplierId" : {
+            "type" : "integer",
+            "description" : "Its supplier",
+            "format" : "int64"
+          },
+          "supplierName" : {
+            "type" : "string",
+            "description" : "Its supplier's name"
+          },
+          "active" : {
+            "type" : "boolean",
+            "description" : "Whether it is sold"
+          },
+          "stock" : {
+            "type" : "integer",
+            "description" : "Its stock at every unit",
+            "format" : "int32"
+          },
+          "minimum" : {
+            "type" : "integer",
+            "description" : "Its minimum at every unit",
+            "format" : "int32"
+          },
+          "stockStatus" : {
+            "type" : "string",
+            "description" : "OK, LOW or OUT_OF_STOCK, at every unit"
+          },
+          "levels" : {
+            "type" : "array",
+            "description" : "Its stock at each unit, by the unit's name",
+            "items" : {
+              "$ref" : "#/components/schemas/ProductLevel"
+            }
+          }
+        },
+        "description" : "A product, with its category, supplier and stock at each unit"
+      },
+      "ProductLevel" : {
+        "type" : "object",
+        "properties" : {
+          "unitId" : {
+            "type" : "integer",
+            "description" : "The unit",
+            "format" : "int64"
+          },
+          "unitName" : {
+            "type" : "string",
+            "description" : "Its name"
+          },
+          "quantity" : {
+            "type" : "integer",
+            "description" : "How many there are",
+            "format" : "int32"
+          },
+          "minimum" : {
+            "type" : "integer",
+            "description" : "Its minimum",
+            "format" : "int32"
+          },
+          "batch" : {
+            "type" : "string",
+            "description" : "Its batch; empty for none"
+          },
+          "expires" : {
+            "type" : "string",
+            "description" : "When it expires, YYYY-MM-DD; null for never"
+          },
+          "status" : {
+            "type" : "string",
+            "description" : "OK, LOW or OUT_OF_STOCK"
+          }
+        },
+        "description" : "A product's stock at a unit, with the unit's name"
+      },
       "ProductPage" : {
         "type" : "object",
         "properties" : {
@@ -6976,6 +8417,21 @@
             }
           }
         }
+      },
+      "Relation" : {
+        "type" : "object",
+        "properties" : {
+          "kind" : {
+            "type" : "string",
+            "description" : "IS_A or COMPATIBLE_WITH"
+          },
+          "targetId" : {
+            "type" : "integer",
+            "description" : "The other category",
+            "format" : "int64"
+          }
+        },
+        "description" : "A relation of a category to another"
       },
       "Request" : {
         "type" : "object",
@@ -7223,6 +8679,54 @@
         },
         "description" : "A page of sales, with the paid ones' sum"
       },
+      "ServiceFields" : {
+        "type" : "object",
+        "properties" : {
+          "category" : {
+            "type" : "string",
+            "description" : "Its category"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "Its name, 1 to 60 letters, in the request's language"
+          },
+          "minutes" : {
+            "type" : "integer",
+            "description" : "How long it takes, 5 to 720 minutes",
+            "format" : "int32"
+          },
+          "prices" : {
+            "type" : "array",
+            "description" : "Its price for each of the four sizes, 0 to R$ 100,000.00",
+            "items" : {
+              "$ref" : "#/components/schemas/SizePrice"
+            }
+          },
+          "color" : {
+            "type" : "string",
+            "description" : "Its color on the schedule, #rrggbb; null: its category's"
+          }
+        },
+        "description" : "What a service's registration writes: every field"
+      },
+      "ServicePrices" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "description" : "The service",
+            "format" : "int64"
+          },
+          "prices" : {
+            "type" : "array",
+            "description" : "Its price for each of the four sizes",
+            "items" : {
+              "$ref" : "#/components/schemas/SizePrice"
+            }
+          }
+        },
+        "description" : "A service's prices, as the price table saves them"
+      },
       "ServiceRow" : {
         "type" : "object",
         "properties" : {
@@ -7409,6 +8913,85 @@
           }
         },
         "description" : "A species, with its breed and pet counts"
+      },
+      "StockRow" : {
+        "type" : "object",
+        "properties" : {
+          "productId" : {
+            "type" : "integer",
+            "description" : "The product",
+            "format" : "int64"
+          },
+          "unitId" : {
+            "type" : "integer",
+            "description" : "The unit",
+            "format" : "int64"
+          },
+          "quantity" : {
+            "type" : "integer",
+            "description" : "How many there are",
+            "format" : "int32"
+          },
+          "minimum" : {
+            "type" : "integer",
+            "description" : "Its minimum",
+            "format" : "int32"
+          },
+          "batch" : {
+            "type" : "string",
+            "description" : "Its batch; empty for none"
+          },
+          "expires" : {
+            "type" : "string",
+            "description" : "When it expires, YYYY-MM-DD; null for never"
+          },
+          "sku" : {
+            "type" : "string",
+            "description" : "The product's SKU"
+          },
+          "productName" : {
+            "type" : "string",
+            "description" : "Its name, in the request's language"
+          },
+          "categoryId" : {
+            "type" : "integer",
+            "description" : "Its category",
+            "format" : "int64"
+          },
+          "categoryName" : {
+            "type" : "string",
+            "description" : "Its category's name, in the request's language"
+          },
+          "supplierId" : {
+            "type" : "integer",
+            "description" : "Its supplier",
+            "format" : "int64"
+          },
+          "supplierName" : {
+            "type" : "string",
+            "description" : "Its supplier's name"
+          },
+          "cost" : {
+            "type" : "integer",
+            "description" : "Its cost, in cents",
+            "format" : "int32"
+          },
+          "price" : {
+            "type" : "integer",
+            "description" : "Its price, in cents",
+            "format" : "int32"
+          },
+          "value" : {
+            "type" : "integer",
+            "description" : "The value tied up: quantity times cost, in cents",
+            "format" : "int32"
+          },
+          "status" : {
+            "type" : "string",
+            "description" : "OK, LOW or OUT_OF_STOCK"
+          }
+        },
+        "description" : "A product's stock at a unit, with the product's data"
       },
       "SupplierFields" : {
         "type" : "object",

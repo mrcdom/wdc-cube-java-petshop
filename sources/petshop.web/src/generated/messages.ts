@@ -37,6 +37,7 @@ export type MessageKey =
   | "apiError.cash.registerNotFound"
   | "apiError.cash.unitNotYours"
   | "apiError.cash.withdrawalTooHigh"
+  | "apiError.catalog.productNotFound"
   | "apiError.customer.cepNotFound"
   | "apiError.customer.cpfTaken"
   | "apiError.customer.customerInUse"
@@ -90,7 +91,21 @@ export type MessageKey =
   | "apiError.sale.serviceMissing"
   | "apiError.sale.stockShort"
   | "apiError.sale.unitNotYours"
+  | "apiError.service.invalidCategory"
+  | "apiError.service.invalidColor"
+  | "apiError.service.invalidMinutes"
+  | "apiError.service.invalidName"
+  | "apiError.service.invalidPrices"
+  | "apiError.service.serviceNotFound"
   | "apiError.session.invalidCredentials"
+  | "apiError.stock.invalidLevel"
+  | "apiError.stock.invalidQuantity"
+  | "apiError.stock.levelNotFound"
+  | "apiError.stock.noStock"
+  | "apiError.stock.productNotFound"
+  | "apiError.stock.quantityZero"
+  | "apiError.stock.short"
+  | "apiError.stock.unitNotYours"
   | "apiError.supplier.cnpjInvalid"
   | "apiError.supplier.cnpjTaken"
   | "apiError.supplier.invalidContact"
@@ -1638,6 +1653,7 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "apiError.cash.registerNotFound": "Cash register does not exist.",
     "apiError.cash.unitNotYours": "The store is not one of yours.",
     "apiError.cash.withdrawalTooHigh": "The withdrawal exceeds the cash in the drawer.",
+    "apiError.catalog.productNotFound": "Product not found.",
     "apiError.customer.cepNotFound": "The ZIP code (CEP) is not in the chain's ranges.",
     "apiError.customer.cpfTaken": "An owner with this CPF already exists.",
     "apiError.customer.customerInUse": "The owner has appointments or purchases on record and cannot be deleted.",
@@ -1691,7 +1707,21 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "apiError.sale.serviceMissing": "Service does not exist.",
     "apiError.sale.stockShort": "Insufficient stock of \"{item}\" ({quantity} available).",
     "apiError.sale.unitNotYours": "The store is not one of yours.",
+    "apiError.service.invalidCategory": "Unknown service category.",
+    "apiError.service.invalidColor": "A color is written #rrggbb.",
+    "apiError.service.invalidMinutes": "A service takes 5 to 720 minutes.",
+    "apiError.service.invalidName": "The name has 1 to 60 letters.",
+    "apiError.service.invalidPrices": "Enter a price for each size, up to R$ 100,000.00.",
+    "apiError.service.serviceNotFound": "Service not found.",
     "apiError.session.invalidCredentials": "The username or the password is wrong.",
+    "apiError.stock.invalidLevel": "The minimum is not negative, the batch has up to 20 letters and the expiry is a date.",
+    "apiError.stock.invalidQuantity": "Invalid quantity.",
+    "apiError.stock.levelNotFound": "Stock not found.",
+    "apiError.stock.noStock": "Product {id} has no stock at this store.",
+    "apiError.stock.productNotFound": "Product not found.",
+    "apiError.stock.quantityZero": "Quantity cannot be zero.",
+    "apiError.stock.short": "Insufficient stock ({quantity} available).",
+    "apiError.stock.unitNotYours": "The store is not one of yours.",
     "apiError.supplier.cnpjInvalid": "Invalid CNPJ.",
     "apiError.supplier.cnpjTaken": "A supplier with this CNPJ already exists.",
     "apiError.supplier.invalidContact": "A contact has a name of 1 to 60 letters.",
@@ -3229,6 +3259,7 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "apiError.cash.registerNotFound": "Cassa inesistente.",
     "apiError.cash.unitNotYours": "Il negozio non è uno dei tuoi.",
     "apiError.cash.withdrawalTooHigh": "Il prelievo supera il contante nel cassetto.",
+    "apiError.catalog.productNotFound": "Prodotto non trovato.",
     "apiError.customer.cepNotFound": "Il CAP (CEP) non è nelle zone della catena.",
     "apiError.customer.cpfTaken": "Esiste già un proprietario con questo CPF.",
     "apiError.customer.customerInUse": "Il proprietario ha appuntamenti o acquisti registrati e non può essere eliminato.",
@@ -3282,7 +3313,21 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "apiError.sale.serviceMissing": "Servizio inesistente.",
     "apiError.sale.stockShort": "Magazzino insufficiente per \"{item}\" (disponibili {quantity}).",
     "apiError.sale.unitNotYours": "Il negozio non è uno dei tuoi.",
+    "apiError.service.invalidCategory": "Categoria di servizio sconosciuta.",
+    "apiError.service.invalidColor": "Un colore si scrive #rrggbb.",
+    "apiError.service.invalidMinutes": "Un servizio dura da 5 a 720 minuti.",
+    "apiError.service.invalidName": "Il nome ha da 1 a 60 lettere.",
+    "apiError.service.invalidPrices": "Inserisci un prezzo per ogni taglia, fino a R$ 100.000,00.",
+    "apiError.service.serviceNotFound": "Servizio non trovato.",
     "apiError.session.invalidCredentials": "Utente o password errati.",
+    "apiError.stock.invalidLevel": "Il minimo non è negativo, il lotto ha fino a 20 lettere e la scadenza è una data.",
+    "apiError.stock.invalidQuantity": "Quantità non valida.",
+    "apiError.stock.levelNotFound": "Magazzino non trovato.",
+    "apiError.stock.noStock": "Prodotto {id} senza magazzino in questo negozio.",
+    "apiError.stock.productNotFound": "Prodotto non trovato.",
+    "apiError.stock.quantityZero": "La quantità non può essere zero.",
+    "apiError.stock.short": "Magazzino insufficiente (disponibili {quantity}).",
+    "apiError.stock.unitNotYours": "Il negozio non è uno dei tuoi.",
     "apiError.supplier.cnpjInvalid": "CNPJ non valido.",
     "apiError.supplier.cnpjTaken": "Esiste già un fornitore con questo CNPJ.",
     "apiError.supplier.invalidContact": "Un contatto ha un nome da 1 a 60 lettere.",
@@ -4820,6 +4865,7 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "apiError.cash.registerNotFound": "Caixa inexistente.",
     "apiError.cash.unitNotYours": "A unidade não é uma das suas.",
     "apiError.cash.withdrawalTooHigh": "A sangria passa do dinheiro na gaveta.",
+    "apiError.catalog.productNotFound": "Produto não encontrado.",
     "apiError.customer.cepNotFound": "O CEP não está nas faixas da rede.",
     "apiError.customer.cpfTaken": "Já existe um tutor com este CPF.",
     "apiError.customer.customerInUse": "O tutor tem atendimentos ou compras registrados e não pode ser excluído.",
@@ -4873,7 +4919,21 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "apiError.sale.serviceMissing": "Serviço inexistente.",
     "apiError.sale.stockShort": "Estoque insuficiente de \"{item}\" (há {quantity}).",
     "apiError.sale.unitNotYours": "A unidade não é uma das suas.",
+    "apiError.service.invalidCategory": "Categoria de serviço desconhecida.",
+    "apiError.service.invalidColor": "Uma cor se escreve #rrggbb.",
+    "apiError.service.invalidMinutes": "Um serviço dura de 5 a 720 minutos.",
+    "apiError.service.invalidName": "O nome tem de 1 a 60 letras.",
+    "apiError.service.invalidPrices": "Informe um preço para cada porte, até R$ 100.000,00.",
+    "apiError.service.serviceNotFound": "Serviço não encontrado.",
     "apiError.session.invalidCredentials": "O usuário ou a senha estão errados.",
+    "apiError.stock.invalidLevel": "O mínimo não é negativo, o lote tem até 20 letras e a validade é uma data.",
+    "apiError.stock.invalidQuantity": "Quantidade inválida.",
+    "apiError.stock.levelNotFound": "Estoque não encontrado.",
+    "apiError.stock.noStock": "Produto {id} sem estoque nesta unidade.",
+    "apiError.stock.productNotFound": "Produto não encontrado.",
+    "apiError.stock.quantityZero": "Quantidade não pode ser zero.",
+    "apiError.stock.short": "Estoque insuficiente (há {quantity}).",
+    "apiError.stock.unitNotYours": "A unidade não é uma das suas.",
     "apiError.supplier.cnpjInvalid": "CNPJ inválido.",
     "apiError.supplier.cnpjTaken": "Já existe um fornecedor com este CNPJ.",
     "apiError.supplier.invalidContact": "Um contato tem nome de 1 a 60 letras.",

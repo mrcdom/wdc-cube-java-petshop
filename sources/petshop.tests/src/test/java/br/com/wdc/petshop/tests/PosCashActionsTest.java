@@ -42,7 +42,7 @@ import br.com.wdc.petshop.api.sale.SaleUpdate;
 import br.com.wdc.petshop.api.sale.SaleUpdate.CustomerChoice;
 import br.com.wdc.petshop.api.sale.SaleUpdate.SaleChanges;
 import br.com.wdc.petshop.api.service.ServiceQuery;
-import br.com.wdc.petshop.api.service.ServiceQuery.ServiceRow;
+import br.com.wdc.petshop.api.service.ServiceStructs.ServiceRow;
 import br.com.wdc.petshop.domain.customer.CustomerRepository;
 import br.com.wdc.petshop.domain.stocklevel.StockLevelKey;
 import br.com.wdc.petshop.domain.stocklevel.StockLevelRepository;

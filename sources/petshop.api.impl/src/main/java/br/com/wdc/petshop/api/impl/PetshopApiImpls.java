@@ -25,6 +25,7 @@ import br.com.wdc.petshop.api.impl.cash.CashApiImpls;
 import br.com.wdc.petshop.api.impl.pet.PetApiImpls;
 import br.com.wdc.petshop.api.impl.sale.SaleApiImpls;
 import br.com.wdc.petshop.api.impl.service.ServiceApiImpls;
+import br.com.wdc.petshop.api.impl.stock.StockApiImpls;
 import br.com.wdc.petshop.api.impl.supplier.SupplierApiImpls;
 import br.com.wdc.petshop.api.impl.user.UserApiImpls;
 import br.com.wdc.petshop.api.impl.profile.ProfileApiImpls;
@@ -71,6 +72,7 @@ public final class PetshopApiImpls {
         UserApiImpls.register(registry);
         ServiceApiImpls.register(registry);
         CashApiImpls.register(registry);
+        StockApiImpls.register(registry);
         CatalogApiImpls.register(registry);
         SessionApiImpls.register(registry, signInsPerMinute);
         registry.requireExactly(PetshopApi.ALL);

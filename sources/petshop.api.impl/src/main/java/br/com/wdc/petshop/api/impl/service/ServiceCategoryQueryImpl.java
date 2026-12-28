@@ -1,0 +1,23 @@
+package br.com.wdc.petshop.api.impl.service;
+
+import java.util.Arrays;
+import java.util.List;
+
+import br.com.wdc.framework.api.server.ApiContext;
+import br.com.wdc.framework.api.server.ApiImpl;
+import br.com.wdc.petshop.api.service.ServiceCategoryQuery;
+import br.com.wdc.petshop.api.service.ServiceStructs.CategoryRow;
+import br.com.wdc.petshop.domain.service.ServiceCategory;
+
+/** The categories of services, in their order (the view words their names). */
+public final class ServiceCategoryQueryImpl implements ApiImpl<ServiceCategoryQuery, List<CategoryRow>> {
+
+    @Override
+    public List<CategoryRow> run(ServiceCategoryQuery action, ApiContext context) {
+        context.requireUser();
+        return Arrays.stream(ServiceCategory.values())
+                .map(category -> new CategoryRow(category.name(), category.color(), category.handledBy()
+                        .name()))
+                .toList();
+    }
+}

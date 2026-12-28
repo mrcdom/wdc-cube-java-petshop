@@ -11,6 +11,8 @@ import br.com.wdc.petshop.api.cash.CashRegisterClose;
 import br.com.wdc.petshop.api.cash.CashRegisterCreate;
 import br.com.wdc.petshop.api.cash.CashRegisterGet;
 import br.com.wdc.petshop.api.cash.CashRegisterQuery;
+import br.com.wdc.petshop.api.catalog.CategoryQuery;
+import br.com.wdc.petshop.api.catalog.ProductGet;
 import br.com.wdc.petshop.api.catalog.ProductQuery;
 import br.com.wdc.petshop.api.customer.CepGet;
 import br.com.wdc.petshop.api.customer.CustomerCreate;
@@ -45,7 +47,16 @@ import br.com.wdc.petshop.api.sale.SaleGet;
 import br.com.wdc.petshop.api.sale.SaleQuery;
 import br.com.wdc.petshop.api.sale.SaleReceiptGet;
 import br.com.wdc.petshop.api.sale.SaleUpdate;
+import br.com.wdc.petshop.api.service.ServiceCategoryQuery;
+import br.com.wdc.petshop.api.service.ServiceCreate;
+import br.com.wdc.petshop.api.service.ServicePriceUpdate;
 import br.com.wdc.petshop.api.service.ServiceQuery;
+import br.com.wdc.petshop.api.service.ServiceUpdate;
+import br.com.wdc.petshop.api.stock.InventoryCreate;
+import br.com.wdc.petshop.api.stock.StockLevelUpdate;
+import br.com.wdc.petshop.api.stock.StockMovementCreate;
+import br.com.wdc.petshop.api.stock.StockMovementQuery;
+import br.com.wdc.petshop.api.stock.StockQuery;
 import br.com.wdc.petshop.api.supplier.PurchaseOrderCreate;
 import br.com.wdc.petshop.api.supplier.PurchaseOrderQuery;
 import br.com.wdc.petshop.api.supplier.PurchaseOrderUpdate;
@@ -109,7 +120,18 @@ public final class PetshopApi {
             CashRegisterGet.CONTRACT,
             CashRegisterCreate.CONTRACT,
             CashMovementCreate.CONTRACT,
-            CashRegisterClose.CONTRACT), SessionApi.ALL.stream())
+            CashRegisterClose.CONTRACT,
+            ServiceCategoryQuery.CONTRACT,
+            ServiceCreate.CONTRACT,
+            ServiceUpdate.CONTRACT,
+            ServicePriceUpdate.CONTRACT,
+            StockQuery.CONTRACT,
+            StockMovementQuery.CONTRACT,
+            StockMovementCreate.CONTRACT,
+            InventoryCreate.CONTRACT,
+            StockLevelUpdate.CONTRACT,
+            CategoryQuery.CONTRACT,
+            ProductGet.CONTRACT), SessionApi.ALL.stream())
             .<ActionContract<?, ?, ?>>map(contract -> contract)
             .toList();
 

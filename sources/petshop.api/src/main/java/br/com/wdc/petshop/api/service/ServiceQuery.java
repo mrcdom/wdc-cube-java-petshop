@@ -4,18 +4,16 @@ import java.util.List;
 
 import br.com.wdc.framework.api.ActionAnswer;
 import br.com.wdc.framework.api.ActionContract;
+import br.com.wdc.framework.api.ActionParam;
 import br.com.wdc.framework.api.ActionRequest;
 import br.com.wdc.framework.api.ApiAction;
 import br.com.wdc.framework.api.ApiReply;
 import br.com.wdc.framework.api.ApiTiming;
-import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.HttpMethod;
-import br.com.wdc.framework.api.JsonCodec;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
-import io.swagger.v3.oas.annotations.media.Schema;
+import br.com.wdc.framework.api.ParamType;
+import br.com.wdc.petshop.api.service.ServiceStructs.ServiceRow;
 
-/** The services of the catalog, by category and name, with their prices for each size. */
+/** The services of the catalog, by category and name, with their prices for each size; of a category, when asked. */
 public final class ServiceQuery implements ApiAction<ServiceQuery.Outcome> {
 
     /** How it goes over REST. */
@@ -30,6 +28,25 @@ public final class ServiceQuery implements ApiAction<ServiceQuery.Outcome> {
     public record Outcome(List<ServiceRow> services, ApiTiming timing) {
     }
 
+    private final String category;
+
+    public ServiceQuery() {
+        this(null);
+    }
+
+    private ServiceQuery(String category) {
+        this.category = category;
+    }
+
+    /** Only the category's. */
+    public ServiceQuery withCategory(String category) {
+        return new ServiceQuery(category);
+    }
+
+    public String category() {
+        return category;
+    }
+
     @Override
     public Contract contract() {
         return CONTRACT;
@@ -38,6 +55,7 @@ public final class ServiceQuery implements ApiAction<ServiceQuery.Outcome> {
     /** {@code GET /services}. */
     public static final class Contract extends ActionContract<ServiceQuery, List<ServiceRow>, Outcome> {
 
+        private final ActionParam<String> category = query("category", ParamType.STRING, "Only the category's");
 
         private Contract() {
             super(HttpMethod.GET, "/services", "service",
@@ -47,134 +65,18 @@ public final class ServiceQuery implements ApiAction<ServiceQuery.Outcome> {
 
         @Override
         protected void write(ActionRequest request, ServiceQuery action) {
+            request.set(this.category, action.category());
         }
 
         @Override
         protected ServiceQuery read(ActionRequest request) {
-            return new ServiceQuery();
+            return new ServiceQuery()
+                    .withCategory(request.get(this.category));
         }
 
         @Override
         protected Outcome outcome(ApiReply<List<ServiceRow>> reply) {
             return new Outcome(reply.body(), reply.timing());
         }
-    }
-
-    /**
-     * A service of the catalog
-     *
-     * @param id the service's key
-     * @param category BATH, GROOMING, BATH_GROOMING, BEAUTY_CARE, CONSULTATION, VACCINATION or BOARDING
-     * @param name its name, in the request's language
-     * @param minutes how long it takes
-     * @param prices its price for each size, from the smallest
-     * @param color its color on the schedule, #rrggbb
-     */
-    @Schema(description = "A service of the catalog")
-    public record ServiceRow(
-            @Schema(description = "The service's key") Long id,
-            @Schema(description = "BATH, GROOMING, BATH_GROOMING, BEAUTY_CARE, CONSULTATION, VACCINATION or BOARDING")
-                    String category,
-            @Schema(description = "Its name, in the request's language") String name,
-            @Schema(description = "How long it takes") Integer minutes,
-            @Schema(description = "Its price for each size, from the smallest") List<SizePrice> prices,
-            @Schema(description = "Its color on the schedule, #rrggbb") String color) {
-
-        public static final JsonCodec<ServiceRow> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, ServiceRow value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("id");
-                Codecs.LONG.write(out, value.id);
-                out.name("category");
-                Codecs.STRING.write(out, value.category);
-                out.name("name");
-                Codecs.STRING.write(out, value.name);
-                out.name("minutes");
-                Codecs.INT.write(out, value.minutes);
-                out.name("prices");
-                Codecs.listOf(SizePrice.CODEC).write(out, value.prices);
-                out.name("color");
-                Codecs.STRING.write(out, value.color);
-                out.endObject();
-            }
-
-            @Override
-            public ServiceRow read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Long id = null;
-                String category = null;
-                String name = null;
-                Integer minutes = null;
-                List<SizePrice> prices = List.of();
-                String color = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "id" -> id = Codecs.LONG.read(in);
-                    case "category" -> category = Codecs.STRING.read(in);
-                    case "name" -> name = Codecs.STRING.read(in);
-                    case "minutes" -> minutes = Codecs.INT.read(in);
-                    case "prices" -> prices = Codecs.listOf(SizePrice.CODEC).read(in);
-                    case "color" -> color = Codecs.STRING.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new ServiceRow(id, category, name, minutes, prices, color);
-            }
-        };
-    }
-    /**
-     * A service's price for a size
-     *
-     * @param size S, M, L or XL
-     * @param cents the price, in cents
-     */
-    @Schema(description = "A service's price for a size")
-    public record SizePrice(
-            @Schema(description = "S, M, L or XL") String size,
-            @Schema(description = "The price, in cents") Integer cents) {
-
-        public static final JsonCodec<SizePrice> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, SizePrice value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("size");
-                Codecs.STRING.write(out, value.size);
-                out.name("cents");
-                Codecs.INT.write(out, value.cents);
-                out.endObject();
-            }
-
-            @Override
-            public SizePrice read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                String size = null;
-                Integer cents = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "size" -> size = Codecs.STRING.read(in);
-                    case "cents" -> cents = Codecs.INT.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new SizePrice(size, cents);
-            }
-        };
     }
 }
