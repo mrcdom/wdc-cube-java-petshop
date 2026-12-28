@@ -12,6 +12,8 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@atlaskit/pragmatic-drag-and-drop": "4.0.0",
+    "@atlaskit/pragmatic-drag-and-drop-auto-scroll": "3.2.1",
     "@internationalized/number": "3.6.10",
     "@kobalte/core": "2.1.0",
     "@solidjs/web": "2.0.5",

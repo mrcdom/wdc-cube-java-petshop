@@ -1,0 +1,409 @@
+package br.com.wdc.petshop.presentation.presenter.restricted.schedule;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Objects;
+
+import br.com.wdc.framework.api.ApiException;
+import br.com.wdc.framework.cube.AbstractCubePresenter;
+import br.com.wdc.framework.cube.CubeIntent;
+import br.com.wdc.framework.cube.Delivery;
+import br.com.wdc.petshop.api.service.ServiceCategoryQuery;
+import br.com.wdc.petshop.api.service.ServiceStructs.CategoryRow;
+import br.com.wdc.petshop.api.user.UserQuery;
+import br.com.wdc.petshop.api.user.UserQuery.UserRow;
+import br.com.wdc.petshop.api.visit.OpeningHoursQuery;
+import br.com.wdc.petshop.api.visit.OpeningHoursQuery.OpeningDay;
+import br.com.wdc.petshop.api.visit.VisitEventCreate;
+import br.com.wdc.petshop.api.visit.VisitQuery;
+import br.com.wdc.petshop.api.visit.VisitStructs;
+import br.com.wdc.petshop.api.visit.VisitStructs.VisitChanges;
+import br.com.wdc.petshop.api.visit.VisitStructs.VisitEventFields;
+import br.com.wdc.petshop.api.visit.VisitStructs.VisitRow;
+import br.com.wdc.petshop.api.visit.VisitUpdate;
+import br.com.wdc.petshop.i18n.Message;
+import br.com.wdc.petshop.i18n.Messages;
+import br.com.wdc.petshop.presentation.ApiErrorMessages;
+import br.com.wdc.petshop.presentation.PetshopApplication;
+import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
+import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedPresenter;
+import br.com.wdc.petshop.presentation.presenter.restricted.Section;
+import br.com.wdc.petshop.presentation.presenter.restricted.schedule.ScheduleBoard.Loaded;
+import br.com.wdc.petshop.presentation.presenter.restricted.schedule.ScheduleBoard.Me;
+import br.com.wdc.petshop.presentation.presenter.restricted.schedule.ScheduleBoard.Query;
+import br.com.wdc.petshop.presentation.presenter.restricted.schedule.newvisit.ScheduleNewKeys;
+import br.com.wdc.petshop.presentation.presenter.restricted.schedule.visit.ScheduleVisitKeys;
+
+/**
+ * The schedule of the unit being worked in: a day or a week, the filters in the address; the cards dragged to another
+ * time or professional (the server checks the time, and a refusal says why and leaves the card where it was), their
+ * statuses moved from their menu; the reminders. The staff and the kinds are read once; the visits, the reminders and
+ * the days' hours on each change of what is shown. The dialogs over it (a new booking, a visit) tell it of a change.
+ */
+public class SchedulePresenter extends AbstractCubePresenter<PetshopApplication, ScheduleScope> {
+
+    private RestrictedPresenter shell;
+
+    /** The staff and the kinds, once they come. */
+    private List<UserRow> users;
+
+    private List<CategoryRow> categories;
+
+    /** The data at hand. */
+    private Loaded data;
+
+    /** What the last load asked (rule 17: passing through is not reloading). */
+    private Query requested;
+
+    private record Fetched(Query query, List<UserRow> users, List<CategoryRow> categories, List<VisitRow> visits,
+            List<VisitRow> reminders, List<OpeningDay> hours) {
+    }
+
+    private final Delivery<Fetched> load = this.<Fetched>delivery(this::loaded, this::loadFailed);
+
+    public SchedulePresenter(PetshopApplication app) {
+        super(app, new ScheduleScope());
+        var s = this.scope;
+        s.onPickDate.bind(this::onPickDate);
+        s.onShift.bind(this::onShift);
+        s.onToday.bind(this::onToday);
+        s.onPickView.bind(this::onPickView);
+        s.onPickProfessional.bind(this::onPickProfessional);
+        s.onPickKind.bind(this::onPickKind);
+        s.onNew.bind(this::onNew);
+        s.onRefresh.bind(this::refresh);
+        s.onToggleReminders.bind(this::onToggleReminders);
+        s.onOpen.bind(this::onOpen);
+        s.onAdvance.bind(this::onAdvance);
+        s.onDrop.bind(this::onDrop);
+        s.onDismissNotice.bind(this::onDismissNotice);
+    }
+
+    @Override
+    public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
+        var keys = new ScheduleKeys(this.app, intent);
+        this.shell = new RestrictedKeys(this.app, intent).owner();
+        if (!this.shell.allowEntry(Section.SCHEDULE, intent)) {
+            return false;
+        }
+        var s = this.scope;
+        if (initialization) {
+            var profile = this.app.getProfile();
+            var role = profile == null ? null : profile.profile();
+            s.canCreate.set(role != null && VisitStructs.BOOKERS.contains(role));
+            s.canFilterProfessional.set(!"GROOMER".equals(role));
+        }
+        // today is read on every pass: after midnight, the screen follows the new day on its next trip
+        var today = LocalDate.now()
+                .toString();
+        s.today.set(today);
+        var date = keys.date();
+        s.date.set(today.equals(date) ? null : date);
+        s.view.set(keys.view());
+        s.professional.set(keys.professional());
+        s.kind.set(keys.kind());
+        keys.showInParent(s);
+        if (!deepest) {
+            keys.withScreen(this);
+        }
+        ensureLoaded();
+        return true;
+    }
+
+    @Override
+    public void publishParameters(CubeIntent intent) {
+        var s = this.scope;
+        new ScheduleKeys(this.app, intent).withDate(s.date.get())
+                .withView(s.view.get())
+                .withProfessional(s.professional.get())
+                .withKind(s.kind.get());
+    }
+
+    /** A dialog changed the visits: what is shown is read again. */
+    public void refresh() {
+        start(queryOf());
+    }
+
+    /** The unit being worked in. */
+    public Long unitId() {
+        return this.shell == null ? null : this.shell.unitId();
+    }
+
+    /** The day shown: a new booking's first suggestion. */
+    public LocalDate shownDate() {
+        var date = this.scope.date.get();
+        return date != null ? LocalDate.parse(date) : LocalDate.now();
+    }
+
+    /** Shows a day (a booking's): the address follows when the dialog over it closes. */
+    public void showDay(LocalDate day) {
+        var date = day.toString();
+        this.scope.date.set(date.equals(this.scope.today.get()) ? null : date);
+    }
+
+    /** The visit at hand, when it is on the screen: its dialog shows it before it comes. */
+    public VisitRow visitInHand(Long visitId) {
+        if (this.data == null) {
+            return null;
+        }
+        return java.util.stream.Stream.concat(this.data.visits()
+                .stream(), this.data.reminders()
+                        .stream())
+                .filter(visit -> visit.id()
+                        .equals(visitId))
+                .findFirst()
+                .orElse(null);
+    }
+
+    // :: Events
+
+    private void onPickDate(String text) {
+        var date = ScheduleKeys.dayOf(text);
+        if (date != null) {
+            this.scope.date.set(date.equals(this.scope.today.get()) ? null : date);
+            ensureLoaded();
+        }
+    }
+
+    private void onShift(Integer direction) {
+        if (direction == null || direction == 0) {
+            return;
+        }
+        var step = "week".equals(this.scope.view.get()) ? 7 : 1;
+        var next = shownDate().plusDays((long) Integer.signum(direction) * step)
+                .toString();
+        this.scope.date.set(next.equals(this.scope.today.get()) ? null : next);
+        ensureLoaded();
+    }
+
+    private void onToday() {
+        this.scope.date.set(null);
+        ensureLoaded();
+    }
+
+    private void onPickView(String view) {
+        if (view != null && ScheduleKeys.VIEWS.contains(view) && !view.equals(this.scope.view.get())) {
+            this.scope.view.set(view);
+            ensureLoaded();
+        }
+    }
+
+    private void onPickProfessional(Long professionalId) {
+        var chosen = professionalId != null && professionalId > 0 ? professionalId : null;
+        if (!Objects.equals(chosen, this.scope.professional.get())) {
+            this.scope.professional.set(chosen);
+            ensureLoaded();
+        }
+    }
+
+    private void onPickKind(String kind) {
+        var chosen = ScheduleKeys.kindOf(kind);
+        if (!Objects.equals(chosen, this.scope.kind.get())) {
+            this.scope.kind.set(chosen);
+            ensureLoaded();
+        }
+    }
+
+    private void onNew() {
+        if (Boolean.TRUE.equals(this.scope.canCreate.get())) {
+            new ScheduleNewKeys(this.app).flip();
+        }
+    }
+
+    private void onToggleReminders() {
+        this.scope.remindersOpen.set(!Boolean.TRUE.equals(this.scope.remindersOpen.get()));
+    }
+
+    private void onDismissNotice() {
+        this.scope.noticeTitle.set(null);
+        this.scope.notice.set(null);
+    }
+
+    private void onOpen(Long visitId) {
+        var visit = visitInHand(visitId);
+        if (visit != null) {
+            new ScheduleVisitKeys(this.app).withVisit(visitId)
+                    .withRow(visit)
+                    .flip();
+        }
+    }
+
+    /** Moves the visit's status; a refusal says why, and the schedule is read again. */
+    private void onAdvance(Long visitId, String status) {
+        var visit = visitInHand(visitId);
+        if (visit == null || status == null || !VisitStructs.NEXT.getOrDefault(visit.status(), List.of())
+                .contains(status)) {
+            return;
+        }
+        try {
+            replace(this.app.actions()
+                    .run(new VisitEventCreate().withVisitId(visitId)
+                            .withEvent(new VisitEventFields(status, "")))
+                    .visit());
+        } catch (ApiException refused) {
+            if (!ApiErrorMessages.isTheRequests(refused)) {
+                throw refused;
+            }
+            notice(Messages.scheduleStatusFailed(), ApiErrorMessages.of(refused));
+            refresh();
+        }
+    }
+
+    /**
+     * A card dropped on a column: the visit moves to the time dropped at (snapped to the grid), and to the column's
+     * professional in the day view. A refusal (the time is taken, outside the hours) says why; the card stays.
+     */
+    private void onDrop(Long visitId, String columnId, Integer minute) {
+        if (this.data == null || minute == null || columnId == null) {
+            return;
+        }
+        var visit = this.data.visits()
+                .stream()
+                .filter(each -> each.id()
+                        .equals(visitId))
+                .findFirst()
+                .orElse(null);
+        var column = this.scope.columns.get()
+                .stream()
+                .filter(each -> each.id.equals(columnId))
+                .findFirst()
+                .orElse(null);
+        if (visit == null || column == null || Boolean.TRUE.equals(column.closed) || !Boolean.TRUE.equals(
+                this.scope.canCreate.get()) || !VisitStructs.movable(visit.status())) {
+            return;
+        }
+        var start = ScheduleBoard.droppedStart(visit, LocalDate.parse(column.day), minute, column.professionalId);
+        if (start == null) {
+            return;
+        }
+        try {
+            replace(this.app.actions()
+                    .run(new VisitUpdate().withVisitId(visitId)
+                            .withChanges(new VisitChanges(start.toString(), column.professionalId, List.of(), null)))
+                    .visit());
+        } catch (ApiException refused) {
+            if (!ApiErrorMessages.isTheRequests(refused)) {
+                throw refused;
+            }
+            notice(Messages.scheduleMoveFailed(), ApiErrorMessages.of(refused));
+        }
+    }
+
+    private void notice(Message title, Message reason) {
+        this.scope.noticeTitle.set(title);
+        this.scope.notice.set(reason);
+    }
+
+    // :: Loading
+
+    private Query queryOf() {
+        var s = this.scope;
+        var days = ScheduleBoard.daysOf(shownDate(), s.view.get());
+        var unitId = unitId();
+        return new Query(unitId == null ? 0 : unitId, days.get(0), days.get(days.size() - 1), Boolean.TRUE.equals(
+                s.canFilterProfessional.get()) ? s.professional.get() : null, s.kind.get(), LocalDate.parse(s.today
+                        .get()));
+    }
+
+    /** Loads what is shown, unless it is what the last load asked. */
+    private void ensureLoaded() {
+        var query = queryOf();
+        if (!query.equals(this.requested)) {
+            start(query);
+        }
+    }
+
+    private void start(Query query) {
+        if (query.unitId() == 0) {
+            return;
+        }
+        this.requested = query;
+        this.scope.loading.set(true);
+        var users = this.users;
+        var categories = this.categories;
+        this.load.start(() -> fetch(query, users, categories));
+    }
+
+    /** The visits, the reminders (still to confirm, today and tomorrow), the hours; the staff and kinds once. */
+    private Fetched fetch(Query query, List<UserRow> knownUsers, List<CategoryRow> knownCategories) {
+        var actions = this.app.actions();
+        var users = knownUsers != null ? knownUsers
+                : actions.run(new UserQuery())
+                        .users();
+        var categories = knownCategories != null ? knownCategories
+                : actions.run(new ServiceCategoryQuery())
+                        .categories();
+        var visits = actions.run(new VisitQuery().withUnitId(query.unitId())
+                .withFrom(query.from()
+                        .toString())
+                .withTo(query.to()
+                        .toString())
+                .withProfessionalId(query.professionalId())
+                .withCategory(query.kind()))
+                .visits();
+        var reminders = actions.run(new VisitQuery().withUnitId(query.unitId())
+                .withFrom(query.today()
+                        .toString())
+                .withTo(query.today()
+                        .plusDays(1)
+                        .toString())
+                .withStatuses(List.of("SCHEDULED")))
+                .visits();
+        var hours = actions.run(new OpeningHoursQuery().withUnitId(query.unitId())
+                .withFrom(query.from()
+                        .toString())
+                .withTo(query.to()
+                        .toString()))
+                .days();
+        return new Fetched(query, users, categories, visits, reminders, hours);
+    }
+
+    private void loaded(Fetched fetched) {
+        this.users = fetched.users();
+        this.categories = fetched.categories();
+        this.data = new Loaded(fetched.query(), fetched.visits(), fetched.reminders(), fetched.hours());
+        this.scope.loading.set(false);
+        this.scope.error.clear();
+        show();
+    }
+
+    private void loadFailed(Exception caught) {
+        this.requested = this.data == null ? null : this.data.query();
+        this.scope.loading.set(false);
+        this.scope.error.set(1, caught instanceof ApiException refused ? ApiErrorMessages.of(refused)
+                : Messages.scheduleLoadFailed());
+    }
+
+    /** A visit changed: the data at hand takes it, and the grid is drawn again. */
+    private void replace(VisitRow visit) {
+        if (this.data != null) {
+            this.data = this.data.with(visit);
+            show();
+        }
+    }
+
+    /** The grid with the data at hand. */
+    private void show() {
+        var data = this.data;
+        if (data == null) {
+            return;
+        }
+        var s = this.scope;
+        var profile = this.app.getProfile();
+        var me = new Me(profile == null ? null : profile.id(), profile == null ? null : profile.profile());
+        var canMove = Boolean.TRUE.equals(s.canCreate.get());
+        var pictures = this.app.pictures();
+        var board = ScheduleBoard.boardOf(data, s.view.get(), this.users, me, visit -> ScheduleBoard.cardOf(visit,
+                pictures.pet(visit.petId(), null, null), canMove));
+        s.dayStart.set(board.dayStart());
+        s.dayEnd.set(board.dayEnd());
+        s.total.set(board.total());
+        s.cancelled.set(board.cancelled());
+        s.columns.set(board.columns());
+        s.lodging.set(board.lodging());
+        s.reminders.set(board.reminders());
+        s.professionals.set(ScheduleBoard.professionalsOf(this.users, data.query()
+                .unitId()));
+        s.kinds.set(ScheduleBoard.kindsOf(this.categories));
+    }
+}

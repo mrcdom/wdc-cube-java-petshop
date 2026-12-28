@@ -49,6 +49,8 @@ import br.com.wdc.petshop.presentation.presenter.restricted.reports.ReportsKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.sales.SalesKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.sales.detail.SaleDetailKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.schedule.ScheduleKeys;
+import br.com.wdc.petshop.presentation.presenter.restricted.schedule.newvisit.ScheduleNewKeys;
+import br.com.wdc.petshop.presentation.presenter.restricted.schedule.visit.ScheduleVisitKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.services.ServicesKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.services.newservice.ServiceNewKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.settings.SettingsKeys;
@@ -105,6 +107,8 @@ public abstract class PetshopApplication extends SessionApplication {
             ProductImportKeys.PLACE,
             ProductDetailKeys.PLACE,
             ProductCategoriesKeys.PLACE,
+            ScheduleNewKeys.PLACE,
+            ScheduleVisitKeys.PLACE,
             StockKeys.PLACE,
             StockMovementKeys.PLACE,
             StockCountKeys.PLACE,

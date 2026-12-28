@@ -99,6 +99,12 @@ import { ProductImportView } from "./restricted/products/ProductImportView"
 import { ProductDetailView } from "./restricted/products/ProductDetailView"
 import { ProductCategoriesEmitter } from "@root/generated/contract/presenter/restricted/products/categories/ProductCategoriesScope"
 import { ProductCategoriesView } from "./restricted/products/ProductCategoriesView"
+import { ScheduleEmitter } from "@root/generated/contract/presenter/restricted/schedule/ScheduleScope"
+import { ScheduleNewEmitter } from "@root/generated/contract/presenter/restricted/schedule/newvisit/ScheduleNewScope"
+import { ScheduleVisitEmitter } from "@root/generated/contract/presenter/restricted/schedule/visit/ScheduleVisitScope"
+import { ScheduleView } from "./restricted/schedule/ScheduleView"
+import { ScheduleNewView } from "./restricted/schedule/ScheduleNewView"
+import { ScheduleVisitView } from "./restricted/schedule/ScheduleVisitView"
 import { CashClosingView } from "./restricted/cash/CashClosingView"
 
 export type Registration = { emitter: { readonly CLASS_ID: string }; view: Component<ViewProps> }
@@ -141,6 +147,9 @@ export const VIEWS: Registration[] = [
   { emitter: ProductImportEmitter, view: ProductImportView },
   { emitter: ProductDetailEmitter, view: ProductDetailView },
   { emitter: ProductCategoriesEmitter, view: ProductCategoriesView },
+  { emitter: ScheduleEmitter, view: ScheduleView },
+  { emitter: ScheduleNewEmitter, view: ScheduleNewView },
+  { emitter: ScheduleVisitEmitter, view: ScheduleVisitView },
   { emitter: CustomerPetsTabEmitter, view: CustomerPetsTabView },
   { emitter: CustomerHistoryTabEmitter, view: CustomerHistoryTabView },
   { emitter: CustomerDeleteEmitter, view: CustomerDeleteView },
