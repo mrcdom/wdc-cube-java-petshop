@@ -154,7 +154,8 @@
               }
             }
           }
-        }
+        },
+        "security" : [ ]
       }
     },
     "/auth/login" : {
@@ -243,7 +244,8 @@
               }
             }
           }
-        }
+        },
+        "security" : [ ]
       }
     },
     "/auth/logout" : {
@@ -315,7 +317,8 @@
               }
             }
           }
-        }
+        },
+        "security" : [ ]
       }
     },
     "/auth/refresh" : {
@@ -404,7 +407,8 @@
               }
             }
           }
-        }
+        },
+        "security" : [ ]
       }
     },
     "/auth/resume" : {
@@ -493,7 +497,8 @@
               }
             }
           }
-        }
+        },
+        "security" : [ ]
       }
     },
     "/breeds" : {
@@ -7546,7 +7551,8 @@
               }
             }
           }
-        }
+        },
+        "security" : [ ]
       }
     },
     "/species" : {
@@ -9105,7 +9111,7 @@
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "oneOf" : [ {
+                  "anyOf" : [ {
                     "$ref" : "#/components/schemas/ProductImportTask"
                   }, {
                     "$ref" : "#/components/schemas/PaymentAuthorizeTask"
@@ -12266,6 +12272,7 @@
             "description" : "The task's id"
           },
           "progress" : {
+            "type" : "object",
             "description" : "How far the issuer's authorization got; null for none yet",
             "nullable" : true,
             "allOf" : [ {
@@ -12833,6 +12840,7 @@
             "description" : "The task's id"
           },
           "progress" : {
+            "type" : "object",
             "description" : "How far the import got, line by line; null for none yet",
             "nullable" : true,
             "allOf" : [ {
