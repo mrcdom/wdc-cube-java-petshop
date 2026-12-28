@@ -87,6 +87,11 @@ public final class DBCreate {
             try {
                 Seed.run(this.connection);
                 this.connection.commit();
+                // the planner's statistics of what was just written: without them, until the autovacuum comes, a
+                // query over the seeded tables plans as over empty ones (a customer's situation, a few seconds)
+                try (var statement = this.connection.createStatement()) {
+                    statement.execute("ANALYZE");
+                }
             } catch (RuntimeException | Error failed) {
                 this.connection.rollback();
                 throw failed;
