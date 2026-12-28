@@ -40,6 +40,13 @@ public final class PetshopMessages {
     public static final String API_ERROR_API_SESSION_EXPIRED = "apiError.api.sessionExpired";
     public static final String API_ERROR_API_TOO_MANY_REQUESTS = "apiError.api.tooManyRequests";
     public static final String API_ERROR_API_UNAVAILABLE = "apiError.api.unavailable";
+    public static final String API_ERROR_CAMPAIGN_BANNER_MISSING = "apiError.campaign.bannerMissing";
+    public static final String API_ERROR_CAMPAIGN_CAMPAIGN_NOT_FOUND = "apiError.campaign.campaignNotFound";
+    public static final String API_ERROR_CAMPAIGN_INVALID_CONTENT = "apiError.campaign.invalidContent";
+    public static final String API_ERROR_CAMPAIGN_INVALID_STATUS = "apiError.campaign.invalidStatus";
+    public static final String API_ERROR_CAMPAIGN_INVALID_TITLE = "apiError.campaign.invalidTitle";
+    public static final String API_ERROR_CAMPAIGN_SENT_DELETE = "apiError.campaign.sentDelete";
+    public static final String API_ERROR_CAMPAIGN_SENT_READ_ONLY = "apiError.campaign.sentReadOnly";
     public static final String API_ERROR_CASH_ALREADY_CLOSED = "apiError.cash.alreadyClosed";
     public static final String API_ERROR_CASH_ALREADY_OPEN = "apiError.cash.alreadyOpen";
     public static final String API_ERROR_CASH_DRAFT_SALES = "apiError.cash.draftSales";
@@ -105,6 +112,9 @@ public final class PetshopMessages {
     public static final String API_ERROR_PET_VACCINE_NEXT_BEFORE = "apiError.pet.vaccineNextBefore";
     public static final String API_ERROR_PET_VACCINE_NOT_OF_PET = "apiError.pet.vaccineNotOfPet";
     public static final String API_ERROR_PET_VET_ONLY = "apiError.pet.vetOnly";
+    public static final String API_ERROR_REPORT_PRODUCT_NOT_FOUND = "apiError.report.productNotFound";
+    public static final String API_ERROR_REPORT_TREE_NOT_FOUND = "apiError.report.treeNotFound";
+    public static final String API_ERROR_REPORT_UNIT_NOT_YOURS = "apiError.report.unitNotYours";
     public static final String API_ERROR_SALE_ALREADY_CANCELLED = "apiError.sale.alreadyCancelled";
     public static final String API_ERROR_SALE_ALREADY_CLOSED = "apiError.sale.alreadyClosed";
     public static final String API_ERROR_SALE_CANCEL_MANAGER_ONLY = "apiError.sale.cancelManagerOnly";
@@ -1841,6 +1851,8 @@ public final class PetshopMessages {
                 return "If {login} exists, the instructions were sent to the registered e-mail (simulated).";
             case "apiError.api.sessionExpired":
                 return "Your session ended. Sign in again to continue.";
+            case "apiError.campaign.invalidTitle":
+                return "The title has 3 to 120 letters.";
             case "apiError.cash.alreadyOpen":
                 return "Today's cash register has already been opened at this store.";
             case "apiError.cash.unitNotYours":
@@ -2321,6 +2333,12 @@ public final class PetshopMessages {
                 return "Store system. Sign in to continue.";
             case "apiError.api.tooManyRequests":
                 return "Too many requests. Wait a moment and try again.";
+            case "apiError.campaign.campaignNotFound":
+                return "Campaign not found.";
+            case "apiError.campaign.invalidContent":
+                return "The e-mail or the audience is too long.";
+            case "apiError.campaign.sentDelete":
+                return "A sent campaign cannot be deleted.";
             case "apiError.catalog.categoryMissing":
                 return "Category does not exist.";
             case "apiError.catalog.priceInvalid":
@@ -2333,6 +2351,10 @@ public final class PetshopMessages {
                 return "File type not accepted: {type}.";
             case "apiError.pet.invalidBirth":
                 return "Birth date is in the future.";
+            case "apiError.report.productNotFound":
+                return "Product not found, or none sold in the period.";
+            case "apiError.report.treeNotFound":
+                return "Report not found.";
             case "apiError.sale.alreadyClosed":
                 return "The sale has already been paid or cancelled.";
             case "apiError.sale.creditNeedsCustomer":
@@ -2853,6 +2875,8 @@ public final class PetshopMessages {
                 return "Invalid {parent, select, father {father} other {mother}}: must be a pet of the same species and of sex {sex}.";
             case "apiError.pet.photoNotOfPet":
                 return "A photo does not belong to this pet.";
+            case "apiError.report.unitNotYours":
+                return "The store is not one of yours.";
             case "apiError.sale.cancelManagerOnly":
                 return "Only the manager can cancel a paid sale.";
             case "apiError.sale.paymentRequired":
@@ -3779,6 +3803,8 @@ public final class PetshopMessages {
             switch (key) {
             case "account.user":
                 return "Username";
+            case "apiError.campaign.bannerMissing":
+                return "Banner not found.";
             case "apiError.catalog.categoryInUse":
                 return "Category {id} has products and cannot be removed.";
             case "apiError.catalog.eanInvalid":
@@ -4245,6 +4271,8 @@ public final class PetshopMessages {
                 return "Signing in\u2026";
             case "apiError.api.forbidden":
                 return "You may not do this.";
+            case "apiError.campaign.invalidStatus":
+                return "A campaign is saved as a draft or scheduled.";
             case "apiError.cash.invalidAmount":
                 return "Invalid amount.";
             case "apiError.catalog.eanTaken":
@@ -4719,6 +4747,8 @@ public final class PetshopMessages {
                 return "This request is still being carried out. Try again in a moment.";
             case "apiError.api.methodNotAllowed":
                 return "The server does not take this request this way.";
+            case "apiError.campaign.sentReadOnly":
+                return "A sent campaign cannot be changed.";
             case "apiError.cash.draftSales":
                 return "There {count, plural, one {is # draft sale} other {are # draft sales}}; finish them or send \"force\": true.";
             case "apiError.cash.registerNotFound":
@@ -5273,6 +5303,8 @@ public final class PetshopMessages {
                 return "Se {login} esiste, le istruzioni sono state inviate all\u2019e-mail registrata (simulato).";
             case "apiError.api.sessionExpired":
                 return "La sessione \u00e8 terminata. Accedi di nuovo per continuare.";
+            case "apiError.campaign.invalidTitle":
+                return "Il titolo ha da 3 a 120 lettere.";
             case "apiError.cash.alreadyOpen":
                 return "La cassa di oggi \u00e8 gi\u00e0 stata aperta in questo negozio.";
             case "apiError.cash.unitNotYours":
@@ -5753,6 +5785,12 @@ public final class PetshopMessages {
                 return "Gestionale dei negozi. Accedi per continuare.";
             case "apiError.api.tooManyRequests":
                 return "Troppe richieste. Attendi un momento e riprova.";
+            case "apiError.campaign.campaignNotFound":
+                return "Campagna non trovata.";
+            case "apiError.campaign.invalidContent":
+                return "L\u2019e-mail o il pubblico \u00e8 troppo lungo.";
+            case "apiError.campaign.sentDelete":
+                return "Una campagna inviata non si pu\u00f2 eliminare.";
             case "apiError.catalog.categoryMissing":
                 return "Categoria inesistente.";
             case "apiError.catalog.priceInvalid":
@@ -5765,6 +5803,10 @@ public final class PetshopMessages {
                 return "Tipo di file non accettato: {type}.";
             case "apiError.pet.invalidBirth":
                 return "Data di nascita nel futuro.";
+            case "apiError.report.productNotFound":
+                return "Prodotto inesistente, o nessuno venduto nel periodo.";
+            case "apiError.report.treeNotFound":
+                return "Report inesistente.";
             case "apiError.sale.alreadyClosed":
                 return "La vendita \u00e8 gi\u00e0 stata pagata o annullata.";
             case "apiError.sale.creditNeedsCustomer":
@@ -6285,6 +6327,8 @@ public final class PetshopMessages {
                 return "{parent, select, father {Padre} other {Madre}} non valido: deve essere un animale della stessa specie e di sesso {sex}.";
             case "apiError.pet.photoNotOfPet":
                 return "Una foto non \u00e8 di questo animale.";
+            case "apiError.report.unitNotYours":
+                return "Il negozio non \u00e8 uno dei tuoi.";
             case "apiError.sale.cancelManagerOnly":
                 return "Solo il responsabile annulla una vendita pagata.";
             case "apiError.sale.paymentRequired":
@@ -7211,6 +7255,8 @@ public final class PetshopMessages {
             switch (key) {
             case "account.user":
                 return "Utente";
+            case "apiError.campaign.bannerMissing":
+                return "Banner inesistente.";
             case "apiError.catalog.categoryInUse":
                 return "La categoria {id} ha prodotti e non pu\u00f2 essere rimossa.";
             case "apiError.catalog.eanInvalid":
@@ -7677,6 +7723,8 @@ public final class PetshopMessages {
                 return "Accesso in corso\u2026";
             case "apiError.api.forbidden":
                 return "Non puoi farlo.";
+            case "apiError.campaign.invalidStatus":
+                return "Una campagna si salva come bozza o programmata.";
             case "apiError.cash.invalidAmount":
                 return "Importo non valido.";
             case "apiError.catalog.eanTaken":
@@ -8151,6 +8199,8 @@ public final class PetshopMessages {
                 return "La richiesta \u00e8 ancora in corso. Riprova tra un momento.";
             case "apiError.api.methodNotAllowed":
                 return "Il server non accetta questa richiesta in questo modo.";
+            case "apiError.campaign.sentReadOnly":
+                return "Una campagna inviata non si pu\u00f2 modificare.";
             case "apiError.cash.draftSales":
                 return "{count, plural, one {C\u2019\u00e8 # vendita in bozza; finalizzala} other {Ci sono # vendite in bozza; finalizzale}} o invia \"force\": true.";
             case "apiError.cash.registerNotFound":
@@ -8705,6 +8755,8 @@ public final class PetshopMessages {
                 return "Se {login} existir, as instru\u00e7\u00f5es foram enviadas ao e-mail cadastrado (simulado).";
             case "apiError.api.sessionExpired":
                 return "A sua sess\u00e3o terminou. Entre de novo para continuar.";
+            case "apiError.campaign.invalidTitle":
+                return "O t\u00edtulo tem de 3 a 120 letras.";
             case "apiError.cash.alreadyOpen":
                 return "O caixa de hoje j\u00e1 foi aberto nesta unidade.";
             case "apiError.cash.unitNotYours":
@@ -9185,6 +9237,12 @@ public final class PetshopMessages {
                 return "Sistema das lojas. Entre para continuar.";
             case "apiError.api.tooManyRequests":
                 return "Pedidos demais. Aguarde um instante e tente de novo.";
+            case "apiError.campaign.campaignNotFound":
+                return "Campanha n\u00e3o encontrada.";
+            case "apiError.campaign.invalidContent":
+                return "O e-mail ou o p\u00fablico \u00e9 longo demais.";
+            case "apiError.campaign.sentDelete":
+                return "Uma campanha enviada n\u00e3o pode ser exclu\u00edda.";
             case "apiError.catalog.categoryMissing":
                 return "Categoria inexistente.";
             case "apiError.catalog.priceInvalid":
@@ -9197,6 +9255,10 @@ public final class PetshopMessages {
                 return "Tipo de arquivo n\u00e3o aceito: {type}.";
             case "apiError.pet.invalidBirth":
                 return "Nascimento no futuro.";
+            case "apiError.report.productNotFound":
+                return "Produto inexistente, ou nenhum vendido no per\u00edodo.";
+            case "apiError.report.treeNotFound":
+                return "Relat\u00f3rio inexistente.";
             case "apiError.sale.alreadyClosed":
                 return "A venda j\u00e1 foi paga ou cancelada.";
             case "apiError.sale.creditNeedsCustomer":
@@ -9717,6 +9779,8 @@ public final class PetshopMessages {
                 return "{parent, select, father {Pai} other {M\u00e3e}} inv\u00e1lido: precisa ser um pet da mesma esp\u00e9cie e do sexo {sex}.";
             case "apiError.pet.photoNotOfPet":
                 return "Uma foto n\u00e3o \u00e9 deste pet.";
+            case "apiError.report.unitNotYours":
+                return "A unidade n\u00e3o \u00e9 uma das suas.";
             case "apiError.sale.cancelManagerOnly":
                 return "S\u00f3 o gerente cancela uma venda paga.";
             case "apiError.sale.paymentRequired":
@@ -10643,6 +10707,8 @@ public final class PetshopMessages {
             switch (key) {
             case "account.user":
                 return "Usu\u00e1rio";
+            case "apiError.campaign.bannerMissing":
+                return "Banner inexistente.";
             case "apiError.catalog.categoryInUse":
                 return "A categoria {id} tem produtos e n\u00e3o pode sair.";
             case "apiError.catalog.eanInvalid":
@@ -11109,6 +11175,8 @@ public final class PetshopMessages {
                 return "Entrando\u2026";
             case "apiError.api.forbidden":
                 return "Voc\u00ea n\u00e3o pode fazer isso.";
+            case "apiError.campaign.invalidStatus":
+                return "Uma campanha \u00e9 salva como rascunho ou agendada.";
             case "apiError.cash.invalidAmount":
                 return "Valor inv\u00e1lido.";
             case "apiError.catalog.eanTaken":
@@ -11583,6 +11651,8 @@ public final class PetshopMessages {
                 return "Este pedido ainda est\u00e1 sendo atendido. Tente de novo em instantes.";
             case "apiError.api.methodNotAllowed":
                 return "O servidor n\u00e3o aceita este pedido desta forma.";
+            case "apiError.campaign.sentReadOnly":
+                return "Uma campanha enviada n\u00e3o pode ser alterada.";
             case "apiError.cash.draftSales":
                 return "{count, plural, =1 {H\u00e1 # venda em rascunho; finalize-a} other {H\u00e1 # vendas em rascunho; finalize-as}} ou envie \"force\": true.";
             case "apiError.cash.registerNotFound":

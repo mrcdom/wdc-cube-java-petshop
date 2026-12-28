@@ -7,6 +7,12 @@ import br.com.wdc.framework.api.ActionContract;
 import br.com.wdc.framework.api.session.SessionApi;
 
 import br.com.wdc.petshop.api.account.PasswordRecover;
+import br.com.wdc.petshop.api.campaign.CampaignAudience;
+import br.com.wdc.petshop.api.campaign.CampaignCreate;
+import br.com.wdc.petshop.api.campaign.CampaignDelete;
+import br.com.wdc.petshop.api.campaign.CampaignGet;
+import br.com.wdc.petshop.api.campaign.CampaignQuery;
+import br.com.wdc.petshop.api.campaign.CampaignUpdate;
 import br.com.wdc.petshop.api.cash.CashMovementCreate;
 import br.com.wdc.petshop.api.cash.CashRegisterClose;
 import br.com.wdc.petshop.api.cash.CashRegisterCreate;
@@ -176,7 +182,13 @@ public final class PetshopApi {
             VisitWeeksGet.CONTRACT,
             ReferralsGet.CONTRACT,
             BasketGet.CONTRACT,
-            DashboardGet.CONTRACT), SessionApi.ALL.stream())
+            DashboardGet.CONTRACT,
+            CampaignQuery.CONTRACT,
+            CampaignGet.CONTRACT,
+            CampaignCreate.CONTRACT,
+            CampaignUpdate.CONTRACT,
+            CampaignDelete.CONTRACT,
+            CampaignAudience.CONTRACT), SessionApi.ALL.stream())
             .<ActionContract<?, ?, ?>>map(contract -> contract)
             .toList();
 

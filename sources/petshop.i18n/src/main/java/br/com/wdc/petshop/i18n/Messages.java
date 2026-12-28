@@ -118,6 +118,41 @@ public final class Messages {
         return Message.of(PetshopMessages.API_ERROR_API_UNAVAILABLE);
     }
 
+    /** Banner not found. */
+    public static Message apiErrorCampaignBannerMissing() {
+        return Message.of(PetshopMessages.API_ERROR_CAMPAIGN_BANNER_MISSING);
+    }
+
+    /** Campaign not found. */
+    public static Message apiErrorCampaignCampaignNotFound() {
+        return Message.of(PetshopMessages.API_ERROR_CAMPAIGN_CAMPAIGN_NOT_FOUND);
+    }
+
+    /** The e-mail or the audience is too long. */
+    public static Message apiErrorCampaignInvalidContent() {
+        return Message.of(PetshopMessages.API_ERROR_CAMPAIGN_INVALID_CONTENT);
+    }
+
+    /** A campaign is saved as a draft or scheduled. */
+    public static Message apiErrorCampaignInvalidStatus() {
+        return Message.of(PetshopMessages.API_ERROR_CAMPAIGN_INVALID_STATUS);
+    }
+
+    /** The title has 3 to 120 letters. */
+    public static Message apiErrorCampaignInvalidTitle() {
+        return Message.of(PetshopMessages.API_ERROR_CAMPAIGN_INVALID_TITLE);
+    }
+
+    /** A sent campaign cannot be deleted. */
+    public static Message apiErrorCampaignSentDelete() {
+        return Message.of(PetshopMessages.API_ERROR_CAMPAIGN_SENT_DELETE);
+    }
+
+    /** A sent campaign cannot be changed. */
+    public static Message apiErrorCampaignSentReadOnly() {
+        return Message.of(PetshopMessages.API_ERROR_CAMPAIGN_SENT_READ_ONLY);
+    }
+
     /** The cash register has already been closed. */
     public static Message apiErrorCashAlreadyClosed() {
         return Message.of(PetshopMessages.API_ERROR_CASH_ALREADY_CLOSED);
@@ -441,6 +476,21 @@ public final class Messages {
     /** Only veterinarians write in the medical record. */
     public static Message apiErrorPetVetOnly() {
         return Message.of(PetshopMessages.API_ERROR_PET_VET_ONLY);
+    }
+
+    /** Product not found, or none sold in the period. */
+    public static Message apiErrorReportProductNotFound() {
+        return Message.of(PetshopMessages.API_ERROR_REPORT_PRODUCT_NOT_FOUND);
+    }
+
+    /** Report not found. */
+    public static Message apiErrorReportTreeNotFound() {
+        return Message.of(PetshopMessages.API_ERROR_REPORT_TREE_NOT_FOUND);
+    }
+
+    /** The store is not one of yours. */
+    public static Message apiErrorReportUnitNotYours() {
+        return Message.of(PetshopMessages.API_ERROR_REPORT_UNIT_NOT_YOURS);
     }
 
     /** The sale is already cancelled. */

@@ -23,7 +23,7 @@ import br.com.wdc.petshop.domain.unit.Unit;
  * What the subject {@code customer}'s implementations share: the row's projection and its reading, finding a customer
  * (or failing as not found), the list's filters and its order.
  */
-final class CustomerRows {
+public final class CustomerRows {
 
     /** How the actions write a moment: {@code YYYY-MM-DDTHH:MM}. */
     static final DateTimeFormatter MINUTE = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
@@ -35,7 +35,7 @@ final class CustomerRows {
     }
 
     /** What a row reads of a customer. */
-    static Customer projection() {
+    public static Customer projection() {
         var pv = ProjectionValues.INSTANCE;
         return new Customer()
                 .withId(pv.i64)
@@ -55,7 +55,7 @@ final class CustomerRows {
                 .withSituation(CustomerSituation.ACTIVE);
     }
 
-    static CustomerRow rowOf(Customer customer) {
+    public static CustomerRow rowOf(Customer customer) {
         return new CustomerRow(customer.id(), customer.name(), customer.cpf(), customer.phones() == null ? List.of()
                 : customer.phones()
                         .stream()

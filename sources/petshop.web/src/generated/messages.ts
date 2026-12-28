@@ -30,6 +30,13 @@ export type MessageKey =
   | "apiError.api.sessionExpired"
   | "apiError.api.tooManyRequests"
   | "apiError.api.unavailable"
+  | "apiError.campaign.bannerMissing"
+  | "apiError.campaign.campaignNotFound"
+  | "apiError.campaign.invalidContent"
+  | "apiError.campaign.invalidStatus"
+  | "apiError.campaign.invalidTitle"
+  | "apiError.campaign.sentDelete"
+  | "apiError.campaign.sentReadOnly"
   | "apiError.cash.alreadyClosed"
   | "apiError.cash.alreadyOpen"
   | "apiError.cash.draftSales"
@@ -95,6 +102,9 @@ export type MessageKey =
   | "apiError.pet.vaccineNextBefore"
   | "apiError.pet.vaccineNotOfPet"
   | "apiError.pet.vetOnly"
+  | "apiError.report.productNotFound"
+  | "apiError.report.treeNotFound"
+  | "apiError.report.unitNotYours"
   | "apiError.sale.alreadyCancelled"
   | "apiError.sale.alreadyClosed"
   | "apiError.sale.cancelManagerOnly"
@@ -1723,6 +1733,13 @@ const TEXTS: Partial<Record<Language, Record<string, string>>> = {
     "apiError.api.sessionExpired": "Your session ended. Sign in again to continue.",
     "apiError.api.tooManyRequests": "Too many requests. Wait a moment and try again.",
     "apiError.api.unavailable": "The service is unavailable now. Try again in a moment.",
+    "apiError.campaign.bannerMissing": "Banner not found.",
+    "apiError.campaign.campaignNotFound": "Campaign not found.",
+    "apiError.campaign.invalidContent": "The e-mail or the audience is too long.",
+    "apiError.campaign.invalidStatus": "A campaign is saved as a draft or scheduled.",
+    "apiError.campaign.invalidTitle": "The title has 3 to 120 letters.",
+    "apiError.campaign.sentDelete": "A sent campaign cannot be deleted.",
+    "apiError.campaign.sentReadOnly": "A sent campaign cannot be changed.",
     "apiError.cash.alreadyClosed": "The cash register has already been closed.",
     "apiError.cash.alreadyOpen": "Today's cash register has already been opened at this store.",
     "apiError.cash.draftSales": "There {count, plural, one {is # draft sale} other {are # draft sales}}; finish them or send \"force\": true.",
@@ -1788,6 +1805,9 @@ const TEXTS: Partial<Record<Language, Record<string, string>>> = {
     "apiError.pet.vaccineNextBefore": "The next dose cannot be before the vaccination.",
     "apiError.pet.vaccineNotOfPet": "Vaccine {id} does not belong to this pet.",
     "apiError.pet.vetOnly": "Only veterinarians write in the medical record.",
+    "apiError.report.productNotFound": "Product not found, or none sold in the period.",
+    "apiError.report.treeNotFound": "Report not found.",
+    "apiError.report.unitNotYours": "The store is not one of yours.",
     "apiError.sale.alreadyCancelled": "The sale is already cancelled.",
     "apiError.sale.alreadyClosed": "The sale has already been paid or cancelled.",
     "apiError.sale.cancelManagerOnly": "Only the manager can cancel a paid sale.",

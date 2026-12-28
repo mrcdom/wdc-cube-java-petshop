@@ -8,7 +8,7 @@ import org.jsoup.safety.Safelist;
  * A medical note's HTML, sanitized by an allow list as the TypeScript pet shop does: the text formats, the lists, the
  * headings, the tables, links and images; no script, no event handler, a link or an image only to a safe address.
  */
-final class NoteHtml {
+public final class NoteHtml {
 
     private static final Safelist ALLOWED = new Safelist()
             .addTags("p", "br", "b", "strong", "i", "em", "u", "s", "strike", "sub", "sup", "span", "div", "h1", "h2",
@@ -27,7 +27,7 @@ final class NoteHtml {
     }
 
     /** {@code html} with only what the allow list keeps; a style with {@code url(}, an expression or a script, out. */
-    static String sanitized(String html) {
+    public static String sanitized(String html) {
         var clean = Jsoup.clean(html == null ? "" : html, "", ALLOWED, new Document.OutputSettings().prettyPrint(
                 false));
         var document = Jsoup.parseBodyFragment(clean);

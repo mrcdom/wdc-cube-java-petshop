@@ -1,0 +1,145 @@
+package br.com.wdc.petshop.tests;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
+
+import org.junit.After;
+import org.junit.AfterClass;
+import org.junit.BeforeClass;
+import org.junit.Test;
+
+import br.com.wdc.framework.api.ActionRunner;
+import br.com.wdc.framework.api.Api;
+import br.com.wdc.framework.api.ApiError;
+import br.com.wdc.framework.api.ApiException;
+import br.com.wdc.petshop.api.campaign.CampaignAudience;
+import br.com.wdc.petshop.api.campaign.CampaignAudience.AudienceFilter;
+import br.com.wdc.petshop.api.campaign.CampaignCreate;
+import br.com.wdc.petshop.api.campaign.CampaignDelete;
+import br.com.wdc.petshop.api.campaign.CampaignGet;
+import br.com.wdc.petshop.api.campaign.CampaignQuery;
+import br.com.wdc.petshop.api.campaign.CampaignStructs;
+import br.com.wdc.petshop.api.campaign.CampaignStructs.CampaignFields;
+import br.com.wdc.petshop.api.campaign.CampaignUpdate;
+import br.com.wdc.petshop.presentation.presenter.account.signin.SignInScope;
+
+/** The campaigns' actions (subject {@code campaign}): the list, the save, the audience, the rules of a sent one. */
+public class CampaignActionsTest {
+
+    private static TestServer server;
+
+    private PetshopTestApplication app;
+
+    @BeforeClass
+    public static void startServer() throws Exception {
+        server = new TestServer();
+    }
+
+    @AfterClass
+    public static void stopServer() throws Exception {
+        server.close();
+    }
+
+    @After
+    public void stop() {
+        if (this.app != null) {
+            this.app.release();
+        }
+    }
+
+    private ActionRunner as(String login) {
+        if (this.app != null) {
+            this.app.release();
+        }
+        this.app = new PetshopTestApplication();
+        this.app.host.startAt("");
+        var signIn = (SignInScope) this.app.content();
+        signIn.onSignIn.run(login, "petshop");
+        assertEquals(0, signIn.error.code());
+        return this.app.actions();
+    }
+
+    private static void assertFails(ApiError error, Runnable call) {
+        var failure = assertThrows(ApiException.class, call::run);
+        assertEquals(error.code(), failure.code());
+    }
+
+    @Test
+    public void aCampaign_draftedScheduledAndDeleted_itsAudienceCounted() {
+        var manager = as("ana");
+        var all = manager.run(new CampaignQuery())
+                .campaigns();
+        assertFalse(all.isEmpty());
+        var sent = all.stream()
+                .filter(campaign -> "SENT".equals(campaign.status()))
+                .findFirst()
+                .orElseThrow();
+        assertTrue(sent.recipientCount() > 0);
+        assertTrue(manager.run(new CampaignQuery().withStatus("DRAFT"))
+                .campaigns()
+                .stream()
+                .allMatch(campaign -> "DRAFT".equals(campaign.status())));
+
+        // a draft: no recipients; the e-mail sanitized
+        var draft = manager.run(new CampaignCreate().withFields(new CampaignFields("Banho de verão",
+                "<p>Olá!<script>alert(1)</script></p>", "species=dog;marketing=1", null, null)))
+                .campaign();
+        assertEquals("DRAFT", draft.status());
+        assertEquals(0, draft.recipientCount()
+                .intValue());
+        assertFalse(draft.html()
+                .contains("script"));
+        assertNull(draft.banner());
+
+        // its audience: the dogs' owners who take e-mail
+        var preview = manager.run(new CampaignAudience().withCampaignId(draft.id())
+                .withFilter(new AudienceFilter(null)))
+                .preview();
+        assertEquals("species=dog;marketing=1", preview.audienceFilter());
+        assertTrue(preview.total() > 0);
+        assertTrue(preview.sample()
+                .size() <= CampaignStructs.SAMPLE);
+        assertTrue(preview.sample()
+                .stream()
+                .allMatch(customer -> Boolean.TRUE.equals(customer.marketing())));
+        var wider = manager.run(new CampaignAudience().withCampaignId(draft.id())
+                .withFilter(new AudienceFilter("species=dog")))
+                .preview();
+        assertTrue(wider.total() >= preview.total());
+
+        // scheduled: the recipients fixed
+        var scheduled = manager.run(new CampaignUpdate().withCampaignId(draft.id())
+                .withFields(new CampaignFields("Banho de verão", draft.html(), "species=dog;marketing=1", "SCHEDULED",
+                        sent.banner() == null ? null
+                                : sent.banner()
+                                        .id())))
+                .campaign();
+        assertEquals("SCHEDULED", scheduled.status());
+        assertEquals(preview.total(), scheduled.recipientCount());
+        assertEquals(manager.run(new CampaignGet().withCampaignId(draft.id()))
+                .campaign(), scheduled);
+
+        // the rules
+        assertFails(CampaignStructs.Error.INVALID_TITLE, () -> manager.run(new CampaignCreate().withFields(
+                new CampaignFields("Oi", "", "", null, null))));
+        assertFails(CampaignStructs.Error.INVALID_STATUS, () -> manager.run(new CampaignCreate().withFields(
+                new CampaignFields("Enviada já", "", "", "SENT", null))));
+        assertFails(CampaignStructs.Error.BANNER_MISSING, () -> manager.run(new CampaignCreate().withFields(
+                new CampaignFields("Com banner", "", "", null, 999_999_999L))));
+        assertFails(CampaignStructs.Error.SENT_READ_ONLY, () -> manager.run(new CampaignUpdate().withCampaignId(sent
+                .id())
+                .withFields(new CampaignFields("Outro título", "", "", null, null))));
+        assertFails(CampaignStructs.Error.SENT_DELETE, () -> manager.run(new CampaignDelete().withCampaignId(sent
+                .id())));
+        assertFails(Api.Error.FORBIDDEN, () -> as("bruno").run(new CampaignCreate().withFields(new CampaignFields(
+                "Da recepção", "", "", null, null))));
+
+        var again = as("ana");
+        again.run(new CampaignDelete().withCampaignId(draft.id()));
+        assertFails(CampaignStructs.Error.CAMPAIGN_NOT_FOUND, () -> again.run(new CampaignGet().withCampaignId(draft
+                .id())));
+    }
+}

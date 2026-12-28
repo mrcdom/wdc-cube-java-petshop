@@ -22,6 +22,7 @@ import br.com.wdc.petshop.api.impl.account.AccountApiImpls;
 import br.com.wdc.petshop.api.impl.catalog.CatalogApiImpls;
 import br.com.wdc.petshop.api.impl.customer.CustomerApiImpls;
 import br.com.wdc.petshop.api.impl.file.FileApiImpls;
+import br.com.wdc.petshop.api.impl.campaign.CampaignApiImpls;
 import br.com.wdc.petshop.api.impl.cash.CashApiImpls;
 import br.com.wdc.petshop.api.impl.pet.PetApiImpls;
 import br.com.wdc.petshop.api.impl.report.ReportApiImpls;
@@ -79,6 +80,7 @@ public final class PetshopApiImpls {
         CatalogApiImpls.register(registry);
         VisitApiImpls.register(registry);
         ReportApiImpls.register(registry);
+        CampaignApiImpls.register(registry);
         SessionApiImpls.register(registry, signInsPerMinute);
         registry.requireExactly(PetshopApi.ALL);
         // an action reads the client's language among the catalog's, and its time zone, or the server's
