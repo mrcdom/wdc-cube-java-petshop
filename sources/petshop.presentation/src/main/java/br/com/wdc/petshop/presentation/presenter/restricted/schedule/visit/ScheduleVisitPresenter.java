@@ -20,7 +20,6 @@ import br.com.wdc.petshop.api.visit.VisitUpdate;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
-import br.com.wdc.petshop.presentation.presenter.RootKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.pets.detail.PetDetailKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.schedule.ScheduleKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.schedule.SchedulePresenter;
@@ -87,7 +86,7 @@ public class ScheduleVisitPresenter extends AbstractCubePresenter<PetshopApplica
                 s.start.set("");
             }
         }
-        this.modalSlot = new RootKeys(this.app, intent).modalSlot();
+        this.modalSlot = keys.modalSlot();
         this.modalSlot.setScope(s);
         if (!id.equals(this.requested)) {
             read(id);

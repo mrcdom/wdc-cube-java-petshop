@@ -6,8 +6,6 @@ import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.ScopeSlot;
 import br.com.wdc.petshop.api.customer.CustomerCreate;
 import br.com.wdc.petshop.presentation.PetshopApplication;
-import br.com.wdc.petshop.presentation.presenter.RootKeys;
-import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.customers.detail.CustomerDetailKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.customers.form.CustomerFormPresenter;
 import br.com.wdc.petshop.presentation.presenter.restricted.customers.list.CustomerListKeys;
@@ -35,11 +33,12 @@ public class CustomerNewPresenter extends AbstractCubePresenter<PetshopApplicati
 
     @Override
     public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
+        var keys = new CustomerNewKeys(this.app, intent);
         if (initialization) {
-            this.form.show(null, new RestrictedKeys(this.app, intent).owner()
+            this.form.show(null, keys.owner()
                     .unitId());
         }
-        this.modalSlot = new RootKeys(this.app, intent).modalSlot();
+        this.modalSlot = keys.modalSlot();
         this.modalSlot.setScope(this.scope);
         return true;
     }

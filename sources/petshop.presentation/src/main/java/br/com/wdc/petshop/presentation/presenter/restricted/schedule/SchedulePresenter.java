@@ -25,7 +25,6 @@ import br.com.wdc.petshop.i18n.Message;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
-import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedPresenter;
 import br.com.wdc.petshop.presentation.presenter.restricted.Section;
 import br.com.wdc.petshop.presentation.presenter.restricted.schedule.ScheduleBoard.Loaded;
@@ -82,7 +81,7 @@ public class SchedulePresenter extends AbstractCubePresenter<PetshopApplication,
     @Override
     public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
         var keys = new ScheduleKeys(this.app, intent);
-        this.shell = new RestrictedKeys(this.app, intent).owner();
+        this.shell = keys.owner();
         if (!this.shell.allowEntry(Section.SCHEDULE, intent)) {
             return false;
         }

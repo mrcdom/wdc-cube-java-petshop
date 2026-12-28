@@ -15,8 +15,6 @@ import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.MoneyText;
 import br.com.wdc.petshop.presentation.PetshopApplication;
-import br.com.wdc.petshop.presentation.presenter.RootKeys;
-import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.cash.CashKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.cash.CashPresenter;
 import br.com.wdc.petshop.presentation.presenter.restricted.cash.TodaysRegister;
@@ -59,7 +57,7 @@ public class CashWithdrawalPresenter extends AbstractCubePresenter<PetshopApplic
     public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
         var keys = new CashWithdrawalKeys(this.app, intent);
         this.screen = keys.screen();
-        var unit = new RestrictedKeys(this.app, intent).owner()
+        var unit = keys.owner()
                 .unitId();
         if (initialization) {
             this.unitId = unit;
@@ -69,7 +67,7 @@ public class CashWithdrawalPresenter extends AbstractCubePresenter<PetshopApplic
             this.app.flip(CashKeys.PLACE, intent);
             return false;
         }
-        this.modalSlot = new RootKeys(this.app, intent).modalSlot();
+        this.modalSlot = keys.modalSlot();
         this.modalSlot.setScope(this.scope);
         return true;
     }

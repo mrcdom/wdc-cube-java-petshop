@@ -18,7 +18,6 @@ import br.com.wdc.petshop.api.catalog.ProductQuery;
 import br.com.wdc.petshop.api.catalog.ProductQuery.ProductPage;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
-import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedPresenter;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.ProductsKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.ProductsPresenter;
@@ -109,7 +108,7 @@ public class ProductListPresenter extends AbstractCubePresenter<PetshopApplicati
     public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
         var keys = new ProductListKeys(this.app, intent);
         this.concept = keys.concept();
-        this.shell = new RestrictedKeys(this.app, intent).owner();
+        this.shell = keys.owner();
         if (initialization) {
             var profile = this.app.getProfile();
             this.scope.canWrite.set(profile != null && CatalogStructs.WRITERS.contains(profile.profile()));

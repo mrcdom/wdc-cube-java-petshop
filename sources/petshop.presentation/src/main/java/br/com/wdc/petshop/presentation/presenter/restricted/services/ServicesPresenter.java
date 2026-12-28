@@ -27,7 +27,6 @@ import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.MoneyText;
 import br.com.wdc.petshop.presentation.PetshopApplication;
-import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.Section;
 import br.com.wdc.petshop.presentation.presenter.restricted.services.ServicesScope.Row;
 import br.com.wdc.petshop.presentation.presenter.restricted.services.ServicesScope.Tab;
@@ -102,7 +101,7 @@ public class ServicesPresenter extends AbstractCubePresenter<PetshopApplication,
     @Override
     public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
         var keys = new ServicesKeys(this.app, intent);
-        if (!new RestrictedKeys(this.app, intent).owner()
+        if (!keys.owner()
                 .allowEntry(Section.SERVICES, intent)) {
             return false;
         }

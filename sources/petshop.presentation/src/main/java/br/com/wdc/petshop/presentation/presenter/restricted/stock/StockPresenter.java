@@ -17,7 +17,6 @@ import br.com.wdc.petshop.api.stock.StockStructs.StockRow;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
-import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedPresenter;
 import br.com.wdc.petshop.presentation.presenter.restricted.Section;
 import br.com.wdc.petshop.presentation.presenter.restricted.stock.StockScope.Group;
@@ -66,7 +65,7 @@ public class StockPresenter extends AbstractCubePresenter<PetshopApplication, St
     @Override
     public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
         var keys = new StockKeys(this.app, intent);
-        this.shell = new RestrictedKeys(this.app, intent).owner();
+        this.shell = keys.owner();
         if (!this.shell.allowEntry(Section.STOCK, intent)) {
             return false;
         }

@@ -8,7 +8,6 @@ import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.component.periodpicker.Period;
 import br.com.wdc.petshop.presentation.component.periodpicker.PeriodPickerPresenter;
-import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.Section;
 import br.com.wdc.petshop.presentation.presenter.restricted.stock.StockPresenter;
 
@@ -37,7 +36,7 @@ public class ReportsPresenter extends AbstractCubePresenter<PetshopApplication, 
     @Override
     public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
         var keys = new ReportsKeys(this.app, intent);
-        var shell = new RestrictedKeys(this.app, intent).owner();
+        var shell = keys.owner();
         if (!shell.allowEntry(Section.REPORTS, intent)) {
             return false;
         }

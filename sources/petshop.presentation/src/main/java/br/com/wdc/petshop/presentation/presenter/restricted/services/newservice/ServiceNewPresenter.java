@@ -19,7 +19,6 @@ import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.MoneyText;
 import br.com.wdc.petshop.presentation.PetshopApplication;
-import br.com.wdc.petshop.presentation.presenter.RootKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.services.ServicesKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.services.ServicesPresenter;
 import br.com.wdc.petshop.presentation.presenter.restricted.services.newservice.ServiceNewScope.CategoryChoice;
@@ -55,6 +54,7 @@ public class ServiceNewPresenter extends AbstractCubePresenter<PetshopApplicatio
 
     @Override
     public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
+        var keys = new ServiceNewKeys(this.app, intent);
         this.screen = new ServicesKeys(this.app, intent).screen();
         if (initialization) {
             var known = this.screen == null ? List.<CategoryRow>of() : this.screen.categories();
@@ -66,7 +66,7 @@ public class ServiceNewPresenter extends AbstractCubePresenter<PetshopApplicatio
                 categoriesLoaded(known);
             }
         }
-        this.modalSlot = new RootKeys(this.app, intent).modalSlot();
+        this.modalSlot = keys.modalSlot();
         this.modalSlot.setScope(this.scope);
         return true;
     }

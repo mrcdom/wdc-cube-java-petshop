@@ -19,7 +19,6 @@ import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.MoneyText;
 import br.com.wdc.petshop.presentation.PetshopApplication;
-import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedPresenter;
 import br.com.wdc.petshop.presentation.presenter.restricted.Section;
 import br.com.wdc.petshop.presentation.presenter.restricted.cash.CashScope.HistoryLine;
@@ -60,7 +59,7 @@ public class CashPresenter extends AbstractCubePresenter<PetshopApplication, Cas
     @Override
     public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
         var keys = new CashKeys(this.app, intent);
-        this.shell = new RestrictedKeys(this.app, intent).owner();
+        this.shell = keys.owner();
         if (!this.shell.allowEntry(Section.CASH, intent)) {
             return false;
         }

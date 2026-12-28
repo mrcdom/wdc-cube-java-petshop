@@ -3,7 +3,6 @@ package br.com.wdc.petshop.presentation.presenter.restricted.suppliers;
 import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.petshop.presentation.PetshopApplication;
-import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.Section;
 import br.com.wdc.petshop.presentation.presenter.restricted.suppliers.list.SupplierListKeys;
 
@@ -20,7 +19,7 @@ public class SuppliersPresenter extends AbstractCubePresenter<PetshopApplication
     @Override
     public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
         var keys = new SuppliersKeys(this.app, intent);
-        if (!new RestrictedKeys(this.app, intent).owner()
+        if (!keys.owner()
                 .allowEntry(Section.SUPPLIERS, intent)) {
             return false;
         }

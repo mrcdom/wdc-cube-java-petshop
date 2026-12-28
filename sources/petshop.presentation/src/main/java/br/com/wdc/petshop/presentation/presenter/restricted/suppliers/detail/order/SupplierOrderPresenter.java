@@ -23,8 +23,6 @@ import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.component.productpicker.ProductPickerPresenter;
-import br.com.wdc.petshop.presentation.presenter.RootKeys;
-import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.suppliers.detail.SupplierDetailKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.suppliers.detail.SupplierDetailPresenter;
 import br.com.wdc.petshop.presentation.presenter.restricted.suppliers.detail.order.SupplierOrderScope.ItemLine;
@@ -86,7 +84,7 @@ public class SupplierOrderPresenter extends AbstractCubePresenter<PetshopApplica
             return false;
         }
         this.detail = keys.detail();
-        var shell = new RestrictedKeys(this.app, intent).owner();
+        var shell = keys.owner();
         this.unitId = shell.unitId();
         var profile = this.app.getProfile();
         this.scope.unitName.set(profile == null ? ""
@@ -101,7 +99,7 @@ public class SupplierOrderPresenter extends AbstractCubePresenter<PetshopApplica
         if (!Objects.equals(markOf(this.supplierId, orderId), this.loadedFor)) {
             open(this.supplierId, orderId);
         }
-        this.modalSlot = new RootKeys(this.app, intent).modalSlot();
+        this.modalSlot = keys.modalSlot();
         this.modalSlot.setScope(this.scope);
         return true;
     }

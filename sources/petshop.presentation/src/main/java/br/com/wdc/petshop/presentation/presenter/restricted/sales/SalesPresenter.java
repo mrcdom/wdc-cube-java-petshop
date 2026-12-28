@@ -22,7 +22,6 @@ import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.component.periodpicker.Period;
 import br.com.wdc.petshop.presentation.component.periodpicker.PeriodPickerPresenter;
-import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedPresenter;
 import br.com.wdc.petshop.presentation.presenter.restricted.Section;
 import br.com.wdc.petshop.presentation.presenter.restricted.sales.SalesScope.Row;
@@ -90,7 +89,7 @@ public class SalesPresenter extends AbstractCubePresenter<PetshopApplication, Sa
     @Override
     public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
         var keys = new SalesKeys(this.app, intent);
-        this.shell = new RestrictedKeys(this.app, intent).owner();
+        this.shell = keys.owner();
         if (!this.shell.allowEntry(Section.SALES, intent)) {
             return false;
         }

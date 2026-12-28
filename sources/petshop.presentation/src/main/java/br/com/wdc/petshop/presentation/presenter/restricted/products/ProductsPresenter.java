@@ -10,7 +10,6 @@ import br.com.wdc.petshop.api.catalog.ProductFacetsGet.TagCount;
 import br.com.wdc.petshop.api.catalog.TagQuery;
 import br.com.wdc.petshop.api.supplier.SupplierQuery;
 import br.com.wdc.petshop.presentation.PetshopApplication;
-import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.Section;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.list.ProductListKeys;
 
@@ -43,7 +42,7 @@ public class ProductsPresenter extends AbstractCubePresenter<PetshopApplication,
     @Override
     public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
         var keys = new ProductsKeys(this.app, intent);
-        var shell = new RestrictedKeys(this.app, intent).owner();
+        var shell = keys.owner();
         if (!shell.allowEntry(Section.PRODUCTS, intent)) {
             return false;
         }

@@ -17,7 +17,6 @@ import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.component.periodpicker.Period;
 import br.com.wdc.petshop.presentation.component.periodpicker.PeriodPickerPresenter;
-import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.Section;
 
 /**
@@ -59,7 +58,7 @@ public class DashboardPresenter extends AbstractCubePresenter<PetshopApplication
     @Override
     public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
         var keys = new DashboardKeys(this.app, intent);
-        var shell = new RestrictedKeys(this.app, intent).owner();
+        var shell = keys.owner();
         if (!shell.allowEntry(Section.DASHBOARD, intent)) {
             return false;
         }

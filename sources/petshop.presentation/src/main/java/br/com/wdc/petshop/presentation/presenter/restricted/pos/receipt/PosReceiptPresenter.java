@@ -12,7 +12,6 @@ import br.com.wdc.petshop.api.sale.SaleReceiptGet;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
-import br.com.wdc.petshop.presentation.presenter.RootKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.pos.PosKeys;
 
 /**
@@ -40,6 +39,7 @@ public class PosReceiptPresenter extends AbstractCubePresenter<PetshopApplicatio
 
     @Override
     public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
+        var keys = new PosReceiptKeys(this.app, intent);
         var saleId = new PosReceiptKeys(this.app, intent).receiptSale();
         this.scope.receiptSale.set(saleId);
         if (saleId == null) {
@@ -48,7 +48,7 @@ public class PosReceiptPresenter extends AbstractCubePresenter<PetshopApplicatio
         } else if (!saleId.equals(this.loadedFor)) {
             open(saleId);
         }
-        this.modalSlot = new RootKeys(this.app, intent).modalSlot();
+        this.modalSlot = keys.modalSlot();
         this.modalSlot.setScope(this.scope);
         return true;
     }

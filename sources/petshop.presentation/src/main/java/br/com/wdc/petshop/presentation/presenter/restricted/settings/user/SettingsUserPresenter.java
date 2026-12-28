@@ -19,7 +19,6 @@ import br.com.wdc.petshop.i18n.Message;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
-import br.com.wdc.petshop.presentation.presenter.RootKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.settings.SettingsKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.settings.SettingsPresenter;
 import br.com.wdc.petshop.presentation.presenter.restricted.settings.user.SettingsUserScope.UnitCheck;
@@ -85,7 +84,7 @@ public class SettingsUserPresenter extends AbstractCubePresenter<PetshopApplicat
                         .user());
             }
         }
-        this.modalSlot = new RootKeys(this.app, intent).modalSlot();
+        this.modalSlot = keys.modalSlot();
         this.modalSlot.setScope(s);
         return true;
     }

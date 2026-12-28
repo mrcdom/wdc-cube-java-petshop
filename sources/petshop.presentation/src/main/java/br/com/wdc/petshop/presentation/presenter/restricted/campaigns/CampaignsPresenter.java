@@ -12,7 +12,6 @@ import br.com.wdc.petshop.api.campaign.CampaignStructs.CampaignSummary;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
-import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.Section;
 import br.com.wdc.petshop.presentation.presenter.restricted.campaigns.CampaignsScope.Row;
 import br.com.wdc.petshop.presentation.presenter.restricted.campaigns.CampaignsScope.UnitName;
@@ -44,7 +43,7 @@ public class CampaignsPresenter extends AbstractCubePresenter<PetshopApplication
     @Override
     public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
         var keys = new CampaignsKeys(this.app, intent);
-        if (!new RestrictedKeys(this.app, intent).owner()
+        if (!keys.owner()
                 .allowEntry(Section.CAMPAIGNS, intent)) {
             return false;
         }

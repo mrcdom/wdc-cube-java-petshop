@@ -19,7 +19,6 @@ import br.com.wdc.petshop.api.file.FileStructs;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
-import br.com.wdc.petshop.presentation.presenter.RootKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.list.ProductListKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.list.ProductListPresenter;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.list.importing.ProductImportScope.ErrorRow;
@@ -59,8 +58,9 @@ public class ProductImportPresenter extends AbstractCubePresenter<PetshopApplica
 
     @Override
     public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
+        var keys = new ProductImportKeys(this.app, intent);
         this.list = new ProductListKeys(this.app, intent).list();
-        this.modalSlot = new RootKeys(this.app, intent).modalSlot();
+        this.modalSlot = keys.modalSlot();
         this.modalSlot.setScope(this.scope);
         return true;
     }

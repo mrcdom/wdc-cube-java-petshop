@@ -21,8 +21,6 @@ import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.component.productpicker.ProductPickerPresenter;
 import br.com.wdc.petshop.presentation.component.productpicker.ProductPickerScope.ProductOption;
-import br.com.wdc.petshop.presentation.presenter.RootKeys;
-import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.stock.StockKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.stock.StockPresenter;
 import br.com.wdc.petshop.presentation.presenter.restricted.stock.movement.StockMovementScope.Recent;
@@ -78,7 +76,7 @@ public class StockMovementPresenter extends AbstractCubePresenter<PetshopApplica
     public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
         var keys = new StockMovementKeys(this.app, intent);
         this.screen = keys.screen();
-        this.unitId = new RestrictedKeys(this.app, intent).owner()
+        this.unitId = keys.owner()
                 .unitId();
         this.scope.unitName.set(StockPresenter.unitNameOf(this.app, this.unitId));
         this.scope.kind.set(keys.kind());
@@ -90,7 +88,7 @@ public class StockMovementPresenter extends AbstractCubePresenter<PetshopApplica
             open(mark);
         }
         enable();
-        this.modalSlot = new RootKeys(this.app, intent).modalSlot();
+        this.modalSlot = keys.modalSlot();
         this.modalSlot.setScope(this.scope);
         return true;
     }

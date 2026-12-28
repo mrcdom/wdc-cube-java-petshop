@@ -31,7 +31,6 @@ import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.component.customerpicker.CustomerPickerPresenter;
 import br.com.wdc.petshop.presentation.component.customerpicker.CustomerPickerScope.CustomerOption;
-import br.com.wdc.petshop.presentation.presenter.RootKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.schedule.ScheduleKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.schedule.SchedulePresenter;
 import br.com.wdc.petshop.presentation.presenter.restricted.schedule.newvisit.ScheduleNewScope.ProfessionalChoice;
@@ -144,7 +143,7 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
                 .isBefore(today) ? today.toString() : date);
         writeServices();
         writeReach(keys.step());
-        this.modalSlot = new RootKeys(this.app, intent).modalSlot();
+        this.modalSlot = keys.modalSlot();
         this.modalSlot.setScope(s);
         ensureLoaded();
         return true;

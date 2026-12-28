@@ -10,7 +10,6 @@ import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
 import br.com.wdc.petshop.api.unit.UnitStructs.UnitDetail;
 import br.com.wdc.petshop.presentation.PetshopApplication;
-import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.Section;
 import br.com.wdc.petshop.presentation.presenter.restricted.stock.StockPresenter;
 
@@ -50,7 +49,7 @@ public class SettingsPresenter extends AbstractCubePresenter<PetshopApplication,
     @Override
     public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
         var keys = new SettingsKeys(this.app, intent);
-        var shell = new RestrictedKeys(this.app, intent).owner();
+        var shell = keys.owner();
         if (!shell.allowEntry(Section.SETTINGS, intent)) {
             return false;
         }

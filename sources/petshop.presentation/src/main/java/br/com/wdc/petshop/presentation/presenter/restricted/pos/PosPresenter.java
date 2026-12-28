@@ -29,7 +29,6 @@ import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.component.customerpicker.CustomerPickerPresenter;
 import br.com.wdc.petshop.presentation.component.customerpicker.CustomerPickerScope.CustomerOption;
-import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedPresenter;
 import br.com.wdc.petshop.presentation.presenter.restricted.Section;
 import br.com.wdc.petshop.presentation.presenter.restricted.pos.PosScope.Hit;
@@ -108,7 +107,7 @@ public class PosPresenter extends AbstractCubePresenter<PetshopApplication, PosS
     @Override
     public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
         var keys = new PosKeys(this.app, intent);
-        this.shell = new RestrictedKeys(this.app, intent).owner();
+        this.shell = keys.owner();
         if (!this.shell.allowEntry(Section.POS, intent)) {
             return false;
         }

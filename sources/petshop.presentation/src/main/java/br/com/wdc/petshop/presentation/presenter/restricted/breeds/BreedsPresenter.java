@@ -17,7 +17,6 @@ import br.com.wdc.petshop.api.pet.SpeciesQuery.SpeciesRow;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
-import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.Section;
 import br.com.wdc.petshop.presentation.presenter.restricted.breeds.BreedsScope.TaxonNode;
 
@@ -50,7 +49,7 @@ public class BreedsPresenter extends AbstractCubePresenter<PetshopApplication, B
     @Override
     public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
         var keys = new BreedsKeys(this.app, intent);
-        if (!new RestrictedKeys(this.app, intent).owner()
+        if (!keys.owner()
                 .allowEntry(Section.BREEDS, intent)) {
             return false;
         }
