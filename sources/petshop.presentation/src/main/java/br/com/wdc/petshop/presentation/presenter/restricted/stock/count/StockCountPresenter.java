@@ -130,7 +130,6 @@ public class StockCountPresenter extends AbstractCubePresenter<PetshopApplicatio
             this.scope.category.set(chosen);
             this.scope.notice.set(null);
             open(new Mark(chosen, this.unitId));
-            this.app.updateHistory();
         }
     }
 

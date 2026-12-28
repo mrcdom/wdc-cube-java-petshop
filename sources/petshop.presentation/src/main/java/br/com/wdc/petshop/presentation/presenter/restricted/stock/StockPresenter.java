@@ -198,7 +198,6 @@ public class StockPresenter extends AbstractCubePresenter<PetshopApplication, St
         if (this.all != null) {
             showPage();
         }
-        this.app.updateHistory();
     }
 
     private static int pages(int total) {

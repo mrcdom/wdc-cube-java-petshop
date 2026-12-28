@@ -89,6 +89,14 @@ import { ServiceNewView } from "./restricted/services/ServiceNewView"
 import { StockView } from "./restricted/stock/StockView"
 import { StockMovementView } from "./restricted/stock/StockMovementView"
 import { StockCountView } from "./restricted/stock/StockCountView"
+import { ProductListEmitter } from "@root/generated/contract/presenter/restricted/products/list/ProductListScope"
+import { ProductSearchBoxEmitter } from "@root/generated/contract/presenter/restricted/products/list/search/ProductSearchBoxScope"
+import { ProductImportEmitter } from "@root/generated/contract/presenter/restricted/products/list/importing/ProductImportScope"
+import { ProductDetailEmitter } from "@root/generated/contract/presenter/restricted/products/detail/ProductDetailScope"
+import { ProductListView } from "./restricted/products/ProductListView"
+import { ProductSearchBoxView } from "./restricted/products/ProductSearchBoxView"
+import { ProductImportView } from "./restricted/products/ProductImportView"
+import { ProductDetailView } from "./restricted/products/ProductDetailView"
 import { CashClosingView } from "./restricted/cash/CashClosingView"
 
 export type Registration = { emitter: { readonly CLASS_ID: string }; view: Component<ViewProps> }
@@ -126,6 +134,10 @@ export const VIEWS: Registration[] = [
   { emitter: StockEmitter, view: StockView },
   { emitter: StockMovementEmitter, view: StockMovementView },
   { emitter: StockCountEmitter, view: StockCountView },
+  { emitter: ProductListEmitter, view: ProductListView },
+  { emitter: ProductSearchBoxEmitter, view: ProductSearchBoxView },
+  { emitter: ProductImportEmitter, view: ProductImportView },
+  { emitter: ProductDetailEmitter, view: ProductDetailView },
   { emitter: CustomerPetsTabEmitter, view: CustomerPetsTabView },
   { emitter: CustomerHistoryTabEmitter, view: CustomerHistoryTabView },
   { emitter: CustomerDeleteEmitter, view: CustomerDeleteView },

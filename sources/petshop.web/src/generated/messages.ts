@@ -953,6 +953,8 @@ export type MessageKey =
   | "products.detail.tags"
   | "products.detail.tagsHint"
   | "products.import.another"
+  | "products.import.cancelled"
+  | "products.import.closeStops"
   | "products.import.columns.category"
   | "products.import.columns.cost"
   | "products.import.columns.ean"
@@ -972,8 +974,10 @@ export type MessageKey =
   | "products.import.rejectedTitle"
   | "products.import.sendFailed"
   | "products.import.sending"
+  | "products.import.stop"
   | "products.import.stopped"
   | "products.import.template"
+  | "products.import.templateFile"
   | "products.import.title"
   | "products.import.updated"
   | "products.import.watchFailed"
@@ -1017,6 +1021,26 @@ export type MessageKey =
   | "products.stockStatus.ok"
   | "products.stockStatus.outOfStock"
   | "products.tagCount"
+  | "products.tags.adulto"
+  | "products.tags.aves"
+  | "products.tags.caes"
+  | "products.tags.castrados"
+  | "products.tags.eco"
+  | "products.tags.filhote"
+  | "products.tags.gatos"
+  | "products.tags.grainFree"
+  | "products.tags.hipoalergenico"
+  | "products.tags.importado"
+  | "products.tags.lancamento"
+  | "products.tags.natural"
+  | "products.tags.peixes"
+  | "products.tags.premium"
+  | "products.tags.promocao"
+  | "products.tags.repteis"
+  | "products.tags.roedores"
+  | "products.tags.semCorantes"
+  | "products.tags.senior"
+  | "products.tags.superPremium"
   | "products.title"
   | "profiles.cashier"
   | "profiles.groomer"
@@ -2598,6 +2622,8 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "products.detail.tags": "Tags",
     "products.detail.tagsHint": "Comma-separated (dogs, premium).",
     "products.import.another": "Another spreadsheet",
+    "products.import.cancelled": "Import stopped: nothing it did was saved.",
+    "products.import.closeStops": "Closing stops the import, and nothing it did is saved.",
     "products.import.columns.category": "id of a leaf category",
     "products.import.columns.cost": "in reais; empty: 60% of the price",
     "products.import.columns.ean": "valid EAN-13",
@@ -2617,8 +2643,10 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "products.import.rejectedTitle": "Rejected rows",
     "products.import.sendFailed": "Could not upload the spreadsheet.",
     "products.import.sending": "Uploading {file}…",
+    "products.import.stop": "Stop the import",
     "products.import.stopped": "Stopped tracking: the import continues on the server. The list will be refreshed.",
     "products.import.template": "Download template",
+    "products.import.templateFile": "products-template.csv",
     "products.import.title": "Import products from a spreadsheet",
     "products.import.updated": "{count, plural, one {# updated} other {# updated}}",
     "products.import.watchFailed": "Could not track the import.",
@@ -2662,6 +2690,26 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "products.stockStatus.ok": "In stock",
     "products.stockStatus.outOfStock": "Out of stock",
     "products.tagCount": "{qty} products",
+    "products.tags.adulto": "Adult",
+    "products.tags.aves": "Birds",
+    "products.tags.caes": "Dogs",
+    "products.tags.castrados": "Neutered",
+    "products.tags.eco": "Sustainable",
+    "products.tags.filhote": "Puppy & kitten",
+    "products.tags.gatos": "Cats",
+    "products.tags.grainFree": "Grain free",
+    "products.tags.hipoalergenico": "Hypoallergenic",
+    "products.tags.importado": "Imported",
+    "products.tags.lancamento": "New",
+    "products.tags.natural": "Natural",
+    "products.tags.peixes": "Fish",
+    "products.tags.premium": "Premium",
+    "products.tags.promocao": "On sale",
+    "products.tags.repteis": "Reptiles",
+    "products.tags.roedores": "Rodents",
+    "products.tags.semCorantes": "No artificial colors",
+    "products.tags.senior": "Senior",
+    "products.tags.superPremium": "Super premium",
     "products.title": "Products",
     "profiles.cashier": "Cashier",
     "profiles.groomer": "Grooming",
@@ -4233,6 +4281,8 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "products.detail.tags": "Tag",
     "products.detail.tagsHint": "Separati da virgola (cani, premium).",
     "products.import.another": "Un altro foglio",
+    "products.import.cancelled": "Importazione interrotta: nulla di ciò che ha fatto è stato salvato.",
+    "products.import.closeStops": "Chiudere interrompe l’importazione, e nulla di ciò che ha fatto viene salvato.",
     "products.import.columns.category": "id di una categoria finale",
     "products.import.columns.cost": "in reais; vuoto: 60% del prezzo",
     "products.import.columns.ean": "EAN-13 valido",
@@ -4252,8 +4302,10 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "products.import.rejectedTitle": "Righe rifiutate",
     "products.import.sendFailed": "Impossibile inviare il foglio di calcolo.",
     "products.import.sending": "Invio di {file}…",
+    "products.import.stop": "Interrompi l’importazione",
     "products.import.stopped": "Monitoraggio interrotto: l’importazione continua sul server. L’elenco verrà aggiornato.",
     "products.import.template": "Scarica il modello",
+    "products.import.templateFile": "modello-prodotti.csv",
     "products.import.title": "Importa prodotti da foglio di calcolo",
     "products.import.updated": "{count, plural, one {# modificato} other {# modificati}}",
     "products.import.watchFailed": "Impossibile seguire l’importazione.",
@@ -4297,6 +4349,26 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "products.stockStatus.ok": "Regolare",
     "products.stockStatus.outOfStock": "Esaurito",
     "products.tagCount": "{qty} prodotti",
+    "products.tags.adulto": "Adulto",
+    "products.tags.aves": "Uccelli",
+    "products.tags.caes": "Cani",
+    "products.tags.castrados": "Sterilizzati",
+    "products.tags.eco": "Sostenibile",
+    "products.tags.filhote": "Cuccioli",
+    "products.tags.gatos": "Gatti",
+    "products.tags.grainFree": "Senza cereali",
+    "products.tags.hipoalergenico": "Ipoallergenico",
+    "products.tags.importado": "Importato",
+    "products.tags.lancamento": "Novità",
+    "products.tags.natural": "Naturale",
+    "products.tags.peixes": "Pesci",
+    "products.tags.premium": "Premium",
+    "products.tags.promocao": "In offerta",
+    "products.tags.repteis": "Rettili",
+    "products.tags.roedores": "Roditori",
+    "products.tags.semCorantes": "Senza coloranti",
+    "products.tags.senior": "Senior",
+    "products.tags.superPremium": "Super premium",
     "products.title": "Prodotti",
     "profiles.cashier": "Cassa",
     "profiles.groomer": "Toelettatura",
@@ -5868,6 +5940,8 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "products.detail.tags": "Tags",
     "products.detail.tagsHint": "Separadas por vírgula (caes, premium).",
     "products.import.another": "Outra planilha",
+    "products.import.cancelled": "Importação interrompida: nada do que ela fez foi gravado.",
+    "products.import.closeStops": "Fechar interrompe a importação, e nada do que ela fez é gravado.",
     "products.import.columns.category": "id de uma categoria final",
     "products.import.columns.cost": "em reais; vazio: 60% do preço",
     "products.import.columns.ean": "EAN-13 válido",
@@ -5887,8 +5961,10 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "products.import.rejectedTitle": "Linhas recusadas",
     "products.import.sendFailed": "Não foi possível enviar a planilha.",
     "products.import.sending": "Enviando {file}…",
+    "products.import.stop": "Interromper a importação",
     "products.import.stopped": "Acompanhamento interrompido: a importação continua no servidor. A lista será atualizada.",
     "products.import.template": "Baixar modelo",
+    "products.import.templateFile": "modelo-produtos.csv",
     "products.import.title": "Importar produtos de planilha",
     "products.import.updated": "{count, plural, =1 {# alterado} other {# alterados}}",
     "products.import.watchFailed": "Não foi possível acompanhar a importação.",
@@ -5932,6 +6008,26 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "products.stockStatus.ok": "Em dia",
     "products.stockStatus.outOfStock": "Zerado",
     "products.tagCount": "{qty} produtos",
+    "products.tags.adulto": "Adulto",
+    "products.tags.aves": "Aves",
+    "products.tags.caes": "Cães",
+    "products.tags.castrados": "Castrados",
+    "products.tags.eco": "Sustentável",
+    "products.tags.filhote": "Filhote",
+    "products.tags.gatos": "Gatos",
+    "products.tags.grainFree": "Grain free",
+    "products.tags.hipoalergenico": "Hipoalergênico",
+    "products.tags.importado": "Importado",
+    "products.tags.lancamento": "Lançamento",
+    "products.tags.natural": "Natural",
+    "products.tags.peixes": "Peixes",
+    "products.tags.premium": "Premium",
+    "products.tags.promocao": "Promoção",
+    "products.tags.repteis": "Répteis",
+    "products.tags.roedores": "Roedores",
+    "products.tags.semCorantes": "Sem corantes",
+    "products.tags.senior": "Sênior",
+    "products.tags.superPremium": "Super premium",
     "products.title": "Produtos",
     "profiles.cashier": "Caixa",
     "profiles.groomer": "Banho e tosa",

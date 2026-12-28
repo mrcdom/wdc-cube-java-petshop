@@ -11,6 +11,7 @@ import './form/checkbox.css';
 import './form/dropzone.css';
 import './form/segmented.css';
 import './form/radio-group.css';
+import './form/range-slider.css';
 import './lazy/lazy-loading.css';
 import './chart/chart.css';
 import './rich-editor/rich-editor.css';
@@ -49,3 +50,4 @@ export { Chart, cssVar, type ChartOption, type ChartProps } from './chart/chart'
 export { RichEditor, type RichEditorProps } from './rich-editor/rich-editor';
 export { EditCell, type EditCellProps } from './menu/edit-cell';
 export { MenuButton, type MenuAction } from './menu/menu-button';
+export { RangeSlider, type RangeSliderProps } from './form/range-slider';

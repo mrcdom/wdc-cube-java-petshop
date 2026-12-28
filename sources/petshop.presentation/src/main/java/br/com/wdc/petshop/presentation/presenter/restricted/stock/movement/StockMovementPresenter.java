@@ -118,7 +118,6 @@ public class StockMovementPresenter extends AbstractCubePresenter<PetshopApplica
             this.picker.show(this.picker.optionOf(productId));
             open(new Mark(productId, this.unitId));
             enable();
-            this.app.updateHistory();
         }
     }
 
@@ -126,7 +125,6 @@ public class StockMovementPresenter extends AbstractCubePresenter<PetshopApplica
         if (kind != null && StockStructs.KINDS.contains(kind) && !kind.equals(this.scope.kind.get())) {
             this.scope.kind.set(kind);
             enable();
-            this.app.updateHistory();
         }
     }
 
@@ -140,7 +138,6 @@ public class StockMovementPresenter extends AbstractCubePresenter<PetshopApplica
         this.picker.show(null);
         open(new Mark(null, this.unitId));
         enable();
-        this.app.updateHistory();
     }
 
     /** Saved: the stock is told, and the dialog closes in place of itself. */

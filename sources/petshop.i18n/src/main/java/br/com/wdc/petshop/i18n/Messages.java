@@ -4733,6 +4733,16 @@ public final class Messages {
         return Message.of(PetshopMessages.PRODUCTS_IMPORT_ANOTHER);
     }
 
+    /** Import stopped: nothing it did was saved. */
+    public static Message productsImportCancelled() {
+        return Message.of(PetshopMessages.PRODUCTS_IMPORT_CANCELLED);
+    }
+
+    /** Closing stops the import, and nothing it did is saved. */
+    public static Message productsImportCloseStops() {
+        return Message.of(PetshopMessages.PRODUCTS_IMPORT_CLOSE_STOPS);
+    }
+
     /** id of a leaf category */
     public static Message productsImportColumnsCategory() {
         return Message.of(PetshopMessages.PRODUCTS_IMPORT_COLUMNS_CATEGORY);
@@ -4828,6 +4838,11 @@ public final class Messages {
         return Message.of(PetshopMessages.PRODUCTS_IMPORT_SENDING, "file", file);
     }
 
+    /** Stop the import */
+    public static Message productsImportStop() {
+        return Message.of(PetshopMessages.PRODUCTS_IMPORT_STOP);
+    }
+
     /** Stopped tracking: the import continues on the server. The list will be refreshed. */
     public static Message productsImportStopped() {
         return Message.of(PetshopMessages.PRODUCTS_IMPORT_STOPPED);
@@ -4836,6 +4851,11 @@ public final class Messages {
     /** Download template */
     public static Message productsImportTemplate() {
         return Message.of(PetshopMessages.PRODUCTS_IMPORT_TEMPLATE);
+    }
+
+    /** products-template.csv */
+    public static Message productsImportTemplateFile() {
+        return Message.of(PetshopMessages.PRODUCTS_IMPORT_TEMPLATE_FILE);
     }
 
     /** Import products from a spreadsheet */
@@ -5051,6 +5071,106 @@ public final class Messages {
     /** &#123;qty&#125; products */
     public static Message productsTagCount(Object qty) {
         return Message.of(PetshopMessages.PRODUCTS_TAG_COUNT, "qty", qty);
+    }
+
+    /** Adult */
+    public static Message productsTagsAdulto() {
+        return Message.of(PetshopMessages.PRODUCTS_TAGS_ADULTO);
+    }
+
+    /** Birds */
+    public static Message productsTagsAves() {
+        return Message.of(PetshopMessages.PRODUCTS_TAGS_AVES);
+    }
+
+    /** Dogs */
+    public static Message productsTagsCaes() {
+        return Message.of(PetshopMessages.PRODUCTS_TAGS_CAES);
+    }
+
+    /** Neutered */
+    public static Message productsTagsCastrados() {
+        return Message.of(PetshopMessages.PRODUCTS_TAGS_CASTRADOS);
+    }
+
+    /** Sustainable */
+    public static Message productsTagsEco() {
+        return Message.of(PetshopMessages.PRODUCTS_TAGS_ECO);
+    }
+
+    /** Puppy & kitten */
+    public static Message productsTagsFilhote() {
+        return Message.of(PetshopMessages.PRODUCTS_TAGS_FILHOTE);
+    }
+
+    /** Cats */
+    public static Message productsTagsGatos() {
+        return Message.of(PetshopMessages.PRODUCTS_TAGS_GATOS);
+    }
+
+    /** Grain free */
+    public static Message productsTagsGrainFree() {
+        return Message.of(PetshopMessages.PRODUCTS_TAGS_GRAIN_FREE);
+    }
+
+    /** Hypoallergenic */
+    public static Message productsTagsHipoalergenico() {
+        return Message.of(PetshopMessages.PRODUCTS_TAGS_HIPOALERGENICO);
+    }
+
+    /** Imported */
+    public static Message productsTagsImportado() {
+        return Message.of(PetshopMessages.PRODUCTS_TAGS_IMPORTADO);
+    }
+
+    /** New */
+    public static Message productsTagsLancamento() {
+        return Message.of(PetshopMessages.PRODUCTS_TAGS_LANCAMENTO);
+    }
+
+    /** Natural */
+    public static Message productsTagsNatural() {
+        return Message.of(PetshopMessages.PRODUCTS_TAGS_NATURAL);
+    }
+
+    /** Fish */
+    public static Message productsTagsPeixes() {
+        return Message.of(PetshopMessages.PRODUCTS_TAGS_PEIXES);
+    }
+
+    /** Premium */
+    public static Message productsTagsPremium() {
+        return Message.of(PetshopMessages.PRODUCTS_TAGS_PREMIUM);
+    }
+
+    /** On sale */
+    public static Message productsTagsPromocao() {
+        return Message.of(PetshopMessages.PRODUCTS_TAGS_PROMOCAO);
+    }
+
+    /** Reptiles */
+    public static Message productsTagsRepteis() {
+        return Message.of(PetshopMessages.PRODUCTS_TAGS_REPTEIS);
+    }
+
+    /** Rodents */
+    public static Message productsTagsRoedores() {
+        return Message.of(PetshopMessages.PRODUCTS_TAGS_ROEDORES);
+    }
+
+    /** No artificial colors */
+    public static Message productsTagsSemCorantes() {
+        return Message.of(PetshopMessages.PRODUCTS_TAGS_SEM_CORANTES);
+    }
+
+    /** Senior */
+    public static Message productsTagsSenior() {
+        return Message.of(PetshopMessages.PRODUCTS_TAGS_SENIOR);
+    }
+
+    /** Super premium */
+    public static Message productsTagsSuperPremium() {
+        return Message.of(PetshopMessages.PRODUCTS_TAGS_SUPER_PREMIUM);
     }
 
     /** Products */

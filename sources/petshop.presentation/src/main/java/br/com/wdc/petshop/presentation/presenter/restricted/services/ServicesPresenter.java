@@ -143,7 +143,6 @@ public class ServicesPresenter extends AbstractCubePresenter<PetshopApplication,
         if (!Objects.equals(category, this.scope.category.get())) {
             this.scope.category.set(category);
             showRows();
-            this.app.updateHistory();
         }
     }
 
