@@ -13,7 +13,10 @@ import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.ParamType;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServiceRow;
 
-/** The services of the catalog, by category and name, with their prices for each size; of a category, when asked. */
+/**
+ * The services of the catalog, in the order they were registered, with their prices for each size; of a category, when
+ * asked.
+ */
 public final class ServiceQuery implements ApiAction<ServiceQuery.Outcome> {
 
     /** How it goes over REST. */

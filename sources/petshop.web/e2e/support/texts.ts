@@ -20,6 +20,15 @@ export class Texts {
   /** The key's text (bound: `const { t } = texts`). */
   readonly t = (key: MessageKey, args?: Record<string, MessageArg>): string => text(this.language, key, args)
 
+  /**
+   * The names that start as the key's text does, its last value left empty (`Sale #{id}` → /^Sale #/): a dialog's
+   * title, a row's control, whatever the data completes.
+   */
+  readonly startingWith = (key: MessageKey, args?: Record<string, MessageArg>): RegExp => {
+    const literal = this.t(key, args).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+    return new RegExp("^" + literal)
+  }
+
   /** A number, as the screens write it. */
   number(value: number): string {
     return new Intl.NumberFormat(this.language).format(value)

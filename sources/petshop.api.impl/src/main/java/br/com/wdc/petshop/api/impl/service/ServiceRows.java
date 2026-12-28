@@ -1,13 +1,10 @@
 package br.com.wdc.petshop.api.impl.service;
 
-import java.text.Collator;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 
 import br.com.wdc.framework.api.ApiException;
-import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.petshop.api.service.ServiceStructs;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServiceFields;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServiceRow;
@@ -40,15 +37,6 @@ final class ServiceRows {
                 .name(), service.name() == null ? "" : service.name(), service.minutes(), prices, service.color());
     }
 
-    /** By category, then by name in the request's language. */
-    static Comparator<Service> order(ApiContext context) {
-        var collator = Collator.getInstance(Locale.forLanguageTag(context.language()));
-        collator.setStrength(Collator.PRIMARY);
-        return Comparator.comparing((Service service) -> service.category()
-                .ordinal())
-                .thenComparing(service -> service.name() == null ? "" : service.name(), collator)
-                .thenComparing(Service::id);
-    }
 
     /** The service's row; {@code SERVICE_NOT_FOUND} when there is no such service. */
     static Service find(ServiceRepository services, Long serviceId) {

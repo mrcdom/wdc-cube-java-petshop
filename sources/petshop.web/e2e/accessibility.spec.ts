@@ -1,0 +1,89 @@
+import { expect, test } from "./support/fixtures"
+import { settled } from "./support/grid"
+import { inEachTheme, violations } from "./support/axe"
+
+inEachTheme(() => {
+  test("sign-in", async ({ app, page }) => {
+    await app.open()
+    expect(await violations(page)).toEqual([])
+  })
+
+  test.describe("signed in", () => {
+    test.beforeEach(async ({ app }) => {
+      await app.signIn()
+    })
+
+    test("dashboard", async ({ app, page, texts }) => {
+      await expect(app.main.getByRole("heading", { level: 2, name: texts.t("dashboard.cards.products") })).toBeVisible()
+      await expect(app.main.getByRole("img", { name: new RegExp(texts.t("dashboard.sales.aria", { period: ".*", total: ".*" })) })).toBeVisible()
+      expect(await violations(page)).toEqual([])
+    })
+
+    test("product list, with the suggestions open", async ({ app, page, texts }) => {
+      const { t } = texts
+      await app.section("products")
+      await settled(app.main.getByRole("table", { name: t("products.title") }))
+      const box = page.getByRole("combobox", { name: t("products.list.search") })
+      await box.pressSequentially("lati")
+      await expect(page.getByRole("listbox", { name: t("products.list.suggestions") })).toBeVisible()
+      await box.press("ArrowDown")
+      await expect(box).toHaveAttribute("aria-activedescendant", /.+/)
+      expect(await violations(page)).toEqual([])
+    })
+
+    test("product record", async ({ app, page, texts }) => {
+      const { t } = texts
+      await app.section("products")
+      const table = app.main.getByRole("table", { name: t("products.title") })
+      await settled(table)
+      await table.getByRole("row").nth(1).click()
+      const name = app.main.getByRole("textbox", { name: t("products.detail.name") })
+      await expect(name.locator("xpath=ancestor::*[@aria-busy][1]")).toHaveAttribute("aria-busy", "false")
+      expect(await violations(page)).toEqual([])
+    })
+
+    test("owners", async ({ app, page, texts }) => {
+      await app.section("customers", texts.t("customers.title"))
+      await settled(app.main.getByRole("table", { name: texts.t("customers.list.gridAria") }))
+      expect(await violations(page)).toEqual([])
+    })
+
+    test("owner record", async ({ app, page, texts }) => {
+      const { t } = texts
+      await app.section("customers", t("customers.title"))
+      const table = app.main.getByRole("table", { name: t("customers.list.gridAria") })
+      await settled(table)
+      await table.getByRole("row").nth(1).click()
+      await expect(app.main.getByRole("textbox", { name: t("customers.form.fullName") })).not.toHaveValue("")
+      expect(await violations(page)).toEqual([])
+    })
+
+    test("pets", async ({ app, page, texts }) => {
+      await app.section("pets")
+      await expect(app.main.getByRole("navigation", { name: texts.t("components.ui.pagination") })).toBeVisible()
+      expect(await violations(page)).toEqual([])
+    })
+
+    test("pet record", async ({ app, page, texts }) => {
+      const { t } = texts
+      await app.section("pets")
+      await app.main
+        .getByRole("button", { name: /^Amora / })
+        .first()
+        .click()
+      await expect(app.title).toHaveText("Amora")
+      await expect(app.main.getByRole("img", { name: t("pets.summary.photoOf", { name: "Amora" }) })).toBeVisible()
+      expect(await violations(page)).toEqual([])
+    })
+
+    test("reports", async ({ app, page, texts }) => {
+      const { t } = texts
+      await app.section("reports")
+      await expect(app.main.getByRole("img", { name: new RegExp(t("reports.sales.byUnitAria", { total: ".*" })) })).toBeVisible()
+      expect(await violations(page)).toEqual([])
+      await app.main.getByRole("tab", { name: t("reports.tabs.top") }).click()
+      await expect(app.main.getByRole("table").getByRole("row").nth(2)).toBeVisible()
+      expect(await violations(page)).toEqual([])
+    })
+  })
+})

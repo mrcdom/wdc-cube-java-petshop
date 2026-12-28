@@ -8,6 +8,7 @@ import br.com.wdc.framework.domain.exception.InvalidRequestException;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
 import br.com.wdc.petshop.api.service.ServiceQuery;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServiceRow;
+import br.com.wdc.petshop.domain.service.Service;
 import br.com.wdc.petshop.domain.service.ServiceCategory;
 import br.com.wdc.petshop.domain.service.ServiceCriteria;
 import br.com.wdc.petshop.domain.service.ServiceRepository;
@@ -34,7 +35,7 @@ public final class ServiceQueryImpl implements ApiImpl<ServiceQuery, List<Servic
         }
         return services.fetch(criteria.withProjection(services.newProjection()), 0, MOST)
                 .stream()
-                .sorted(ServiceRows.order(context))
+                .sorted(java.util.Comparator.comparing(Service::id))
                 .map(ServiceRows::rowOf)
                 .toList();
     }
