@@ -15,6 +15,8 @@ import { addDays, statusLabel, weekDays } from "@root/views/restricted/schedule/
 import { formatMoney } from "@root/format"
 import { t } from "@root/i18n"
 import { button, childViews, click, draw, field, recorder, type } from "./support"
+import ScheduleSel from "@root/views/restricted/schedule/schedule-sel"
+import GlobalSel from "@root/global-sel"
 
 const CARD: Card = {
   id: 7,
@@ -80,12 +82,12 @@ describe("the schedule", () => {
   test("draws the cards in their places, and sends the gestures", () => {
     const { send, sent } = recorder<ScheduleEvents>()
     const host = draw(() => <ScheduleScreen scope={SCHEDULE} send={send} />)
-    const card = host.querySelector<HTMLElement>(".agenda-col .visit")!
+    const card = host.querySelector<HTMLElement>(`.${ScheduleSel.agendaCol} .${ScheduleSel.visit}`)!
     expect(card.style.top).toBe(`${(540 - 480) * 1.2}px`)
     expect(card.textContent).toContain("Rex")
-    expect(host.querySelector(".agenda-col-head")?.textContent).toContain("Natália Campos")
-    expect(host.querySelector(".reminders")?.textContent).toContain("Mia")
-    click(card.querySelector(".visit-open"))
+    expect(host.querySelector(`.${ScheduleSel.agendaColHead}`)?.textContent).toContain("Natália Campos")
+    expect(host.querySelector(`.${ScheduleSel.reminders}`)?.textContent).toContain("Mia")
+    click(card.querySelector(`.${ScheduleSel.visitOpen}`))
     click(button(host, t("schedule.bar.today")))
     click(button(host, t("schedule.bar.weekView")))
     click(button(host, t("schedule.remindersPanel.confirm")))
@@ -112,7 +114,7 @@ describe("the schedule", () => {
       />
     ))
     expect(host.textContent).toContain(t("schedule.loadFailed"))
-    expect(host.querySelector(".schedule-notice")?.textContent).toContain(t("schedule.moveFailed"))
+    expect(host.querySelector(`.${GlobalSel.notice}[role=alert]`)?.textContent).toContain(t("schedule.moveFailed"))
     click(button(host, t("schedule.retry")))
     expect(sent).toEqual([{ event: "onRefresh", args: [] }])
   })
@@ -157,10 +159,10 @@ describe("the new booking", () => {
     draw(() => <ScheduleNewScreen scope={WIZARD} send={send} draw={childViews().draw} />)
     const host = document.querySelector("[role=dialog]") as HTMLElement
     expect(host.textContent).toContain(t("schedule.new.oneTeam", { teams: `${t("schedule.team.veterinarian")}${t("schedule.team.and")}${t("schedule.team.groomer")}` }))
-    const steps = host.querySelectorAll<HTMLButtonElement>(".wizard-step")
+    const steps = host.querySelectorAll<HTMLButtonElement>(`.${ScheduleSel.wizardStep}`)
     expect(steps[3]!.disabled).toBe(true)
     expect(button(host, t("schedule.new.next")).disabled).toBe(true)
-    click(host.querySelector(".service-choices [role=checkbox], .service-choices input"))
+    click(host.querySelector(`.${ScheduleSel.serviceChoices} [role=checkbox], .${ScheduleSel.serviceChoices} input`))
     click(steps[1])
     expect(sent).toEqual([
       { event: "onToggleService", args: [1] },
@@ -194,7 +196,7 @@ describe("the new booking", () => {
       <ScheduleNewScreen scope={{ ...WIZARD, step: 5, reachable: 5, mixedTeams: [], services: [1] }} send={send} draw={childViews().draw} />
     ))
     const host = document.querySelector("[role=dialog]") as HTMLElement
-    expect(host.querySelector(".summary-rows")?.textContent).toContain("Natália Campos")
+    expect(host.querySelector(`.${ScheduleSel.summaryRows}`)?.textContent).toContain("Natália Campos")
     type(field(host, t("schedule.new.notes")), "Primeira vez")
     click(button(host, t("schedule.new.book")))
     expect(sent).toEqual([
@@ -229,7 +231,7 @@ describe("the visit's dialog", () => {
     const { send, sent } = recorder<ScheduleVisitEvents>()
     draw(() => <ScheduleVisitScreen scope={VISIT} send={send} />)
     const host = document.querySelector("[role=dialog]") as HTMLElement
-    expect(host.querySelector(".timeline")?.textContent).toContain("Bruno Carvalho")
+    expect(host.querySelector(`.${ScheduleSel.timeline}`)?.textContent).toContain("Bruno Carvalho")
     expect(button(host, t("schedule.visit.saveNotes")).disabled).toBe(true)
     click(button(host, t("schedule.action.confirmed")))
     type(field(host, t("schedule.visit.notes")), "Trazer a carteira")

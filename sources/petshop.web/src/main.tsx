@@ -1,13 +1,11 @@
 // Patas & Cia in the browser: the views of the presentation that runs on the server (the remote bridge). Each scope
 // class of the presentation is drawn by the view registered under its emitter (views/registry.ts).
 import { render } from "@solidjs/web"
+import "@root/global-sel"
 import bridge from "@root/bridge"
 import { startAppearance } from "@root/appearance"
 import { LANGUAGE, LANGUAGE_LOADED, t } from "@root/i18n"
 import "@root/components/ui"
-import "@root/styles/index.css"
-import "@root/views/account/account.css"
-import "@root/views/restricted/restricted.css"
 import { VIEWS } from "@root/views/registry"
 
 /** Draws the shell, once its language's texts came: everything that reads a text goes here. */

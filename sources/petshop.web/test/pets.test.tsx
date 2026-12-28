@@ -22,6 +22,9 @@ import { ageLabel, kindLabel } from "@root/views/restricted/pets/labels"
 import { formatAge, formatDate, formatKg } from "@root/format"
 import { t } from "@root/i18n"
 import { button, childViews, click, draw, field, recorder, type } from "./support"
+import GlobalSel from "@root/global-sel"
+import PetRecordSel from "@root/views/restricted/petrecord/pet-record-sel"
+import PetsSel from "@root/views/restricted/pets/pets-sel"
 
 const REX = {
   id: 7,
@@ -72,7 +75,7 @@ describe("the pets' list", () => {
   test("draws the pets as cards, with their pictures, and opens one", () => {
     const { send, sent } = recorder<PetListEvents>()
     const host = draw(() => <PetListScreen scope={LIST} send={send} />)
-    const card = host.querySelector(".pet-card") as HTMLElement
+    const card = host.querySelector(`.${PetsSel.petsCard}`) as HTMLElement
     expect((card.querySelector("img") as HTMLImageElement).getAttribute("src")).toContain("download/1")
     expect([...card.querySelectorAll("span")].map((part) => part.textContent)).toEqual([
       "Rex",
@@ -103,7 +106,7 @@ describe("the pets' list", () => {
   test("as a grid, the same pets in rows; the search waits for the typing", () => {
     const { send, sent } = recorder<PetListEvents>()
     const host = draw(() => <PetListScreen scope={{ ...LIST, view: "grid" }} send={send} />)
-    const cells = [...host.querySelectorAll(".grid-row-click [role=cell]")].map((cell) => cell.textContent)
+    const cells = [...host.querySelectorAll(`.${GlobalSel.gridRowClick} [role=cell]`)].map((cell) => cell.textContent)
     expect(cells.slice(1)).toEqual(["Rex", "Dog · Labrador", `${t("pets.sexes.m")} · ${ageLabel("2020-01-15")}`, t("pets.sizes.l"), "Ana Souza"])
     type(host.querySelector("input[type=search]") as HTMLInputElement, "rex")
     vi.advanceTimersByTime(SEARCH_DELAY)
@@ -126,10 +129,10 @@ describe("the pet record", () => {
     const children = childViews()
     const host = draw(() => <PetRecordScreen scope={RECORD} send={send} draw={children.draw} />)
     expect(host.querySelector("h1")?.textContent).toBe("Rex")
-    expect(host.querySelector(".page-subtitle")?.textContent).toContain("Dog · Labrador")
+    expect(host.querySelector(`.${GlobalSel.pageSubtitle}`)?.textContent).toContain("Dog · Labrador")
     expect(host.querySelectorAll("[role=tab]").length).toBe(7)
     expect(children.drawn.map((child) => child.vsid)).toEqual(["tab"])
-    click(host.querySelector(".pet-back"))
+    click(host.querySelector(`.${PetRecordSel.back}`))
     click(button(host, "Ana Souza"))
     expect(sent).toEqual([
       { event: "onBack", args: [] },
@@ -160,7 +163,7 @@ describe("the record's tabs", () => {
     const facts = [...host.querySelectorAll("dd")].map((dd) => dd.textContent)
     expect(facts).toContain(t("pets.summary.weightAt", { weight: formatKg(31_000), date: formatDate("2025-12-01") }))
     expect(facts).toContain(t("pets.summary.noAllergies"))
-    expect(host.querySelector(".tone-danger")?.textContent).toBe(
+    expect(host.querySelector(`.${GlobalSel.textDanger}`)?.textContent).toBe(
       t("pets.summary.overdue") + t("pets.summary.nextAt", { name: "V10", date: formatDate("2025-12-20") }),
     )
   })
@@ -209,7 +212,7 @@ describe("the record's tabs", () => {
       t("pets.vaccines.statusAt", { status: t("pets.vaccines.status.overdue"), date: formatDate("2025-06-01") }),
     )
     expect(host.textContent).toContain(t("pets.vaccines.overdue", { count: "1" }))
-    expect(host.querySelector(".vaccine-edit [role=alert]")?.textContent).toBe(t("pets.vaccines.nameRequired"))
+    expect(host.querySelector(`.${PetRecordSel.vaccineEdit} [role=alert]`)?.textContent).toBe(t("pets.vaccines.nameRequired"))
     type(field(host, t("pets.vaccines.columns.batch")), "L2")
     click(button(host, t("pets.vaccines.apply")))
     click(host.querySelector(`[aria-label="${t("pets.vaccines.remove", { name: "Raiva" })}"]`))
@@ -265,11 +268,11 @@ describe("the record's tabs", () => {
       offspring: [{ petId: 90, name: "Pingo", sex: "M", birth: "2024-05-01" }],
     }
     const host = draw(() => <PetPedigreeTabScreen scope={scope} send={send} />)
-    const nodes = [...host.querySelectorAll(".pedigree .ped-node")] as HTMLButtonElement[]
+    const nodes = [...host.querySelectorAll(`.${PetRecordSel.pedigree} .${PetRecordSel.pedNode}`)] as HTMLButtonElement[]
     expect(nodes.map((node) => node.querySelector("strong")?.textContent)).toEqual(["Rex", "Thor", t("pets.pedigree.unknown")])
     expect(nodes[2]!.disabled).toBe(true)
     click(nodes[1])
-    click(host.querySelector(".offspring .ped-node"))
+    click(host.querySelector(`.${PetRecordSel.offspring} .${PetRecordSel.pedNode}`))
     expect(sent).toEqual([
       { event: "onOpenPet", args: [61] },
       { event: "onOpenPet", args: [90] },
@@ -288,7 +291,7 @@ describe("the record's tabs", () => {
       canUpload: true,
     }
     const host = draw(() => <PetPhotosTabScreen scope={scope} send={send} />)
-    expect(host.querySelector(".gallery-main img")?.getAttribute("src")).toContain("download/1")
+    expect(host.querySelector(`.${PetRecordSel.galleryMain} img`)?.getAttribute("src")).toContain("download/1")
     click(button(host, t("pets.photos.principal")))
     click(host.querySelectorAll(`[aria-label="${t("pets.photos.remove")}"]`)[0])
     expect(sent).toEqual([
@@ -296,7 +299,7 @@ describe("the record's tabs", () => {
       { event: "onRemove", args: [1] },
     ])
     const shown = draw(() => <PetPhotosTabScreen scope={{ ...scope, canUpload: false }} send={send} />)
-    expect(shown.querySelector(".dropzone")).toBeNull()
+    expect(shown.querySelector(`.${GlobalSel.dropzone}`)).toBeNull()
   })
 
   test("the notes show the record's, with their attachments; only who writes gets the editor", () => {
@@ -317,9 +320,9 @@ describe("the record's tabs", () => {
     }
     const host = draw(() => <PetNotesTabScreen scope={scope} send={send} />)
     flush()
-    expect(host.querySelector(".note-head")?.textContent).toContain("Carla Menezes")
-    expect(host.querySelector(".rich-html b")?.textContent).toBe("leve")
-    expect(host.querySelector(".attachments a")?.textContent).toContain("exame.pdf")
+    expect(host.querySelector(`.${PetRecordSel.noteHead}`)?.textContent).toContain("Carla Menezes")
+    expect(host.querySelector(`.${GlobalSel.richHtml} b`)?.textContent).toBe("leve")
+    expect(host.querySelector(`.${PetRecordSel.attachments} a`)?.textContent).toContain("exame.pdf")
     expect(host.textContent).not.toContain(t("pets.notes.newNote"))
   })
 })

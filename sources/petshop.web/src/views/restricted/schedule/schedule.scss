@@ -1,0 +1,703 @@
+// The schedule's styles: the grid, the columns, the cards, the reminders, the week, the new booking and the visit (the TypeScript pet shop's).
+
+.ps-schedule {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  min-height: 0;
+
+  &__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__title {
+    display: flex;
+    flex-direction: column;
+    margin-left: 8px;
+  }
+
+  &__title .ps-page__title {
+    margin: 0;
+    font-size: 1.3em;
+  }
+
+  &__title .ps-page__subtitle {
+    margin: 0;
+  }
+
+  &__layout {
+    display: flex;
+    gap: 16px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  &__side {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 240px;
+    overflow: auto;
+  }
+
+  &__side .ps-select__trigger {
+    min-width: 0;
+  }
+
+  &__main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  // legends and status pills
+
+  &__legend {
+    list-style: none;
+    margin: 4px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 4px;
+    font-size: 0.9em;
+  }
+
+  &__legend li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__legend-swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+  }
+
+  &__legend-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 4px;
+  }
+
+  &__pill {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: 0.76em;
+    font-weight: 650;
+    white-space: nowrap;
+    line-height: 1.6;
+  }
+
+  &__pill--scheduled {
+    background: var(--surface-3);
+    color: var(--ink-soft);
+  }
+
+  &__pill--confirmed {
+    background: var(--info-bg);
+    color: var(--info);
+  }
+
+  &__pill--in-progress {
+    background: var(--warn-bg);
+    color: var(--warn);
+  }
+
+  &__pill--ready {
+    background: var(--ok-bg);
+    color: var(--ok);
+  }
+
+  &__pill--picked-up {
+    background: var(--brand-100);
+    color: var(--brand-800);
+  }
+
+  &__pill--cancelled {
+    background: var(--danger-bg);
+    color: var(--danger);
+    text-decoration: line-through;
+  }
+
+  // boarding strip
+
+  &__lodging {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px;
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--svc-boarding) 12%, var(--surface));
+  }
+
+  &__lodging-title {
+    font-weight: 700;
+    color: var(--svc-boarding-ink);
+    margin-right: 4px;
+  }
+
+  &__lodging-card {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 8px;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--card);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    font: inherit;
+    font-size: 0.88em;
+    cursor: pointer;
+  }
+
+  // the grid
+
+  &__agenda {
+    --gutter: 54px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-1);
+    overflow: auto;
+  }
+
+  &__agenda--loading {
+    opacity: 0.65;
+  }
+
+  &__agenda-head,
+  &__agenda-body {
+    display: grid;
+    grid-template-columns: var(--gutter) repeat(var(--cols), minmax(150px, 1fr));
+    min-width: min-content;
+  }
+
+  &__agenda-head {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background: var(--surface-3);
+    border-bottom: 1px solid var(--line);
+  }
+
+  &__agenda-col-head {
+    display: flex;
+    flex-direction: column;
+    padding: 6px 10px;
+    border-left: 1px solid var(--line-soft);
+    min-width: 0;
+  }
+
+  &__agenda-col-head strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--brand-900);
+  }
+
+  &__agenda-col-head span {
+    font-size: 0.82em;
+    color: var(--ink-mute);
+  }
+
+  &__agenda-col-head.ps-schedule__agenda--today {
+    background: var(--brand-100);
+  }
+
+  &__agenda-gutter {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: var(--surface);
+  }
+
+  &__agenda-head .ps-schedule__agenda-gutter {
+    background: var(--surface-3);
+  }
+
+  &__agenda-hours {
+    position: sticky;
+    margin-top: 8px;
+  }
+
+  &__agenda-hour {
+    position: absolute;
+    right: 6px;
+    transform: translateY(-50%);
+    font-size: 0.78em;
+    color: var(--ink-mute);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__agenda-body {
+    padding: 8px 0 12px;
+  }
+
+  &__agenda-col {
+    position: relative;
+    border-left: 1px solid var(--line-soft);
+  }
+
+  &__agenda-col.ps-schedule__agenda--today {
+    background: color-mix(in srgb, var(--brand-50) 70%, transparent);
+  }
+
+  &__agenda-col.ps-schedule__agenda--closed {
+    background: repeating-linear-gradient(135deg, var(--surface-2) 0 8px, var(--surface) 8px 16px);
+  }
+
+  &__agenda-col.ps-schedule__agenda--over {
+    background: var(--brand-50);
+    box-shadow: inset 0 0 0 2px var(--brand-600);
+  }
+
+  &__agenda-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    border-top: 1px solid var(--line-soft);
+  }
+
+  // cards
+
+  &__visit {
+    position: absolute;
+    z-index: 1;
+    display: flex;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    border: 1px solid color-mix(in srgb, var(--card) 45%, var(--line));
+    border-left: 4px solid var(--card);
+    background: color-mix(in srgb, var(--card) 12%, var(--surface));
+    font-size: 0.84em;
+  }
+
+  &__visit:hover {
+    z-index: 2;
+    box-shadow: var(--shadow-2);
+  }
+
+  &__visit--movable {
+    cursor: grab;
+  }
+
+  // the original stays faded while the browser preview follows the pointer
+
+  &__visit--dragging {
+    opacity: 0.35;
+  }
+
+  &__visit--pending {
+    opacity: 0.6;
+    border-style: dashed;
+  }
+
+  &__visit.ps-schedule__status--cancelled {
+    opacity: 0.5;
+  }
+
+  &__visit.ps-schedule__status--picked-up {
+    filter: saturate(0.55);
+  }
+
+  &__visit-open {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    flex: 1;
+    min-width: 0;
+    padding: 3px 6px;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    cursor: inherit;
+  }
+
+  &__visit-open > * {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__visit-time {
+    font-weight: 700;
+    color: var(--ink-soft);
+  }
+
+  &__visit-services {
+    color: var(--ink-soft);
+  }
+
+  &__visit--short .ps-schedule__visit-open {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+  }
+
+  &__visit--compact .ps-schedule__visit-open {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 6px;
+    align-content: start;
+  }
+
+  &__visit--compact .ps-schedule__visit-services {
+    grid-column: 1 / -1;
+  }
+
+  &__visit--compact .ps-schedule__pill {
+    display: none;
+  }
+
+  &__visit--short .ps-schedule__visit-services,
+  &__visit--short .ps-schedule__pill {
+    display: none;
+  }
+
+  &__visit-menu {
+    align-self: flex-start;
+    padding: 0 6px;
+    height: 22px;
+    min-height: 0;
+    border: 0;
+    background: transparent;
+    font-weight: 700;
+  }
+
+  &__visit-menu span[aria-hidden] {
+    display: none;
+  }
+
+  // reminders
+
+  &__reminders {
+    flex: none;
+    width: 280px;
+    overflow: auto;
+  }
+
+  &__reminders-note {
+    margin: 0 0 8px;
+    font-size: 0.88em;
+  }
+
+  &__reminders-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+  }
+
+  &__reminders-list li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border-bottom: 1px solid var(--line-soft);
+    padding-bottom: 6px;
+  }
+
+  &__reminder {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    flex: 1;
+    min-width: 0;
+    padding: 2px;
+    border: 0;
+    background: none;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  &__reminder-when {
+    font-size: 0.82em;
+    font-weight: 700;
+    color: var(--brand-700);
+  }
+
+  // week: wide columns (side scrolling) and narrow cards with only the essentials
+
+  &__agenda-week .ps-schedule__agenda-head,
+  &__agenda-week .ps-schedule__agenda-body {
+    grid-template-columns: var(--gutter) repeat(var(--cols), minmax(260px, 1fr));
+  }
+
+  &__visit--narrow .ps-schedule__visit-menu,
+  &__visit--narrow .ps-schedule__visit-services,
+  &__visit--narrow .ps-schedule__pill {
+    display: none;
+  }
+
+  &__visit--narrow .ps-schedule__visit-open {
+    display: flex;
+    flex-direction: column;
+    padding: 2px 4px;
+  }
+
+  &__visit--short.ps-schedule__visit--narrow .ps-schedule__visit-open {
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    padding: 0 4px;
+  }
+
+  &__visit--short.ps-schedule__visit--narrow .ps-schedule__visit-pet {
+    display: none;
+  }
+
+  // wizard
+
+  &__wizard {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 20px;
+    min-height: 420px;
+  }
+
+  &__wizard-steps ol {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 4px;
+  }
+
+  &__wizard-step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--ink-soft);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  &__wizard-step:disabled {
+    color: var(--ink-mute);
+    opacity: 0.6;
+    cursor: default;
+  }
+
+  &__wizard-step--on {
+    background: var(--brand-50);
+    color: var(--brand-900);
+    font-weight: 650;
+  }
+
+  &__wizard-step--done {
+    color: var(--brand-700);
+  }
+
+  &__wizard-mark {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--surface-3);
+    font-size: 0.82em;
+    font-weight: 700;
+  }
+
+  &__wizard-step--on .ps-schedule__wizard-mark,
+  &__wizard-step--done .ps-schedule__wizard-mark {
+    background: var(--brand-700);
+    color: var(--on-fill);
+  }
+
+  &__wizard-title {
+    margin: 0;
+    color: var(--brand-900);
+  }
+
+  &__wizard-actions {
+    margin-top: auto;
+  }
+
+  &__wizard-body {
+    min-width: 0;
+  }
+
+  &__pet-choices {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+  }
+
+  &__pet-choice {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    font: inherit;
+    text-align: center;
+    cursor: pointer;
+  }
+
+  &__pet-choice img {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  &__pet-choice span {
+    font-size: 0.82em;
+  }
+
+  &__pet-choice--on {
+    border-color: var(--brand-700);
+    box-shadow: inset 0 0 0 2px var(--brand-700);
+    background: var(--brand-50);
+  }
+
+  &__service-choices {
+    display: grid;
+    gap: 6px;
+    max-height: 320px;
+    overflow: auto;
+  }
+
+  &__slot-filters {
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  &__slot-from {
+    width: 120px !important;
+  }
+
+  &__slot-groups {
+    display: grid;
+    gap: 12px;
+    max-height: 300px;
+    overflow: auto;
+  }
+
+  &__slots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px;
+  }
+
+  &__slot {
+    padding: 4px 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+
+  &__slot:hover {
+    border-color: var(--brand-600);
+  }
+
+  &__slot--on {
+    background: var(--brand-700);
+    border-color: var(--brand-700);
+    color: var(--on-fill);
+  }
+
+  &__summary-rows {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 6px 16px;
+    margin: 0;
+  }
+
+  &__summary-rows dt {
+    color: var(--ink-soft);
+  }
+
+  &__summary-rows dd {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  // visit
+
+  &__visit-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 12px;
+    border-radius: var(--radius);
+    border-left: 5px solid var(--card);
+    background: color-mix(in srgb, var(--card) 10%, var(--surface));
+  }
+
+  &__visit-head-text {
+    gap: 4px;
+  }
+
+  &__visit-head-pet {
+    font-size: 1.2em;
+    color: var(--brand-900);
+  }
+
+  &__visit-photo {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  &__visit-steps {
+    flex-wrap: wrap;
+  }
+
+  &__timeline {
+    list-style: none;
+    margin: 6px 0 0;
+    padding: 0 0 0 10px;
+    border-left: 2px solid var(--line);
+    display: grid;
+    gap: 6px;
+  }
+
+  &__timeline li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9em;
+  }
+
+  &__timeline-note {
+    flex-basis: 100%;
+    color: var(--ink-soft);
+  }
+}

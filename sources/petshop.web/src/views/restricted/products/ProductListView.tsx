@@ -15,7 +15,7 @@ import { gridSortOf, sortTextOf } from "../customers/CustomerListView"
 import { statusClass } from "../stock/labels"
 import { CategoryTree } from "./CategoryTree"
 import { priceRangeLabel, stockFilterLabel, stockStatusLabel, tagLabel } from "./labels"
-import "./products.css"
+import Sel from "./products-sel"
 
 export type ProductListEvents = Pick<
   ProductListEmitter,
@@ -126,27 +126,27 @@ export function ProductListScreen(props: { scope: ProductListState; send: Produc
   }
   const total = () => t("products.count", { count: String(s.total ?? 0), qty: formatNumber(s.total) })
   return (
-    <div class="products">
-      <aside class="products-side">
-        <section class="card products-tree">
-          <h2 class="card-title">{t("products.list.categories")}</h2>
+    <div class={Sel.treePage}>
+      <aside class={Sel.treePageSide}>
+        <section class={[Sel.card, Sel.treePageTree]}>
+          <h2 class={Sel.cardTitle}>{t("products.list.categories")}</h2>
           <CategoryTree categories={s.categories ?? []} selected={s.category} onSelect={(id) => send.onCategory(id ?? 0)} />
         </section>
-        <section class="card">
-          <h2 class="card-title">{t("products.list.tags")}</h2>
-          <div class="tag-cloud">
+        <section class={Sel.card}>
+          <h2 class={Sel.cardTitle}>{t("products.list.tags")}</h2>
+          <div class={Sel.tagCloud}>
             <For each={tags()} keyed={(tag: TagOption) => tag.tag}>
               {(tag) => (
                 <button
                   type="button"
-                  class={["tag", tag().selected && "tag-on", tag().empty && "tag-empty"]}
+                  class={[Sel.tag, tag().selected && Sel.tagOn, tag().empty && Sel.tagEmpty]}
                   aria-pressed={tag().selected ? "true" : "false"}
                   disabled={!!tag().empty && !tag().selected}
                   style={{ "font-size": `${0.8 + ((tag().count ?? 0) / maxTag()) * 0.55}em` }}
                   title={tag().empty ? t("products.list.tagNone") : t("products.count", { count: String(tag().count ?? 0), qty: formatNumber(tag().count) })}
                   onClick={() => send.onToggleTag(tag().tag ?? "")}
                 >
-                  #{tagLabel(tag().tag)} <span class="tag-count">{formatNumber(tag().count)}</span>
+                  #{tagLabel(tag().tag)} <span class={Sel.tagCount}>{formatNumber(tag().count)}</span>
                 </button>
               )}
             </For>
@@ -154,7 +154,7 @@ export function ProductListScreen(props: { scope: ProductListState; send: Produc
         </section>
       </aside>
 
-      <div class="page-fill products-main">
+      <div class={[Sel.pageFill, Sel.treePageMain]}>
         <PageHeader
           title={t("products.title")}
           subtitle={`${total()}${s.unitName ? t("products.list.unitStock", { name: s.unitName }) : ""}`}
@@ -172,15 +172,15 @@ export function ProductListScreen(props: { scope: ProductListState; send: Produc
             </>
           }
         />
-        <div class="toolbar">{props.draw(s.searchBoxViewId)}</div>
-        <Collapsible class="advanced" defaultOpen={advanced()}>
-          <Collapsible.Trigger class="advanced-trigger">
+        <div class={Sel.toolbar}>{props.draw(s.searchBoxViewId)}</div>
+        <Collapsible class={Sel.advanced} defaultOpen={advanced()}>
+          <Collapsible.Trigger class={Sel.advancedTrigger}>
             <Icon name="chevron-right" size={16} />
             {t("products.list.advanced")}
           </Collapsible.Trigger>
-          <Collapsible.Content class="advanced-content">
+          <Collapsible.Content class={Sel.advancedContent}>
             <RangeSlider
-              class="advanced-price"
+              class={Sel.advancedPrice}
               label={t("products.list.price")}
               min={floor()}
               max={ceiling()}
@@ -190,19 +190,19 @@ export function ProductListScreen(props: { scope: ProductListState; send: Produc
               format={(cents) => formatMoney(cents)}
               onCommit={(range) => send.onPriceRange(range.min, range.max)}
             />
-            <div class="price-buckets" role="group" aria-label={t("products.list.priceBuckets")}>
+            <div class={Sel.priceBuckets} role="group" aria-label={t("products.list.priceBuckets")}>
               <For each={s.priceBuckets ?? []}>
                 {(bucket) => (
                   <button
                     type="button"
-                    class={["price-bucket", bucket.selected && "price-bucket-on"]}
+                    class={[Sel.priceBucket, bucket.selected && Sel.priceBucketOn]}
                     aria-pressed={bucket.selected ? "true" : "false"}
                     disabled={bucket.count === 0 && !bucket.selected}
                     onClick={() => send.onPriceBucket(bucket.index ?? 0)}
                   >
                     <span>{priceRangeLabel(bucket.min, bucket.max)}</span>{" "}
                     <Show when={bucket.count !== undefined && bucket.count !== null}>
-                      <span class="price-bucket-count">{formatNumber(bucket.count ?? 0)}</span>
+                      <span class={Sel.priceBucketCount}>{formatNumber(bucket.count ?? 0)}</span>
                     </Show>
                   </button>
                 )}
@@ -217,14 +217,14 @@ export function ProductListScreen(props: { scope: ProductListState; send: Produc
           </Collapsible.Content>
         </Collapsible>
         <Show when={activeFilters(s).length}>
-          <div class="chips" aria-label={t("products.list.activeFilters")}>
+          <div class={Sel.chips} aria-label={t("products.list.activeFilters")}>
             <For each={activeFilters(s)}>
               {(filter) => (
-                <span class="chip">
+                <span class={Sel.chip}>
                   {filter.label}
                   <button
                     type="button"
-                    class="chip-x"
+                    class={Sel.chipRemove}
                     aria-label={t("products.list.removeFilter", { label: filter.label })}
                     onClick={() => send.onRemoveFilter(filter.id)}
                   >
@@ -251,15 +251,15 @@ export function ProductListScreen(props: { scope: ProductListState; send: Produc
           onRetry={() => send.onRefresh()}
           empty={t("products.list.empty")}
           footer={
-            <div class="row">
+            <div class={[Sel.flexItemsCenter, Sel.gap8]}>
               <Select
-                class="page-size"
+                class={Sel.pageSize}
                 ariaLabel={t("products.list.pageSize")}
                 options={(s.pageSizes ?? [25, 50, 100]).map((n) => ({ value: String(n), label: t("products.list.perPage", { count: String(n) }) }))}
                 value={String(s.pageSize ?? 25)}
                 onChange={(value) => send.onPageSize(Number(value))}
               />
-              <div class="spacer">
+              <div class={Sel.flex1}>
                 <Pagination page={s.page ?? 1} pageSize={s.pageSize ?? 25} total={s.total ?? 0} onPage={(page) => send.onPage(page)} />
               </div>
             </div>

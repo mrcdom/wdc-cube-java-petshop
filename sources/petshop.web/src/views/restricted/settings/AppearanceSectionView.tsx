@@ -5,6 +5,7 @@ import { AppearanceSectionEmitter, type AppearanceSectionState } from "@root/gen
 import { Button, Card, Select } from "@root/components/ui"
 import { t, type MessageKey } from "@root/i18n"
 import { SectionFrame } from "./SectionFrame"
+import Sel from "./settings-sel"
 
 export type AppearanceSectionEvents = Pick<
   AppearanceSectionEmitter,
@@ -27,23 +28,23 @@ export function AppearanceSectionScreen(props: { scope: AppearanceSectionState; 
   return (
     <SectionFrame scope={s} onRetry={() => send.onRetry()}>
       <Card>
-        <div class="form-grid">
+        <div class={Sel.formGrid}>
           <Select
-            class="span-6"
+            class={Sel.formSpan6}
             label={t("settings.appearance.theme")}
             options={THEMES.map((id) => ({ value: id, label: t(`appearance.theme.${id}` as MessageKey) }))}
             value={s.theme ?? "light"}
             onChange={(value) => send.onTheme(value)}
           />
           <Select
-            class="span-6"
+            class={Sel.formSpan6}
             label={t("settings.appearance.density")}
             options={DENSITIES.map((id) => ({ value: id, label: t(`appearance.density.${id}` as MessageKey) }))}
             value={s.density ?? "comfortable"}
             onChange={(value) => send.onDensity(value)}
           />
           <Select
-            class="span-6"
+            class={Sel.formSpan6}
             label={t("settings.appearance.fontSize")}
             options={FONT_SIZES.map((size) => ({
               value: String(size),
@@ -53,22 +54,22 @@ export function AppearanceSectionScreen(props: { scope: AppearanceSectionState; 
             onChange={(value) => send.onFontSize(Number(value))}
           />
           <Select
-            class="span-6"
+            class={Sel.formSpan6}
             label={t("settings.appearance.font")}
             options={FONT_FAMILIES.map((id) => ({ value: id, label: id === "theme" ? t("appearance.themeFamily") : FAMILY_NAMES[id]! }))}
             value={s.fontFamily ?? "theme"}
             onChange={(value) => send.onFontFamily(value)}
           />
           <Select
-            class="span-6"
+            class={Sel.formSpan6}
             label={t("settings.appearance.locale")}
             options={Object.entries(LANGUAGE_NAMES).map(([value, label]) => ({ value, label }))}
             value={s.language}
             onChange={(value) => send.onLanguage(value)}
           />
         </div>
-        <p class="muted">{t("settings.appearance.hint")}</p>
-        <div class="form-actions">
+        <p class={Sel.textSecondary}>{t("settings.appearance.hint")}</p>
+        <div class={Sel.formActions}>
           <Button onClick={() => send.onReset()}>{t("settings.appearance.reset")}</Button>
           <Button variant="primary" onClick={() => send.onApply()}>
             {t("settings.appearance.apply")}

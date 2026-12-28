@@ -10,7 +10,7 @@ import { formatDateTime, formatMoney } from "@root/format"
 import { t, tm, type MessageKey } from "@root/i18n"
 import { methodLabel } from "../sales/labels"
 import { dayLabel, differenceClass, differenceLabel } from "./labels"
-import "./cash.css"
+import Sel from "./cash-sel"
 
 export type CashEvents = Pick<
   CashEmitter,
@@ -39,7 +39,7 @@ const movementColumns = (): GridColumn<MovementLine>[] => [
     align: "right",
     width: "120px",
     cell: (m) => (
-      <strong class={(m.amount ?? 0) < 0 ? "cash-minus" : "cash-plus"}>
+      <strong class={(m.amount ?? 0) < 0 ? Sel.amountMinus : Sel.amountPlus}>
         {`${(m.amount ?? 0) < 0 ? "−" : "+"} ${formatMoney(Math.abs(m.amount ?? 0))}`}
       </strong>
     ),
@@ -91,7 +91,7 @@ export function CashScreen(props: { scope: CashState; send: CashEvents }): Eleme
   const statusTone = (): Tone => (s.status === "OPEN" ? "ok" : s.status === "CLOSED" ? "neutral" : "warn")
   const received = () => (s.methods ?? []).reduce((sum, line) => sum + (line.amount ?? 0), 0)
   return (
-    <div class="cash">
+    <div class={Sel.cash}>
       <PageHeader
         title={t("sections.cash")}
         subtitle={isToday() ? t("cash.today", { day: dayLabel(s.day) }) : dayLabel(s.day)}
@@ -106,7 +106,7 @@ export function CashScreen(props: { scope: CashState; send: CashEvents }): Eleme
           </>
         }
       />
-      <div class="toolbar">
+      <div class={Sel.toolbar}>
         <DateField
           label={t("cash.day")}
           value={s.day ?? ""}
@@ -116,32 +116,32 @@ export function CashScreen(props: { scope: CashState; send: CashEvents }): Eleme
         <Button disabled={isToday()} onClick={() => send.onToday()}>
           {t("cash.todayButton")}
         </Button>
-        <span class="toolbar-note">
+        <span class={Sel.toolbarNote}>
           <Badge tone={statusTone()}>{statusLabel()}</Badge>
         </span>
       </div>
       <Show when={s.error}>
-        <p class="form-error" role="alert">
+        <p class={Sel.formError} role="alert">
           {tm(s.error?.message)}{" "}
           <Button size="sm" onClick={() => send.onRetry()}>
             {t("cash.retry")}
           </Button>
         </p>
       </Show>
-      <div class={["cash-layout", s.loading && "cash-loading"]} aria-busy={s.loading ? "true" : "false"}>
-        <Card title={t("cash.daySteps")} class="cash-steps-card">
-          <ol class="vsteps">
+      <div class={[Sel.layout, s.loading && Sel.layoutLoading]} aria-busy={s.loading ? "true" : "false"}>
+        <Card title={t("cash.daySteps")}>
+          <ol class={Sel.vsteps}>
             <For each={STEPS}>
               {(step, index) => (
                 <li
-                  class={["vstep", index() < stepIndex() && "vstep-done", index() === stepIndex() && "vstep-current"]}
+                  class={[Sel.vstep, index() < stepIndex() && Sel.vstepDone, index() === stepIndex() && Sel.vstepCurrent]}
                   aria-current={index() === stepIndex() ? "step" : undefined}
                 >
-                  <span class="vstep-mark">{index() < stepIndex() ? "✓" : index() + 1}</span>
-                  <div class="vstep-text">
+                  <span class={Sel.vstepMark}>{index() < stepIndex() ? "✓" : index() + 1}</span>
+                  <div class={Sel.vstepText}>
                     <strong>{t(`cash.steps.${step}Caption` as MessageKey)}</strong>
                     <Show when={index() === stepIndex()}>
-                      <span class="muted">{t(`cash.steps.${step}Text` as MessageKey)}</span>
+                      <span class={Sel.textSecondary}>{t(`cash.steps.${step}Text` as MessageKey)}</span>
                     </Show>
                   </div>
                 </li>
@@ -149,7 +149,7 @@ export function CashScreen(props: { scope: CashState; send: CashEvents }): Eleme
             </For>
           </ol>
           <Show when={canOpen()}>
-            <div class="stack cash-open">
+            <div class={[Sel.flexCol, Sel.gap12, Sel.open]}>
               <TextField
                 label={t("cash.openingValue")}
                 value={s.openingText ?? ""}
@@ -163,10 +163,10 @@ export function CashScreen(props: { scope: CashState; send: CashEvents }): Eleme
             </div>
           </Show>
         </Card>
-        <div class="stack">
-          <div class="cash-boards">
+        <div class={[Sel.flexCol, Sel.gap12]}>
+          <div class={Sel.boards}>
             <Card title={t("cash.drawer")}>
-              <dl class="value-list">
+              <dl class={Sel.valueList}>
                 <dt>{t("cash.openingChange")}</dt>
                 <dd>{formatMoney(s.opening)}</dd>
                 <dt>{t("cash.cashSales")}</dt>
@@ -174,11 +174,11 @@ export function CashScreen(props: { scope: CashState; send: CashEvents }): Eleme
                 <dt>{t("cash.supplies")}</dt>
                 <dd>{formatMoney(s.topUps)}</dd>
                 <dt>{t("cash.withdrawals")}</dt>
-                <dd class={s.withdrawals ? "cash-minus" : undefined}>
+                <dd class={s.withdrawals ? Sel.amountMinus : undefined}>
                   {s.withdrawals ? `− ${formatMoney(s.withdrawals)}` : formatMoney(0)}
                 </dd>
-                <dt class="value-strong">{t("cash.expected")}</dt>
-                <dd class="value-strong">{formatMoney(s.expected)}</dd>
+                <dt class={Sel.valueStrong}>{t("cash.expected")}</dt>
+                <dd class={Sel.valueStrong}>{formatMoney(s.expected)}</dd>
                 <dt>{t("cash.countedAtClosing")}</dt>
                 <dd>{s.closing === null || s.closing === undefined ? "—" : formatMoney(s.closing)}</dd>
                 <dt>{t("cash.difference")}</dt>
@@ -187,8 +187,8 @@ export function CashScreen(props: { scope: CashState; send: CashEvents }): Eleme
                 </dd>
               </dl>
             </Card>
-            <Card title={t("cash.byMethod")} actions={<span class="muted">{t("cash.sales", { count: String(s.saleCount ?? 0) })}</span>}>
-              <dl class="value-list">
+            <Card title={t("cash.byMethod")} actions={<span class={Sel.textSecondary}>{t("cash.sales", { count: String(s.saleCount ?? 0) })}</span>}>
+              <dl class={Sel.valueList}>
                 <For each={s.methods ?? []}>
                   {(line) => (
                     <>
@@ -197,14 +197,14 @@ export function CashScreen(props: { scope: CashState; send: CashEvents }): Eleme
                     </>
                   )}
                 </For>
-                <dt class="value-strong">{t("cash.total")}</dt>
-                <dd class="value-strong">{formatMoney(received())}</dd>
+                <dt class={Sel.valueStrong}>{t("cash.total")}</dt>
+                <dd class={Sel.valueStrong}>{formatMoney(received())}</dd>
               </dl>
             </Card>
           </div>
           <Card title={t("cash.movements")}>
             <DataGrid
-              class="cash-grid"
+              class={Sel.cashGrid}
               ariaLabel={t("cash.movements")}
               rowKey={(m) => m.key ?? ""}
               columns={movementColumns()}
@@ -216,7 +216,7 @@ export function CashScreen(props: { scope: CashState; send: CashEvents }): Eleme
       </div>
       <Card title={t("cash.last30")}>
         <DataGrid
-          class="cash-history"
+          class={Sel.history}
           ariaLabel={t("cash.last30")}
           rowKey={(h) => h.date ?? ""}
           columns={historyColumns()}

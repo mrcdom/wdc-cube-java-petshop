@@ -7,6 +7,8 @@ import { type SettingsUserEvents, SettingsUserScreen } from "@root/views/restric
 import { APPEARANCE_KEY, applyAppearance, storedAppearance } from "@root/appearance"
 import { t } from "@root/i18n"
 import { button, click, draw, field, recorder, type } from "./support"
+import GlobalSel from "@root/global-sel"
+import SettingsSel from "@root/views/restricted/settings/settings-sel"
 
 describe("the settings' screen", () => {
   test("lists the sections, draws those visited and hides the others", () => {
@@ -19,7 +21,7 @@ describe("the settings' screen", () => {
       />
     ))
     expect(host.querySelector("h2")?.textContent).toBe(t("settings.section.hours.label"))
-    const sections = host.querySelectorAll<HTMLElement>(".settings-section")
+    const sections = host.querySelectorAll<HTMLElement>(`.${SettingsSel.section}`)
     expect(sections.length).toBe(2)
     expect(sections[0]!.hidden).toBe(true)
     expect(sections[1]!.hidden).toBe(false)
@@ -61,8 +63,8 @@ describe("the settings' sections", () => {
     ))
     const sundayOpens = host.querySelector<HTMLInputElement>(`[aria-label="${t("settings.hours.opens", { day: t("settings.hours.weekdays.d0") })}"]`)!
     expect(sundayOpens.disabled).toBe(true)
-    expect(host.querySelectorAll(".holiday-chips .chip").length).toBe(1)
-    click(host.querySelector(".chip-x"))
+    expect(host.querySelectorAll(`.${SettingsSel.holidayChips} .${GlobalSel.chip}`).length).toBe(1)
+    click(host.querySelector(`.${GlobalSel.chipRemove}`))
     expect(sent).toEqual([{ event: "onToggleHoliday", args: ["2027-01-01"] }])
   })
 

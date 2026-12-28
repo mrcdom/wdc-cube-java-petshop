@@ -8,6 +8,7 @@ import {
 import { Button, TextField } from "@root/components/ui"
 import { t, tm } from "@root/i18n"
 import { Door } from "./Door"
+import Sel from "./account-sel"
 
 export type ForgotPasswordEvents = Pick<ForgotPasswordEmitter, "onSend" | "onBack">
 
@@ -18,7 +19,7 @@ export function ForgotPasswordScreen(props: { scope: ForgotPasswordState; send: 
   return (
     <Door subtitle={t("account.forgotSubtitle")}>
       <form
-        class="stack"
+        class={[Sel.flexCol, Sel.gap12]}
         onSubmit={(event) => {
           event.preventDefault()
           if (canSend()) props.send.onSend(login())
@@ -27,14 +28,14 @@ export function ForgotPasswordScreen(props: { scope: ForgotPasswordState; send: 
         <TextField label={t("account.user")} value={login()} onInput={setLogin} autocomplete="username" autofocus />
         <Show when={s.sent}>
           {(sent) => (
-            <p class="door-message" role="status">
+            <p class={Sel.doorMessage} role="status">
               {tm(sent())}
             </p>
           )}
         </Show>
         <Show when={s.error}>
           {(error) => (
-            <p class="door-error" role="alert">
+            <p class={Sel.doorError} role="alert">
               {tm(error().message)}
             </p>
           )}
@@ -42,7 +43,7 @@ export function ForgotPasswordScreen(props: { scope: ForgotPasswordState; send: 
         <Button type="submit" variant="primary" disabled={!canSend()}>
           {s.busy ? t("account.sending") : t("account.send")}
         </Button>
-        <button type="button" class="link-btn" onClick={() => props.send.onBack()}>
+        <button type="button" class={Sel.linkBtn} onClick={() => props.send.onBack()}>
           {t("account.back")}
         </button>
       </form>

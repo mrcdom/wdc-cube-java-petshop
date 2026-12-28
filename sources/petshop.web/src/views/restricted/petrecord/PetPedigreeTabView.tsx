@@ -7,7 +7,7 @@ import type { PedigreeItem } from "@root/generated/contract/presenter/restricted
 import { Button } from "@root/components/ui"
 import { t, tm, type MessageKey } from "@root/i18n"
 import { sexLabel } from "../pets/labels"
-import "./pet-record.css"
+import Sel from "./pet-record-sel"
 
 export type PetPedigreeTabEvents = Pick<PetPedigreeTabEmitter, "onOpenPet" | "onRetry">
 
@@ -35,24 +35,24 @@ function PedigreeNode(props: { item: PedigreeItem; onOpen: (id: number) => void 
   const item = () => props.item
   const known = () => item().petId !== undefined && item().petId !== null
   return (
-    <div class="ped-branch">
+    <div class={Sel.pedBranch}>
       <button
         type="button"
-        class={["ped-node", `ped-${item().sex}`]}
+        class={[Sel.pedNode, item().sex === "F" ? Sel.pedNodeF : item().sex === "M" ? Sel.pedNodeM : undefined]}
         disabled={!known()}
         onClick={() => known() && props.onOpen(item().petId ?? 0)}
       >
         <Show when={item().picture}>
           <img src={bridge.downloadUrl(item().picture) ?? ""} alt="" />
         </Show>
-        <span class="ped-text">
-          <span class="ped-role">{roleOf(item().path)}</span>
+        <span class={Sel.pedText}>
+          <span class={Sel.pedRole}>{roleOf(item().path)}</span>
           <strong>{known() ? item().name : t("pets.pedigree.unknown")}</strong>
-          <span class="ped-detail">{known() ? [item().breedName || t("pets.srd"), yearOf(item().birth)].filter(Boolean).join(" · ") : ""}</span>
+          <span class={Sel.pedDetail}>{known() ? [item().breedName || t("pets.srd"), yearOf(item().birth)].filter(Boolean).join(" · ") : ""}</span>
         </span>
       </button>
       <Show when={(item().parents ?? []).length}>
-        <div class="ped-parents">
+        <div class={Sel.pedParents}>
           <For each={item().parents ?? []}>{(parent) => <PedigreeNode item={parent} onOpen={props.onOpen} />}</For>
         </div>
       </Show>
@@ -65,10 +65,10 @@ export function PetPedigreeTabScreen(props: { scope: PetPedigreeTabState; send: 
   const send = props.send
   const offspring = () => s.offspring ?? []
   return (
-    <div class="stack">
-      <div class="row">
-        <h2 class="card-title">{t("pets.pedigree.title")}</h2>
-        <span class="muted">
+    <div class={[Sel.flexCol, Sel.gap12]}>
+      <div class={[Sel.flexItemsCenter, Sel.gap8]}>
+        <h2 class={Sel.cardTitle}>{t("pets.pedigree.title")}</h2>
+        <span class={Sel.textSecondary}>
           {s.loading
             ? t("pets.loading")
             : s.knownCount
@@ -77,30 +77,30 @@ export function PetPedigreeTabScreen(props: { scope: PetPedigreeTabState; send: 
         </span>
       </div>
       <Show when={s.error}>
-        <p class="form-error" role="alert">
+        <p class={Sel.formError} role="alert">
           {tm(s.error?.message)}{" "}
           <Button size="sm" onClick={() => send.onRetry()}>
             {t("pets.retry")}
           </Button>
         </p>
       </Show>
-      <div class="card pedigree">
+      <div class={[Sel.card, Sel.pedigree]}>
         <Show when={s.tree}>{(tree) => <PedigreeNode item={tree()} onOpen={(id) => send.onOpenPet(id)} />}</Show>
       </div>
-      <div class="row">
-        <h2 class="card-title">{t("pets.pedigree.children")}</h2>
+      <div class={[Sel.flexItemsCenter, Sel.gap8]}>
+        <h2 class={Sel.cardTitle}>{t("pets.pedigree.children")}</h2>
         <Show when={!offspring().length}>
-          <span class="muted">{t("pets.pedigree.noChildren")}</span>
+          <span class={Sel.textSecondary}>{t("pets.pedigree.noChildren")}</span>
         </Show>
       </div>
-      <div class="offspring">
+      <div class={Sel.offspring}>
         <For each={offspring()}>
           {(child) => (
-            <button type="button" class="ped-node" onClick={() => send.onOpenPet(child.petId ?? 0)}>
+            <button type="button" class={Sel.pedNode} onClick={() => send.onOpenPet(child.petId ?? 0)}>
               <img src={bridge.downloadUrl(child.picture) ?? ""} alt="" />
-              <span class="ped-text">
+              <span class={Sel.pedText}>
                 <strong>{child.name}</strong>
-                <span class="ped-detail">{[sexLabel(child.sex), yearOf(child.birth)].filter(Boolean).join(" · ")}</span>
+                <span class={Sel.pedDetail}>{[sexLabel(child.sex), yearOf(child.birth)].filter(Boolean).join(" · ")}</span>
               </span>
             </button>
           )}

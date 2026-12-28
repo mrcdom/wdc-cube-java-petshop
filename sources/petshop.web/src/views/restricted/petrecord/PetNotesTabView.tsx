@@ -6,7 +6,7 @@ import { PetNotesTabEmitter, type PetNotesTabState } from "@root/generated/contr
 import { Button, Dropzone, Fieldset, Icon, RichEditor } from "@root/components/ui"
 import { formatDateTime } from "@root/format"
 import { t, tm } from "@root/i18n"
-import "./pet-record.css"
+import Sel from "./pet-record-sel"
 
 export type PetNotesTabEvents = Pick<
   PetNotesTabEmitter,
@@ -35,10 +35,10 @@ export function PetNotesTabScreen(props: { scope: PetNotesTabState; send: PetNot
     },
   )
   return (
-    <div class="stack">
+    <div class={[Sel.flexCol, Sel.gap12]}>
       <Show when={s.canWrite}>
         <Fieldset legend={t("pets.notes.newNote")}>
-          <div class="stack">
+          <div class={[Sel.flexCol, Sel.gap12]}>
             <RichEditor
               value={draft()}
               onChange={(html) => {
@@ -48,7 +48,7 @@ export function PetNotesTabScreen(props: { scope: PetNotesTabState; send: PetNot
               placeholder={t("pets.notes.placeholder")}
               ariaLabel={t("pets.notes.aria")}
             />
-            <div class="notes-attach">
+            <div class={Sel.notesAttach}>
               <Dropzone
                 text={s.uploading ? t("pets.sending") : t("pets.notes.drop")}
                 accept="application/pdf,image/*"
@@ -57,8 +57,8 @@ export function PetNotesTabScreen(props: { scope: PetNotesTabState; send: PetNot
                 onFiles={(files) => send.onAttach(files)}
                 disabled={s.uploading}
               />
-              <ul class="attachments">
-                <For each={attachments()} fallback={<li class="muted">{t("pets.notes.attachmentsEmpty")}</li>}>
+              <ul class={Sel.attachments}>
+                <For each={attachments()} fallback={<li class={Sel.textSecondary}>{t("pets.notes.attachmentsEmpty")}</li>}>
                   {(item) => (
                     <li>
                       <a href={bridge.downloadUrl(item.file) ?? "#"} target="_blank" rel="noopener">
@@ -66,7 +66,7 @@ export function PetNotesTabScreen(props: { scope: PetNotesTabState; send: PetNot
                       </a>
                       <button
                         type="button"
-                        class="icon-btn"
+                        class={Sel.iconBtn}
                         aria-label={t("pets.notes.removeAttachment", { name: item.name ?? "" })}
                         onClick={() => send.onRemoveAttachment(item.id ?? 0)}
                       >
@@ -78,11 +78,11 @@ export function PetNotesTabScreen(props: { scope: PetNotesTabState; send: PetNot
               </ul>
             </div>
             <Show when={s.saveError}>
-              <p class="form-error" role="alert">
+              <p class={Sel.formError} role="alert">
                 {tm(s.saveError?.message)}
               </p>
             </Show>
-            <div class="form-actions">
+            <div class={Sel.formActions}>
               <Button disabled={!hasText(draft()) && !attachments().length} onClick={() => send.onDiscard()}>
                 {t("pets.discard")}
               </Button>
@@ -93,12 +93,12 @@ export function PetNotesTabScreen(props: { scope: PetNotesTabState; send: PetNot
           </div>
         </Fieldset>
       </Show>
-      <div class="row">
-        <h2 class="card-title">{t("pets.notes.title")}</h2>
-        <span class="muted">{s.loading ? t("pets.loading") : t("pets.notes.count", { count: String(notes().length) })}</span>
+      <div class={[Sel.flexItemsCenter, Sel.gap8]}>
+        <h2 class={Sel.cardTitle}>{t("pets.notes.title")}</h2>
+        <span class={Sel.textSecondary}>{s.loading ? t("pets.loading") : t("pets.notes.count", { count: String(notes().length) })}</span>
       </div>
       <Show when={s.error}>
-        <p class="form-error" role="alert">
+        <p class={Sel.formError} role="alert">
           {tm(s.error?.message)}{" "}
           <Button size="sm" onClick={() => send.onRetry()}>
             {t("pets.retry")}
@@ -107,14 +107,14 @@ export function PetNotesTabScreen(props: { scope: PetNotesTabState; send: PetNot
       </Show>
       <For each={notes()} keyed={(note: { id?: number }) => note.id}>
         {(note) => (
-          <article class="card note" data-note={note().id}>
-            <header class="note-head">
+          <article class={[Sel.card, "note"]} data-note={note().id}>
+            <header class={Sel.noteHead}>
               <strong>{formatDateTime(note().date)}</strong> · {note().vetName}
             </header>
             {/* sanitized by the server (an allow list); the editor makes only simple markup */}
-            <div class="rich-html" innerHTML={note().html ?? ""} />
+            <div class={Sel.richHtml} innerHTML={note().html ?? ""} />
             <Show when={(note().attachments ?? []).length}>
-              <ul class="attachments">
+              <ul class={Sel.attachments}>
                 <For each={note().attachments ?? []}>
                   {(item) => (
                     <li>

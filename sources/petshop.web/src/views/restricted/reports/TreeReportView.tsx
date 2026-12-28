@@ -7,6 +7,7 @@ import { Card, Chart, type ChartOption } from "@root/components/ui"
 import { t, type MessageKey } from "@root/i18n"
 import { count, drawnTree, echartsTree, hintTooltip, money, tabLabel, type DrawnNode } from "./labels"
 import { Icicle, TabFrame, TreeTable } from "./parts"
+import Sel from "./reports-sel"
 
 export type TreeReportEvents = Pick<TreeReportEmitter, "onRetry">
 
@@ -57,13 +58,13 @@ export function TreeReportScreen(props: { scope: TreeReportState; send: TreeRepo
     <TabFrame tab={s} onRetry={() => props.send.onRetry()}>
       <Card title={caption()} actions={<strong>{tree()?.valueLabel}</strong>}>
         <Show when={kind() !== "stock"}>
-          <p class="muted report-hint">{kind() === "pets" ? t("reports.tree.petsHint") : t("reports.tree.treemapHint")}</p>
+          <p class={[Sel.textSecondary, Sel.hint]}>{kind() === "pets" ? t("reports.tree.petsHint") : t("reports.tree.treemapHint")}</p>
         </Show>
         <Show when={tree()}>
           {(root) => (
             <Show when={kind() === "stock"} fallback={<Chart option={option()} height={440} ariaLabel={caption()} />}>
               <Icicle root={root()} height={380} />
-              <p class="muted">{t("reports.tree.icicleHint")}</p>
+              <p class={Sel.textSecondary}>{t("reports.tree.icicleHint")}</p>
             </Show>
           )}
         </Show>

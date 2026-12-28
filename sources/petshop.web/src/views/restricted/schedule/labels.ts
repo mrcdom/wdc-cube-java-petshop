@@ -2,6 +2,7 @@
 // (a day, a week, a column's day), by the pet shop's rule for a code's segment (IN_PROGRESS → inProgress).
 import { LANGUAGE, t, type MessageKey } from "@root/i18n"
 import { segmentOf } from "../customers/labels"
+import Sel from "./schedule-sel"
 
 function wordOf(prefix: string, code: string | undefined): string {
   if (!code) return ""
@@ -25,8 +26,24 @@ export const profileLabel = (code: string | undefined) => wordOf("profiles", cod
 /** A team, by the profile that handles it: "veterinary", "grooming", "boarding". */
 export const teamLabel = (code: string | undefined) => wordOf("schedule.team", code)
 
-/** The pill's (and the card's) class of a status: pill-in_progress. */
-export const statusClass = (code: string | undefined) => (code ?? "scheduled").toLowerCase()
+/** A status's code, as the pills and the cards know it: in_progress. */
+const statusClass = (code: string | undefined) => (code ?? "scheduled").toLowerCase()
+
+const PILLS: Record<string, string> = {
+  scheduled: Sel.pillScheduled,
+  confirmed: Sel.pillConfirmed,
+  in_progress: Sel.pillInProgress,
+  ready: Sel.pillReady,
+  picked_up: Sel.pillPickedUp,
+  cancelled: Sel.pillCancelled,
+}
+const CARD_STATUSES: Record<string, string> = { cancelled: Sel.statusCancelled, picked_up: Sel.statusPickedUp }
+
+/** The pill's class of a status. */
+export const pillClass = (code: string | undefined) => PILLS[statusClass(code)]
+
+/** The class a visit's card takes from its status, if any (the cancelled and the picked up ones look apart). */
+export const cardStatusClass = (code: string | undefined) => CARD_STATUSES[statusClass(code)]
 
 /** Local noon of a `YYYY-MM-DD`, far from daylight-saving switches. */
 function dateOf(iso: string): Date {

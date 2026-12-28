@@ -4,6 +4,7 @@
  * Icons: the Lucide drawings (ISC), as inline SVG. The presentation gives domain names ("schedule", "pos"); the map
  * below translates them to the drawing. An unknown name draws a circle, so the gap shows up on screen.
  */
+import type { JSX } from '@solidjs/web';
 import {
   BarChart3,
   Bold,
@@ -50,6 +51,7 @@ import {
   type IconNode,
 } from 'lucide';
 import { For, type Element } from 'solid-js';
+import Sel from '@root/global-sel';
 
 const ICONS: Record<string, IconNode> = {
   // store sections (presentation names, see restricted/sections.ts)
@@ -102,7 +104,7 @@ const ICONS: Record<string, IconNode> = {
 export type IconProps = {
   name: string;
   size?: number;
-  class?: string;
+  class?: JSX.ClassValue;
   /** Text for screen readers; without it the icon is decorative. */
   label?: string;
 };
@@ -112,7 +114,7 @@ export function Icon(props: IconProps): Element {
   const node = () => ICONS[props.name] ?? Circle;
   return (
     <svg
-      class={['icon', props.class]}
+      class={[Sel.icon, props.class]}
       width={props.size ?? 18}
       height={props.size ?? 18}
       viewBox="0 0 24 24"

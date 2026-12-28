@@ -1,5 +1,6 @@
 // A number typed in a grid's cell: it goes when the user leaves it, or hits Enter; anything under the least goes back.
 import { type Element } from "solid-js"
+import Sel from "./pos-sel"
 
 export function CellNumber(props: {
   value: number
@@ -18,7 +19,7 @@ export function CellNumber(props: {
   }
   return (
     <input
-      class="input pos-cell-input"
+      class={[Sel.input, Sel.cellInput]}
       type="number"
       inputmode="decimal"
       min={props.min}

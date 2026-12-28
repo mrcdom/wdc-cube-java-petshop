@@ -5,9 +5,11 @@
  * 250 ms after the last key, two letters at least), and the suggestions come back in the scope (`options`, with the
  * text they were found for). Ported from the TypeScript pet shop's, whose search answered a promise.
  */
+import type { JSX } from "@solidjs/web"
 import { createSignal, createUniqueId, For, onCleanup, Show, type Element } from "solid-js"
 import { t } from "@root/i18n"
 import { Icon } from "../icon/icon"
+import Sel from "@root/global-sel"
 
 export type AutocompleteOption = { id: number; label: string }
 
@@ -26,7 +28,7 @@ export type AutocompleteProps = {
   onClear: () => void
   readOnly?: boolean
   error?: string | undefined
-  class?: string
+  class?: JSX.ClassValue
   /** The wait after the last key, in ms. */
   delay?: number
   /** The fewest letters a search takes. */
@@ -75,21 +77,21 @@ export function Autocomplete(props: AutocompleteProps): Element {
   const optionId = (index: number) => `${id}-option-${index}`
 
   return (
-    <div class={["field", "autocomplete", props.class]}>
+    <div class={[Sel.field, props.class]}>
       <Show when={props.label}>
-        <label class="field-label" id={`${id}-label`} for={inputId}>
+        <label class={Sel.fieldLabel} id={`${id}-label`} for={inputId}>
           {props.label}
         </label>
       </Show>
       <Show
         when={props.selectedLabel === undefined}
         fallback={
-          <div class="input autocomplete-chosen">
-            <span class="select-value">{props.selectedLabel}</span>
+          <div class={[Sel.input, Sel.autocompleteChosen]}>
+            <span class={Sel.selectValue}>{props.selectedLabel}</span>
             <Show when={!props.readOnly}>
               <button
                 type="button"
-                class="icon-btn autocomplete-clear"
+                class={[Sel.iconBtn, Sel.autocompleteClear]}
                 aria-label={t("components.ui.clear")}
                 onClick={() => props.onClear()}
               >
@@ -99,10 +101,10 @@ export function Autocomplete(props: AutocompleteProps): Element {
           </div>
         }
       >
-        <div class="autocomplete-box">
+        <div class={Sel.autocompleteBox}>
           <input
             id={inputId}
-            class="input"
+            class={Sel.input}
             role="combobox"
             aria-expanded={showing() ? "true" : "false"}
             aria-autocomplete="list"
@@ -133,12 +135,12 @@ export function Autocomplete(props: AutocompleteProps): Element {
             }}
           />
           <Show when={props.loading}>
-            <span class="autocomplete-spinner" aria-hidden="true" />
+            <span class={Sel.autocompleteSpinner} aria-hidden="true" />
           </Show>
           <Show when={showing()}>
             <ul
               id={listId}
-              class="popover autocomplete-list"
+              class={[Sel.popover, Sel.autocompleteList]}
               role="listbox"
               aria-labelledby={props.label ? `${id}-label` : undefined}
               aria-label={props.label ? undefined : props.placeholder}
@@ -146,7 +148,7 @@ export function Autocomplete(props: AutocompleteProps): Element {
               <For
                 each={options()}
                 fallback={
-                  <li class="autocomplete-none" role="option" aria-disabled="true" aria-selected="false">
+                  <li class={Sel.autocompleteNone} role="option" aria-disabled="true" aria-selected="false">
                     {t("components.ui.notFound")}
                   </li>
                 }
@@ -156,7 +158,7 @@ export function Autocomplete(props: AutocompleteProps): Element {
                     id={optionId(index())}
                     role="option"
                     aria-selected={index() === active() ? "true" : "false"}
-                    class={["select-item", index() === active() && "autocomplete-active"]}
+                    class={[Sel.selectItem, index() === active() && Sel.autocompleteOptionActive]}
                     onMouseDown={(event) => {
                       event.preventDefault()
                       pick(option)
@@ -172,7 +174,7 @@ export function Autocomplete(props: AutocompleteProps): Element {
         </div>
       </Show>
       <Show when={props.error}>
-        <span class="field-error">{props.error}</span>
+        <span class={Sel.fieldError}>{props.error}</span>
       </Show>
     </div>
   )

@@ -1,0 +1,29 @@
+// Copyright (c) WeDoCode. MIT License (see LICENSE).
+
+// ---------- menu ----------
+
+.ps-menu {
+  min-width: 160px;
+  padding: 4px;
+
+  &__item {
+    padding: 7px 10px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    outline: none;
+  }
+
+  &__item[data-highlighted] {
+    background: var(--brand-50);
+    color: var(--brand-900);
+  }
+
+  &__item[data-disabled] {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  &__item--danger {
+    color: var(--danger);
+  }
+}

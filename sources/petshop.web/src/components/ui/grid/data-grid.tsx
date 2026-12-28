@@ -8,6 +8,7 @@
  * column definitions, the headers and the row model, and keeps no state at all (`manualSorting`; the sorting
  * is navigation, from the address). The identity of each row on screen comes from `rowKey`, not from the table object.
  */
+import type { JSX } from '@solidjs/web';
 import { constructTable, rowSortingFeature, tableFeatures, type ColumnDef, type RowData, type SortingState } from '@tanstack/table-core';
 import { flexRender } from '@tanstack/table-core/flex-render';
 import { storeReactivityBindings } from '@tanstack/table-core/store-reactivity-bindings';
@@ -15,6 +16,7 @@ import { createMemo, For, onSettled, Show, type Element } from 'solid-js';
 import { t } from '@root/i18n';
 import { Button } from '../form/button';
 import { focusableWhileScrolling } from './scroll-focus';
+import Sel from '@root/global-sel';
 
 /** A sort term (the shape of the domain's `SortTerm`). */
 export type GridSort = { field: string; desc: boolean };
@@ -42,7 +44,7 @@ export type DataGridProps<T> = {
   empty?: string;
   /** Footer (pagination, totals). */
   footer?: Element;
-  class?: string;
+  class?: JSX.ClassValue;
   ariaLabel?: string;
   /**
    * Row identity (the record id). With it, a load that brings new objects for the same records
@@ -67,6 +69,8 @@ const features = tableFeatures({ coreReactivityFeature: storeReactivityBindings(
 const render = (template: unknown, context: object) => flexRender(template, context) as Element;
 
 /** The grid. */
+const ALIGNS = { left: undefined, right: Sel.gridCellRight, center: Sel.gridCellCenter } as const;
+
 export function DataGrid<T extends RowData>(props: DataGridProps<T>): Element {
   const template = () => props.columns.map((c) => c.width ?? 'minmax(80px, 1fr)').join(' ');
   const sortOf = (id: string) => props.sort?.find((t) => t.field === id);
@@ -95,25 +99,25 @@ export function DataGrid<T extends RowData>(props: DataGridProps<T>): Element {
   let scrollEl!: HTMLDivElement;
   onSettled(() => focusableWhileScrolling(scrollEl));
   return (
-    <div class={['grid', props.loading && 'grid-loading', props.class]} style={{ '--grid-cols': template() }}>
-      <div ref={(el) => (scrollEl = el)} class="grid-scroll" role="table" aria-label={props.ariaLabel} aria-busy={props.loading ? 'true' : 'false'}>
+    <div class={[Sel.grid, props.loading && Sel.gridLoading, props.class]} style={{ '--grid-cols': template() }}>
+      <div ref={(el) => (scrollEl = el)} class={Sel.gridScroll} role="table" aria-label={props.ariaLabel} aria-busy={props.loading ? 'true' : 'false'}>
         <For each={table().getHeaderGroups()}>
           {(group) => (
-            <div class="grid-row grid-head" role="row">
+            <div class={[Sel.gridRow, Sel.gridHead]} role="row">
               <For each={group.headers} keyed={(header: { id: string }) => header.id}>
                 {(header) => {
                   const column = () => byId().get(header().id);
                   const term = () => sortOf(header().id);
                   return (
                     <div
-                      class={['grid-cell', `align-${column()?.align ?? 'left'}`]}
+                      class={[Sel.gridCell, ALIGNS[column()?.align ?? 'left']]}
                       role="columnheader"
                       aria-sort={term() ? (term()!.desc ? 'descending' : 'ascending') : 'none'}
                     >
                       <Show when={header().column.getCanSort() && props.onSort} fallback={render(header().column.columnDef.header, header().getContext())}>
-                        <button type="button" class="grid-sort" onClick={() => props.onSort!(nextSort(props.sort ?? [], header().id))}>
+                        <button type="button" class={Sel.gridSort} onClick={() => props.onSort!(nextSort(props.sort ?? [], header().id))}>
                           {render(header().column.columnDef.header, header().getContext())}
-                          <span class={['grid-sort-mark', term() && 'grid-sort-on']} aria-hidden="true">
+                          <span class={[Sel.gridSortMark, term() && Sel.gridSortOn]} aria-hidden="true">
                             {term() ? (term()!.desc ? '↓' : '↑') : '↕'}
                           </span>
                         </button>
@@ -128,7 +132,7 @@ export function DataGrid<T extends RowData>(props: DataGridProps<T>): Element {
         <For each={table().getRowModel().rows} keyed={keyOf}>
           {(row) => (
             <div
-              class={['grid-row', props.onRowClick && 'grid-row-click', props.rowClass?.(row().original as T)]}
+              class={[Sel.gridRow, props.onRowClick && Sel.gridRowClick, props.rowClass?.(row().original as T)]}
               role="row"
               tabindex={props.onRowClick ? 0 : undefined}
               onClick={() => props.onRowClick?.(row().original as T)}
@@ -138,7 +142,7 @@ export function DataGrid<T extends RowData>(props: DataGridProps<T>): Element {
             >
               <For each={row().getAllCells()} keyed={(cell: { column: { id: string } }) => cell.column.id}>
                 {(cell) => (
-                  <div class={['grid-cell', `align-${byId().get(cell().column.id)?.align ?? 'left'}`]} role="cell">
+                  <div class={[Sel.gridCell, ALIGNS[byId().get(cell().column.id)?.align ?? 'left']]} role="cell">
                     {render(cell().column.columnDef.cell, cell().getContext())}
                   </div>
                 )}
@@ -148,12 +152,12 @@ export function DataGrid<T extends RowData>(props: DataGridProps<T>): Element {
         </For>
         {/* no rows, or a failure: a row of one cell, as a table holds only rows */}
         <Show when={props.rows.length === 0 && !props.loading && !props.error}>
-          <div class="grid-empty" role="row">
+          <div class={Sel.gridEmpty} role="row">
             <span role="cell">{props.empty ?? t('components.ui.notFound')}</span>
           </div>
         </Show>
         <Show when={props.error}>
-          <div class="grid-empty grid-error" role="row">
+          <div class={[Sel.gridEmpty, Sel.gridError]} role="row">
             <span role="cell">
               <span>{props.error}</span>
               <Show when={props.onRetry}>
@@ -166,10 +170,10 @@ export function DataGrid<T extends RowData>(props: DataGridProps<T>): Element {
         </Show>
       </div>
       <Show when={props.loading}>
-        <div class="grid-progress" aria-hidden="true" />
+        <div class={Sel.gridProgress} aria-hidden="true" />
       </Show>
       <Show when={props.footer}>
-        <div class="grid-footer">{props.footer}</div>
+        <div class={Sel.gridFooter}>{props.footer}</div>
       </Show>
     </div>
   );

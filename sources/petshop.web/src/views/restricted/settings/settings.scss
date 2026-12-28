@@ -1,0 +1,91 @@
+.ps-settings {
+  &__layout {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+
+  &__nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px;
+  }
+
+  &__nav-item {
+    padding: 8px 12px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  &__nav-item:hover {
+    background: var(--surface-2);
+  }
+
+  &__nav--on,
+  &__nav--on:hover {
+    background: var(--brand-700);
+    color: var(--on-fill);
+    font-weight: 650;
+  }
+
+  &__head p {
+    margin: 2px 0 12px;
+  }
+
+  &__section[hidden] {
+    display: none;
+  }
+
+  &__section .ps-card + .ps-card {
+    margin-top: 16px;
+  }
+
+  &__hours-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(260px, 2fr);
+    gap: 16px;
+    align-items: start;
+  }
+
+  &__hours th {
+    text-align: left;
+    padding-right: 12px;
+    font-weight: 600;
+  }
+
+  &__hours td {
+    padding: 4px 6px;
+  }
+
+  &__hours .ps-input {
+    width: 120px;
+  }
+
+  &__holiday-chips {
+    margin-top: 10px;
+  }
+
+  &__confirm-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--danger-bg);
+    color: var(--danger);
+  }
+
+  &__user-units {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+}

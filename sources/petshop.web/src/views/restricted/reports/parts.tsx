@@ -6,22 +6,23 @@ import { Button, CHART_COLORS, cssVar, Icon } from "@root/components/ui"
 import type { ScopeError } from "@root/generated/contract/br/com/wdc/framework/cube/ScopeError"
 import { t, tm } from "@root/i18n"
 import type { DrawnNode } from "./labels"
+import Sel from "./reports-sel"
 
 /** The load state every tab's scope has. */
 export type TabLoad = { loading?: boolean; ready?: boolean; error?: ScopeError }
 
 export function TabFrame(props: { tab: TabLoad; onRetry: () => void; children?: Element }): Element {
   return (
-    <div class={["stack", props.tab.loading && props.tab.ready && "report-reloading"]} aria-busy={props.tab.loading ? "true" : "false"}>
+    <div class={[[Sel.flexCol, Sel.gap12], props.tab.loading && props.tab.ready && Sel.reloading]} aria-busy={props.tab.loading ? "true" : "false"}>
       <Show when={props.tab.error}>
-        <p class="form-error" role="alert">
+        <p class={Sel.formError} role="alert">
           {tm(props.tab.error?.message)}{" "}
           <Button size="sm" onClick={() => props.onRetry()}>
             {t("reports.retry")}
           </Button>
         </p>
       </Show>
-      <Show when={props.tab.ready} fallback={<p class="muted">{props.tab.loading ? t("reports.loading") : ""}</p>}>
+      <Show when={props.tab.ready} fallback={<p class={Sel.textSecondary}>{props.tab.loading ? t("reports.loading") : ""}</p>}>
         {props.children}
       </Show>
     </div>
@@ -47,12 +48,12 @@ export function TreeTable(props: { root: DrawnNode }): Element {
     return out
   }
   return (
-    <table class="report-table tree-table">
+    <table class={[Sel.table, Sel.treeTable]}>
       <thead>
         <tr>
           <th>{t("reports.tree.name")}</th>
-          <th class="num">{t("reports.tree.value")}</th>
-          <th class="num">{t("reports.tree.share")}</th>
+          <th class={Sel.num}>{t("reports.tree.value")}</th>
+          <th class={Sel.num}>{t("reports.tree.share")}</th>
         </tr>
       </thead>
       <tbody>
@@ -60,10 +61,10 @@ export function TreeTable(props: { root: DrawnNode }): Element {
           {(row) => (
             <tr>
               <td style={{ "padding-left": `${8 + row.depth * 18}px` }}>
-                <Show when={row.node.children.length} fallback={<span class="tree-pad" />}>
+                <Show when={row.node.children.length} fallback={<span class={Sel.treePad} />}>
                   <button
                     type="button"
-                    class="tree-twist"
+                    class={Sel.treeTwist}
                     aria-expanded={open().has(row.node.id) ? "true" : "false"}
                     aria-label={t("reports.tree.open", { name: row.node.name })}
                     onClick={() => toggle(row.node.id)}
@@ -73,8 +74,8 @@ export function TreeTable(props: { root: DrawnNode }): Element {
                 </Show>
                 {row.node.name}
               </td>
-              <td class="num">{row.node.valueLabel}</td>
-              <td class="num">{row.node.shareLabel}</td>
+              <td class={Sel.num}>{row.node.valueLabel}</td>
+              <td class={Sel.num}>{row.node.shareLabel}</td>
             </tr>
           )}
         </For>
@@ -107,13 +108,13 @@ export function Icicle(props: { root: DrawnNode; height?: number }): Element {
     return CHART_COLORS[(branch.parent?.children?.indexOf(branch) ?? 0) % CHART_COLORS.length]!
   }
   return (
-    <svg class="icicle" viewBox={`0 0 ${W} ${H()}`} role="img" aria-label={t("reports.tree.icicle", { name: shown().name })}>
+    <svg class={Sel.icicle} viewBox={`0 0 ${W} ${H()}`} role="img" aria-label={t("reports.tree.icicle", { name: shown().name })}>
       <For each={boxes()}>
         {(box) => {
           const width = () => box.x1 - box.x0
           return (
             <g
-              class="icicle-box"
+              class={Sel.icicleBox}
               onClick={() => {
                 if (box.depth === 0) setFocus(undefined)
                 else if (box.data.children.length) setFocus(box.data)
@@ -130,7 +131,7 @@ export function Icicle(props: { root: DrawnNode; height?: number }): Element {
                 opacity={box.depth === 0 ? 1 : 1 - Math.min(0.5, (box.depth - 1) * 0.18)}
               />
               <Show when={width() > 60}>
-                <text x={box.x0 + 6} y={box.y0 + 18} class="icicle-text">
+                <text x={box.x0 + 6} y={box.y0 + 18} class={Sel.icicleText}>
                   {box.data.name.length > width() / 8 ? `${box.data.name.slice(0, Math.floor(width() / 8) - 1)}…` : box.data.name}
                 </text>
               </Show>

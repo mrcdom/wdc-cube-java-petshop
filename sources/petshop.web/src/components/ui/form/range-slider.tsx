@@ -3,9 +3,11 @@
  *
  * Range with two thumbs.
  */
+import type { JSX } from '@solidjs/web';
 import { Slider as KSlider } from '@kobalte/core/slider';
 import { createSignal, Show, type Element } from 'solid-js';
 import { t } from '@root/i18n';
+import Sel from '@root/global-sel';
 
 export type RangeSliderProps = {
   label?: string;
@@ -20,7 +22,7 @@ export type RangeSliderProps = {
   onCommit: (range: { min: number; max: number }) => void;
   /** How a value reads while dragging. */
   format?: (value: number) => string;
-  class?: string;
+  class?: JSX.ClassValue;
 };
 
 /** Range with two thumbs. While dragging, only the view changes; on release, it asks for the new range. */
@@ -30,7 +32,7 @@ export function RangeSlider(props: RangeSliderProps): Element {
   const fmt = (n: number) => (props.format ? props.format(n) : String(n));
   return (
     <KSlider
-      class={['range', props.class]}
+      class={[Sel.range, props.class]}
       minValue={props.min}
       maxValue={props.max}
       step={props.step ?? 1}
@@ -41,18 +43,18 @@ export function RangeSlider(props: RangeSliderProps): Element {
         props.onCommit({ min: value[0]!, max: value[1]! });
       }}
     >
-      <div class="range-head">
+      <div class={Sel.rangeHead}>
         <Show when={props.label}>
-          <KSlider.Label class="field-label">{props.label}</KSlider.Label>
+          <KSlider.Label class={Sel.fieldLabel}>{props.label}</KSlider.Label>
         </Show>
-        <span class="range-value">{dragging() ? t('format.range', { min: fmt(shown()[0]!), max: fmt(shown()[1]!) }) : props.valueLabel}</span>
+        <span class={Sel.rangeValue}>{dragging() ? t('format.range', { min: fmt(shown()[0]!), max: fmt(shown()[1]!) }) : props.valueLabel}</span>
       </div>
-      <KSlider.Track class="range-track">
-        <KSlider.Fill class="range-fill" />
+      <KSlider.Track class={Sel.rangeTrack}>
+        <KSlider.Fill class={Sel.rangeFill} />
         {/* no `KSlider.Input`: the range is no form field, and a native input inside the thumb (role slider) is an
             interactive control nested in another (axe nested-interactive); the thumb itself takes the keys */}
-        <KSlider.Thumb class="range-thumb" aria-label={t('components.ui.minimum')} />
-        <KSlider.Thumb class="range-thumb" aria-label={t('components.ui.maximum')} />
+        <KSlider.Thumb class={Sel.rangeThumb} aria-label={t('components.ui.minimum')} />
+        <KSlider.Thumb class={Sel.rangeThumb} aria-label={t('components.ui.maximum')} />
       </KSlider.Track>
     </KSlider>
   );

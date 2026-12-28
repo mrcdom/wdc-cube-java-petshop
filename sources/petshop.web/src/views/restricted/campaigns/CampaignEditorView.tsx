@@ -19,7 +19,7 @@ import {
 import { formatNumber } from "@root/format"
 import { t, tm } from "@root/i18n"
 import { SITUATIONS, SPECIES, STATUS_TONES, audienceSituationLabel, situationLabel, speciesLabel, statusLabel } from "./labels"
-import "./campaigns.css"
+import Sel from "./campaigns-sel"
 
 export type CampaignEditorEvents = Pick<
   CampaignEditorEmitter,
@@ -76,7 +76,7 @@ export function CampaignEditorScreen(props: { scope: CampaignEditorState; send: 
       cell: (r) => (
         <input
           type="checkbox"
-          class="test-check"
+          class={Sel.testCheck}
           aria-label={t("campaigns.editor.testFor", { name: r.name ?? "" })}
           checked={(s.testIds ?? []).includes(r.id ?? 0)}
           onChange={() => send.onToggleTest(r.id ?? 0)}
@@ -93,11 +93,11 @@ export function CampaignEditorScreen(props: { scope: CampaignEditorState; send: 
   const title = () => (isNew() ? t("campaigns.editor.newTitle") : t("campaigns.editor.titleOf", { title: subject() }))
   return (
     <DialogFrame title={title()} size="lg" onClose={() => send.onClose()}>
-      <div class="stack campaign-editor">
-        <div class="row">
+      <div class={[Sel.flexCol, Sel.gap12, Sel.editor]}>
+        <div class={[Sel.flexItemsCenter, Sel.gap8]}>
           <Badge tone={STATUS_TONES[s.status ?? ""] ?? "neutral"}>{statusLabel(s.status)}</Badge>
           <Show when={readOnly()}>
-            <span class="muted">{t("campaigns.editor.readOnly")}</span>
+            <span class={Sel.textSecondary}>{t("campaigns.editor.readOnly")}</span>
           </Show>
         </div>
         <TabBar
@@ -111,11 +111,11 @@ export function CampaignEditorScreen(props: { scope: CampaignEditorState; send: 
           onChange={(value) => send.onSelectTab(value)}
         />
         <Show when={s.message}>
-          <p class={s.messageIsError ? "form-error" : "notice"} role={s.messageIsError ? "alert" : "status"}>
+          <p class={s.messageIsError ? Sel.formError : Sel.notice} role={s.messageIsError ? "alert" : "status"}>
             {tm(s.message)}
           </p>
         </Show>
-        <Show when={!s.loading} fallback={<p class="muted">{t("campaigns.editor.loading")}</p>}>
+        <Show when={!s.loading} fallback={<p class={Sel.textSecondary}>{t("campaigns.editor.loading")}</p>}>
           <Show when={(s.tab ?? "content") === "content"}>
             <TextField
               label={t("campaigns.editor.subject")}
@@ -126,8 +126,8 @@ export function CampaignEditorScreen(props: { scope: CampaignEditorState; send: 
               }}
               readOnly={readOnly()}
             />
-            <div class="field">
-              <span class="field-label">{t("campaigns.editor.email")}</span>
+            <div class={Sel.field}>
+              <span class={Sel.fieldLabel}>{t("campaigns.editor.email")}</span>
               <RichEditor
                 value={s.html ?? ""}
                 onChange={(html) => send.onSyncHtml(html)}
@@ -138,9 +138,9 @@ export function CampaignEditorScreen(props: { scope: CampaignEditorState; send: 
             </div>
           </Show>
           <Show when={s.tab === "audience"}>
-            <div class="form-grid">
+            <div class={Sel.formGrid}>
               <Select
-                class="span-4"
+                class={Sel.formSpan4}
                 label={t("campaigns.editor.species")}
                 options={[{ value: ANY, label: t("campaigns.editor.allSpecies") }, ...SPECIES.map((id) => ({ value: id, label: speciesLabel(id) }))]}
                 value={s.species ?? ANY}
@@ -148,7 +148,7 @@ export function CampaignEditorScreen(props: { scope: CampaignEditorState; send: 
                 disabled={readOnly()}
               />
               <Select
-                class="span-4"
+                class={Sel.formSpan4}
                 label={t("campaigns.editor.unit")}
                 options={[
                   { value: ANY, label: t("campaigns.editor.allUnits") },
@@ -159,7 +159,7 @@ export function CampaignEditorScreen(props: { scope: CampaignEditorState; send: 
                 disabled={readOnly()}
               />
               <Select
-                class="span-4"
+                class={Sel.formSpan4}
                 label={t("campaigns.editor.ownerSituation")}
                 options={[
                   { value: ANY, label: t("campaigns.editor.anySituation") },
@@ -170,23 +170,23 @@ export function CampaignEditorScreen(props: { scope: CampaignEditorState; send: 
                 disabled={readOnly()}
               />
             </div>
-            <div class="row">
+            <div class={[Sel.flexItemsCenter, Sel.gap8]}>
               <Checkbox
                 label={t("campaigns.editor.marketing")}
                 checked={!!s.marketing}
                 onChange={(on) => send.onMarketing(on ? 1 : 0)}
                 disabled={readOnly()}
               />
-              <div class="spacer" />
+              <div class={Sel.flex1} />
               <Button disabled={!!s.audienceLoading || isNew()} onClick={() => send.onCalculate()}>
                 {s.audienceLoading ? t("campaigns.editor.calculating") : t("campaigns.editor.calculate")}
               </Button>
             </div>
             <strong>{audienceLabel()}</strong>
             <Show when={s.recipients?.length}>
-              <span class="muted">{t("campaigns.editor.sampleHint")}</span>
+              <span class={Sel.textSecondary}>{t("campaigns.editor.sampleHint")}</span>
               <DataGrid
-                class="recipients"
+                class={Sel.campaignsRecipients}
                 ariaLabel={t("campaigns.editor.sample")}
                 rowKey={(r) => r.id ?? 0}
                 columns={columns()}
@@ -198,20 +198,20 @@ export function CampaignEditorScreen(props: { scope: CampaignEditorState; send: 
           <Show when={s.tab === "preview"}>
             {/* no scripts: the e-mail is only read */}
             <iframe
-              class="campaign-preview"
+              class={Sel.preview}
               title={t("campaigns.editor.preview")}
               sandbox="allow-same-origin"
               srcdoc={previewHtml(s.html, bridge.downloadUrl(s.banner) ?? undefined)}
             />
           </Show>
         </Show>
-        <div class="form-actions">
+        <div class={Sel.formActions}>
           <Show when={!isNew() && !readOnly()}>
             <Button variant="danger" disabled={!!s.saving} onClick={() => send.onDelete()}>
               {t("campaigns.editor.delete")}
             </Button>
           </Show>
-          <div class="spacer" />
+          <div class={Sel.flex1} />
           <Show when={!isNew()}>
             <Button
               disabled={!!s.saving || !s.testIds?.length}

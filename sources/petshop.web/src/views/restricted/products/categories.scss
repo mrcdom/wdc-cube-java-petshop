@@ -1,0 +1,78 @@
+// The category model's editor.
+
+// category model
+
+.ps-categories {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  min-height: 0;
+
+  &__layout {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr) 280px;
+    gap: 16px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  &__tree,
+  &__focus {
+    overflow: auto;
+  }
+
+  &__cat-list {
+    list-style: none;
+    margin: 0 0 8px;
+    padding: 0;
+  }
+
+  &__cat-list .ps-tree__row {
+    width: 100%;
+    text-align: left;
+    gap: 8px;
+    justify-content: space-between;
+    padding-top: 5px;
+    padding-bottom: 5px;
+  }
+
+  &__graph {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+  }
+
+  &__graph .ps-graph {
+    flex: 1;
+  }
+
+  &__hint {
+    font-size: 0.82em;
+    max-width: 420px;
+    text-align: right;
+  }
+
+  &__relations {
+    list-style: none;
+    margin: 4px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 4px;
+  }
+
+  &__relations li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 8px;
+    border-radius: var(--radius-sm);
+    background: var(--info-bg);
+    color: var(--info);
+  }
+
+  &__actions {
+    flex-wrap: wrap;
+  }
+}

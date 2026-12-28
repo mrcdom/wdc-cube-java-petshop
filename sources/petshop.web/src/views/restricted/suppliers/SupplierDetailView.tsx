@@ -11,7 +11,7 @@ import { Badge, Button, Card, DataGrid, Fieldset, PageHeader, TextField, type Gr
 import { formatCnpj, formatDate, formatMoney, formatPhone } from "@root/format"
 import { t, tm } from "@root/i18n"
 import { ORDER_TONES, orderNumber, orderStatusLabel } from "./labels"
-import "./suppliers.css"
+import Sel from "./suppliers-sel"
 
 export type SupplierDetailEvents = Pick<
   SupplierDetailEmitter,
@@ -64,7 +64,7 @@ export function SupplierDetailScreen(props: { scope: SupplierDetailState; send: 
   const edit = (row: ContactLine, field: "name" | "phone" | "email") => (event: Event) =>
     send.onEditContact(row.key ?? "", field, (event.currentTarget as HTMLInputElement).value)
   return (
-    <div class="stack supplier-detail">
+    <div class={[Sel.flexCol, Sel.gap12]}>
       <PageHeader
         title={heading()}
         subtitle={summary()}
@@ -80,7 +80,7 @@ export function SupplierDetailScreen(props: { scope: SupplierDetailState; send: 
         }
       />
       <Show when={s.error}>
-        <p class="form-error" role="alert">
+        <p class={Sel.formError} role="alert">
           {tm(s.error?.message)}{" "}
           <Button size="sm" onClick={() => send.onRetry()}>
             {t("components.ui.retry")}
@@ -88,31 +88,31 @@ export function SupplierDetailScreen(props: { scope: SupplierDetailState; send: 
         </p>
       </Show>
       <Show when={s.notice}>
-        <p class="notice" role="status">
+        <p class={Sel.notice} role="status">
           {tm(s.notice)}
         </p>
       </Show>
-      <div class="supplier-columns">
+      <div class={Sel.columns}>
         <Card title={t("suppliers.detail.data")}>
-          <div class="stack">
+          <div class={[Sel.flexCol, Sel.gap12]}>
             <Fieldset legend={t("suppliers.detail.company")}>
-              <div class="form-grid">
+              <div class={Sel.formGrid}>
                 <TextField
-                  class="span-12"
+                  class={Sel.formSpan12}
                   label={t("suppliers.detail.name")}
                   value={s.name ?? ""}
                   onInput={(value) => send.onSyncName(value)}
                   error={s.nameError ? tm(s.nameError) : undefined}
                 />
                 <TextField
-                  class="span-8"
+                  class={Sel.formSpan8}
                   label={t("suppliers.detail.cnpj")}
                   value={formatCnpj(s.cnpj)}
                   onInput={(value) => send.onSyncCnpj(value)}
                   error={s.cnpjError ? tm(s.cnpjError) : undefined}
                 />
                 <TextField
-                  class="span-4"
+                  class={Sel.formSpan4}
                   label={t("suppliers.detail.leadDays")}
                   value={s.leadDays ?? ""}
                   onInput={(value) => send.onSyncLead(value)}
@@ -121,22 +121,22 @@ export function SupplierDetailScreen(props: { scope: SupplierDetailState; send: 
               </div>
             </Fieldset>
             <Fieldset legend={t("suppliers.detail.contacts")}>
-              <div class="contacts">
-                <div class="contacts-head">
+              <div class={Sel.contacts}>
+                <div class={Sel.contactsHead}>
                   <span>{t("suppliers.detail.name")}</span>
                   <span>{t("suppliers.detail.phone")}</span>
                   <span>{t("suppliers.detail.email")}</span>
                   <span />
                 </div>
-                <For each={s.contacts ?? []} fallback={<p class="muted">{t("suppliers.detail.noContacts")}</p>}>
+                <For each={s.contacts ?? []} fallback={<p class={Sel.textSecondary}>{t("suppliers.detail.noContacts")}</p>}>
                   {(row) => (
-                    <div class="contacts-row">
-                      <input class="input" aria-label={t("suppliers.detail.contactName")} value={row.name ?? ""} onChange={edit(row, "name")} />
-                      <input class="input" aria-label={t("suppliers.detail.phone")} value={formatPhone(row.phone)} onChange={edit(row, "phone")} />
-                      <input class="input" aria-label={t("suppliers.detail.email")} value={row.email ?? ""} onChange={edit(row, "email")} />
+                    <div class={Sel.contactsRow}>
+                      <input class={Sel.input} aria-label={t("suppliers.detail.contactName")} value={row.name ?? ""} onChange={edit(row, "name")} />
+                      <input class={Sel.input} aria-label={t("suppliers.detail.phone")} value={formatPhone(row.phone)} onChange={edit(row, "phone")} />
+                      <input class={Sel.input} aria-label={t("suppliers.detail.email")} value={row.email ?? ""} onChange={edit(row, "email")} />
                       <button
                         type="button"
-                        class="icon-btn"
+                        class={Sel.iconBtn}
                         aria-label={t("suppliers.detail.removeContact")}
                         onClick={() => send.onRemoveContact(row.key ?? "")}
                       >
@@ -146,7 +146,7 @@ export function SupplierDetailScreen(props: { scope: SupplierDetailState; send: 
                   )}
                 </For>
                 <Show when={s.contactsError}>
-                  <span class="field-error">{tm(s.contactsError)}</span>
+                  <span class={Sel.fieldError}>{tm(s.contactsError)}</span>
                 </Show>
                 <div>
                   <Button size="sm" variant="ghost" onClick={() => send.onAddContact()}>
@@ -155,7 +155,7 @@ export function SupplierDetailScreen(props: { scope: SupplierDetailState; send: 
                 </div>
               </div>
             </Fieldset>
-            <div class="form-actions">
+            <div class={Sel.formActions}>
               <Button disabled={!s.dirty || s.saving} onClick={() => send.onDiscard()}>
                 {t("suppliers.detail.discard")}
               </Button>
@@ -175,7 +175,7 @@ export function SupplierDetailScreen(props: { scope: SupplierDetailState; send: 
             }
           >
             <DataGrid
-              class="orders-grid"
+              class={Sel.ordersGrid}
               ariaLabel={t("suppliers.detail.ordersGrid")}
               columns={orderColumns()}
               rows={s.orders ?? []}

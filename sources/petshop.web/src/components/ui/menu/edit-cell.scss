@@ -1,0 +1,32 @@
+// Copyright (c) WeDoCode. MIT License (see LICENSE).
+
+// ---------- editable cell ----------
+
+.ps-edit-cell {
+  display: block;
+  width: 100%;
+  margin: 0 -6px;
+  padding: 4px 6px;
+  border-radius: var(--radius-sm);
+  cursor: text;
+  outline: none;
+
+  &:hover {
+    background: var(--surface-3);
+  }
+
+  &:focus-visible {
+    box-shadow: var(--focus);
+  }
+
+  &--changed {
+    background: var(--warn-bg);
+    color: var(--warn);
+    font-weight: 650;
+  }
+
+  &__input {
+    height: 30px;
+    text-align: inherit;
+  }
+}

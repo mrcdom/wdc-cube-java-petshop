@@ -32,6 +32,7 @@ echarts.use([
 ]);
 
 import { CHART_COLORS, type ChartProps } from './chart';
+import Sel from '@root/global-sel';
 
 const maps = new Map<string, Promise<void>>();
 
@@ -82,5 +83,5 @@ export default function Chart(props: ChartProps): Element {
   onCleanup(() => chart?.dispose());
 
   const height = () => (typeof props.height === 'number' ? `${props.height}px` : (props.height ?? '280px'));
-  return <div ref={(el) => (host = el)} class={['chart', props.class]} style={{ height: height() }} role="img" aria-label={props.ariaLabel} />;
+  return <div ref={(el) => (host = el)} class={[Sel.chart, props.class]} style={{ height: height() }} role="img" aria-label={props.ariaLabel} />;
 }

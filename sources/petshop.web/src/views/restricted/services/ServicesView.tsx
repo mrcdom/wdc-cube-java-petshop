@@ -8,7 +8,7 @@ import { Button, DataGrid, EditCell, PageHeader, TabBar, TextField, type GridCol
 import { formatMoney } from "@root/format"
 import { t, tm } from "@root/i18n"
 import { categoryLabel, formatMinutes, sizeLabel, sizePriceLabel } from "./labels"
-import "./services.css"
+import Sel from "./services-sel"
 
 export type ServicesEvents = Pick<
   ServicesEmitter,
@@ -65,8 +65,8 @@ export function ServicesScreen(props: { scope: ServicesState; send: ServicesEven
       header: t("services.colService"),
       width: "minmax(220px, 3fr)",
       cell: (r) => (
-        <span class="svc-name">
-          <i class="svc-swatch" style={{ background: r.color ?? "transparent" }} aria-hidden="true" />
+        <span class={Sel.name}>
+          <i class={Sel.swatch} style={{ background: r.color ?? "transparent" }} aria-hidden="true" />
           {r.name}
         </span>
       ),
@@ -94,7 +94,7 @@ export function ServicesScreen(props: { scope: ServicesState; send: ServicesEven
   const tabLabel = (category: string | undefined, count: number | undefined) =>
     t("services.tab", { name: category ? categoryLabel(category) : t("services.all"), count: String(count ?? 0) })
   return (
-    <div class="page-fill">
+    <div class={Sel.pageFill}>
       <PageHeader
         title={t("services.title")}
         subtitle={summary()}
@@ -116,9 +116,9 @@ export function ServicesScreen(props: { scope: ServicesState; send: ServicesEven
         value={s.category ?? ALL}
         onChange={(value) => send.onCategory(value === ALL ? "" : value)}
       />
-      <div class="toolbar svc-toolbar">
+      <div class={[Sel.toolbar, Sel.servicesToolbar]}>
         <TextField
-          class="svc-adjust"
+          class={Sel.adjust}
           label={t("services.adjust")}
           value={adjust()}
           onInput={(value) => {
@@ -130,10 +130,10 @@ export function ServicesScreen(props: { scope: ServicesState; send: ServicesEven
         <Button disabled={!adjustValid(adjust()) || s.loading} onClick={() => send.onAdjust()}>
           {t("services.adjustApply")}
         </Button>
-        <span class="toolbar-note">{t("services.hint")}</span>
+        <span class={Sel.toolbarNote}>{t("services.hint")}</span>
       </div>
       <Show when={s.notice}>
-        <p class="notice" role="status">
+        <p class={Sel.notice} role="status">
           {tm(s.notice)}
         </p>
       </Show>

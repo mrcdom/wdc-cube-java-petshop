@@ -1,0 +1,36 @@
+// Copyright (c) WeDoCode. MIT License (see LICENSE).
+
+// ---------- drop area ----------
+
+.ps-dropzone {
+  &__wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 110px;
+  padding: 16px;
+  border: 2px dashed var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--ink-mute);
+  cursor: pointer;
+
+  &:hover:not(:disabled),
+  &--over {
+    border-color: var(--brand-600);
+    background: var(--brand-50);
+    color: var(--brand-800);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}

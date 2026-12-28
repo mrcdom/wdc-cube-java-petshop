@@ -1,0 +1,84 @@
+// The components the modules share: each was a module's, and the others used it as well.
+
+// a line of information (a failure says it with the form's error instead)
+.ps-notice {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--info-bg);
+  color: var(--info);
+}
+
+// a button that reads as a link
+.ps-link-btn {
+  align-self: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brand-700);
+  font: inherit;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+// figures side by side, each with its caption
+.ps-kpis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+}
+
+.ps-kpi {
+  display: flex;
+  flex-direction: column;
+
+  & strong {
+    font-size: 1.35em;
+    color: var(--brand-900);
+  }
+
+  & span {
+    font-size: 0.86em;
+    color: var(--ink-mute);
+  }
+}
+
+// the chosen values, each removable
+.ps-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.ps-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 4px 3px 10px;
+  border-radius: 999px;
+  background: var(--brand-100);
+  color: var(--brand-900);
+  font-size: 0.9em;
+
+  &__remove {
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  &__remove:hover {
+    background: rgb(0 0 0 / 0.08);
+  }
+}

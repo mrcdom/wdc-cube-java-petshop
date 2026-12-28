@@ -9,7 +9,7 @@ import type { Row } from "@root/generated/contract/presenter/restricted/supplier
 import { Button, DataGrid, PageHeader, Pagination, TextField, type GridColumn } from "@root/components/ui"
 import { formatCnpj, formatPhone } from "@root/format"
 import { t, tm } from "@root/i18n"
-import "./suppliers.css"
+import Sel from "./suppliers-sel"
 
 export type SupplierListEvents = Pick<
   SupplierListEmitter,
@@ -34,7 +34,7 @@ export const columns = (): GridColumn<Row>[] => [
     header: t("suppliers.list.colOpen"),
     align: "right",
     width: "110px",
-    cell: (r) => <span class={(r.openOrders ?? 0) > 0 ? "tone-warn" : undefined}>{r.openOrders}</span>,
+    cell: (r) => <span class={(r.openOrders ?? 0) > 0 ? Sel.textWarn : undefined}>{r.openOrders}</span>,
   },
 ]
 
@@ -50,7 +50,7 @@ export function SupplierListScreen(props: { scope: SupplierListState; send: Supp
     },
   )
   return (
-    <div class="page-fill">
+    <div class={Sel.pageFill}>
       <PageHeader
         title={t("suppliers.title")}
         subtitle={t("suppliers.total", { count: String(s.total ?? 0) })}
@@ -60,9 +60,9 @@ export function SupplierListScreen(props: { scope: SupplierListState; send: Supp
           </Button>
         }
       />
-      <div class="toolbar">
+      <div class={Sel.toolbar}>
         <TextField
-          class="toolbar-search"
+          class={Sel.toolbarSearch}
           type="search"
           placeholder={t("suppliers.list.searchPlaceholder")}
           value={text()}

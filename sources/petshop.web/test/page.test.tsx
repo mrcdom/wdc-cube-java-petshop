@@ -7,6 +7,7 @@ import { RootScreen, TOAST_MS } from "@root/views/root/RootView"
 import { type AlertEvents, AlertScreen, type ConfirmEvents, ConfirmScreen } from "@root/views/dialog/DialogViews"
 import { t } from "@root/i18n"
 import { button, childViews, click, draw, recorder } from "./support"
+import GlobalSel from "@root/global-sel"
 
 function connection(stopped = false): Connection & { tries: number } {
   return {
@@ -58,7 +59,7 @@ describe("the page", () => {
         s.error = { numAttempt: 1, delay: 2000 } as never
       })
       flush()
-      expect(host.querySelector(".page-shade")).not.toBeNull()
+      expect(host.querySelector(`.${GlobalSel.pageShade}`)).not.toBeNull()
       expect(content.closest("[inert]")).not.toBeNull()
       // what a portal mounts meanwhile is held too
       document.body.append(dialog)
@@ -75,7 +76,7 @@ describe("the page", () => {
         delete s.error
       })
       flush()
-      expect(host.querySelector(".page-shade")).toBeNull()
+      expect(host.querySelector(`.${GlobalSel.pageShade}`)).toBeNull()
       expect(content.closest("[inert]")).toBeNull()
       expect(dialog.inert).toBe(false)
       document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "F2", bubbles: true }))
@@ -102,7 +103,7 @@ describe("the page", () => {
     const { send, sent } = recorder<BrowserEvents>()
     const scope: BrowserScope = { alertMessage: { id: -1, args: ["boom"] } }
     draw(() => <BrowserScreen scope={scope} send={send} connection={connection()} draw={childViews().draw} />)
-    expect(document.querySelector(".alert-message")?.textContent).toBe(t("error.unexpectedWithCause", { cause: "boom" }))
+    expect(document.querySelector(`.${GlobalSel.dialogBody} p`)?.textContent).toBe(t("error.unexpectedWithCause", { cause: "boom" }))
     click(button(document, t("components.ui.ok")))
     expect(sent).toEqual([{ event: "onAlertOk", args: [] }])
   })
@@ -111,7 +112,7 @@ describe("the page", () => {
     const { send } = recorder<BrowserEvents>()
     const scope: BrowserScope = { alertMessage: { id: -1, args: ["This page is out of date."] } }
     draw(() => <BrowserScreen scope={scope} send={send} connection={connection(true)} draw={childViews().draw} />)
-    expect(document.querySelector(".alert-message")?.textContent).toBe("This page is out of date.")
+    expect(document.querySelector(`.${GlobalSel.dialogBody} p`)?.textContent).toBe("This page is out of date.")
   })
 })
 
@@ -171,7 +172,7 @@ describe("the application's dialogs", () => {
       />
     ))
     expect(document.querySelector("[role=alertdialog]")?.textContent).toContain(t("shell.unitChangedTitle"))
-    expect(document.querySelector(".alert-message")?.classList.contains("tone-warn")).toBe(true)
+    expect(document.querySelector(`.${GlobalSel.dialogBody} p`)?.classList.contains(GlobalSel.textWarn)).toBe(true)
     click(button(document, t("components.ui.ok")))
     expect(sent).toEqual([{ event: "onClose", args: [] }])
   })

@@ -6,6 +6,7 @@ import { BasketReportEmitter, type BasketReportState } from "@root/generated/con
 import { Card, Chart, CHART_COLORS, cssVar, type ChartOption } from "@root/components/ui"
 import { t } from "@root/i18n"
 import { TabFrame } from "./parts"
+import Sel from "./reports-sel"
 
 export type BasketReportEvents = Pick<BasketReportEmitter, "onCenter" | "onRetry">
 
@@ -82,7 +83,7 @@ export function BasketReportScreen(props: { scope: BasketReportState; send: Bask
     <TabFrame tab={s} onRetry={() => props.send.onRetry()}>
       <Card
         title={s.centerName ? t("reports.basket.withCenter", { name: s.centerName }) : t("reports.tabs.basket")}
-        actions={<span class="muted">{t("reports.basket.hint")}</span>}
+        actions={<span class={Sel.textSecondary}>{t("reports.basket.hint")}</span>}
       >
         <Chart
           option={option()}

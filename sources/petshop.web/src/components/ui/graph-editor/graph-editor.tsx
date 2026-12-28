@@ -4,7 +4,9 @@
  * Graph editor (Cytoscape.js), loaded on demand: Cytoscape and the extensions are only downloaded the first time
  * the categories screen opens.
  */
+import type { JSX } from '@solidjs/web';
 import { lazy, Loading, type Element } from 'solid-js';
+import Sel from '@root/global-sel';
 
 export type GraphNode = { id: string; name: string; x: number; y: number; root?: boolean; detail?: string };
 export type GraphEdge = { from: string; to: string; label: string };
@@ -30,7 +32,7 @@ export type GraphEditorProps = {
   arrangeRequest?: number;
   /** Changes when the whole graph is replaced: the drawing is rebuilt and fitted. */
   version?: unknown;
-  class?: string;
+  class?: JSX.ClassValue;
   ariaLabel?: string;
 };
 
@@ -39,7 +41,7 @@ const GraphEditorImpl = lazy(() => import('./graph-editor-impl'));
 /** The editor; while Cytoscape arrives (only the first time), the empty frame with the notice. */
 export function GraphEditor(props: GraphEditorProps): Element {
   return (
-    <Loading fallback={<div class={['graph-editor', 'lazy-loading', props.class]} aria-busy="true" />}>
+    <Loading fallback={<div class={[Sel.graph, Sel.lazyLoading, props.class]} aria-busy="true" />}>
       <GraphEditorImpl {...props} />
     </Loading>
   );

@@ -8,6 +8,7 @@ import { Card, Chart, cssVar, loadMap, Segmented, type ChartOption } from "@root
 import { formatMoney, formatNumber } from "@root/format"
 import { t } from "@root/i18n"
 import { TabFrame } from "./parts"
+import Sel from "./reports-sel"
 
 export type UnitsReportEvents = Pick<UnitsReportEmitter, "onMetric" | "onRetry">
 
@@ -65,7 +66,7 @@ export function UnitsReportScreen(props: { scope: UnitsReportState; send: UnitsR
   }
   return (
     <TabFrame tab={s} onRetry={() => props.send.onRetry()}>
-      <div class="report-pair">
+      <div class={Sel.pair}>
         <Card
           title={t("reports.units.map")}
           actions={
@@ -82,19 +83,19 @@ export function UnitsReportScreen(props: { scope: UnitsReportState; send: UnitsR
         >
           <Show
             when={mapReady()}
-            fallback={<p class={mapError() ? "form-error" : "muted"}>{mapError() || t("reports.units.loadingMap")}</p>}
+            fallback={<p class={mapError() ? Sel.formError : Sel.textSecondary}>{mapError() || t("reports.units.loadingMap")}</p>}
           >
             <Chart option={option()} height={460} ariaLabel={t("reports.units.mapAria", { metric: metricLabel() })} />
           </Show>
-          <p class="muted tile-legend">{t("reports.units.legend", { metric: metricLabel() })}</p>
+          <p class={[Sel.textSecondary, Sel.tileLegend]}>{t("reports.units.legend", { metric: metricLabel() })}</p>
         </Card>
         <Card title={t("reports.units.states")}>
-          <table class="report-table">
+          <table class={Sel.table}>
             <thead>
               <tr>
                 <th>{t("reports.units.state")}</th>
-                <th class="num">{t("reports.units.ownersColumn")}</th>
-                <th class="num">{t("reports.units.revenue")}</th>
+                <th class={Sel.num}>{t("reports.units.ownersColumn")}</th>
+                <th class={Sel.num}>{t("reports.units.revenue")}</th>
               </tr>
             </thead>
             <tbody>
@@ -102,8 +103,8 @@ export function UnitsReportScreen(props: { scope: UnitsReportState; send: UnitsR
                 {(row) => (
                   <tr>
                     <td>{row.state}</td>
-                    <td class="num">{formatNumber(row.customers)}</td>
-                    <td class="num">{formatMoney(row.revenue)}</td>
+                    <td class={Sel.num}>{formatNumber(row.customers)}</td>
+                    <td class={Sel.num}>{formatMoney(row.revenue)}</td>
                   </tr>
                 )}
               </For>

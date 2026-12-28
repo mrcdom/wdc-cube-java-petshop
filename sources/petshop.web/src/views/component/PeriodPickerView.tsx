@@ -31,7 +31,7 @@ export function PeriodPickerScreen(props: { scope: PeriodPickerState; send: Peri
   const caption = () => (s.caption ? tm(s.caption) : undefined)
   return (
     <Select
-      class="period-picker"
+     
       label={caption()}
       ariaLabel={caption() ? undefined : t("components.period.aria")}
       options={(s.options ?? []).map((code) => ({ value: code, label: periodLabel(code) }))}

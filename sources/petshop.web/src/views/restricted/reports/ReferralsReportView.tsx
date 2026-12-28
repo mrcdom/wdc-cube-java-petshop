@@ -6,6 +6,7 @@ import { Card, Chart, cssVar, type ChartOption } from "@root/components/ui"
 import { t } from "@root/i18n"
 import { count } from "./labels"
 import { TabFrame } from "./parts"
+import Sel from "./reports-sel"
 
 export type ReferralsReportEvents = Pick<ReferralsReportEmitter, "onRetry">
 
@@ -55,12 +56,12 @@ export function ReferralsReportScreen(props: { scope: ReferralsReportState; send
   }
   return (
     <TabFrame tab={s} onRetry={() => props.send.onRetry()}>
-      <div class="report-graph">
-        <Card title={t("reports.referrals.who")} actions={<span class="muted">{summaryOf(s)}</span>}>
+      <div class={Sel.reportsGraph}>
+        <Card title={t("reports.referrals.who")} actions={<span class={Sel.textSecondary}>{summaryOf(s)}</span>}>
           <Chart option={option()} height={520} ariaLabel={t("reports.referrals.graphAria", { summary: summaryOf(s) })} />
         </Card>
         <Card title={t("reports.referrals.top")}>
-          <ol class="report-top">
+          <ol class={Sel.top}>
             <For each={s.top ?? []}>{(top) => <li>{`${top.name}: ${count(top.referrals, "referrals")}`}</li>}</For>
           </ol>
         </Card>

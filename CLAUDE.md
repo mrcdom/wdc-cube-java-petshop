@@ -40,7 +40,7 @@ only what is the pet shop's own.
   | `petshop.scripts` | `PetshopCodegen` (the generators' configuration, jOOQ from a scratch PostgreSQL), `DBCreate` (the schema by recorded migrations: `Migration0001Baseline`, then the framework's `AuthTables`), `Seed` |
   | `petshop.backend` | the server: Javalin, the connection pool, the sign-in, the remote host, the web builds of `work/frontend/<folder>` at `/<folder>/` (`/` goes to `remote.web`), the actions at `/api` and `/openapi.json`, the health checks (fat JAR) |
   | `petshop.tests` | the guards of the generated files, the presenters on the test host, the REST actions, the server's composition |
-  | `petshop.web/` | the web client: Solid 2 + Kobalte views of the remote presentation (`src/views`, the UI kit in `src/components/ui`), the bridges from the vendor clone's sources (Vite aliases), the generated contract (`src/generated/contract`), texts and tokens; built into `work/frontend/remote.web` |
+  | `petshop.web/` | the web client: Solid 2 + Kobalte views of the remote presentation (`src/views`, the UI kit in `src/components/ui`, the styles' selectors in `global-sel.ts` and each module's `xxx-sel.ts`), the bridges from the vendor clone's sources (Vite aliases), the generated contract (`src/generated/contract`), texts and tokens; built into `work/frontend/remote.web` |
 
   The rule `no-server-code` (enforcer) keeps the server's code out of a module that sets
   `petshop.serverCodeAllowed` to `false` (`petshop.design`, `petshop.i18n`; later the actions' contract and the
@@ -130,5 +130,11 @@ curl localhost:8080/health/ready
   The view or presenter that builds a key from a code applies the same rule.
 - **Plural.** pt-BR writes one as `=1 {…}`, because CLDR puts 0 in Portuguese's `one`. Inside a plural, the number is
   `#`.
+- **Styles and classes** (ADR 0007, the framework's React shell): one SCSS per module beside its views, BEM with
+  the `ps-` prefix (`ps-pets__card-photo`, `ps-btn--primary`), nested with `&__`/`&--`, silent `//` comments. A view
+  takes every class from its module's `xxx-sel.ts` (`class={Sel.cardPhoto}`, `class={[Sel.flexCol, Sel.gap12]}`),
+  which imports the sheet and spreads `GlobalSel` (`src/global-sel.ts`: the framework's utilities, the page's
+  classes, the shared components of `styles/_components.scss`, the kit's sels). A class chosen at run time comes
+  from a typed map of sel keys. Only the sels import stylesheets; `test/selectors.test.ts` guards it.
 - **Design tokens.** Only what the generator knows (`#rrggbb` colors, pixel dimensions, font family) is a token. The
-  shadows, the focus ring and the dialog backdrop stay in the views' CSS.
+  shadows, the focus ring and the dialog backdrop stay in the views' SCSS.

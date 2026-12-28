@@ -7,7 +7,7 @@ import { Button, Checkbox, DateField, Fieldset, RadioGroup, Select, TextField } 
 import { t, tm } from "@root/i18n"
 import { type Draw, drawView } from "../../draw"
 import { SIZES, SPECIES, sexLabel, sizeCodeLabel, sizeLabel, speciesLabel } from "../pets/labels"
-import "./pet-record.css"
+import Sel from "./pet-record-sel"
 
 export type PetDataTabEvents = Pick<
   PetDataTabEmitter,
@@ -54,7 +54,7 @@ export function PetDataTabScreen(props: { scope: PetDataTabState; send: PetDataT
   ]
   return (
     <form
-      class="stack pet-form"
+      class={[Sel.flexCol, Sel.gap12, Sel.form]}
       onSubmit={(event) => {
         event.preventDefault()
         if (!s.readOnly) send.onSave()
@@ -66,14 +66,14 @@ export function PetDataTabScreen(props: { scope: PetDataTabState; send: PetDataT
             {props.draw(s.customerPickerViewId)}
           </Show>
           <Show when={s.customerError}>
-            <span class="field-error">{tm(s.customerError)}</span>
+            <span class={Sel.fieldError}>{tm(s.customerError)}</span>
           </Show>
         </Fieldset>
       </Show>
       <Fieldset legend={t("pets.data.identification")}>
-        <div class="form-grid">
+        <div class={Sel.formGrid}>
           <TextField
-            class="span-4"
+            class={Sel.formSpan4}
             label={t("pets.data.name")}
             value={name()}
             onInput={(value) => {
@@ -84,7 +84,7 @@ export function PetDataTabScreen(props: { scope: PetDataTabState; send: PetDataT
             error={error(s.nameError)}
           />
           <Select
-            class="span-4"
+            class={Sel.formSpan4}
             label={t("pets.data.species")}
             options={SPECIES.map((id) => ({ value: id, label: speciesLabel(id) }))}
             value={s.speciesId}
@@ -92,7 +92,7 @@ export function PetDataTabScreen(props: { scope: PetDataTabState; send: PetDataT
             disabled={s.readOnly}
           />
           <Select
-            class="span-4"
+            class={Sel.formSpan4}
             label={s.loadingBreeds ? t("pets.data.breedLoading") : t("pets.data.breed")}
             options={breeds()}
             value={s.breedId === undefined || s.breedId === null ? NONE : String(s.breedId)}
@@ -100,7 +100,7 @@ export function PetDataTabScreen(props: { scope: PetDataTabState; send: PetDataT
             disabled={s.readOnly}
           />
           <Select
-            class="span-4"
+            class={Sel.formSpan4}
             label={t("pets.data.size")}
             options={SIZES.map((code) => ({ value: code, label: t("pets.data.sizeOption", { label: sizeLabel(code), code: sizeCodeLabel(code) }) }))}
             value={s.size}
@@ -108,7 +108,7 @@ export function PetDataTabScreen(props: { scope: PetDataTabState; send: PetDataT
             disabled={s.readOnly}
           />
           <RadioGroup
-            class="span-4 pet-sex"
+            class={[Sel.formSpan4, Sel.sex]}
             label={t("pets.data.sex")}
             options={[
               { value: "M", label: sexLabel("M") },
@@ -119,7 +119,7 @@ export function PetDataTabScreen(props: { scope: PetDataTabState; send: PetDataT
             disabled={s.readOnly}
           />
           <DateField
-            class="span-4"
+            class={Sel.formSpan4}
             label={t("pets.data.birth")}
             value={s.birth ?? ""}
             onChange={(date) => send.onSyncBirth(date ? isoOf(date) : "")}
@@ -127,7 +127,7 @@ export function PetDataTabScreen(props: { scope: PetDataTabState; send: PetDataT
             readOnly={s.readOnly}
           />
           <TextField
-            class="span-4"
+            class={Sel.formSpan4}
             label={t("pets.data.coat")}
             value={coat()}
             onInput={(value) => {
@@ -137,14 +137,14 @@ export function PetDataTabScreen(props: { scope: PetDataTabState; send: PetDataT
             readOnly={s.readOnly}
           />
           <Checkbox
-            class="span-8 pet-neutered"
+            class={[Sel.formSpan8, Sel.neutered]}
             label={t("pets.data.neutered")}
             checked={!!s.neutered}
             onChange={(checked) => send.onSyncNeutered(checked)}
             disabled={s.readOnly}
           />
           <TextField
-            class="span-12"
+            class={Sel.formSpan12}
             label={t("pets.data.allergies", { count: String(allergies().length), max: String(MAX_ALLERGIES) })}
             multiline
             value={allergies()}
@@ -157,12 +157,12 @@ export function PetDataTabScreen(props: { scope: PetDataTabState; send: PetDataT
         </div>
       </Fieldset>
       <Show when={s.error}>
-        <p class="form-error" role="alert">
+        <p class={Sel.formError} role="alert">
           {tm(s.error?.message)}
         </p>
       </Show>
       <Show when={!s.readOnly}>
-        <div class="form-actions">
+        <div class={Sel.formActions}>
           <Button disabled={s.saving} onClick={() => send.onCancel()}>
             {t("common.cancel")}
           </Button>

@@ -10,7 +10,7 @@ import { formatDate, formatMoney } from "@root/format"
 import { t, tm } from "@root/i18n"
 import { gridSortOf, sortTextOf } from "../customers/CustomerListView"
 import { groupingLabel, kindLabel, quantity, statusClass, statusLabel } from "./labels"
-import "./stock.css"
+import Sel from "./stock-sel"
 
 export type StockEvents = Pick<
   StockEmitter,
@@ -164,7 +164,7 @@ export function StockScreen(props: { scope: StockState; send: StockEvents }): El
   }
   const products = (count: number | undefined) => t("stock.products", { count: String(count ?? 0), qty: quantity(count) })
   return (
-    <div class="page-fill">
+    <div class={Sel.pageFill}>
       <PageHeader
         title={t("stock.title")}
         subtitle={s.unitName ? t("stock.unit", { name: s.unitName }) : undefined}
@@ -177,27 +177,27 @@ export function StockScreen(props: { scope: StockState; send: StockEvents }): El
           </>
         }
       />
-      <div class="kpis stock-kpis">
-        <div class="kpi">
+      <div class={[Sel.kpis, Sel.stockKpis]}>
+        <div class={Sel.kpi}>
           <strong>{quantity(s.productCount)}</strong>
           <span>{t("stock.kpiProducts")}</span>
         </div>
-        <div class="kpi">
+        <div class={Sel.kpi}>
           <strong>{formatMoney(s.totalValue)}</strong>
           <span>{t("stock.kpiValue")}</span>
         </div>
-        <div class="kpi stock-kpi-warn">
+        <div class={[Sel.kpi, Sel.kpiWarn]}>
           <strong>{products(s.alertCount)}</strong>
           <span>{t("stock.kpiAlerts")}</span>
         </div>
-        <div class="kpi stock-kpi-danger">
+        <div class={[Sel.kpi, Sel.kpiDanger]}>
           <strong>{products(s.zeroCount)}</strong>
           <span>{t("stock.kpiZero")}</span>
         </div>
       </div>
-      <div class="toolbar">
+      <div class={Sel.toolbar}>
         <TextField
-          class="toolbar-search stock-search"
+          class={[Sel.toolbarSearch, Sel.search]}
           type="search"
           placeholder={t("stock.col.product")}
           value={text()}
@@ -218,7 +218,7 @@ export function StockScreen(props: { scope: StockState; send: StockEvents }): El
           {t("stock.refresh")}
         </Button>
         <Show when={!s.loading || (s.rows ?? []).length}>
-          <span class="toolbar-note">{shown()}</span>
+          <span class={Sel.toolbarNote}>{shown()}</span>
         </Show>
       </div>
       <DataGrid
@@ -226,7 +226,7 @@ export function StockScreen(props: { scope: StockState; send: StockEvents }): El
         columns={columns()}
         rows={entriesOf(s)}
         rowKey={(entry) => entry.key}
-        rowClass={(entry) => (entry.group ? "stock-group" : entry.totals ? "stock-totals" : undefined)}
+        rowClass={(entry) => (entry.group ? Sel.group : entry.totals ? Sel.totals : undefined)}
         sort={gridSortOf(s.sort)}
         onSort={(sort) => send.onSort(sortTextOf(sort))}
         loading={s.loading}

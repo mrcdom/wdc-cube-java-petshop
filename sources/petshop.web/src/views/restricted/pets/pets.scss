@@ -1,0 +1,73 @@
+// The pets: their cards, the list's pages and thumbnails.
+
+.ps-pets {
+  &__cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 14px;
+  }
+
+  &__card {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px;
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-1);
+    text-align: left;
+    cursor: pointer;
+    transition: transform 120ms, box-shadow 120ms;
+  }
+
+  &__card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-2);
+  }
+
+  &__card-photo {
+    width: 100%;
+    aspect-ratio: 1;
+    margin-bottom: 8px;
+    border-radius: var(--radius);
+    object-fit: cover;
+    background: var(--surface-3);
+  }
+
+  &__card-name {
+    font-size: 1.05em;
+    font-weight: 700;
+    color: var(--brand-900);
+  }
+
+  &__card-kind {
+    color: var(--ink);
+  }
+
+  &__card-detail,
+  &__card-owner {
+    font-size: 0.86em;
+    color: var(--ink-mute);
+  }
+
+  &__cards-page {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-height: 0;
+    overflow: auto;
+  }
+
+  &__pagination {
+    position: sticky;
+    bottom: 0;
+    padding: 6px 12px;
+  }
+
+  &__thumb {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-sm);
+  }
+}

@@ -1,0 +1,276 @@
+.ps-cash {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  & > .ps-toolbar {
+    margin-bottom: 0;
+  }
+
+  &__layout {
+    display: grid;
+    grid-template-columns: minmax(260px, 1fr) minmax(0, 3fr);
+    gap: 16px;
+    align-items: start;
+  }
+
+  @media (max-width: 1000px) {
+    &__layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__layout--loading {
+    opacity: 0.6;
+  }
+
+  &__boards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+  }
+
+  &__grid {
+    max-height: 260px;
+  }
+
+  &__history {
+    max-height: 420px;
+  }
+
+  &__open {
+    margin-top: 12px;
+  }
+
+  &__amount--plus {
+    color: var(--ok);
+  }
+
+  &__amount--minus {
+    color: var(--danger);
+  }
+
+  &__warn {
+    background: var(--warn-bg);
+    color: var(--warn);
+  }
+
+  // list of values (label on the left, value on the right)
+
+  &__value-list {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px 24px;
+    margin: 0;
+  }
+
+  &__value-list dt {
+    color: var(--ink-soft);
+  }
+
+  &__value-list dd {
+    margin: 0;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__value-list .ps-cash__value-strong {
+    padding-top: 6px;
+    border-top: 1px solid var(--line-soft);
+    font-weight: 700;
+    color: var(--brand-900);
+  }
+
+  &__value-list dd.ps-cash__value-strong {
+    color: inherit;
+  }
+
+  // vertical steps
+
+  &__vsteps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__vstep {
+    position: relative;
+    display: flex;
+    gap: 12px;
+    padding-bottom: 18px;
+  }
+
+  &__vstep:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 13px;
+    top: 28px;
+    bottom: 2px;
+    width: 2px;
+    background: var(--line);
+  }
+
+  &__vstep--done:not(:last-child)::before {
+    background: var(--brand-600);
+  }
+
+  &__vstep-mark {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-mute);
+    font-weight: 700;
+    font-size: 0.9em;
+  }
+
+  &__vstep--done .ps-cash__vstep-mark {
+    border-color: var(--brand-600);
+    background: var(--brand-600);
+    color: var(--on-fill);
+  }
+
+  &__vstep--current .ps-cash__vstep-mark {
+    border-color: var(--brand-700);
+    color: var(--brand-700);
+  }
+
+  &__vstep-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-top: 3px;
+  }
+
+  &__vstep--current .ps-cash__vstep-text strong {
+    color: var(--brand-800);
+  }
+
+  // horizontal steps (wizard)
+
+  &__hsteps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    gap: 6px;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 10px;
+  }
+
+  &__hstep button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--ink-mute);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  &__hstep button:disabled {
+    cursor: default;
+  }
+
+  &__hstep-mark {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--surface-3);
+    font-size: 0.82em;
+    font-weight: 700;
+  }
+
+  &__hstep--done button {
+    color: var(--brand-700);
+  }
+
+  &__hstep--done .ps-cash__hstep-mark {
+    background: var(--brand-600);
+    color: var(--on-fill);
+  }
+
+  &__hstep--current button {
+    color: var(--brand-900);
+    font-weight: 650;
+    background: var(--brand-50);
+  }
+
+  &__hstep--current .ps-cash__hstep-mark {
+    background: var(--brand-700);
+    color: var(--on-fill);
+  }
+
+  // count
+
+  &__closing-count {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 20px;
+  }
+
+  &__closing-coin {
+    display: grid;
+    grid-template-columns: 70px 90px 1fr;
+    align-items: center;
+    gap: 10px;
+  }
+
+  &__closing-coin .ps-input {
+    height: 32px;
+    text-align: right;
+  }
+
+  &__closing-coin-label {
+    font-weight: 600;
+  }
+
+  &__closing-is-coin .ps-cash__closing-coin-label {
+    color: var(--ink-soft);
+  }
+
+  &__closing-sub {
+    text-align: right;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__closing-methods summary {
+    cursor: pointer;
+    color: var(--info);
+    margin-bottom: 8px;
+  }
+
+  &__closing-diff {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 16px;
+    border-radius: var(--radius);
+  }
+
+  &__closing-diff strong {
+    font-size: 1.4em;
+  }
+
+  &__closing-diff--ok {
+    background: var(--ok-bg);
+    color: var(--ok);
+  }
+
+  &__closing-diff--bad {
+    background: var(--danger-bg);
+    color: var(--danger);
+  }
+}

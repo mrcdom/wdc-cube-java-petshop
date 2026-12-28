@@ -3,7 +3,9 @@
  *
  * Date field.
  */
+import type { JSX } from '@solidjs/web';
 import { Show, type Element } from 'solid-js';
+import Sel from '@root/global-sel';
 
 export type DateFieldProps = {
   label?: string;
@@ -14,18 +16,18 @@ export type DateFieldProps = {
   min?: string;
   error?: string | undefined;
   readOnly?: boolean;
-  class?: string;
+  class?: JSX.ClassValue;
 };
 
 /** Date: the browser's native picker (accessible and localized), returning a `Date` at local noon. */
 export function DateField(props: DateFieldProps): Element {
   return (
-    <label class={['field', props.class]} data-invalid={props.error ? '' : undefined}>
+    <label class={[Sel.field, props.class]} data-invalid={props.error ? '' : undefined}>
       <Show when={props.label}>
-        <span class="field-label">{props.label}</span>
+        <span class={Sel.fieldLabel}>{props.label}</span>
       </Show>
       <input
-        class="input"
+        class={Sel.input}
         type="date"
         value={props.value}
         min={props.min}
@@ -37,7 +39,7 @@ export function DateField(props: DateFieldProps): Element {
         }}
       />
       <Show when={props.error}>
-        <span class="field-error">{props.error}</span>
+        <span class={Sel.fieldError}>{props.error}</span>
       </Show>
     </label>
   );

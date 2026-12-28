@@ -10,7 +10,8 @@ import type { PetCard } from "@root/generated/contract/presenter/restricted/stru
 import { Button } from "@root/components/ui"
 import { t, tm } from "@root/i18n"
 import { PetCardItem } from "../pets/PetCardItem"
-import "./customers.css"
+import Sel from "./customers-sel"
+import PetsSel from "@root/views/restricted/pets/pets-sel"
 
 export type CustomerPetsTabEvents = Pick<CustomerPetsTabEmitter, "onRetry" | "onNew" | "onOpen">
 
@@ -18,12 +19,12 @@ export function CustomerPetsTabScreen(props: { scope: CustomerPetsTabState; send
   const s = props.scope
   const pets = () => s.pets ?? []
   return (
-    <div class="stack">
-      <div class="row">
+    <div class={[Sel.flexCol, Sel.gap12]}>
+      <div class={[Sel.flexItemsCenter, Sel.gap8]}>
         <strong>
           {s.loading && !pets().length ? t("customers.loading") : t("customers.petsTab.count", { count: String(pets().length) })}
         </strong>
-        <div class="spacer" />
+        <div class={Sel.flex1} />
         <Show when={s.canCreate}>
           <Button variant="primary" size="sm" onClick={() => props.send.onNew()}>
             {t("customers.petsTab.newPet")}
@@ -31,14 +32,14 @@ export function CustomerPetsTabScreen(props: { scope: CustomerPetsTabState; send
         </Show>
       </div>
       <Show when={s.error}>
-        <p class="form-error" role="alert">
+        <p class={Sel.formError} role="alert">
           {tm(s.error?.message)}{" "}
           <Button size="sm" onClick={() => props.send.onRetry()}>
             {t("customers.retry")}
           </Button>
         </p>
       </Show>
-      <div class="pet-cards">
+      <div class={PetsSel.cards}>
         <For each={pets()} keyed={(pet: PetCard) => pet.id}>
           {(pet) => <PetCardItem pet={pet()} onOpen={() => props.send.onOpen(pet().id ?? 0)} />}
         </For>

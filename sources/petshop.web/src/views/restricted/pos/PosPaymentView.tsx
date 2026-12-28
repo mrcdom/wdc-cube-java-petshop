@@ -11,7 +11,7 @@ import { formatMoney } from "@root/format"
 import { t, tm } from "@root/i18n"
 import { methodLabel } from "../sales/labels"
 import { centsOf } from "./money"
-import "./pos.css"
+import Sel from "./pos-sel"
 
 export type PosPaymentEvents = Pick<PosPaymentEmitter, "onMethod" | "onInstallments" | "onSyncReceived" | "onConfirm" | "onClose">
 
@@ -66,30 +66,30 @@ export function PosPaymentScreen(props: { scope: PosPaymentState; send: PosPayme
       <Show
         when={!s.authorizing}
         fallback={
-          <div class="stack pos-auth" role="status" aria-live="polite">
+          <div class={[Sel.flexCol, Sel.gap12, Sel.auth]} role="status" aria-live="polite">
             <strong>
               {card()
                 ? t("pos.payment.authCard", { amount: formatMoney(total()) })
                 : t("pos.payment.authOther", { amount: formatMoney(total()) })}
             </strong>
-            <progress class="progress" max={1} value={s.progress ?? 0} />
-            <span class="muted">{authStatus(s.progress ?? 0)}</span>
+            <progress class={Sel.progress} max={1} value={s.progress ?? 0} />
+            <span class={Sel.textSecondary}>{authStatus(s.progress ?? 0)}</span>
           </div>
         }
       >
-        <div class="stack">
+        <div class={[Sel.flexCol, Sel.gap12]}>
           <Show when={s.error}>
-            <p class="form-error" role="alert">
+            <p class={Sel.formError} role="alert">
               {tm(s.error)}
             </p>
           </Show>
-          <div class="row">
-            <span class="muted">{s.loading ? t("pos.payment.loading") : summary()}</span>
-            <div class="spacer" />
-            <strong class="pos-pay-total">{formatMoney(total())}</strong>
+          <div class={[Sel.flexItemsCenter, Sel.gap8]}>
+            <span class={Sel.textSecondary}>{s.loading ? t("pos.payment.loading") : summary()}</span>
+            <div class={Sel.flex1} />
+            <strong class={Sel.payTotal}>{formatMoney(total())}</strong>
           </div>
           <RadioGroup
-            class="pos-methods"
+            class={Sel.methods}
             label={t("pos.payment.method")}
             options={(s.methods ?? []).map((method) => ({ value: method, label: methodLabel(method) }))}
             value={s.method ?? ""}
@@ -119,9 +119,9 @@ export function PosPaymentScreen(props: { scope: PosPaymentState; send: PosPayme
             />
           </Show>
           <Show when={s.blocker}>
-            <p class="muted">{tm(s.blocker)}</p>
+            <p class={Sel.textSecondary}>{tm(s.blocker)}</p>
           </Show>
-          <div class="form-actions">
+          <div class={Sel.formActions}>
             <Button onClick={() => send.onClose()}>{t("pos.payment.back")}</Button>
             <Button variant="primary" disabled={!s.canConfirm} onClick={() => send.onConfirm()}>
               {t("pos.payment.confirm")}

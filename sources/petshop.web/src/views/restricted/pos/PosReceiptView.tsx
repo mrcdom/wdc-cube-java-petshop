@@ -8,7 +8,8 @@ import {
 } from "@root/generated/contract/presenter/restricted/pos/receipt/PosReceiptScope"
 import { Button, DialogFrame } from "@root/components/ui"
 import { t, tm } from "@root/i18n"
-import "../sales/sales.css"
+import Sel from "./pos-sel"
+import SalesSel from "@root/views/restricted/sales/sales-sel"
 
 export type PosReceiptEvents = Pick<PosReceiptEmitter, "onClose" | "onRetry">
 
@@ -22,9 +23,9 @@ export function PosReceiptScreen(props: { scope: PosReceiptState; send: PosRecei
       size="lg"
       onClose={() => send.onClose()}
     >
-      <div class="stack">
+      <div class={[Sel.flexCol, Sel.gap12]}>
         <Show when={s.error}>
-          <p class="form-error" role="alert">
+          <p class={Sel.formError} role="alert">
             {tm(s.error)}{" "}
             <Show when={s.receiptSale}>
               <Button size="sm" onClick={() => send.onRetry()}>
@@ -33,17 +34,17 @@ export function PosReceiptScreen(props: { scope: PosReceiptState; send: PosRecei
             </Show>
           </p>
         </Show>
-        <Show when={s.html} fallback={<p class="muted">{s.loading ? t("pos.receipt.generating") : ""}</p>}>
+        <Show when={s.html} fallback={<p class={Sel.textSecondary}>{s.loading ? t("pos.receipt.generating") : ""}</p>}>
           {/* no scripts: the receipt is the server's HTML, only to read and print */}
           <iframe
             ref={(el) => (frame = el)}
-            class="receipt-frame"
+            class={SalesSel.receiptFrame}
             title={t("pos.receipt.title")}
             sandbox="allow-modals allow-same-origin"
             srcdoc={s.html}
           />
         </Show>
-        <div class="form-actions">
+        <div class={Sel.formActions}>
           <Button disabled={!s.html} onClick={() => frame?.contentWindow?.print()}>
             {t("pos.receipt.print")}
           </Button>

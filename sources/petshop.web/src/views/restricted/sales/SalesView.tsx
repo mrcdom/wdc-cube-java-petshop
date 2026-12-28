@@ -12,7 +12,13 @@ import { type Draw, drawView } from "../../draw"
 import { gridSortOf, sortTextOf } from "../customers/CustomerListView"
 import { periodLabel } from "../../component/PeriodPickerView"
 import { methodLabel, methodsLabel, statusLabel } from "./labels"
-import "./sales.css"
+import Sel from "./sales-sel"
+
+const STATUSES: Record<string, string> = {
+  DRAFT: Sel.statusDraft,
+  PAID: Sel.statusPaid,
+  CANCELLED: Sel.statusCancelled,
+}
 
 export type SalesEvents = Pick<SalesEmitter, "onSeller" | "onMethod" | "onSort" | "onPage" | "onOpen" | "onExport" | "onRetry">
 
@@ -43,7 +49,7 @@ export const columns = (): GridColumn<Row>[] => [
     header: t("sales.col.status"),
     sortable: true,
     width: "110px",
-    cell: (r) => <strong class={`sale-${(r.status ?? "").toLowerCase()}`}>{statusLabel(r.status)}</strong>,
+    cell: (r) => <strong class={STATUSES[r.status ?? ""]}>{statusLabel(r.status)}</strong>,
   },
   { id: "total", header: t("sales.col.total"), sortable: true, align: "right", width: "120px", cell: (r) => formatMoney(r.total) },
 ]
@@ -76,7 +82,7 @@ export function SalesScreen(props: {
     ...(s.methods ?? []).map((method) => ({ value: method, label: methodLabel(method) })),
   ]
   return (
-    <div class="page-fill">
+    <div class={Sel.pageFill}>
       <PageHeader
         title={t("sections.sales")}
         subtitle={periodLabel(s.period ?? "")}
@@ -86,7 +92,7 @@ export function SalesScreen(props: {
           </Button>
         }
       />
-      <div class="toolbar">
+      <div class={Sel.toolbar}>
         {props.draw(s.periodPickerViewId)}
         <Select
           label={t("sales.seller")}
@@ -100,10 +106,10 @@ export function SalesScreen(props: {
           value={s.method ?? ALL}
           onChange={(value) => send.onMethod(value === ALL ? "" : value)}
         />
-        <span class="toolbar-note sales-summary">{summary()}</span>
+        <span class={[Sel.toolbarNote, Sel.summary]}>{summary()}</span>
       </div>
       <Show when={s.exportNote}>
-        <p class="notice" role="status">
+        <p class={Sel.notice} role="status">
           {tm(s.exportNote)}
         </p>
       </Show>

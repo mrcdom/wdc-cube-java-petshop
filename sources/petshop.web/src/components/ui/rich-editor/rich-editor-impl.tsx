@@ -15,6 +15,7 @@ import { Icon } from '../icon/icon';
 import { t } from '@root/i18n';
 
 import type { RichEditorProps } from './rich-editor';
+import Sel from '@root/global-sel';
 
 /** A tool: its drawing (the catalog's `Icon`; no text on the button, so its name is the title alone: WCAG 2.5.3). */
 type Tool = { icon: string; title: string; run: (e: Editor) => void; active?: (e: Editor) => boolean };
@@ -109,17 +110,17 @@ export default function RichEditor(props: RichEditorProps): Element {
   };
 
   return (
-    <div class={['rich', props.readOnly && 'rich-readonly']}>
+    <div class={[Sel.rich, props.readOnly && Sel.richReadonly]}>
       <Show when={!props.readOnly}>
-        <div class="rich-toolbar" role="toolbar" aria-label={t('components.rich.toolbar')}>
+        <div class={Sel.richToolbar} role="toolbar" aria-label={t('components.rich.toolbar')}>
           <For each={tools()}>
             {(group) => (
-              <div class="rich-group">
+              <div class={Sel.richGroup}>
                 <For each={group}>
                   {(tool) => (
                     <button
                       type="button"
-                      class={['rich-tool', isActive(tool) && 'rich-tool-on']}
+                      class={[Sel.richTool, isActive(tool) && Sel.richToolOn]}
                       title={tool.title}
                       aria-label={tool.title}
                       aria-pressed={tool.active ? (isActive(tool) ? 'true' : 'false') : undefined}
@@ -136,9 +137,9 @@ export default function RichEditor(props: RichEditorProps): Element {
           </For>
         </div>
       </Show>
-      <div ref={(el) => (host = el)} class="rich-host" hidden={source()} />
+      <div ref={(el) => (host = el)} class={Sel.richHost} hidden={source()} />
       <Show when={source()}>
-        <textarea class="input textarea rich-source" aria-label="HTML" value={props.value} onInput={(event) => props.onChange(event.currentTarget.value)} />
+        <textarea class={[Sel.input, Sel.textarea, Sel.richSource]} aria-label="HTML" value={props.value} onInput={(event) => props.onChange(event.currentTarget.value)} />
       </Show>
       <Show when={!props.readOnly}>
         <Checkbox label={t('components.rich.source')} checked={source()} onChange={setSource} />

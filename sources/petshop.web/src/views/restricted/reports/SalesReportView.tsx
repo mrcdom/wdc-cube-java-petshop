@@ -8,6 +8,7 @@ import { formatMoney } from "@root/format"
 import { t } from "@root/i18n"
 import { axisStyle, count, dayMonth, methodLabel, percent, reaisAxis } from "./labels"
 import { TabFrame } from "./parts"
+import Sel from "./reports-sel"
 
 export type SalesReportEvents = Pick<SalesReportEmitter, "onMetric" | "onRetry">
 
@@ -75,7 +76,7 @@ export function SalesReportScreen(props: { scope: SalesReportState; send: SalesR
       <Card title={t("reports.sales.byUnit")} actions={<strong>{formatMoney(total())}</strong>}>
         <Chart option={lines()} height={300} ariaLabel={t("reports.sales.byUnitAria", { total: formatMoney(total()) })} />
       </Card>
-      <div class="report-pair">
+      <div class={Sel.pair}>
         <Card title={t("reports.sales.methods")}>
           <Chart option={pie()} height={260} ariaLabel={t("reports.sales.methodsAria")} />
         </Card>

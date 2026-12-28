@@ -4,7 +4,7 @@ import bridge, { type ViewProps } from "@root/bridge"
 import { PetPhotosTabEmitter, type PetPhotosTabState } from "@root/generated/contract/presenter/restricted/petrecord/tabs/PetPhotosTabScope"
 import { Badge, Button, Dropzone, Icon } from "@root/components/ui"
 import { t, tm } from "@root/i18n"
-import "./pet-record.css"
+import Sel from "./pet-record-sel"
 
 export type PetPhotosTabEvents = Pick<PetPhotosTabEmitter, "onUpload" | "onMain" | "onRemove">
 
@@ -17,17 +17,17 @@ export function PetPhotosTabScreen(props: { scope: PetPhotosTabState; send: PetP
   const photos = () => s.photos ?? []
   const main = () => photos().find((photo) => photo.id === s.mainPhotoId)?.file ?? s.portrait
   return (
-    <div class="pet-photos">
-      <figure class="card pet-portrait">
+    <div class={Sel.photos}>
+      <figure class={[Sel.card, Sel.portrait]}>
         <img src={bridge.downloadUrl(main()) ?? ""} alt={t("pets.photos.main")} />
-        <figcaption class="muted">
+        <figcaption class={Sel.textSecondary}>
           {s.mainPhotoId === undefined || s.mainPhotoId === null ? t("pets.photos.generated") : t("pets.photos.main")}
         </figcaption>
       </figure>
-      <div class="stack">
-        <div class="row">
-          <h2 class="card-title">{t("pets.photos.sent")}</h2>
-          <span class="muted">{t("pets.photos.count", { count: String(photos().length) })}</span>
+      <div class={[Sel.flexCol, Sel.gap12]}>
+        <div class={[Sel.flexItemsCenter, Sel.gap8]}>
+          <h2 class={Sel.cardTitle}>{t("pets.photos.sent")}</h2>
+          <span class={Sel.textSecondary}>{t("pets.photos.count", { count: String(photos().length) })}</span>
         </div>
         <Show when={s.canUpload}>
           <Dropzone
@@ -40,14 +40,14 @@ export function PetPhotosTabScreen(props: { scope: PetPhotosTabState; send: PetP
           />
         </Show>
         <Show when={s.error}>
-          <p class="form-error" role="alert">
+          <p class={Sel.formError} role="alert">
             {tm(s.error?.message)}
           </p>
         </Show>
-        <div class="gallery">
+        <div class={Sel.gallery}>
           <For each={photos()} keyed={(photo: { id?: number }) => photo.id}>
             {(photo) => (
-              <figure class={["gallery-item", photo().id === s.mainPhotoId && "gallery-main"]}>
+              <figure class={[Sel.galleryItem, photo().id === s.mainPhotoId && Sel.galleryMain]}>
                 <img src={bridge.downloadUrl(photo().file) ?? ""} alt="" loading="lazy" />
                 <Show when={s.canUpload}>
                   <figcaption>
@@ -58,7 +58,7 @@ export function PetPhotosTabScreen(props: { scope: PetPhotosTabState; send: PetP
                     </Show>
                     <button
                       type="button"
-                      class="icon-btn"
+                      class={Sel.iconBtn}
                       aria-label={t("pets.photos.remove")}
                       onClick={() => send.onRemove(photo().id ?? 0)}
                     >

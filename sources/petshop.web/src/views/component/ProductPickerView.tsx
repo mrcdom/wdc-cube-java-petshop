@@ -10,6 +10,7 @@ import type { ProductOption } from "@root/generated/contract/component/productpi
 import { Autocomplete } from "@root/components/ui"
 import { formatMoney } from "@root/format"
 import { t, tm } from "@root/i18n"
+import Sel from "./component-sel"
 
 export type ProductPickerEvents = Pick<ProductPickerEmitter, "onSearch" | "onPick">
 
@@ -26,7 +27,7 @@ export function productLabel(option: ProductOption): string {
 export function ProductPickerScreen(props: { scope: ProductPickerState; send: ProductPickerEvents }): Element {
   const s = props.scope
   return (
-    <div class="stack product-picker">
+    <div class={[Sel.flexCol, Sel.gap12]}>
       <Autocomplete
         label={tm(s.caption)}
         placeholder={t("components.productPicker.placeholder")}
@@ -40,7 +41,7 @@ export function ProductPickerScreen(props: { scope: ProductPickerState; send: Pr
       />
       <Show when={s.selected}>
         {(selected) => (
-          <span class="field-description">
+          <span class={Sel.fieldDescription}>
             {t("components.productPicker.chosen", { label: productLabel(selected()) })}
           </span>
         )}

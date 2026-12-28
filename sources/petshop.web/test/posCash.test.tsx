@@ -16,6 +16,9 @@ import { differenceLabel } from "@root/views/restricted/cash/labels"
 import { formatMoney } from "@root/format"
 import { t } from "@root/i18n"
 import { button, childViews, click, draw, field, recorder, type } from "./support"
+import GlobalSel from "@root/global-sel"
+import CashSel from "@root/views/restricted/cash/cash-sel"
+import PosSel from "@root/views/restricted/pos/pos-sel"
 
 describe("the amounts typed", () => {
   test("in reais, with a mask or by hand", () => {
@@ -75,7 +78,7 @@ describe("the point of sale", () => {
     expect(discount.value).toBe("2")
     discount.value = "3,5"
     discount.dispatchEvent(new Event("change", { bubbles: true }))
-    click(host.querySelector(".pos-shortcut"))
+    click(host.querySelector(`.${PosSel.shortcut}`))
     click(button(host, t("pos.checkout")))
     click(button(host, t("pos.discard")))
     expect(sent).toEqual([
@@ -185,7 +188,7 @@ describe("the cash register", () => {
     expect(host.textContent).toContain(t("cash.sales", { count: "3" }))
     click(button(host, t("cash.movementButton")))
     click(button(host, t("cash.closeRegister")))
-    click(host.querySelector(".cash-history .grid-row-click"))
+    click(host.querySelector(`.${CashSel.history} .${GlobalSel.gridRowClick}`))
     expect(sent).toEqual([
       { event: "onMovement", args: [] },
       { event: "onCloseRegister", args: [] },
@@ -235,7 +238,7 @@ describe("the cash register", () => {
     draw(() => <CashClosingScreen scope={state} send={send} />)
     const dialog = document.querySelector("[role=dialog]") as HTMLElement
     expect(dialog.textContent).toContain(formatMoney(20015))
-    const inputs = dialog.querySelectorAll(".closing-count input")
+    const inputs = dialog.querySelectorAll(`.${CashSel.closingCount} input`)
     expect(inputs.length).toBe(3)
     type(inputs[1] as HTMLInputElement, "2")
     click(button(dialog, t("cash.closing.next")))

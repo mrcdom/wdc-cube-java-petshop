@@ -5,6 +5,7 @@ import type { CategoryOption } from "@root/generated/contract/presenter/restrict
 import { Icon } from "@root/components/ui"
 import { formatNumber } from "@root/format"
 import { LANGUAGE, t } from "@root/i18n"
+import Sel from "./products-sel"
 
 type TreeNode = { category: CategoryOption; children: TreeNode[] }
 
@@ -59,10 +60,10 @@ export function CategoryTree(props: {
         aria-expanded={branch() ? (isOpen(id()) ? "true" : "false") : undefined}
         aria-selected={props.selected === id() ? "true" : "false"}
       >
-        <div class={["tree-row", props.selected === id() && "tree-row-on"]} style={{ "padding-left": `${nodeProps.depth * 14 + 4}px` }}>
+        <div class={[Sel.treeRow, props.selected === id() && Sel.treeRowOn]} style={{ "padding-left": `${nodeProps.depth * 14 + 4}px` }}>
           <button
             type="button"
-            class="tree-twist"
+            class={Sel.treeTwist}
             tabindex={-1}
             aria-hidden="true"
             style={{ visibility: branch() ? "visible" : "hidden" }}
@@ -70,9 +71,9 @@ export function CategoryTree(props: {
           >
             <Icon name={isOpen(id()) ? "chevron-down" : "chevron-right"} size={14} />
           </button>
-          <button type="button" class="tree-label" onClick={() => props.onSelect(props.selected === id() ? undefined : id())}>
+          <button type="button" class={Sel.treeLabel} onClick={() => props.onSelect(props.selected === id() ? undefined : id())}>
             <span>{c().name}</span>
-            <span class="tree-count">{formatNumber(c().count)}</span>
+            <span class={Sel.treeCount}>{formatNumber(c().count)}</span>
           </button>
         </div>
         <Show when={branch() && isOpen(id())}>
@@ -86,14 +87,14 @@ export function CategoryTree(props: {
     )
   }
   return (
-    <div class="tree">
+    <div class={Sel.tree}>
       <button
         type="button"
-        class={["tree-row", "tree-all", (props.selected === undefined || props.selected === null) && "tree-row-on"]}
+        class={[Sel.treeRow, Sel.treeAll, (props.selected === undefined || props.selected === null) && Sel.treeRowOn]}
         onClick={() => props.onSelect(undefined)}
       >
         <span>{t("products.list.allCategories")}</span>
-        <span class="tree-count">{formatNumber(tree().reduce((sum, node) => sum + (node.category.count ?? 0), 0))}</span>
+        <span class={Sel.treeCount}>{formatNumber(tree().reduce((sum, node) => sum + (node.category.count ?? 0), 0))}</span>
       </button>
       <ul role="tree" aria-label={t("products.list.categories")}>
         <For each={tree()} keyed={(node: TreeNode) => node.category.id}>

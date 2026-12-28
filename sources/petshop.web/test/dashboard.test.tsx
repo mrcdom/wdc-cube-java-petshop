@@ -14,6 +14,7 @@ import { cardLabel } from "@root/views/restricted/dashboard/parts"
 import { formatMoney } from "@root/format"
 import { t } from "@root/i18n"
 import { button, childViews, click, draw, recorder } from "./support"
+import DashboardSel from "@root/views/restricted/dashboard/dashboard-sel"
 
 describe("the dashboard", () => {
   test("draws its cards, offers the hidden ones and the reset", () => {
@@ -58,7 +59,7 @@ describe("the dashboard", () => {
     const up = host.querySelector<HTMLButtonElement>(`[aria-label="${t("dashboard.moveUp", { title: cardLabel("schedule") })}"]`)!
     expect(up.disabled).toBe(true)
     click(host.querySelector(`[aria-label="${t("dashboard.moveDown", { title: cardLabel("schedule") })}"]`))
-    click(host.querySelector(".next-item"))
+    click(host.querySelector(`.${DashboardSel.nextItem}`))
     expect(sent).toEqual([
       { event: "onMoveDown", args: [] },
       { event: "onOpenVisit", args: [7] },

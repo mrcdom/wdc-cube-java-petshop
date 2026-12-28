@@ -3,9 +3,11 @@
  *
  * File drop area.
  */
+import type { JSX } from '@solidjs/web';
 import { createSignal, Show, type Element } from 'solid-js';
 import { t } from '@root/i18n';
 import { Icon } from '../icon/icon';
+import Sel from '@root/global-sel';
 
 export type DropzoneProps = {
   text: string;
@@ -15,7 +17,7 @@ export type DropzoneProps = {
   /** Maximum size per file, in bytes; larger ones are refused with a warning. */
   maxBytes?: number;
   onFiles: (files: File[]) => void;
-  class?: string;
+  class?: JSX.ClassValue;
 };
 
 /** File drop area (or click to choose). */
@@ -32,10 +34,10 @@ export function Dropzone(props: DropzoneProps): Element {
     if (ok.length) props.onFiles(props.multiple ? ok : ok.slice(0, 1));
   };
   return (
-    <div class={['dropzone-wrap', props.class]}>
+    <div class={[Sel.dropzoneWrap, props.class]}>
       <button
         type="button"
-        class={['dropzone', over() && 'dropzone-over']}
+        class={[Sel.dropzone, over() && Sel.dropzoneOver]}
         disabled={props.disabled}
         onClick={() => input.click()}
         onDragOver={(event) => {
@@ -66,7 +68,7 @@ export function Dropzone(props: DropzoneProps): Element {
         }}
       />
       <Show when={refused()}>
-        <span class="field-error">{refused()}</span>
+        <span class={Sel.fieldError}>{refused()}</span>
       </Show>
     </div>
   );

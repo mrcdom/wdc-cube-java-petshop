@@ -1,0 +1,26 @@
+// Copyright (c) WeDoCode. MIT License (see LICENSE).
+
+// ---------- icon ----------
+
+.ps-icon {
+  flex: none;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.ps-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--surface-3);
+    color: var(--ink);
+  }
+}

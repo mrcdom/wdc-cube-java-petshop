@@ -1,11 +1,12 @@
 // Month mini calendar on top of Kobalte"s Calendar: month navigation, keyboard, names in the interface language and
 // accessibility come from it. The picked date comes from outside (from the address) and the pick goes back through
 // onPick, in ISO.
+import type { JSX } from "@solidjs/web"
 import { Calendar } from "@kobalte/core/calendar"
 import { createSignal, Show, type Element } from "solid-js"
 import { Icon } from "../icon/icon"
 import { LANGUAGE, t } from "@root/i18n"
-import "./mini-calendar.css"
+import Sel from "@root/global-sel"
 
 const pad = (n: number) => String(n).padStart(2, "0")
 /** `yyyy-mm-dd` of the local date. */
@@ -24,7 +25,7 @@ export type CalendarProps = {
   /** Dates highlighted besides the picked one (the week, in the week view; the holidays). */
   highlight?: (iso: string) => boolean
   onPick: (iso: string) => void
-  class?: string
+  class?: JSX.ClassValue
 }
 
 /** The mini calendar. */
@@ -34,7 +35,7 @@ export function MiniCalendar(props: CalendarProps): Element {
   const focused = () => (nav()?.for === props.value ? nav()!.date : dateOf(props.value || props.today || isoOf(new Date())))
   return (
     <Calendar
-      class={["calendar", props.class]}
+      class={[Sel.calendar, props.class]}
       selectionMode="single"
       locale={LANGUAGE}
       value={props.value ? dateOf(props.value) : null}
@@ -42,19 +43,19 @@ export function MiniCalendar(props: CalendarProps): Element {
       onFocusChange={(date: Date) => setNav({ for: props.value, date })}
       onChange={(date) => date && props.onPick(isoOf(date))}
     >
-      <Calendar.Header class="calendar-head">
-        <Calendar.PrevTrigger class="icon-btn" aria-label={t("components.ui.previousMonth")}>
+      <Calendar.Header class={Sel.calendarHead}>
+        <Calendar.PrevTrigger class={Sel.iconBtn} aria-label={t("components.ui.previousMonth")}>
           <Icon name="chevron-left" size={16} />
         </Calendar.PrevTrigger>
-        <Calendar.Heading class="calendar-title" />
-        <Calendar.NextTrigger class="icon-btn" aria-label={t("components.ui.nextMonth")}>
+        <Calendar.Heading class={Sel.calendarTitle} />
+        <Calendar.NextTrigger class={Sel.iconBtn} aria-label={t("components.ui.nextMonth")}>
           <Icon name="chevron-right" size={16} />
         </Calendar.NextTrigger>
       </Calendar.Header>
       <Calendar.Body>
-        <Calendar.Grid class="calendar-grid" weekDayFormat="narrow">
+        <Calendar.Grid class={Sel.calendarGrid} weekDayFormat="narrow">
           <Calendar.GridHeader>
-            <Calendar.GridHeaderRow>{(weekDay) => <Calendar.GridHeaderCell class="calendar-wd">{weekDay()}</Calendar.GridHeaderCell>}</Calendar.GridHeaderRow>
+            <Calendar.GridHeaderRow>{(weekDay) => <Calendar.GridHeaderCell class={Sel.calendarWd}>{weekDay()}</Calendar.GridHeaderCell>}</Calendar.GridHeaderRow>
           </Calendar.GridHeader>
           <Calendar.GridBody>
             {(weekIndex) => (
@@ -62,7 +63,7 @@ export function MiniCalendar(props: CalendarProps): Element {
                 {(date) => (
                   <Calendar.GridBodyCell date={date()!}>
                     <Show when={date()}>
-                      {(day) => <Calendar.GridBodyCellTrigger class={["calendar-day", props.highlight?.(isoOf(day())) && "calendar-hl"]} />}
+                      {(day) => <Calendar.GridBodyCellTrigger class={[Sel.calendarDay, props.highlight?.(isoOf(day())) && Sel.calendarDayHl]} />}
                     </Show>
                   </Calendar.GridBodyCell>
                 )}

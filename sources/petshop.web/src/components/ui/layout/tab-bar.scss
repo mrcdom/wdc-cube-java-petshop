@@ -1,0 +1,38 @@
+// Copyright (c) WeDoCode. MIT License (see LICENSE).
+
+// ---------- tabs ----------
+
+.ps-tabs {
+  &__list {
+    position: relative;
+    display: flex;
+    gap: 4px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  &__trigger {
+    padding: 10px 14px;
+    border: 0;
+    background: none;
+    color: var(--ink-soft);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  &__trigger:hover {
+    color: var(--ink);
+  }
+
+  &__trigger[data-selected] {
+    color: var(--brand-800);
+  }
+
+  &__indicator {
+    position: absolute;
+    bottom: -1px;
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+    background: var(--brand-700);
+    transition: all 200ms;
+  }
+}

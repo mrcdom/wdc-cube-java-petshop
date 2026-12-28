@@ -9,7 +9,7 @@ import {
 import { Button, DialogFrame, RadioGroup, TextField } from "@root/components/ui"
 import { formatMoney } from "@root/format"
 import { t, tm } from "@root/i18n"
-import "./cash.css"
+import Sel from "./cash-sel"
 
 export type CashWithdrawalEvents = Pick<CashWithdrawalEmitter, "onKind" | "onSyncAmount" | "onSyncNote" | "onSave" | "onClose">
 
@@ -29,9 +29,9 @@ export function CashWithdrawalScreen(props: { scope: CashWithdrawalState; send: 
   )
   return (
     <DialogFrame title={t("cash.withdrawal.title")} size="sm" onClose={() => send.onClose()}>
-      <div class="stack">
+      <div class={[Sel.flexCol, Sel.gap12]}>
         <Show when={s.error}>
-          <p class="form-error" role="alert">
+          <p class={Sel.formError} role="alert">
             {tm(s.error)}
           </p>
         </Show>
@@ -44,7 +44,7 @@ export function CashWithdrawalScreen(props: { scope: CashWithdrawalState; send: 
           value={s.kind ?? "WITHDRAWAL"}
           onChange={(value) => send.onKind(value)}
         />
-        <p class="muted">
+        <p class={Sel.textSecondary}>
           {s.drawer === null || s.drawer === undefined
             ? t("cash.withdrawal.noRegister")
             : t("cash.withdrawal.drawer", { amount: formatMoney(s.drawer) })}
@@ -71,7 +71,7 @@ export function CashWithdrawalScreen(props: { scope: CashWithdrawalState; send: 
           }}
           description={`${note().length}/${MAX_NOTE}`}
         />
-        <div class="form-actions">
+        <div class={Sel.formActions}>
           <Button onClick={() => send.onClose()}>{t("common.cancel")}</Button>
           <Button variant="primary" disabled={!s.canSave} onClick={() => send.onSave()}>
             {t("cash.withdrawal.save")}

@@ -11,6 +11,8 @@ import { type AddressFormEvents, AddressFormScreen } from "@root/views/component
 import { formatMoney } from "@root/format"
 import { t } from "@root/i18n"
 import { click, draw, field, recorder, type } from "./support"
+import GlobalSel from "@root/global-sel"
+import ComponentSel from "@root/views/component/component-sel"
 
 const ALL_PERIODS = ["today", "7d", "30d", "month", "90d", "6m"]
 
@@ -123,7 +125,7 @@ describe("the customer picker", () => {
     const { send, sent } = recorder<CustomerPickerEvents>()
     const scope: CustomerPickerState = { ...EMPTY, selected: { id: 7, name: "Ana Silva", cpf: "52998224725" } }
     const host = draw(() => <CustomerPickerScreen scope={scope} send={send} />)
-    expect(host.querySelector(".autocomplete-chosen")?.textContent).toBe("Ana Silva · 529.982.247-25")
+    expect(host.querySelector(`.${GlobalSel.autocompleteChosen}`)?.textContent).toBe("Ana Silva · 529.982.247-25")
     click(host.querySelector(`[aria-label="${t("components.ui.clear")}"]`))
     expect(sent).toEqual([{ event: "onClear", args: [] }])
   })
@@ -137,8 +139,8 @@ describe("the customer picker", () => {
       errorMessage: { key: "components.address.streetRequired" },
     }
     const host = draw(() => <CustomerPickerScreen scope={scope} send={send} />)
-    expect(host.querySelector(".autocomplete-clear")).toBeNull()
-    expect(host.querySelector(".field-error")?.textContent).toBe(t("components.address.streetRequired"))
+    expect(host.querySelector(`.${GlobalSel.autocompleteClear}`)).toBeNull()
+    expect(host.querySelector(`.${GlobalSel.fieldError}`)?.textContent).toBe(t("components.address.streetRequired"))
   })
 })
 
@@ -175,7 +177,7 @@ describe("the product picker", () => {
     const { send } = recorder<ProductPickerEvents>()
     const scope: ProductPickerState = { searched: "", options: [], enabled: false, selected: BONE }
     const host = draw(() => <ProductPickerScreen scope={scope} send={send} />)
-    expect(host.querySelector(".field-description")?.textContent).toContain("Osso Nó")
+    expect(host.querySelector(`.${GlobalSel.fieldDescription}`)?.textContent).toContain("Osso Nó")
     expect((host.querySelector("input[role=combobox]") as HTMLInputElement).readOnly).toBe(true)
   })
 })
@@ -200,7 +202,7 @@ describe("the address form", () => {
     expect(field(host, t("components.address.cep")).value).toBe("01310-100")
     expect(field(host, t("components.address.street")).value).toBe("Avenida Paulista")
     expect(field(host, t("components.address.complement", { length: "6", max: "80" })).value).toBe("apto 4")
-    expect(host.querySelector(".address-city")?.textContent).toBe("São Paulo/SP")
+    expect(host.querySelector(`.${ComponentSel.addressCity}`)?.textContent).toBe("São Paulo/SP")
   })
 
   test("sends each field as it is typed, and looks the CEP up on Enter", () => {
@@ -228,7 +230,7 @@ describe("the address form", () => {
       s.looking = true
     })
     flush()
-    expect(host.querySelector(".address-city")?.textContent).toBe(t("components.address.looking"))
+    expect(host.querySelector(`.${ComponentSel.addressCity}`)?.textContent).toBe(t("components.address.looking"))
     setScope((s) => {
       s.looking = false
       s.street = "Rua Augusta"
@@ -236,7 +238,7 @@ describe("the address form", () => {
     })
     flush()
     expect(field(host, t("components.address.street")).value).toBe("Rua Augusta")
-    expect(host.querySelector(".address-city")?.textContent).toBe("São Paulo/SP")
+    expect(host.querySelector(`.${ComponentSel.addressCity}`)?.textContent).toBe("São Paulo/SP")
   })
 
   test("marks what is wrong, in the reader's language", () => {
@@ -248,7 +250,7 @@ describe("the address form", () => {
       streetError: { key: "components.address.streetRequired" },
     }
     const host = draw(() => <AddressFormScreen scope={scope} send={send} />)
-    const errors = [...host.querySelectorAll(".field-error")].map((error) => error.textContent)
+    const errors = [...host.querySelectorAll(`.${GlobalSel.fieldError}`)].map((error) => error.textContent)
     expect(errors).toContain(t("components.address.cepNotFound"))
     expect(errors).toContain(t("components.address.streetRequired"))
   })

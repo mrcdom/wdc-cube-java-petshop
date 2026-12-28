@@ -5,7 +5,7 @@ import bridge, { type ViewProps } from "@root/bridge"
 import { TourEmitter, type TourState } from "@root/generated/contract/presenter/restricted/tour/TourScope"
 import { Button, DialogFrame } from "@root/components/ui"
 import { t, type MessageKey } from "@root/i18n"
-import "./tour.css"
+import Sel from "./tour-sel"
 
 /** Each page: its icon, its color and how many paragraphs it has (a, b). */
 const PAGES = [
@@ -31,17 +31,17 @@ export function TourScreen(props: { scope: TourState; send: TourEvents }): Eleme
       title={t("tour.title")}
       onClose={() => send.onClose()}
       footer={
-        <div class="tour-nav">
+        <div class={Sel.nav}>
           <Button disabled={page() <= 1} onClick={() => send.onPage(page() - 1)}>
             {t("tour.previous")}
           </Button>
-          <div class="tour-dots" role="tablist" aria-label={t("tour.pages")}>
+          <div class={Sel.dots} role="tablist" aria-label={t("tour.pages")}>
             <For each={Array.from({ length: count() }, (_, index) => index + 1)}>
               {(n) => (
                 <button
                   type="button"
                   role="tab"
-                  class={["tour-dot", n === page() && "tour-dot-current"]}
+                  class={[Sel.dot, n === page() && Sel.dotCurrent]}
                   aria-selected={n === page() ? "true" : "false"}
                   aria-label={t("tour.page", { page: String(n) })}
                   onClick={() => send.onPage(n)}
@@ -61,14 +61,14 @@ export function TourScreen(props: { scope: TourState; send: TourEvents }): Eleme
         </div>
       }
     >
-      <article class="tour-page">
-        <span class="tour-icon" style={{ background: current().color }} aria-hidden="true">
+      <article class={Sel.tourPage}>
+        <span class={Sel.tourIcon} style={{ background: current().color }} aria-hidden="true">
           {current().icon}
         </span>
-        <h2 class="tour-title">{text("title")}</h2>
+        <h2 class={Sel.title}>{text("title")}</h2>
         <p>{text("a")}</p>
         {current().paragraphs > 1 ? <p>{text("b")}</p> : null}
-        <p class="muted">{t("tour.pageOf", { page: String(page()), count: String(count()) })}</p>
+        <p class={Sel.textSecondary}>{t("tour.pageOf", { page: String(page()), count: String(count()) })}</p>
       </article>
     </DialogFrame>
   )

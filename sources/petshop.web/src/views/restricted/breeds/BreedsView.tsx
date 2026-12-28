@@ -7,7 +7,7 @@ import type { TaxonNode } from "@root/generated/contract/presenter/restricted/br
 import { Button, Card, Chart, CHART_COLORS, cssVar, Icon, PageHeader, type ChartOption } from "@root/components/ui"
 import { formatNumber } from "@root/format"
 import { LANGUAGE, t, tm } from "@root/i18n"
-import "./breeds.css"
+import Sel from "./breeds-sel"
 
 export type BreedsEvents = Pick<BreedsEmitter, "onFocusBreed" | "onFocusNode" | "onRetry">
 
@@ -51,12 +51,12 @@ function TaxonTree(props: { root: TaxonNode; selected: string; openPath: TaxonNo
         aria-selected={props.selected === id() ? "true" : "false"}
       >
         <div
-          class={["tree-row", props.selected === id() && "tree-row-on"]}
+          class={[Sel.treeRow, props.selected === id() && Sel.treeRowOn]}
           style={{ "padding-left": `${nodeProps.depth * 14 + 4}px` }}
         >
           <button
             type="button"
-            class="tree-twist"
+            class={Sel.treeTwist}
             tabindex={-1}
             aria-hidden="true"
             style={{ visibility: branch() ? "visible" : "hidden" }}
@@ -64,9 +64,9 @@ function TaxonTree(props: { root: TaxonNode; selected: string; openPath: TaxonNo
           >
             <Icon name={isOpen(id()) ? "chevron-down" : "chevron-right"} size={14} />
           </button>
-          <button type="button" class="tree-label" onClick={() => props.onPick(n())}>
+          <button type="button" class={Sel.treeLabel} onClick={() => props.onPick(n())}>
             <span>{nameOf(n())}</span>
-            <span class="tree-count">{formatNumber(n().pets)}</span>
+            <span class={Sel.treeCount}>{formatNumber(n().pets)}</span>
           </button>
         </div>
         <Show when={branch() && isOpen(id())}>
@@ -78,7 +78,7 @@ function TaxonTree(props: { root: TaxonNode; selected: string; openPath: TaxonNo
     )
   }
   return (
-    <ul class="tree" role="tree" aria-label={t("breeds.tree")}>
+    <ul class={Sel.tree} role="tree" aria-label={t("breeds.tree")}>
       <Node node={props.root} depth={0} />
     </ul>
   )
@@ -153,24 +153,24 @@ export function BreedsScreen(props: { scope: BreedsState; send: BreedsEvents }):
         ]
       : []
   return (
-    <div class="breeds">
+    <div>
       <PageHeader title={t("breeds.title")} subtitle={summary()} />
       <Show when={s.error}>
-        <p class="form-error" role="alert">
+        <p class={Sel.formError} role="alert">
           {tm(s.error?.message)}{" "}
           <Button size="sm" onClick={() => send.onRetry()}>
             {t("breeds.retry")}
           </Button>
         </p>
       </Show>
-      <Show when={s.tree} fallback={<p class="muted">{s.loading ? t("breeds.loading") : ""}</p>}>
+      <Show when={s.tree} fallback={<p class={Sel.textSecondary}>{s.loading ? t("breeds.loading") : ""}</p>}>
         {(tree) => (
-          <div class="breeds-layout">
-            <Card class="breeds-tree" title={t("breeds.tree")}>
+          <div class={Sel.layout}>
+            <Card class={Sel.breedsTree} title={t("breeds.tree")}>
               <TaxonTree root={tree()} selected={s.centerId ?? "root"} openPath={path()} onPick={pick} />
             </Card>
-            <Card class="breeds-chart">
-              <nav class="crumbs" aria-label={t("breeds.path")}>
+            <Card>
+              <nav class={Sel.crumbs} aria-label={t("breeds.path")}>
                 <For each={path()}>
                   {(node, index) => (
                     <>
@@ -179,7 +179,7 @@ export function BreedsScreen(props: { scope: BreedsState; send: BreedsEvents }):
                       </Show>
                       <button
                         type="button"
-                        class={["crumb", index() === path().length - 1 && "crumb-on"]}
+                        class={[Sel.crumb, index() === path().length - 1 && Sel.crumbOn]}
                         onClick={() => pick(node)}
                       >
                         {nameOf(node)}
@@ -198,11 +198,11 @@ export function BreedsScreen(props: { scope: BreedsState; send: BreedsEvents }):
                   if (node && node.id !== s.centerId) pick(node)
                 }}
               />
-              <p class="muted breeds-hint">{t("breeds.hint")}</p>
+              <p class={[Sel.textSecondary, Sel.hint]}>{t("breeds.hint")}</p>
             </Card>
-            <Card class="breeds-focus" title={s.focusName || t("breeds.focus")}>
-              <Show when={facts().length} fallback={<p class="muted">{t("breeds.pick")}</p>}>
-                <dl class="facts">
+            <Card class={Sel.focus} title={s.focusName || t("breeds.focus")}>
+              <Show when={facts().length} fallback={<p class={Sel.textSecondary}>{t("breeds.pick")}</p>}>
+                <dl class={Sel.facts}>
                   <For each={facts()}>
                     {([label, value]) => (
                       <>

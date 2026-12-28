@@ -10,6 +10,7 @@ import { count, dayMonth, drawnTree, methodLabel, money, nodeName, percent } fro
 import { categoryLabel, sizeLabel } from "@root/views/restricted/services/labels"
 import { t } from "@root/i18n"
 import { button, childViews, click, draw, recorder } from "./support"
+import ReportsSel from "@root/views/restricted/reports/reports-sel"
 
 const TREE: ChartNode = {
   id: "root",
@@ -91,8 +92,8 @@ describe("the reports' screen", () => {
     const host = draw(() => <TreeReportScreen scope={{ loading: false, ready: true, kind: "stock", tree: TREE }} send={send} />)
     expect(host.textContent).toContain(t("reports.captions.stock"))
     expect(host.textContent).toContain(money(10000))
-    expect(host.querySelector(".tree-table")?.textContent).toContain("Brinquedos")
-    expect(host.querySelector("svg.icicle")).not.toBeNull()
+    expect(host.querySelector(`.${ReportsSel.treeTable}`)?.textContent).toContain("Brinquedos")
+    expect(host.querySelector(`svg.${ReportsSel.icicle}`)).not.toBeNull()
   })
 
   test("the referrals' tab sums the network and lists who referred the most", () => {
@@ -107,6 +108,6 @@ describe("the reports' screen", () => {
     }
     expect(summaryOf(state)).toContain(count(3, "referrals"))
     const host = draw(() => <ReferralsReportScreen scope={state} send={recorder<ReferralsReportEvents>().send} />)
-    expect(host.querySelector(".report-top")?.textContent).toBe(`Ana Souza: ${count(2, "referrals")}`)
+    expect(host.querySelector(`.${ReportsSel.top}`)?.textContent).toBe(`Ana Souza: ${count(2, "referrals")}`)
   })
 })

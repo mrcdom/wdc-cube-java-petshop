@@ -1,0 +1,47 @@
+// Copyright (c) WeDoCode. MIT License (see LICENSE).
+
+// ---------- radio ----------
+
+.ps-radio {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  &__items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+  }
+
+  &__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+
+  &__control {
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border: 1.5px solid var(--ink-mute);
+    border-radius: 50%;
+    background: var(--surface);
+  }
+
+  &__control[data-checked] {
+    border-color: var(--brand-700);
+  }
+
+  &__dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--brand-700);
+  }
+
+  &__input:focus-visible + .ps-radio__control {
+    box-shadow: var(--focus);
+  }
+}

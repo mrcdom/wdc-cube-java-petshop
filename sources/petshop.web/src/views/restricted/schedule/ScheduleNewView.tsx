@@ -13,7 +13,7 @@ import { type Draw, drawView } from "../../draw"
 import { kindLabel, sizeCodeLabel } from "../pets/labels"
 import { formatMinutes } from "../services/labels"
 import { isoOf, longDateLabel, rangeLabel, teamLabel } from "./labels"
-import "./schedule.css"
+import Sel from "./schedule-sel"
 
 export type ScheduleNewEvents = Pick<
   ScheduleNewEmitter,
@@ -87,9 +87,9 @@ export function ScheduleNewScreen(props: { scope: ScheduleNewState; send: Schedu
   const tooLong = () => notes().length > NOTES_MAX
   return (
     <DialogFrame title={t("schedule.new.title")} size="lg" onClose={() => send.onClose()}>
-      <div class="wizard">
-        <nav class="wizard-steps" aria-label={t("schedule.new.stepsAria")}>
-          <span class="field-label">{t("schedule.new.youAreAt")}</span>
+      <div class={Sel.wizard}>
+        <nav class={Sel.wizardSteps} aria-label={t("schedule.new.stepsAria")}>
+          <span class={Sel.fieldLabel}>{t("schedule.new.youAreAt")}</span>
           <ol>
             <For each={STEPS}>
               {(key, index) => {
@@ -98,12 +98,12 @@ export function ScheduleNewScreen(props: { scope: ScheduleNewState; send: Schedu
                   <li>
                     <button
                       type="button"
-                      class={["wizard-step", n() === step() && "wizard-step-on", n() < step() && "wizard-step-done"]}
+                      class={[Sel.wizardStep, n() === step() && Sel.wizardStepOn, n() < step() && Sel.wizardStepDone]}
                       disabled={n() > reachable()}
                       aria-current={n() === step() ? "step" : undefined}
                       onClick={() => send.onStep(n())}
                     >
-                      <span class="wizard-mark">{n() < step() ? "✓" : n()}</span>
+                      <span class={Sel.wizardMark}>{n() < step() ? "✓" : n()}</span>
                       {t(`schedule.new.steps.${key}`)}
                     </button>
                   </li>
@@ -112,35 +112,35 @@ export function ScheduleNewScreen(props: { scope: ScheduleNewState; send: Schedu
             </For>
           </ol>
         </nav>
-        <div class="wizard-body stack">
+        <div class={[Sel.wizardBody, Sel.flexCol, Sel.gap12]}>
           <Show when={s.error}>
-            <p class="form-error" role="alert">
+            <p class={Sel.formError} role="alert">
               {tm(s.error)}
             </p>
           </Show>
           <Show when={step() === 1}>
-            <h3 class="wizard-title">{t("schedule.new.whoCustomer")}</h3>
+            <h3 class={Sel.wizardTitle}>{t("schedule.new.whoCustomer")}</h3>
             {props.draw(s.customerPickerViewId)}
           </Show>
           <Show when={step() === 2}>
-            <h3 class="wizard-title">{t("schedule.new.whichPet")}</h3>
-            <Show when={!s.loadingPets} fallback={<p class="muted">{t("schedule.new.loadingPets")}</p>}>
-              <Show when={s.pets?.length} fallback={<p class="muted">{t("schedule.new.noPets")}</p>}>
-                <div class="pet-choices" role="radiogroup" aria-label={t("schedule.new.pet")}>
+            <h3 class={Sel.wizardTitle}>{t("schedule.new.whichPet")}</h3>
+            <Show when={!s.loadingPets} fallback={<p class={Sel.textSecondary}>{t("schedule.new.loadingPets")}</p>}>
+              <Show when={s.pets?.length} fallback={<p class={Sel.textSecondary}>{t("schedule.new.noPets")}</p>}>
+                <div class={Sel.petChoices} role="radiogroup" aria-label={t("schedule.new.pet")}>
                   <For each={s.pets ?? []}>
                     {(pet) => (
                       <button
                         type="button"
                         role="radio"
                         aria-checked={pet.id === s.pet ? "true" : "false"}
-                        class={["pet-choice", pet.id === s.pet && "pet-choice-on"]}
+                        class={[Sel.petChoice, pet.id === s.pet && Sel.petChoiceOn]}
                         onClick={() => send.onPickPet(pet.id ?? 0)}
                       >
                         <img src={bridge.downloadUrl(pet.picture) ?? ""} alt="" />
                         <strong>
                           {pet.name} {pet.sex === "F" ? "♀" : "♂"}
                         </strong>
-                        <span class="muted">{[kindLabel(pet), sizeCodeLabel(pet.size)].filter(Boolean).join(" · ")}</span>
+                        <span class={Sel.textSecondary}>{[kindLabel(pet), sizeCodeLabel(pet.size)].filter(Boolean).join(" · ")}</span>
                       </button>
                     )}
                   </For>
@@ -149,8 +149,8 @@ export function ScheduleNewScreen(props: { scope: ScheduleNewState; send: Schedu
             </Show>
           </Show>
           <Show when={step() === 3}>
-            <h3 class="wizard-title">{t("schedule.new.whichServices")}</h3>
-            <div class="service-choices">
+            <h3 class={Sel.wizardTitle}>{t("schedule.new.whichServices")}</h3>
+            <div class={Sel.serviceChoices}>
               <For each={s.serviceChoices ?? []}>
                 {(choice) => (
                   <Checkbox
@@ -162,15 +162,15 @@ export function ScheduleNewScreen(props: { scope: ScheduleNewState; send: Schedu
               </For>
             </div>
             <Show when={s.mixedTeams?.length}>
-              <p class="form-error" role="alert">
+              <p class={Sel.formError} role="alert">
                 {t("schedule.new.oneTeam", { teams: (s.mixedTeams ?? []).map(teamLabel).join(t("schedule.team.and")) })}
               </p>
             </Show>
             <strong>{servicesSummaryOf(s)}</strong>
           </Show>
           <Show when={step() === 4}>
-            <h3 class="wizard-title">{t("schedule.new.when")}</h3>
-            <div class="row slot-filters">
+            <h3 class={Sel.wizardTitle}>{t("schedule.new.when")}</h3>
+            <div class={[Sel.flexItemsCenter, Sel.gap8, Sel.slotFilters]}>
               <DateField
                 label={t("schedule.new.date")}
                 value={s.date ?? ""}
@@ -187,7 +187,7 @@ export function ScheduleNewScreen(props: { scope: ScheduleNewState; send: Schedu
                 onChange={(value) => send.onPickProfessional(value === ALL ? 0 : Number(value))}
               />
               <TextField
-                class="slot-from"
+                class={Sel.slotFrom}
                 label={t("schedule.new.from")}
                 placeholder={t("schedule.new.fromPlaceholder")}
                 value={fromTime()}
@@ -197,24 +197,24 @@ export function ScheduleNewScreen(props: { scope: ScheduleNewState; send: Schedu
                 }}
               />
             </div>
-            <span class="muted">{s.date ? longDateLabel(s.date) : ""}</span>
+            <span class={Sel.textSecondary}>{s.date ? longDateLabel(s.date) : ""}</span>
             <Show when={s.slotsNote}>
-              <p class="notice">{tm(s.slotsNote)}</p>
+              <p class={Sel.notice}>{tm(s.slotsNote)}</p>
             </Show>
-            <Show when={!s.slotsLoading} fallback={<p class="muted">{t("schedule.new.searchingSlots")}</p>}>
-              <div class="slot-groups">
+            <Show when={!s.slotsLoading} fallback={<p class={Sel.textSecondary}>{t("schedule.new.searchingSlots")}</p>}>
+              <div class={Sel.slotGroups}>
                 <For each={s.slotGroups ?? []}>
                   {(group) => (
-                    <div class="slot-group">
-                      <div class="field-label">
+                    <div>
+                      <div class={Sel.fieldLabel}>
                         {group.professionalName} · {t("schedule.new.slots", { count: String(group.starts?.length ?? 0) })}
                       </div>
-                      <div class="slots">
+                      <div class={Sel.slots}>
                         <For each={group.starts ?? []}>
                           {(start) => (
                             <button
                               type="button"
-                              class={["slot", start === s.start && group.professionalId === s.professional && "slot-on"]}
+                              class={[Sel.slot, start === s.start && group.professionalId === s.professional && Sel.slotOn]}
                               onClick={() => send.onPickSlot(group.professionalId ?? 0, start)}
                             >
                               {start.slice(11, 16)}
@@ -229,8 +229,8 @@ export function ScheduleNewScreen(props: { scope: ScheduleNewState; send: Schedu
             </Show>
           </Show>
           <Show when={step() === 5}>
-            <h3 class="wizard-title">{t("schedule.new.review")}</h3>
-            <dl class="summary-rows">
+            <h3 class={Sel.wizardTitle}>{t("schedule.new.review")}</h3>
+            <dl class={Sel.summaryRows}>
               <For each={summaryRowsOf(s)}>
                 {([label, value]) => (
                   <>
@@ -252,9 +252,9 @@ export function ScheduleNewScreen(props: { scope: ScheduleNewState; send: Schedu
               error={tooLong() ? t("schedule.new.tooLong") : undefined}
             />
           </Show>
-          <div class="form-actions wizard-actions">
+          <div class={[Sel.formActions, Sel.wizardActions]}>
             <Button onClick={() => send.onClose()}>{t("schedule.new.cancel")}</Button>
-            <div class="spacer" />
+            <div class={Sel.flex1} />
             <Show when={step() > 1}>
               <Button icon="chevron-left" onClick={() => send.onStep(step() - 1)}>
                 {t("schedule.new.back")}

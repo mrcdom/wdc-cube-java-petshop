@@ -10,6 +10,7 @@ import {
 import { SectionScreen } from "@root/views/restricted/SectionView"
 import { t } from "@root/i18n"
 import { button, childViews, click, draw, recorder } from "./support"
+import RestrictedSel from "@root/views/restricted/restricted-sel"
 
 const ANA: RestrictedState = {
   userName: "Ana Ribeiro",
@@ -30,10 +31,10 @@ describe("the store's shell", () => {
   test("says who is signed in, with their profile, and shows the unit worked in", () => {
     const { send } = recorder<RestrictedEvents>()
     const host = draw(() => <RestrictedScreen scope={ANA} send={send} draw={childViews().draw} />)
-    expect(host.querySelector(".topbar-user-label")?.textContent).toBe(`Ana Ribeiro · ${t("profiles.manager")}`)
-    expect(host.querySelector(".avatar")?.textContent).toBe("AR")
-    expect((host.querySelector(".avatar") as HTMLElement).style.background).toContain("200")
-    expect(host.querySelector(".topbar-unit")?.textContent).toContain("Curitiba (PR)")
+    expect(host.querySelector(`.${RestrictedSel.topbarUserLabel}`)?.textContent).toBe(`Ana Ribeiro · ${t("profiles.manager")}`)
+    expect(host.querySelector(`.${RestrictedSel.avatar}`)?.textContent).toBe("AR")
+    expect((host.querySelector(`.${RestrictedSel.avatar}`) as HTMLElement).style.background).toContain("200")
+    expect(host.querySelector(`.${RestrictedSel.topbarUnit}`)?.textContent).toContain("Curitiba (PR)")
   })
 
   test("draws one item per section of the menu, and the section's screen in its body", () => {
@@ -57,7 +58,7 @@ describe("the store's shell", () => {
     const { send, sent } = recorder<RestrictedEvents>()
     const children = childViews()
     const host = draw(() => <RestrictedScreen scope={scope} send={send} draw={children.draw} />)
-    const toggle = host.querySelector(".topbar-menu") as HTMLButtonElement
+    const toggle = host.querySelector(`.${RestrictedSel.topbarMenu}`) as HTMLButtonElement
     expect(toggle.getAttribute("aria-label")).toBe(t("shell.collapseMenu"))
     click(toggle)
     expect(sent).toEqual([{ event: "onToggleMenu", args: [] }])
@@ -66,7 +67,7 @@ describe("the store's shell", () => {
       s.menuExpanded = false
     })
     flush()
-    expect(host.querySelector(".shell")?.classList.contains("shell-collapsed")).toBe(true)
+    expect(host.querySelector(`.${RestrictedSel.shell}`)?.classList.contains(RestrictedSel.shellCollapsed)).toBe(true)
     expect(toggle.getAttribute("aria-label")).toBe(t("shell.expandMenu"))
   })
 
@@ -82,7 +83,7 @@ describe("the store's shell", () => {
     const { send } = recorder<RestrictedEvents>()
     const scope = { ...ANA, units: [{ id: 1, label: "São Paulo (SP)" }], unitId: 1 }
     const host = draw(() => <RestrictedScreen scope={scope} send={send} draw={childViews().draw} />)
-    expect((host.querySelector(".topbar-unit button") as HTMLButtonElement).disabled).toBe(true)
+    expect((host.querySelector(`.${RestrictedSel.topbarUnit} button`) as HTMLButtonElement).disabled).toBe(true)
   })
 })
 

@@ -4,6 +4,7 @@ import { type CampaignEditorEvents, CampaignEditorScreen, previewHtml } from "@r
 import { describeAudience, statusLabel } from "@root/views/restricted/campaigns/labels"
 import { t } from "@root/i18n"
 import { button, click, draw, field, recorder, type } from "./support"
+import CampaignsSel from "@root/views/restricted/campaigns/campaigns-sel"
 
 describe("the campaigns' words", () => {
   test("word an audience and a status", () => {
@@ -34,7 +35,7 @@ describe("the campaigns' list", () => {
     ))
     expect(host.textContent).toContain(t("campaigns.list.pendingAudience"))
     expect(host.textContent).toContain(t("campaigns.status.sent"))
-    click(host.querySelector(".campaign-card"))
+    click(host.querySelector(`.${CampaignsSel.campaignsCard}`))
     click(button(host, t("campaigns.list.newCampaign")))
     expect(sent).toEqual([
       { event: "onOpen", args: [3] },
@@ -85,7 +86,7 @@ describe("the campaign's editor", () => {
     ))
     const dialog = document.querySelector("[role=dialog]") as HTMLElement
     expect(dialog.textContent).toContain(t("campaigns.editor.audienceTotal", { count: "2", total: "2" }))
-    click(dialog.querySelector(".test-check"))
+    click(dialog.querySelector(`.${CampaignsSel.testCheck}`))
     click(button(dialog, t("campaigns.editor.calculate")))
     expect(sent).toEqual([
       { event: "onToggleTest", args: [5] },

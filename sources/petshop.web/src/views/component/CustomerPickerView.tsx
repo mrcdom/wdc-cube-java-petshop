@@ -22,7 +22,7 @@ export function CustomerPickerScreen(props: { scope: CustomerPickerState; send: 
   const s = props.scope
   return (
     <Autocomplete
-      class="customer-picker"
+     
       label={tm(s.caption)}
       placeholder={tm(s.placeholder)}
       selectedLabel={s.selected ? customerLabel(s.selected) : undefined}

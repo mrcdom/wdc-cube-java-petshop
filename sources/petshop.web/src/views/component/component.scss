@@ -1,0 +1,9 @@
+// The components several screens host (ported from the TypeScript pet shop's shared.css).
+
+.ps-component {
+  &__address-city {
+    display: flex;
+    align-items: flex-end;
+    padding-bottom: 8px;
+  }
+}

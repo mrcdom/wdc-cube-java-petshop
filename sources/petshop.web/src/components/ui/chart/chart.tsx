@@ -5,8 +5,10 @@
  * chart (or loads a map). Here live the light pieces — colors, theme tokens and the types —, which do not pull
  * ECharts into the main bundle.
  */
+import type { JSX } from '@solidjs/web';
 import type { EChartsCoreOption } from 'echarts/core';
 import { lazy, Loading, type Element } from 'solid-js';
+import Sel from '@root/global-sel';
 
 export type ChartOption = EChartsCoreOption;
 
@@ -21,7 +23,7 @@ export function cssVar(name: string): string {
 export type ChartProps = {
   option: ChartOption;
   height?: number | string;
-  class?: string;
+  class?: JSX.ClassValue;
   ariaLabel?: string;
   /** Click on a point/slice (ECharts data). */
   onClick?: (params: { name: string; dataIndex: number; data: unknown }) => void;
@@ -33,7 +35,7 @@ const ChartImpl = lazy(() => import('./chart-impl'));
 export function Chart(props: ChartProps): Element {
   const height = () => (typeof props.height === 'number' ? `${props.height}px` : (props.height ?? '280px'));
   return (
-    <Loading fallback={<div class={['chart', 'lazy-loading', props.class]} style={{ height: height() }} aria-busy="true" />}>
+    <Loading fallback={<div class={[Sel.chart, Sel.lazyLoading, props.class]} style={{ height: height() }} aria-busy="true" />}>
       <ChartImpl {...props} />
     </Loading>
   );

@@ -1,0 +1,309 @@
+// The products' list, its panel and search box, the record and the import.
+
+// tag cloud
+
+.ps-products {
+  &__tag-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+  }
+
+  &__tag {
+    padding: 1px 4px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--brand-700);
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  &__tag:hover {
+    background: var(--brand-50);
+  }
+
+  &__tag--on {
+    background: var(--brand-700);
+    color: var(--on-fill);
+  }
+
+  &__tag--on:hover {
+    background: var(--brand-800);
+  }
+
+  // after a space (part of the button's name)
+
+  &__tag-count {
+    margin-left: 0;
+    font-size: 0.72em;
+    color: var(--ink-mute);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__tag--on .ps-products__tag-count {
+    color: inherit;
+    opacity: 0.8;
+  }
+
+  // no product under the other filters: greyed out (still removable when chosen)
+
+  &__tag--empty {
+    color: var(--ink-mute);
+    opacity: 0.55;
+  }
+
+  &__tag:disabled {
+    cursor: default;
+  }
+
+  &__tag:disabled:hover {
+    background: none;
+  }
+
+  // advanced filters and chips
+
+  &__advanced {
+    margin-bottom: 10px;
+  }
+
+  &__advanced-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 0;
+    border: 0;
+    background: none;
+    color: var(--info);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  &__advanced-trigger[data-expanded] .ps-icon {
+    transform: rotate(90deg);
+  }
+
+  &__advanced-content {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 24px;
+    padding: 12px 0 4px;
+  }
+
+  &__advanced-price {
+    width: 320px;
+  }
+
+  &__price-buckets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  &__price-bucket {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 4px 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: inherit;
+    font: inherit;
+    font-size: 0.9em;
+    cursor: pointer;
+  }
+
+  &__price-bucket:hover:not(:disabled) {
+    background: var(--brand-50);
+  }
+
+  &__price-bucket--on,
+  &__price-bucket--on:hover:not(:disabled) {
+    border-color: var(--brand-700);
+    background: var(--brand-700);
+    color: var(--on-fill);
+  }
+
+  &__price-bucket:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  &__price-bucket-count {
+    font-size: 0.85em;
+    color: var(--ink-mute);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__price-bucket--on .ps-products__price-bucket-count {
+    color: inherit;
+    opacity: 0.85;
+  }
+}
+
+.ps-products {
+  &__thumb {
+    width: 30px;
+    height: 30px;
+    object-fit: cover;
+    border-radius: 4px;
+  }
+
+  &__page-size .ps-select__trigger {
+    min-width: 140px;
+  }
+}
+
+// the search box and its suggestions
+
+.ps-products {
+  &__search-box {
+    position: relative;
+  }
+
+  &__search-list {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    min-width: 100%;
+    width: max-content;
+    max-width: min(560px, 90vw);
+    max-height: 340px;
+    margin: 0;
+    padding: 4px;
+    overflow-y: auto;
+    list-style: none;
+  }
+
+  &__search-list[hidden] {
+    display: none;
+  }
+
+  &__search-option {
+    gap: 16px;
+  }
+
+  &__search-option--active {
+    background: var(--brand-50);
+  }
+
+  &__search-value {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__search-meta {
+    display: inline-flex;
+    flex: none;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 0.82em;
+    color: var(--ink-mute);
+  }
+
+  &__search-kind {
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+
+  &__search-count {
+    font-variant-numeric: tabular-nums;
+  }
+
+  // record
+
+  &__head {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  &__head-text {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  &__head-text .ps-page__title,
+  &__head-text .ps-page__subtitle {
+    margin: 0;
+  }
+
+  &__photo {
+    width: 84px;
+    height: 84px;
+    object-fit: cover;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background: var(--surface);
+  }
+
+  &__margin {
+    display: flex;
+    align-items: center;
+    height: var(--control-h);
+    font-weight: 650;
+  }
+
+  &__active {
+    justify-content: flex-end;
+    padding-bottom: 8px;
+  }
+
+  &__form-actions {
+    margin-top: 16px;
+  }
+
+  &__loading {
+    opacity: 0.6;
+  }
+
+  // import
+
+  &__import-columns {
+    border-collapse: collapse;
+    width: 100%;
+  }
+
+  &__import-columns th,
+  &__import-columns td {
+    padding: 4px 8px;
+    border-bottom: 1px solid var(--line-soft);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  &__import-columns th {
+    width: 140px;
+    white-space: nowrap;
+  }
+
+  &__import-progress {
+    padding: 20px 0;
+  }
+
+  &__import-summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: var(--ok);
+    font-weight: 650;
+  }
+
+  &__import-errors ul {
+    margin: 4px 0 0;
+    padding-left: 18px;
+    max-height: 240px;
+    overflow: auto;
+    color: var(--danger);
+  }
+}

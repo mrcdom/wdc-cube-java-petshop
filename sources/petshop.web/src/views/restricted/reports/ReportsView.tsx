@@ -6,7 +6,7 @@ import { PageHeader, TabBar } from "@root/components/ui"
 import { t } from "@root/i18n"
 import { type Draw, drawView } from "../../draw"
 import { tabLabel } from "./labels"
-import "./reports.css"
+import Sel from "./reports-sel"
 
 export type ReportsEvents = Pick<ReportsEmitter, "onSelectTab">
 
@@ -16,9 +16,9 @@ export const TABS = ["sales", "units", "services", "pets", "catalog", "top", "st
 export function ReportsScreen(props: { scope: ReportsState; send: ReportsEvents; draw: Draw }): Element {
   const s = props.scope
   return (
-    <div class="reports">
+    <div class={Sel.reports}>
       <PageHeader title={t("reports.title")} subtitle={s.unitName}>
-        <div class="reports-period">{props.draw(s.periodPickerViewId)}</div>
+        <div class={Sel.period}>{props.draw(s.periodPickerViewId)}</div>
       </PageHeader>
       <TabBar
         ariaLabel={t("reports.title")}
@@ -26,7 +26,7 @@ export function ReportsScreen(props: { scope: ReportsState; send: ReportsEvents;
         value={s.tab ?? "sales"}
         onChange={(tab) => props.send.onSelectTab(tab)}
       />
-      <div class="reports-body">{props.draw(s.bodyViewId)}</div>
+      <div class={Sel.body}>{props.draw(s.bodyViewId)}</div>
     </div>
   )
 }

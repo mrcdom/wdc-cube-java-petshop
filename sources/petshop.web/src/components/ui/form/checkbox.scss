@@ -1,0 +1,48 @@
+// Copyright (c) WeDoCode. MIT License (see LICENSE).
+
+// ---------- checkbox ----------
+
+.ps-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+
+  &__control {
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border: 1.5px solid var(--ink-mute);
+    border-radius: 4px;
+    background: var(--surface);
+    color: var(--on-fill);
+  }
+
+  // The check centred in the box: the indicator a grid with no line box of its own (an inline drawing in a block takes
+  // the line's height, taller than the box, and sits on its baseline, low and past the bottom edge).
+
+  &__indicator {
+    display: grid;
+    place-items: center;
+    line-height: 0;
+  }
+
+  &__indicator .ps-icon {
+    display: block;
+  }
+
+  &__control[data-checked] {
+    border-color: var(--brand-700);
+    background: var(--brand-700);
+  }
+
+  &__input:focus-visible + .ps-checkbox__control {
+    box-shadow: var(--focus);
+  }
+
+  &[data-disabled] {
+    opacity: 0.55;
+    cursor: default;
+  }
+}

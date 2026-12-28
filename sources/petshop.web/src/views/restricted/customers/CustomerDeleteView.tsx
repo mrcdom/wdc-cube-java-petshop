@@ -8,6 +8,7 @@ import {
 } from "@root/generated/contract/presenter/restricted/customers/detail/delete/CustomerDeleteScope"
 import { Button, DialogFrame } from "@root/components/ui"
 import { t, tm } from "@root/i18n"
+import Sel from "./customers-sel"
 
 export type CustomerDeleteEvents = Pick<CustomerDeleteEmitter, "onConfirm" | "onClose">
 
@@ -21,7 +22,7 @@ export function CustomerDeleteScreen(props: { scope: CustomerDeleteState; send: 
       role="alertdialog"
       onClose={() => send.onClose()}
       footer={
-        <div class="form-actions">
+        <div class={Sel.formActions}>
           <Button onClick={() => send.onClose()}>{t("common.cancel")}</Button>
           <Button variant="danger" disabled={!s.allowed} onClick={() => send.onConfirm()}>
             {t("customers.delete.confirm")}
@@ -29,12 +30,12 @@ export function CustomerDeleteScreen(props: { scope: CustomerDeleteState; send: 
         </div>
       }
     >
-      <div class="stack">
-        <Show when={s.allowed} fallback={<p class="muted">{t("customers.delete.notAllowed")}</p>}>
+      <div class={[Sel.flexCol, Sel.gap12]}>
+        <Show when={s.allowed} fallback={<p class={Sel.textSecondary}>{t("customers.delete.notAllowed")}</p>}>
           <p>{s.question ? tm(s.question) : t("customers.loading")}</p>
         </Show>
         <Show when={s.error}>
-          <p class="form-error" role="alert">
+          <p class={Sel.formError} role="alert">
             {tm(s.error?.message)}
           </p>
         </Show>

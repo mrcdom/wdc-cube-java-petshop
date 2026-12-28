@@ -5,6 +5,7 @@ import { AlertEmitter, type AlertState } from "@root/generated/contract/br/com/w
 import { ConfirmEmitter, type ConfirmState } from "@root/generated/contract/br/com/wdc/framework/cube/ConfirmScope"
 import { Button, DialogFrame } from "@root/components/ui"
 import { t, tm } from "@root/i18n"
+import Sel from "@root/global-sel"
 
 export type ConfirmEvents = Pick<ConfirmEmitter, "onYes" | "onNo">
 export type AlertEvents = Pick<AlertEmitter, "onClose">
@@ -36,6 +37,8 @@ export function toneOf(severity: string | undefined): "danger" | "warn" | "ok" |
   return value === "error" ? "danger" : value === "warning" ? "warn" : value === "success" ? "ok" : "info"
 }
 
+const TONES = { danger: Sel.textDanger, warn: Sel.textWarn, ok: Sel.textOk, info: Sel.textInfo } as const
+
 export function AlertScreen(props: { scope: AlertState; send: AlertEvents }): Element {
   return (
     <DialogFrame
@@ -49,7 +52,7 @@ export function AlertScreen(props: { scope: AlertState; send: AlertEvents }): El
         </Button>
       }
     >
-      <p class={["alert-message", `tone-${toneOf(props.scope.severity)}`]}>{tm(props.scope.message)}</p>
+      <p class={TONES[toneOf(props.scope.severity)]}>{tm(props.scope.message)}</p>
     </DialogFrame>
   )
 }

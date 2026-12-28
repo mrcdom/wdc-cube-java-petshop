@@ -12,7 +12,7 @@ import { formatDate, formatMoney } from "@root/format"
 import { t, tm } from "@root/i18n"
 import { type Draw, drawView } from "../../draw"
 import { ORDER_TONES, orderNumber, orderStatusLabel } from "./labels"
-import "./suppliers.css"
+import Sel from "./suppliers-sel"
 
 export type SupplierOrderEvents = Pick<
   SupplierOrderEmitter,
@@ -45,7 +45,7 @@ export function SupplierOrderScreen(props: { scope: SupplierOrderState; send: Su
       cell: (i) => (
         <Show when={s.editable} fallback={i.quantity}>
           <input
-            class="input qty-input"
+            class={[Sel.input, Sel.qtyInput]}
             type="number"
             min="0"
             aria-label={t("suppliers.order.quantityOf", { name: i.productName ?? "" })}
@@ -64,7 +64,7 @@ export function SupplierOrderScreen(props: { scope: SupplierOrderState; send: Su
         <Show when={s.editable}>
           <button
             type="button"
-            class="icon-btn"
+            class={Sel.iconBtn}
             aria-label={t("suppliers.order.remove", { name: i.productName ?? "" })}
             onClick={() => send.onRemoveItem(i.productId ?? 0)}
           >
@@ -80,19 +80,19 @@ export function SupplierOrderScreen(props: { scope: SupplierOrderState; send: Su
       size="lg"
       onClose={() => send.onClose()}
     >
-      <div class="stack">
-        <div class="row">
+      <div class={[Sel.flexCol, Sel.gap12]}>
+        <div class={[Sel.flexItemsCenter, Sel.gap8]}>
           <strong>{isNew() ? t("suppliers.order.newOrder") : orderNumber(s.order)}</strong>
           <Badge tone={ORDER_TONES[s.status ?? ""] ?? "neutral"}>
             {isNew() ? t("suppliers.order.unsavedDraft") : orderStatusLabel(s.status)}
           </Badge>
-          <span class="muted">{[s.supplierName, s.unitName, formatDate(s.createdAt)].filter(Boolean).join(" · ")}</span>
+          <span class={Sel.textSecondary}>{[s.supplierName, s.unitName, formatDate(s.createdAt)].filter(Boolean).join(" · ")}</span>
         </div>
         <Show when={s.editable}>
-          <div class="order-add">
-            <div class="order-add-picker">{props.draw(s.pickerViewId)}</div>
+          <div class={Sel.orderAdd}>
+            <div class={Sel.orderAddPicker}>{props.draw(s.pickerViewId)}</div>
             <TextField
-              class="order-add-qty"
+              class={Sel.orderAddQty}
               label={t("suppliers.order.quantity")}
               value={quantity()}
               onInput={(value) => {
@@ -107,7 +107,7 @@ export function SupplierOrderScreen(props: { scope: SupplierOrderState; send: Su
           </div>
         </Show>
         <DataGrid
-          class="order-grid"
+          class={Sel.orderGrid}
           ariaLabel={t("suppliers.order.itemsGrid")}
           columns={columns()}
           rows={items()}
@@ -116,15 +116,15 @@ export function SupplierOrderScreen(props: { scope: SupplierOrderState; send: Su
           empty={t("suppliers.order.noItems")}
         />
         <Show when={s.notice}>
-          <p class="notice" role="status">
+          <p class={Sel.notice} role="status">
             {tm(s.notice)}
           </p>
         </Show>
-        <div class="form-actions">
-          <span class="order-total">
+        <div class={Sel.formActions}>
+          <span class={Sel.orderTotal}>
             {t("suppliers.order.units", { count: String(units()) })} · {formatMoney(total())}
           </span>
-          <div class="spacer" />
+          <div class={Sel.flex1} />
           <Button onClick={() => send.onClose()}>{t("suppliers.order.close")}</Button>
           <Show when={s.status === "DRAFT"}>
             <Button disabled={!s.canSave} onClick={() => send.onSave()}>

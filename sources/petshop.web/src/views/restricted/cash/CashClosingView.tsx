@@ -11,7 +11,7 @@ import { formatMoney } from "@root/format"
 import { LANGUAGE, t, tm } from "@root/i18n"
 import { methodLabel } from "../sales/labels"
 import { differenceClass, differenceLabel } from "./labels"
-import "./cash.css"
+import Sel from "./cash-sel"
 
 export type CashClosingEvents = Pick<
   CashClosingEmitter,
@@ -62,20 +62,20 @@ export function CashClosingScreen(props: { scope: CashClosingState; send: CashCl
   ]
   return (
     <DialogFrame title={t("cash.closing.title")} size="md" onClose={() => send.onClose()}>
-      <div class="stack closing">
-        <ol class="hsteps" aria-label={t("cash.closing.stepsLabel")}>
+      <div class={[Sel.flexCol, Sel.gap12]}>
+        <ol class={Sel.hsteps} aria-label={t("cash.closing.stepsLabel")}>
           <For each={captions()}>
             {(caption, index) => {
               const n = () => index() + 1
               return (
-                <li class={["hstep", n() < step() && "hstep-done", n() === step() && "hstep-current"]}>
+                <li class={[Sel.hstep, n() < step() && Sel.hstepDone, n() === step() && Sel.hstepCurrent]}>
                   <button
                     type="button"
                     disabled={s.loading || n() > step()}
                     aria-current={n() === step() ? "step" : undefined}
                     onClick={() => send.onGoStep(n())}
                   >
-                    <span class="hstep-mark">{n() < step() ? "✓" : n()}</span>
+                    <span class={Sel.hstepMark}>{n() < step() ? "✓" : n()}</span>
                     {caption}
                   </button>
                 </li>
@@ -84,22 +84,22 @@ export function CashClosingScreen(props: { scope: CashClosingState; send: CashCl
           </For>
         </ol>
         <Show when={s.error}>
-          <p class="form-error" role="alert">
+          <p class={Sel.formError} role="alert">
             {tm(s.error)}
           </p>
         </Show>
         <Show when={s.loading}>
-          <p class="muted">{t("cash.closing.loading")}</p>
+          <p class={Sel.textSecondary}>{t("cash.closing.loading")}</p>
         </Show>
         <Show when={!s.loading && !s.error}>
           <Show when={step() === 1}>
-            <div class="closing-count">
+            <div class={Sel.closingCount}>
               <For each={s.denominations ?? []}>
                 {(cents, index) => (
-                  <label class={["closing-coin", cents <= 100 && "closing-is-coin"]}>
-                    <span class="closing-coin-label">{denominationLabel(cents)}</span>
+                  <label class={[Sel.closingCoin, cents <= 100 && Sel.closingIsCoin]}>
+                    <span class={Sel.closingCoinLabel}>{denominationLabel(cents)}</span>
                     <input
-                      class="input"
+                      class={Sel.input}
                       type="number"
                       min={0}
                       step={1}
@@ -107,36 +107,36 @@ export function CashClosingScreen(props: { scope: CashClosingState; send: CashCl
                       value={(s.counts ?? [])[index()] ?? 0}
                       onInput={(event) => send.onCount(index(), event.currentTarget.value)}
                     />
-                    <span class="closing-sub">{formatMoney(cents * ((s.counts ?? [])[index()] ?? 0))}</span>
+                    <span class={Sel.closingSub}>{formatMoney(cents * ((s.counts ?? [])[index()] ?? 0))}</span>
                   </label>
                 )}
               </For>
             </div>
-            <div class="row">
+            <div class={[Sel.flexItemsCenter, Sel.gap8]}>
               <Button size="sm" variant="ghost" onClick={() => send.onClear()}>
                 {t("cash.closing.clear")}
               </Button>
-              <div class="spacer" />
+              <div class={Sel.flex1} />
               <span>
                 {t("cash.closing.countedPrefix")} <strong>{formatMoney(s.counted)}</strong>
               </span>
             </div>
           </Show>
           <Show when={step() === 2}>
-            <dl class="value-list">
+            <dl class={Sel.valueList}>
               <For each={checkLines()}>
                 {([label, value], index) => (
                   <>
-                    <dt class={index() >= 4 ? "value-strong" : undefined}>{label}</dt>
-                    <dd class={index() >= 4 ? "value-strong" : undefined}>{value}</dd>
+                    <dt class={index() >= 4 ? Sel.valueStrong : undefined}>{label}</dt>
+                    <dd class={index() >= 4 ? Sel.valueStrong : undefined}>{value}</dd>
                   </>
                 )}
               </For>
             </dl>
             <Show when={(s.methods ?? []).length}>
-              <details class="closing-methods">
+              <details class={Sel.closingMethods}>
                 <summary>{t("cash.closing.otherMethods")}</summary>
-                <dl class="value-list">
+                <dl class={Sel.valueList}>
                   <For each={s.methods ?? []}>
                     {(line) => (
                       <>
@@ -150,7 +150,7 @@ export function CashClosingScreen(props: { scope: CashClosingState; send: CashCl
             </Show>
           </Show>
           <Show when={step() === 3}>
-            <div class={["closing-diff", difference() === 0 ? "closing-diff-ok" : "closing-diff-bad"]}>
+            <div class={[Sel.closingDiff, difference() === 0 ? Sel.closingDiffOk : Sel.closingDiffBad]}>
               <strong>{differenceLabel(difference())}</strong>
               <span>{differenceText()}</span>
             </div>
@@ -159,28 +159,28 @@ export function CashClosingScreen(props: { scope: CashClosingState; send: CashCl
             </Show>
           </Show>
           <Show when={step() === 4}>
-            <dl class="value-list">
+            <dl class={Sel.valueList}>
               <dt>{t("cash.expected")}</dt>
               <dd>{formatMoney(s.expected)}</dd>
               <dt>{t("cash.closing.counted")}</dt>
               <dd>{formatMoney(s.counted)}</dd>
-              <dt class="value-strong">{t("cash.difference")}</dt>
-              <dd class={["value-strong", differenceClass(difference())]}>{differenceLabel(difference())}</dd>
+              <dt class={Sel.valueStrong}>{t("cash.difference")}</dt>
+              <dd class={[Sel.valueStrong, differenceClass(difference())]}>{differenceLabel(difference())}</dd>
             </dl>
             <Show when={s.draftsWarning}>
-              <p class="notice cash-warn" role="status">
+              <p class={[Sel.notice, Sel.warn]} role="status">
                 {tm(s.draftsWarning)}
               </p>
               <Checkbox label={t("cash.closing.force")} checked={!!s.force} onChange={(value) => send.onForce(value)} />
             </Show>
           </Show>
           <Show when={s.stepError}>
-            <p class="form-error" role="alert">
+            <p class={Sel.formError} role="alert">
               {tm(s.stepError)}
             </p>
           </Show>
         </Show>
-        <div class="form-actions">
+        <div class={Sel.formActions}>
           <Button onClick={() => send.onClose()}>{t("common.cancel")}</Button>
           <Show when={step() > 1}>
             <Button onClick={() => send.onGoStep(step() - 1)}>{t("cash.closing.back")}</Button>

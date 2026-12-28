@@ -6,6 +6,7 @@ import { Button, Card, TextField } from "@root/components/ui"
 import { t } from "@root/i18n"
 import { typed } from "./labels"
 import { SectionFrame } from "./SectionFrame"
+import Sel from "./settings-sel"
 
 export type UnitSectionEvents = Pick<UnitSectionEmitter, "onRetry" | "onSyncName" | "onSyncGoal" | "onSave">
 
@@ -18,15 +19,15 @@ export function UnitSectionScreen(props: { scope: UnitSectionState; send: UnitSe
     <SectionFrame scope={s} onRetry={() => send.onRetry()}>
       <Card>
         <form
-          class="stack"
+          class={[Sel.flexCol, Sel.gap12]}
           onSubmit={(event) => {
             event.preventDefault()
             send.onSave()
           }}
         >
-          <div class="form-grid">
+          <div class={Sel.formGrid}>
             <TextField
-              class="span-6"
+              class={Sel.formSpan6}
               label={t("settings.unit.name")}
               value={name()}
               onInput={(value) => {
@@ -34,10 +35,10 @@ export function UnitSectionScreen(props: { scope: UnitSectionState; send: UnitSe
                 send.onSyncName(value)
               }}
             />
-            <TextField class="span-4" label={t("settings.unit.city")} value={s.city ?? ""} readOnly />
-            <TextField class="span-2" label={t("settings.unit.state")} value={s.state ?? ""} readOnly />
+            <TextField class={Sel.formSpan4} label={t("settings.unit.city")} value={s.city ?? ""} readOnly />
+            <TextField class={Sel.formSpan2} label={t("settings.unit.state")} value={s.state ?? ""} readOnly />
             <TextField
-              class="span-4"
+              class={Sel.formSpan4}
               label={t("settings.unit.goal")}
               value={goal()}
               onInput={(value) => {
@@ -46,7 +47,7 @@ export function UnitSectionScreen(props: { scope: UnitSectionState; send: UnitSe
               }}
             />
           </div>
-          <div class="form-actions">
+          <div class={Sel.formActions}>
             <Button type="submit" variant="primary" disabled={!!s.saving}>
               {s.saving ? t("settings.saving") : t("settings.save")}
             </Button>

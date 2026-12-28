@@ -22,6 +22,7 @@ cytoscape.use(edgehandles);
 cytoscape.use(dagre);
 
 import type { GraphEditorProps } from './graph-editor';
+import Sel from '@root/global-sel';
 
 /** The editor. */
 export default function GraphEditor(props: GraphEditorProps): Element {
@@ -160,24 +161,24 @@ export default function GraphEditor(props: GraphEditorProps): Element {
   onCleanup(() => cy?.destroy());
 
   return (
-    <div class={['graph-editor', props.class]}>
-      <div class="graph-tools">
+    <div class={[Sel.graph, props.class]}>
+      <div class={Sel.graphTools}>
         <Show when={!props.readOnly && props.onConnect}>
           <button
             type="button"
-            class={['btn', 'btn-sm', linking() ? 'btn-primary' : 'btn-ghost']}
+            class={[Sel.btn, Sel.btnSm, linking() ? Sel.btnPrimary : Sel.btnGhost]}
             aria-pressed={linking() ? 'true' : 'false'}
             onClick={() => setLinking(!linking())}
           >
             {linking() ? t('components.graph.linking') : t('components.graph.link')}
           </button>
         </Show>
-        <button type="button" class="btn btn-sm btn-ghost" onClick={fit}>
+        <button type="button" class={[Sel.btn, Sel.btnSm, Sel.btnGhost]} onClick={fit}>
           {t('components.graph.fit')}
         </button>
         <button
           type="button"
-          class="btn btn-sm btn-ghost"
+          class={[Sel.btn, Sel.btnSm, Sel.btnGhost]}
           onClick={() => cy?.zoom({ level: cy.zoom() * 1.2, renderedPosition: { x: host.clientWidth / 2, y: host.clientHeight / 2 } })}
           aria-label={t('components.graph.zoomIn')}
         >
@@ -185,19 +186,19 @@ export default function GraphEditor(props: GraphEditorProps): Element {
         </button>
         <button
           type="button"
-          class="btn btn-sm btn-ghost"
+          class={[Sel.btn, Sel.btnSm, Sel.btnGhost]}
           onClick={() => cy?.zoom({ level: cy.zoom() / 1.2, renderedPosition: { x: host.clientWidth / 2, y: host.clientHeight / 2 } })}
           aria-label={t('components.graph.zoomOut')}
         >
           −
         </button>
       </div>
-      <div ref={(el) => (host = el)} class="graph-canvas" role="application" aria-label={props.ariaLabel} onContextMenu={(event) => event.preventDefault()} />
+      <div ref={(el) => (host = el)} class={Sel.graphCanvas} role="application" aria-label={props.ariaLabel} onContextMenu={(event) => event.preventDefault()} />
 
       <Show when={editing()}>
         {(edit) => (
           <input
-            class="input graph-rename"
+            class={[Sel.input, Sel.graphRename]}
             aria-label={t('components.graph.newName')}
             style={{ left: `${edit().x}px`, top: `${edit().y}px`, width: `${edit().w}px` }}
             value={edit().name}
@@ -220,13 +221,13 @@ export default function GraphEditor(props: GraphEditorProps): Element {
 
       <Show when={menuAt()}>
         {(at) => (
-          <div class="popover menu graph-menu" role="menu" style={{ left: `${at().x}px`, top: `${at().y}px` }}>
+          <div class={[Sel.popover, Sel.menu, Sel.graphMenu]} role="menu" style={{ left: `${at().x}px`, top: `${at().y}px` }}>
             <For each={props.menu}>
               {(item) => (
                 <button
                   type="button"
                   role="menuitem"
-                  class={['menu-item', item.danger && 'menu-danger']}
+                  class={[Sel.menuItem, item.danger && Sel.menuItemDanger]}
                   onClick={() => {
                     setMenuAt(undefined);
                     props.onMenu?.(item.code, at().id);

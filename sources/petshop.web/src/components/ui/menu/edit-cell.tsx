@@ -7,6 +7,7 @@ import { useLocale } from '@kobalte/core/i18n';
 import { NumberFormatter, NumberParser } from '@internationalized/number';
 import { t } from '@root/i18n';
 import { createMemo, createSignal, Show, type Element } from 'solid-js';
+import Sel from '@root/global-sel';
 
 export type EditCellProps = {
   /** Raw value (number). */
@@ -50,7 +51,7 @@ export function EditCell(props: EditCellProps): Element {
       when={editing()}
       fallback={
         <span
-          class={['edit-cell', props.changed && 'edit-cell-changed']}
+          class={[Sel.editCell, props.changed && Sel.editCellChanged]}
           tabindex={0}
           role="button"
           aria-label={t('components.ui.editCell', { label: props.label, display: props.display })}
@@ -68,7 +69,7 @@ export function EditCell(props: EditCellProps): Element {
     >
       <input
         ref={(el: HTMLInputElement) => void requestAnimationFrame(() => (el.focus(), el.select()))}
-        class="input edit-cell-input"
+        class={[Sel.input, Sel.editCellInput]}
         inputmode="decimal"
         aria-label={props.label}
         value={formatter().format(props.value)}

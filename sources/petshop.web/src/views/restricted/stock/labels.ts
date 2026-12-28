@@ -2,6 +2,7 @@
 // quantities.
 import { t, type MessageKey } from "@root/i18n"
 import { formatNumber } from "@root/format"
+import Sel from "./stock-sel"
 import { segmentOf } from "../customers/labels"
 
 function wordOf(prefix: string, code: string | undefined): string {
@@ -20,8 +21,14 @@ export const kindLabel = (code: string | undefined) => wordOf("stock.movement.ki
 /** A grouping: category or supplier. */
 export const groupingLabel = (code: string | undefined) => wordOf("stock.groupings", code)
 
-/** The class that colors a status: stock-ok, stock-low, stock-out_of_stock. */
-export const statusClass = (code: string | undefined) => `stock-${(code ?? "OK").toLowerCase()}`
+const STATUSES: Record<string, string> = {
+  OK: Sel.statusOk,
+  LOW: Sel.statusLow,
+  OUT_OF_STOCK: Sel.statusOutOfStock,
+}
+
+/** The class that colors a status: ok, low, out of stock. */
+export const statusClass = (code: string | undefined) => STATUSES[code ?? "OK"]
 
 /** A quantity, the language's way. */
 export const quantity = (value: number | undefined) => formatNumber(value ?? 0)

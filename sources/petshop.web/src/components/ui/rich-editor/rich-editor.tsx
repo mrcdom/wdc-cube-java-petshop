@@ -5,6 +5,7 @@
  * a screen opens the editor (medical note, campaign).
  */
 import { lazy, Loading, type Element } from 'solid-js';
+import Sel from '@root/global-sel';
 
 export type RichEditorProps = {
   value: string;
@@ -19,7 +20,7 @@ const RichEditorImpl = lazy(() => import('./rich-editor-impl'));
 /** The editor; while Tiptap arrives (only the first time), a placeholder. */
 export function RichEditor(props: RichEditorProps): Element {
   return (
-    <Loading fallback={<div class="rich lazy-loading" aria-busy="true" />}>
+    <Loading fallback={<div class={[Sel.rich, Sel.lazyLoading]} aria-busy="true" />}>
       <RichEditorImpl {...props} />
     </Loading>
   );

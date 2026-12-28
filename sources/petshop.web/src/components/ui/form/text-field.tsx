@@ -3,8 +3,10 @@
  *
  * Text field on top of Kobalte: label, description and error. Validation and formatting stay in the presentation.
  */
+import type { JSX } from '@solidjs/web';
 import { TextField as KTextField } from '@kobalte/core/text-field';
 import { Show, type Element } from 'solid-js';
+import Sel from '@root/global-sel';
 
 export type TextFieldProps = {
   label?: string;
@@ -19,7 +21,7 @@ export type TextFieldProps = {
   error?: string | undefined;
   description?: string;
   multiline?: boolean;
-  class?: string;
+  class?: JSX.ClassValue;
   /** Enter in the field (does not apply to the multiline one). */
   onEnter?: () => void;
   autofocus?: boolean;
@@ -29,7 +31,7 @@ export type TextFieldProps = {
 export function TextField(props: TextFieldProps): Element {
   return (
     <KTextField
-      class={['field', props.class]}
+      class={[Sel.field, props.class]}
       value={props.value}
       onChange={(value) => props.onInput?.(value)}
       disabled={props.disabled}
@@ -37,13 +39,13 @@ export function TextField(props: TextFieldProps): Element {
       validationState={props.error ? 'invalid' : 'valid'}
     >
       <Show when={props.label}>
-        <KTextField.Label class="field-label">{props.label}</KTextField.Label>
+        <KTextField.Label class={Sel.fieldLabel}>{props.label}</KTextField.Label>
       </Show>
       <Show
         when={props.multiline}
         fallback={
           <KTextField.Input
-            class="input"
+            class={Sel.input}
             type={props.type ?? 'text'}
             placeholder={props.placeholder}
             autocomplete={props.autocomplete}
@@ -57,12 +59,12 @@ export function TextField(props: TextFieldProps): Element {
           />
         }
       >
-        <KTextField.TextArea class="input textarea" placeholder={props.placeholder} autoResize />
+        <KTextField.TextArea class={[Sel.input, Sel.textarea]} placeholder={props.placeholder} autoResize />
       </Show>
       <Show when={props.description}>
-        <KTextField.Description class="field-description">{props.description}</KTextField.Description>
+        <KTextField.Description class={Sel.fieldDescription}>{props.description}</KTextField.Description>
       </Show>
-      <KTextField.ErrorMessage class="field-error">{props.error}</KTextField.ErrorMessage>
+      <KTextField.ErrorMessage class={Sel.fieldError}>{props.error}</KTextField.ErrorMessage>
     </KTextField>
   );
 }

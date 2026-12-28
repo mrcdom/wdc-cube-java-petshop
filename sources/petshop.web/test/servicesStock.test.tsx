@@ -14,6 +14,8 @@ import { type StockCountEvents, StockCountScreen } from "@root/views/restricted/
 import { formatMoney } from "@root/format"
 import { t } from "@root/i18n"
 import { button, childViews, click, draw, field, recorder, type } from "./support"
+import GlobalSel from "@root/global-sel"
+import StockSel from "@root/views/restricted/stock/stock-sel"
 
 describe("the services' price table", () => {
   const TABLE: ServicesState = {
@@ -49,11 +51,11 @@ describe("the services' price table", () => {
     const host = draw(() => <ServicesScreen scope={TABLE} send={send} />)
     expect(host.textContent).toContain(formatMoney(5000))
     expect(host.textContent).toContain(t("services.category.bath"))
-    expect(host.querySelectorAll(".edit-cell-changed")).toHaveLength(1)
+    expect(host.querySelectorAll(`.${GlobalSel.editCellChanged}`)).toHaveLength(1)
     const cell = host.querySelector(`[aria-label^="${t("services.cellOf", { label: t("services.sizePrices.m"), name: "Banho" })}"]`)
     cell!.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }))
     flush()
-    const input = host.querySelector(".edit-cell-input") as HTMLInputElement
+    const input = host.querySelector(`.${GlobalSel.editCellInput}`) as HTMLInputElement
     expect(input).not.toBeNull()
     type(input, "65")
     input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }))
@@ -139,9 +141,9 @@ describe("the stock", () => {
   test("heads each group with its sums, and ends the page with the list's", () => {
     expect(entriesOf(STOCK).map((entry) => entry.key)).toEqual(["g:Brinquedos", "p:1", "g:Rações", "p:2", "totals"])
     const host = draw(() => <StockScreen scope={STOCK} send={recorder<StockEvents>().send} />)
-    expect(host.querySelectorAll(".stock-group")).toHaveLength(2)
-    expect(host.querySelector(".stock-group")!.textContent).toContain(formatMoney(40000))
-    expect(host.querySelector(".stock-totals")!.textContent).toContain(formatMoney(49000))
+    expect(host.querySelectorAll(`.${StockSel.group}`)).toHaveLength(2)
+    expect(host.querySelector(`.${StockSel.group}`)!.textContent).toContain(formatMoney(40000))
+    expect(host.querySelector(`.${StockSel.totals}`)!.textContent).toContain(formatMoney(49000))
     expect(host.textContent).toContain(t("products.stockStatus.outOfStock"))
     expect(host.textContent).toContain(t("stock.unit", { name: "Paulista" }))
   })
@@ -153,7 +155,7 @@ describe("the stock", () => {
     expect(sent).toEqual([])
     vi.advanceTimersByTime(SEARCH_DELAY)
     click(button(host, `${t("stock.col.value")}↕`))
-    click(host.querySelector(".checkbox-input"))
+    click(host.querySelector(`.${GlobalSel.checkboxInput}`))
     click(button(host, t("stock.count")))
     click(button(host, t("stock.newMovement")))
     expect(sent).toEqual([

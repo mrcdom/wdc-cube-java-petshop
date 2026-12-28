@@ -9,7 +9,7 @@ import { formatNumber } from "@root/format"
 import { t, tm } from "@root/i18n"
 import { PetCardItem } from "./PetCardItem"
 import { SIZES, detailLabel, kindLabel, sizeLabel, speciesLabel } from "./labels"
-import "./pets.css"
+import Sel from "./pets-sel"
 
 export type PetListEvents = Pick<
   PetListEmitter,
@@ -31,7 +31,7 @@ const columns = (): GridColumn<PetCard>[] => [
     id: "photo",
     header: "",
     width: "56px",
-    cell: (p) => <img class="pet-thumb" src={bridge.downloadUrl(p.picture) ?? ""} alt="" loading="lazy" />,
+    cell: (p) => <img class={Sel.thumb} src={bridge.downloadUrl(p.picture) ?? ""} alt="" loading="lazy" />,
   },
   { id: "name", header: t("pets.list.columns.name"), width: "minmax(140px, 1fr)", cell: (p) => <strong>{p.name}</strong> },
   { id: "kind", header: t("pets.list.columns.kind"), width: "minmax(180px, 2fr)", cell: (p) => <span>{kindLabel(p)}</span> },
@@ -87,7 +87,7 @@ export function PetListScreen(props: { scope: PetListState; send: PetListEvents 
     <Pagination page={s.page ?? 1} pageSize={s.pageSize ?? 25} total={s.total ?? 0} onPage={(page) => send.onPage(page)} />
   )
   return (
-    <div class={["page-fill", s.view === "grid" && "pets-grid-mode"]}>
+    <div class={Sel.pageFill}>
       <PageHeader
         title={t("pets.title")}
         subtitle={countLabel()}
@@ -110,9 +110,9 @@ export function PetListScreen(props: { scope: PetListState; send: PetListEvents 
           </>
         }
       />
-      <div class="toolbar">
+      <div class={Sel.toolbar}>
         <TextField
-          class="toolbar-search"
+          class={Sel.toolbarSearch}
           type="search"
           placeholder={t("pets.list.searchPlaceholder")}
           value={text()}
@@ -141,9 +141,9 @@ export function PetListScreen(props: { scope: PetListState; send: PetListEvents 
       <Show
         when={s.view === "grid"}
         fallback={
-          <div class="pets-cards-page">
+          <div class={Sel.cardsPage}>
             <Show when={s.error}>
-              <p class="form-error" role="alert">
+              <p class={Sel.formError} role="alert">
                 {tm(s.error?.message)}{" "}
                 <Button size="sm" onClick={() => send.onRetry()}>
                   {t("pets.retry")}
@@ -151,14 +151,14 @@ export function PetListScreen(props: { scope: PetListState; send: PetListEvents 
               </p>
             </Show>
             <Show when={!s.loading && !s.error && !pets().length}>
-              <p class="muted">{filtered() ? t("pets.list.emptyFiltered") : t("pets.list.empty")}</p>
+              <p class={Sel.textSecondary}>{filtered() ? t("pets.list.emptyFiltered") : t("pets.list.empty")}</p>
             </Show>
-            <div class={["pet-cards", s.loading && "grid-loading"]}>
+            <div class={[Sel.cards, s.loading && Sel.gridLoading]}>
               <For each={pets()} keyed={(pet: PetCard) => pet.id}>
                 {(pet) => <PetCardItem pet={pet()} withOwner onOpen={() => send.onOpen(pet().id ?? 0)} />}
               </For>
             </div>
-            <div class="card pets-pagination">{pagination()}</div>
+            <div class={[Sel.card, Sel.petsPagination]}>{pagination()}</div>
           </div>
         }
       >

@@ -1,0 +1,192 @@
+// Patas & Cia theme (ported from the TypeScript pet shop's styles/index.css). The values are the design tokens
+// (generated/tokens.css, from petshop.design's tokens.json, with the dark theme and the compact density; global-sel.ts
+// loads it first); here they get the short names the components use. What the generator does not know (shadows, the
+// focus ring, the backdrop) stays here. The utilities, the tree and the shared components come in by @use.
+
+@use "tree";
+@use "utilities";
+@use "components";
+
+:root {
+  --brand-900: var(--petshop-color-brand-900);
+  --brand-800: var(--petshop-color-brand-800);
+  --brand-700: var(--petshop-color-brand-700);
+  --brand-600: var(--petshop-color-brand-600);
+  --brand-100: var(--petshop-color-brand-100);
+  --brand-50: var(--petshop-color-brand-50);
+  --ink: var(--petshop-color-ink);
+  --ink-soft: var(--petshop-color-ink-soft);
+  --ink-mute: var(--petshop-color-ink-mute);
+  --line: var(--petshop-color-line);
+  --line-soft: var(--petshop-color-line-soft);
+  --surface: var(--petshop-color-surface);
+  --surface-2: var(--petshop-color-surface2);
+  --surface-3: var(--petshop-color-surface3);
+  --ok: var(--petshop-color-ok);
+  --ok-bg: var(--petshop-color-ok-bg);
+  --warn: var(--petshop-color-warn);
+  --warn-bg: var(--petshop-color-warn-bg);
+  --danger: var(--petshop-color-danger);
+  --danger-bg: var(--petshop-color-danger-bg);
+  --info: var(--petshop-color-info);
+  --info-bg: var(--petshop-color-info-bg);
+  --on-fill: var(--petshop-color-on-fill);
+  --radius-sm: var(--petshop-radius-sm);
+  --radius: var(--petshop-radius-md);
+  --radius-lg: var(--petshop-radius-lg);
+  --font: var(--petshop-font-family);
+  --font-size: var(--petshop-font-size);
+  --control-h: var(--petshop-control-height);
+
+  --backdrop: rgb(10 30 28 / 0.42);
+  --shadow-1: 0 1px 2px rgb(16 40 38 / 0.06), 0 1px 3px rgb(16 40 38 / 0.08);
+  --shadow-2: 0 8px 28px rgb(16 40 38 / 0.18);
+  --focus: 0 0 0 3px rgb(23 138 130 / 0.35);
+
+  color-scheme: light;
+  font-family: var(--font);
+  font-size: var(--font-size);
+  color: var(--ink);
+  background: var(--surface-2);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: var(--brand-700);
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+.ps-root {
+  height: 100%;
+}
+
+// small utilities
+
+// read by screen readers, not shown (separators in an accessible name, for instance)
+
+.ps-missing-view {
+  margin: 16px;
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  color: var(--danger);
+  background: var(--danger-bg);
+}
+
+// the page's own: the progress bar of a request on its way, the connection's notice, the page's alert
+
+.ps-page {
+  height: 100%;
+
+  &__busy {
+    position: fixed;
+    inset: 0 0 auto;
+    height: 3px;
+    z-index: 100;
+    background: linear-gradient(90deg, transparent, var(--brand-600), transparent);
+    background-size: 50% 100%;
+    animation: page-busy 1s linear infinite;
+  }
+}
+
+@keyframes page-busy {
+  from {
+    background-position: -50% 0;
+  }
+  to {
+    background-position: 150% 0;
+  }
+}
+
+// the connection is down: a shade over everything (the dialogs too), and above it only the notice
+
+.ps-page {
+  &__connection {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  &__shade {
+    position: absolute;
+    inset: 0;
+    background: rgb(10 20 20 / 0.55);
+    backdrop-filter: grayscale(0.85) blur(1px);
+    cursor: not-allowed;
+  }
+
+  &__connection-notice {
+    position: relative;
+    display: flex;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 0 0 var(--radius) var(--radius);
+    background: var(--danger-bg);
+    color: var(--danger);
+  }
+
+  &__starting {
+    height: 100%;
+    display: grid;
+    place-items: center;
+    color: var(--ink-mute);
+  }
+}
+
+.ps-toast {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 98;
+  max-width: 420px;
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  background: var(--danger-bg);
+  color: var(--danger);
+  box-shadow: var(--shadow-2);
+}
+
+.ps-section-placeholder {
+  padding: 24px;
+}

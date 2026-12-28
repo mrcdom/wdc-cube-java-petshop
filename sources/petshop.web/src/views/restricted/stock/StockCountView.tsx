@@ -7,7 +7,7 @@ import type { CountRow } from "@root/generated/contract/presenter/restricted/sto
 import { Button, DataGrid, DialogFrame, Select, type GridColumn } from "@root/components/ui"
 import { t, tm } from "@root/i18n"
 import { quantity, signed } from "./labels"
-import "./stock.css"
+import Sel from "./stock-sel"
 
 export type StockCountEvents = Pick<StockCountEmitter, "onCategory" | "onCount" | "onFillExpected" | "onClear" | "onApply" | "onClose">
 
@@ -28,7 +28,7 @@ export function CountInput(props: { row: CountRow; onCount: (value: string) => v
   }
   return (
     <input
-      class="input stock-count-input"
+      class={[Sel.input, Sel.countInput]}
       type="number"
       min={0}
       step={1}
@@ -66,7 +66,7 @@ export function StockCountScreen(props: { scope: StockCountState; send: StockCou
         r.diff === undefined || r.diff === null ? (
           ""
         ) : (
-          <strong class={r.diff ? (r.diff < 0 ? "stock-out_of_stock" : "stock-ok") : undefined}>{signed(r.diff)}</strong>
+          <strong class={r.diff ? (r.diff < 0 ? Sel.statusOutOfStock : Sel.statusOk) : undefined}>{signed(r.diff)}</strong>
         ),
     },
   ]
@@ -81,13 +81,13 @@ export function StockCountScreen(props: { scope: StockCountState; send: StockCou
   }
   return (
     <DialogFrame title={t("stock.count")} size="lg" onClose={() => send.onClose()}>
-      <div class="stack">
+      <div class={[Sel.flexCol, Sel.gap12]}>
         <Show when={s.notice}>
-          <p class="notice" role="status">
+          <p class={Sel.notice} role="status">
             {tm(s.notice)}
           </p>
         </Show>
-        <div class="row stock-count-head">
+        <div class={[Sel.flexItemsCenter, Sel.gap8, Sel.countHead]}>
           <Select
             label={t("stock.counting.category")}
             placeholder={t("stock.counting.choose")}
@@ -98,11 +98,11 @@ export function StockCountScreen(props: { scope: StockCountState; send: StockCou
             value={s.category === undefined || s.category === null ? "" : String(s.category)}
             onChange={(value) => send.onCategory(Number(value))}
           />
-          <span class="muted">{summary()}</span>
+          <span class={Sel.textSecondary}>{summary()}</span>
         </div>
         <Show when={s.category !== undefined && s.category !== null}>
           <DataGrid
-            class="stock-count-grid"
+            class={Sel.countGrid}
             ariaLabel={t("stock.counting.grid")}
             columns={columns()}
             rows={rows()}
@@ -111,14 +111,14 @@ export function StockCountScreen(props: { scope: StockCountState; send: StockCou
             empty={t("stock.counting.empty")}
           />
         </Show>
-        <div class="form-actions">
+        <div class={Sel.formActions}>
           <Button variant="ghost" disabled={!rows().length} onClick={() => send.onFillExpected()}>
             {t("stock.counting.fill")}
           </Button>
           <Button variant="ghost" disabled={!s.countedCount} onClick={() => send.onClear()}>
             {t("stock.counting.clear")}
           </Button>
-          <div class="spacer" />
+          <div class={Sel.flex1} />
           <Button onClick={() => send.onClose()}>{t("common.close")}</Button>
           <Button variant="primary" disabled={!s.canApply} onClick={() => send.onApply()}>
             {t("stock.counting.apply")}

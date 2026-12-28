@@ -5,6 +5,7 @@ import { t } from "@root/i18n"
 import { Button, DialogFrame } from "@root/components/ui"
 import { type Draw, drawView } from "../draw"
 import { holdPage } from "./hold"
+import Sel from "@root/global-sel"
 
 /** The host's alert of an unexpected error: its argument, when present, is the cause's message. */
 const ALERT_UNEXPECTED_ERROR = -1
@@ -25,14 +26,14 @@ export function BrowserScreen(props: { scope: BrowserScope; send: BrowserEvents;
     return cause || t("error.unexpected")
   }
   return (
-    <div class="page">
+    <div class={Sel.page}>
       <Show when={props.scope.submitting}>
-        <div class="page-busy" role="progressbar" aria-label={t("connection.reconnectingNow")} />
+        <div class={Sel.pageBusy} role="progressbar" aria-label={t("connection.reconnectingNow")} />
       </Show>
       <Show when={props.scope.error}>
         {(error) => <ConnectionNotice delay={error().delay} connection={props.connection} />}
       </Show>
-      <Show when={props.scope.contentViewId} fallback={<div class="page-starting">{t("connection.starting")}</div>}>
+      <Show when={props.scope.contentViewId} fallback={<div class={Sel.pageStarting}>{t("connection.starting")}</div>}>
         {(vsid) => props.draw(vsid())}
       </Show>
       <Show when={props.scope.alertMessage}>
@@ -47,7 +48,7 @@ export function BrowserScreen(props: { scope: BrowserScope; send: BrowserEvents;
             </Button>
           }
         >
-          <p class="alert-message tone-danger">{alertText()}</p>
+          <p class={Sel.textDanger}>{alertText()}</p>
         </DialogFrame>
       </Show>
     </div>
@@ -70,13 +71,13 @@ function ConnectionNotice(props: { delay: number; connection: Connection }): Ele
       : t("connection.reconnectingInSeconds", { seconds: String(seconds) })
   }
   return (
-    <div class="page-connection" ref={notice}>
-      <div class="page-shade" aria-hidden="true" />
-      <div class="page-connection-notice" role="status">
+    <div class={Sel.pageConnection} ref={notice}>
+      <div class={Sel.pageShade} aria-hidden="true" />
+      <div class={Sel.pageConnectionNotice} role="status">
         <b>{t("connection.notConnected")}</b>
         <span>{when()}</span>
         <Show when={left() > 0}>
-          <button type="button" class="link-btn" onClick={() => props.connection.connect()}>
+          <button type="button" class={Sel.linkBtn} onClick={() => props.connection.connect()}>
             {t("connection.retryNow")}
           </button>
         </Show>

@@ -8,6 +8,7 @@ import { formatDate } from "@root/format"
 import { t } from "@root/i18n"
 import { weekdayLabel } from "./labels"
 import { SectionFrame } from "./SectionFrame"
+import Sel from "./settings-sel"
 
 export type HoursSectionEvents = Pick<
   HoursSectionEmitter,
@@ -26,9 +27,9 @@ export function HoursSectionScreen(props: { scope: HoursSectionState; send: Hour
   const upcoming = () => (s.holidays ?? []).filter((day) => day >= today())
   return (
     <SectionFrame scope={s} onRetry={() => send.onRetry()}>
-      <div class="hours-layout">
+      <div class={Sel.hoursLayout}>
         <Card title={t("settings.hours.title")}>
-          <table class="hours">
+          <table class={Sel.hours}>
             <tbody>
               <For each={s.days ?? []}>
                 {(day) => (
@@ -43,7 +44,7 @@ export function HoursSectionScreen(props: { scope: HoursSectionState; send: Hour
                     </td>
                     <td>
                       <input
-                        class="input"
+                        class={Sel.input}
                         type="time"
                         aria-label={t("settings.hours.opens", { day: weekdayLabel(day.weekday) })}
                         value={day.start ?? ""}
@@ -51,10 +52,10 @@ export function HoursSectionScreen(props: { scope: HoursSectionState; send: Hour
                         onInput={(e) => send.onSyncStart(day.weekday ?? 0, e.currentTarget.value)}
                       />
                     </td>
-                    <td class="muted">{t("settings.hours.to")}</td>
+                    <td class={Sel.textSecondary}>{t("settings.hours.to")}</td>
                     <td>
                       <input
-                        class="input"
+                        class={Sel.input}
                         type="time"
                         aria-label={t("settings.hours.closes", { day: weekdayLabel(day.weekday) })}
                         value={day.end ?? ""}
@@ -69,21 +70,21 @@ export function HoursSectionScreen(props: { scope: HoursSectionState; send: Hour
           </table>
         </Card>
         <Card title={t("settings.hours.holidays")}>
-          <p class="muted">{t("settings.hours.holidaysHint")}</p>
+          <p class={Sel.textSecondary}>{t("settings.hours.holidaysHint")}</p>
           <MiniCalendar
             value=""
             today={today()}
             highlight={(iso) => (s.holidays ?? []).includes(iso)}
             onPick={(iso) => send.onToggleHoliday(iso)}
           />
-          <div class="chips holiday-chips">
+          <div class={[Sel.chips, Sel.holidayChips]}>
             <For each={upcoming()}>
               {(day) => (
-                <span class="chip">
+                <span class={Sel.chip}>
                   {formatDate(day)}
                   <button
                     type="button"
-                    class="chip-x"
+                    class={Sel.chipRemove}
                     aria-label={t("settings.hours.removeHoliday", { date: formatDate(day) })}
                     onClick={() => send.onToggleHoliday(day)}
                   >
@@ -95,7 +96,7 @@ export function HoursSectionScreen(props: { scope: HoursSectionState; send: Hour
           </div>
         </Card>
       </div>
-      <div class="form-actions">
+      <div class={Sel.formActions}>
         <Button variant="primary" disabled={!!s.saving} onClick={() => send.onSave()}>
           {s.saving ? t("settings.saving") : t("settings.save")}
         </Button>

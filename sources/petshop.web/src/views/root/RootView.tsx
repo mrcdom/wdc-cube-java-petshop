@@ -7,6 +7,7 @@ import { applyAppearance } from "@root/appearance"
 import { BROWSER_LANGUAGE, LANGUAGE, tm } from "@root/i18n"
 import { languageOf } from "@root/generated/messages"
 import { type Draw, drawView } from "../draw"
+import Sel from "@root/global-sel"
 
 /** How long a notice of an unexpected error stays. */
 export const TOAST_MS = 6000
@@ -38,12 +39,12 @@ export function RootScreen(props: { scope: RootState; draw: Draw }): Element {
     },
   )
   return (
-    <div class="root">
+    <div class={Sel.root}>
       {props.draw(s.contentViewId)}
       {props.draw(s.modalViewId)}
       {props.draw(s.dialogViewId)}
       <Show when={toast()}>
-        <div class="toast" role="alert">
+        <div class={Sel.toast} role="alert">
           {toast()}
         </div>
       </Show>

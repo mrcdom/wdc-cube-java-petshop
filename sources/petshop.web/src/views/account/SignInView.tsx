@@ -6,6 +6,7 @@ import type { DemoUser } from "@root/generated/contract/presenter/account/signin
 import { Button, TextField } from "@root/components/ui"
 import { t, tm, type MessageKey } from "@root/i18n"
 import { Door } from "./Door"
+import Sel from "./account-sel"
 
 export type SignInEvents = Pick<SignInEmitter, "onSignIn" | "onForgot">
 
@@ -30,7 +31,7 @@ export function SignInScreen(props: { scope: SignInState; send: SignInEvents }):
   return (
     <Door subtitle={t("account.signInSubtitle")}>
       <form
-        class="stack"
+        class={[Sel.flexCol, Sel.gap12]}
         onSubmit={(event) => {
           event.preventDefault()
           submit()
@@ -46,7 +47,7 @@ export function SignInScreen(props: { scope: SignInState; send: SignInEvents }):
         />
         <Show when={s.error}>
           {(error) => (
-            <p class="door-error" role="alert">
+            <p class={Sel.doorError} role="alert">
               {tm(error().message)}
             </p>
           )}
@@ -54,12 +55,12 @@ export function SignInScreen(props: { scope: SignInState; send: SignInEvents }):
         <Button type="submit" variant="primary" disabled={!canSubmit()}>
           {s.busy ? t("account.signingIn") : t("account.signIn")}
         </Button>
-        <button type="button" class="link-btn" onClick={() => props.send.onForgot(login())}>
+        <button type="button" class={Sel.linkBtn} onClick={() => props.send.onForgot(login())}>
           {t("account.forgot")}
         </button>
       </form>
       {/* the catalog's text, with the password in bold */}
-      <p class="door-hint" innerHTML={demoHint(s.demoPassword, s.demoUsers)} />
+      <p class={Sel.doorHint} innerHTML={demoHint(s.demoPassword, s.demoUsers)} />
     </Door>
   )
 }

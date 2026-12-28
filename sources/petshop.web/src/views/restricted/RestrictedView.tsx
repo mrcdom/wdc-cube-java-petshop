@@ -11,6 +11,7 @@ import {
 import { Button, Icon, Select } from "@root/components/ui"
 import { t, tm } from "@root/i18n"
 import { type Draw, drawView } from "../draw"
+import Sel from "./restricted-sel"
 
 export type RestrictedEvents = Pick<RestrictedEmitter, "onSelectUnit" | "onSignOut" | "onOpenTour" | "onToggleMenu">
 export type NavItemEvents = Pick<NavItemEmitter, "onSelect">
@@ -19,39 +20,39 @@ export function RestrictedScreen(props: { scope: RestrictedState; send: Restrict
   const s = props.scope
   const units = () => (s.units ?? []).map((unit) => ({ value: String(unit.id), label: unit.label ?? "" }))
   return (
-    <div class={["shell", !s.menuExpanded && "shell-collapsed"]}>
-      <header class="topbar">
+    <div class={[Sel.shell, !s.menuExpanded && Sel.shellCollapsed]}>
+      <header class={Sel.topbar}>
         <button
           type="button"
-          class="topbar-menu"
+          class={Sel.topbarMenu}
           aria-label={s.menuExpanded ? t("shell.collapseMenu") : t("shell.expandMenu")}
           aria-pressed={s.menuExpanded ? "true" : "false"}
           onClick={() => props.send.onToggleMenu()}
         >
           <Icon name="menu" size={20} />
         </button>
-        <div class="topbar-brand">
+        <div class={Sel.topbarBrand}>
           <Icon name="paw" size={20} />
           <span>{t("common.brand")}</span>
         </div>
         <Select
-          class="topbar-unit"
+          class={Sel.topbarUnit}
           ariaLabel={t("shell.unit")}
           options={units()}
           value={s.unitId == null ? undefined : String(s.unitId)}
           onChange={(value) => props.send.onSelectUnit(Number(value))}
           disabled={(s.units ?? []).length < 2}
         />
-        <div class="spacer" />
+        <div class={Sel.flex1} />
         <Button variant="on-brand" size="sm" onClick={() => props.send.onOpenTour()}>
           {t("shell.tour")}
         </Button>
-        <div class="topbar-user">
+        <div class={Sel.topbarUser}>
           {/* 30% lightness: the white initials keep 4.5:1 at any hue */}
-          <span class="avatar" style={{ background: `hsl(${s.userHue ?? 0} 55% 30%)` }} aria-hidden="true">
+          <span class={Sel.avatar} style={{ background: `hsl(${s.userHue ?? 0} 55% 30%)` }} aria-hidden="true">
             {s.userInitials}
           </span>
-          <span class="topbar-user-label">
+          <span class={Sel.topbarUserLabel}>
             {s.userName} · {tm(s.profileLabel)}
           </span>
         </div>
@@ -59,10 +60,10 @@ export function RestrictedScreen(props: { scope: RestrictedState; send: Restrict
           {t("shell.signOut")}
         </Button>
       </header>
-      <nav class="sidebar" aria-label={t("shell.sections")}>
+      <nav class={Sel.sidebar} aria-label={t("shell.sections")}>
         <For each={s.menuViewIds ?? []}>{(vsid) => props.draw(vsid, { collapsed: !s.menuExpanded })}</For>
       </nav>
-      <main class="shell-body">{props.draw(s.contentViewId)}</main>
+      <main class={Sel.shellBody}>{props.draw(s.contentViewId)}</main>
     </div>
   )
 }
@@ -73,7 +74,7 @@ export function NavItemScreen(props: { scope: NavItemState; send: NavItemEvents;
   return (
     <a
       href="#"
-      class={["nav-item", s.current && "nav-item-current"]}
+      class={[Sel.navItem, s.current && Sel.navItemCurrent]}
       aria-current={s.current ? "page" : undefined}
       title={props.collapsed ? tm(s.label) : undefined}
       onClick={(event) => {
@@ -82,7 +83,7 @@ export function NavItemScreen(props: { scope: NavItemState; send: NavItemEvents;
       }}
     >
       <Icon name={s.icon ?? ""} size={19} />
-      <span class="nav-label">{tm(s.label)}</span>
+      <span class={Sel.navLabel}>{tm(s.label)}</span>
     </a>
   )
 }

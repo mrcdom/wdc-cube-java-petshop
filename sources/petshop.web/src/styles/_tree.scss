@@ -1,0 +1,117 @@
+// The trees of the views (the products' categories, the breeds): a row per node, its twist and its label.
+
+.ps-tree {
+  & ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    width: 100%;
+    border-radius: var(--radius-sm);
+  }
+
+  &__row:hover {
+    background: var(--surface-2);
+  }
+
+  &__row--on,
+  &__row--on:hover {
+    background: var(--brand-100);
+    color: var(--brand-900);
+    font-weight: 650;
+  }
+
+  &__all {
+    justify-content: space-between;
+    padding: 6px 8px;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  &__all.ps-tree__row--on {
+    background: var(--brand-100);
+  }
+
+  &__twist {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink-mute);
+    cursor: pointer;
+  }
+
+  &__label {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5px 6px 5px 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  &__label span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__count {
+    flex: none;
+    font-size: 0.82em;
+    color: var(--ink-mute);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.ps-tree-page {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 16px;
+  height: 100%;
+  min-height: 0;
+
+  @media (max-width: 1000px) {
+    grid-template-columns: 1fr;
+  }
+
+  &__side {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-height: 0;
+    overflow: auto;
+  }
+
+  &__side .ps-card__title {
+    margin-bottom: 8px;
+  }
+
+  &__tree {
+    flex: 1 1 auto;
+    min-height: 240px;
+    overflow: auto;
+  }
+
+  &__main {
+    min-width: 0;
+  }
+}

@@ -8,7 +8,7 @@ import { Badge, Button, Checkbox, DataGrid, Select, TabBar, TextField, type Grid
 import { formatDate, formatNumber } from "@root/format"
 import { LANGUAGE, t, tm, type MessageKey } from "@root/i18n"
 import { stockStatusLabel } from "./labels"
-import "./products.css"
+import Sel from "./products-sel"
 
 export type ProductDetailEvents = Pick<
   ProductDetailEmitter,
@@ -82,17 +82,17 @@ export function ProductDetailScreen(props: { scope: ProductDetailState; send: Pr
     (options ?? []).map((option) => ({ value: String(option.id), label: option.label ?? "" }))
   const canSave = () => !!s.canWrite && !s.loading && (!!s.dirty || isNew())
   return (
-    <div class="product-detail stack">
-      <header class="product-head">
-        <div class="product-head-text">
-          <h1 class="page-title">{heading()}</h1>
-          <p class="page-subtitle">{subtitle()}</p>
-          <div class="row">
+    <div class={[Sel.flexCol, Sel.gap12]}>
+      <header class={Sel.head}>
+        <div class={Sel.headText}>
+          <h1 class={Sel.pageTitle}>{heading()}</h1>
+          <p class={Sel.pageSubtitle}>{subtitle()}</p>
+          <div class={[Sel.flexItemsCenter, Sel.gap8]}>
             <Show when={!isNew()}>{s.active ? <Badge tone="ok">{t("products.active")}</Badge> : <Badge>{t("products.inactive")}</Badge>}</Show>
           </div>
         </div>
-        <div class="spacer" />
-        <div class="page-actions">
+        <div class={Sel.flex1} />
+        <div class={Sel.pageActions}>
           <Button icon="chevron-left" onClick={() => send.onBack()}>
             {t("products.detail.back")}
           </Button>
@@ -108,12 +108,12 @@ export function ProductDetailScreen(props: { scope: ProductDetailState; send: Pr
       </header>
 
       <Show when={s.error}>
-        <p class="form-error" role="alert">
+        <p class={Sel.formError} role="alert">
           {tm(s.error?.message)}
         </p>
       </Show>
       <Show when={s.notice}>
-        <p class="notice" role="status">
+        <p class={Sel.notice} role="status">
           {tm(s.notice)}
         </p>
       </Show>
@@ -128,10 +128,10 @@ export function ProductDetailScreen(props: { scope: ProductDetailState; send: Pr
       </Show>
 
       <Show when={s.tab === "data" || isNew()}>
-        <section class={["card", s.loading && "is-loading"]} aria-busy={s.loading ? "true" : "false"}>
-          <div class="form-grid">
+        <section class={[Sel.card, s.loading && Sel.loading]} aria-busy={s.loading ? "true" : "false"}>
+          <div class={Sel.formGrid}>
             <TextField
-              class="span-8"
+              class={Sel.formSpan8}
               label={t("products.detail.name")}
               value={name()}
               onInput={(value) => {
@@ -141,7 +141,7 @@ export function ProductDetailScreen(props: { scope: ProductDetailState; send: Pr
               error={s.nameError ? tm(s.nameError) : undefined}
             />
             <TextField
-              class="span-4"
+              class={Sel.formSpan4}
               label={t("products.detail.ean")}
               value={ean()}
               onInput={(value) => {
@@ -152,7 +152,7 @@ export function ProductDetailScreen(props: { scope: ProductDetailState; send: Pr
               placeholder={t("products.detail.eanPlaceholder")}
             />
             <Select
-              class="span-8"
+              class={Sel.formSpan8}
               label={t("products.detail.category")}
               placeholder={t("products.detail.choose")}
               options={choices(s.categoryOptions)}
@@ -161,7 +161,7 @@ export function ProductDetailScreen(props: { scope: ProductDetailState; send: Pr
               error={s.categoryError ? tm(s.categoryError) : undefined}
             />
             <Select
-              class="span-4"
+              class={Sel.formSpan4}
               label={t("products.detail.supplier")}
               placeholder={t("products.detail.choose")}
               options={choices(s.supplierOptions)}
@@ -170,7 +170,7 @@ export function ProductDetailScreen(props: { scope: ProductDetailState; send: Pr
               error={s.supplierError ? tm(s.supplierError) : undefined}
             />
             <TextField
-              class="span-3"
+              class={Sel.formSpan3}
               label={t("products.detail.price")}
               value={price()}
               onInput={(value) => {
@@ -181,7 +181,7 @@ export function ProductDetailScreen(props: { scope: ProductDetailState; send: Pr
               placeholder={t("products.detail.moneyPlaceholder")}
             />
             <TextField
-              class="span-3"
+              class={Sel.formSpan3}
               label={t("products.detail.cost")}
               value={cost()}
               onInput={(value) => {
@@ -191,15 +191,15 @@ export function ProductDetailScreen(props: { scope: ProductDetailState; send: Pr
               error={s.costError ? tm(s.costError) : undefined}
               placeholder={t("products.detail.moneyPlaceholder")}
             />
-            <div class="field span-2">
-              <span class="field-label">{t("products.detail.margin")}</span>
-              <span class="product-margin">{marginLabel(s.margin)}</span>
+            <div class={[Sel.field, Sel.formSpan2]}>
+              <span class={Sel.fieldLabel}>{t("products.detail.margin")}</span>
+              <span class={Sel.margin}>{marginLabel(s.margin)}</span>
             </div>
-            <div class="field span-4 product-active">
+            <div class={[Sel.field, Sel.formSpan4, Sel.active]}>
               <Checkbox label={t("products.detail.activeCheck")} checked={!!s.active} onChange={(value) => send.onActive(value ? 1 : 0)} />
             </div>
             <TextField
-              class="span-12"
+              class={Sel.formSpan12}
               label={t("products.detail.tags")}
               value={tags()}
               onInput={(value) => {
@@ -210,7 +210,7 @@ export function ProductDetailScreen(props: { scope: ProductDetailState; send: Pr
             />
           </div>
           <Show when={s.canWrite}>
-            <div class="form-actions product-form-actions">
+            <div class={[Sel.formActions, Sel.productsFormActions]}>
               <Button disabled={!s.dirty} onClick={() => send.onDiscard()}>
                 {t("products.detail.discard")}
               </Button>

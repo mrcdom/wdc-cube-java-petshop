@@ -27,6 +27,9 @@ import { segmentOf } from "@root/views/restricted/customers/labels"
 import { formatMoney, formatNumber } from "@root/format"
 import { t } from "@root/i18n"
 import { button, childViews, click, draw, field, recorder, type } from "./support"
+import GlobalSel from "@root/global-sel"
+import CustomersSel from "@root/views/restricted/customers/customers-sel"
+import PetsSel from "@root/views/restricted/pets/pets-sel"
 
 const ANA = {
   id: 7,
@@ -84,7 +87,7 @@ describe("the customers' list", () => {
   test("draws each row in the language's way, and counts the customers", () => {
     const { send } = recorder<CustomerListEvents>()
     const host = draw(() => <CustomerListScreen scope={LIST} send={send} />)
-    const cells = [...host.querySelectorAll("[role=row]:not(.grid-head) [role=cell]")].map((cell) => cell.textContent)
+    const cells = [...host.querySelectorAll(`[role=row]:not(.${GlobalSel.gridHead}) [role=cell]`)].map((cell) => cell.textContent)
     expect(cells).toEqual([
       "Ana Souza",
       "529.982.247-25",
@@ -119,8 +122,8 @@ describe("the customers' list", () => {
   test("sorts by a header, opens a row, and registers a new customer", () => {
     const { send, sent } = recorder<CustomerListEvents>()
     const host = draw(() => <CustomerListScreen scope={{ ...LIST, sort: ["name:asc"] }} send={send} />)
-    click(host.querySelector(".grid-sort"))
-    click(host.querySelector(".grid-row-click"))
+    click(host.querySelector(`.${GlobalSel.gridSort}`))
+    click(host.querySelector(`.${GlobalSel.gridRowClick}`))
     click(button(host, t("customers.list.new")))
     expect(sent).toEqual([
       { event: "onSort", args: ["name:desc"] },
@@ -134,7 +137,7 @@ describe("the customers' list", () => {
     const BIA = { ...ANA, id: 9, name: "Bia Lima", balance: -500 }
     const [scope, setScope] = createStore<CustomerListState>(structuredClone({ ...LIST, rows: [ANA, BIA] }))
     const host = draw(() => <CustomerListScreen scope={scope} send={send} />)
-    const names = () => [...host.querySelectorAll(".grid-row-click [role=cell]:first-child")].map((cell) => cell.textContent)
+    const names = () => [...host.querySelectorAll(`.${GlobalSel.gridRowClick} [role=cell]:first-child`)].map((cell) => cell.textContent)
     expect(names()).toEqual(["Ana Souza", "Bia Lima"])
     setScope(reconcile(structuredClone({ ...LIST, rows: [ANA, BIA], sort: ["balance:desc"], loading: true })))
     flush()
@@ -169,7 +172,7 @@ describe("the customers' list", () => {
       error: { code: 1, message: { key: "customers.list.loadFailed", args: { reason: "" } } },
     }
     const host = draw(() => <CustomerListScreen scope={scope} send={send} />)
-    expect(host.querySelector(".grid-error")?.textContent).toContain(t("customers.list.loadFailed", { reason: "" }).trim())
+    expect(host.querySelector(`.${GlobalSel.gridError}`)?.textContent).toContain(t("customers.list.loadFailed", { reason: "" }).trim())
     click(button(host, t("components.ui.retry")))
     expect(sent).toEqual([{ event: "onRetry", args: [] }])
   })
@@ -226,7 +229,7 @@ describe("the customer form", () => {
     }
     const host = draw(() => <CustomerFormScreen scope={scope} send={send} draw={childViews().draw} />)
     expect(host.textContent).toContain(t("customers.form.cpfInvalid"))
-    expect(host.querySelector(".form-error")?.textContent).toBe(t("apiError.customer.cpfTaken"))
+    expect(host.querySelector(`.${GlobalSel.formError}`)?.textContent).toBe(t("apiError.customer.cpfTaken"))
 
     const shown = draw(() => <CustomerFormScreen scope={{ ...FORM, readOnly: true }} send={send} draw={childViews().draw} />)
     expect(shown.textContent).not.toContain(t("common.save"))
@@ -260,12 +263,12 @@ describe("the record", () => {
     const { send } = recorder<CustomerDetailEvents>()
     const children = childViews()
     const host = draw(() => <CustomerDetailScreen scope={RECORD} send={send} draw={children.draw} />)
-    expect(host.querySelector(".customer-avatar")?.textContent).toBe("AS")
+    expect(host.querySelector(`.${CustomersSel.avatar}`)?.textContent).toBe("AS")
     expect(host.querySelector("h1")?.textContent).toBe("Ana Souza")
     expect(host.textContent).toContain(t("customers.situations.debtor"))
     expect(host.textContent).toContain(t("customers.detail.acceptsOffers"))
     expect(host.textContent).toContain(t("customers.detail.balance", { amount: formatMoney(-12050) }))
-    expect(host.querySelector(".page-subtitle")?.textContent).toContain("529.982.247-25")
+    expect(host.querySelector(`.${GlobalSel.pageSubtitle}`)?.textContent).toContain("529.982.247-25")
     expect(children.drawn.map((child) => child.vsid)).toEqual(["tab"])
   })
 
@@ -310,7 +313,7 @@ describe("the record's tabs", () => {
       ],
     }
     const host = draw(() => <CustomerPetsTabScreen scope={scope} send={send} />)
-    const cards = [...host.querySelectorAll(".pet-card")].map((card) =>
+    const cards = [...host.querySelectorAll(`.${PetsSel.petsCard}`)].map((card) =>
       [...card.querySelectorAll("span")].map((part) => part.textContent),
     )
     expect(cards).toEqual([
@@ -318,7 +321,7 @@ describe("the record's tabs", () => {
       ["Mia", "Cat · Siamese", `${t("pets.sexes.f")} · ${t("pets.ageUnknown")}`],
     ])
     expect(host.textContent).toContain(t("customers.petsTab.count", { count: "2" }))
-    click(host.querySelectorAll(".pet-card")[1])
+    click(host.querySelectorAll(`.${PetsSel.petsCard}`)[1])
     click(button(host, t("customers.petsTab.newPet")))
     expect(sent).toEqual([
       { event: "onOpen", args: [2] },
@@ -364,12 +367,12 @@ describe("the record's tabs", () => {
     expect(describeEvent(scope.events![1]!)).toBe(
       `${t("customers.history.items", { count: "3" })} · ${t("customers.history.methods.pix")}, ${t("customers.history.methods.onAccount")}`,
     )
-    const rows = [...host.querySelectorAll("[role=row]:not(.grid-head)")].map((row) =>
+    const rows = [...host.querySelectorAll(`[role=row]:not(.${GlobalSel.gridHead})`)].map((row) =>
       [...row.querySelectorAll("[role=cell]")].map((cell) => cell.textContent),
     )
     expect(rows[0]?.[3]).toBe(t("customers.history.visitStatus.pickedUp"))
     expect(rows[1]?.[3]).toBe(t("customers.history.saleStatus.paid"))
-    expect(host.querySelector(".kpi strong")?.textContent).toBe(formatMoney(15990))
+    expect(host.querySelector(`.${GlobalSel.kpi} strong`)?.textContent).toBe(formatMoney(15990))
   })
 })
 

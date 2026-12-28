@@ -5,6 +5,7 @@ import type { SignInState } from "@root/generated/contract/presenter/account/sig
 import { type SignInEvents, SignInScreen } from "@root/views/account/SignInView"
 import { t } from "@root/i18n"
 import { button, click, draw, field, recorder, type } from "./support"
+import AccountSel from "@root/views/account/account-sel"
 
 const DEMO: SignInState = {
   login: "",
@@ -73,7 +74,7 @@ describe("the sign-in", () => {
   test("words the demonstration's hint: the password, and each user with their profile", () => {
     const { send } = recorder<SignInEvents>()
     const host = draw(() => <SignInScreen scope={DEMO} send={send} />)
-    const hint = host.querySelector(".door-hint")!
+    const hint = host.querySelector(`.${AccountSel.doorHint}`)!
     expect(hint.querySelector("b")?.textContent).toBe("petshop")
     expect(hint.textContent).toContain(`ana (${t("profiles.manager").toLowerCase()})`)
     expect(hint.textContent).toContain(`elisa (${t("profiles.cashier").toLowerCase()})`)

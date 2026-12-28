@@ -8,7 +8,7 @@ import { t, tm, type MessageKey } from "@root/i18n"
 import { type Draw, drawView } from "../../draw"
 import { segmentOf } from "../customers/labels"
 import { ageLabel, kindLabel, sexLabel, sizeLabel } from "../pets/labels"
-import "./pet-record.css"
+import Sel from "./pet-record-sel"
 
 export type PetRecordEvents = Pick<PetRecordEmitter, "onSelectTab" | "onBack" | "onOpenCustomer" | "onRetry">
 
@@ -40,23 +40,23 @@ export function PetRecordScreen(props: { scope: PetRecordState; send: PetRecordE
       label: t(`pets.record.tabs.${segmentOf(code)}` as MessageKey),
     }))
   return (
-    <div class="stack">
-      <header class="card pet-head">
+    <div class={[Sel.flexCol, Sel.gap12]}>
+      <header class={[Sel.card, Sel.head]}>
         <Show when={header()?.picture}>
-          <img class="pet-head-photo" src={bridge.downloadUrl(header()?.picture) ?? ""} alt="" />
+          <img class={Sel.headPhoto} src={bridge.downloadUrl(header()?.picture) ?? ""} alt="" />
         </Show>
-        <div class="pet-head-text">
-          <button type="button" class="link-btn pet-back" onClick={() => send.onBack()}>
+        <div class={Sel.headText}>
+          <button type="button" class={[Sel.linkBtn, Sel.back]} onClick={() => send.onBack()}>
             ‹ {tm(s.origin) || t("pets.record.back")}
           </button>
-          <h1 class="page-title">{title()}</h1>
-          <p class="page-subtitle">{detail()}</p>
+          <h1 class={Sel.pageTitle}>{title()}</h1>
+          <p class={Sel.pageSubtitle}>{detail()}</p>
         </div>
         <Show when={header()?.customerName}>
-          <div class="pet-head-owner">
-            <span class="field-label">{t("pets.record.owner")}</span>
+          <div class={Sel.headOwner}>
+            <span class={Sel.fieldLabel}>{t("pets.record.owner")}</span>
             <Show when={s.canOpenCustomer} fallback={<strong>{header()?.customerName}</strong>}>
-              <button type="button" class="link-btn" onClick={() => send.onOpenCustomer()}>
+              <button type="button" class={Sel.linkBtn} onClick={() => send.onOpenCustomer()}>
                 <strong>{header()?.customerName}</strong>
               </button>
             </Show>
@@ -64,7 +64,7 @@ export function PetRecordScreen(props: { scope: PetRecordState; send: PetRecordE
         </Show>
       </header>
       <Show when={s.error}>
-        <p class="form-error" role="alert">
+        <p class={Sel.formError} role="alert">
           {tm(s.error?.message)}{" "}
           <Button size="sm" onClick={() => send.onRetry()}>
             {t("pets.retry")}

@@ -14,6 +14,8 @@ import { formatMoney, formatNumber } from "@root/format"
 import { LANGUAGE, t } from "@root/i18n"
 import { periodLabel } from "../../component/PeriodPickerView"
 import { Frame, Ring, linkAction, type FrameEvents } from "./parts"
+import Sel from "./dashboard-sel"
+import ProductsSel from "@root/views/restricted/products/products-sel"
 
 const dayMonthFormat = new Intl.DateTimeFormat(LANGUAGE, { day: "2-digit", month: "2-digit" })
 
@@ -57,12 +59,12 @@ export function ScheduleCardScreen(props: { scope: ScheduleCardState; send: Sche
     ],
   })
   return (
-    <Frame id="schedule" card={s} send={props.send} class="dash-wide" action={linkAction(t("dashboard.schedule.open"), () => props.send.onOpenSchedule())}>
-      <div class="agenda-card">
-        <div class="agenda-card-gauge">
+    <Frame id="schedule" card={s} send={props.send} class={Sel.wide} action={linkAction(t("dashboard.schedule.open"), () => props.send.onOpenSchedule())}>
+      <div class={Sel.agendaCard}>
+        <div class={Sel.agendaCardGauge}>
           <Chart option={gauge()} height={150} ariaLabel={t("dashboard.schedule.occupancyAria", { percent: String(percent()) })} />
-          <strong class="agenda-card-total">{t("dashboard.schedule.total", { count: String(s.total ?? 0) })}</strong>
-          <span class="muted">
+          <strong class={Sel.agendaCardTotal}>{t("dashboard.schedule.total", { count: String(s.total ?? 0) })}</strong>
+          <span class={Sel.textSecondary}>
             {t("dashboard.schedule.status", {
               done: String(s.done ?? 0),
               inProgress: String(s.inProgress ?? 0),
@@ -71,20 +73,20 @@ export function ScheduleCardScreen(props: { scope: ScheduleCardState; send: Sche
             })}
           </span>
         </div>
-        <div class="agenda-card-next">
-          <div class="field-label">{t("dashboard.schedule.next")}</div>
-          <Show when={s.next?.length} fallback={<p class="muted">{t("dashboard.schedule.nothingMore")}</p>}>
-            <ul class="next-list">
+        <div>
+          <div class={Sel.fieldLabel}>{t("dashboard.schedule.next")}</div>
+          <Show when={s.next?.length} fallback={<p class={Sel.textSecondary}>{t("dashboard.schedule.nothingMore")}</p>}>
+            <ul class={Sel.nextList}>
               <For each={s.next ?? []}>
                 {(visit) => (
                   <li>
-                    <button type="button" class="next-item" style={{ "--card": visit.color ?? "#888888" }} onClick={() => props.send.onOpenVisit(visit.id ?? 0)}>
-                      <span class="next-when">{whenOf(visit.start, s.today)}</span>
-                      <span class="next-text">
+                    <button type="button" class={Sel.nextItem} style={{ "--card": visit.color ?? "#888888" }} onClick={() => props.send.onOpenVisit(visit.id ?? 0)}>
+                      <span class={Sel.nextWhen}>{whenOf(visit.start, s.today)}</span>
+                      <span class={Sel.nextText}>
                         <span>
                           <strong>{visit.petName}</strong> · {visit.customerName}
                         </span>
-                        <span class="muted">
+                        <span class={Sel.textSecondary}>
                           {(visit.serviceNames ?? []).join(" + ")} · {visit.professionalName}
                         </span>
                       </span>
@@ -141,17 +143,17 @@ export function SalesCardScreen(props: { scope: SalesCardState; send: SalesCardE
     ],
   })
   return (
-    <Frame id="sales" card={s} send={props.send} class="dash-wide" action={linkAction(t("dashboard.sales.open"), () => props.send.onOpenSales())}>
-      <div class="kpis dash-kpis">
-        <div class="kpi">
+    <Frame id="sales" card={s} send={props.send} class={Sel.wide} action={linkAction(t("dashboard.sales.open"), () => props.send.onOpenSales())}>
+      <div class={[Sel.kpis, Sel.dashboardKpis]}>
+        <div class={Sel.kpi}>
           <strong>{formatMoney(s.revenue)}</strong>
           <span>{t("dashboard.sales.today", { count: String(s.count ?? 0) })}</span>
         </div>
-        <div class="kpi">
+        <div class={Sel.kpi}>
           <strong>{formatMoney(s.ticket)}</strong>
           <span>{t("dashboard.sales.ticket")}</span>
         </div>
-        <div class="kpi">
+        <div class={Sel.kpi}>
           <strong>{total()}</strong>
           <span>{period()}</span>
         </div>
@@ -180,12 +182,12 @@ export function GoalCardScreen(props: { scope: GoalCardState; send: GoalCardEven
   const remaining = () => monthly() - achieved()
   return (
     <Frame id="goals" card={s} send={props.send}>
-      <div class="goal">
+      <div class={Sel.goal}>
         <Ring ratio={monthly() ? achieved() / monthly() : 0} label={ratioLabel(monthly(), achieved())} />
-        <div class="stack goal-text">
+        <div class={[Sel.flexCol, Sel.gap12, Sel.goalText]}>
           <strong>{ratioLabel(monthly(), achieved())}</strong>
           <span>{t("dashboard.goal.achievedOf", { achieved: formatMoney(achieved()), monthly: formatMoney(monthly()) })}</span>
-          <span class="muted">
+          <span class={Sel.textSecondary}>
             {remaining() > 0 ? t("dashboard.goal.remaining", { money: formatMoney(remaining()) }) : t("dashboard.goal.congrats")}
           </span>
         </div>
@@ -213,9 +215,9 @@ export function CampaignsCardScreen(props: { scope: CampaignsCardState; send: Ca
   onCleanup(() => clearInterval(timer))
   return (
     <Frame id="campaigns" card={s} send={props.send}>
-      <Show when={banners().length} fallback={<p class="muted">{t("dashboard.campaigns.empty")}</p>}>
+      <Show when={banners().length} fallback={<p class={Sel.textSecondary}>{t("dashboard.campaigns.empty")}</p>}>
         <div
-          class="carousel"
+          class={Sel.carousel}
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
           aria-roledescription={t("dashboard.campaigns.carousel")}
@@ -224,22 +226,22 @@ export function CampaignsCardScreen(props: { scope: CampaignsCardState; send: Ca
             {(banner, i) => (
               <button
                 type="button"
-                class={["carousel-slide", i() === current() && "carousel-on"]}
+                class={[Sel.carouselSlide, i() === current() && Sel.carouselOn]}
                 aria-hidden={i() === current() ? "false" : "true"}
                 tabindex={i() === current() ? 0 : -1}
                 onClick={() => props.send.onOpenCampaign(banner.id ?? 0)}
               >
                 <img src={bridge.downloadUrl(banner.picture) ?? ""} alt="" />
-                <span class="carousel-title">{banner.title}</span>
+                <span class={Sel.carouselTitle}>{banner.title}</span>
               </button>
             )}
           </For>
-          <div class="carousel-dots">
+          <div class={Sel.carouselDots}>
             <For each={banners()}>
               {(banner, i) => (
                 <button
                   type="button"
-                  class={["carousel-dot", i() === current() && "carousel-dot-on"]}
+                  class={[Sel.carouselDot, i() === current() && Sel.carouselDotOn]}
                   aria-label={t("dashboard.campaigns.show", { title: banner.title ?? "" })}
                   onClick={() => setIndex(i())}
                 />
@@ -262,13 +264,13 @@ export function ProductsCardScreen(props: { scope: ProductsCardState; send: Prod
   const s = props.scope
   return (
     <Frame id="products" card={s} send={props.send}>
-      <Show when={s.products?.length} fallback={<p class="muted">{t("dashboard.products.empty")}</p>}>
-        <div class="tag-cloud dash-cloud">
+      <Show when={s.products?.length} fallback={<p class={Sel.textSecondary}>{t("dashboard.products.empty")}</p>}>
+        <div class={[ProductsSel.tagCloud, Sel.cloud]}>
           <For each={s.products ?? []}>
             {(product) => (
               <button
                 type="button"
-                class="tag"
+                class={ProductsSel.tag}
                 style={{ "font-size": `${0.8 + (product.weight ?? 3) * 0.22}em` }}
                 title={t("dashboard.products.hint", {
                   name: product.name ?? "",
@@ -297,10 +299,10 @@ export function AlertsCardScreen(props: { scope: AlertsCardState; send: AlertsCa
   const s = props.scope
   return (
     <Frame id="alerts" card={s} send={props.send} action={linkAction(t("dashboard.alerts.open"), () => props.send.onOpenStock())}>
-      <Show when={s.lowStock || s.expiring} fallback={<p class="dash-ok">{t("dashboard.alerts.ok")}</p>}>
-        <ul class="alerts">
-          <li class={s.lowStock ? "alert-warn" : undefined}>{t("dashboard.alerts.lowStock", { count: String(s.lowStock ?? 0) })}</li>
-          <li class={s.expiring ? "alert-danger" : undefined}>{t("dashboard.alerts.expiring", { count: String(s.expiring ?? 0) })}</li>
+      <Show when={s.lowStock || s.expiring} fallback={<p class={Sel.ok}>{t("dashboard.alerts.ok")}</p>}>
+        <ul class={Sel.alerts}>
+          <li class={s.lowStock ? Sel.alertWarn : undefined}>{t("dashboard.alerts.lowStock", { count: String(s.lowStock ?? 0) })}</li>
+          <li class={s.expiring ? Sel.alertDanger : undefined}>{t("dashboard.alerts.expiring", { count: String(s.expiring ?? 0) })}</li>
         </ul>
       </Show>
     </Frame>

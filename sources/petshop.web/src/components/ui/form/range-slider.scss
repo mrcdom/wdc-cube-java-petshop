@@ -1,0 +1,53 @@
+// Copyright (c) WeDoCode. MIT License (see LICENSE).
+
+// ---------- range (two thumbs) ----------
+
+.ps-range {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 240px;
+
+  &__head {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  &__value {
+    font-size: 0.9em;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__track {
+    position: relative;
+    height: 6px;
+    margin: 0 9px;
+    border-radius: 3px;
+    background: var(--surface-3);
+  }
+
+  &__fill {
+    position: absolute;
+    height: 100%;
+    border-radius: 3px;
+    background: var(--brand-600);
+  }
+
+  &__thumb {
+    display: block;
+    top: -6px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid var(--brand-700);
+    background: var(--surface);
+    box-shadow: var(--shadow-1);
+    cursor: grab;
+  }
+
+  &__thumb:focus-within {
+    box-shadow: var(--focus);
+  }
+}

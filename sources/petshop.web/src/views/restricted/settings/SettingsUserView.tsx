@@ -6,7 +6,7 @@ import { Button, Checkbox, DialogFrame, Select, TextField } from "@root/componen
 import { t, tm } from "@root/i18n"
 import { profileLabel } from "../schedule/labels"
 import { typed } from "./labels"
-import "./settings.css"
+import Sel from "./settings-sel"
 
 export type SettingsUserEvents = Pick<
   SettingsUserEmitter,
@@ -26,21 +26,21 @@ export function SettingsUserScreen(props: { scope: SettingsUserState; send: Sett
   return (
     <DialogFrame title={title()} onClose={() => send.onClose()}>
       <form
-        class="stack"
+        class={[Sel.flexCol, Sel.gap12]}
         onSubmit={(event) => {
           event.preventDefault()
           send.onSave()
         }}
       >
         <Show when={s.message}>
-          <p class={s.messageIsError ? "form-error" : "notice"} role={s.messageIsError ? "alert" : "status"}>
+          <p class={s.messageIsError ? Sel.formError : Sel.notice} role={s.messageIsError ? "alert" : "status"}>
             {tm(s.message)}
           </p>
         </Show>
-        <Show when={!s.loading} fallback={<p class="muted">{t("components.ui.loading")}</p>}>
-          <div class="form-grid">
+        <Show when={!s.loading} fallback={<p class={Sel.textSecondary}>{t("components.ui.loading")}</p>}>
+          <div class={Sel.formGrid}>
             <TextField
-              class="span-8"
+              class={Sel.formSpan8}
               label={t("settings.user.name")}
               value={name()}
               onInput={(value) => {
@@ -49,7 +49,7 @@ export function SettingsUserScreen(props: { scope: SettingsUserState; send: Sett
               }}
             />
             <TextField
-              class="span-4"
+              class={Sel.formSpan4}
               label={t("settings.user.login")}
               value={login()}
               readOnly={!isNew()}
@@ -59,7 +59,7 @@ export function SettingsUserScreen(props: { scope: SettingsUserState; send: Sett
               }}
             />
             <Select
-              class="span-6"
+              class={Sel.formSpan6}
               label={t("settings.user.profile")}
               options={PROFILES.map((id) => ({ value: id, label: profileLabel(id) }))}
               value={s.profile}
@@ -67,7 +67,7 @@ export function SettingsUserScreen(props: { scope: SettingsUserState; send: Sett
               disabled={!!s.isSelf}
             />
             <TextField
-              class="span-6"
+              class={Sel.formSpan6}
               type="password"
               label={t("settings.user.password")}
               value={password()}
@@ -78,9 +78,9 @@ export function SettingsUserScreen(props: { scope: SettingsUserState; send: Sett
               }}
             />
           </div>
-          <fieldset class="fieldset">
-            <legend class="fieldset-legend">{t("settings.user.units")}</legend>
-            <div class="user-units">
+          <fieldset class={Sel.fieldset}>
+            <legend class={Sel.fieldsetLegend}>{t("settings.user.units")}</legend>
+            <div class={Sel.userUnits}>
               <For each={s.units ?? []}>
                 {(unit) => (
                   <Checkbox label={unit.name ?? ""} checked={!!unit.checked} onChange={(on) => send.onUnit(unit.id ?? 0, on ? 1 : 0)} />
@@ -88,13 +88,13 @@ export function SettingsUserScreen(props: { scope: SettingsUserState; send: Sett
               </For>
             </div>
           </fieldset>
-          <div class="form-actions">
+          <div class={Sel.formActions}>
             <Show when={!isNew() && !s.isSelf}>
               <Button variant="danger" onClick={() => send.onDelete()}>
                 {t("settings.user.remove")}
               </Button>
             </Show>
-            <div class="spacer" />
+            <div class={Sel.flex1} />
             <Button onClick={() => send.onClose()}>{t("common.cancel")}</Button>
             <Button type="submit" variant="primary" disabled={!!s.saving}>
               {s.saving ? t("settings.saving") : t("settings.save")}

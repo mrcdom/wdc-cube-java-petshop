@@ -1,0 +1,87 @@
+// The stock, its movement and its count.
+
+.ps-stock {
+  &__kpis {
+    margin-bottom: 14px;
+  }
+
+  &__kpi--warn strong {
+    color: var(--warn);
+  }
+
+  &__kpi--danger strong {
+    color: var(--danger);
+  }
+
+  &__status--ok {
+    color: var(--ok);
+  }
+
+  &__status--low {
+    color: var(--warn);
+  }
+
+  &__status--out-of-stock {
+    color: var(--danger);
+  }
+
+  &__product-img {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line);
+  }
+
+  &__product-text {
+    gap: 2px;
+  }
+
+  &__recent {
+    list-style: none;
+    margin: 4px 0 0;
+    padding: 0;
+    max-height: 160px;
+    overflow: auto;
+  }
+
+  &__recent li {
+    display: grid;
+    grid-template-columns: 150px 1fr auto;
+    gap: 12px;
+    padding: 4px 0;
+    border-bottom: 1px solid var(--line-soft);
+  }
+
+  &__count-head {
+    align-items: flex-end;
+    gap: 16px;
+  }
+
+  &__count-head .ps-select__trigger {
+    min-width: 280px;
+  }
+
+  &__count-grid {
+    height: 50vh;
+  }
+
+  &__count-input {
+    height: 30px;
+    text-align: right;
+  }
+
+  &__group {
+    background: var(--surface-2);
+    font-weight: 650;
+  }
+
+  &__totals {
+    background: var(--surface-3);
+    font-weight: 650;
+  }
+
+  &__search {
+    min-width: 240px;
+  }
+}

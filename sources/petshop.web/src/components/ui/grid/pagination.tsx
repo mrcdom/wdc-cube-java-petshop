@@ -7,6 +7,7 @@ import { type Element } from 'solid-js';
 import { formatNumber } from '@root/format';
 import { t } from '@root/i18n';
 import { Icon } from '../icon/icon';
+import Sel from '@root/global-sel';
 
 export type PaginationProps = {
   page: number;
@@ -29,20 +30,20 @@ export function Pagination(props: PaginationProps): Element {
   const first = () => props.disabled || props.page <= 1;
   const last = () => props.disabled || props.page >= pages();
   return (
-    <nav class="pagination" aria-label={t('components.ui.pagination')}>
-      <span class="pagination-range">{t('components.ui.pageRange', { from: fmt(from()), to: fmt(to()), total: fmt(props.total) })}</span>
-      <div class="spacer" />
-      <button type="button" class="icon-btn" aria-label={t('components.ui.firstPage')} disabled={first()} onClick={() => go(1)}>
+    <nav class={Sel.pagination} aria-label={t('components.ui.pagination')}>
+      <span>{t('components.ui.pageRange', { from: fmt(from()), to: fmt(to()), total: fmt(props.total) })}</span>
+      <div class={Sel.flex1} />
+      <button type="button" class={Sel.iconBtn} aria-label={t('components.ui.firstPage')} disabled={first()} onClick={() => go(1)}>
         <Icon name="chevrons-left" size={16} />
       </button>
-      <button type="button" class="icon-btn" aria-label={t('components.ui.previousPage')} disabled={first()} onClick={() => go(props.page - 1)}>
+      <button type="button" class={Sel.iconBtn} aria-label={t('components.ui.previousPage')} disabled={first()} onClick={() => go(props.page - 1)}>
         <Icon name="chevron-left" size={16} />
       </button>
-      <span class="pagination-page">{t('components.ui.pageOf', { page: fmt(props.page), pages: fmt(pages()) })}</span>
-      <button type="button" class="icon-btn" aria-label={t('components.ui.nextPage')} disabled={last()} onClick={() => go(props.page + 1)}>
+      <span class={Sel.paginationPage}>{t('components.ui.pageOf', { page: fmt(props.page), pages: fmt(pages()) })}</span>
+      <button type="button" class={Sel.iconBtn} aria-label={t('components.ui.nextPage')} disabled={last()} onClick={() => go(props.page + 1)}>
         <Icon name="chevron-right" size={16} />
       </button>
-      <button type="button" class="icon-btn" aria-label={t('components.ui.lastPage')} disabled={last()} onClick={() => go(pages())}>
+      <button type="button" class={Sel.iconBtn} aria-label={t('components.ui.lastPage')} disabled={last()} onClick={() => go(pages())}>
         <Icon name="chevrons-right" size={16} />
       </button>
     </nav>

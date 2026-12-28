@@ -8,7 +8,7 @@ import { formatDate } from "@root/format"
 import { t, tm } from "@root/i18n"
 import { type Draw, drawView } from "../../draw"
 import { cardLabel } from "./parts"
-import "./dashboard.css"
+import Sel from "./dashboard-sel"
 
 export type DashboardEvents = Pick<DashboardEmitter, "onAddCard" | "onResetCards" | "onRetry">
 
@@ -16,7 +16,7 @@ export function DashboardScreen(props: { scope: DashboardState; send: DashboardE
   const s = props.scope
   const send = props.send
   return (
-    <div class="dashboard">
+    <div>
       <PageHeader
         title={t("dashboard.title")}
         subtitle={s.date ? t("dashboard.subtitle", { date: formatDate(s.date) }) : t("dashboard.loading")}
@@ -36,21 +36,21 @@ export function DashboardScreen(props: { scope: DashboardState; send: DashboardE
           </>
         }
       >
-        <div class="dashboard-period">{props.draw(s.periodPickerViewId)}</div>
+        <div class={Sel.period}>{props.draw(s.periodPickerViewId)}</div>
       </PageHeader>
       <Show when={s.error}>
-        <p class="form-error" role="alert">
+        <p class={Sel.formError} role="alert">
           {tm(s.error?.message)}{" "}
           <Button size="sm" onClick={() => send.onRetry()}>
             {t("dashboard.retry")}
           </Button>
         </p>
       </Show>
-      <div class="dash-cards">
+      <div class={Sel.cards}>
         <For each={s.cardsViewIds ?? []}>{(vsid) => props.draw(vsid)}</For>
       </div>
       <Show when={!s.cardsViewIds?.length}>
-        <p class="muted">{t("dashboard.empty")}</p>
+        <p class={Sel.textSecondary}>{t("dashboard.empty")}</p>
       </Show>
     </div>
   )

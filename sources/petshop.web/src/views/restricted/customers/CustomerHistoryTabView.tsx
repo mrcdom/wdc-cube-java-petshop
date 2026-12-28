@@ -11,7 +11,7 @@ import { DataGrid, type GridColumn } from "@root/components/ui"
 import { formatDateTime, formatMoney } from "@root/format"
 import { t, tm } from "@root/i18n"
 import { methodLabel, saleStatusLabel, visitStatusLabel } from "./labels"
-import "./customers.css"
+import Sel from "./customers-sel"
 
 export type CustomerHistoryTabEvents = Pick<CustomerHistoryTabEmitter, "onRetry">
 
@@ -32,7 +32,7 @@ const columns = (): GridColumn<HistoryEvent>[] => [
     header: t("customers.history.columns.kind"),
     width: "120px",
     cell: (e) => (
-      <strong class={e.kind === "sale" ? "tone-info" : "tone-ok"}>
+      <strong class={e.kind === "sale" ? Sel.textInfo : Sel.textOk}>
         {e.kind === "sale" ? t("customers.history.sale") : t("customers.history.visit")}
       </strong>
     ),
@@ -64,24 +64,24 @@ export function CustomerHistoryTabScreen(props: {
 }): Element {
   const s = props.scope
   return (
-    <div class="stack">
-      <div class="kpis">
-        <div class="kpi">
+    <div class={[Sel.flexCol, Sel.gap12]}>
+      <div class={Sel.kpis}>
+        <div class={Sel.kpi}>
           <strong>{s.spent ? formatMoney(s.spent) : "—"}</strong>
           <span>{t("customers.history.spent")}</span>
         </div>
-        <div class="kpi">
+        <div class={Sel.kpi}>
           <strong>{s.visitCount ?? 0}</strong>
           <span>{t("customers.history.visits")}</span>
         </div>
-        <div class="kpi">
+        <div class={Sel.kpi}>
           <strong>{s.lastVisit ? formatDateTime(s.lastVisit) : "—"}</strong>
           <span>{t("customers.history.lastVisit")}</span>
         </div>
       </div>
       <DataGrid
         ariaLabel={t("customers.history.gridAria")}
-        class="history-grid"
+        class={Sel.historyGrid}
         columns={columns()}
         rows={s.events ?? []}
         rowKey={(event) => event.key ?? ""}

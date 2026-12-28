@@ -1,0 +1,20 @@
+// Copyright (c) WeDoCode. MIT License (see LICENSE).
+
+// ---------- column page (grid that takes the rest) ----------
+
+.ps-page-fill {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+
+  & > .ps-grid {
+    flex: 1;
+  }
+}
+
+.ps-toolbar {
+  & .ps-select__trigger {
+    min-width: 200px;
+  }
+}

@@ -5,7 +5,7 @@ import { PetSummaryTabEmitter, type PetSummaryTabState } from "@root/generated/c
 import { formatDate, formatKg } from "@root/format"
 import { t } from "@root/i18n"
 import { ageLabel, sexLabel, sizeLabel } from "../pets/labels"
-import "./pet-record.css"
+import Sel from "./pet-record-sel"
 
 export function PetSummaryTabScreen(props: { scope: PetSummaryTabState }): Element {
   const s = props.scope
@@ -44,13 +44,13 @@ export function PetSummaryTabScreen(props: { scope: PetSummaryTabState }): Eleme
     }
   }
   return (
-    <div class="pet-summary">
-      <figure class="card pet-portrait">
+    <div class={Sel.summary}>
+      <figure class={[Sel.card, Sel.portrait]}>
         <img src={bridge.downloadUrl(pet()?.picture) ?? ""} alt={t("pets.summary.photoOf", { name: pet()?.name ?? "" })} />
         <figcaption>{pet()?.name}</figcaption>
       </figure>
-      <div class="stack">
-        <dl class="props">
+      <div class={[Sel.flexCol, Sel.gap12]}>
+        <dl class={Sel.props}>
           <For each={items()}>
             {(item) => (
               <>
@@ -61,7 +61,7 @@ export function PetSummaryTabScreen(props: { scope: PetSummaryTabState }): Eleme
           </For>
         </dl>
         <Show when={s.vaccines !== "loading"}>
-          <p class={s.overdue ? "tone-danger" : "muted"}>
+          <p class={s.overdue ? Sel.textDanger : Sel.textSecondary}>
             <strong>{s.overdue ? t("pets.summary.overdue") : t("pets.summary.next")}</strong>
             {vaccines()}
           </p>

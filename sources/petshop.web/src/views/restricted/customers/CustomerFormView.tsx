@@ -12,7 +12,7 @@ import { Button, Checkbox, Fieldset, Select, TextField } from "@root/components/
 import { formatCpf, formatPhone } from "@root/format"
 import { t, tm } from "@root/i18n"
 import { type Draw, drawView } from "../../draw"
-import "./customers.css"
+import Sel from "./customers-sel"
 
 export type CustomerFormEvents = Pick<
   CustomerFormEmitter,
@@ -48,16 +48,16 @@ export function CustomerFormScreen(props: { scope: CustomerFormState; send: Cust
   const error = (message: CustomerFormState["nameError"]) => (message ? tm(message) : undefined)
   return (
     <form
-      class="stack customer-form"
+      class={[Sel.flexCol, Sel.gap12, Sel.form]}
       onSubmit={(event) => {
         event.preventDefault()
         if (!s.readOnly) send.onSave()
       }}
     >
       <Fieldset legend={t("customers.form.identification")}>
-        <div class="form-grid">
+        <div class={Sel.formGrid}>
           <TextField
-            class="span-6"
+            class={Sel.formSpan6}
             label={t("customers.form.fullName")}
             value={name()}
             onInput={(value) => {
@@ -68,7 +68,7 @@ export function CustomerFormScreen(props: { scope: CustomerFormState; send: Cust
             error={error(s.nameError)}
           />
           <TextField
-            class="span-3"
+            class={Sel.formSpan3}
             label={t("customers.form.cpf")}
             value={cpf()}
             onInput={(value) => {
@@ -79,7 +79,7 @@ export function CustomerFormScreen(props: { scope: CustomerFormState; send: Cust
             error={error(s.cpfError)}
           />
           <TextField
-            class="span-3"
+            class={Sel.formSpan3}
             label={t("customers.form.email")}
             type="email"
             value={email()}
@@ -91,7 +91,7 @@ export function CustomerFormScreen(props: { scope: CustomerFormState; send: Cust
             error={error(s.emailError)}
           />
           <TextField
-            class="span-3"
+            class={Sel.formSpan3}
             label={t("customers.form.phone")}
             type="tel"
             value={phone()}
@@ -103,7 +103,7 @@ export function CustomerFormScreen(props: { scope: CustomerFormState; send: Cust
             error={error(s.phoneError)}
           />
           <TextField
-            class="span-3"
+            class={Sel.formSpan3}
             label={t("customers.form.phone2")}
             type="tel"
             value={phone2()}
@@ -120,18 +120,18 @@ export function CustomerFormScreen(props: { scope: CustomerFormState; send: Cust
         <Fieldset legend={t("customers.form.address")}>{props.draw(s.addressViewId)}</Fieldset>
       </Show>
       <Fieldset legend={t("customers.form.relationship")}>
-        <div class="form-grid">
+        <div class={Sel.formGrid}>
           <Select
-            class="span-4"
+            class={Sel.formSpan4}
             label={t("customers.form.unit")}
             options={units()}
             value={s.unitId === undefined || s.unitId === null ? undefined : String(s.unitId)}
             onChange={(value) => send.onSyncUnit(Number(value))}
             disabled={s.readOnly}
           />
-          <div class="span-8">{props.draw(s.referrerViewId)}</div>
+          <div class={Sel.formSpan8}>{props.draw(s.referrerViewId)}</div>
           <Checkbox
-            class="span-12"
+            class={Sel.formSpan12}
             label={t("customers.form.marketing")}
             checked={!!s.marketing}
             onChange={(checked) => send.onSyncMarketing(checked)}
@@ -140,12 +140,12 @@ export function CustomerFormScreen(props: { scope: CustomerFormState; send: Cust
         </div>
       </Fieldset>
       <Show when={s.error}>
-        <p class="form-error" role="alert">
+        <p class={Sel.formError} role="alert">
           {tm(s.error?.message)}
         </p>
       </Show>
       <Show when={!s.readOnly}>
-        <div class="form-actions">
+        <div class={Sel.formActions}>
           <Button disabled={s.saving} onClick={() => send.onCancel()}>
             {t("common.cancel")}
           </Button>

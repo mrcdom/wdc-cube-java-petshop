@@ -15,6 +15,9 @@ import { tagLabel } from "@root/views/restricted/products/labels"
 import { formatMoney } from "@root/format"
 import { t } from "@root/i18n"
 import { button, childViews, click, draw, field, recorder, type } from "./support"
+import GlobalSel from "@root/global-sel"
+import CategoriesSel from "@root/views/restricted/products/categories-sel"
+import ProductsSel from "@root/views/restricted/products/products-sel"
 
 const LIST: ProductListState = {
   searchBoxViewId: "box-1",
@@ -74,14 +77,14 @@ describe("the products' list", () => {
     expect(drawn.map((each) => each.vsid)).toEqual(["box-1"])
     expect(host.textContent).toContain(formatMoney(2990))
     expect(host.textContent).toContain(`#${t("products.tags.caes")}`)
-    const empty = [...host.querySelectorAll("button.tag")].find((each) => each.textContent?.includes(t("products.tags.superPremium"))) as HTMLButtonElement
+    const empty = [...host.querySelectorAll(`button.${ProductsSel.tag}`)].find((each) => each.textContent?.includes(t("products.tags.superPremium"))) as HTMLButtonElement
     expect(empty.disabled).toBe(true)
-    click([...host.querySelectorAll("button.tree-label")][0])
-    click(host.querySelector("button.tag-on"))
-    click(host.querySelector("button.price-bucket"))
-    click(host.querySelector("button.chip-x"))
+    click([...host.querySelectorAll(`button.${GlobalSel.treeLabel}`)][0])
+    click(host.querySelector(`button.${ProductsSel.tagOn}`))
+    click(host.querySelector(`button.${ProductsSel.priceBucket}`))
+    click(host.querySelector(`button.${GlobalSel.chipRemove}`))
     click(button(host, t("products.list.clearFilters")))
-    click(host.querySelector("[role=row].grid-row-click"))
+    click(host.querySelector(`[role=row].${GlobalSel.gridRowClick}`))
     click(button(host, t("products.list.import")))
     click(button(host, t("products.list.newProduct")))
     expect(sent).toEqual([
@@ -228,9 +231,9 @@ describe("the category model's editor", () => {
     }
     const host = draw(() => <ProductCategoriesScreen scope={state} send={send} />)
     expect(host.textContent).toContain(`${t("products.categories.relations.compatibleWith")} Cães`)
-    click(host.querySelector(".cat-list button"))
+    click(host.querySelector(`.${CategoriesSel.catList} button`))
     type(field(host, t("products.categories.name")), "Bolas")
-    click(host.querySelector(".relations .chip-x"))
+    click(host.querySelector(`.${CategoriesSel.relations} .${GlobalSel.chipRemove}`))
     click(button(host, t("products.categories.addChild")))
     click(button(host, t("products.categories.save")))
     expect(sent).toEqual([

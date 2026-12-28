@@ -6,7 +6,7 @@ import type { WeightPoint } from "@root/generated/contract/presenter/restricted/
 import { Button, Chart, DataGrid, DateField, Icon, TextField, cssVar, type ChartOption, type GridColumn } from "@root/components/ui"
 import { formatDate, formatKg } from "@root/format"
 import { LANGUAGE, t, tm } from "@root/i18n"
-import "./pet-record.css"
+import Sel from "./pet-record-sel"
 
 export type PetWeightTabEvents = Pick<PetWeightTabEmitter, "onSyncDate" | "onSyncKg" | "onAdd" | "onRemove">
 
@@ -77,7 +77,7 @@ export function PetWeightTabScreen(props: { scope: PetWeightTabState; send: PetW
         <Show when={!s.readOnly}>
           <button
             type="button"
-            class="icon-btn"
+            class={Sel.iconBtn}
             aria-label={t("pets.weight.remove", { date: formatDate(p.date) })}
             onClick={() => send.onRemove(p.date ?? "")}
           >
@@ -88,24 +88,24 @@ export function PetWeightTabScreen(props: { scope: PetWeightTabState; send: PetW
     },
   ]
   return (
-    <div class="stack">
+    <div class={[Sel.flexCol, Sel.gap12]}>
       <div>
         {t("pets.weight.current")}
         <strong>{current()}</strong>
       </div>
-      <Show when={points().length > 0} fallback={<p class="muted">{t("pets.weight.none")}</p>}>
+      <Show when={points().length > 0} fallback={<p class={Sel.textSecondary}>{t("pets.weight.none")}</p>}>
         <Chart option={option()} height={240} ariaLabel={t("pets.weight.chartAria")} />
       </Show>
-      <div class="weight-bottom">
+      <div class={Sel.weightBottom}>
         <Show when={!s.readOnly}>
           <form
-            class="card stack weight-form"
+            class={[Sel.card, Sel.flexCol, Sel.gap12]}
             onSubmit={(event) => {
               event.preventDefault()
               send.onAdd()
             }}
           >
-            <h3 class="card-title">{t("pets.weight.newTitle")}</h3>
+            <h3 class={Sel.cardTitle}>{t("pets.weight.newTitle")}</h3>
             <DateField
               label={t("pets.weight.date")}
               value={s.newDate ?? ""}
@@ -123,7 +123,7 @@ export function PetWeightTabScreen(props: { scope: PetWeightTabState; send: PetW
               error={s.kgError ? tm(s.kgError) : undefined}
             />
             <Show when={s.error}>
-              <span class="field-error">{tm(s.error?.message)}</span>
+              <span class={Sel.fieldError}>{tm(s.error?.message)}</span>
             </Show>
             <Button type="submit" variant="primary" disabled={s.saving}>
               {s.saving ? t("pets.weight.registering") : t("pets.weight.register")}
@@ -132,7 +132,7 @@ export function PetWeightTabScreen(props: { scope: PetWeightTabState; send: PetW
         </Show>
         <DataGrid
           ariaLabel={t("pets.weight.gridAria")}
-          class="weight-grid"
+          class={Sel.weightGrid}
           columns={columns()}
           rows={weightRows(points())}
           rowKey={(row) => row.date ?? ""}

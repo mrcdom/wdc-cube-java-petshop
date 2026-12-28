@@ -7,7 +7,7 @@ import { Button, DataGrid, DateField, Icon, TextField, type GridColumn } from "@
 import { formatDate } from "@root/format"
 import { t, tm, type MessageKey } from "@root/i18n"
 import { segmentOf } from "../customers/labels"
-import "./pet-record.css"
+import Sel from "./pet-record-sel"
 
 export type PetVaccinesTabEvents = Pick<
   PetVaccinesTabEmitter,
@@ -63,7 +63,7 @@ export function PetVaccinesTabScreen(props: { scope: PetVaccinesTabState; send: 
       id: "status",
       header: t("pets.vaccines.columns.status"),
       width: "minmax(180px, 2fr)",
-      cell: (r) => <span class={`dose-${r.status}`}>{statusLabel(r)}</span>,
+      cell: (r) => <span>{statusLabel(r)}</span>,
     },
     {
       id: "actions",
@@ -71,11 +71,11 @@ export function PetVaccinesTabScreen(props: { scope: PetVaccinesTabState; send: 
       width: "88px",
       cell: (r) => (
         <Show when={!s.readOnly}>
-          <span class="row">
-            <button type="button" class="icon-btn" aria-label={t("pets.vaccines.edit", { name: r.name ?? "" })} onClick={() => send.onEdit(r.key ?? "")}>
+          <span class={[Sel.flexItemsCenter, Sel.gap8]}>
+            <button type="button" class={Sel.iconBtn} aria-label={t("pets.vaccines.edit", { name: r.name ?? "" })} onClick={() => send.onEdit(r.key ?? "")}>
               <Icon name="edit" size={16} />
             </button>
-            <button type="button" class="icon-btn" aria-label={t("pets.vaccines.remove", { name: r.name ?? "" })} onClick={() => send.onDelete(r.key ?? "")}>
+            <button type="button" class={Sel.iconBtn} aria-label={t("pets.vaccines.remove", { name: r.name ?? "" })} onClick={() => send.onDelete(r.key ?? "")}>
               <Icon name="trash" size={16} />
             </button>
           </span>
@@ -84,10 +84,10 @@ export function PetVaccinesTabScreen(props: { scope: PetVaccinesTabState; send: 
     },
   ]
   return (
-    <div class="stack">
-      <div class="row">
+    <div class={[Sel.flexCol, Sel.gap12]}>
+      <div class={[Sel.flexItemsCenter, Sel.gap8]}>
         <strong>{s.loading && !rows().length ? t("pets.loading") : count()}</strong>
-        <div class="spacer" />
+        <div class={Sel.flex1} />
         <Show when={!s.readOnly}>
           <Button size="sm" onClick={() => send.onAdd()}>
             {t("pets.vaccines.add")}
@@ -96,14 +96,14 @@ export function PetVaccinesTabScreen(props: { scope: PetVaccinesTabState; send: 
       </div>
       <Show when={s.editing}>
         <form
-          class="card vaccine-edit form-grid"
+          class={[Sel.card, Sel.vaccineEdit, Sel.formGrid]}
           onSubmit={(event) => {
             event.preventDefault()
             send.onApply()
           }}
         >
           <TextField
-            class="span-3"
+            class={Sel.formSpan3}
             label={t("pets.vaccines.columns.name")}
             value={name()}
             onInput={(value) => {
@@ -113,13 +113,13 @@ export function PetVaccinesTabScreen(props: { scope: PetVaccinesTabState; send: 
             autofocus
           />
           <DateField
-            class="span-3"
+            class={Sel.formSpan3}
             label={t("pets.vaccines.columns.date")}
             value={s.editDate ?? ""}
             onChange={(date) => send.onSyncEditDate(date ? isoOf(date) : "")}
           />
           <TextField
-            class="span-2"
+            class={Sel.formSpan2}
             label={t("pets.vaccines.columns.batch")}
             value={batch()}
             onInput={(value) => {
@@ -128,17 +128,17 @@ export function PetVaccinesTabScreen(props: { scope: PetVaccinesTabState; send: 
             }}
           />
           <DateField
-            class="span-3"
+            class={Sel.formSpan3}
             label={t("pets.vaccines.columns.next")}
             value={s.editNext ?? ""}
             onChange={(date) => send.onSyncEditNext(date ? isoOf(date) : "")}
           />
           <Show when={s.editError}>
-            <span class="field-error span-12" role="alert">
+            <span class={[Sel.fieldError, Sel.formSpan12]} role="alert">
               {tm(s.editError)}
             </span>
           </Show>
-          <div class="form-actions span-12">
+          <div class={[Sel.formActions, Sel.formSpan12]}>
             <Button onClick={() => send.onCancelEdit()}>{t("common.cancel")}</Button>
             <Button type="submit" variant="primary">
               {s.editing === "new" ? t("pets.vaccines.include") : t("pets.vaccines.apply")}
@@ -148,7 +148,7 @@ export function PetVaccinesTabScreen(props: { scope: PetVaccinesTabState; send: 
       </Show>
       <DataGrid
         ariaLabel={t("pets.vaccines.gridAria")}
-        class="vaccines-grid"
+        class={Sel.vaccinesGrid}
         columns={columns()}
         rows={rows()}
         rowKey={(row) => row.key ?? ""}
@@ -158,12 +158,12 @@ export function PetVaccinesTabScreen(props: { scope: PetVaccinesTabState; send: 
         empty={t("pets.vaccines.empty")}
       />
       <Show when={s.saveError}>
-        <p class="form-error" role="alert">
+        <p class={Sel.formError} role="alert">
           {tm(s.saveError?.message)}
         </p>
       </Show>
       <Show when={!s.readOnly}>
-        <div class="form-actions">
+        <div class={Sel.formActions}>
           <Button disabled={!s.dirty || s.saving} onClick={() => send.onDiscard()}>
             {t("pets.discard")}
           </Button>

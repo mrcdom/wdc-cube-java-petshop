@@ -14,6 +14,7 @@ import { methodsLabel, paymentLabel } from "@root/views/restricted/sales/labels"
 import { formatCnpj, formatMoney } from "@root/format"
 import { t } from "@root/i18n"
 import { button, childViews, click, draw, field, recorder, type } from "./support"
+import GlobalSel from "@root/global-sel"
 
 const SUPPLIER = {
   id: 3,
@@ -39,7 +40,7 @@ describe("the suppliers", () => {
     const search = host.querySelector("input[type=search]") as HTMLInputElement
     type(search, "sabiá")
     click(button(host, t("suppliers.list.search")))
-    click(host.querySelector(".grid-row-click"))
+    click(host.querySelector(`.${GlobalSel.gridRowClick}`))
     expect(sent).toEqual([
       { event: "onSearch", args: ["sabiá"] },
       { event: "onOpen", args: [3] },

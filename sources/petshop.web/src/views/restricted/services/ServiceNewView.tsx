@@ -5,7 +5,7 @@ import { ServiceNewEmitter, type ServiceNewState } from "@root/generated/contrac
 import { Button, DialogFrame, Select, TextField } from "@root/components/ui"
 import { t, tm } from "@root/i18n"
 import { categoryLabel, sizeLabel } from "./labels"
-import "./services.css"
+import Sel from "./services-sel"
 
 export type ServiceNewEvents = Pick<ServiceNewEmitter, "onSyncName" | "onCategory" | "onSyncMinutes" | "onSyncPrice" | "onSave" | "onClose">
 
@@ -22,15 +22,15 @@ export function ServiceNewScreen(props: { scope: ServiceNewState; send: ServiceN
   const sizes = () => s.sizes ?? SIZES
   return (
     <DialogFrame title={t("services.newService")} size="md" onClose={() => send.onClose()}>
-      <div class="stack">
+      <div class={[Sel.flexCol, Sel.gap12]}>
         <Show when={s.failure}>
-          <p class="form-error" role="alert">
+          <p class={Sel.formError} role="alert">
             {tm(s.failure)}
           </p>
         </Show>
-        <div class="form-grid">
+        <div class={Sel.formGrid}>
           <TextField
-            class="span-12"
+            class={Sel.formSpan12}
             label={t("services.form.name")}
             value={name()}
             onInput={(value) => {
@@ -41,7 +41,7 @@ export function ServiceNewScreen(props: { scope: ServiceNewState; send: ServiceN
             autofocus
           />
           <Select
-            class="span-8"
+            class={Sel.formSpan8}
             label={t("services.form.category")}
             placeholder={t("services.form.choose")}
             options={(s.categories ?? []).map((category) => ({ value: category.id ?? "", label: categoryLabel(category.id) }))}
@@ -50,7 +50,7 @@ export function ServiceNewScreen(props: { scope: ServiceNewState; send: ServiceN
             error={s.categoryError ? tm(s.categoryError) : undefined}
           />
           <TextField
-            class="span-4"
+            class={Sel.formSpan4}
             label={t("services.form.minutes")}
             value={minutes()}
             onInput={(value) => {
@@ -62,7 +62,7 @@ export function ServiceNewScreen(props: { scope: ServiceNewState; send: ServiceN
           <For each={sizes()}>
             {(size, index) => (
               <TextField
-                class="span-3"
+                class={Sel.formSpan3}
                 label={t("services.form.price", { size: sizeLabel(size) })}
                 value={prices()[index()] ?? ""}
                 onInput={(value) => {
@@ -75,7 +75,7 @@ export function ServiceNewScreen(props: { scope: ServiceNewState; send: ServiceN
             )}
           </For>
         </div>
-        <div class="form-actions">
+        <div class={Sel.formActions}>
           <Button onClick={() => send.onClose()}>{t("common.cancel")}</Button>
           <Button variant="primary" onClick={() => send.onSave()}>
             {t("services.save")}

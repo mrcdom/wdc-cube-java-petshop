@@ -1,0 +1,28 @@
+// Copyright (c) WeDoCode. MIT License (see LICENSE).
+
+// ---------- toggle ----------
+
+.ps-segmented {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--surface-3);
+
+  &__item {
+    white-space: nowrap;
+    height: calc(var(--control-h) - 6px);
+    padding: 0 14px;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--ink-soft);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  &__item--on {
+    background: var(--surface);
+    color: var(--brand-800);
+    box-shadow: var(--shadow-1);
+  }
+}

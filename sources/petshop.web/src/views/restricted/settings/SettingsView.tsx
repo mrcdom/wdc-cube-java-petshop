@@ -7,7 +7,7 @@ import { PageHeader } from "@root/components/ui"
 import { t } from "@root/i18n"
 import { type Draw, drawView } from "../../draw"
 import { SECTIONS, sectionLabel, sectionNote } from "./labels"
-import "./settings.css"
+import Sel from "./settings-sel"
 
 export type SettingsEvents = Pick<SettingsEmitter, "onSelectSection">
 
@@ -17,15 +17,15 @@ export function SettingsScreen(props: { scope: SettingsState; send: SettingsEven
   const viewIdOf = (id: string) =>
     id === "hours" ? s.hoursViewId : id === "users" ? s.usersViewId : id === "appearance" ? s.appearanceViewId : s.unitViewId
   return (
-    <div class="settings">
+    <div>
       <PageHeader title={t("sections.settings")} subtitle={s.unitName} />
-      <div class="settings-layout">
-        <nav class="settings-nav card" aria-label={t("settings.sectionsAria")}>
+      <div class={Sel.layout}>
+        <nav class={[Sel.nav, Sel.card]} aria-label={t("settings.sectionsAria")}>
           <For each={SECTIONS}>
             {(id) => (
               <button
                 type="button"
-                class={["settings-nav-item", id === current() && "settings-nav-on"]}
+                class={[Sel.navItem, id === current() && Sel.navOn]}
                 aria-current={id === current() ? "page" : undefined}
                 onClick={() => id !== current() && props.send.onSelectSection(id)}
               >
@@ -34,15 +34,15 @@ export function SettingsScreen(props: { scope: SettingsState; send: SettingsEven
             )}
           </For>
         </nav>
-        <div class="settings-body">
-          <header class="settings-head">
-            <h2 class="card-title">{sectionLabel(current())}</h2>
-            <p class="muted">{sectionNote(current())}</p>
+        <div>
+          <header class={Sel.head}>
+            <h2 class={Sel.cardTitle}>{sectionLabel(current())}</h2>
+            <p class={Sel.textSecondary}>{sectionNote(current())}</p>
           </header>
           <For each={SECTIONS}>
             {(id) => (
               <Show when={viewIdOf(id)}>
-                <div class="settings-section" hidden={id !== current()}>
+                <div class={Sel.section} hidden={id !== current()}>
                   {props.draw(viewIdOf(id))}
                 </div>
               </Show>

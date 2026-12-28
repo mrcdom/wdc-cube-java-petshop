@@ -7,7 +7,7 @@ import { AddressFormEmitter, type AddressFormState } from "@root/generated/contr
 import { TextField } from "@root/components/ui"
 import { formatCep } from "@root/format"
 import { t, tm } from "@root/i18n"
-import "./component.css"
+import Sel from "./component-sel"
 
 export type AddressFormEvents = Pick<
   AddressFormEmitter,
@@ -36,9 +36,9 @@ export function AddressFormScreen(props: { scope: AddressFormState; send: Addres
   const [complement, setComplement] = typed(() => s.complement)
   const city = () => (s.city ? `${s.city}/${s.state ?? ""}` : "")
   return (
-    <div class="form-grid address-form">
+    <div class={Sel.formGrid}>
       <TextField
-        class="span-3"
+        class={Sel.formSpan3}
         label={t("components.address.cep")}
         value={cep()}
         onInput={(value) => {
@@ -50,13 +50,13 @@ export function AddressFormScreen(props: { scope: AddressFormState; send: Addres
         error={s.cepError ? tm(s.cepError) : undefined}
         placeholder="00000-000"
       />
-      <div class="span-9 address-city">
+      <div class={[Sel.formSpan9, Sel.addressCity]}>
         <Show when={s.looking} fallback={<strong>{city()}</strong>}>
-          <span class="muted">{t("components.address.looking")}</span>
+          <span class={Sel.textSecondary}>{t("components.address.looking")}</span>
         </Show>
       </div>
       <TextField
-        class="span-9"
+        class={Sel.formSpan9}
         label={t("components.address.street")}
         value={street()}
         onInput={(value) => {
@@ -67,7 +67,7 @@ export function AddressFormScreen(props: { scope: AddressFormState; send: Addres
         error={s.streetError ? tm(s.streetError) : undefined}
       />
       <TextField
-        class="span-3"
+        class={Sel.formSpan3}
         label={t("components.address.number")}
         value={number()}
         onInput={(value) => {
@@ -78,7 +78,7 @@ export function AddressFormScreen(props: { scope: AddressFormState; send: Addres
         error={s.numberError ? tm(s.numberError) : undefined}
       />
       <TextField
-        class="span-6"
+        class={Sel.formSpan6}
         label={t("components.address.district")}
         value={district()}
         onInput={(value) => {
@@ -88,7 +88,7 @@ export function AddressFormScreen(props: { scope: AddressFormState; send: Addres
         readOnly={s.readOnly}
       />
       <TextField
-        class="span-6"
+        class={Sel.formSpan6}
         label={t("components.address.complement", {
           length: String(complement().length),
           max: String(s.complementMax ?? 80),

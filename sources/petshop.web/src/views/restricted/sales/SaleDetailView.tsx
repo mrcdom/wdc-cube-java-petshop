@@ -11,7 +11,7 @@ import { Badge, Button, DataGrid, DialogFrame, type GridColumn } from "@root/com
 import { formatDateTime, formatMoney } from "@root/format"
 import { t, tm } from "@root/i18n"
 import { STATUS_TONES, kindLabel, paymentLabel, statusLabel } from "./labels"
-import "./sales.css"
+import Sel from "./sales-sel"
 
 export type SaleDetailEvents = Pick<SaleDetailEmitter, "onClose" | "onCancel" | "onShowReceipt" | "onHideReceipt" | "onRetry">
 
@@ -44,16 +44,16 @@ export function SaleDetailScreen(props: { scope: SaleDetailState; send: SaleDeta
       <Show
         when={!s.receiptHtml}
         fallback={
-          <div class="stack">
+          <div class={[Sel.flexCol, Sel.gap12]}>
             {/* no scripts: the receipt is the server's HTML, only to read and print */}
             <iframe
               ref={(el) => (frame = el)}
-              class="receipt-frame"
+              class={Sel.receiptFrame}
               title={t("sales.detail.receipt")}
               sandbox="allow-modals allow-same-origin"
               srcdoc={s.receiptHtml}
             />
-            <div class="form-actions">
+            <div class={Sel.formActions}>
               <Button onClick={() => send.onHideReceipt()}>{t("sales.detail.backToSale")}</Button>
               <Button variant="primary" onClick={() => frame?.contentWindow?.print()}>
                 {t("sales.detail.print")}
@@ -62,9 +62,9 @@ export function SaleDetailScreen(props: { scope: SaleDetailState; send: SaleDeta
           </div>
         }
       >
-        <div class="stack">
+        <div class={[Sel.flexCol, Sel.gap12]}>
           <Show when={s.error}>
-            <p class="form-error" role="alert">
+            <p class={Sel.formError} role="alert">
               {tm(s.error?.message)}{" "}
               <Show when={s.sale}>
                 <Button size="sm" onClick={() => send.onRetry()}>
@@ -73,35 +73,35 @@ export function SaleDetailScreen(props: { scope: SaleDetailState; send: SaleDeta
               </Show>
             </p>
           </Show>
-          <div class="row">
-            <span class="muted">{s.loading ? t("sales.loading") : headline()}</span>
-            <div class="spacer" />
+          <div class={[Sel.flexItemsCenter, Sel.gap8]}>
+            <span class={Sel.textSecondary}>{s.loading ? t("sales.loading") : headline()}</span>
+            <div class={Sel.flex1} />
             <Show when={s.status}>
               <Badge tone={STATUS_TONES[s.status ?? ""] ?? "neutral"}>{statusLabel(s.status)}</Badge>
             </Show>
           </div>
           <div>{s.customerName ? t("sales.detail.customer", { name: s.customerName }) : t("sales.detail.noCustomer")}</div>
           <DataGrid
-            class="sale-items"
+            class={Sel.items}
             ariaLabel={t("sales.detail.items")}
             columns={itemColumns()}
             rows={s.items ?? []}
             loading={s.loading}
             empty=""
           />
-          <div class="sale-foot">
+          <div class={Sel.foot}>
             <div>
-              <div class="field-label">{t("sales.paymentLabel")}</div>
+              <div class={Sel.fieldLabel}>{t("sales.paymentLabel")}</div>
               <For each={s.payments ?? []}>
                 {(payment) => <div>{paymentLabel(payment.method, payment.amount, payment.installments)}</div>}
               </For>
             </div>
-            <div class="sale-total">
+            <div class={Sel.total}>
               <span>{t("sales.col.total")}</span>
               <strong>{formatMoney(s.total)}</strong>
             </div>
           </div>
-          <div class="form-actions">
+          <div class={Sel.formActions}>
             <Show when={s.canCancel}>
               <Button variant="danger" disabled={s.cancelling} onClick={() => send.onCancel()}>
                 {s.cancelling ? t("sales.detail.cancelling") : t("sales.detail.cancelSale")}

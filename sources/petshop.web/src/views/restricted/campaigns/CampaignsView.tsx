@@ -6,7 +6,7 @@ import { Badge, Button, PageHeader, RadioGroup } from "@root/components/ui"
 import { formatNumber } from "@root/format"
 import { t, tm } from "@root/i18n"
 import { STATUS_TONES, describeAudience, statusLabel } from "./labels"
-import "./campaigns.css"
+import Sel from "./campaigns-sel"
 
 export type CampaignsEvents = Pick<CampaignsEmitter, "onFilter" | "onNew" | "onOpen" | "onRetry">
 
@@ -20,7 +20,7 @@ export function CampaignsScreen(props: { scope: CampaignsState; send: CampaignsE
   const send = props.send
   const unitName = (id: number) => (s.units ?? []).find((unit) => unit.id === id)?.name
   return (
-    <div class="campaigns">
+    <div>
       <PageHeader
         title={t("campaigns.title")}
         subtitle={s.loading ? t("campaigns.list.loading") : t("campaigns.list.count", { count: String(s.rows?.length ?? 0) })}
@@ -30,7 +30,7 @@ export function CampaignsScreen(props: { scope: CampaignsState; send: CampaignsE
           </Button>
         }
       />
-      <div class="toolbar">
+      <div class={Sel.toolbar}>
         <RadioGroup
           label={t("campaigns.list.statusLabel")}
           options={[
@@ -42,30 +42,30 @@ export function CampaignsScreen(props: { scope: CampaignsState; send: CampaignsE
         />
       </div>
       <Show when={s.error}>
-        <p class="form-error" role="alert">
+        <p class={Sel.formError} role="alert">
           {tm(s.error?.message)}{" "}
           <Button size="sm" onClick={() => send.onRetry()}>
             {t("campaigns.list.retry")}
           </Button>
         </p>
       </Show>
-      <div class="campaign-grid">
+      <div class={Sel.campaignsGrid}>
         <For each={s.rows ?? []}>
           {(row) => (
-            <button type="button" class="campaign-card" onClick={() => send.onOpen(row.id ?? 0)}>
-              <div class="campaign-banner">
-                <Show when={row.banner} fallback={<span class="campaign-banner-empty">{row.title}</span>}>
+            <button type="button" class={Sel.campaignsCard} onClick={() => send.onOpen(row.id ?? 0)}>
+              <div class={Sel.banner}>
+                <Show when={row.banner} fallback={<span class={Sel.bannerEmpty}>{row.title}</span>}>
                   <img src={bridge.downloadUrl(row.banner) ?? ""} alt="" loading="lazy" />
                 </Show>
               </div>
-              <div class="campaign-body">
-                <div class="row">
-                  <strong class="campaign-title">{row.title}</strong>
-                  <div class="spacer" />
+              <div class={Sel.body}>
+                <div class={[Sel.flexItemsCenter, Sel.gap8]}>
+                  <strong class={Sel.title}>{row.title}</strong>
+                  <div class={Sel.flex1} />
                   <Badge tone={STATUS_TONES[row.status ?? ""] ?? "neutral"}>{statusLabel(row.status)}</Badge>
                 </div>
-                <span class="muted">{describeAudience(row.audienceFilter, unitName)}</span>
-                <span class="campaign-recipients">
+                <span class={Sel.textSecondary}>{describeAudience(row.audienceFilter, unitName)}</span>
+                <span class={Sel.recipients}>
                   {row.status === "DRAFT"
                     ? t("campaigns.list.pendingAudience")
                     : t("campaigns.list.recipients", { count: String(row.recipientCount ?? 0), total: formatNumber(row.recipientCount) })}
@@ -76,7 +76,7 @@ export function CampaignsScreen(props: { scope: CampaignsState; send: CampaignsE
         </For>
       </div>
       <Show when={!s.loading && !s.rows?.length && !s.error}>
-        <p class="muted">{t("campaigns.list.empty")}</p>
+        <p class={Sel.textSecondary}>{t("campaigns.list.empty")}</p>
       </Show>
     </div>
   )

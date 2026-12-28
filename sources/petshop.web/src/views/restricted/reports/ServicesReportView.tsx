@@ -9,6 +9,7 @@ import { t } from "@root/i18n"
 import { categoryLabel } from "../services/labels"
 import { axisStyle, dayMonth, drawnTree, echartsTree, hintTooltip, money, tabLabel } from "./labels"
 import { TabFrame, TreeTable } from "./parts"
+import Sel from "./reports-sel"
 
 export type ServicesReportEvents = Pick<ServicesReportEmitter, "onRetry">
 
@@ -43,7 +44,7 @@ export function ServicesReportScreen(props: { scope: ServicesReportState; send: 
   })
   return (
     <TabFrame tab={s} onRetry={() => props.send.onRetry()}>
-      <div class="report-pair">
+      <div class={Sel.pair}>
         <Card title={t("reports.services.revenue")} actions={<strong>{revenue()?.valueLabel}</strong>}>
           <Chart option={sunburst()} height={380} ariaLabel={t("reports.services.revenueAria", { total: revenue()?.valueLabel ?? "" })} />
         </Card>

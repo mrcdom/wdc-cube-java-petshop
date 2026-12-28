@@ -3,9 +3,11 @@
  *
  * Single-option select on top of Kobalte.
  */
+import type { JSX } from '@solidjs/web';
 import { Select as KSelect } from '@kobalte/core/select';
 import { Show, type Element } from 'solid-js';
 import { Icon } from '../icon/icon';
+import Sel from '@root/global-sel';
 
 export type SelectOption = { value: string; label: string; disabled?: boolean };
 
@@ -16,7 +18,7 @@ export type SelectProps = {
   onChange: (value: string) => void;
   placeholder?: string;
   disabled?: boolean;
-  class?: string;
+  class?: JSX.ClassValue;
   /** Accessible label, when there is no visible `label`. */
   ariaLabel?: string;
   error?: string | undefined;
@@ -31,7 +33,7 @@ export function Select(props: SelectProps): Element {
   const mount = () => trigger?.closest<HTMLElement>('[role="dialog"], [role="alertdialog"]') ?? undefined;
   return (
     <KSelect<SelectOption>
-      class={['field', props.class]}
+      class={[Sel.field, props.class]}
       options={props.options as SelectOption[]}
       optionValue="value"
       optionTextValue="label"
@@ -42,29 +44,29 @@ export function Select(props: SelectProps): Element {
       disabled={props.disabled}
       validationState={props.error ? 'invalid' : 'valid'}
       itemComponent={(itemProps) => (
-        <KSelect.Item item={itemProps.item} class="select-item">
+        <KSelect.Item item={itemProps.item} class={Sel.selectItem}>
           <KSelect.ItemLabel>{itemProps.item.rawValue.label}</KSelect.ItemLabel>
-          <KSelect.ItemIndicator class="select-item-indicator">
+          <KSelect.ItemIndicator>
             <Icon name="check" size={14} />
           </KSelect.ItemIndicator>
         </KSelect.Item>
       )}
     >
       <Show when={props.label}>
-        <KSelect.Label class="field-label">{props.label}</KSelect.Label>
+        <KSelect.Label class={Sel.fieldLabel}>{props.label}</KSelect.Label>
       </Show>
-      <KSelect.Trigger ref={(el) => (trigger = el as HTMLButtonElement)} class="input select-trigger" aria-label={props.ariaLabel}>
-        <KSelect.Value<SelectOption> class="select-value">{(state) => state.selectedOption()?.label}</KSelect.Value>
-        <KSelect.Icon class="select-icon">
+      <KSelect.Trigger ref={(el) => (trigger = el as HTMLButtonElement)} class={[Sel.input, Sel.selectTrigger]} aria-label={props.ariaLabel}>
+        <KSelect.Value<SelectOption> class={Sel.selectValue}>{(state) => state.selectedOption()?.label}</KSelect.Value>
+        <KSelect.Icon class={Sel.selectIcon}>
           <Icon name="chevron-down" size={16} />
         </KSelect.Icon>
       </KSelect.Trigger>
       <KSelect.Portal mount={mount()}>
-        <KSelect.Content class="popover select-content">
-          <KSelect.Listbox class="select-listbox" />
+        <KSelect.Content class={Sel.popover}>
+          <KSelect.Listbox class={Sel.selectListbox} />
         </KSelect.Content>
       </KSelect.Portal>
-      <KSelect.ErrorMessage class="field-error">{props.error}</KSelect.ErrorMessage>
+      <KSelect.ErrorMessage class={Sel.fieldError}>{props.error}</KSelect.ErrorMessage>
     </KSelect>
   );
 }

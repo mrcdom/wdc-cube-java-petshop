@@ -7,6 +7,7 @@ import { Button, DataGrid, type GridColumn } from "@root/components/ui"
 import { t } from "@root/i18n"
 import { profileLabel } from "../schedule/labels"
 import { SectionFrame } from "./SectionFrame"
+import Sel from "./settings-sel"
 
 export type UsersSectionEvents = Pick<UsersSectionEmitter, "onRetry" | "onOpenUser" | "onNewUser">
 
@@ -22,9 +23,9 @@ export function UsersSectionScreen(props: { scope: UsersSectionState; send: User
   const send = props.send
   return (
     <SectionFrame scope={s} onRetry={() => send.onRetry()}>
-      <div class="row">
-        <span class="muted">{t("settings.users.count", { count: String((s.rows ?? []).length) })}</span>
-        <div class="spacer" />
+      <div class={[Sel.flexItemsCenter, Sel.gap8]}>
+        <span class={Sel.textSecondary}>{t("settings.users.count", { count: String((s.rows ?? []).length) })}</span>
+        <div class={Sel.flex1} />
         <Button variant="primary" onClick={() => send.onNewUser()}>
           {t("settings.users.add")}
         </Button>

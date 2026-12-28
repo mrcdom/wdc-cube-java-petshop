@@ -20,12 +20,13 @@ import {
   profileLabel,
   rangeLabel,
   shortDayLabel,
-  statusClass,
+  cardStatusClass,
+  pillClass,
   statusLabel,
   weekDays,
   weekLabel,
 } from "./labels"
-import "./schedule.css"
+import Sel from "./schedule-sel"
 
 export type ScheduleEvents = Pick<
   ScheduleEmitter,
@@ -79,13 +80,13 @@ function VisitCard(props: { card: Card; dayStart: number; send: ScheduleEvents }
       ref={drag.attach}
       role="listitem"
       class={[
-        "visit",
-        `status-${statusClass(v().status)}`,
-        v().movable && "visit-movable",
-        drag.dragging() && "visit-dragging",
-        height() < 44 && "visit-short",
-        height() >= 44 && height() < 76 && "visit-compact",
-        (v().lanes ?? 1) >= 3 && "visit-narrow",
+        Sel.visit,
+        cardStatusClass(v().status),
+        v().movable && Sel.visitMovable,
+        drag.dragging() && Sel.visitDragging,
+        height() < 44 && Sel.visitShort,
+        height() >= 44 && height() < 76 && Sel.visitCompact,
+        (v().lanes ?? 1) >= 3 && Sel.visitNarrow,
       ]}
       style={{
         "--card": v().color ?? "#888888",
@@ -97,15 +98,15 @@ function VisitCard(props: { card: Card; dayStart: number; send: ScheduleEvents }
       title={`${rangeLabel(v().start, v().end)} · ${v().petName} (${v().customerName})\n${services()} · ${v().professionalName}\n${statusLabel(v().status)} · ${formatMoney(v().price)}${v().notes ? `\n${v().notes}` : ""}`}
     >
       {/* named by what it shows (the time, the pet, the services, the status): WCAG 2.5.3 */}
-      <button type="button" class="visit-open" onClick={() => props.send.onOpen(v().id ?? 0)}>
-        <span class="visit-time">{(v().start ?? "").slice(11, 16)}</span>
-        <strong class="visit-pet">{v().petName}</strong>
-        <span class="visit-services">{services()}</span>
-        <span class={["pill", `pill-${statusClass(v().status)}`]}>{statusLabel(v().status)}</span>
+      <button type="button" class={Sel.visitOpen} onClick={() => props.send.onOpen(v().id ?? 0)}>
+        <span class={Sel.visitTime}>{(v().start ?? "").slice(11, 16)}</span>
+        <strong class={Sel.visitPet}>{v().petName}</strong>
+        <span class={Sel.visitServices}>{services()}</span>
+        <span class={[Sel.pill, pillClass(v().status)]}>{statusLabel(v().status)}</span>
       </button>
       <Show when={(v().steps ?? []).length}>
         <MenuButton
-          class="visit-menu"
+          class={Sel.visitMenu}
           label="⋯"
           ariaLabel={t("schedule.card.status", { pet: v().petName ?? "" })}
           actions={(v().steps ?? []).map((step) => ({
@@ -136,14 +137,14 @@ function ScheduleColumn(props: {
   return (
     <div
       ref={drop.attach}
-      class={["agenda-col", c().today && "agenda-today", c().closed && "agenda-closed", drop.over() && "agenda-over"]}
+      class={[Sel.agendaCol, c().today && Sel.agendaToday, c().closed && Sel.agendaClosed, drop.over() && Sel.agendaOver]}
       style={{ height: `${props.height}px` }}
       role="list"
       data-column={c().id}
       aria-label={`${c().title}: ${captionOf(c())}`}
     >
       <For each={props.hours}>
-        {(minute) => <div class="agenda-line" style={{ top: `${(minute - props.dayStart) * PX_PER_MIN}px` }} />}
+        {(minute) => <div class={Sel.agendaLine} style={{ top: `${(minute - props.dayStart) * PX_PER_MIN}px` }} />}
       </For>
       <For each={c().cards ?? []}>{(card) => <VisitCard card={card} dayStart={props.dayStart} send={props.send} />}</For>
     </div>
@@ -168,9 +169,9 @@ export function ScheduleScreen(props: { scope: ScheduleState; send: ScheduleEven
   const remindersLabel = () =>
     s.reminders?.length ? t("schedule.remindersCount", { count: String(s.reminders.length) }) : t("schedule.reminders")
   return (
-    <div class="schedule">
-      <header class="schedule-bar">
-        <div class="row">
+    <div class={Sel.schedule}>
+      <header class={Sel.bar}>
+        <div class={[Sel.flexItemsCenter, Sel.gap8]}>
           <Button
             size="sm"
             icon="chevron-left"
@@ -186,12 +187,12 @@ export function ScheduleScreen(props: { scope: ScheduleState; send: ScheduleEven
             title={week() ? t("schedule.bar.nextWeek") : t("schedule.bar.nextDay")}
             onClick={() => send.onShift(1)}
           />
-          <div class="schedule-title">
-            <h1 class="page-title">{shownDate() ? (week() ? weekLabel(shownDate()) : longDateLabel(shownDate())) : ""}</h1>
-            <span class="page-subtitle">{summaryOf(s)}</span>
+          <div class={Sel.title}>
+            <h1 class={Sel.pageTitle}>{shownDate() ? (week() ? weekLabel(shownDate()) : longDateLabel(shownDate())) : ""}</h1>
+            <span class={Sel.pageSubtitle}>{summaryOf(s)}</span>
           </div>
         </div>
-        <div class="spacer" />
+        <div class={Sel.flex1} />
         <Segmented
           ariaLabel={t("schedule.bar.viewLabel")}
           options={[
@@ -212,15 +213,15 @@ export function ScheduleScreen(props: { scope: ScheduleState; send: ScheduleEven
         </Show>
       </header>
       <Show when={s.notice}>
-        <div class="notice schedule-notice" role="alert">
+        <div class={Sel.notice} role="alert">
           <strong>{tm(s.noticeTitle)}</strong> {tm(s.notice)}
-          <button type="button" class="icon-btn" aria-label={t("common.close")} onClick={() => send.onDismissNotice()}>
+          <button type="button" class={Sel.iconBtn} aria-label={t("common.close")} onClick={() => send.onDismissNotice()}>
             <Icon name="close" size={14} />
           </button>
         </div>
       </Show>
-      <div class="schedule-layout">
-        <aside class="schedule-side">
+      <div class={Sel.layout}>
+        <aside class={Sel.side}>
           <MiniCalendar
             value={shownDate()}
             today={s.today}
@@ -251,12 +252,12 @@ export function ScheduleScreen(props: { scope: ScheduleState; send: ScheduleEven
             onChange={(value) => send.onPickKind(value === ALL ? "" : value)}
           />
           <div>
-            <div class="field-label">{t("schedule.side.kinds")}</div>
-            <ul class="legend">
+            <div class={Sel.fieldLabel}>{t("schedule.side.kinds")}</div>
+            <ul class={Sel.legend}>
               <For each={s.kinds ?? []}>
                 {(kind) => (
                   <li>
-                    <i class="legend-swatch" style={{ background: kind.color }} />
+                    <i class={Sel.legendSwatch} style={{ background: kind.color }} />
                     {categoryLabel(kind.id)}
                   </li>
                 )}
@@ -264,28 +265,28 @@ export function ScheduleScreen(props: { scope: ScheduleState; send: ScheduleEven
             </ul>
           </div>
           <div>
-            <div class="field-label">{t("schedule.side.statuses")}</div>
-            <div class="legend-pills">
+            <div class={Sel.fieldLabel}>{t("schedule.side.statuses")}</div>
+            <div class={Sel.legendPills}>
               <For each={STATUSES}>
-                {(status) => <span class={["pill", `pill-${statusClass(status)}`]}>{statusLabel(status)}</span>}
+                {(status) => <span class={[Sel.pill, pillClass(status)]}>{statusLabel(status)}</span>}
               </For>
             </div>
           </div>
         </aside>
-        <div class="schedule-main">
+        <div class={Sel.main}>
           <Show when={!week() && s.lodging?.length}>
-            <div class="lodging" role="group" aria-label={t("schedule.lodging.aria")}>
-              <span class="lodging-title">{t("schedule.lodging.title")}</span>
+            <div class={Sel.lodging} role="group" aria-label={t("schedule.lodging.aria")}>
+              <span class={Sel.lodgingTitle}>{t("schedule.lodging.title")}</span>
               <For each={s.lodging ?? []}>
                 {(card) => (
                   <button
                     type="button"
-                    class={["lodging-card", `status-${statusClass(card.status)}`]}
+                    class={[Sel.lodgingCard, cardStatusClass(card.status)]}
                     style={{ "--card": card.color ?? "#888888" }}
                     onClick={() => send.onOpen(card.id ?? 0)}
                   >
                     <strong>{card.petName}</strong> · {card.customerName}{" "}
-                    <span class={["pill", `pill-${statusClass(card.status)}`]}>{statusLabel(card.status)}</span>
+                    <span class={[Sel.pill, pillClass(card.status)]}>{statusLabel(card.status)}</span>
                   </button>
                 )}
               </For>
@@ -294,7 +295,7 @@ export function ScheduleScreen(props: { scope: ScheduleState; send: ScheduleEven
           <Show
             when={!s.error}
             fallback={
-              <p class="form-error" role="alert">
+              <p class={Sel.formError} role="alert">
                 {tm(s.error?.message)}{" "}
                 <Button size="sm" onClick={() => send.onRefresh()}>
                   {t("schedule.retry")}
@@ -304,26 +305,26 @@ export function ScheduleScreen(props: { scope: ScheduleState; send: ScheduleEven
           >
             <div
               ref={autoScroll}
-              class={["agenda", week() && "agenda-week", s.loading && "agenda-loading"]}
+              class={[Sel.agenda, week() && Sel.agendaWeek, s.loading && Sel.agendaLoading]}
               aria-busy={s.loading ? "true" : "false"}
               style={{ "--cols": String(Math.max(1, s.columns?.length ?? 0)) }}
             >
-              <div class="agenda-head">
-                <div class="agenda-gutter" />
+              <div class={Sel.agendaHead}>
+                <div class={Sel.agendaGutter} />
                 <For each={s.columns ?? []}>
                   {(column) => (
-                    <div class={["agenda-col-head", column.today && "agenda-today", column.closed && "agenda-closed"]}>
+                    <div class={[Sel.agendaColHead, column.today && Sel.agendaToday, column.closed && Sel.agendaClosed]}>
                       <strong>{column.professionalId ? column.title : shortDayLabel(column.day ?? "")}</strong>
                       <span>{captionOf(column)}</span>
                     </div>
                   )}
                 </For>
               </div>
-              <div class="agenda-body">
-                <div class="agenda-gutter agenda-hours" style={{ height: `${height()}px` }}>
+              <div class={Sel.agendaBody}>
+                <div class={[Sel.agendaGutter, Sel.agendaHours]} style={{ height: `${height()}px` }}>
                   <For each={hours()}>
                     {(minute) => (
-                      <span class="agenda-hour" style={{ top: `${(minute - dayStart()) * PX_PER_MIN}px` }}>
+                      <span class={Sel.agendaHour} style={{ top: `${(minute - dayStart()) * PX_PER_MIN}px` }}>
                         {String(minute / 60).padStart(2, "0")}:00
                       </span>
                     )}
@@ -342,36 +343,36 @@ export function ScheduleScreen(props: { scope: ScheduleState; send: ScheduleEven
                   )}
                 </For>
                 <Show when={!s.columns?.length && !s.loading}>
-                  <div class="grid-empty">{t("schedule.noProfessionals")}</div>
+                  <div class={Sel.gridEmpty}>{t("schedule.noProfessionals")}</div>
                 </Show>
               </div>
             </div>
           </Show>
         </div>
         <Show when={s.remindersOpen}>
-          <aside class="reminders card" aria-label={t("schedule.reminders")}>
-            <header class="card-header">
-              <h2 class="card-title">{t("schedule.reminders")}</h2>
-              <div class="spacer" />
+          <aside class={[Sel.reminders, Sel.card]} aria-label={t("schedule.reminders")}>
+            <header class={Sel.cardHeader}>
+              <h2 class={Sel.cardTitle}>{t("schedule.reminders")}</h2>
+              <div class={Sel.flex1} />
               <button
                 type="button"
-                class="icon-btn"
+                class={Sel.iconBtn}
                 aria-label={t("schedule.remindersPanel.close")}
                 onClick={() => send.onToggleReminders()}
               >
                 <Icon name="close" size={16} />
               </button>
             </header>
-            <p class="muted reminders-note">{t("schedule.remindersPanel.note")}</p>
-            <Show when={s.reminders?.length} fallback={<p class="muted">{t("schedule.remindersPanel.empty")}</p>}>
-              <ul class="reminders-list">
+            <p class={[Sel.textSecondary, Sel.remindersNote]}>{t("schedule.remindersPanel.note")}</p>
+            <Show when={s.reminders?.length} fallback={<p class={Sel.textSecondary}>{t("schedule.remindersPanel.empty")}</p>}>
+              <ul class={Sel.remindersList}>
                 <For each={s.reminders ?? []}>
                   {(card) => (
                     <li>
-                      <button type="button" class="reminder" onClick={() => send.onOpen(card.id ?? 0)}>
-                        <span class="reminder-when">{dayTimeLabel(card.start)}</span>
+                      <button type="button" class={Sel.reminder} onClick={() => send.onOpen(card.id ?? 0)}>
+                        <span class={Sel.reminderWhen}>{dayTimeLabel(card.start)}</span>
                         <strong>{card.petName}</strong>
-                        <span class="muted">
+                        <span class={Sel.textSecondary}>
                           {card.customerName} · {(card.serviceNames ?? []).join(" + ")}
                         </span>
                       </button>

@@ -1,0 +1,51 @@
+.ps-sales {
+  &__summary {
+    align-self: center;
+    font-size: 1em;
+    font-weight: 650;
+    color: var(--ink);
+  }
+
+  &__status--paid {
+    color: var(--ok);
+  }
+
+  &__status--cancelled {
+    color: var(--danger);
+  }
+
+  &__status--draft {
+    color: var(--warn);
+  }
+
+  &__items {
+    max-height: 320px;
+  }
+
+  &__foot {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  &__total {
+    display: flex;
+    align-items: baseline;
+    gap: 24px;
+    font-size: 1.15em;
+  }
+
+  &__total strong {
+    font-size: 1.3em;
+    color: var(--brand-900);
+  }
+
+  &__receipt-frame {
+    width: 100%;
+    height: 60vh;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: #fff;
+  }
+}

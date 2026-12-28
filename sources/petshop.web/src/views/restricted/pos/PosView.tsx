@@ -12,7 +12,7 @@ import { t, tm } from "@root/i18n"
 import { type Draw, drawView } from "../../draw"
 import { kindLabel } from "../sales/labels"
 import { CellNumber } from "./CellNumber"
-import "./pos.css"
+import Sel from "./pos-sel"
 
 export type PosEvents = Pick<
   PosEmitter,
@@ -48,15 +48,15 @@ function HitRow(props: { hit: Hit; size: string; disabled: boolean; onAdd: () =>
         : t("pos.noStock")
       : ""
   return (
-    <li class={["pos-hit", !props.hit.available && "pos-hit-off"]}>
-      <div class="pos-hit-text">
+    <li class={[Sel.hit, !props.hit.available && Sel.hitOff]}>
+      <div class={Sel.hitText}>
         <strong>{props.hit.name}</strong>
-        <span class="muted">{hitDetail(props.hit, props.size)}</span>
+        <span class={Sel.textSecondary}>{hitDetail(props.hit, props.size)}</span>
       </div>
       <Show when={stock()}>
-        <span class={["pos-hit-stock", !props.hit.available && "pos-hit-out"]}>{stock()}</span>
+        <span class={[Sel.hitStock, !props.hit.available && Sel.hitOut]}>{stock()}</span>
       </Show>
-      <span class="pos-hit-price">{formatMoney(props.hit.price)}</span>
+      <span class={Sel.hitPrice}>{formatMoney(props.hit.price)}</span>
       <Button size="sm" disabled={props.disabled || !props.hit.available} onClick={props.onAdd}>
         {t("pos.add")}
       </Button>
@@ -148,7 +148,7 @@ export function PosScreen(props: { scope: PosState; send: PosEvents; draw: Draw 
       cell: (l) => (
         <button
           type="button"
-          class="icon-btn"
+          class={Sel.iconBtn}
           aria-label={t("pos.removeOf", { name: l.name ?? "" })}
           disabled={s.busy}
           onClick={() => send.onRemoveLine(l.key ?? "")}
@@ -159,27 +159,27 @@ export function PosScreen(props: { scope: PosState; send: PosEvents; draw: Draw 
     },
   ]
   return (
-    <div class="pos">
+    <div>
       <PageHeader title={t("sections.pos")} subtitle={s.sale ? t("pos.saleNumber", { id: String(s.sale) }) : t("pos.newSale")} />
       <Show when={s.notice}>
-        <p class="notice" role="status">
+        <p class={Sel.notice} role="status">
           {tm(s.notice)}
         </p>
       </Show>
       <Show when={s.error}>
-        <p class="form-error" role="alert">
+        <p class={Sel.formError} role="alert">
           {tm(s.error?.message)}{" "}
           <Button size="sm" onClick={() => send.onRetry()}>
             {t("pos.retry")}
           </Button>
         </p>
       </Show>
-      <div class="pos-layout">
-        <div class="pos-left stack">
+      <div class={Sel.layout}>
+        <div class={[Sel.flexCol, Sel.gap12]}>
           <Card title={t("pos.itemsCard")}>
-            <div class="stack">
-              <div class="row pos-search-row">
-                <div ref={(el) => (searchBox = el)} class="pos-search">
+            <div class={[Sel.flexCol, Sel.gap12]}>
+              <div class={[Sel.flexItemsCenter, Sel.gap8, Sel.searchRow]}>
+                <div ref={(el) => (searchBox = el)} class={Sel.search}>
                   <TextField
                     type="search"
                     label={t("pos.searchLabel")}
@@ -201,9 +201,9 @@ export function PosScreen(props: { scope: PosState; send: PosEvents; draw: Draw 
                 />
               </div>
               <Show when={text().trim()}>
-                <ul class="pos-results" aria-busy={s.searching ? "true" : "false"}>
+                <ul class={Sel.results} aria-busy={s.searching ? "true" : "false"}>
                   <Show when={!s.searching && (s.results ?? []).length === 0 && s.searched === text().trim()}>
-                    <li class="muted pos-results-none">{t("pos.nothingFound")}</li>
+                    <li class={[Sel.textSecondary, Sel.resultsNone]}>{t("pos.nothingFound")}</li>
                   </Show>
                   <For each={s.results ?? []}>
                     {(hit) => <HitRow hit={hit} size={size()} disabled={!!s.busy} onAdd={() => send.onAddHit(hit.key ?? "")} />}
@@ -213,19 +213,19 @@ export function PosScreen(props: { scope: PosState; send: PosEvents; draw: Draw 
             </div>
           </Card>
           <Card title={t("pos.shortcuts")}>
-            <div class="pos-shortcuts">
+            <div class={Sel.shortcuts}>
               <For each={s.shortcuts ?? []}>
                 {(shortcut) => (
                   <button
                     type="button"
-                    class="pos-shortcut"
+                    class={Sel.shortcut}
                     style={{ "--svc": shortcut.color ?? "" }}
                     disabled={s.busy}
                     onClick={() => send.onAddShortcut(shortcut.refId ?? 0)}
                   >
                     <Icon name="paw" size={18} />
-                    <span class="pos-shortcut-name">{shortcut.name}</span>
-                    <span class="pos-shortcut-price">{formatMoney(shortcut.price)}</span>
+                    <span class={Sel.shortcutName}>{shortcut.name}</span>
+                    <span class={Sel.shortcutPrice}>{formatMoney(shortcut.price)}</span>
                   </button>
                 )}
               </For>
@@ -233,14 +233,14 @@ export function PosScreen(props: { scope: PosState; send: PosEvents; draw: Draw 
           </Card>
         </div>
         <Card
-          class="pos-cart"
+         
           title={t("pos.cart")}
-          actions={<span class="muted">{items() === 0 ? t("pos.emptyCart") : t("pos.items", { count: String(items()) })}</span>}
+          actions={<span class={Sel.textSecondary}>{items() === 0 ? t("pos.emptyCart") : t("pos.items", { count: String(items()) })}</span>}
         >
-          <div class="stack pos-cart-body">
-            <div class="pos-customer">{props.draw(s.customerPickerViewId)}</div>
+          <div class={[Sel.flexCol, Sel.gap12]}>
+            <div>{props.draw(s.customerPickerViewId)}</div>
             <DataGrid
-              class="pos-cart-grid"
+              class={Sel.cartGrid}
               ariaLabel={t("pos.cart")}
               rowKey={(line) => line.key ?? ""}
               columns={columns()}
@@ -248,17 +248,17 @@ export function PosScreen(props: { scope: PosState; send: PosEvents; draw: Draw 
               loading={s.loading || s.busy}
               empty={t("pos.cartEmpty")}
             />
-            <dl class="pos-totals">
+            <dl class={Sel.totals}>
               <dt>{t("pos.gross")}</dt>
               <dd>{formatMoney(gross())}</dd>
               <dt>{t("pos.discounts")}</dt>
-              <dd class={discounts() ? "pos-discount" : undefined}>
+              <dd class={discounts() ? Sel.discount : undefined}>
                 {discounts() ? `− ${formatMoney(discounts())}` : formatMoney(0)}
               </dd>
-              <dt class="pos-total">{t("pos.total")}</dt>
-              <dd class="pos-total">{formatMoney(s.total)}</dd>
+              <dt class={Sel.total}>{t("pos.total")}</dt>
+              <dd class={Sel.total}>{formatMoney(s.total)}</dd>
             </dl>
-            <div class="form-actions">
+            <div class={Sel.formActions}>
               <Button variant="danger" disabled={!s.sale || s.busy} onClick={() => send.onDiscard()}>
                 {t("pos.discard")}
               </Button>

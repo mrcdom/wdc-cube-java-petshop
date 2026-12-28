@@ -1,0 +1,61 @@
+// Copyright (c) WeDoCode. MIT License (see LICENSE).
+
+// ---------- autocomplete ----------
+
+.ps-autocomplete {
+  &__box {
+    position: relative;
+  }
+
+  &__chosen {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-right: 2px;
+  }
+
+  &__clear {
+    width: 28px;
+    height: 28px;
+  }
+
+  &__list {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    max-height: 280px;
+    margin: 0;
+    padding: 4px;
+    overflow: auto;
+    list-style: none;
+  }
+
+  &__option--active {
+    background: var(--brand-50);
+  }
+
+  &__none {
+    padding: 8px 10px;
+    color: var(--ink-mute);
+  }
+
+  &__spinner {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    width: 14px;
+    height: 14px;
+    margin-top: -7px;
+    border: 2px solid var(--line);
+    border-top-color: var(--brand-700);
+    border-radius: 50%;
+    animation: spin 700ms linear infinite;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

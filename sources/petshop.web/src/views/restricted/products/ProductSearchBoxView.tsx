@@ -11,7 +11,7 @@ import type { Suggestion } from "@root/generated/contract/presenter/restricted/p
 import { Button } from "@root/components/ui"
 import { formatNumber } from "@root/format"
 import { t } from "@root/i18n"
-import "./products.css"
+import Sel from "./products-sel"
 
 export type ProductSearchBoxEvents = Pick<ProductSearchBoxEmitter, "onSuggest" | "onSearch" | "onPick" | "onDismiss">
 
@@ -51,14 +51,14 @@ export function ProductSearchBoxScreen(props: { scope: ProductSearchBoxState; se
   }
   return (
     <>
-      <div class="field toolbar-search">
-        <label class="field-label" for={id}>
+      <div class={[Sel.field, Sel.toolbarSearch]}>
+        <label class={Sel.fieldLabel} for={id}>
           {t("products.list.search")}
         </label>
-        <div class="product-search-box">
+        <div class={Sel.searchBox}>
           <input
             id={id}
-            class="input"
+            class={Sel.input}
             type="search"
             role="combobox"
             autocomplete="off"
@@ -90,14 +90,14 @@ export function ProductSearchBoxScreen(props: { scope: ProductSearchBoxState; se
               }
             }}
           />
-          <ul id={listId} class="popover product-search-list" role="listbox" aria-label={t("products.list.suggestions")} hidden={!open()}>
+          <ul id={listId} class={[Sel.popover, Sel.searchList]} role="listbox" aria-label={t("products.list.suggestions")} hidden={!open()}>
             <For each={suggestions()} keyed={(option: Suggestion) => option.id}>
               {(option, index) => (
                 <li
                   id={optionId(option())}
                   role="option"
                   aria-selected={index() === active() ? "true" : "false"}
-                  class={["select-item", "product-search-option", index() === active() && "product-search-active"]}
+                  class={[Sel.selectItem, Sel.searchOption, index() === active() && Sel.searchOptionActive]}
                   // mousedown, not click: the input keeps the focus (its blur would close the list first)
                   onMouseDown={(event) => {
                     event.preventDefault()
@@ -105,14 +105,14 @@ export function ProductSearchBoxScreen(props: { scope: ProductSearchBoxState; se
                   }}
                   onMouseEnter={() => setHighlight({ list: s.suggestions ?? [], index: index() })}
                 >
-                  <span class="product-search-value">{option().value}</span>
-                  <span class="visually-hidden">, </span>
-                  <span class="product-search-meta">
-                    <span class="product-search-kind">
+                  <span class={Sel.searchValue}>{option().value}</span>
+                  <span class={Sel.visuallyHidden}>, </span>
+                  <span class={Sel.searchMeta}>
+                    <span class={Sel.searchKind}>
                       {option().kind === "SKU" ? t("products.list.suggestionSku") : t("products.list.suggestionName")}
                     </span>
-                    <span class="visually-hidden">, </span>
-                    <span class="product-search-count">
+                    <span class={Sel.visuallyHidden}>, </span>
+                    <span class={Sel.searchCount}>
                       {t("products.count", { count: String(option().count ?? 0), qty: formatNumber(option().count) })}
                     </span>
                   </span>

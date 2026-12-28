@@ -11,7 +11,7 @@ import { Button, DataGrid, PageHeader, Pagination, Select, TextField, type GridC
 import { formatCpf, formatMoney, formatNumber, formatPhone } from "@root/format"
 import { t, tm, type MessageKey } from "@root/i18n"
 import { segmentOf, situationLabel } from "./labels"
-import "./customers.css"
+import Sel from "./customers-sel"
 
 export type CustomerListEvents = Pick<
   CustomerListEmitter,
@@ -33,6 +33,12 @@ export const SEARCH_DELAY = 400
 const SITUATIONS = ["ACTIVE", "INACTIVE", "DEBTOR"]
 
 /** "All" in a filter's choices. */
+const SITUATION_CLASSES: Record<string, string> = {
+  ACTIVE: Sel.situationActive,
+  INACTIVE: Sel.situationInactive,
+  DEBTOR: Sel.situationDebtor,
+}
+
 const ALL = "*"
 
 /** A filter's label with its count, when known: "Active (1,204)". */
@@ -62,7 +68,7 @@ export const columns = (): GridColumn<Row>[] => [
     header: t("customers.columns.situation"),
     sortable: true,
     width: "110px",
-    cell: (r) => <strong class={`situation-${(r.situation ?? "").toLowerCase()}`}>{situationLabel(r.situation)}</strong>,
+    cell: (r) => <strong class={SITUATION_CLASSES[r.situation ?? ""]}>{situationLabel(r.situation)}</strong>,
   },
   {
     id: "balance",
@@ -71,7 +77,7 @@ export const columns = (): GridColumn<Row>[] => [
     align: "right",
     width: "120px",
     cell: (r) => (
-      <span class={(r.balance ?? 0) < 0 ? "tone-danger" : undefined}>{r.balance ? formatMoney(r.balance) : "—"}</span>
+      <span class={(r.balance ?? 0) < 0 ? Sel.textDanger : undefined}>{r.balance ? formatMoney(r.balance) : "—"}</span>
     ),
   },
 ]
@@ -121,7 +127,7 @@ export function CustomerListScreen(props: { scope: CustomerListState; send: Cust
       ? t("customers.loading")
       : t("customers.list.count", { count: String(s.total ?? 0), total: formatNumber(s.total ?? 0) })
   return (
-    <div class="page-fill">
+    <div class={Sel.pageFill}>
       <PageHeader
         title={t("customers.title")}
         subtitle={countLabel()}
@@ -133,9 +139,9 @@ export function CustomerListScreen(props: { scope: CustomerListState; send: Cust
           </Show>
         }
       />
-      <div class="toolbar">
+      <div class={Sel.toolbar}>
         <TextField
-          class="toolbar-search"
+          class={Sel.toolbarSearch}
           type="search"
           placeholder={t("customers.list.searchPlaceholder")}
           value={text()}
@@ -160,7 +166,7 @@ export function CustomerListScreen(props: { scope: CustomerListState; send: Cust
         <Button disabled={!filtered()} onClick={() => send.onClearFilters()}>
           {t("customers.list.clearFilters")}
         </Button>
-        <span class="toolbar-note">{t("customers.list.rowHint")}</span>
+        <span class={Sel.toolbarNote}>{t("customers.list.rowHint")}</span>
       </div>
       <DataGrid
         ariaLabel={t("customers.list.gridAria")}

@@ -11,7 +11,7 @@ import { formatCpf, formatDate, formatMoney, formatPhone } from "@root/format"
 import { t, tm } from "@root/i18n"
 import { type Draw, drawView } from "../../draw"
 import { SITUATION_TONES, initials, situationLabel } from "./labels"
-import "./customers.css"
+import Sel from "./customers-sel"
 
 export type CustomerDetailEvents = Pick<CustomerDetailEmitter, "onSelectTab" | "onBack" | "onDelete" | "onRetry">
 
@@ -40,15 +40,15 @@ export function CustomerDetailScreen(props: {
       .join(" · ")
   }
   return (
-    <div class="stack">
+    <div class={[Sel.flexCol, Sel.gap12]}>
       <Show when={!s.childViewId}>
-      <header class="card customer-head">
-        <span class="customer-avatar" aria-hidden="true">
+      <header class={[Sel.card, Sel.head]}>
+        <span class={Sel.avatar} aria-hidden="true">
           {initials(card()?.name)}
         </span>
-        <div class="customer-head-text">
-          <div class="row">
-            <h1 class="page-title">{card()?.name ?? (s.loading ? t("customers.loading") : "")}</h1>
+        <div class={Sel.headText}>
+          <div class={[Sel.flexItemsCenter, Sel.gap8]}>
+            <h1 class={Sel.pageTitle}>{card()?.name ?? (s.loading ? t("customers.loading") : "")}</h1>
             <Show when={card()?.situation}>
               <Badge tone={SITUATION_TONES[card()?.situation ?? ""] ?? "neutral"}>{situationLabel(card()?.situation)}</Badge>
             </Show>
@@ -59,9 +59,9 @@ export function CustomerDetailScreen(props: {
               <Badge tone="danger">{t("customers.detail.balance", { amount: formatMoney(card()?.balance) })}</Badge>
             </Show>
           </div>
-          <p class="page-subtitle">{subtitle()}</p>
+          <p class={Sel.pageSubtitle}>{subtitle()}</p>
         </div>
-        <div class="page-actions">
+        <div class={Sel.pageActions}>
           <Button onClick={() => send.onBack()}>{t("customers.detail.back")}</Button>
           <Show when={s.canDelete && card()}>
             <Button variant="danger" onClick={() => send.onDelete()}>
@@ -72,7 +72,7 @@ export function CustomerDetailScreen(props: {
       </header>
       </Show>
       <Show when={s.error}>
-        <p class="form-error" role="alert">
+        <p class={Sel.formError} role="alert">
           {tm(s.error?.message)}{" "}
           <Show when={s.customer}>
             <Button size="sm" onClick={() => send.onRetry()}>

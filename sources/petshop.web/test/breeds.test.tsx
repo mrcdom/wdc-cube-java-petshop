@@ -4,6 +4,8 @@ import type { TaxonNode } from "@root/generated/contract/presenter/restricted/br
 import { type BreedsEvents, BreedsScreen, findNode, nameOf, pathTo } from "@root/views/restricted/breeds/BreedsView"
 import { t } from "@root/i18n"
 import { button, click, draw, recorder } from "./support"
+import GlobalSel from "@root/global-sel"
+import BreedsSel from "@root/views/restricted/breeds/breeds-sel"
 
 const TREE: TaxonNode = {
   id: "root",
@@ -54,9 +56,9 @@ describe("the breeds", () => {
     }
     const { send, sent } = recorder<BreedsEvents>()
     const host = draw(() => <BreedsScreen scope={state} send={send} />)
-    expect(host.querySelector(".tree-row-on")?.textContent).toContain("Poodle")
-    expect(host.querySelector(".facts")?.textContent).toContain("Companhia")
-    click(host.querySelector(".tree .tree-label"))
+    expect(host.querySelector(`.${GlobalSel.treeRowOn}`)?.textContent).toContain("Poodle")
+    expect(host.querySelector(`.${BreedsSel.facts}`)?.textContent).toContain("Companhia")
+    click(host.querySelector(`.${GlobalSel.tree} .${GlobalSel.treeLabel}`))
     click(button(host, "Poodle"))
     expect(sent).toEqual([
       { event: "onFocusNode", args: ["root"] },

@@ -12,8 +12,8 @@ import { Button, Card, GraphEditor, PageHeader, Segmented, Select, TextField } f
 import { formatNumber } from "@root/format"
 import { t, tm, type MessageKey } from "@root/i18n"
 import { segmentOf } from "../customers/labels"
-import "./products.css"
-import "./categories.css"
+import Sel from "./categories-sel"
+import ProductsSel from "./products-sel"
 
 export type ProductCategoriesEvents = Pick<
   ProductCategoriesEmitter,
@@ -99,7 +99,7 @@ export function ProductCategoriesScreen(props: { scope: ProductCategoriesState; 
       label: option.path || t("products.categories.topLevel"),
     }))
   return (
-    <div class="categories">
+    <div class={Sel.categories}>
       <PageHeader
         title={t("products.categories.title")}
         subtitle={s.dirty ? t("products.categories.dirty") : t("products.categories.clean")}
@@ -120,29 +120,29 @@ export function ProductCategoriesScreen(props: { scope: ProductCategoriesState; 
         }
       />
       <Show when={s.error}>
-        <p class="form-error" role="alert">
+        <p class={Sel.formError} role="alert">
           {tm(s.error?.message)}
         </p>
       </Show>
       <Show when={s.notice}>
-        <p class="notice" role="status">
+        <p class={Sel.notice} role="status">
           {tm(s.notice)}
         </p>
       </Show>
-      <div class={["categories-layout", s.loading && "is-loading"]} aria-busy={s.loading ? "true" : "false"}>
-        <Card class="categories-tree" title={t("products.categories.tree")}>
-          <ul class="cat-list" role="tree" aria-label={t("products.categories.title")}>
+      <div class={[Sel.layout, s.loading && ProductsSel.loading]} aria-busy={s.loading ? "true" : "false"}>
+        <Card class={Sel.categoriesTree} title={t("products.categories.tree")}>
+          <ul class={Sel.catList} role="tree" aria-label={t("products.categories.title")}>
             <For each={items()} keyed={(item: Item) => item.id}>
               {(item) => (
                 <li role="treeitem" aria-selected={item().id === s.focus ? "true" : "false"}>
                   <button
                     type="button"
-                    class={["tree-row", "tree-all", item().id === s.focus && "tree-row-on"]}
+                    class={[Sel.treeRow, Sel.treeAll, item().id === s.focus && Sel.treeRowOn]}
                     style={{ "padding-left": `${8 + depthOf(items(), item().id) * 14}px` }}
                     onClick={() => send.onSelect(item().id ?? 0)}
                   >
                     <span>{item().name}</span>
-                    <span class="tree-count">{formatNumber(item().count)}</span>
+                    <span class={Sel.treeCount}>{formatNumber(item().count)}</span>
                   </button>
                 </li>
               )}
@@ -155,8 +155,8 @@ export function ProductCategoriesScreen(props: { scope: ProductCategoriesState; 
           </Show>
         </Card>
 
-        <div class="categories-graph">
-          <div class="row">
+        <div class={Sel.categoriesGraph}>
+          <div class={[Sel.flexItemsCenter, Sel.gap8]}>
             <Segmented
               ariaLabel={t("products.categories.graphViews")}
               options={VIEWS.map((view) => ({ value: view, label: t(`products.categories.views.${view}` as MessageKey) }))}
@@ -168,8 +168,8 @@ export function ProductCategoriesScreen(props: { scope: ProductCategoriesState; 
                 {t("products.categories.arrange")}
               </Button>
             </Show>
-            <div class="spacer" />
-            <span class="muted categories-hint">{t("products.categories.graphHint")}</span>
+            <div class={Sel.flex1} />
+            <span class={[Sel.textSecondary, Sel.hint]}>{t("products.categories.graphHint")}</span>
           </div>
           <GraphEditor
             ariaLabel={t("products.categories.graph")}
@@ -194,10 +194,10 @@ export function ProductCategoriesScreen(props: { scope: ProductCategoriesState; 
           />
         </div>
 
-        <Card class="categories-focus" title={t("products.categories.focus")}>
-          <p class="muted">{focusLabel()}</p>
+        <Card class={Sel.focus} title={t("products.categories.focus")}>
+          <p class={Sel.textSecondary}>{focusLabel()}</p>
           <Show when={hasFocus()}>
-            <div class="stack">
+            <div class={[Sel.flexCol, Sel.gap12]}>
               <TextField
                 label={t("products.categories.name")}
                 value={name()}
@@ -223,9 +223,9 @@ export function ProductCategoriesScreen(props: { scope: ProductCategoriesState; 
                 description={t("products.categories.attributesHint")}
               />
               <div>
-                <div class="field-label">{t("products.categories.relationsTitle")}</div>
-                <Show when={(s.relations ?? []).length} fallback={<p class="muted">{t("products.categories.noRelations")}</p>}>
-                  <ul class="relations">
+                <div class={Sel.fieldLabel}>{t("products.categories.relationsTitle")}</div>
+                <Show when={(s.relations ?? []).length} fallback={<p class={Sel.textSecondary}>{t("products.categories.noRelations")}</p>}>
+                  <ul class={Sel.relations}>
                     <For each={s.relations ?? []}>
                       {(relation) => {
                         const label = `${kindLabel(relation.kind)} ${relation.targetName ?? ""}`
@@ -234,7 +234,7 @@ export function ProductCategoriesScreen(props: { scope: ProductCategoriesState; 
                             <span>{label}</span>
                             <button
                               type="button"
-                              class="chip-x"
+                              class={Sel.chipRemove}
                               aria-label={t("products.categories.removeRelation", { label })}
                               onClick={() => send.onRemoveRelation(relation.kind ?? "", relation.targetId ?? 0)}
                             >
@@ -247,7 +247,7 @@ export function ProductCategoriesScreen(props: { scope: ProductCategoriesState; 
                   </ul>
                 </Show>
               </div>
-              <div class="row categories-actions">
+              <div class={[Sel.flexItemsCenter, Sel.gap8, Sel.actions]}>
                 <Show when={s.canWrite}>
                   <Button size="sm" onClick={() => send.onAddChild()}>
                     {t("products.categories.addChild")}
@@ -263,7 +263,7 @@ export function ProductCategoriesScreen(props: { scope: ProductCategoriesState; 
                 </Show>
               </div>
               <Show when={s.deleteHint}>
-                <span class="muted">{tm(s.deleteHint)}</span>
+                <span class={Sel.textSecondary}>{tm(s.deleteHint)}</span>
               </Show>
             </div>
           </Show>

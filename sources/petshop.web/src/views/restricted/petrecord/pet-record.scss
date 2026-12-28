@@ -1,0 +1,298 @@
+// The pet record: its header, the summary, the forms, the vaccines, the notes, the weight, the pedigree, the photos.
+
+.ps-pet-record {
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  &__head-photo {
+    width: 72px;
+    height: 72px;
+    border-radius: var(--radius);
+    object-fit: cover;
+    background: var(--surface-3);
+  }
+
+  &__head-text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__back {
+    padding: 0;
+    font-size: 0.88em;
+  }
+
+  &__head-owner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  // summary and photos
+
+  &__summary,
+  &__photos {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  &__portrait {
+    margin: 0;
+    padding: 10px;
+    text-align: center;
+  }
+
+  &__portrait img {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: var(--radius);
+    object-fit: cover;
+    background: var(--surface-3);
+  }
+
+  &__portrait figcaption {
+    margin-top: 6px;
+    font-weight: 700;
+    color: var(--brand-900);
+  }
+
+  &__props {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    margin: 0;
+    border-top: 1px solid var(--line-soft);
+  }
+
+  &__props dt,
+  &__props dd {
+    margin: 0;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--line-soft);
+  }
+
+  &__props dt {
+    color: var(--ink-mute);
+  }
+
+  // data
+
+  &__form {
+    max-width: 1000px;
+  }
+
+  &__sex {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  &__neutered {
+    align-self: end;
+    padding-bottom: 8px;
+  }
+
+  // vaccines
+
+  &__vaccine-edit {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border-color: var(--brand-600);
+  }
+
+  &__vaccines-grid {
+    max-height: 50vh;
+  }
+
+  // medical notes
+
+  &__notes-attach {
+    display: grid;
+    grid-template-columns: minmax(240px, 360px) 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+
+  &__attachments {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__attachments li {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  &__note-head {
+    margin-bottom: 8px;
+    color: var(--brand-800);
+  }
+}
+
+// weight
+
+.ps-pet-record {
+  &__weight-bottom {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+
+  &__weight-grid {
+    max-height: 320px;
+  }
+
+  // pedigree: each branch is the node and, to the right, the parents' column, joined by lines
+
+  &__pedigree {
+    overflow: auto;
+    padding: 24px;
+    background: var(--surface-2);
+  }
+
+  &__ped-branch {
+    display: flex;
+    align-items: center;
+  }
+
+  &__ped-parents {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-left: 36px;
+    padding-left: 18px;
+  }
+
+  &__ped-parents::before {
+    content: '';
+    position: absolute;
+    left: -36px;
+    top: 50%;
+    width: 36px;
+    border-top: 1.5px solid var(--line);
+  }
+
+  &__ped-parents::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 25%;
+    bottom: 25%;
+    border-left: 1.5px solid var(--line);
+  }
+
+  &__ped-parents > .ps-pet-record__ped-branch {
+    position: relative;
+  }
+
+  &__ped-parents > .ps-pet-record__ped-branch::before {
+    content: '';
+    position: absolute;
+    left: -18px;
+    top: 50%;
+    width: 18px;
+    border-top: 1.5px solid var(--line);
+  }
+
+  &__ped-node {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 190px;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-left-width: 4px;
+    border-radius: var(--radius);
+    background: var(--surface);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  &__ped-node:disabled {
+    cursor: default;
+    opacity: 0.75;
+  }
+
+  &__ped-node--m {
+    border-left-color: var(--svc-bath);
+  }
+
+  &__ped-node--f {
+    border-left-color: var(--svc-beauty-care);
+  }
+
+  &__ped-node img {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-sm);
+  }
+
+  &__ped-text {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__ped-role,
+  &__ped-detail {
+    font-size: 0.82em;
+    color: var(--ink-mute);
+  }
+
+  &__offspring {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  // gallery
+
+  &__gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+  }
+
+  &__gallery-item {
+    margin: 0;
+    padding: 6px;
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  &__gallery-main {
+    border-color: var(--brand-600);
+    box-shadow: 0 0 0 2px var(--brand-100);
+  }
+
+  &__gallery-item img {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: var(--radius-sm);
+    object-fit: cover;
+  }
+
+  &__gallery-item figcaption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  @media (max-width: 900px) {
+    &__summary,
+    &__photos,
+    &__weight-bottom,
+    &__notes-attach {
+      grid-template-columns: 1fr;
+    }
+  }
+}

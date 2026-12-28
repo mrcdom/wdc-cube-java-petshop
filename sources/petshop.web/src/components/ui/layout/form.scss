@@ -1,0 +1,72 @@
+// Copyright (c) WeDoCode. MIT License (see LICENSE).
+
+// ---------- form ----------
+
+.ps-form {
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 12px 16px;
+  }
+
+  &__span-2 {
+    grid-column: span 2;
+  }
+
+  &__span-3 {
+    grid-column: span 3;
+  }
+
+  &__span-4 {
+    grid-column: span 4;
+  }
+
+  &__span-5 {
+    grid-column: span 5;
+  }
+
+  &__span-6 {
+    grid-column: span 6;
+  }
+
+  &__span-8 {
+    grid-column: span 8;
+  }
+
+  &__span-7 {
+    grid-column: span 7;
+  }
+
+  &__span-9 {
+    grid-column: span 9;
+  }
+
+  &__span-10 {
+    grid-column: span 10;
+  }
+
+  &__span-12 {
+    grid-column: span 12;
+  }
+
+  @media (max-width: 860px) {
+    &__grid > * {
+      grid-column: span 12;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__error {
+    margin: 0;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--danger-bg);
+    color: var(--danger);
+  }
+}

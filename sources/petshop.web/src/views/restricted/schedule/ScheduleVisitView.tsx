@@ -10,9 +10,9 @@ import { Button, DialogFrame, TextField } from "@root/components/ui"
 import { formatDateTime, formatMoney } from "@root/format"
 import { t, tm } from "@root/i18n"
 import { formatMinutes } from "../services/labels"
-import { actionLabel, longDateLabel, rangeLabel, statusClass, statusLabel } from "./labels"
+import { actionLabel, longDateLabel, pillClass, rangeLabel, statusLabel } from "./labels"
 import { NOTES_MAX } from "./ScheduleNewView"
-import "./schedule.css"
+import Sel from "./schedule-sel"
 
 export type ScheduleVisitEvents = Pick<
   ScheduleVisitEmitter,
@@ -43,38 +43,38 @@ export function ScheduleVisitScreen(props: { scope: ScheduleVisitState; send: Sc
   const tooLong = () => notes().length > NOTES_MAX
   return (
     <DialogFrame title={t("schedule.visit.titleId", { id: String(s.visit ?? "") })} size="md" onClose={() => send.onClose()}>
-      <div class="stack">
+      <div class={[Sel.flexCol, Sel.gap12]}>
         <Show when={s.failure}>
-          <p class="form-error" role="alert">
+          <p class={Sel.formError} role="alert">
             {tm(s.failure)}{" "}
             <Button size="sm" onClick={() => send.onRetry()}>
               {t("schedule.retry")}
             </Button>
           </p>
         </Show>
-        <Show when={s.start} fallback={<p class="muted">{s.loading ? t("schedule.loading") : ""}</p>}>
-          <div class="visit-head" style={{ "--card": s.color ?? "#888888" }}>
+        <Show when={s.start} fallback={<p class={Sel.textSecondary}>{s.loading ? t("schedule.loading") : ""}</p>}>
+          <div class={Sel.visitHead} style={{ "--card": s.color ?? "#888888" }}>
             <Show when={s.picture}>
-              <img class="visit-photo" src={bridge.downloadUrl(s.picture) ?? ""} alt="" />
+              <img class={Sel.visitPhoto} src={bridge.downloadUrl(s.picture) ?? ""} alt="" />
             </Show>
-            <div class="stack visit-head-text">
-              <div class="row">
-                <strong class="visit-head-pet">{s.petName}</strong>
-                <span class={["pill", `pill-${statusClass(s.status)}`]}>{statusLabel(s.status)}</span>
+            <div class={[Sel.flexCol, Sel.gap12, Sel.visitHeadText]}>
+              <div class={[Sel.flexItemsCenter, Sel.gap8]}>
+                <strong class={Sel.visitHeadPet}>{s.petName}</strong>
+                <span class={[Sel.pill, pillClass(s.status)]}>{statusLabel(s.status)}</span>
               </div>
               <span>{whenLabelOf(s.start, s.end)}</span>
-              <span class="muted">
+              <span class={Sel.textSecondary}>
                 {(s.serviceNames ?? []).join(" + ")} · {s.professionalName} ·{" "}
                 {t("schedule.visit.customer", { name: s.customerName ?? "" })} · {formatMoney(s.price)}
               </span>
             </div>
-            <div class="spacer" />
+            <div class={Sel.flex1} />
             <Button size="sm" onClick={() => send.onOpenPet()}>
               {t("schedule.visit.petRecord")}
             </Button>
           </div>
           <Show when={s.canEdit && s.steps?.length}>
-            <div class="row visit-steps">
+            <div class={[Sel.flexItemsCenter, Sel.gap8, Sel.visitSteps]}>
               <For each={s.steps ?? []}>
                 {(step) => (
                   <Button
@@ -90,16 +90,16 @@ export function ScheduleVisitScreen(props: { scope: ScheduleVisitState; send: Sc
             </div>
           </Show>
           <div>
-            <div class="field-label">{t("schedule.visit.timeline")}</div>
-            <ol class="timeline">
+            <div class={Sel.fieldLabel}>{t("schedule.visit.timeline")}</div>
+            <ol class={Sel.timeline}>
               <For each={s.timeline ?? []}>
                 {(item) => (
                   <li>
-                    <span class={["pill", `pill-${statusClass(item.status)}`]}>{statusLabel(item.status)}</span>
+                    <span class={[Sel.pill, pillClass(item.status)]}>{statusLabel(item.status)}</span>
                     <span>{formatDateTime(item.at)}</span>
-                    <span class="muted">{item.who}</span>
+                    <span class={Sel.textSecondary}>{item.who}</span>
                     <Show when={item.note}>
-                      <span class="timeline-note">{item.note}</span>
+                      <span class={Sel.timelineNote}>{item.note}</span>
                     </Show>
                   </li>
                 )}
@@ -118,7 +118,7 @@ export function ScheduleVisitScreen(props: { scope: ScheduleVisitState; send: Sc
             description={`${notes().length}/${NOTES_MAX}`}
             error={tooLong() ? t("schedule.new.tooLong") : undefined}
           />
-          <div class="form-actions">
+          <div class={Sel.formActions}>
             <Show when={s.canEdit}>
               <Button disabled={!changed() || tooLong() || !!s.saving} onClick={() => send.onSaveNotes()}>
                 {t("schedule.visit.saveNotes")}
