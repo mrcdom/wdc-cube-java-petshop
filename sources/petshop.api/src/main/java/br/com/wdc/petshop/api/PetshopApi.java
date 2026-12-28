@@ -75,6 +75,13 @@ import br.com.wdc.petshop.api.supplier.SupplierGet;
 import br.com.wdc.petshop.api.supplier.SupplierQuery;
 import br.com.wdc.petshop.api.supplier.SupplierUpdate;
 import br.com.wdc.petshop.api.user.UserQuery;
+import br.com.wdc.petshop.api.visit.FreeSlotQuery;
+import br.com.wdc.petshop.api.visit.OpeningHoursQuery;
+import br.com.wdc.petshop.api.visit.VisitCreate;
+import br.com.wdc.petshop.api.visit.VisitEventCreate;
+import br.com.wdc.petshop.api.visit.VisitGet;
+import br.com.wdc.petshop.api.visit.VisitQuery;
+import br.com.wdc.petshop.api.visit.VisitUpdate;
 
 /** Every action of the pet shop, then the session's (framework ADR 0105): what the server serves, exactly. */
 public final class PetshopApi {
@@ -148,7 +155,14 @@ public final class PetshopApi {
             ProductUpdate.CONTRACT,
             ProductDelete.CONTRACT,
             ProductImport.CONTRACT,
-            CategoryUpdate.CONTRACT), SessionApi.ALL.stream())
+            CategoryUpdate.CONTRACT,
+            VisitQuery.CONTRACT,
+            VisitGet.CONTRACT,
+            VisitCreate.CONTRACT,
+            VisitUpdate.CONTRACT,
+            VisitEventCreate.CONTRACT,
+            FreeSlotQuery.CONTRACT,
+            OpeningHoursQuery.CONTRACT), SessionApi.ALL.stream())
             .<ActionContract<?, ?, ?>>map(contract -> contract)
             .toList();
 

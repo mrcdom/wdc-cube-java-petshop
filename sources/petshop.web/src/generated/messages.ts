@@ -142,6 +142,26 @@ export type MessageKey =
   | "apiError.supplier.supplierInUse"
   | "apiError.supplier.supplierNotFound"
   | "apiError.supplier.unitMissing"
+  | "apiError.visit.closed"
+  | "apiError.visit.invalidNotes"
+  | "apiError.visit.invalidStart"
+  | "apiError.visit.invalidStatus"
+  | "apiError.visit.mixedProfessionals"
+  | "apiError.visit.moveStatus"
+  | "apiError.visit.notProvided"
+  | "apiError.visit.notWorking"
+  | "apiError.visit.outsideHours"
+  | "apiError.visit.overlap"
+  | "apiError.visit.past"
+  | "apiError.visit.petMissing"
+  | "apiError.visit.professionalMissing"
+  | "apiError.visit.rangeMax"
+  | "apiError.visit.rangeOrder"
+  | "apiError.visit.serviceMissing"
+  | "apiError.visit.serviceRequired"
+  | "apiError.visit.transition"
+  | "apiError.visit.unitNotYours"
+  | "apiError.visit.visitNotFound"
   | "appearance.density.comfortable"
   | "appearance.density.compact"
   | "appearance.px"
@@ -1230,6 +1250,7 @@ export type MessageKey =
   | "schedule.lodging.aria"
   | "schedule.lodging.title"
   | "schedule.moveFailed"
+  | "schedule.movedNote"
   | "schedule.new.back"
   | "schedule.new.book"
   | "schedule.new.booking"
@@ -1811,6 +1832,26 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "apiError.supplier.supplierInUse": "The supplier has products or orders and cannot be deleted.",
     "apiError.supplier.supplierNotFound": "Supplier does not exist.",
     "apiError.supplier.unitMissing": "The store is not one of yours.",
+    "apiError.visit.closed": "The store is closed on this day.",
+    "apiError.visit.invalidNotes": "Text too long.",
+    "apiError.visit.invalidStart": "Invalid start.",
+    "apiError.visit.invalidStatus": "Unknown status.",
+    "apiError.visit.mixedProfessionals": "The chosen services are done by different professionals; schedule them separately.",
+    "apiError.visit.moveStatus": "Only scheduled or confirmed appointments can be moved.",
+    "apiError.visit.notProvided": "{professional} does not provide {service}.",
+    "apiError.visit.notWorking": "{professional} does not work at this store on {date}.",
+    "apiError.visit.outsideHours": "Outside the store opening hours.",
+    "apiError.visit.overlap": "Conflict: {professional} already has an appointment from {start} to {end}.",
+    "apiError.visit.past": "Cannot schedule in the past.",
+    "apiError.visit.petMissing": "Pet does not exist.",
+    "apiError.visit.professionalMissing": "Professional does not exist.",
+    "apiError.visit.rangeMax": "Maximum range of {days} days.",
+    "apiError.visit.rangeOrder": "The end of the range is before its start.",
+    "apiError.visit.serviceMissing": "Service does not exist.",
+    "apiError.visit.serviceRequired": "Choose at least one service.",
+    "apiError.visit.transition": "This appointment cannot go to that status.",
+    "apiError.visit.unitNotYours": "You do not work at this store.",
+    "apiError.visit.visitNotFound": "Appointment not found.",
     "appearance.density.comfortable": "Comfortable (default)",
     "appearance.density.compact": "Compact",
     "appearance.px": "{size} px",
@@ -2899,6 +2940,7 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "schedule.lodging.aria": "Boarding and daycare",
     "schedule.lodging.title": "Boarding",
     "schedule.moveFailed": "Could not reschedule",
+    "schedule.movedNote": "Rescheduled from {from} to {to}.",
     "schedule.new.back": "Back",
     "schedule.new.book": "Book",
     "schedule.new.booking": "Booking…",
@@ -3470,6 +3512,26 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "apiError.supplier.supplierInUse": "Il fornitore ha prodotti o ordini e non può essere eliminato.",
     "apiError.supplier.supplierNotFound": "Fornitore inesistente.",
     "apiError.supplier.unitMissing": "Il negozio non è uno dei tuoi.",
+    "apiError.visit.closed": "Il negozio è chiuso in questo giorno.",
+    "apiError.visit.invalidNotes": "Testo troppo lungo.",
+    "apiError.visit.invalidStart": "Inizio non valido.",
+    "apiError.visit.invalidStatus": "Stato sconosciuto.",
+    "apiError.visit.mixedProfessionals": "I servizi scelti sono di professionisti diversi; prenotali separatamente.",
+    "apiError.visit.moveStatus": "Solo gli appuntamenti prenotati o confermati possono essere spostati.",
+    "apiError.visit.notProvided": "{professional} non esegue {service}.",
+    "apiError.visit.notWorking": "{professional} non lavora in questo negozio il {date}.",
+    "apiError.visit.outsideHours": "Fuori dall’orario di apertura del negozio.",
+    "apiError.visit.overlap": "Conflitto: {professional} ha già un appuntamento dalle {start} alle {end}.",
+    "apiError.visit.past": "Non è possibile prenotare nel passato.",
+    "apiError.visit.petMissing": "Animale inesistente.",
+    "apiError.visit.professionalMissing": "Professionista inesistente.",
+    "apiError.visit.rangeMax": "Intervallo massimo di {days} giorni.",
+    "apiError.visit.rangeOrder": "La fine dell’intervallo è prima dell’inizio.",
+    "apiError.visit.serviceMissing": "Servizio inesistente.",
+    "apiError.visit.serviceRequired": "Scegli almeno un servizio.",
+    "apiError.visit.transition": "L’appuntamento non può passare a questo stato.",
+    "apiError.visit.unitNotYours": "Non lavori in questo negozio.",
+    "apiError.visit.visitNotFound": "Appuntamento non trovato.",
     "appearance.density.comfortable": "Comoda (predefinita)",
     "appearance.density.compact": "Compatta",
     "appearance.px": "{size} px",
@@ -4558,6 +4620,7 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "schedule.lodging.aria": "Pensione e asilo",
     "schedule.lodging.title": "Pensione",
     "schedule.moveFailed": "Impossibile riprogrammare",
+    "schedule.movedNote": "Spostato da {from} a {to}.",
     "schedule.new.back": "Indietro",
     "schedule.new.book": "Prenota",
     "schedule.new.booking": "Prenotazione…",
@@ -5129,6 +5192,26 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "apiError.supplier.supplierInUse": "O fornecedor tem produtos ou pedidos e não pode ser excluído.",
     "apiError.supplier.supplierNotFound": "Fornecedor inexistente.",
     "apiError.supplier.unitMissing": "A unidade não é uma das suas.",
+    "apiError.visit.closed": "A unidade está fechada neste dia.",
+    "apiError.visit.invalidNotes": "Texto longo demais.",
+    "apiError.visit.invalidStart": "Início inválido.",
+    "apiError.visit.invalidStatus": "Status desconhecido.",
+    "apiError.visit.mixedProfessionals": "Os serviços escolhidos são de profissionais diferentes; agende-os separadamente.",
+    "apiError.visit.moveStatus": "Só atendimentos agendados ou confirmados podem ser movidos.",
+    "apiError.visit.notProvided": "{professional} não atende {service}.",
+    "apiError.visit.notWorking": "{professional} não trabalha nesta unidade em {date}.",
+    "apiError.visit.outsideHours": "Fora do horário de funcionamento da unidade.",
+    "apiError.visit.overlap": "Conflito: {professional} já tem atendimento das {start} às {end}.",
+    "apiError.visit.past": "Não é possível agendar no passado.",
+    "apiError.visit.petMissing": "Pet inexistente.",
+    "apiError.visit.professionalMissing": "Profissional inexistente.",
+    "apiError.visit.rangeMax": "Intervalo máximo de {days} dias.",
+    "apiError.visit.rangeOrder": "O fim do intervalo vem antes do início.",
+    "apiError.visit.serviceMissing": "Serviço inexistente.",
+    "apiError.visit.serviceRequired": "Escolha ao menos um serviço.",
+    "apiError.visit.transition": "O atendimento não pode passar para esse status.",
+    "apiError.visit.unitNotYours": "Você não trabalha nesta unidade.",
+    "apiError.visit.visitNotFound": "Atendimento não encontrado.",
     "appearance.density.comfortable": "Confortável (padrão)",
     "appearance.density.compact": "Compacta",
     "appearance.px": "{size} px",
@@ -6217,6 +6300,7 @@ const TEXTS: Record<Language, Record<MessageKey, string>> = {
     "schedule.lodging.aria": "Hospedagem e creche",
     "schedule.lodging.title": "Hospedagem",
     "schedule.moveFailed": "Não foi possível remarcar",
+    "schedule.movedNote": "Remarcado de {from} para {to}.",
     "schedule.new.back": "Voltar",
     "schedule.new.book": "Agendar",
     "schedule.new.booking": "Agendando…",

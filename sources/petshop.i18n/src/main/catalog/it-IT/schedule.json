@@ -27,6 +27,7 @@
   "schedule.lodging.aria": "Pensione e asilo",
   "schedule.lodging.title": "Pensione",
   "schedule.moveFailed": "Impossibile riprogrammare",
+  "schedule.movedNote": "Spostato da {from} a {to}.",
   "schedule.new.back": "Indietro",
   "schedule.new.book": "Prenota",
   "schedule.new.booking": "Prenotazione…",

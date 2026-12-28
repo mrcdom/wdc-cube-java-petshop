@@ -40,6 +40,8 @@
     "name" : "task"
   }, {
     "name" : "user"
+  }, {
+    "name" : "visit"
   } ],
   "paths" : {
     "/auth/challenge" : {
@@ -7922,6 +7924,775 @@
           "bearer" : [ ]
         } ]
       }
+    },
+    "/visits" : {
+      "get" : {
+        "tags" : [ "visit" ],
+        "summary" : "The visits of a unit in a range of days",
+        "operationId" : "VisitQuery",
+        "parameters" : [ {
+          "name" : "unit",
+          "in" : "query",
+          "description" : "The unit: the user's first when absent",
+          "schema" : {
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "from",
+          "in" : "query",
+          "description" : "The first day, YYYY-MM-DD: today when absent",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "description" : "The last day, YYYY-MM-DD: the first when absent",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "professional",
+          "in" : "query",
+          "description" : "Only the professional's",
+          "schema" : {
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "category",
+          "in" : "query",
+          "description" : "Only those whose first service is of the category",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "status",
+          "in" : "query",
+          "description" : "Only those in the statuses",
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/VisitRow"
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`visit.RANGE_ORDER`: The range's end is before its start.\n\n`visit.RANGE_MAX`: A range has at most 62 days.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`visit.UNIT_NOT_YOURS`: The user does not work at the unit.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      },
+      "post" : {
+        "tags" : [ "visit" ],
+        "summary" : "Books a visit (profiles MANAGER, RECEPTIONIST or VETERINARIAN)",
+        "operationId" : "VisitCreate",
+        "requestBody" : {
+          "description" : "The booking",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NewVisit"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VisitRow"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`visit.PET_MISSING`: No such pet.\n\n`visit.PAST`: A visit does not start in the past.\n\n`visit.SERVICE_REQUIRED`: Choose at least one service.\n\n`visit.SERVICE_MISSING`: A service does not exist.\n\n`visit.MIXED_PROFESSIONALS`: The services are of different teams.\n\n`visit.PROFESSIONAL_MISSING`: No such professional.\n\n`visit.NOT_PROVIDED`: The professional does not provide the service.\n\n`visit.CLOSED`: The unit is closed on the day.\n\n`visit.OUTSIDE_HOURS`: Outside the unit's hours.\n\n`visit.INVALID_START`: A start is YYYY-MM-DDTHH:MM.\n\n`visit.INVALID_NOTES`: The notes are too long.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`api.FORBIDDEN`: You may not do this.\n\n`visit.UNIT_NOT_YOURS`: The user does not work at the unit.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "`visit.NOT_WORKING`: The professional does not work at the unit on the day.\n\n`visit.OVERLAP`: The professional already has a visit then.\n\n`api.IN_PROGRESS`: A copy of this request is still being carried out. Send it again later.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/visits/free-slots" : {
+      "get" : {
+        "tags" : [ "visit" ],
+        "summary" : "The free times for services on a day",
+        "operationId" : "FreeSlotQuery",
+        "parameters" : [ {
+          "name" : "unit",
+          "in" : "query",
+          "description" : "The unit: the user's first when absent",
+          "schema" : {
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "date",
+          "in" : "query",
+          "description" : "The day, YYYY-MM-DD: today when absent",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "services",
+          "in" : "query",
+          "description" : "The visit's services",
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          }
+        }, {
+          "name" : "professional",
+          "in" : "query",
+          "description" : "Only the professional's",
+          "schema" : {
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/FreeSlot"
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`visit.SERVICE_REQUIRED`: Choose at least one service.\n\n`visit.SERVICE_MISSING`: A service does not exist.\n\n`visit.MIXED_PROFESSIONALS`: The services are of different teams.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`visit.UNIT_NOT_YOURS`: The user does not work at the unit.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/visits/hours" : {
+      "get" : {
+        "tags" : [ "visit" ],
+        "summary" : "A unit's hours on each day of a range",
+        "operationId" : "OpeningHoursQuery",
+        "parameters" : [ {
+          "name" : "unit",
+          "in" : "query",
+          "description" : "The unit: the user's first when absent",
+          "schema" : {
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "from",
+          "in" : "query",
+          "description" : "The first day, YYYY-MM-DD: today when absent",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "description" : "The last day, YYYY-MM-DD: the first when absent",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/OpeningDay"
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`visit.RANGE_ORDER`: The range's end is before its start.\n\n`visit.RANGE_MAX`: A range has at most 62 days.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "`visit.UNIT_NOT_YOURS`: The user does not work at the unit.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/visits/{visitId}" : {
+      "get" : {
+        "tags" : [ "visit" ],
+        "summary" : "A visit",
+        "operationId" : "VisitGet",
+        "parameters" : [ {
+          "name" : "visitId",
+          "in" : "path",
+          "description" : "The visit",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VisitRow"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "`visit.VISIT_NOT_FOUND`: No such visit.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      },
+      "patch" : {
+        "tags" : [ "visit" ],
+        "summary" : "Reschedules a visit or saves its notes",
+        "operationId" : "VisitUpdate",
+        "parameters" : [ {
+          "name" : "visitId",
+          "in" : "path",
+          "description" : "The visit",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "description" : "What it changes",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VisitChanges"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VisitRow"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`visit.SERVICE_REQUIRED`: Choose at least one service.\n\n`visit.SERVICE_MISSING`: A service does not exist.\n\n`visit.MIXED_PROFESSIONALS`: The services are of different teams.\n\n`visit.PROFESSIONAL_MISSING`: No such professional.\n\n`visit.NOT_PROVIDED`: The professional does not provide the service.\n\n`visit.CLOSED`: The unit is closed on the day.\n\n`visit.OUTSIDE_HOURS`: Outside the unit's hours.\n\n`visit.INVALID_START`: A start is YYYY-MM-DDTHH:MM.\n\n`visit.INVALID_NOTES`: The notes are too long.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "`visit.VISIT_NOT_FOUND`: No such visit.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "`visit.MOVE_STATUS`: Only a scheduled or confirmed visit moves.\n\n`visit.NOT_WORKING`: The professional does not work at the unit on the day.\n\n`visit.OVERLAP`: The professional already has a visit then.\n\n`api.IN_PROGRESS`: A copy of this request is still being carried out. Send it again later.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
+    "/visits/{visitId}/events" : {
+      "post" : {
+        "tags" : [ "visit" ],
+        "summary" : "Moves a visit to another status",
+        "operationId" : "VisitEventCreate",
+        "parameters" : [ {
+          "name" : "visitId",
+          "in" : "path",
+          "description" : "The visit",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "description" : "The new status and its note",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VisitEventFields"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "The answer",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VisitRow"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`visit.INVALID_STATUS`: No such status.\n\n`visit.INVALID_NOTES`: The notes are too long.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "`visit.VISIT_NOT_FOUND`: No such visit.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "`visit.TRANSITION`: The visit does not go to that status.\n\n`api.IN_PROGRESS`: A copy of this request is still being carried out. Send it again later.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
     }
   },
   "components" : {
@@ -8532,6 +9303,29 @@
         },
         "description" : "A stored file: its record"
       },
+      "FreeSlot" : {
+        "type" : "object",
+        "properties" : {
+          "professionalId" : {
+            "type" : "integer",
+            "description" : "The professional",
+            "format" : "int64"
+          },
+          "professionalName" : {
+            "type" : "string",
+            "description" : "Their name"
+          },
+          "start" : {
+            "type" : "string",
+            "description" : "When it starts, YYYY-MM-DDTHH:MM"
+          },
+          "end" : {
+            "type" : "string",
+            "description" : "When the services would end, likewise"
+          }
+        },
+        "description" : "A professional's free time"
+      },
       "HistorySale" : {
         "type" : "object",
         "properties" : {
@@ -8964,6 +9758,61 @@
           }
         },
         "description" : "What a new draft writes"
+      },
+      "NewVisit" : {
+        "type" : "object",
+        "properties" : {
+          "unitId" : {
+            "type" : "integer",
+            "description" : "The unit: one of the user's",
+            "format" : "int64"
+          },
+          "petId" : {
+            "type" : "integer",
+            "description" : "The pet",
+            "format" : "int64"
+          },
+          "serviceIds" : {
+            "type" : "array",
+            "description" : "The services, in order: at least one, all of one team",
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          },
+          "professionalId" : {
+            "type" : "integer",
+            "description" : "Who serves it: one who provides the services and works at the unit on the day",
+            "format" : "int64"
+          },
+          "start" : {
+            "type" : "string",
+            "description" : "When it starts, YYYY-MM-DDTHH:MM: not in the past, within the unit's hours"
+          },
+          "notes" : {
+            "type" : "string",
+            "description" : "Its notes, up to 500 letters; empty for none"
+          }
+        },
+        "description" : "What a booking writes"
+      },
+      "OpeningDay" : {
+        "type" : "object",
+        "properties" : {
+          "day" : {
+            "type" : "string",
+            "description" : "The day, YYYY-MM-DD"
+          },
+          "opensAt" : {
+            "type" : "string",
+            "description" : "When it opens, HH:MM; null when it is closed"
+          },
+          "closesAt" : {
+            "type" : "string",
+            "description" : "When it closes, HH:MM; null when it is closed"
+          }
+        },
+        "description" : "A unit's hours on a day"
       },
       "OrderChanges" : {
         "type" : "object",
@@ -10768,6 +11617,172 @@
           }
         },
         "description" : "A vaccine applied to a pet"
+      },
+      "VisitChanges" : {
+        "type" : "object",
+        "properties" : {
+          "start" : {
+            "type" : "string",
+            "description" : "A new start, YYYY-MM-DDTHH:MM"
+          },
+          "professionalId" : {
+            "type" : "integer",
+            "description" : "Another professional",
+            "format" : "int64"
+          },
+          "serviceIds" : {
+            "type" : "array",
+            "description" : "Other services; empty keeps them",
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          },
+          "notes" : {
+            "type" : "string",
+            "description" : "Its notes, up to 500 letters"
+          }
+        },
+        "description" : "What a change of a visit writes: the fields given, the others kept"
+      },
+      "VisitEventFields" : {
+        "type" : "object",
+        "properties" : {
+          "status" : {
+            "type" : "string",
+            "description" : "The status it goes to: one the current one leads to"
+          },
+          "note" : {
+            "type" : "string",
+            "description" : "Its note, up to 300 letters; empty for none"
+          }
+        },
+        "description" : "A change of a visit's status"
+      },
+      "VisitEventRow" : {
+        "type" : "object",
+        "properties" : {
+          "at" : {
+            "type" : "string",
+            "description" : "When, YYYY-MM-DDTHH:MM"
+          },
+          "status" : {
+            "type" : "string",
+            "description" : "The status it led to"
+          },
+          "userId" : {
+            "type" : "integer",
+            "description" : "Who recorded it",
+            "format" : "int64"
+          },
+          "userName" : {
+            "type" : "string",
+            "description" : "Their name"
+          },
+          "note" : {
+            "type" : "string",
+            "description" : "Its note, in the request's language; empty for none"
+          }
+        },
+        "description" : "A change of a visit's status, in its timeline"
+      },
+      "VisitRow" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "description" : "The visit's key",
+            "format" : "int64"
+          },
+          "unitId" : {
+            "type" : "integer",
+            "description" : "Its unit",
+            "format" : "int64"
+          },
+          "petId" : {
+            "type" : "integer",
+            "description" : "Its pet",
+            "format" : "int64"
+          },
+          "serviceIds" : {
+            "type" : "array",
+            "description" : "Its services, in order",
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          },
+          "professionalId" : {
+            "type" : "integer",
+            "description" : "Who serves it",
+            "format" : "int64"
+          },
+          "start" : {
+            "type" : "string",
+            "description" : "When it starts, YYYY-MM-DDTHH:MM"
+          },
+          "end" : {
+            "type" : "string",
+            "description" : "When it ends, likewise"
+          },
+          "status" : {
+            "type" : "string",
+            "description" : "SCHEDULED, CONFIRMED, IN_PROGRESS, READY, PICKED_UP or CANCELLED"
+          },
+          "notes" : {
+            "type" : "string",
+            "description" : "Its notes, in the request's language"
+          },
+          "events" : {
+            "type" : "array",
+            "description" : "Its timeline, in order",
+            "items" : {
+              "$ref" : "#/components/schemas/VisitEventRow"
+            }
+          },
+          "petName" : {
+            "type" : "string",
+            "description" : "The pet's name"
+          },
+          "speciesId" : {
+            "type" : "string",
+            "description" : "The pet's species"
+          },
+          "customerId" : {
+            "type" : "integer",
+            "description" : "The pet's owner",
+            "format" : "int64"
+          },
+          "customerName" : {
+            "type" : "string",
+            "description" : "Their name"
+          },
+          "serviceNames" : {
+            "type" : "array",
+            "description" : "The services' names, in the request's language",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "category" : {
+            "type" : "string",
+            "description" : "The first service's category: the schedule's type"
+          },
+          "color" : {
+            "type" : "string",
+            "description" : "The first service's color, #rrggbb"
+          },
+          "professionalName" : {
+            "type" : "string",
+            "description" : "The professional's name"
+          },
+          "price" : {
+            "type" : "integer",
+            "description" : "Its price by the pet's size, in cents",
+            "format" : "int32"
+          }
+        },
+        "description" : "A visit of the schedule, with its pet, customer, services and professional"
       },
       "Weighing" : {
         "type" : "object",

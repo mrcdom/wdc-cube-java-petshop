@@ -678,6 +678,106 @@ public final class Messages {
         return Message.of(PetshopMessages.API_ERROR_SUPPLIER_UNIT_MISSING);
     }
 
+    /** The store is closed on this day. */
+    public static Message apiErrorVisitClosed() {
+        return Message.of(PetshopMessages.API_ERROR_VISIT_CLOSED);
+    }
+
+    /** Text too long. */
+    public static Message apiErrorVisitInvalidNotes() {
+        return Message.of(PetshopMessages.API_ERROR_VISIT_INVALID_NOTES);
+    }
+
+    /** Invalid start. */
+    public static Message apiErrorVisitInvalidStart() {
+        return Message.of(PetshopMessages.API_ERROR_VISIT_INVALID_START);
+    }
+
+    /** Unknown status. */
+    public static Message apiErrorVisitInvalidStatus() {
+        return Message.of(PetshopMessages.API_ERROR_VISIT_INVALID_STATUS);
+    }
+
+    /** The chosen services are done by different professionals; schedule them separately. */
+    public static Message apiErrorVisitMixedProfessionals() {
+        return Message.of(PetshopMessages.API_ERROR_VISIT_MIXED_PROFESSIONALS);
+    }
+
+    /** Only scheduled or confirmed appointments can be moved. */
+    public static Message apiErrorVisitMoveStatus() {
+        return Message.of(PetshopMessages.API_ERROR_VISIT_MOVE_STATUS);
+    }
+
+    /** &#123;professional&#125; does not provide &#123;service&#125;. */
+    public static Message apiErrorVisitNotProvided(Object professional, Object service) {
+        return Message.of(PetshopMessages.API_ERROR_VISIT_NOT_PROVIDED, "professional", professional, "service", service);
+    }
+
+    /** &#123;professional&#125; does not work at this store on &#123;date&#125;. */
+    public static Message apiErrorVisitNotWorking(Object professional, Object date) {
+        return Message.of(PetshopMessages.API_ERROR_VISIT_NOT_WORKING, "professional", professional, "date", date);
+    }
+
+    /** Outside the store opening hours. */
+    public static Message apiErrorVisitOutsideHours() {
+        return Message.of(PetshopMessages.API_ERROR_VISIT_OUTSIDE_HOURS);
+    }
+
+    /** Conflict: &#123;professional&#125; already has an appointment from &#123;start&#125; to &#123;end&#125;. */
+    public static Message apiErrorVisitOverlap(Object professional, Object start, Object end) {
+        return Message.of(PetshopMessages.API_ERROR_VISIT_OVERLAP, "professional", professional, "start", start, "end", end);
+    }
+
+    /** Cannot schedule in the past. */
+    public static Message apiErrorVisitPast() {
+        return Message.of(PetshopMessages.API_ERROR_VISIT_PAST);
+    }
+
+    /** Pet does not exist. */
+    public static Message apiErrorVisitPetMissing() {
+        return Message.of(PetshopMessages.API_ERROR_VISIT_PET_MISSING);
+    }
+
+    /** Professional does not exist. */
+    public static Message apiErrorVisitProfessionalMissing() {
+        return Message.of(PetshopMessages.API_ERROR_VISIT_PROFESSIONAL_MISSING);
+    }
+
+    /** Maximum range of &#123;days&#125; days. */
+    public static Message apiErrorVisitRangeMax(Object days) {
+        return Message.of(PetshopMessages.API_ERROR_VISIT_RANGE_MAX, "days", days);
+    }
+
+    /** The end of the range is before its start. */
+    public static Message apiErrorVisitRangeOrder() {
+        return Message.of(PetshopMessages.API_ERROR_VISIT_RANGE_ORDER);
+    }
+
+    /** Service does not exist. */
+    public static Message apiErrorVisitServiceMissing() {
+        return Message.of(PetshopMessages.API_ERROR_VISIT_SERVICE_MISSING);
+    }
+
+    /** Choose at least one service. */
+    public static Message apiErrorVisitServiceRequired() {
+        return Message.of(PetshopMessages.API_ERROR_VISIT_SERVICE_REQUIRED);
+    }
+
+    /** This appointment cannot go to that status. */
+    public static Message apiErrorVisitTransition() {
+        return Message.of(PetshopMessages.API_ERROR_VISIT_TRANSITION);
+    }
+
+    /** You do not work at this store. */
+    public static Message apiErrorVisitUnitNotYours() {
+        return Message.of(PetshopMessages.API_ERROR_VISIT_UNIT_NOT_YOURS);
+    }
+
+    /** Appointment not found. */
+    public static Message apiErrorVisitVisitNotFound() {
+        return Message.of(PetshopMessages.API_ERROR_VISIT_VISIT_NOT_FOUND);
+    }
+
     /** Comfortable (default) */
     public static Message appearanceDensityComfortable() {
         return Message.of(PetshopMessages.APPEARANCE_DENSITY_COMFORTABLE);
@@ -6116,6 +6216,11 @@ public final class Messages {
     /** Could not reschedule */
     public static Message scheduleMoveFailed() {
         return Message.of(PetshopMessages.SCHEDULE_MOVE_FAILED);
+    }
+
+    /** Rescheduled from &#123;from&#125; to &#123;to&#125;. */
+    public static Message scheduleMovedNote(Object from, Object to) {
+        return Message.of(PetshopMessages.SCHEDULE_MOVED_NOTE, "from", from, "to", to);
     }
 
     /** Back */

@@ -27,6 +27,7 @@
   "schedule.lodging.aria": "Hospedagem e creche",
   "schedule.lodging.title": "Hospedagem",
   "schedule.moveFailed": "Não foi possível remarcar",
+  "schedule.movedNote": "Remarcado de {from} para {to}.",
   "schedule.new.back": "Voltar",
   "schedule.new.book": "Agendar",
   "schedule.new.booking": "Agendando…",

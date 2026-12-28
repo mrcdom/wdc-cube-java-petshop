@@ -27,6 +27,7 @@
   "schedule.lodging.aria": "Boarding and daycare",
   "schedule.lodging.title": "Boarding",
   "schedule.moveFailed": "Could not reschedule",
+  "schedule.movedNote": "Rescheduled from {from} to {to}.",
   "schedule.new.back": "Back",
   "schedule.new.book": "Book",
   "schedule.new.booking": "Booking…",
