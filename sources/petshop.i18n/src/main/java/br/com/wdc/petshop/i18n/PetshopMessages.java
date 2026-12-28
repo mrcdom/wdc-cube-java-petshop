@@ -19,6 +19,45 @@ public final class PetshopMessages {
     /** The languages of the catalog, the default first. */
     public static final String[] LANGUAGES = { "en-US", "it-IT", "pt-BR" };
 
+    /**
+     * The languages of the catalog, the default first, each with its tag. A text travels and is formatted by the
+     * tag ({@code format(tag, ...)}); the code compares the constants.
+     */
+    public enum Language {
+        EN_US("en-US"),
+        IT_IT("it-IT"),
+        PT_BR("pt-BR");
+
+        /** The default language. */
+        public static final Language DEFAULT = EN_US;
+
+        private final String tag;
+
+        Language(String tag) {
+            this.tag = tag;
+        }
+
+        /** As the catalog writes it: {@code pt-BR}. */
+        public String tag() {
+            return tag;
+        }
+
+        /** The language whose tag is {@code tag}, as the catalog writes it; {@code null} for one it does not have. */
+        public static Language of(String tag) {
+            for (Language language : values()) {
+                if (language.tag.equals(tag)) {
+                    return language;
+                }
+            }
+            return null;
+        }
+
+        /** The catalog's language for any tag ({@code pt} finds {@code pt-BR}), as {@code language(tag)} chooses it. */
+        public static Language match(String tag) {
+            return of(language(tag));
+        }
+    }
+
     public static final String ACCOUNT_BACK = "account.back";
     public static final String ACCOUNT_DEMO_HINT = "account.demoHint";
     public static final String ACCOUNT_FORGOT = "account.forgot";

@@ -21,6 +21,7 @@ import br.com.wdc.petshop.domain.visit.VisitRepository;
 import br.com.wdc.petshop.domain.visit.VisitService;
 import br.com.wdc.petshop.domain.visit.VisitStatus;
 import br.com.wdc.petshop.i18n.Messages;
+import br.com.wdc.petshop.i18n.PetshopMessages.Language;
 
 /**
  * Reschedules a visit or saves its notes: only the fields given. A new start, professional or services are checked as
@@ -99,6 +100,7 @@ public final class VisitUpdateImpl implements ApiImpl<VisitUpdate, VisitRow> {
         var to = AuxVisitRows.MINUTE.format(after)
                 .replace('T', ' ');
         var note = Messages.scheduleMovedNote(from, to);
-        return new TranslatedText(note.in("en-US"), note.in("pt-BR"), note.in("it-IT"));
+        return new TranslatedText(note.in(Language.EN_US.tag()), note.in(Language.PT_BR.tag()), note.in(Language.IT_IT
+                .tag()));
     }
 }

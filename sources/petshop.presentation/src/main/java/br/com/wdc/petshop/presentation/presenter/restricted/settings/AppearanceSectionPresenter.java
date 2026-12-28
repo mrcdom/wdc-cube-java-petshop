@@ -3,6 +3,7 @@ package br.com.wdc.petshop.presentation.presenter.restricted.settings;
 import br.com.wdc.framework.commons.function.ThrowingSupplier;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.i18n.PetshopMessages;
+import br.com.wdc.petshop.i18n.PetshopMessages.Language;
 import br.com.wdc.petshop.presentation.Appearances;
 import br.com.wdc.petshop.presentation.Appearances.Density;
 import br.com.wdc.petshop.presentation.Appearances.FontFamily;
@@ -48,7 +49,7 @@ final class AppearanceSectionPresenter extends SettingsSectionPresenter<Appearan
     }
 
     private void onLanguage(String value) {
-        this.scope.language.set(Appearances.LANGUAGES.contains(value) ? value : this.scope.language.get());
+        this.scope.language.set(Language.of(value) != null ? value : this.scope.language.get());
     }
 
     private void onApply() {

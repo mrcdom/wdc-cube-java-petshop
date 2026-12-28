@@ -12,10 +12,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.function.Consumer;
 
-import org.junit.AfterClass;
-import org.junit.BeforeClass;
-import org.junit.Test;
-
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.domain.PetshopAmbient;
@@ -48,6 +44,10 @@ import br.com.wdc.petshop.domain.sale.SaleTotals;
 import br.com.wdc.petshop.domain.service.Service;
 import br.com.wdc.petshop.domain.unit.Unit;
 import br.com.wdc.petshop.domain.user.User;
+import br.com.wdc.petshop.i18n.PetshopMessages.Language;
+import org.junit.AfterClass;
+import org.junit.BeforeClass;
+import org.junit.Test;
 
 /** The sales and the cash registers over the seeded database. */
 public class SalesRepositoryTest {
@@ -69,16 +69,16 @@ public class SalesRepositoryTest {
         server.close();
     }
 
-    private static PetshopAmbient in(String language) {
+    private static PetshopAmbient in(Language language) {
         return PetshopAmbient.of(language, today);
     }
 
-    private static SaleRepository sales(String language) {
+    private static SaleRepository sales(Language language) {
         return SaleRepository.BEAN.get()
                 .with(in(language));
     }
 
-    private static CashRegisterRepository registers(String language) {
+    private static CashRegisterRepository registers(Language language) {
         return CashRegisterRepository.BEAN.get()
                 .with(in(language));
     }
@@ -92,7 +92,7 @@ public class SalesRepositoryTest {
     }
 
     private static Sale withLines() {
-        return sales("pt-BR").newProjection()
+        return sales(Language.PT_BR).newProjection()
                 .withItemCount(PV.i32)
                 .withItems(PV.singletonList(new SaleItem().withPosition(PV.i32)
                         .withKind(SaleItemKind.PRODUCT)
@@ -113,7 +113,7 @@ public class SalesRepositoryTest {
 
     @Test
     public void aSale_bringsItsItems_eachWithItsProductOrService_andItsTotal() {
-        var sale = sales("pt-BR").fetchById(1L, withLines());
+        var sale = sales(Language.PT_BR).fetchById(1L, withLines());
         assertEquals(SaleTotals.totalOf(sale.items()), sale.total()
                 .intValue());
         assertEquals(sale.items()
@@ -141,7 +141,7 @@ public class SalesRepositoryTest {
 
     @Test
     public void theRow_bringsTheNames() {
-        var repo = sales("en-US");
+        var repo = sales(Language.EN_US);
         var row = repo.fetch(new SaleCriteria().customerId()
                 .isNotNull()
                 .withProjection(repo.rowProjection()), 0, 1)
@@ -161,7 +161,7 @@ public class SalesRepositoryTest {
 
     @Test
     public void theCriteria_reachTheItemsThePaymentsAndTheNames() {
-        var repo = sales("en-US");
+        var repo = sales(Language.EN_US);
         var withProduct = repo.fetch(new SaleCriteria().withProductId(1L)
                 .withProjection(withLines()), 0, 1000);
         assertFalse(withProduct.isEmpty());
@@ -188,7 +188,7 @@ public class SalesRepositoryTest {
 
     @Test
     public void aCustomersHistory_comesTheMostRecentFirst() {
-        var history = sales("en-US").fetch(new SaleCriteria().withCustomerId(1L)
+        var history = sales(Language.EN_US).fetch(new SaleCriteria().withCustomerId(1L)
                 .withOrderBy(SaleCriteria.OrderBy.MOST_RECENT_FIRST), 0, 100);
         for (var i = 1; i < history.size(); i++) {
             assertFalse(history.get(i)
@@ -201,7 +201,7 @@ public class SalesRepositoryTest {
     @Test
     public void aSalesLists_areRewrittenWhenTheyChange_andGoWithIt() {
         rolledBack(_ -> {
-            var repo = sales("en-US");
+            var repo = sales(Language.EN_US);
             var items = List.of(new SaleItem().withKind(SaleItemKind.PRODUCT)
                     .withRefId(1L)
                     .withQuantity(2)
@@ -243,7 +243,7 @@ public class SalesRepositoryTest {
                 .at()
                 .between(today.minusDays(7)
                         .atStartOfDay(), today.atStartOfDay());
-        var repo = sales("en-US");
+        var repo = sales(Language.EN_US);
         var totals = repo.totalsByDay(week);
         assertEquals(repo.count(week), totals.stream()
                 .mapToLong(t -> t.count())
@@ -262,7 +262,7 @@ public class SalesRepositoryTest {
                 .at()
                 .between(today.minusDays(30)
                         .atStartOfDay(), today.atStartOfDay());
-        var repo = sales("en-US");
+        var repo = sales(Language.EN_US);
         var products = repo.productTotals(month);
         var revenue = products.stream()
                 .mapToLong(p -> p.revenue())
@@ -300,13 +300,13 @@ public class SalesRepositoryTest {
 
     @Test
     public void aClosedRegister_balances_withItsSalesAndMovements() {
-        var projection = registers("pt-BR").newProjection()
+        var projection = registers(Language.PT_BR).newProjection()
                 .withMovements(PV.singletonList(new CashMovement().withKind(CashMovementKind.TOP_UP)
                         .withAmount(PV.i32)
                         .withAt(LocalDateTime.MIN)
                         .withNote(PV.str), null));
-        var register = registers("pt-BR").fetchById(1L, projection);
-        var cashIn = sales("en-US").fetch(new SaleCriteria().withCashId(1L)
+        var register = registers(Language.PT_BR).fetchById(1L, projection);
+        var cashIn = sales(Language.EN_US).fetch(new SaleCriteria().withCashId(1L)
                 .withProjection(withLines()), 0, 1000)
                 .stream()
                 .mapToInt(SaleTotals::cashOf)
@@ -316,7 +316,7 @@ public class SalesRepositoryTest {
         assertTrue(register.movements()
                 .stream()
                 .anyMatch(m -> "Depósito no cofre".equals(m.note())));
-        var open = registers("en-US").fetch(new CashRegisterCriteria().withOpen(true), 0, 10);
+        var open = registers(Language.EN_US).fetch(new CashRegisterCriteria().withOpen(true), 0, 10);
         assertTrue("today's are open", open.stream()
                 .allMatch(r -> r.date()
                         .equals(today)));
@@ -324,10 +324,10 @@ public class SalesRepositoryTest {
 
     @Test
     public void aRegistersMovements_growByPosition_andARegisterWithSales_isNotDeleted() {
-        assertThrows(InvalidRequestException.class, () -> registers("en-US").delete(new CashRegisterCriteria()
+        assertThrows(InvalidRequestException.class, () -> registers(Language.EN_US).delete(new CashRegisterCriteria()
                 .withCashId(1L)));
         rolledBack(_ -> {
-            var repo = registers("it-IT");
+            var repo = registers(Language.IT_IT);
             var register = new CashRegister().withUnit(new Unit().withId(1L))
                     .withDate(today.plusDays(1))
                     .withOpening(20_000)
@@ -355,7 +355,7 @@ public class SalesRepositoryTest {
                                             .atTime(12, 0))
                                     .withNote("Versamento")));
             assertTrue(repo.update(withdrawn, read, projection));
-            assertEquals("a new one fills the default too", "Versamento", registers("en-US").fetchById(register.id(),
+            assertEquals("a new one fills the default too", "Versamento", registers(Language.EN_US).fetchById(register.id(),
                     projection)
                     .movements()
                     .get(1)
@@ -370,7 +370,7 @@ public class SalesRepositoryTest {
     public void aPaidSale_keepsALongRegisteredCustomerActive() {
         rolledBack(_ -> {
             var customers = CustomerRepository.BEAN.get()
-                    .with(in("en-US"));
+                    .with(in(Language.EN_US));
             var customer = new Customer().withName("Comprador")
                     .withCpf("52998224725")
                     .withEmail("comprador@petmail.example")
@@ -396,11 +396,11 @@ public class SalesRepositoryTest {
                     .withTotal(0)
                     .withAt(today.minusDays(5)
                             .atTime(10, 0));
-            sales("en-US").insert(sale);
+            sales(Language.EN_US).insert(sale);
             assertEquals("a cancelled one does not count", CustomerSituation.INACTIVE, customers.fetchById(customer
                     .id(), projection)
                     .situation());
-            sales("en-US").update(new Sale().withId(sale.id())
+            sales(Language.EN_US).update(new Sale().withId(sale.id())
                     .withStatus(SaleStatus.PAID), new Sale().withId(sale.id())
                             .withStatus(SaleStatus.CANCELLED),
                     new Sale().withStatus(SaleStatus.DRAFT));

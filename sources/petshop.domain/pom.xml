@@ -17,5 +17,10 @@
             <groupId>io.github.mrcdom.wdc.java</groupId>
             <artifactId>framework-domain</artifactId>
         </dependency>
+        <!-- the catalog's languages (framework ADR 0124): the ambient's language is one of them -->
+        <dependency>
+            <groupId>br.com.wdc.petshop</groupId>
+            <artifactId>petshop.i18n</artifactId>
+        </dependency>
     </dependencies>
 </project>

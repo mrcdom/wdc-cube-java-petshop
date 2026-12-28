@@ -10,10 +10,6 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.function.Consumer;
 
-import org.junit.AfterClass;
-import org.junit.BeforeClass;
-import org.junit.Test;
-
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.domain.PetshopAmbient;
@@ -39,6 +35,10 @@ import br.com.wdc.petshop.domain.supplier.SupplierContact;
 import br.com.wdc.petshop.domain.supplier.SupplierCriteria;
 import br.com.wdc.petshop.domain.supplier.SupplierRepository;
 import br.com.wdc.petshop.domain.unit.Unit;
+import br.com.wdc.petshop.i18n.PetshopMessages.Language;
+import org.junit.AfterClass;
+import org.junit.BeforeClass;
+import org.junit.Test;
 
 /** The categories, the suppliers, the products and the stock over the seeded database. */
 public class CatalogRepositoryTest {
@@ -60,11 +60,11 @@ public class CatalogRepositoryTest {
         server.close();
     }
 
-    private static PetshopAmbient in(String language) {
+    private static PetshopAmbient in(Language language) {
         return PetshopAmbient.of(language, today);
     }
 
-    private static CategoryRepository categories(String language) {
+    private static CategoryRepository categories(Language language) {
         return CategoryRepository.BEAN.get()
                 .with(in(language));
     }
@@ -83,7 +83,7 @@ public class CatalogRepositoryTest {
     }
 
     private static Category treeProjection() {
-        return categories("en-US").newProjection()
+        return categories(Language.EN_US).newProjection()
                 .withProductCount(PV.i32)
                 .withAttributes(PV.singletonList(new CategoryAttribute().withPosition(PV.i32)
                         .withName(PV.str), null))
@@ -98,7 +98,7 @@ public class CatalogRepositoryTest {
 
     @Test
     public void theTree_hasItsRoots_children_andAttributes_inTheLanguage() {
-        var roots = categories("pt-BR").fetch(new CategoryCriteria().parentId()
+        var roots = categories(Language.PT_BR).fetch(new CategoryCriteria().parentId()
                 .isNull()
                 .withProjection(treeProjection()), 0, 100);
         assertFalse(roots.isEmpty());
@@ -111,8 +111,8 @@ public class CatalogRepositoryTest {
         assertEquals("Ração para cães", food.children()
                 .get(0)
                 .name());
-        assertEquals(60, categories("en-US").count(new CategoryCriteria()));
-        var puppy = categories("en-US").fetchById(3L, treeProjection());
+        assertEquals(60, categories(Language.EN_US).count(new CategoryCriteria()));
+        var puppy = categories(Language.EN_US).fetchById(3L, treeProjection());
         assertEquals("Puppy Food", puppy.name());
         assertEquals(CategoryRelationKind.COMPATIBLE_WITH, puppy.relations()
                 .get(0)
@@ -125,7 +125,7 @@ public class CatalogRepositoryTest {
     @Test
     public void anAttributesName_isWrittenInTheLanguage_andTheOthersKeepTheirs() {
         rolledBack(_ -> {
-            var pt = categories("pt-BR");
+            var pt = categories(Language.PT_BR);
             var before = pt.fetchById(1L, treeProjection());
             var renamed = pt.fetchById(1L, treeProjection());
             renamed.withAttributes(List.of(new CategoryAttribute().withName("Espécie animal"), before.attributes()
@@ -140,7 +140,7 @@ public class CatalogRepositoryTest {
                     .map(CategoryAttribute::name)
                     .toList());
             assertEquals("the default stays, a new one fills it", List.of("Species", "Life Stage", "Net Weight",
-                    "Flavor", "Marca"), categories("en-US").fetchById(1L, treeProjection())
+                    "Flavor", "Marca"), categories(Language.EN_US).fetchById(1L, treeProjection())
                             .attributes()
                             .stream()
                             .map(CategoryAttribute::name)
@@ -150,7 +150,7 @@ public class CatalogRepositoryTest {
 
     @Test
     public void aCategoryWithProducts_isNotDeleted() {
-        assertThrows(InvalidRequestException.class, () -> categories("en-US").delete(new CategoryCriteria()
+        assertThrows(InvalidRequestException.class, () -> categories(Language.EN_US).delete(new CategoryCriteria()
                 .withCategoryId(3L)));
     }
 
@@ -217,11 +217,11 @@ public class CatalogRepositoryTest {
 
     @Test
     public void aProduct_bringsItsNameInTheLanguage_itsTags_andItsStock() {
-        var projection = products(in("pt-BR")).newProjection()
+        var projection = products(in(Language.PT_BR)).newProjection()
                 .withStock(PV.i32)
                 .withMinimum(PV.i32)
                 .withTags(PV.singletonList(new ProductTag().withTag(PV.str), null));
-        var first = products(in("pt-BR")).fetchById(1L, projection);
+        var first = products(in(Language.PT_BR)).fetchById(1L, projection);
         assertEquals("Osso Nó Focinho Feliz Natural G", first.name());
         assertEquals("Osso Nó Focinho Feliz", first.line());
         assertEquals(List.of("caes", "premium"), first.tags()
@@ -235,7 +235,7 @@ public class CatalogRepositoryTest {
                 .mapToInt(StockLevel::quantity)
                 .sum(), first.stock()
                         .intValue());
-        var ofUnit2 = products(in("pt-BR").withStockUnit(2L)).fetchById(1L, projection);
+        var ofUnit2 = products(in(Language.PT_BR).withStockUnit(2L)).fetchById(1L, projection);
         assertEquals("the unit's", levels.get(1)
                 .quantity(), ofUnit2.stock());
         assertEquals(levels.get(1)
@@ -244,7 +244,7 @@ public class CatalogRepositoryTest {
 
     @Test
     public void theSearch_findsEveryWord_inTheNameOrTheCategory_accentsAside() {
-        var repo = products(in("pt-BR"));
+        var repo = products(in(Language.PT_BR));
         var projection = repo.newProjection()
                 .withCategory(new Category().withId(PV.i64)
                         .withName(PV.str));
@@ -257,13 +257,13 @@ public class CatalogRepositoryTest {
             assertTrue(text, text.contains("ração") && text.contains("filhote"));
         }
         assertTrue(repo.count(new ProductCriteria().withSearch("PC-00001")) >= 1);
-        assertEquals("in English, the English names", 0, products(in("en-US")).count(new ProductCriteria().withSearch(
+        assertEquals("in English, the English names", 0, products(in(Language.EN_US)).count(new ProductCriteria().withSearch(
                 "ração filhotes")));
     }
 
     @Test
     public void theTags_askForEveryOneOfThem() {
-        var repo = products(in("en-US"));
+        var repo = products(in(Language.EN_US));
         var dogs = repo.count(new ProductCriteria().tags()
                 .all(List.of("caes")));
         var premiumDogs = repo.count(new ProductCriteria().tags()
@@ -273,7 +273,7 @@ public class CatalogRepositoryTest {
 
     @Test
     public void theStockStatus_followsTheUnitsLevels() {
-        var unit = in("en-US").withStockUnit(3L);
+        var unit = in(Language.EN_US).withStockUnit(3L);
         var repo = products(unit);
         var out = repo.count(new ProductCriteria().withStockStatus(StockStatus.OUT_OF_STOCK));
         var levels = StockLevelRepository.BEAN.get();
@@ -298,10 +298,10 @@ public class CatalogRepositoryTest {
 
     @Test
     public void aProductWithStock_isNotDeleted_andANewOneIs() {
-        assertThrows(InvalidRequestException.class, () -> products(in("en-US")).delete(new ProductCriteria()
+        assertThrows(InvalidRequestException.class, () -> products(in(Language.EN_US)).delete(new ProductCriteria()
                 .withProductId(1L)));
         rolledBack(_ -> {
-            var repo = products(in("it-IT"));
+            var repo = products(in(Language.IT_IT));
             var product = new Product().withSku("PC-99999")
                     .withEan("7890000000002")
                     .withName("Collare luminoso")
@@ -311,7 +311,7 @@ public class CatalogRepositoryTest {
                     .withCost(2500)
                     .withTags(List.of(new ProductTag().withTag("caes"), new ProductTag().withTag("lancamento")));
             assertTrue(repo.insert(product));
-            assertEquals("a new one fills the default too", "Collare luminoso", products(in("en-US")).fetchById(
+            assertEquals("a new one fills the default too", "Collare luminoso", products(in(Language.EN_US)).fetchById(
                     product.id(), null)
                     .name());
             assertEquals(1, repo.count(new ProductCriteria().tags()
@@ -329,21 +329,21 @@ public class CatalogRepositoryTest {
             var levels = StockLevelRepository.BEAN.get();
             var key = new StockLevelKey(2L, 1L);
             var before = levels.fetchById(key, null);
-            var sumBefore = products(in("en-US")).fetchById(2L, products(in("en-US")).newProjection()
+            var sumBefore = products(in(Language.EN_US)).fetchById(2L, products(in(Language.EN_US)).newProjection()
                     .withStock(PV.i32))
                     .stock();
             var changed = levels.fetchById(key, null)
                     .withQuantity(before.quantity() + 7);
             assertTrue(levels.update(changed, before, null));
-            var projection = products(in("en-US")).newProjection()
+            var projection = products(in(Language.EN_US)).newProjection()
                     .withStock(PV.i32)
                     .withMinimum(PV.i32);
-            assertEquals(sumBefore + 7, products(in("en-US")).fetchById(2L, projection)
+            assertEquals(sumBefore + 7, products(in(Language.EN_US)).fetchById(2L, projection)
                     .stock()
                     .intValue());
             assertEquals(1, levels.delete(new StockLevelCriteria().withProductId(2L)
                     .withUnitId(1L)));
-            assertEquals(sumBefore - before.quantity(), products(in("en-US")).fetchById(2L, projection)
+            assertEquals(sumBefore - before.quantity(), products(in(Language.EN_US)).fetchById(2L, projection)
                     .stock()
                     .intValue());
             assertTrue(levels.insert(new StockLevel().withProduct(new Product().withId(2L))
@@ -362,10 +362,10 @@ public class CatalogRepositoryTest {
                 .totalsByProduct(new StockLevelCriteria().productId()
                         .le(50L));
         assertEquals(50, totals.size());
-        var projection = products(in("en-US")).newProjection()
+        var projection = products(in(Language.EN_US)).newProjection()
                 .withStock(PV.i32)
                 .withMinimum(PV.i32);
-        var products = products(in("en-US")).fetch(new ProductCriteria().productId()
+        var products = products(in(Language.EN_US)).fetch(new ProductCriteria().productId()
                 .le(50L)
                 .withProjection(projection), 0, 50);
         for (var i = 0; i < 50; i++) {

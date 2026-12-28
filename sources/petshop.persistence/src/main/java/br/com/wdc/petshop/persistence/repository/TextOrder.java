@@ -2,11 +2,10 @@ package br.com.wdc.petshop.persistence.repository;
 
 import java.util.List;
 
+import br.com.wdc.petshop.domain.PetshopAmbient;
 import org.jooq.Field;
 import org.jooq.SortField;
 import org.jooq.impl.DSL;
-
-import br.com.wdc.petshop.domain.PetshopAmbient;
 
 /**
  * The sort fields of a term of an ordering ({@code SortTerm}). A text sorts in the ambient's language (pet shop D31),
@@ -21,9 +20,9 @@ final class TextOrder {
     /** The collation of {@code ambient}'s language. */
     static String collationOf(PetshopAmbient ambient) {
         return switch (ambient.language()) {
-        case "pt-BR" -> "petshop_pt";
-        case "it-IT" -> "petshop_it";
-        default -> "petshop_en";
+        case EN_US -> "petshop_en";
+        case PT_BR -> "petshop_pt";
+        case IT_IT -> "petshop_it";
         };
     }
 

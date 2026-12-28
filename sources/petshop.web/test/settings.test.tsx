@@ -13,6 +13,7 @@ import { Density } from "@root/generated/contract/Density"
 import { FontFamily } from "@root/generated/contract/FontFamily"
 import { SettingsSection } from "@root/generated/contract/presenter/restricted/settings/SettingsSection"
 import { Theme } from "@root/generated/contract/Theme"
+import { Language } from "@root/generated/messages"
 
 describe("the settings' screen", () => {
   test("lists the sections, draws those visited and hides the others", () => {
@@ -130,8 +131,8 @@ describe("the appearance, applied", () => {
 
   test("reads what the presentation kept, and paints the document", () => {
     localStorage.setItem(APPEARANCE_KEY, "theme=dark;density=compact;size=15;family=georgia;language=it-IT")
-    expect(storedAppearance()).toEqual({ theme: Theme.DARK, density: Density.COMPACT, fontSize: 15, fontFamily: FontFamily.GEORGIA, language: "it-IT" })
-    applyAppearance({ theme: Theme.DARK, density: Density.COMPACT, fontSize: 15, fontFamily: FontFamily.GEORGIA }, "en-US", "en-US")
+    expect(storedAppearance()).toEqual({ theme: Theme.DARK, density: Density.COMPACT, fontSize: 15, fontFamily: FontFamily.GEORGIA, language: Language.IT_IT })
+    applyAppearance({ theme: Theme.DARK, density: Density.COMPACT, fontSize: 15, fontFamily: FontFamily.GEORGIA }, Language.EN_US, Language.EN_US)
     const root = document.documentElement
     expect(root.dataset["theme"]).toBe("dark")
     expect(root.dataset["density"]).toBe("compact")

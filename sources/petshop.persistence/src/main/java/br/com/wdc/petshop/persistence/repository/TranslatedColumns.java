@@ -3,11 +3,10 @@ package br.com.wdc.petshop.persistence.repository;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import org.jooq.Field;
-import org.jooq.impl.DSL;
-
 import br.com.wdc.framework.jooq.QueryContext;
 import br.com.wdc.petshop.domain.PetshopAmbient;
+import org.jooq.Field;
+import org.jooq.impl.DSL;
 
 /**
  * The three columns of a translated text: the default one, in English ({@code NAME}), and one per language
@@ -48,9 +47,9 @@ public record TranslatedColumns(Field<String> base, Field<String> pt, Field<Stri
     /** The language's own column; {@code null} for the default language. */
     private Field<String> own(PetshopAmbient ambient) {
         return switch (ambient.language()) {
-        case "pt-BR" -> this.pt;
-        case "it-IT" -> this.it;
-        default -> null;
+        case EN_US -> null;
+        case PT_BR -> this.pt;
+        case IT_IT -> this.it;
         };
     }
 }

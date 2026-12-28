@@ -12,10 +12,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.function.Consumer;
 
-import org.junit.AfterClass;
-import org.junit.BeforeClass;
-import org.junit.Test;
-
 import br.com.wdc.framework.domain.exception.ConstraintViolationException;
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
@@ -43,6 +39,10 @@ import br.com.wdc.petshop.domain.user.User;
 import br.com.wdc.petshop.domain.vaccine.Vaccine;
 import br.com.wdc.petshop.domain.vaccine.VaccineCriteria;
 import br.com.wdc.petshop.domain.vaccine.VaccineRepository;
+import br.com.wdc.petshop.i18n.PetshopMessages.Language;
+import org.junit.AfterClass;
+import org.junit.BeforeClass;
+import org.junit.Test;
 
 /**
  * The customers, the pets, their vaccines and medical notes over the seeded database. The seed's dates are relative to
@@ -67,26 +67,26 @@ public class PeopleRepositoryTest {
         server.close();
     }
 
-    private static PetshopAmbient in(String language) {
+    private static PetshopAmbient in(Language language) {
         return PetshopAmbient.of(language, today);
     }
 
-    private static CustomerRepository customers(String language) {
+    private static CustomerRepository customers(Language language) {
         return CustomerRepository.BEAN.get()
                 .with(in(language));
     }
 
-    private static PetRepository pets(String language) {
+    private static PetRepository pets(Language language) {
         return PetRepository.BEAN.get()
                 .with(in(language));
     }
 
-    private static VaccineRepository vaccines(String language) {
+    private static VaccineRepository vaccines(Language language) {
         return VaccineRepository.BEAN.get()
                 .with(in(language));
     }
 
-    private static MedicalNoteRepository notes(String language) {
+    private static MedicalNoteRepository notes(Language language) {
         return MedicalNoteRepository.BEAN.get()
                 .with(in(language));
     }
@@ -119,10 +119,10 @@ public class PeopleRepositoryTest {
 
     @Test
     public void theSeedHasTheTypeScriptSeedsPeople() {
-        assertEquals(2400, customers("en-US").count(new CustomerCriteria()));
-        assertEquals(3600, pets("en-US").count(new PetCriteria()));
-        assertEquals(6868, vaccines("en-US").count(new VaccineCriteria()));
-        var first = customers("en-US").fetchById(1L, null);
+        assertEquals(2400, customers(Language.EN_US).count(new CustomerCriteria()));
+        assertEquals(3600, pets(Language.EN_US).count(new PetCriteria()));
+        assertEquals(6868, vaccines(Language.EN_US).count(new VaccineCriteria()));
+        var first = customers(Language.EN_US).fetchById(1L, null);
         assertEquals("Olívia Mendes Dias", first.name());
         assertEquals(Long.valueOf(4), first.unit()
                 .id());
@@ -132,13 +132,13 @@ public class PeopleRepositoryTest {
 
     @Test
     public void aCustomer_bringsTheirPhonesInOrder_theirPets_andTheirPetCount() {
-        var projection = customers("en-US").newProjection()
+        var projection = customers(Language.EN_US).newProjection()
                 .withPhones(PV.singletonList(new CustomerPhone().withPosition(PV.i32)
                         .withPhone(PV.str), null))
                 .withPets(PV.singletonList(new Pet().withId(PV.i64)
                         .withName(PV.str), new PetCriteria()))
                 .withPetCount(PV.i32);
-        var first = customers("en-US").fetchById(1L, projection);
+        var first = customers(Language.EN_US).fetchById(1L, projection);
         assertEquals("31975780608", first.phones()
                 .get(0)
                 .phone());
@@ -153,12 +153,12 @@ public class PeopleRepositoryTest {
 
     @Test
     public void theSearch_findsEveryWord_accentsAndCaseAside_inTheNameTheCpfTheEmailOrAPhone() {
-        var byName = customers("en-US").fetch(new CustomerCriteria().withSearch("OLIVIA dias")
+        var byName = customers(Language.EN_US).fetch(new CustomerCriteria().withSearch("OLIVIA dias")
                 .withCustomerId(1L));
         assertEquals(1, byName.size());
-        assertEquals("by a phone's digits", 1, customers("en-US").count(new CustomerCriteria().withSearch("975780608")
+        assertEquals("by a phone's digits", 1, customers(Language.EN_US).count(new CustomerCriteria().withSearch("975780608")
                 .withCustomerId(1L)));
-        assertEquals("every word must appear", 0, customers("en-US").count(new CustomerCriteria().withSearch(
+        assertEquals("every word must appear", 0, customers(Language.EN_US).count(new CustomerCriteria().withSearch(
                 "olivia zzzz")
                 .withCustomerId(1L)));
         var any = new CustomerCriteria();
@@ -166,13 +166,13 @@ public class PeopleRepositoryTest {
                 .or();
         any.withSearch("olivia zzzz")
                 .withCustomerId(1L);
-        assertEquals("after or(), any word", 1, customers("en-US").count(any));
+        assertEquals("after or(), any word", 1, customers(Language.EN_US).count(any));
     }
 
     @Test
     public void theSituation_isOnTheAmbientsDay() {
         rolledBack(_ -> {
-            var repo = customers("en-US");
+            var repo = customers(Language.EN_US);
             var fresh = newCustomer("Nova Cliente", 0, today.atTime(9, 0), "11987654321");
             var debtor = newCustomer("Devedor", -1500, today.atTime(9, 0));
             var gone = newCustomer("Sumido", 0, today.minusDays(200)
@@ -190,7 +190,7 @@ public class PeopleRepositoryTest {
                     .situation());
             assertEquals("on a day long before, the registration was recent", CustomerSituation.ACTIVE,
                     CustomerRepository.BEAN.get()
-                            .with(PetshopAmbient.of("en-US", today.minusDays(150)))
+                            .with(PetshopAmbient.of(Language.EN_US, today.minusDays(150)))
                             .fetchById(gone.id(), projection)
                             .situation());
             var ids = List.of(fresh.id(), debtor.id(), gone.id());
@@ -214,7 +214,7 @@ public class PeopleRepositoryTest {
     @Test
     public void thePhones_areWrittenWithTheCustomer_rewrittenWhenChanged_andDeletedWithThem() {
         rolledBack(_ -> {
-            var repo = customers("en-US");
+            var repo = customers(Language.EN_US);
             var customer = newCustomer("Com Telefones", 0, today.atTime(10, 0), "11911111111", "1133334444");
             assertTrue(repo.insert(customer));
             var projection = repo.newProjection()
@@ -239,17 +239,17 @@ public class PeopleRepositoryTest {
             assertEquals(1, repo.delete(new CustomerCriteria().withCustomerId(customer.id())));
             assertNull(repo.fetchById(customer.id(), null));
         });
-        assertThrows(InvalidRequestException.class, () -> customers("en-US").delete(new CustomerCriteria()));
+        assertThrows(InvalidRequestException.class, () -> customers(Language.EN_US).delete(new CustomerCriteria()));
     }
 
     @Test
     public void aQueryFromTheCustomers_doesNotBringTheirPetsCustomersPetsAgain() {
-        var projection = customers("en-US").newProjection()
+        var projection = customers(Language.EN_US).newProjection()
                 .withPets(PV.singletonList(new Pet().withId(PV.i64)
                         .withCustomer(new Customer().withId(PV.i64)
                                 .withPets(PV.singletonList(new Pet().withId(PV.i64), null))),
                         null));
-        assertThrows(InvalidRequestException.class, () -> customers("en-US").fetchById(1L, projection));
+        assertThrows(InvalidRequestException.class, () -> customers(Language.EN_US).fetchById(1L, projection));
     }
 
     // :: Pets
@@ -257,10 +257,10 @@ public class PeopleRepositoryTest {
     @Test
     public void aPet_readsItsTranslatedTexts_inTheAmbientsLanguage() {
         var first = PetRepository.BEAN.get()
-                .with(in("en-US"))
+                .with(in(Language.EN_US))
                 .fetchById(1L, null);
         assertEquals("Green", first.coat());
-        assertEquals("Verde", pets("pt-BR").fetchById(1L, null)
+        assertEquals("Verde", pets(Language.PT_BR).fetchById(1L, null)
                 .coat());
         assertEquals(AnimalSize.S, first.size());
         assertEquals(PetSex.M, first.sex());
@@ -271,13 +271,13 @@ public class PeopleRepositoryTest {
 
     @Test
     public void aPet_bringsItsWeighingsInOrder_andItsVaccines_inTheParentsLanguage() {
-        var projection = pets("pt-BR").newProjection()
+        var projection = pets(Language.PT_BR).newProjection()
                 .withWeights(PV.singletonList(new PetWeight().withDate(LocalDate.MIN)
                         .withGrams(PV.i32), null))
                 .withVaccines(PV.singletonList(new Vaccine().withName(PV.str)
                         .withDate(LocalDate.MIN), new VaccineCriteria().withOrderBy(
                                 VaccineCriteria.OrderBy.MOST_RECENT_FIRST)));
-        var first = pets("pt-BR").fetchById(1L, projection);
+        var first = pets(Language.PT_BR).fetchById(1L, projection);
         assertEquals(5, first.weights()
                 .size());
         assertEquals(810, first.weights()
@@ -292,7 +292,7 @@ public class PeopleRepositoryTest {
                 .sorted()
                 .toList(), dates);
 
-        var withVaccines = pets("pt-BR").fetch(new PetCriteria().withSpeciesId("cat")
+        var withVaccines = pets(Language.PT_BR).fetch(new PetCriteria().withSpeciesId("cat")
                 .withProjection(projection), 0, 50)
                 .stream()
                 .filter(pet -> !pet.vaccines()
@@ -319,7 +319,7 @@ public class PeopleRepositoryTest {
     public void thePetsSearch_findsTheCustomersAndTheBreedsNames_inTheLanguage() {
         rolledBack(_ -> {
             var customer = newCustomer("Joaquim Brandão", 0, today.atTime(9, 0));
-            customers("en-US").insert(customer);
+            customers(Language.EN_US).insert(customer);
             var pet = new Pet().withCustomer(customer)
                     .withName("Pipoca")
                     .withSpecies(new Species().withId("dog"))
@@ -331,60 +331,60 @@ public class PeopleRepositoryTest {
                     .withWeights(List.of(new PetWeight().withDate(today.minusDays(30))
                             .withGrams(12000), new PetWeight().withDate(today)
                                     .withGrams(12500)));
-            pets("pt-BR").insert(pet);
+            pets(Language.PT_BR).insert(pet);
             var mine = new PetCriteria().withCustomerId(customer.id());
-            assertEquals("the customer's name, accents aside", 1, pets("pt-BR").count(new PetCriteria().withSearch(
+            assertEquals("the customer's name, accents aside", 1, pets(Language.PT_BR).count(new PetCriteria().withSearch(
                     "brandao pipoca")
                     .withCustomerId(customer.id())));
-            assertEquals("the breed's name in Portuguese", 1, pets("pt-BR").count(new PetCriteria().withSearch(
+            assertEquals("the breed's name in Portuguese", 1, pets(Language.PT_BR).count(new PetCriteria().withSearch(
                     "srd medio")
                     .withCustomerId(customer.id())));
-            assertEquals("not in English", 0, pets("en-US").count(new PetCriteria().withSearch("srd medio")
+            assertEquals("not in English", 0, pets(Language.EN_US).count(new PetCriteria().withSearch("srd medio")
                     .withCustomerId(customer.id())));
-            assertEquals("the species' name in English", 1, pets("en-US").count(new PetCriteria().withSearch("dog")
+            assertEquals("the species' name in English", 1, pets(Language.EN_US).count(new PetCriteria().withSearch("dog")
                     .withCustomerId(customer.id())));
-            assertEquals("Caramelo", pets("en-US").fetch(mine)
+            assertEquals("Caramelo", pets(Language.EN_US).fetch(mine)
                     .get(0)
                     .coat());
 
             // the weighings: rewritten when changed, deleted with the pet
-            var projection = pets("pt-BR").newProjection()
+            var projection = pets(Language.PT_BR).newProjection()
                     .withWeights(PV.singletonList(new PetWeight().withDate(LocalDate.MIN)
                             .withGrams(PV.i32), null));
-            var read = pets("pt-BR").fetchById(pet.id(), projection);
+            var read = pets(Language.PT_BR).fetchById(pet.id(), projection);
             assertEquals(2, read.weights()
                     .size());
-            var lighter = pets("pt-BR").fetchById(pet.id(), projection)
+            var lighter = pets(Language.PT_BR).fetchById(pet.id(), projection)
                     .withWeights(List.of(new PetWeight().withDate(today)
                             .withGrams(11800)));
-            assertTrue(pets("pt-BR").update(lighter, read, projection));
-            assertEquals(List.of(11800), pets("pt-BR").fetchById(pet.id(), projection)
+            assertTrue(pets(Language.PT_BR).update(lighter, read, projection));
+            assertEquals(List.of(11800), pets(Language.PT_BR).fetchById(pet.id(), projection)
                     .weights()
                     .stream()
                     .map(PetWeight::grams)
                     .toList());
-            assertEquals(1, pets("pt-BR").delete(mine));
+            assertEquals(1, pets(Language.PT_BR).delete(mine));
         });
     }
 
     @Test
     public void aPetWithVaccines_isNotDeleted_beforeThem() {
-        var vaccinated = vaccines("en-US").fetch(new VaccineCriteria(), 0, 1)
+        var vaccinated = vaccines(Language.EN_US).fetch(new VaccineCriteria(), 0, 1)
                 .get(0)
                 .pet()
                 .id();
-        assertThrows(ConstraintViolationException.class, () -> rolledBack(_ -> pets("en-US").delete(
+        assertThrows(ConstraintViolationException.class, () -> rolledBack(_ -> pets(Language.EN_US).delete(
                 new PetCriteria().withPetId(vaccinated))));
     }
 
     @Test
     public void aPet_bringsItsParentsByKey() {
-        var withFather = pets("en-US").fetch(new PetCriteria().fatherId()
+        var withFather = pets(Language.EN_US).fetch(new PetCriteria().fatherId()
                 .isNotNull(), 0, 1)
                 .get(0);
         assertNotNull(withFather.father()
                 .id());
-        var father = pets("en-US").fetchById(withFather.father()
+        var father = pets(Language.EN_US).fetchById(withFather.father()
                 .id(), null);
         assertEquals(PetSex.M, father.sex());
         assertTrue("a year older at least", !father.birth()
@@ -396,9 +396,9 @@ public class PeopleRepositoryTest {
 
     @Test
     public void aVaccineCriterion_comparesDays() {
-        var dueSoon = vaccines("en-US").count(new VaccineCriteria().next()
+        var dueSoon = vaccines(Language.EN_US).count(new VaccineCriteria().next()
                 .le(today.plusDays(30)));
-        var all = vaccines("en-US").count(new VaccineCriteria());
+        var all = vaccines(Language.EN_US).count(new VaccineCriteria());
         assertTrue(dueSoon > 0 && dueSoon < all);
     }
 
@@ -409,16 +409,16 @@ public class PeopleRepositoryTest {
                     .withDate(today.atTime(14, 30))
                     .withVet(new User().withId(3L))
                     .withHtml("<p>Pele saudável.</p>");
-            assertTrue(notes("pt-BR").insert(note));
-            var projection = notes("pt-BR").newProjection()
+            assertTrue(notes(Language.PT_BR).insert(note));
+            var projection = notes(Language.PT_BR).newProjection()
                     .withVet(new User().withId(PV.i64)
                             .withName(PV.str));
-            var read = notes("it-IT").fetchById(note.id(), projection);
+            var read = notes(Language.IT_IT).fetchById(note.id(), projection);
             assertEquals("a new record fills the default too", "<p>Pele saudável.</p>", read.html());
             assertEquals("Carla Menezes", read.vet()
                     .name());
             assertEquals(today.atTime(14, 30), read.date());
-            assertEquals(1, notes("en-US").count(new MedicalNoteCriteria().withPetId(1L)
+            assertEquals(1, notes(Language.EN_US).count(new MedicalNoteCriteria().withPetId(1L)
                     .withVetId(3L)));
         });
     }

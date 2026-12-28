@@ -14,10 +14,6 @@ import java.time.temporal.TemporalAdjusters;
 import java.util.List;
 import java.util.function.Consumer;
 
-import org.junit.AfterClass;
-import org.junit.BeforeClass;
-import org.junit.Test;
-
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.domain.AnimalSize;
@@ -47,6 +43,10 @@ import br.com.wdc.petshop.domain.visit.VisitEvent;
 import br.com.wdc.petshop.domain.visit.VisitRepository;
 import br.com.wdc.petshop.domain.visit.VisitService;
 import br.com.wdc.petshop.domain.visit.VisitStatus;
+import br.com.wdc.petshop.i18n.PetshopMessages.Language;
+import org.junit.AfterClass;
+import org.junit.BeforeClass;
+import org.junit.Test;
 
 /** The units' hours, the services and the schedule over the seeded database. */
 public class ScheduleRepositoryTest {
@@ -68,16 +68,16 @@ public class ScheduleRepositoryTest {
         server.close();
     }
 
-    private static PetshopAmbient in(String language) {
+    private static PetshopAmbient in(Language language) {
         return PetshopAmbient.of(language, today);
     }
 
-    private static ServiceRepository services(String language) {
+    private static ServiceRepository services(Language language) {
         return ServiceRepository.BEAN.get()
                 .with(in(language));
     }
 
-    private static VisitRepository visits(String language) {
+    private static VisitRepository visits(Language language) {
         return VisitRepository.BEAN.get()
                 .with(in(language));
     }
@@ -152,8 +152,8 @@ public class ScheduleRepositoryTest {
 
     @Test
     public void theServices_bringTheirPricesBySize_andTheirNameInTheLanguage() {
-        assertEquals(40, services("en-US").count(new ServiceCriteria()));
-        var first = services("pt-BR").fetchById(1L, null);
+        assertEquals(40, services(Language.EN_US).count(new ServiceCriteria()));
+        var first = services(Language.PT_BR).fetchById(1L, null);
         assertEquals("Banho tradicional", first.name());
         assertEquals(ServiceCategory.BATH, first.category());
         assertEquals(ServiceCategory.BATH.color(), first.color());
@@ -165,12 +165,12 @@ public class ScheduleRepositoryTest {
                 .stream()
                 .map(ServicePrice::cents)
                 .toList());
-        assertEquals(6, services("en-US").count(new ServiceCriteria().withCategory(ServiceCategory.CONSULTATION)));
+        assertEquals(6, services(Language.EN_US).count(new ServiceCriteria().withCategory(ServiceCategory.CONSULTATION)));
     }
 
     @Test
     public void aServiceAVisitUses_isNotDeleted_andANewOneIs() {
-        assertThrows(InvalidRequestException.class, () -> services("en-US").delete(new ServiceCriteria()
+        assertThrows(InvalidRequestException.class, () -> services(Language.EN_US).delete(new ServiceCriteria()
                 .withServiceId(1L)));
         rolledBack(_ -> {
             var service = new Service().withCategory(ServiceCategory.BEAUTY_CARE)
@@ -178,12 +178,12 @@ public class ScheduleRepositoryTest {
                     .withMinutes(10)
                     .withPrices(List.of(new ServicePrice().withSize(AnimalSize.S)
                             .withCents(1000)));
-            assertTrue(services("pt-BR").insert(service));
-            assertEquals("the category's color", ServiceCategory.BEAUTY_CARE.color(), services("en-US").fetchById(
+            assertTrue(services(Language.PT_BR).insert(service));
+            assertEquals("the category's color", ServiceCategory.BEAUTY_CARE.color(), services(Language.EN_US).fetchById(
                     service.id(), null)
                     .color());
-            assertEquals(1, services("en-US").delete(new ServiceCriteria().withServiceId(service.id())));
-            assertNull(services("en-US").fetchById(service.id(), null));
+            assertEquals(1, services(Language.EN_US).delete(new ServiceCriteria().withServiceId(service.id())));
+            assertNull(services(Language.EN_US).fetchById(service.id(), null));
         });
     }
 
@@ -191,7 +191,7 @@ public class ScheduleRepositoryTest {
 
     @Test
     public void aVisit_bringsItsServices_andItsTimeline_inTheLanguage() {
-        var projection = visits("pt-BR").newProjection()
+        var projection = visits(Language.PT_BR).newProjection()
                 .withServices(PV.singletonList(new VisitService().withPosition(PV.i32)
                         .withService(new Service().withId(PV.i64)
                                 .withName(PV.str)), null))
@@ -200,7 +200,7 @@ public class ScheduleRepositoryTest {
                         .withStatus(VisitStatus.SCHEDULED)
                         .withUser(new User().withId(PV.i64))
                         .withNote(PV.str), null));
-        var cancelled = visits("pt-BR").fetch(new VisitCriteria().withStatus(VisitStatus.CANCELLED)
+        var cancelled = visits(Language.PT_BR).fetch(new VisitCriteria().withStatus(VisitStatus.CANCELLED)
                 .withProjection(projection), 0, 1)
                 .get(0);
         assertFalse(cancelled.services()
@@ -212,7 +212,7 @@ public class ScheduleRepositoryTest {
         assertEquals("Cancelado pelo tutor.", cancelled.events()
                 .get(1)
                 .note());
-        assertEquals("Cancelled by the owner.", visits("en-US").fetch(new VisitCriteria().withVisitId(cancelled.id())
+        assertEquals("Cancelled by the owner.", visits(Language.EN_US).fetch(new VisitCriteria().withVisitId(cancelled.id())
                 .withProjection(projection))
                 .get(0)
                 .events()
@@ -223,7 +223,7 @@ public class ScheduleRepositoryTest {
     @Test
     public void theSchedulesOrder_isByStartThenProfessional() {
         var monday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
-        var day = visits("en-US").fetch(new VisitCriteria().withUnitId(1L)
+        var day = visits(Language.EN_US).fetch(new VisitCriteria().withUnitId(1L)
                 .start()
                 .between(monday.atStartOfDay(), monday.atTime(23, 59))
                 .withOrderBy(VisitCriteria.OrderBy.BY_START), 0, 500);
@@ -245,7 +245,7 @@ public class ScheduleRepositoryTest {
     @Test
     public void aVisitsTimeline_growsByPosition() {
         rolledBack(_ -> {
-            var repo = visits("it-IT");
+            var repo = visits(Language.IT_IT);
             var visit = new Visit().withUnit(new Unit().withId(1L))
                     .withPet(new Pet().withId(1L))
                     .withProfessional(new User().withId(14L))
@@ -266,7 +266,7 @@ public class ScheduleRepositoryTest {
                             .withUser(new User().withId(PV.i64))
                             .withNote(PV.str), null));
             var read = repo.fetchById(visit.id(), projection);
-            assertEquals("every language's column", "Remarcada pela clínica.", visits("pt-BR").fetchById(visit.id(),
+            assertEquals("every language's column", "Remarcada pela clínica.", visits(Language.PT_BR).fetchById(visit.id(),
                     projection)
                     .events()
                     .get(0)
@@ -290,7 +290,7 @@ public class ScheduleRepositoryTest {
                     .stream()
                     .map(VisitEvent::status)
                     .toList());
-            assertEquals("a new event fills the default too", "Confermata", visits("en-US").fetchById(visit.id(),
+            assertEquals("a new event fills the default too", "Confermata", visits(Language.EN_US).fetchById(visit.id(),
                     projection)
                     .events()
                     .get(1)
@@ -315,9 +315,9 @@ public class ScheduleRepositoryTest {
                 .start()
                 .between(today.minusDays(7)
                         .atStartOfDay(), today.atStartOfDay());
-        var counts = visits("en-US").countsByDay(week);
+        var counts = visits(Language.EN_US).countsByDay(week);
         assertFalse(counts.isEmpty());
-        assertEquals(visits("en-US").count(week), counts.stream()
+        assertEquals(visits(Language.EN_US).count(week), counts.stream()
                 .mapToLong(count -> count.count())
                 .sum());
         var days = counts.stream()
@@ -333,8 +333,8 @@ public class ScheduleRepositoryTest {
         var month = new VisitCriteria().start()
                 .between(today.minusDays(30)
                         .atStartOfDay(), today.atStartOfDay());
-        var lines = visits("en-US").serviceLines(month);
-        var visitsOfMonth = visits("en-US").count(month);
+        var lines = visits(Language.EN_US).serviceLines(month);
+        var visitsOfMonth = visits(Language.EN_US).count(month);
         var total = lines.stream()
                 .mapToLong(line -> line.lines())
                 .sum();
@@ -349,13 +349,13 @@ public class ScheduleRepositoryTest {
 
     @Test
     public void theVisitedPets_areCountedOncePerBreed() {
-        var breeds = visits("en-US").visitedPetsByBreed(new VisitCriteria().withUnitId(3L));
+        var breeds = visits(Language.EN_US).visitedPetsByBreed(new VisitCriteria().withUnitId(3L));
         assertFalse(breeds.isEmpty());
         var pets = breeds.stream()
                 .mapToLong(breed -> breed.pets())
                 .sum();
         assertTrue(pets <= PetRepository.BEAN.get()
-                .with(in("en-US"))
+                .with(in(Language.EN_US))
                 .count(new PetCriteria()));
     }
 
@@ -365,7 +365,7 @@ public class ScheduleRepositoryTest {
     public void aVisit_keepsALongRegisteredCustomerActive() {
         rolledBack(_ -> {
             var customers = CustomerRepository.BEAN.get()
-                    .with(in("en-US"));
+                    .with(in(Language.EN_US));
             var customer = new Customer().withName("Antigo")
                     .withCpf("52998224725")
                     .withEmail("antigo@petmail.example")
@@ -383,16 +383,16 @@ public class ScheduleRepositoryTest {
             assertEquals(CustomerSituation.INACTIVE, customers.fetchById(customer.id(), projection)
                     .situation());
             var pet = PetRepository.BEAN.get()
-                    .with(in("en-US"))
+                    .with(in(Language.EN_US))
                     .fetchById(1L, null)
                     .withId(null)
                     .withCustomer(customer)
                     .withFather(null)
                     .withMother(null);
             PetRepository.BEAN.get()
-                    .with(in("en-US"))
+                    .with(in(Language.EN_US))
                     .insert(pet);
-            visits("en-US").insert(new Visit().withUnit(new Unit().withId(1L))
+            visits(Language.EN_US).insert(new Visit().withUnit(new Unit().withId(1L))
                     .withPet(pet)
                     .withProfessional(new User().withId(14L))
                     .withStart(today.minusDays(10)

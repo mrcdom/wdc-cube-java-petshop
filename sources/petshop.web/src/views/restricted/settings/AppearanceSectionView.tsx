@@ -9,6 +9,7 @@ import Sel from "./settings-sel"
 import { Theme } from "@root/generated/contract/Theme"
 import { Density } from "@root/generated/contract/Density"
 import { FontFamily } from "@root/generated/contract/FontFamily"
+import { Language } from "@root/generated/messages"
 
 export type AppearanceSectionEvents = Pick<
   AppearanceSectionEmitter,
@@ -21,7 +22,11 @@ export const FONT_SIZES = [0, 12, 13, 14, 15, 16]
 export const FONT_FAMILIES = Object.values(FontFamily)
 
 /** Each language by its own name: whoever looks for theirs reads it. */
-export const LANGUAGE_NAMES: Record<string, string> = { "pt-BR": "Português (Brasil)", "en-US": "English (US)", "it-IT": "Italiano" }
+export const LANGUAGE_NAMES: Record<Language, string> = {
+  [Language.PT_BR]: "Português (Brasil)",
+  [Language.EN_US]: "English (US)",
+  [Language.IT_IT]: "Italiano",
+}
 
 const FAMILY_NAMES: Partial<Record<FontFamily, string>> = {
   [FontFamily.ARIAL]: "Arial",

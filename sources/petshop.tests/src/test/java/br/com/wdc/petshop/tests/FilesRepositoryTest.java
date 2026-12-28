@@ -11,10 +11,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.function.Consumer;
 
-import org.junit.AfterClass;
-import org.junit.BeforeClass;
-import org.junit.Test;
-
 import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.PetshopTransactions;
@@ -31,6 +27,10 @@ import br.com.wdc.petshop.domain.pet.PetCriteria;
 import br.com.wdc.petshop.domain.pet.PetPhoto;
 import br.com.wdc.petshop.domain.pet.PetRepository;
 import br.com.wdc.petshop.domain.user.User;
+import br.com.wdc.petshop.i18n.PetshopMessages.Language;
+import org.junit.AfterClass;
+import org.junit.BeforeClass;
+import org.junit.Test;
 
 /** The stored files: their contents, a pet's photos and main photo, a medical note's attachments. */
 public class FilesRepositoryTest {
@@ -50,7 +50,7 @@ public class FilesRepositoryTest {
     }
 
     private static PetshopAmbient en() {
-        return PetshopAmbient.of("en-US", LocalDate.now());
+        return PetshopAmbient.of(Language.EN_US, LocalDate.now());
     }
 
     private static void rolledBack(Consumer<Void> work) {

@@ -25,6 +25,7 @@ import br.com.wdc.petshop.domain.product.ProductRepository;
 import br.com.wdc.petshop.domain.stocklevel.StockLevelKey;
 import br.com.wdc.petshop.domain.stocklevel.StockLevelRepository;
 import br.com.wdc.petshop.i18n.Messages;
+import br.com.wdc.petshop.i18n.PetshopMessages.Language;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.component.address.AddressFormPresenter;
 import br.com.wdc.petshop.presentation.component.address.AddressFormPresenter.AddressValue;
@@ -422,7 +423,7 @@ public class ComponentsTest {
                 .items();
         assertFalse(rows.isEmpty());
         var inPortuguese = ProductRepository.BEAN.get()
-                .with(PetshopAmbient.of("pt-BR", LocalDate.now()))
+                .with(PetshopAmbient.of(Language.PT_BR, LocalDate.now()))
                 .fetchById(rows.get(0)
                         .id(), null)
                 .name();

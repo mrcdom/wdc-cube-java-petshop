@@ -10,10 +10,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.function.Consumer;
 
-import org.junit.AfterClass;
-import org.junit.BeforeClass;
-import org.junit.Test;
-
 import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Blocks;
 import br.com.wdc.petshop.domain.PetshopAmbient;
@@ -35,6 +31,10 @@ import br.com.wdc.petshop.domain.pet.Pet;
 import br.com.wdc.petshop.domain.species.Species;
 import br.com.wdc.petshop.domain.unit.Unit;
 import br.com.wdc.petshop.domain.user.User;
+import br.com.wdc.petshop.i18n.PetshopMessages.Language;
+import org.junit.AfterClass;
+import org.junit.BeforeClass;
+import org.junit.Test;
 
 /** The campaigns and the file records over the seeded database. */
 public class CampaignsRepositoryTest {
@@ -56,7 +56,7 @@ public class CampaignsRepositoryTest {
         server.close();
     }
 
-    private static CampaignRepository campaigns(String language) {
+    private static CampaignRepository campaigns(Language language) {
         return CampaignRepository.BEAN.get()
                 .with(PetshopAmbient.of(language, today));
     }
@@ -70,7 +70,7 @@ public class CampaignsRepositoryTest {
     }
 
     private static Campaign withRecipients() {
-        return campaigns("en-US").newProjection()
+        return campaigns(Language.EN_US).newProjection()
                 .withRecipientCount(PV.i32)
                 .withRecipients(PV.singletonList(new CampaignRecipient().withPosition(PV.i32)
                         .withCustomer(new Customer().withId(PV.i64)), null));
@@ -80,7 +80,7 @@ public class CampaignsRepositoryTest {
 
     @Test
     public void anAudience_reachesInTheDatabase_whomItIncludes() {
-        var ambient = PetshopAmbient.of("en-US", today);
+        var ambient = PetshopAmbient.of(Language.EN_US, today);
         var customers = CustomerRepository.BEAN.get()
                 .with(ambient);
         var projection = new Customer().withId(PV.i64)
@@ -119,8 +119,8 @@ public class CampaignsRepositoryTest {
 
     @Test
     public void theSeededCampaigns_areInTheLanguage_andTheSentOnesHaveTheirRecipients() {
-        assertEquals(12, campaigns("en-US").count(new CampaignCriteria()));
-        var first = campaigns("pt-BR").fetchById(1L, withRecipients());
+        assertEquals(12, campaigns(Language.EN_US).count(new CampaignCriteria()));
+        var first = campaigns(Language.PT_BR).fetchById(1L, withRecipients());
         assertEquals("Semana do banho: 20% off", first.title());
         assertTrue(first.html()
                 .startsWith("<h2>Semana do banho"));
@@ -141,17 +141,17 @@ public class CampaignsRepositoryTest {
                 .fetchById(recipient, null);
         assertTrue("the audience opted in", customer.marketing());
 
-        for (var draft : campaigns("en-US").fetch(new CampaignCriteria().withStatus(CampaignStatus.DRAFT)
+        for (var draft : campaigns(Language.EN_US).fetch(new CampaignCriteria().withStatus(CampaignStatus.DRAFT)
                 .withProjection(withRecipients()), 0, 100)) {
             assertEquals(0, draft.recipientCount()
                     .intValue());
         }
-        assertEquals(1, campaigns("en-US").count(new CampaignCriteria().withBannerId(4L)));
+        assertEquals(1, campaigns(Language.EN_US).count(new CampaignCriteria().withBannerId(4L)));
     }
 
     @Test
     public void theInactiveAudience_isOfInactiveCustomers() {
-        var missYou = campaigns("en-US").fetchById(6L, withRecipients());
+        var missYou = campaigns(Language.EN_US).fetchById(6L, withRecipients());
         assertEquals(new CampaignAudience(null, null, true, CustomerSituation.INACTIVE), CampaignAudience.of(missYou));
         var customers = CustomerRepository.BEAN.get();
         var inactive = customers.count(new CustomerCriteria().withSituation(CustomerSituation.INACTIVE));
@@ -161,7 +161,7 @@ public class CampaignsRepositoryTest {
     @Test
     public void aCampaignsRecipients_areRewrittenWhenTheyChange_andGoWithIt() {
         rolledBack(_ -> {
-            var repo = campaigns("it-IT");
+            var repo = campaigns(Language.IT_IT);
             var audience = new CampaignAudience("cat", 1L, true, CustomerSituation.DEBTOR);
             var campaign = audience.applyTo(new Campaign())
                     .withTitle("Saldi")
@@ -171,7 +171,7 @@ public class CampaignsRepositoryTest {
             var read = repo.fetchById(campaign.id(), withRecipients());
             assertEquals("its audience, in its columns", audience, CampaignAudience.of(read));
             assertNull("no banner", read.banner());
-            assertEquals("a new one fills the default too", "Saldi", campaigns("en-US").fetchById(campaign.id(), null)
+            assertEquals("a new one fills the default too", "Saldi", campaigns(Language.EN_US).fetchById(campaign.id(), null)
                     .title());
             var scheduled = repo.fetchById(campaign.id(), withRecipients())
                     .withStatus(CampaignStatus.SCHEDULED)

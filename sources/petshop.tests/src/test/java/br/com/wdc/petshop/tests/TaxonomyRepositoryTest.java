@@ -10,10 +10,6 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.function.Consumer;
 
-import org.junit.AfterClass;
-import org.junit.BeforeClass;
-import org.junit.Test;
-
 import br.com.wdc.framework.domain.exception.ConstraintViolationException;
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
@@ -26,17 +22,21 @@ import br.com.wdc.petshop.domain.breed.BreedRepository;
 import br.com.wdc.petshop.domain.species.Species;
 import br.com.wdc.petshop.domain.species.SpeciesCriteria;
 import br.com.wdc.petshop.domain.species.SpeciesRepository;
+import br.com.wdc.petshop.i18n.PetshopMessages.Language;
+import org.junit.AfterClass;
+import org.junit.BeforeClass;
+import org.junit.Test;
 
 /** The species and the breeds: the seed's taxonomy, read and written in each language. */
 public class TaxonomyRepositoryTest {
 
     private static final LocalDate DAY = LocalDate.of(2026, 1, 15);
 
-    private static final PetshopAmbient EN = PetshopAmbient.of("en-US", DAY);
+    private static final PetshopAmbient EN = PetshopAmbient.of(Language.EN_US, DAY);
 
-    private static final PetshopAmbient PT = PetshopAmbient.of("pt-BR", DAY);
+    private static final PetshopAmbient PT = PetshopAmbient.of(Language.PT_BR, DAY);
 
-    private static final PetshopAmbient IT = PetshopAmbient.of("it-IT", DAY);
+    private static final PetshopAmbient IT = PetshopAmbient.of(Language.IT_IT, DAY);
 
     private static TestServer server;
 
@@ -218,7 +218,7 @@ public class TaxonomyRepositoryTest {
 
     @Test
     public void theBeansRepository_answersInTheDefaultLanguage() {
-        assertEquals(PetshopAmbient.DEFAULT_LANGUAGE, SpeciesRepository.BEAN.get()
+        assertEquals(Language.DEFAULT, SpeciesRepository.BEAN.get()
                 .ambient()
                 .language());
         assertEquals("Cat", SpeciesRepository.BEAN.get()

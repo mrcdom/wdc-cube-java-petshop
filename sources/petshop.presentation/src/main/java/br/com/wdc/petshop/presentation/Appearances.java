@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import br.com.wdc.framework.commons.storage.ClientStorage;
+import br.com.wdc.petshop.i18n.PetshopMessages.Language;
 import br.com.wdc.petshop.presentation.presenter.RootScope.Appearance;
 
 /**
@@ -16,7 +17,6 @@ public final class Appearances {
     /** In pixels; 0, the first, the theme's. */
     public static final List<Integer> FONT_SIZES = List.of(0, 12, 13, 14, 15, 16);
 
-    public static final List<String> LANGUAGES = List.of("pt-BR", "en-US", "it-IT");
 
     /** Who never chose: the light theme, comfortable, the theme's font, the browser's language. */
     public static final Appearance DEFAULT = new Appearance(Theme.LIGHT, Density.COMFORTABLE, 0, FontFamily.THEME, null);
@@ -119,7 +119,7 @@ public final class Appearances {
             case "size" -> fontSize = value.matches("\\d{1,2}") && FONT_SIZES.contains(Integer.valueOf(value))
                     ? Integer.valueOf(value) : fontSize;
             case "family" -> fontFamily = Coded.of(FontFamily.class, value, fontFamily);
-            case "language" -> language = LANGUAGES.contains(value) ? value : null;
+            case "language" -> language = Language.of(value) != null ? value : null;
             default -> {
             }
             }
