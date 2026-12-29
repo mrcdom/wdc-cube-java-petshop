@@ -9,13 +9,11 @@ import br.com.wdc.framework.api.ActionRequest;
 import br.com.wdc.framework.api.ApiAction;
 import br.com.wdc.framework.api.ApiReply;
 import br.com.wdc.framework.api.ApiTiming;
-import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.JsonCodec;
+import br.com.wdc.framework.api.JsonRecord;
 import br.com.wdc.framework.api.ParamType;
 import br.com.wdc.framework.commons.lang.SortTerm;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import br.com.wdc.petshop.api.sale.SaleStructs.PaymentMethod;
 import br.com.wdc.petshop.api.sale.SaleStructs.SalePeriod;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleSort;
@@ -211,6 +209,7 @@ public final class SaleQuery implements ApiAction<SaleQuery.Outcome> {
      * @param sum the paid ones' total, every page's, before the search, in cents
      */
     @Schema(description = "A page of sales, with the paid ones' sum")
+    @JsonRecord
     public record SalesPage(
             @Schema(description = "The sales of the page") List<SaleSummary> items,
             @Schema(description = "The page, from 0") Integer page,
@@ -218,52 +217,7 @@ public final class SaleQuery implements ApiAction<SaleQuery.Outcome> {
             @Schema(description = "How many sales there are") Integer totalItems,
             @Schema(description = "The paid ones' total, every page's, before the search, in cents") Integer sum) {
 
-        public static final JsonCodec<SalesPage> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, SalesPage value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("items");
-                Codecs.listOf(SaleSummary.CODEC).write(out, value.items);
-                out.name("page");
-                Codecs.INT.write(out, value.page);
-                out.name("totalPages");
-                Codecs.INT.write(out, value.totalPages);
-                out.name("totalItems");
-                Codecs.INT.write(out, value.totalItems);
-                out.name("sum");
-                Codecs.INT.write(out, value.sum);
-                out.endObject();
-            }
-
-            @Override
-            public SalesPage read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                List<SaleSummary> items = List.of();
-                Integer page = null;
-                Integer totalPages = null;
-                Integer totalItems = null;
-                Integer sum = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "items" -> items = Codecs.listOf(SaleSummary.CODEC).read(in);
-                    case "page" -> page = Codecs.INT.read(in);
-                    case "totalPages" -> totalPages = Codecs.INT.read(in);
-                    case "totalItems" -> totalItems = Codecs.INT.read(in);
-                    case "sum" -> sum = Codecs.INT.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new SalesPage(items, page, totalPages, totalItems, sum);
-            }
-        };
+        public static final JsonCodec<SalesPage> CODEC = SaleQuerySalesPageCodec.INSTANCE;
     }
 
     /** {@code GET /sales}. */

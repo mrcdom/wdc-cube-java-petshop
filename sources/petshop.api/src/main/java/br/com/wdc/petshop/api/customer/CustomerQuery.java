@@ -9,13 +9,11 @@ import br.com.wdc.framework.api.ActionRequest;
 import br.com.wdc.framework.api.ApiAction;
 import br.com.wdc.framework.api.ApiReply;
 import br.com.wdc.framework.api.ApiTiming;
-import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.JsonCodec;
+import br.com.wdc.framework.api.JsonRecord;
 import br.com.wdc.framework.api.ParamType;
 import br.com.wdc.framework.commons.lang.SortTerm;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerRow;
 import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerSituation;
 import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerSort;
@@ -139,54 +137,14 @@ public final class CustomerQuery implements ApiAction<CustomerQuery.Outcome> {
      * @param totalItems how many customers there are
      */
     @Schema(description = "A page of customers")
+    @JsonRecord
     public record CustomerPage(
             @Schema(description = "The customers of the page") List<CustomerRow> items,
             @Schema(description = "The page, from 0") Integer page,
             @Schema(description = "How many pages there are") Integer totalPages,
             @Schema(description = "How many customers there are") Integer totalItems) {
 
-        public static final JsonCodec<CustomerPage> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, CustomerPage value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("items");
-                Codecs.listOf(CustomerRow.CODEC).write(out, value.items);
-                out.name("page");
-                Codecs.INT.write(out, value.page);
-                out.name("totalPages");
-                Codecs.INT.write(out, value.totalPages);
-                out.name("totalItems");
-                Codecs.INT.write(out, value.totalItems);
-                out.endObject();
-            }
-
-            @Override
-            public CustomerPage read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                List<CustomerRow> items = List.of();
-                Integer page = null;
-                Integer totalPages = null;
-                Integer totalItems = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "items" -> items = Codecs.listOf(CustomerRow.CODEC).read(in);
-                    case "page" -> page = Codecs.INT.read(in);
-                    case "totalPages" -> totalPages = Codecs.INT.read(in);
-                    case "totalItems" -> totalItems = Codecs.INT.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new CustomerPage(items, page, totalPages, totalItems);
-            }
-        };
+        public static final JsonCodec<CustomerPage> CODEC = CustomerQueryCustomerPageCodec.INSTANCE;
     }
 
     /** {@code GET /customers}. */

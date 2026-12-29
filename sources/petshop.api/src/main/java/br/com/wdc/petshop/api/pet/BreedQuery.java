@@ -9,12 +9,10 @@ import br.com.wdc.framework.api.ActionRequest;
 import br.com.wdc.framework.api.ApiAction;
 import br.com.wdc.framework.api.ApiReply;
 import br.com.wdc.framework.api.ApiTiming;
-import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.JsonCodec;
+import br.com.wdc.framework.api.JsonRecord;
 import br.com.wdc.framework.api.ParamType;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import br.com.wdc.petshop.api.pet.PetStructs.AnimalSize;
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -68,6 +66,7 @@ public final class BreedQuery implements ApiAction<BreedQuery.Outcome> {
      * @param petCount how many pets it has
      */
     @Schema(description = "A breed, with its pet count")
+    @JsonRecord
     public record BreedRow(
             @Schema(description = "The breed's key") Long id,
             @Schema(description = "Its species") String speciesId,
@@ -76,56 +75,7 @@ public final class BreedQuery implements ApiAction<BreedQuery.Outcome> {
             @Schema(description = "Its typical size") AnimalSize size,
             @Schema(description = "How many pets it has") Integer petCount) {
 
-        public static final JsonCodec<BreedRow> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, BreedRow value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("id");
-                Codecs.LONG.write(out, value.id);
-                out.name("speciesId");
-                Codecs.STRING.write(out, value.speciesId);
-                out.name("group");
-                Codecs.STRING.write(out, value.group);
-                out.name("name");
-                Codecs.STRING.write(out, value.name);
-                out.name("size");
-                AnimalSize.CODEC.write(out, value.size);
-                out.name("petCount");
-                Codecs.INT.write(out, value.petCount);
-                out.endObject();
-            }
-
-            @Override
-            public BreedRow read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Long id = null;
-                String speciesId = null;
-                String group = null;
-                String name = null;
-                AnimalSize size = null;
-                Integer petCount = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "id" -> id = Codecs.LONG.read(in);
-                    case "speciesId" -> speciesId = Codecs.STRING.read(in);
-                    case "group" -> group = Codecs.STRING.read(in);
-                    case "name" -> name = Codecs.STRING.read(in);
-                    case "size" -> size = AnimalSize.CODEC.read(in);
-                    case "petCount" -> petCount = Codecs.INT.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new BreedRow(id, speciesId, group, name, size, petCount);
-            }
-        };
+        public static final JsonCodec<BreedRow> CODEC = BreedQueryBreedRowCodec.INSTANCE;
     }
 
     /** {@code GET /breeds}. */

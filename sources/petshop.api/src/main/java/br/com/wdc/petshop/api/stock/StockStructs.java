@@ -5,9 +5,8 @@ import java.util.Set;
 import br.com.wdc.framework.api.ApiError;
 import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.JsonCodec;
+import br.com.wdc.framework.api.JsonRecord;
 import br.com.wdc.framework.api.ParamType;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.StockStatus;
 import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -119,6 +118,7 @@ public final class StockStructs {
      * @param status how it stands
      */
     @Schema(description = "A product's stock at a unit, with the product's data")
+    @JsonRecord
     public record StockRow(
             @Schema(description = "The product") Long productId,
             @Schema(description = "The unit") Long unitId,
@@ -137,97 +137,7 @@ public final class StockStructs {
             @Schema(description = "The value tied up: quantity times cost, in cents") Integer value,
             @Schema(description = "How it stands") StockStatus status) {
 
-        public static final JsonCodec<StockRow> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, StockRow value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("productId");
-                Codecs.LONG.write(out, value.productId);
-                out.name("unitId");
-                Codecs.LONG.write(out, value.unitId);
-                out.name("quantity");
-                Codecs.INT.write(out, value.quantity);
-                out.name("minimum");
-                Codecs.INT.write(out, value.minimum);
-                out.name("batch");
-                Codecs.STRING.write(out, value.batch);
-                out.name("expires");
-                Codecs.STRING.write(out, value.expires);
-                out.name("sku");
-                Codecs.STRING.write(out, value.sku);
-                out.name("productName");
-                Codecs.STRING.write(out, value.productName);
-                out.name("categoryId");
-                Codecs.LONG.write(out, value.categoryId);
-                out.name("categoryName");
-                Codecs.STRING.write(out, value.categoryName);
-                out.name("supplierId");
-                Codecs.LONG.write(out, value.supplierId);
-                out.name("supplierName");
-                Codecs.STRING.write(out, value.supplierName);
-                out.name("cost");
-                Codecs.INT.write(out, value.cost);
-                out.name("price");
-                Codecs.INT.write(out, value.price);
-                out.name("value");
-                Codecs.INT.write(out, value.value);
-                out.name("status");
-                StockStatus.CODEC.write(out, value.status);
-                out.endObject();
-            }
-
-            @Override
-            public StockRow read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Long productId = null;
-                Long unitId = null;
-                Integer quantity = null;
-                Integer minimum = null;
-                String batch = null;
-                String expires = null;
-                String sku = null;
-                String productName = null;
-                Long categoryId = null;
-                String categoryName = null;
-                Long supplierId = null;
-                String supplierName = null;
-                Integer cost = null;
-                Integer price = null;
-                Integer value = null;
-                StockStatus status = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "productId" -> productId = Codecs.LONG.read(in);
-                    case "unitId" -> unitId = Codecs.LONG.read(in);
-                    case "quantity" -> quantity = Codecs.INT.read(in);
-                    case "minimum" -> minimum = Codecs.INT.read(in);
-                    case "batch" -> batch = Codecs.STRING.read(in);
-                    case "expires" -> expires = Codecs.STRING.read(in);
-                    case "sku" -> sku = Codecs.STRING.read(in);
-                    case "productName" -> productName = Codecs.STRING.read(in);
-                    case "categoryId" -> categoryId = Codecs.LONG.read(in);
-                    case "categoryName" -> categoryName = Codecs.STRING.read(in);
-                    case "supplierId" -> supplierId = Codecs.LONG.read(in);
-                    case "supplierName" -> supplierName = Codecs.STRING.read(in);
-                    case "cost" -> cost = Codecs.INT.read(in);
-                    case "price" -> price = Codecs.INT.read(in);
-                    case "value" -> value = Codecs.INT.read(in);
-                    case "status" -> status = StockStatus.CODEC.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new StockRow(productId, unitId, quantity, minimum, batch, expires, sku, productName,
-                        categoryId, categoryName, supplierId, supplierName, cost, price, value, status);
-            }
-        };
+        public static final JsonCodec<StockRow> CODEC = StockStructsStockRowCodec.INSTANCE;
     }
 
     /**
@@ -241,6 +151,7 @@ public final class StockStructs {
      * @param expires when it expires, YYYY-MM-DD; null for never
      */
     @Schema(description = "A product's stock at a unit")
+    @JsonRecord
     public record LevelRow(
             @Schema(description = "The product") Long productId,
             @Schema(description = "The unit") Long unitId,
@@ -249,56 +160,7 @@ public final class StockStructs {
             @Schema(description = "Its batch; empty for none") String batch,
             @Schema(description = "When it expires, YYYY-MM-DD; null for never") String expires) {
 
-        public static final JsonCodec<LevelRow> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, LevelRow value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("productId");
-                Codecs.LONG.write(out, value.productId);
-                out.name("unitId");
-                Codecs.LONG.write(out, value.unitId);
-                out.name("quantity");
-                Codecs.INT.write(out, value.quantity);
-                out.name("minimum");
-                Codecs.INT.write(out, value.minimum);
-                out.name("batch");
-                Codecs.STRING.write(out, value.batch);
-                out.name("expires");
-                Codecs.STRING.write(out, value.expires);
-                out.endObject();
-            }
-
-            @Override
-            public LevelRow read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Long productId = null;
-                Long unitId = null;
-                Integer quantity = null;
-                Integer minimum = null;
-                String batch = null;
-                String expires = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "productId" -> productId = Codecs.LONG.read(in);
-                    case "unitId" -> unitId = Codecs.LONG.read(in);
-                    case "quantity" -> quantity = Codecs.INT.read(in);
-                    case "minimum" -> minimum = Codecs.INT.read(in);
-                    case "batch" -> batch = Codecs.STRING.read(in);
-                    case "expires" -> expires = Codecs.STRING.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new LevelRow(productId, unitId, quantity, minimum, batch, expires);
-            }
-        };
+        public static final JsonCodec<LevelRow> CODEC = StockStructsLevelRowCodec.INSTANCE;
     }
 
     /**
@@ -313,6 +175,7 @@ public final class StockStructs {
      * @param userId who moved it
      */
     @Schema(description = "A movement of a product's stock at a unit")
+    @JsonRecord
     public record MovementRow(
             @Schema(description = "The movement's key") Long id,
             @Schema(description = "The product") Long productId,
@@ -322,59 +185,6 @@ public final class StockStructs {
             @Schema(description = "When, YYYY-MM-DDTHH:MM") String at,
             @Schema(description = "Who moved it") Long userId) {
 
-        public static final JsonCodec<MovementRow> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, MovementRow value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("id");
-                Codecs.LONG.write(out, value.id);
-                out.name("productId");
-                Codecs.LONG.write(out, value.productId);
-                out.name("unitId");
-                Codecs.LONG.write(out, value.unitId);
-                out.name("kind");
-                StockMovementKind.CODEC.write(out, value.kind);
-                out.name("quantity");
-                Codecs.INT.write(out, value.quantity);
-                out.name("at");
-                Codecs.STRING.write(out, value.at);
-                out.name("userId");
-                Codecs.LONG.write(out, value.userId);
-                out.endObject();
-            }
-
-            @Override
-            public MovementRow read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Long id = null;
-                Long productId = null;
-                Long unitId = null;
-                StockMovementKind kind = null;
-                Integer quantity = null;
-                String at = null;
-                Long userId = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "id" -> id = Codecs.LONG.read(in);
-                    case "productId" -> productId = Codecs.LONG.read(in);
-                    case "unitId" -> unitId = Codecs.LONG.read(in);
-                    case "kind" -> kind = StockMovementKind.CODEC.read(in);
-                    case "quantity" -> quantity = Codecs.INT.read(in);
-                    case "at" -> at = Codecs.STRING.read(in);
-                    case "userId" -> userId = Codecs.LONG.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new MovementRow(id, productId, unitId, kind, quantity, at, userId);
-            }
-        };
+        public static final JsonCodec<MovementRow> CODEC = StockStructsMovementRowCodec.INSTANCE;
     }
 }

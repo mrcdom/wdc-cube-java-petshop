@@ -15,6 +15,7 @@ import br.com.wdc.framework.api.ApiTiming;
 import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.JsonCodec;
+import br.com.wdc.framework.api.JsonRecord;
 import br.com.wdc.framework.api.ParamType;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
 import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
@@ -95,6 +96,8 @@ public final class SaleUpdate implements ApiAction<SaleUpdate.Outcome> {
             @Schema(description = "A draft's items, the whole list; null: the same") List<SaleItemInput> items,
             @Schema(description = "A draft's customer; null: the same") CustomerChoice customer) {
 
+        // by hand, not generated (framework ADR 0134): an items' null is "the same", where a generated codec reads it
+        // as an empty list
         public static final JsonCodec<SaleChanges> CODEC = new JsonCodec<>() {
             @Override
             public void write(ExtensibleObjectOutput out, SaleChanges value) {
@@ -141,39 +144,11 @@ public final class SaleUpdate implements ApiAction<SaleUpdate.Outcome> {
      * @param id the customer; null: none
      */
     @Schema(description = "The customer a draft is for")
+    @JsonRecord
     public record CustomerChoice(
             @Schema(description = "The customer; null: none") Long id) {
 
-        public static final JsonCodec<CustomerChoice> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, CustomerChoice value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("id");
-                Codecs.LONG.write(out, value.id);
-                out.endObject();
-            }
-
-            @Override
-            public CustomerChoice read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Long id = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "id" -> id = Codecs.LONG.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new CustomerChoice(id);
-            }
-        };
+        public static final JsonCodec<CustomerChoice> CODEC = SaleUpdateCustomerChoiceCodec.INSTANCE;
     }
 
     /** {@code PATCH /sales/{saleId}}. */

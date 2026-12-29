@@ -105,6 +105,8 @@ public final class PurchaseOrderUpdate implements ApiAction<PurchaseOrderUpdate.
                     PurchaseOrderStatus status,
             @Schema(description = "The items, a draft's only; null: the same") List<OrderItemFields> items) {
 
+        // by hand, not generated (framework ADR 0134): an items' null is "the same", where a generated codec reads it
+        // as an empty list
         public static final JsonCodec<OrderChanges> CODEC = new JsonCodec<>() {
             @Override
             public void write(ExtensibleObjectOutput out, OrderChanges value) {

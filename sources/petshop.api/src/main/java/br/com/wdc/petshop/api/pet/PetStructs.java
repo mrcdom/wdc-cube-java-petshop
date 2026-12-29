@@ -6,9 +6,8 @@ import java.util.Set;
 import br.com.wdc.framework.api.ApiError;
 import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.JsonCodec;
+import br.com.wdc.framework.api.JsonRecord;
 import br.com.wdc.framework.api.ParamType;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import br.com.wdc.petshop.api.file.FileStructs.FileSummary;
 import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -207,6 +206,7 @@ public final class PetStructs {
      * @param motherName the mother's name; empty when unknown
      */
     @Schema(description = "A pet, with its customer's, species' and breed's names")
+    @JsonRecord
     public record PetRow(
             @Schema(description = "The pet's key") Long id,
             @Schema(description = "Its customer") Long customerId,
@@ -230,118 +230,7 @@ public final class PetStructs {
             @Schema(description = "The mother; null when unknown") Long motherId,
             @Schema(description = "The mother's name; empty when unknown") String motherName) {
 
-        public static final JsonCodec<PetRow> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, PetRow value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("id");
-                Codecs.LONG.write(out, value.id);
-                out.name("customerId");
-                Codecs.LONG.write(out, value.customerId);
-                out.name("customerName");
-                Codecs.STRING.write(out, value.customerName);
-                out.name("name");
-                Codecs.STRING.write(out, value.name);
-                out.name("speciesId");
-                Codecs.STRING.write(out, value.speciesId);
-                out.name("speciesName");
-                Codecs.STRING.write(out, value.speciesName);
-                out.name("breedId");
-                Codecs.LONG.write(out, value.breedId);
-                out.name("breedName");
-                Codecs.STRING.write(out, value.breedName);
-                out.name("size");
-                AnimalSize.CODEC.write(out, value.size);
-                out.name("sex");
-                Sex.CODEC.write(out, value.sex);
-                out.name("coat");
-                Codecs.STRING.write(out, value.coat);
-                out.name("birth");
-                Codecs.STRING.write(out, value.birth);
-                out.name("neutered");
-                Codecs.BOOLEAN.write(out, value.neutered);
-                out.name("allergies");
-                Codecs.STRING.write(out, value.allergies);
-                out.name("weights");
-                Codecs.listOf(Weighing.CODEC).write(out, value.weights);
-                out.name("photos");
-                Codecs.listOf(FileSummary.CODEC).write(out, value.photos);
-                out.name("mainPhotoId");
-                Codecs.LONG.write(out, value.mainPhotoId);
-                out.name("fatherId");
-                Codecs.LONG.write(out, value.fatherId);
-                out.name("fatherName");
-                Codecs.STRING.write(out, value.fatherName);
-                out.name("motherId");
-                Codecs.LONG.write(out, value.motherId);
-                out.name("motherName");
-                Codecs.STRING.write(out, value.motherName);
-                out.endObject();
-            }
-
-            @Override
-            public PetRow read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Long id = null;
-                Long customerId = null;
-                String customerName = null;
-                String name = null;
-                String speciesId = null;
-                String speciesName = null;
-                Long breedId = null;
-                String breedName = null;
-                AnimalSize size = null;
-                Sex sex = null;
-                String coat = null;
-                String birth = null;
-                Boolean neutered = null;
-                String allergies = null;
-                List<Weighing> weights = List.of();
-                List<FileSummary> photos = List.of();
-                Long mainPhotoId = null;
-                Long fatherId = null;
-                String fatherName = null;
-                Long motherId = null;
-                String motherName = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "id" -> id = Codecs.LONG.read(in);
-                    case "customerId" -> customerId = Codecs.LONG.read(in);
-                    case "customerName" -> customerName = Codecs.STRING.read(in);
-                    case "name" -> name = Codecs.STRING.read(in);
-                    case "speciesId" -> speciesId = Codecs.STRING.read(in);
-                    case "speciesName" -> speciesName = Codecs.STRING.read(in);
-                    case "breedId" -> breedId = Codecs.LONG.read(in);
-                    case "breedName" -> breedName = Codecs.STRING.read(in);
-                    case "size" -> size = AnimalSize.CODEC.read(in);
-                    case "sex" -> sex = Sex.CODEC.read(in);
-                    case "coat" -> coat = Codecs.STRING.read(in);
-                    case "birth" -> birth = Codecs.STRING.read(in);
-                    case "neutered" -> neutered = Codecs.BOOLEAN.read(in);
-                    case "allergies" -> allergies = Codecs.STRING.read(in);
-                    case "weights" -> weights = Codecs.listOf(Weighing.CODEC).read(in);
-                    case "photos" -> photos = Codecs.listOf(FileSummary.CODEC).read(in);
-                    case "mainPhotoId" -> mainPhotoId = Codecs.LONG.read(in);
-                    case "fatherId" -> fatherId = Codecs.LONG.read(in);
-                    case "fatherName" -> fatherName = Codecs.STRING.read(in);
-                    case "motherId" -> motherId = Codecs.LONG.read(in);
-                    case "motherName" -> motherName = Codecs.STRING.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new PetRow(id, customerId, customerName, name, speciesId, speciesName, breedId, breedName,
-                        size, sex, coat, birth, neutered, allergies, weights, photos, mainPhotoId, fatherId,
-                                fatherName, motherId, motherName);
-            }
-        };
+        public static final JsonCodec<PetRow> CODEC = PetStructsPetRowCodec.INSTANCE;
     }
 
     /**
@@ -364,6 +253,7 @@ public final class PetStructs {
      * @param motherId the mother: a female of the species; null when unknown
      */
     @Schema(description = "What a pet's registration writes: every field")
+    @JsonRecord
     public record PetFields(
             @Schema(description = "Its customer") Long customerId,
             @Schema(description = "The name, 1 to 40 letters") String name,
@@ -382,93 +272,7 @@ public final class PetStructs {
             @Schema(description = "The father: a male of the species; null when unknown") Long fatherId,
             @Schema(description = "The mother: a female of the species; null when unknown") Long motherId) {
 
-        public static final JsonCodec<PetFields> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, PetFields value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("customerId");
-                Codecs.LONG.write(out, value.customerId);
-                out.name("name");
-                Codecs.STRING.write(out, value.name);
-                out.name("speciesId");
-                Codecs.STRING.write(out, value.speciesId);
-                out.name("breedId");
-                Codecs.LONG.write(out, value.breedId);
-                out.name("size");
-                AnimalSize.CODEC.write(out, value.size);
-                out.name("sex");
-                Sex.CODEC.write(out, value.sex);
-                out.name("coat");
-                Codecs.STRING.write(out, value.coat);
-                out.name("birth");
-                Codecs.STRING.write(out, value.birth);
-                out.name("neutered");
-                Codecs.BOOLEAN.write(out, value.neutered);
-                out.name("allergies");
-                Codecs.STRING.write(out, value.allergies);
-                out.name("weights");
-                Codecs.listOf(Weighing.CODEC).write(out, value.weights);
-                out.name("photoIds");
-                Codecs.listOf(Codecs.LONG).write(out, value.photoIds);
-                out.name("mainPhotoId");
-                Codecs.LONG.write(out, value.mainPhotoId);
-                out.name("fatherId");
-                Codecs.LONG.write(out, value.fatherId);
-                out.name("motherId");
-                Codecs.LONG.write(out, value.motherId);
-                out.endObject();
-            }
-
-            @Override
-            public PetFields read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Long customerId = null;
-                String name = null;
-                String speciesId = null;
-                Long breedId = null;
-                AnimalSize size = null;
-                Sex sex = null;
-                String coat = null;
-                String birth = null;
-                Boolean neutered = null;
-                String allergies = null;
-                List<Weighing> weights = List.of();
-                List<Long> photoIds = List.of();
-                Long mainPhotoId = null;
-                Long fatherId = null;
-                Long motherId = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "customerId" -> customerId = Codecs.LONG.read(in);
-                    case "name" -> name = Codecs.STRING.read(in);
-                    case "speciesId" -> speciesId = Codecs.STRING.read(in);
-                    case "breedId" -> breedId = Codecs.LONG.read(in);
-                    case "size" -> size = AnimalSize.CODEC.read(in);
-                    case "sex" -> sex = Sex.CODEC.read(in);
-                    case "coat" -> coat = Codecs.STRING.read(in);
-                    case "birth" -> birth = Codecs.STRING.read(in);
-                    case "neutered" -> neutered = Codecs.BOOLEAN.read(in);
-                    case "allergies" -> allergies = Codecs.STRING.read(in);
-                    case "weights" -> weights = Codecs.listOf(Weighing.CODEC).read(in);
-                    case "photoIds" -> photoIds = Codecs.listOf(Codecs.LONG).read(in);
-                    case "mainPhotoId" -> mainPhotoId = Codecs.LONG.read(in);
-                    case "fatherId" -> fatherId = Codecs.LONG.read(in);
-                    case "motherId" -> motherId = Codecs.LONG.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new PetFields(customerId, name, speciesId, breedId, size, sex, coat, birth, neutered,
-                        allergies, weights, photoIds, mainPhotoId, fatherId, motherId);
-            }
-        };
+        public static final JsonCodec<PetFields> CODEC = PetStructsPetFieldsCodec.INSTANCE;
     }
 
     /**
@@ -478,44 +282,12 @@ public final class PetStructs {
      * @param grams the weight, in grams
      */
     @Schema(description = "A weighing")
+    @JsonRecord
     public record Weighing(
             @Schema(description = "The day, YYYY-MM-DD") String date,
             @Schema(description = "The weight, in grams") Integer grams) {
 
-        public static final JsonCodec<Weighing> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, Weighing value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("date");
-                Codecs.STRING.write(out, value.date);
-                out.name("grams");
-                Codecs.INT.write(out, value.grams);
-                out.endObject();
-            }
-
-            @Override
-            public Weighing read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                String date = null;
-                Integer grams = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "date" -> date = Codecs.STRING.read(in);
-                    case "grams" -> grams = Codecs.INT.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new Weighing(date, grams);
-            }
-        };
+        public static final JsonCodec<Weighing> CODEC = PetStructsWeighingCodec.INSTANCE;
     }
 
     /**
@@ -529,6 +301,7 @@ public final class PetStructs {
      * @param next the next dose, YYYY-MM-DD; null when none
      */
     @Schema(description = "A vaccine applied to a pet")
+    @JsonRecord
     public record VaccineRow(
             @Schema(description = "The vaccine's key") Long id,
             @Schema(description = "The pet") Long petId,
@@ -537,56 +310,7 @@ public final class PetStructs {
             @Schema(description = "The batch; empty when unknown") String batch,
             @Schema(description = "The next dose, YYYY-MM-DD; null when none") String next) {
 
-        public static final JsonCodec<VaccineRow> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, VaccineRow value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("id");
-                Codecs.LONG.write(out, value.id);
-                out.name("petId");
-                Codecs.LONG.write(out, value.petId);
-                out.name("name");
-                Codecs.STRING.write(out, value.name);
-                out.name("date");
-                Codecs.STRING.write(out, value.date);
-                out.name("batch");
-                Codecs.STRING.write(out, value.batch);
-                out.name("next");
-                Codecs.STRING.write(out, value.next);
-                out.endObject();
-            }
-
-            @Override
-            public VaccineRow read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Long id = null;
-                Long petId = null;
-                String name = null;
-                String date = null;
-                String batch = null;
-                String next = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "id" -> id = Codecs.LONG.read(in);
-                    case "petId" -> petId = Codecs.LONG.read(in);
-                    case "name" -> name = Codecs.STRING.read(in);
-                    case "date" -> date = Codecs.STRING.read(in);
-                    case "batch" -> batch = Codecs.STRING.read(in);
-                    case "next" -> next = Codecs.STRING.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new VaccineRow(id, petId, name, date, batch, next);
-            }
-        };
+        public static final JsonCodec<VaccineRow> CODEC = PetStructsVaccineRowCodec.INSTANCE;
     }
 
     /**
@@ -599,6 +323,7 @@ public final class PetStructs {
      * @param next the next dose, YYYY-MM-DD, not before the date; null when none
      */
     @Schema(description = "A vaccine as the list writes it")
+    @JsonRecord
     public record VaccineFields(
             @Schema(description = "The vaccine's key, one of the pet's; null for a new one") Long id,
             @Schema(description = "The vaccine, 1 to 60 letters") String name,
@@ -606,52 +331,7 @@ public final class PetStructs {
             @Schema(description = "The batch, up to 30 letters") String batch,
             @Schema(description = "The next dose, YYYY-MM-DD, not before the date; null when none") String next) {
 
-        public static final JsonCodec<VaccineFields> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, VaccineFields value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("id");
-                Codecs.LONG.write(out, value.id);
-                out.name("name");
-                Codecs.STRING.write(out, value.name);
-                out.name("date");
-                Codecs.STRING.write(out, value.date);
-                out.name("batch");
-                Codecs.STRING.write(out, value.batch);
-                out.name("next");
-                Codecs.STRING.write(out, value.next);
-                out.endObject();
-            }
-
-            @Override
-            public VaccineFields read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Long id = null;
-                String name = null;
-                String date = null;
-                String batch = null;
-                String next = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "id" -> id = Codecs.LONG.read(in);
-                    case "name" -> name = Codecs.STRING.read(in);
-                    case "date" -> date = Codecs.STRING.read(in);
-                    case "batch" -> batch = Codecs.STRING.read(in);
-                    case "next" -> next = Codecs.STRING.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new VaccineFields(id, name, date, batch, next);
-            }
-        };
+        public static final JsonCodec<VaccineFields> CODEC = PetStructsVaccineFieldsCodec.INSTANCE;
     }
 
     /**
@@ -660,38 +340,10 @@ public final class PetStructs {
      * @param vaccines the vaccines
      */
     @Schema(description = "A pet's whole list of vaccines")
+    @JsonRecord
     public record VaccineList(
             @Schema(description = "The vaccines") List<VaccineFields> vaccines) {
 
-        public static final JsonCodec<VaccineList> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, VaccineList value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("vaccines");
-                Codecs.listOf(VaccineFields.CODEC).write(out, value.vaccines);
-                out.endObject();
-            }
-
-            @Override
-            public VaccineList read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                List<VaccineFields> vaccines = List.of();
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "vaccines" -> vaccines = Codecs.listOf(VaccineFields.CODEC).read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new VaccineList(vaccines);
-            }
-        };
+        public static final JsonCodec<VaccineList> CODEC = PetStructsVaccineListCodec.INSTANCE;
     }
 }

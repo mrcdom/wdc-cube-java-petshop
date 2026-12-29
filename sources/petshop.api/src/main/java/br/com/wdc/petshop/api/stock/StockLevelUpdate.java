@@ -11,12 +11,10 @@ import br.com.wdc.framework.api.Api;
 import br.com.wdc.framework.api.ApiAction;
 import br.com.wdc.framework.api.ApiReply;
 import br.com.wdc.framework.api.ApiTiming;
-import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.JsonCodec;
+import br.com.wdc.framework.api.JsonRecord;
 import br.com.wdc.framework.api.ParamType;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import br.com.wdc.petshop.api.stock.StockStructs.LevelRow;
 import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -95,49 +93,13 @@ public final class StockLevelUpdate implements ApiAction<StockLevelUpdate.Outcom
      * @param expires when it expires, YYYY-MM-DD; null for never
      */
     @Schema(description = "What a level's change writes: every field")
+    @JsonRecord
     public record LevelChanges(
             @Schema(description = "Its minimum, 0 or more") Integer minimum,
             @Schema(description = "Its batch, up to 20 letters; empty for none") String batch,
             @Schema(description = "When it expires, YYYY-MM-DD; null for never") String expires) {
 
-        public static final JsonCodec<LevelChanges> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, LevelChanges value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("minimum");
-                Codecs.INT.write(out, value.minimum);
-                out.name("batch");
-                Codecs.STRING.write(out, value.batch);
-                out.name("expires");
-                Codecs.STRING.write(out, value.expires);
-                out.endObject();
-            }
-
-            @Override
-            public LevelChanges read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Integer minimum = null;
-                String batch = null;
-                String expires = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "minimum" -> minimum = Codecs.INT.read(in);
-                    case "batch" -> batch = Codecs.STRING.read(in);
-                    case "expires" -> expires = Codecs.STRING.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new LevelChanges(minimum, batch, expires);
-            }
-        };
+        public static final JsonCodec<LevelChanges> CODEC = StockLevelUpdateLevelChangesCodec.INSTANCE;
     }
 
     /** {@code PUT /stock/{productId}/{unitId}}. */

@@ -9,12 +9,10 @@ import br.com.wdc.framework.api.ActionRequest;
 import br.com.wdc.framework.api.ApiAction;
 import br.com.wdc.framework.api.ApiReply;
 import br.com.wdc.framework.api.ApiTiming;
-import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.JsonCodec;
+import br.com.wdc.framework.api.JsonRecord;
 import br.com.wdc.framework.api.ParamType;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import br.com.wdc.petshop.api.report.ReportStructs.ReportPeriod;
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -76,44 +74,12 @@ public final class VisitWeeksGet implements ApiAction<VisitWeeksGet.Outcome> {
      * @param counts A category each, in the services' categories' order
      */
     @Schema(description = "A week's visits per category of their first service")
+    @JsonRecord
     public record VisitWeek(
             @Schema(description = "Its Monday, YYYY-MM-DD") String week,
             @Schema(description = "A category each, in the services' categories' order") List<Long> counts) {
 
-        public static final JsonCodec<VisitWeek> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, VisitWeek value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("week");
-                Codecs.STRING.write(out, value.week);
-                out.name("counts");
-                Codecs.listOf(Codecs.LONG).write(out, value.counts);
-                out.endObject();
-            }
-
-            @Override
-            public VisitWeek read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                String week = null;
-                List<Long> counts = List.of();
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "week" -> week = Codecs.STRING.read(in);
-                    case "counts" -> counts = Codecs.listOf(Codecs.LONG).read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new VisitWeek(week, counts);
-            }
-        };
+        public static final JsonCodec<VisitWeek> CODEC = VisitWeeksGetVisitWeekCodec.INSTANCE;
     }
 
     /** {@code GET /reports/visit-weeks}. */

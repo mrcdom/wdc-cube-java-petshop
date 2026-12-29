@@ -6,9 +6,8 @@ import java.util.Set;
 import br.com.wdc.framework.api.ApiError;
 import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.JsonCodec;
+import br.com.wdc.framework.api.JsonRecord;
 import br.com.wdc.framework.api.ParamType;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServiceCategory;
 import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -199,6 +198,7 @@ public final class VisitStructs {
      * @param price its price by the pet's size, in cents
      */
     @Schema(description = "A visit of the schedule, with its pet, customer, services and professional")
+    @JsonRecord
     public record VisitRow(
             @Schema(description = "The visit's key") Long id,
             @Schema(description = "Its unit") Long unitId,
@@ -220,110 +220,7 @@ public final class VisitStructs {
             @Schema(description = "The professional's name") String professionalName,
             @Schema(description = "Its price by the pet's size, in cents") Integer price) {
 
-        public static final JsonCodec<VisitRow> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, VisitRow value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("id");
-                Codecs.LONG.write(out, value.id);
-                out.name("unitId");
-                Codecs.LONG.write(out, value.unitId);
-                out.name("petId");
-                Codecs.LONG.write(out, value.petId);
-                out.name("serviceIds");
-                Codecs.listOf(Codecs.LONG).write(out, value.serviceIds);
-                out.name("professionalId");
-                Codecs.LONG.write(out, value.professionalId);
-                out.name("start");
-                Codecs.STRING.write(out, value.start);
-                out.name("end");
-                Codecs.STRING.write(out, value.end);
-                out.name("status");
-                VisitStatus.CODEC.write(out, value.status);
-                out.name("notes");
-                Codecs.STRING.write(out, value.notes);
-                out.name("events");
-                Codecs.listOf(VisitEventRow.CODEC).write(out, value.events);
-                out.name("petName");
-                Codecs.STRING.write(out, value.petName);
-                out.name("speciesId");
-                Codecs.STRING.write(out, value.speciesId);
-                out.name("customerId");
-                Codecs.LONG.write(out, value.customerId);
-                out.name("customerName");
-                Codecs.STRING.write(out, value.customerName);
-                out.name("serviceNames");
-                Codecs.listOf(Codecs.STRING).write(out, value.serviceNames);
-                out.name("category");
-                ServiceCategory.CODEC.write(out, value.category);
-                out.name("color");
-                Codecs.STRING.write(out, value.color);
-                out.name("professionalName");
-                Codecs.STRING.write(out, value.professionalName);
-                out.name("price");
-                Codecs.INT.write(out, value.price);
-                out.endObject();
-            }
-
-            @Override
-            public VisitRow read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Long id = null;
-                Long unitId = null;
-                Long petId = null;
-                List<Long> serviceIds = List.of();
-                Long professionalId = null;
-                String start = null;
-                String end = null;
-                VisitStatus status = null;
-                String notes = null;
-                List<VisitEventRow> events = List.of();
-                String petName = null;
-                String speciesId = null;
-                Long customerId = null;
-                String customerName = null;
-                List<String> serviceNames = List.of();
-                ServiceCategory category = null;
-                String color = null;
-                String professionalName = null;
-                Integer price = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "id" -> id = Codecs.LONG.read(in);
-                    case "unitId" -> unitId = Codecs.LONG.read(in);
-                    case "petId" -> petId = Codecs.LONG.read(in);
-                    case "serviceIds" -> serviceIds = Codecs.listOf(Codecs.LONG).read(in);
-                    case "professionalId" -> professionalId = Codecs.LONG.read(in);
-                    case "start" -> start = Codecs.STRING.read(in);
-                    case "end" -> end = Codecs.STRING.read(in);
-                    case "status" -> status = VisitStatus.CODEC.read(in);
-                    case "notes" -> notes = Codecs.STRING.read(in);
-                    case "events" -> events = Codecs.listOf(VisitEventRow.CODEC).read(in);
-                    case "petName" -> petName = Codecs.STRING.read(in);
-                    case "speciesId" -> speciesId = Codecs.STRING.read(in);
-                    case "customerId" -> customerId = Codecs.LONG.read(in);
-                    case "customerName" -> customerName = Codecs.STRING.read(in);
-                    case "serviceNames" -> serviceNames = Codecs.listOf(Codecs.STRING).read(in);
-                    case "category" -> category = ServiceCategory.CODEC.read(in);
-                    case "color" -> color = Codecs.STRING.read(in);
-                    case "professionalName" -> professionalName = Codecs.STRING.read(in);
-                    case "price" -> price = Codecs.INT.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new VisitRow(id, unitId, petId, serviceIds, professionalId, start, end, status, notes, events,
-                        petName, speciesId, customerId, customerName, serviceNames, category, color, professionalName,
-                                price);
-            }
-        };
+        public static final JsonCodec<VisitRow> CODEC = VisitStructsVisitRowCodec.INSTANCE;
     }
 
     /**
@@ -336,6 +233,7 @@ public final class VisitStructs {
      * @param note its note, in the request's language; empty for none
      */
     @Schema(description = "A change of a visit's status, in its timeline")
+    @JsonRecord
     public record VisitEventRow(
             @Schema(description = "When, YYYY-MM-DDTHH:MM") String at,
             @Schema(description = "The status it led to") VisitStatus status,
@@ -343,52 +241,7 @@ public final class VisitStructs {
             @Schema(description = "Their name") String userName,
             @Schema(description = "Its note, in the request's language; empty for none") String note) {
 
-        public static final JsonCodec<VisitEventRow> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, VisitEventRow value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("at");
-                Codecs.STRING.write(out, value.at);
-                out.name("status");
-                VisitStatus.CODEC.write(out, value.status);
-                out.name("userId");
-                Codecs.LONG.write(out, value.userId);
-                out.name("userName");
-                Codecs.STRING.write(out, value.userName);
-                out.name("note");
-                Codecs.STRING.write(out, value.note);
-                out.endObject();
-            }
-
-            @Override
-            public VisitEventRow read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                String at = null;
-                VisitStatus status = null;
-                Long userId = null;
-                String userName = null;
-                String note = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "at" -> at = Codecs.STRING.read(in);
-                    case "status" -> status = VisitStatus.CODEC.read(in);
-                    case "userId" -> userId = Codecs.LONG.read(in);
-                    case "userName" -> userName = Codecs.STRING.read(in);
-                    case "note" -> note = Codecs.STRING.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new VisitEventRow(at, status, userId, userName, note);
-            }
-        };
+        public static final JsonCodec<VisitEventRow> CODEC = VisitStructsVisitEventRowCodec.INSTANCE;
     }
 
     /**
@@ -402,6 +255,7 @@ public final class VisitStructs {
      * @param notes its notes, up to 500 letters; empty for none
      */
     @Schema(description = "What a booking writes")
+    @JsonRecord
     public record NewVisit(
             @Schema(description = "The unit: one of the user's") Long unitId,
             @Schema(description = "The pet") Long petId,
@@ -412,56 +266,7 @@ public final class VisitStructs {
                     String start,
             @Schema(description = "Its notes, up to 500 letters; empty for none") String notes) {
 
-        public static final JsonCodec<NewVisit> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, NewVisit value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("unitId");
-                Codecs.LONG.write(out, value.unitId);
-                out.name("petId");
-                Codecs.LONG.write(out, value.petId);
-                out.name("serviceIds");
-                Codecs.listOf(Codecs.LONG).write(out, value.serviceIds);
-                out.name("professionalId");
-                Codecs.LONG.write(out, value.professionalId);
-                out.name("start");
-                Codecs.STRING.write(out, value.start);
-                out.name("notes");
-                Codecs.STRING.write(out, value.notes);
-                out.endObject();
-            }
-
-            @Override
-            public NewVisit read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Long unitId = null;
-                Long petId = null;
-                List<Long> serviceIds = List.of();
-                Long professionalId = null;
-                String start = null;
-                String notes = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "unitId" -> unitId = Codecs.LONG.read(in);
-                    case "petId" -> petId = Codecs.LONG.read(in);
-                    case "serviceIds" -> serviceIds = Codecs.listOf(Codecs.LONG).read(in);
-                    case "professionalId" -> professionalId = Codecs.LONG.read(in);
-                    case "start" -> start = Codecs.STRING.read(in);
-                    case "notes" -> notes = Codecs.STRING.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new NewVisit(unitId, petId, serviceIds, professionalId, start, notes);
-            }
-        };
+        public static final JsonCodec<NewVisit> CODEC = VisitStructsNewVisitCodec.INSTANCE;
     }
 
     /**
@@ -473,54 +278,14 @@ public final class VisitStructs {
      * @param notes its notes, up to 500 letters
      */
     @Schema(description = "What a change of a visit writes: the fields given, the others kept")
+    @JsonRecord
     public record VisitChanges(
             @Schema(description = "A new start, YYYY-MM-DDTHH:MM") String start,
             @Schema(description = "Another professional") Long professionalId,
             @Schema(description = "Other services; empty keeps them") List<Long> serviceIds,
             @Schema(description = "Its notes, up to 500 letters") String notes) {
 
-        public static final JsonCodec<VisitChanges> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, VisitChanges value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("start");
-                Codecs.STRING.write(out, value.start);
-                out.name("professionalId");
-                Codecs.LONG.write(out, value.professionalId);
-                out.name("serviceIds");
-                Codecs.listOf(Codecs.LONG).write(out, value.serviceIds);
-                out.name("notes");
-                Codecs.STRING.write(out, value.notes);
-                out.endObject();
-            }
-
-            @Override
-            public VisitChanges read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                String start = null;
-                Long professionalId = null;
-                List<Long> serviceIds = List.of();
-                String notes = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "start" -> start = Codecs.STRING.read(in);
-                    case "professionalId" -> professionalId = Codecs.LONG.read(in);
-                    case "serviceIds" -> serviceIds = Codecs.listOf(Codecs.LONG).read(in);
-                    case "notes" -> notes = Codecs.STRING.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new VisitChanges(start, professionalId, serviceIds, notes);
-            }
-        };
+        public static final JsonCodec<VisitChanges> CODEC = VisitStructsVisitChangesCodec.INSTANCE;
     }
 
     /**
@@ -530,43 +295,11 @@ public final class VisitStructs {
      * @param note its note, up to 300 letters; empty for none
      */
     @Schema(description = "A change of a visit's status")
+    @JsonRecord
     public record VisitEventFields(
             @Schema(description = "The status it goes to: one the current one leads to") VisitStatus status,
             @Schema(description = "Its note, up to 300 letters; empty for none") String note) {
 
-        public static final JsonCodec<VisitEventFields> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, VisitEventFields value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("status");
-                VisitStatus.CODEC.write(out, value.status);
-                out.name("note");
-                Codecs.STRING.write(out, value.note);
-                out.endObject();
-            }
-
-            @Override
-            public VisitEventFields read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                VisitStatus status = null;
-                String note = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "status" -> status = VisitStatus.CODEC.read(in);
-                    case "note" -> note = Codecs.STRING.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new VisitEventFields(status, note);
-            }
-        };
+        public static final JsonCodec<VisitEventFields> CODEC = VisitStructsVisitEventFieldsCodec.INSTANCE;
     }
 }

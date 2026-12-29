@@ -9,12 +9,10 @@ import br.com.wdc.framework.api.ActionRequest;
 import br.com.wdc.framework.api.ApiAction;
 import br.com.wdc.framework.api.ApiReply;
 import br.com.wdc.framework.api.ApiTiming;
-import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.JsonCodec;
+import br.com.wdc.framework.api.JsonRecord;
 import br.com.wdc.framework.api.ParamType;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import br.com.wdc.petshop.api.pet.PetStructs.Sex;
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -64,44 +62,12 @@ public final class PedigreeGet implements ApiAction<PedigreeGet.Outcome> {
      * @param children its offspring, by name
      */
     @Schema(description = "A pet's pedigree")
+    @JsonRecord
     public record Pedigree(
             @Schema(description = "The pet, with three generations of ancestors") PedigreeNode pet,
             @Schema(description = "Its offspring, by name") List<PedigreeChild> children) {
 
-        public static final JsonCodec<Pedigree> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, Pedigree value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("pet");
-                PedigreeNode.CODEC.write(out, value.pet);
-                out.name("children");
-                Codecs.listOf(PedigreeChild.CODEC).write(out, value.children);
-                out.endObject();
-            }
-
-            @Override
-            public Pedigree read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                PedigreeNode pet = null;
-                List<PedigreeChild> children = List.of();
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "pet" -> pet = PedigreeNode.CODEC.read(in);
-                    case "children" -> children = Codecs.listOf(PedigreeChild.CODEC).read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new Pedigree(pet, children);
-            }
-        };
+        public static final JsonCodec<Pedigree> CODEC = PedigreeGetPedigreeCodec.INSTANCE;
     }
 
     /**
@@ -117,6 +83,7 @@ public final class PedigreeGet implements ApiAction<PedigreeGet.Outcome> {
      * @param mother the mother; null when unknown or past the generations
      */
     @Schema(description = "A pet in a pedigree, with its parents")
+    @JsonRecord
     public record PedigreeNode(
             @Schema(description = "The pet's key") Long id,
             @Schema(description = "The name") String name,
@@ -127,64 +94,7 @@ public final class PedigreeGet implements ApiAction<PedigreeGet.Outcome> {
             @Schema(description = "The father; null when unknown or past the generations") PedigreeNode father,
             @Schema(description = "The mother; null when unknown or past the generations") PedigreeNode mother) {
 
-        public static final JsonCodec<PedigreeNode> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, PedigreeNode value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("id");
-                Codecs.LONG.write(out, value.id);
-                out.name("name");
-                Codecs.STRING.write(out, value.name);
-                out.name("sex");
-                Sex.CODEC.write(out, value.sex);
-                out.name("breedName");
-                Codecs.STRING.write(out, value.breedName);
-                out.name("birth");
-                Codecs.STRING.write(out, value.birth);
-                out.name("mainPhotoId");
-                Codecs.LONG.write(out, value.mainPhotoId);
-                out.name("father");
-                PedigreeNode.CODEC.write(out, value.father);
-                out.name("mother");
-                PedigreeNode.CODEC.write(out, value.mother);
-                out.endObject();
-            }
-
-            @Override
-            public PedigreeNode read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Long id = null;
-                String name = null;
-                Sex sex = null;
-                String breedName = null;
-                String birth = null;
-                Long mainPhotoId = null;
-                PedigreeNode father = null;
-                PedigreeNode mother = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "id" -> id = Codecs.LONG.read(in);
-                    case "name" -> name = Codecs.STRING.read(in);
-                    case "sex" -> sex = Sex.CODEC.read(in);
-                    case "breedName" -> breedName = Codecs.STRING.read(in);
-                    case "birth" -> birth = Codecs.STRING.read(in);
-                    case "mainPhotoId" -> mainPhotoId = Codecs.LONG.read(in);
-                    case "father" -> father = PedigreeNode.CODEC.read(in);
-                    case "mother" -> mother = PedigreeNode.CODEC.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new PedigreeNode(id, name, sex, breedName, birth, mainPhotoId, father, mother);
-            }
-        };
+        public static final JsonCodec<PedigreeNode> CODEC = PedigreeGetPedigreeNodeCodec.INSTANCE;
     }
 
     /**
@@ -197,6 +107,7 @@ public final class PedigreeGet implements ApiAction<PedigreeGet.Outcome> {
      * @param mainPhotoId the main photo; null when none
      */
     @Schema(description = "An offspring of the pet")
+    @JsonRecord
     public record PedigreeChild(
             @Schema(description = "The pet's key") Long id,
             @Schema(description = "The name") String name,
@@ -204,52 +115,7 @@ public final class PedigreeGet implements ApiAction<PedigreeGet.Outcome> {
             @Schema(description = "The birth day, YYYY-MM-DD; null when unknown") String birth,
             @Schema(description = "The main photo; null when none") Long mainPhotoId) {
 
-        public static final JsonCodec<PedigreeChild> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, PedigreeChild value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("id");
-                Codecs.LONG.write(out, value.id);
-                out.name("name");
-                Codecs.STRING.write(out, value.name);
-                out.name("sex");
-                Sex.CODEC.write(out, value.sex);
-                out.name("birth");
-                Codecs.STRING.write(out, value.birth);
-                out.name("mainPhotoId");
-                Codecs.LONG.write(out, value.mainPhotoId);
-                out.endObject();
-            }
-
-            @Override
-            public PedigreeChild read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Long id = null;
-                String name = null;
-                Sex sex = null;
-                String birth = null;
-                Long mainPhotoId = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "id" -> id = Codecs.LONG.read(in);
-                    case "name" -> name = Codecs.STRING.read(in);
-                    case "sex" -> sex = Sex.CODEC.read(in);
-                    case "birth" -> birth = Codecs.STRING.read(in);
-                    case "mainPhotoId" -> mainPhotoId = Codecs.LONG.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new PedigreeChild(id, name, sex, birth, mainPhotoId);
-            }
-        };
+        public static final JsonCodec<PedigreeChild> CODEC = PedigreeGetPedigreeChildCodec.INSTANCE;
     }
 
     /** {@code GET /pets/{petId}/pedigree}. */

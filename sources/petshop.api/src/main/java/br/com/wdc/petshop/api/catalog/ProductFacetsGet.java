@@ -9,12 +9,10 @@ import br.com.wdc.framework.api.ActionRequest;
 import br.com.wdc.framework.api.ApiAction;
 import br.com.wdc.framework.api.ApiReply;
 import br.com.wdc.framework.api.ApiTiming;
-import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.JsonCodec;
+import br.com.wdc.framework.api.JsonRecord;
 import br.com.wdc.framework.api.ParamType;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.StockFilter;
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -202,6 +200,7 @@ public final class ProductFacetsGet implements ApiAction<ProductFacetsGet.Outcom
      * @param prices each of the PRICE_BUCKETS, in its order
      */
     @Schema(description = "What each choice of the list's panel gives, each counted without its own filter")
+    @JsonRecord
     public record ProductFacets(
             @Schema(description = "The products every filter selects") Integer total,
             @Schema(description = "Each category's own products; one with none is absent")
@@ -210,52 +209,7 @@ public final class ProductFacetsGet implements ApiAction<ProductFacetsGet.Outcom
             @Schema(description = "Each stock filter's, in the order of STOCK_FILTERS") List<StockCount> stock,
             @Schema(description = "Each of the PRICE_BUCKETS, in its order") List<PriceCount> prices) {
 
-        public static final JsonCodec<ProductFacets> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, ProductFacets value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("total");
-                Codecs.INT.write(out, value.total);
-                out.name("categories");
-                Codecs.listOf(CategoryCount.CODEC).write(out, value.categories);
-                out.name("tags");
-                Codecs.listOf(TagCount.CODEC).write(out, value.tags);
-                out.name("stock");
-                Codecs.listOf(StockCount.CODEC).write(out, value.stock);
-                out.name("prices");
-                Codecs.listOf(PriceCount.CODEC).write(out, value.prices);
-                out.endObject();
-            }
-
-            @Override
-            public ProductFacets read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Integer total = null;
-                List<CategoryCount> categories = List.of();
-                List<TagCount> tags = List.of();
-                List<StockCount> stock = List.of();
-                List<PriceCount> prices = List.of();
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "total" -> total = Codecs.INT.read(in);
-                    case "categories" -> categories = Codecs.listOf(CategoryCount.CODEC).read(in);
-                    case "tags" -> tags = Codecs.listOf(TagCount.CODEC).read(in);
-                    case "stock" -> stock = Codecs.listOf(StockCount.CODEC).read(in);
-                    case "prices" -> prices = Codecs.listOf(PriceCount.CODEC).read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new ProductFacets(total, categories, tags, stock, prices);
-            }
-        };
+        public static final JsonCodec<ProductFacets> CODEC = ProductFacetsGetProductFacetsCodec.INSTANCE;
     }
 
     /**
@@ -265,44 +219,12 @@ public final class ProductFacetsGet implements ApiAction<ProductFacetsGet.Outcom
      * @param count its own products, not its descendants'
      */
     @Schema(description = "A category's own products")
+    @JsonRecord
     public record CategoryCount(
             @Schema(description = "The category") Long id,
             @Schema(description = "Its own products, not its descendants'") Integer count) {
 
-        public static final JsonCodec<CategoryCount> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, CategoryCount value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("id");
-                Codecs.LONG.write(out, value.id);
-                out.name("count");
-                Codecs.INT.write(out, value.count);
-                out.endObject();
-            }
-
-            @Override
-            public CategoryCount read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Long id = null;
-                Integer count = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "id" -> id = Codecs.LONG.read(in);
-                    case "count" -> count = Codecs.INT.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new CategoryCount(id, count);
-            }
-        };
+        public static final JsonCodec<CategoryCount> CODEC = ProductFacetsGetCategoryCountCodec.INSTANCE;
     }
 
     /**
@@ -312,44 +234,12 @@ public final class ProductFacetsGet implements ApiAction<ProductFacetsGet.Outcom
      * @param count its products
      */
     @Schema(description = "A tag's products")
+    @JsonRecord
     public record TagCount(
             @Schema(description = "The tag") String tag,
             @Schema(description = "Its products") Integer count) {
 
-        public static final JsonCodec<TagCount> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, TagCount value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("tag");
-                Codecs.STRING.write(out, value.tag);
-                out.name("count");
-                Codecs.INT.write(out, value.count);
-                out.endObject();
-            }
-
-            @Override
-            public TagCount read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                String tag = null;
-                Integer count = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "tag" -> tag = Codecs.STRING.read(in);
-                    case "count" -> count = Codecs.INT.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new TagCount(tag, count);
-            }
-        };
+        public static final JsonCodec<TagCount> CODEC = ProductFacetsGetTagCountCodec.INSTANCE;
     }
 
     /**
@@ -359,44 +249,12 @@ public final class ProductFacetsGet implements ApiAction<ProductFacetsGet.Outcom
      * @param count its products
      */
     @Schema(description = "A stock filter's products")
+    @JsonRecord
     public record StockCount(
             @Schema(description = "The stock") StockFilter status,
             @Schema(description = "Its products") Integer count) {
 
-        public static final JsonCodec<StockCount> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, StockCount value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("status");
-                StockFilter.CODEC.write(out, value.status);
-                out.name("count");
-                Codecs.INT.write(out, value.count);
-                out.endObject();
-            }
-
-            @Override
-            public StockCount read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                StockFilter status = null;
-                Integer count = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "status" -> status = StockFilter.CODEC.read(in);
-                    case "count" -> count = Codecs.INT.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new StockCount(status, count);
-            }
-        };
+        public static final JsonCodec<StockCount> CODEC = ProductFacetsGetStockCountCodec.INSTANCE;
     }
 
     /**
@@ -407,49 +265,13 @@ public final class ProductFacetsGet implements ApiAction<ProductFacetsGet.Outcom
      * @param count its products
      */
     @Schema(description = "A price range's products")
+    @JsonRecord
     public record PriceCount(
             @Schema(description = "From, in cents") Integer min,
             @Schema(description = "To, in cents") Integer max,
             @Schema(description = "Its products") Integer count) {
 
-        public static final JsonCodec<PriceCount> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, PriceCount value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("min");
-                Codecs.INT.write(out, value.min);
-                out.name("max");
-                Codecs.INT.write(out, value.max);
-                out.name("count");
-                Codecs.INT.write(out, value.count);
-                out.endObject();
-            }
-
-            @Override
-            public PriceCount read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Integer min = null;
-                Integer max = null;
-                Integer count = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "min" -> min = Codecs.INT.read(in);
-                    case "max" -> max = Codecs.INT.read(in);
-                    case "count" -> count = Codecs.INT.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new PriceCount(min, max, count);
-            }
-        };
+        public static final JsonCodec<PriceCount> CODEC = ProductFacetsGetPriceCountCodec.INSTANCE;
     }
 
     /** {@code GET /products/facets}. */

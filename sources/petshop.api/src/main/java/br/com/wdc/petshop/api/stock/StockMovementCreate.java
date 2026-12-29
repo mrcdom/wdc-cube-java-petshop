@@ -10,11 +10,9 @@ import br.com.wdc.framework.api.Api;
 import br.com.wdc.framework.api.ApiAction;
 import br.com.wdc.framework.api.ApiReply;
 import br.com.wdc.framework.api.ApiTiming;
-import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.JsonCodec;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
+import br.com.wdc.framework.api.JsonRecord;
 import br.com.wdc.petshop.api.stock.StockStructs.LevelRow;
 import br.com.wdc.petshop.api.stock.StockStructs.StockMovementKind;
 import br.com.wdc.petshop.api.user.UserStructs.Profile;
@@ -74,6 +72,7 @@ public final class StockMovementCreate implements ApiAction<StockMovementCreate.
      * @param quantity how many, 1 to 100,000; an adjustment's, -100,000 to 100,000, not 0
      */
     @Schema(description = "What a movement writes")
+    @JsonRecord
     public record NewMovement(
             @Schema(description = "The unit: one of the user's") Long unitId,
             @Schema(description = "The product") Long productId,
@@ -81,48 +80,7 @@ public final class StockMovementCreate implements ApiAction<StockMovementCreate.
             @Schema(description = "How many, 1 to 100,000; an adjustment's, -100,000 to 100,000, not 0")
                     Integer quantity) {
 
-        public static final JsonCodec<NewMovement> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, NewMovement value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("unitId");
-                Codecs.LONG.write(out, value.unitId);
-                out.name("productId");
-                Codecs.LONG.write(out, value.productId);
-                out.name("kind");
-                StockMovementKind.CODEC.write(out, value.kind);
-                out.name("quantity");
-                Codecs.INT.write(out, value.quantity);
-                out.endObject();
-            }
-
-            @Override
-            public NewMovement read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Long unitId = null;
-                Long productId = null;
-                StockMovementKind kind = null;
-                Integer quantity = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "unitId" -> unitId = Codecs.LONG.read(in);
-                    case "productId" -> productId = Codecs.LONG.read(in);
-                    case "kind" -> kind = StockMovementKind.CODEC.read(in);
-                    case "quantity" -> quantity = Codecs.INT.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new NewMovement(unitId, productId, kind, quantity);
-            }
-        };
+        public static final JsonCodec<NewMovement> CODEC = StockMovementCreateNewMovementCodec.INSTANCE;
     }
 
     /** {@code POST /stock/movements}. */

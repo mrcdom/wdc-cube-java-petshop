@@ -9,12 +9,10 @@ import br.com.wdc.framework.api.ActionRequest;
 import br.com.wdc.framework.api.ApiAction;
 import br.com.wdc.framework.api.ApiReply;
 import br.com.wdc.framework.api.ApiTiming;
-import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.JsonCodec;
+import br.com.wdc.framework.api.JsonRecord;
 import br.com.wdc.framework.api.ParamType;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import br.com.wdc.petshop.api.sale.SaleStructs.PaymentMethod;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleStatus;
 import br.com.wdc.petshop.api.visit.VisitStructs.VisitStatus;
@@ -69,44 +67,12 @@ public final class CustomerHistoryGet implements ApiAction<CustomerHistoryGet.Ou
      * @param sales up to 100 purchases
      */
     @Schema(description = "The customer's visits and purchases, the most recent first")
+    @JsonRecord
     public record CustomerHistory(
             @Schema(description = "Up to 100 visits of their pets") List<HistoryVisit> visits,
             @Schema(description = "Up to 100 purchases") List<HistorySale> sales) {
 
-        public static final JsonCodec<CustomerHistory> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, CustomerHistory value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("visits");
-                Codecs.listOf(HistoryVisit.CODEC).write(out, value.visits);
-                out.name("sales");
-                Codecs.listOf(HistorySale.CODEC).write(out, value.sales);
-                out.endObject();
-            }
-
-            @Override
-            public CustomerHistory read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                List<HistoryVisit> visits = List.of();
-                List<HistorySale> sales = List.of();
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "visits" -> visits = Codecs.listOf(HistoryVisit.CODEC).read(in);
-                    case "sales" -> sales = Codecs.listOf(HistorySale.CODEC).read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new CustomerHistory(visits, sales);
-            }
-        };
+        public static final JsonCodec<CustomerHistory> CODEC = CustomerHistoryGetCustomerHistoryCodec.INSTANCE;
     }
 
     /**
@@ -121,6 +87,7 @@ public final class CustomerHistoryGet implements ApiAction<CustomerHistoryGet.Ou
      * @param price its services' prices for the pet's size, in cents
      */
     @Schema(description = "A visit of one of the customer's pets")
+    @JsonRecord
     public record HistoryVisit(
             @Schema(description = "The visit's key") Long id,
             @Schema(description = "When it starts, YYYY-MM-DDTHH:MM") String start,
@@ -130,60 +97,7 @@ public final class CustomerHistoryGet implements ApiAction<CustomerHistoryGet.Ou
             @Schema(description = "Where it is") VisitStatus status,
             @Schema(description = "Its services' prices for the pet's size, in cents") Integer price) {
 
-        public static final JsonCodec<HistoryVisit> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, HistoryVisit value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("id");
-                Codecs.LONG.write(out, value.id);
-                out.name("start");
-                Codecs.STRING.write(out, value.start);
-                out.name("petName");
-                Codecs.STRING.write(out, value.petName);
-                out.name("serviceNames");
-                Codecs.listOf(Codecs.STRING).write(out, value.serviceNames);
-                out.name("professionalName");
-                Codecs.STRING.write(out, value.professionalName);
-                out.name("status");
-                VisitStatus.CODEC.write(out, value.status);
-                out.name("price");
-                Codecs.INT.write(out, value.price);
-                out.endObject();
-            }
-
-            @Override
-            public HistoryVisit read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Long id = null;
-                String start = null;
-                String petName = null;
-                List<String> serviceNames = List.of();
-                String professionalName = null;
-                VisitStatus status = null;
-                Integer price = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "id" -> id = Codecs.LONG.read(in);
-                    case "start" -> start = Codecs.STRING.read(in);
-                    case "petName" -> petName = Codecs.STRING.read(in);
-                    case "serviceNames" -> serviceNames = Codecs.listOf(Codecs.STRING).read(in);
-                    case "professionalName" -> professionalName = Codecs.STRING.read(in);
-                    case "status" -> status = VisitStatus.CODEC.read(in);
-                    case "price" -> price = Codecs.INT.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new HistoryVisit(id, start, petName, serviceNames, professionalName, status, price);
-            }
-        };
+        public static final JsonCodec<HistoryVisit> CODEC = CustomerHistoryGetHistoryVisitCodec.INSTANCE;
     }
 
     /**
@@ -197,6 +111,7 @@ public final class CustomerHistoryGet implements ApiAction<CustomerHistoryGet.Ou
      * @param methods the payment methods used, each once
      */
     @Schema(description = "A purchase of the customer")
+    @JsonRecord
     public record HistorySale(
             @Schema(description = "The sale's key") Long id,
             @Schema(description = "When it was made, YYYY-MM-DDTHH:MM") String at,
@@ -206,56 +121,7 @@ public final class CustomerHistoryGet implements ApiAction<CustomerHistoryGet.Ou
             @Schema(description = "The payment methods used, each once")
                     List<PaymentMethod> methods) {
 
-        public static final JsonCodec<HistorySale> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, HistorySale value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("id");
-                Codecs.LONG.write(out, value.id);
-                out.name("at");
-                Codecs.STRING.write(out, value.at);
-                out.name("status");
-                SaleStatus.CODEC.write(out, value.status);
-                out.name("total");
-                Codecs.INT.write(out, value.total);
-                out.name("itemCount");
-                Codecs.INT.write(out, value.itemCount);
-                out.name("methods");
-                Codecs.listOf(PaymentMethod.CODEC).write(out, value.methods);
-                out.endObject();
-            }
-
-            @Override
-            public HistorySale read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Long id = null;
-                String at = null;
-                SaleStatus status = null;
-                Integer total = null;
-                Integer itemCount = null;
-                List<PaymentMethod> methods = List.of();
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "id" -> id = Codecs.LONG.read(in);
-                    case "at" -> at = Codecs.STRING.read(in);
-                    case "status" -> status = SaleStatus.CODEC.read(in);
-                    case "total" -> total = Codecs.INT.read(in);
-                    case "itemCount" -> itemCount = Codecs.INT.read(in);
-                    case "methods" -> methods = Codecs.listOf(PaymentMethod.CODEC).read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new HistorySale(id, at, status, total, itemCount, methods);
-            }
-        };
+        public static final JsonCodec<HistorySale> CODEC = CustomerHistoryGetHistorySaleCodec.INSTANCE;
     }
 
     /** {@code GET /customers/{customerId}/history}. */

@@ -6,9 +6,8 @@ import java.util.List;
 import br.com.wdc.framework.api.ApiError;
 import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.JsonCodec;
+import br.com.wdc.framework.api.JsonRecord;
 import br.com.wdc.framework.api.ParamType;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
@@ -164,6 +163,7 @@ public final class ReportStructs {
      * @param children its children, the largest first; those of no value left out
      */
     @Schema(description = "A node of a report's tree: its value is its own, or its children's sum")
+    @JsonRecord
     public record ReportNode(
             @Schema(description = "Its id: root, c and a category's key, p and a product's, s and a service's...")
                     String id,
@@ -176,55 +176,6 @@ public final class ReportStructs {
             @Schema(description = "Its children, the largest first; those of no value left out")
                     List<ReportNode> children) {
 
-        public static final JsonCodec<ReportNode> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, ReportNode value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("id");
-                Codecs.STRING.write(out, value.id);
-                out.name("kind");
-                ReportNodeKind.CODEC.write(out, value.kind);
-                out.name("name");
-                Codecs.STRING.write(out, value.name);
-                out.name("value");
-                Codecs.LONG.write(out, value.value);
-                out.name("customers");
-                Codecs.LONG.write(out, value.customers);
-                out.name("children");
-                Codecs.listOf(ReportNode.CODEC).write(out, value.children);
-                out.endObject();
-            }
-
-            @Override
-            public ReportNode read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                String id = null;
-                ReportNodeKind kind = null;
-                String name = null;
-                Long value = null;
-                Long customers = null;
-                List<ReportNode> children = List.of();
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "id" -> id = Codecs.STRING.read(in);
-                    case "kind" -> kind = ReportNodeKind.CODEC.read(in);
-                    case "name" -> name = Codecs.STRING.read(in);
-                    case "value" -> value = Codecs.LONG.read(in);
-                    case "customers" -> customers = Codecs.LONG.read(in);
-                    case "children" -> children = Codecs.listOf(ReportNode.CODEC).read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new ReportNode(id, kind, name, value, customers, children);
-            }
-        };
+        public static final JsonCodec<ReportNode> CODEC = ReportStructsReportNodeCodec.INSTANCE;
     }
 }

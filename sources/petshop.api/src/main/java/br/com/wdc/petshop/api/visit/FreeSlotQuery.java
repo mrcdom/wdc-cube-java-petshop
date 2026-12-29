@@ -9,12 +9,10 @@ import br.com.wdc.framework.api.ActionRequest;
 import br.com.wdc.framework.api.ApiAction;
 import br.com.wdc.framework.api.ApiReply;
 import br.com.wdc.framework.api.ApiTiming;
-import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.JsonCodec;
+import br.com.wdc.framework.api.JsonRecord;
 import br.com.wdc.framework.api.ParamType;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
@@ -106,54 +104,14 @@ public final class FreeSlotQuery implements ApiAction<FreeSlotQuery.Outcome> {
      * @param end when the services would end, likewise
      */
     @Schema(description = "A professional's free time")
+    @JsonRecord
     public record FreeSlot(
             @Schema(description = "The professional") Long professionalId,
             @Schema(description = "Their name") String professionalName,
             @Schema(description = "When it starts, YYYY-MM-DDTHH:MM") String start,
             @Schema(description = "When the services would end, likewise") String end) {
 
-        public static final JsonCodec<FreeSlot> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, FreeSlot value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("professionalId");
-                Codecs.LONG.write(out, value.professionalId);
-                out.name("professionalName");
-                Codecs.STRING.write(out, value.professionalName);
-                out.name("start");
-                Codecs.STRING.write(out, value.start);
-                out.name("end");
-                Codecs.STRING.write(out, value.end);
-                out.endObject();
-            }
-
-            @Override
-            public FreeSlot read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Long professionalId = null;
-                String professionalName = null;
-                String start = null;
-                String end = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "professionalId" -> professionalId = Codecs.LONG.read(in);
-                    case "professionalName" -> professionalName = Codecs.STRING.read(in);
-                    case "start" -> start = Codecs.STRING.read(in);
-                    case "end" -> end = Codecs.STRING.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new FreeSlot(professionalId, professionalName, start, end);
-            }
-        };
+        public static final JsonCodec<FreeSlot> CODEC = FreeSlotQueryFreeSlotCodec.INSTANCE;
     }
 
     /** {@code GET /visits/free-slots}. */

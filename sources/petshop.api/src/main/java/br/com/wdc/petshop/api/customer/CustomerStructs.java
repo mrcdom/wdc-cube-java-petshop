@@ -6,9 +6,8 @@ import java.util.Set;
 import br.com.wdc.framework.api.ApiError;
 import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.JsonCodec;
+import br.com.wdc.framework.api.JsonRecord;
 import br.com.wdc.framework.api.ParamType;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -157,6 +156,7 @@ public final class CustomerStructs {
      * @param situation where they stand today
      */
     @Schema(description = "A customer, with their unit's name, their pet count and their situation today")
+    @JsonRecord
     public record CustomerRow(
             @Schema(description = "The customer's key") Long id,
             @Schema(description = "The name") String name,
@@ -174,93 +174,7 @@ public final class CustomerStructs {
             @Schema(description = "How many pets they have") Integer petCount,
             @Schema(description = "Where they stand today") CustomerSituation situation) {
 
-        public static final JsonCodec<CustomerRow> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, CustomerRow value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("id");
-                Codecs.LONG.write(out, value.id);
-                out.name("name");
-                Codecs.STRING.write(out, value.name);
-                out.name("cpf");
-                Codecs.STRING.write(out, value.cpf);
-                out.name("phones");
-                Codecs.listOf(Codecs.STRING).write(out, value.phones);
-                out.name("email");
-                Codecs.STRING.write(out, value.email);
-                out.name("cep");
-                Codecs.STRING.write(out, value.cep);
-                out.name("address");
-                Codecs.STRING.write(out, value.address);
-                out.name("referredBy");
-                Codecs.LONG.write(out, value.referredBy);
-                out.name("marketing");
-                Codecs.BOOLEAN.write(out, value.marketing);
-                out.name("balance");
-                Codecs.INT.write(out, value.balance);
-                out.name("createdAt");
-                Codecs.STRING.write(out, value.createdAt);
-                out.name("unitId");
-                Codecs.LONG.write(out, value.unitId);
-                out.name("unitName");
-                Codecs.STRING.write(out, value.unitName);
-                out.name("petCount");
-                Codecs.INT.write(out, value.petCount);
-                out.name("situation");
-                CustomerSituation.CODEC.write(out, value.situation);
-                out.endObject();
-            }
-
-            @Override
-            public CustomerRow read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Long id = null;
-                String name = null;
-                String cpf = null;
-                List<String> phones = List.of();
-                String email = null;
-                String cep = null;
-                String address = null;
-                Long referredBy = null;
-                Boolean marketing = null;
-                Integer balance = null;
-                String createdAt = null;
-                Long unitId = null;
-                String unitName = null;
-                Integer petCount = null;
-                CustomerSituation situation = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "id" -> id = Codecs.LONG.read(in);
-                    case "name" -> name = Codecs.STRING.read(in);
-                    case "cpf" -> cpf = Codecs.STRING.read(in);
-                    case "phones" -> phones = Codecs.listOf(Codecs.STRING).read(in);
-                    case "email" -> email = Codecs.STRING.read(in);
-                    case "cep" -> cep = Codecs.STRING.read(in);
-                    case "address" -> address = Codecs.STRING.read(in);
-                    case "referredBy" -> referredBy = Codecs.LONG.read(in);
-                    case "marketing" -> marketing = Codecs.BOOLEAN.read(in);
-                    case "balance" -> balance = Codecs.INT.read(in);
-                    case "createdAt" -> createdAt = Codecs.STRING.read(in);
-                    case "unitId" -> unitId = Codecs.LONG.read(in);
-                    case "unitName" -> unitName = Codecs.STRING.read(in);
-                    case "petCount" -> petCount = Codecs.INT.read(in);
-                    case "situation" -> situation = CustomerSituation.CODEC.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new CustomerRow(id, name, cpf, phones, email, cep, address, referredBy, marketing, balance,
-                        createdAt, unitId, unitName, petCount, situation);
-            }
-        };
+        public static final JsonCodec<CustomerRow> CODEC = CustomerStructsCustomerRowCodec.INSTANCE;
     }
 
     /**
@@ -277,6 +191,7 @@ public final class CustomerStructs {
      * @param unitId the unit they register at; null: the caller's first
      */
     @Schema(description = "What a registration writes: every field, on a creation and on a change")
+    @JsonRecord
     public record CustomerFields(
             @Schema(description = "The name, 3 to 80 letters") String name,
             @Schema(description = "The CPF, with or without its punctuation") String cpf,
@@ -288,67 +203,6 @@ public final class CustomerStructs {
             @Schema(description = "Whether they accept offers") Boolean marketing,
             @Schema(description = "The unit they register at; null: the caller's first") Long unitId) {
 
-        public static final JsonCodec<CustomerFields> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, CustomerFields value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("name");
-                Codecs.STRING.write(out, value.name);
-                out.name("cpf");
-                Codecs.STRING.write(out, value.cpf);
-                out.name("phones");
-                Codecs.listOf(Codecs.STRING).write(out, value.phones);
-                out.name("email");
-                Codecs.STRING.write(out, value.email);
-                out.name("cep");
-                Codecs.STRING.write(out, value.cep);
-                out.name("address");
-                Codecs.STRING.write(out, value.address);
-                out.name("referredBy");
-                Codecs.LONG.write(out, value.referredBy);
-                out.name("marketing");
-                Codecs.BOOLEAN.write(out, value.marketing);
-                out.name("unitId");
-                Codecs.LONG.write(out, value.unitId);
-                out.endObject();
-            }
-
-            @Override
-            public CustomerFields read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                String name = null;
-                String cpf = null;
-                List<String> phones = List.of();
-                String email = null;
-                String cep = null;
-                String address = null;
-                Long referredBy = null;
-                Boolean marketing = null;
-                Long unitId = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "name" -> name = Codecs.STRING.read(in);
-                    case "cpf" -> cpf = Codecs.STRING.read(in);
-                    case "phones" -> phones = Codecs.listOf(Codecs.STRING).read(in);
-                    case "email" -> email = Codecs.STRING.read(in);
-                    case "cep" -> cep = Codecs.STRING.read(in);
-                    case "address" -> address = Codecs.STRING.read(in);
-                    case "referredBy" -> referredBy = Codecs.LONG.read(in);
-                    case "marketing" -> marketing = Codecs.BOOLEAN.read(in);
-                    case "unitId" -> unitId = Codecs.LONG.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new CustomerFields(name, cpf, phones, email, cep, address, referredBy, marketing, unitId);
-            }
-        };
+        public static final JsonCodec<CustomerFields> CODEC = CustomerStructsCustomerFieldsCodec.INSTANCE;
     }
 }

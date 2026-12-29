@@ -9,12 +9,10 @@ import br.com.wdc.framework.api.ActionRequest;
 import br.com.wdc.framework.api.ApiAction;
 import br.com.wdc.framework.api.ApiReply;
 import br.com.wdc.framework.api.ApiTiming;
-import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.JsonCodec;
+import br.com.wdc.framework.api.JsonRecord;
 import br.com.wdc.framework.api.ParamType;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /** A unit's hours on each day of a range: those of the day's weekday, none on a holiday. */
@@ -88,49 +86,13 @@ public final class OpeningHoursQuery implements ApiAction<OpeningHoursQuery.Outc
      * @param closesAt when it closes, HH:MM; null when it is closed
      */
     @Schema(description = "A unit's hours on a day")
+    @JsonRecord
     public record OpeningDay(
             @Schema(description = "The day, YYYY-MM-DD") String day,
             @Schema(description = "When it opens, HH:MM; null when it is closed") String opensAt,
             @Schema(description = "When it closes, HH:MM; null when it is closed") String closesAt) {
 
-        public static final JsonCodec<OpeningDay> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, OpeningDay value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("day");
-                Codecs.STRING.write(out, value.day);
-                out.name("opensAt");
-                Codecs.STRING.write(out, value.opensAt);
-                out.name("closesAt");
-                Codecs.STRING.write(out, value.closesAt);
-                out.endObject();
-            }
-
-            @Override
-            public OpeningDay read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                String day = null;
-                String opensAt = null;
-                String closesAt = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "day" -> day = Codecs.STRING.read(in);
-                    case "opensAt" -> opensAt = Codecs.STRING.read(in);
-                    case "closesAt" -> closesAt = Codecs.STRING.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new OpeningDay(day, opensAt, closesAt);
-            }
-        };
+        public static final JsonCodec<OpeningDay> CODEC = OpeningHoursQueryOpeningDayCodec.INSTANCE;
     }
 
     /** {@code GET /visits/hours}. */

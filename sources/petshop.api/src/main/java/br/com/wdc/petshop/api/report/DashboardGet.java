@@ -9,12 +9,10 @@ import br.com.wdc.framework.api.ActionRequest;
 import br.com.wdc.framework.api.ApiAction;
 import br.com.wdc.framework.api.ApiReply;
 import br.com.wdc.framework.api.ApiTiming;
-import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.JsonCodec;
+import br.com.wdc.framework.api.JsonRecord;
 import br.com.wdc.framework.api.ParamType;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import br.com.wdc.petshop.api.file.FileStructs.FileSummary;
 import br.com.wdc.petshop.api.report.ReportStructs.ReportPeriod;
 import br.com.wdc.petshop.api.visit.VisitStructs.VisitRow;
@@ -90,6 +88,7 @@ public final class DashboardGet implements ApiAction<DashboardGet.Outcome> {
      * @param alerts the stock's alerts
      */
     @Schema(description = "The day's figures, the month's goal, and the period's")
+    @JsonRecord
     public record Dashboard(
             @Schema(description = "Today, YYYY-MM-DD") String date,
             @Schema(description = "Today's visits") VisitCounts visits,
@@ -102,72 +101,7 @@ public final class DashboardGet implements ApiAction<DashboardGet.Outcome> {
             @Schema(description = "The next 8 visits scheduled or confirmed, from now") List<VisitRow> next,
             @Schema(description = "The stock's alerts") Alerts alerts) {
 
-        public static final JsonCodec<Dashboard> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, Dashboard value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("date");
-                Codecs.STRING.write(out, value.date);
-                out.name("visits");
-                VisitCounts.CODEC.write(out, value.visits);
-                out.name("occupancy");
-                Codecs.DOUBLE.write(out, value.occupancy);
-                out.name("sales");
-                SalesToday.CODEC.write(out, value.sales);
-                out.name("goal");
-                Goal.CODEC.write(out, value.goal);
-                out.name("daily");
-                Codecs.listOf(DailyTotal.CODEC).write(out, value.daily);
-                out.name("topProducts");
-                Codecs.listOf(TopProduct.CODEC).write(out, value.topProducts);
-                out.name("campaigns");
-                Codecs.listOf(Banner.CODEC).write(out, value.campaigns);
-                out.name("next");
-                Codecs.listOf(VisitRow.CODEC).write(out, value.next);
-                out.name("alerts");
-                Alerts.CODEC.write(out, value.alerts);
-                out.endObject();
-            }
-
-            @Override
-            public Dashboard read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                String date = null;
-                VisitCounts visits = null;
-                Double occupancy = null;
-                SalesToday sales = null;
-                Goal goal = null;
-                List<DailyTotal> daily = List.of();
-                List<TopProduct> topProducts = List.of();
-                List<Banner> campaigns = List.of();
-                List<VisitRow> next = List.of();
-                Alerts alerts = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "date" -> date = Codecs.STRING.read(in);
-                    case "visits" -> visits = VisitCounts.CODEC.read(in);
-                    case "occupancy" -> occupancy = Codecs.DOUBLE.read(in);
-                    case "sales" -> sales = SalesToday.CODEC.read(in);
-                    case "goal" -> goal = Goal.CODEC.read(in);
-                    case "daily" -> daily = Codecs.listOf(DailyTotal.CODEC).read(in);
-                    case "topProducts" -> topProducts = Codecs.listOf(TopProduct.CODEC).read(in);
-                    case "campaigns" -> campaigns = Codecs.listOf(Banner.CODEC).read(in);
-                    case "next" -> next = Codecs.listOf(VisitRow.CODEC).read(in);
-                    case "alerts" -> alerts = Alerts.CODEC.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new Dashboard(date, visits, occupancy, sales, goal, daily, topProducts, campaigns, next, alerts);
-            }
-        };
+        public static final JsonCodec<Dashboard> CODEC = DashboardGetDashboardCodec.INSTANCE;
     }
 
     /**
@@ -180,6 +114,7 @@ public final class DashboardGet implements ApiAction<DashboardGet.Outcome> {
      * @param cancelled cancelled
      */
     @Schema(description = "Today's visits by how they stand")
+    @JsonRecord
     public record VisitCounts(
             @Schema(description = "Every one") Long total,
             @Schema(description = "Ready or picked up") Long done,
@@ -187,52 +122,7 @@ public final class DashboardGet implements ApiAction<DashboardGet.Outcome> {
             @Schema(description = "Scheduled or confirmed") Long upcoming,
             @Schema(description = "Cancelled") Long cancelled) {
 
-        public static final JsonCodec<VisitCounts> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, VisitCounts value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("total");
-                Codecs.LONG.write(out, value.total);
-                out.name("done");
-                Codecs.LONG.write(out, value.done);
-                out.name("inProgress");
-                Codecs.LONG.write(out, value.inProgress);
-                out.name("upcoming");
-                Codecs.LONG.write(out, value.upcoming);
-                out.name("cancelled");
-                Codecs.LONG.write(out, value.cancelled);
-                out.endObject();
-            }
-
-            @Override
-            public VisitCounts read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Long total = null;
-                Long done = null;
-                Long inProgress = null;
-                Long upcoming = null;
-                Long cancelled = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "total" -> total = Codecs.LONG.read(in);
-                    case "done" -> done = Codecs.LONG.read(in);
-                    case "inProgress" -> inProgress = Codecs.LONG.read(in);
-                    case "upcoming" -> upcoming = Codecs.LONG.read(in);
-                    case "cancelled" -> cancelled = Codecs.LONG.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new VisitCounts(total, done, inProgress, upcoming, cancelled);
-            }
-        };
+        public static final JsonCodec<VisitCounts> CODEC = DashboardGetVisitCountsCodec.INSTANCE;
     }
 
     /**
@@ -243,49 +133,13 @@ public final class DashboardGet implements ApiAction<DashboardGet.Outcome> {
      * @param ticket the average sale, in cents
      */
     @Schema(description = "Today's paid sales")
+    @JsonRecord
     public record SalesToday(
             @Schema(description = "How many") Long count,
             @Schema(description = "In cents") Long revenue,
             @Schema(description = "The average sale, in cents") Long ticket) {
 
-        public static final JsonCodec<SalesToday> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, SalesToday value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("count");
-                Codecs.LONG.write(out, value.count);
-                out.name("revenue");
-                Codecs.LONG.write(out, value.revenue);
-                out.name("ticket");
-                Codecs.LONG.write(out, value.ticket);
-                out.endObject();
-            }
-
-            @Override
-            public SalesToday read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Long count = null;
-                Long revenue = null;
-                Long ticket = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "count" -> count = Codecs.LONG.read(in);
-                    case "revenue" -> revenue = Codecs.LONG.read(in);
-                    case "ticket" -> ticket = Codecs.LONG.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new SalesToday(count, revenue, ticket);
-            }
-        };
+        public static final JsonCodec<SalesToday> CODEC = DashboardGetSalesTodayCodec.INSTANCE;
     }
 
     /**
@@ -295,44 +149,12 @@ public final class DashboardGet implements ApiAction<DashboardGet.Outcome> {
      * @param achieved the month's paid revenue so far, in cents
      */
     @Schema(description = "The month's goal")
+    @JsonRecord
     public record Goal(
             @Schema(description = "The units' goals summed, in cents") Long monthly,
             @Schema(description = "The month's paid revenue so far, in cents") Long achieved) {
 
-        public static final JsonCodec<Goal> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, Goal value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("monthly");
-                Codecs.LONG.write(out, value.monthly);
-                out.name("achieved");
-                Codecs.LONG.write(out, value.achieved);
-                out.endObject();
-            }
-
-            @Override
-            public Goal read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Long monthly = null;
-                Long achieved = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "monthly" -> monthly = Codecs.LONG.read(in);
-                    case "achieved" -> achieved = Codecs.LONG.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new Goal(monthly, achieved);
-            }
-        };
+        public static final JsonCodec<Goal> CODEC = DashboardGetGoalCodec.INSTANCE;
     }
 
     /**
@@ -343,49 +165,13 @@ public final class DashboardGet implements ApiAction<DashboardGet.Outcome> {
      * @param count how many
      */
     @Schema(description = "A day's paid sales")
+    @JsonRecord
     public record DailyTotal(
             @Schema(description = "YYYY-MM-DD") String date,
             @Schema(description = "In cents") Long revenue,
             @Schema(description = "How many") Long count) {
 
-        public static final JsonCodec<DailyTotal> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, DailyTotal value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("date");
-                Codecs.STRING.write(out, value.date);
-                out.name("revenue");
-                Codecs.LONG.write(out, value.revenue);
-                out.name("count");
-                Codecs.LONG.write(out, value.count);
-                out.endObject();
-            }
-
-            @Override
-            public DailyTotal read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                String date = null;
-                Long revenue = null;
-                Long count = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "date" -> date = Codecs.STRING.read(in);
-                    case "revenue" -> revenue = Codecs.LONG.read(in);
-                    case "count" -> count = Codecs.LONG.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new DailyTotal(date, revenue, count);
-            }
-        };
+        public static final JsonCodec<DailyTotal> CODEC = DashboardGetDailyTotalCodec.INSTANCE;
     }
 
     /**
@@ -398,6 +184,7 @@ public final class DashboardGet implements ApiAction<DashboardGet.Outcome> {
      * @param revenue in cents
      */
     @Schema(description = "A best seller of the period")
+    @JsonRecord
     public record TopProduct(
             @Schema(description = "The product") Long id,
             @Schema(description = "Its name, in the request's language") String name,
@@ -405,52 +192,7 @@ public final class DashboardGet implements ApiAction<DashboardGet.Outcome> {
             @Schema(description = "How many sold") Long quantity,
             @Schema(description = "In cents") Long revenue) {
 
-        public static final JsonCodec<TopProduct> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, TopProduct value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("id");
-                Codecs.LONG.write(out, value.id);
-                out.name("name");
-                Codecs.STRING.write(out, value.name);
-                out.name("shortName");
-                Codecs.STRING.write(out, value.shortName);
-                out.name("quantity");
-                Codecs.LONG.write(out, value.quantity);
-                out.name("revenue");
-                Codecs.LONG.write(out, value.revenue);
-                out.endObject();
-            }
-
-            @Override
-            public TopProduct read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Long id = null;
-                String name = null;
-                String shortName = null;
-                Long quantity = null;
-                Long revenue = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "id" -> id = Codecs.LONG.read(in);
-                    case "name" -> name = Codecs.STRING.read(in);
-                    case "shortName" -> shortName = Codecs.STRING.read(in);
-                    case "quantity" -> quantity = Codecs.LONG.read(in);
-                    case "revenue" -> revenue = Codecs.LONG.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new TopProduct(id, name, shortName, quantity, revenue);
-            }
-        };
+        public static final JsonCodec<TopProduct> CODEC = DashboardGetTopProductCodec.INSTANCE;
     }
 
     /**
@@ -461,49 +203,13 @@ public final class DashboardGet implements ApiAction<DashboardGet.Outcome> {
      * @param banner its banner's file; null when the key names no file (the demonstration's: drawn)
      */
     @Schema(description = "A campaign on air, with its banner")
+    @JsonRecord
     public record Banner(
             @Schema(description = "The campaign") Long id,
             @Schema(description = "Its title") String title,
             @Schema(description = "Its banner's file; null when the key names no file (the demonstration's: drawn)") FileSummary banner) {
 
-        public static final JsonCodec<Banner> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, Banner value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("id");
-                Codecs.LONG.write(out, value.id);
-                out.name("title");
-                Codecs.STRING.write(out, value.title);
-                out.name("banner");
-                FileSummary.CODEC.write(out, value.banner);
-                out.endObject();
-            }
-
-            @Override
-            public Banner read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Long id = null;
-                String title = null;
-                FileSummary banner = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "id" -> id = Codecs.LONG.read(in);
-                    case "title" -> title = Codecs.STRING.read(in);
-                    case "banner" -> banner = FileSummary.CODEC.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new Banner(id, title, banner);
-            }
-        };
+        public static final JsonCodec<Banner> CODEC = DashboardGetBannerCodec.INSTANCE;
     }
 
     /**
@@ -513,44 +219,12 @@ public final class DashboardGet implements ApiAction<DashboardGet.Outcome> {
      * @param expiring the levels expiring within 30 days
      */
     @Schema(description = "The stock's alerts")
+    @JsonRecord
     public record Alerts(
             @Schema(description = "The levels low or out of stock") Long lowStock,
             @Schema(description = "The levels expiring within 30 days") Long expiring) {
 
-        public static final JsonCodec<Alerts> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, Alerts value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("lowStock");
-                Codecs.LONG.write(out, value.lowStock);
-                out.name("expiring");
-                Codecs.LONG.write(out, value.expiring);
-                out.endObject();
-            }
-
-            @Override
-            public Alerts read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Long lowStock = null;
-                Long expiring = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "lowStock" -> lowStock = Codecs.LONG.read(in);
-                    case "expiring" -> expiring = Codecs.LONG.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new Alerts(lowStock, expiring);
-            }
-        };
+        public static final JsonCodec<Alerts> CODEC = DashboardGetAlertsCodec.INSTANCE;
     }
 
     /** {@code GET /dashboard}. */

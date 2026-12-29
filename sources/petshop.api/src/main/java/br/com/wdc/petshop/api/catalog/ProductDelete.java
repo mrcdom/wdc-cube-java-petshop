@@ -10,12 +10,10 @@ import br.com.wdc.framework.api.Api;
 import br.com.wdc.framework.api.ApiAction;
 import br.com.wdc.framework.api.ApiReply;
 import br.com.wdc.framework.api.ApiTiming;
-import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.JsonCodec;
+import br.com.wdc.framework.api.JsonRecord;
 import br.com.wdc.framework.api.ParamType;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -67,39 +65,11 @@ public final class ProductDelete implements ApiAction<ProductDelete.Outcome> {
      * @param deactivated it had sales: it was only deactivated
      */
     @Schema(description = "What a product's deletion did")
+    @JsonRecord
     public record Deleted(
             @Schema(description = "It had sales: it was only deactivated") Boolean deactivated) {
 
-        public static final JsonCodec<Deleted> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, Deleted value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("deactivated");
-                Codecs.BOOLEAN.write(out, value.deactivated);
-                out.endObject();
-            }
-
-            @Override
-            public Deleted read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Boolean deactivated = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "deactivated" -> deactivated = Codecs.BOOLEAN.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new Deleted(deactivated);
-            }
-        };
+        public static final JsonCodec<Deleted> CODEC = ProductDeleteDeletedCodec.INSTANCE;
     }
 
     /** {@code DELETE /products/{productId}}. */

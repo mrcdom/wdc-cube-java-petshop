@@ -11,12 +11,10 @@ import br.com.wdc.framework.api.Api;
 import br.com.wdc.framework.api.ApiAction;
 import br.com.wdc.framework.api.ApiReply;
 import br.com.wdc.framework.api.ApiTiming;
-import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.JsonCodec;
+import br.com.wdc.framework.api.JsonRecord;
 import br.com.wdc.framework.api.ParamType;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import br.com.wdc.petshop.api.cash.CashStructs.CashSummary;
 import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -85,44 +83,12 @@ public final class CashRegisterClose implements ApiAction<CashRegisterClose.Outc
      * @param force closes even with draft sales on the day; null: no
      */
     @Schema(description = "What a closing writes")
+    @JsonRecord
     public record Closing(
             @Schema(description = "The cash counted, in cents") Integer counted,
             @Schema(description = "Closes even with draft sales on the day; null: no") Boolean force) {
 
-        public static final JsonCodec<Closing> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, Closing value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("counted");
-                Codecs.INT.write(out, value.counted);
-                out.name("force");
-                Codecs.BOOLEAN.write(out, value.force);
-                out.endObject();
-            }
-
-            @Override
-            public Closing read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Integer counted = null;
-                Boolean force = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "counted" -> counted = Codecs.INT.read(in);
-                    case "force" -> force = Codecs.BOOLEAN.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new Closing(counted, force);
-            }
-        };
+        public static final JsonCodec<Closing> CODEC = CashRegisterCloseClosingCodec.INSTANCE;
     }
 
     /** {@code POST /cash-registers/{registerId}/closing}. */

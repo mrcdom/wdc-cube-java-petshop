@@ -7,12 +7,10 @@ import br.com.wdc.framework.api.ActionRequest;
 import br.com.wdc.framework.api.ApiAction;
 import br.com.wdc.framework.api.ApiReply;
 import br.com.wdc.framework.api.ApiTiming;
-import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.JsonCodec;
+import br.com.wdc.framework.api.JsonRecord;
 import br.com.wdc.framework.api.ParamType;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /** The address of a CEP: its street, district, city and state, and the chain's unit in the city. */
@@ -65,6 +63,7 @@ public final class CepGet implements ApiAction<CepGet.Outcome> {
      * @param unitId the chain's unit in the city
      */
     @Schema(description = "The address of a CEP, and the chain's unit in its city")
+    @JsonRecord
     public record CepAddress(
             @Schema(description = "The CEP, eight digits") String cep,
             @Schema(description = "The street") String street,
@@ -73,56 +72,7 @@ public final class CepGet implements ApiAction<CepGet.Outcome> {
             @Schema(description = "The state, two letters") String state,
             @Schema(description = "The chain's unit in the city") Long unitId) {
 
-        public static final JsonCodec<CepAddress> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, CepAddress value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("cep");
-                Codecs.STRING.write(out, value.cep);
-                out.name("street");
-                Codecs.STRING.write(out, value.street);
-                out.name("district");
-                Codecs.STRING.write(out, value.district);
-                out.name("city");
-                Codecs.STRING.write(out, value.city);
-                out.name("state");
-                Codecs.STRING.write(out, value.state);
-                out.name("unitId");
-                Codecs.LONG.write(out, value.unitId);
-                out.endObject();
-            }
-
-            @Override
-            public CepAddress read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                String cep = null;
-                String street = null;
-                String district = null;
-                String city = null;
-                String state = null;
-                Long unitId = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "cep" -> cep = Codecs.STRING.read(in);
-                    case "street" -> street = Codecs.STRING.read(in);
-                    case "district" -> district = Codecs.STRING.read(in);
-                    case "city" -> city = Codecs.STRING.read(in);
-                    case "state" -> state = Codecs.STRING.read(in);
-                    case "unitId" -> unitId = Codecs.LONG.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new CepAddress(cep, street, district, city, state, unitId);
-            }
-        };
+        public static final JsonCodec<CepAddress> CODEC = CepGetCepAddressCodec.INSTANCE;
     }
 
     /** {@code GET /cep/{cep}}. */

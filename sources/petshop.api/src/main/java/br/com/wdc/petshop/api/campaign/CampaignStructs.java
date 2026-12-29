@@ -5,9 +5,8 @@ import java.util.Set;
 import br.com.wdc.framework.api.ApiError;
 import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.JsonCodec;
+import br.com.wdc.framework.api.JsonRecord;
 import br.com.wdc.framework.api.ParamType;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerSituation;
 import br.com.wdc.petshop.api.file.FileStructs.FileSummary;
 import br.com.wdc.petshop.api.user.UserStructs.Profile;
@@ -107,6 +106,7 @@ public final class CampaignStructs {
      * @param situation of the customers in this situation on the day it is worked out; null: in any
      */
     @Schema(description = "Who a campaign goes to: the customers each part narrows it to; none set, every customer")
+    @JsonRecord
     public record Audience(
             @Schema(description = "Of the customers with a pet of this species (SpeciesQuery); null: of any") String speciesId,
             @Schema(description = "Of the customers of this unit; null: of any") Long unitId,
@@ -117,48 +117,7 @@ public final class CampaignStructs {
         /** Every customer. */
         public static final Audience EVERYONE = new Audience(null, null, false, null);
 
-        public static final JsonCodec<Audience> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, Audience value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("speciesId");
-                Codecs.STRING.write(out, value.speciesId);
-                out.name("unitId");
-                Codecs.LONG.write(out, value.unitId);
-                out.name("marketing");
-                Codecs.BOOLEAN.write(out, value.marketing);
-                out.name("situation");
-                CustomerSituation.CODEC.write(out, value.situation);
-                out.endObject();
-            }
-
-            @Override
-            public Audience read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                String speciesId = null;
-                Long unitId = null;
-                Boolean marketing = null;
-                CustomerSituation situation = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "speciesId" -> speciesId = Codecs.STRING.read(in);
-                    case "unitId" -> unitId = Codecs.LONG.read(in);
-                    case "marketing" -> marketing = Codecs.BOOLEAN.read(in);
-                    case "situation" -> situation = CustomerSituation.CODEC.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new Audience(speciesId, unitId, marketing, situation);
-            }
-        };
+        public static final JsonCodec<Audience> CODEC = CampaignStructsAudienceCodec.INSTANCE;
     }
 
     /**
@@ -173,6 +132,7 @@ public final class CampaignStructs {
      * @param banner its banner's file; null for none, or when the key names no file (the demonstration's: drawn)
      */
     @Schema(description = "A campaign of the list")
+    @JsonRecord
     public record CampaignSummary(
             @Schema(description = "The campaign's key") Long id,
             @Schema(description = "Its title, in the request's language") String title,
@@ -182,60 +142,7 @@ public final class CampaignStructs {
             @Schema(description = "Its banner's key; null for none") Long bannerId,
             @Schema(description = "Its banner's file; null for none, or when the key names no file") FileSummary banner) {
 
-        public static final JsonCodec<CampaignSummary> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, CampaignSummary value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("id");
-                Codecs.LONG.write(out, value.id);
-                out.name("title");
-                Codecs.STRING.write(out, value.title);
-                out.name("status");
-                CampaignStatus.CODEC.write(out, value.status);
-                out.name("audience");
-                Audience.CODEC.write(out, value.audience);
-                out.name("recipientCount");
-                Codecs.INT.write(out, value.recipientCount);
-                out.name("bannerId");
-                Codecs.LONG.write(out, value.bannerId);
-                out.name("banner");
-                FileSummary.CODEC.write(out, value.banner);
-                out.endObject();
-            }
-
-            @Override
-            public CampaignSummary read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Long id = null;
-                String title = null;
-                CampaignStatus status = null;
-                Audience audience = null;
-                Integer recipientCount = null;
-                Long bannerId = null;
-                FileSummary banner = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "id" -> id = Codecs.LONG.read(in);
-                    case "title" -> title = Codecs.STRING.read(in);
-                    case "status" -> status = CampaignStatus.CODEC.read(in);
-                    case "audience" -> audience = Audience.CODEC.read(in);
-                    case "recipientCount" -> recipientCount = Codecs.INT.read(in);
-                    case "bannerId" -> bannerId = Codecs.LONG.read(in);
-                    case "banner" -> banner = FileSummary.CODEC.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new CampaignSummary(id, title, status, audience, recipientCount, bannerId, banner);
-            }
-        };
+        public static final JsonCodec<CampaignSummary> CODEC = CampaignStructsCampaignSummaryCodec.INSTANCE;
     }
 
     /**
@@ -251,6 +158,7 @@ public final class CampaignStructs {
      * @param banner its banner's file; null for none, or when the key names no file (the demonstration's: drawn)
      */
     @Schema(description = "A campaign, with its content")
+    @JsonRecord
     public record CampaignRow(
             @Schema(description = "The campaign's key") Long id,
             @Schema(description = "Its title, in the request's language") String title,
@@ -261,64 +169,7 @@ public final class CampaignStructs {
             @Schema(description = "Its banner's key; null for none") Long bannerId,
             @Schema(description = "Its banner's file; null for none, or when the key names no file") FileSummary banner) {
 
-        public static final JsonCodec<CampaignRow> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, CampaignRow value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("id");
-                Codecs.LONG.write(out, value.id);
-                out.name("title");
-                Codecs.STRING.write(out, value.title);
-                out.name("html");
-                Codecs.STRING.write(out, value.html);
-                out.name("status");
-                CampaignStatus.CODEC.write(out, value.status);
-                out.name("audience");
-                Audience.CODEC.write(out, value.audience);
-                out.name("recipientCount");
-                Codecs.INT.write(out, value.recipientCount);
-                out.name("bannerId");
-                Codecs.LONG.write(out, value.bannerId);
-                out.name("banner");
-                FileSummary.CODEC.write(out, value.banner);
-                out.endObject();
-            }
-
-            @Override
-            public CampaignRow read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Long id = null;
-                String title = null;
-                String html = null;
-                CampaignStatus status = null;
-                Audience audience = null;
-                Integer recipientCount = null;
-                Long bannerId = null;
-                FileSummary banner = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "id" -> id = Codecs.LONG.read(in);
-                    case "title" -> title = Codecs.STRING.read(in);
-                    case "html" -> html = Codecs.STRING.read(in);
-                    case "status" -> status = CampaignStatus.CODEC.read(in);
-                    case "audience" -> audience = Audience.CODEC.read(in);
-                    case "recipientCount" -> recipientCount = Codecs.INT.read(in);
-                    case "bannerId" -> bannerId = Codecs.LONG.read(in);
-                    case "banner" -> banner = FileSummary.CODEC.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new CampaignRow(id, title, html, status, audience, recipientCount, bannerId, banner);
-            }
-        };
+        public static final JsonCodec<CampaignRow> CODEC = CampaignStructsCampaignRowCodec.INSTANCE;
     }
 
     /**
@@ -331,6 +182,7 @@ public final class CampaignStructs {
      * @param bannerId its banner, a stored file, or the key the campaign has; null for none
      */
     @Schema(description = "What a campaign's save writes: every field")
+    @JsonRecord
     public record CampaignFields(
             @Schema(description = "Its title, 3 to 120 letters, in the request's language") String title,
             @Schema(description = "Its e-mail, HTML, up to 200,000 letters; sanitized") String html,
@@ -338,51 +190,6 @@ public final class CampaignStructs {
             @Schema(description = "DRAFT, or SCHEDULED, which fixes its recipients; DRAFT when absent") CampaignStatus status,
             @Schema(description = "Its banner, a stored file, or the key the campaign has; null for none") Long bannerId) {
 
-        public static final JsonCodec<CampaignFields> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, CampaignFields value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("title");
-                Codecs.STRING.write(out, value.title);
-                out.name("html");
-                Codecs.STRING.write(out, value.html);
-                out.name("audience");
-                Audience.CODEC.write(out, value.audience);
-                out.name("status");
-                CampaignStatus.CODEC.write(out, value.status);
-                out.name("bannerId");
-                Codecs.LONG.write(out, value.bannerId);
-                out.endObject();
-            }
-
-            @Override
-            public CampaignFields read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                String title = null;
-                String html = null;
-                Audience audience = null;
-                CampaignStatus status = null;
-                Long bannerId = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "title" -> title = Codecs.STRING.read(in);
-                    case "html" -> html = Codecs.STRING.read(in);
-                    case "audience" -> audience = Audience.CODEC.read(in);
-                    case "status" -> status = CampaignStatus.CODEC.read(in);
-                    case "bannerId" -> bannerId = Codecs.LONG.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new CampaignFields(title, html, audience, status, bannerId);
-            }
-        };
+        public static final JsonCodec<CampaignFields> CODEC = CampaignStructsCampaignFieldsCodec.INSTANCE;
     }
 }

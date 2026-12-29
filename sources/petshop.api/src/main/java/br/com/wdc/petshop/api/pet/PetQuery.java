@@ -9,13 +9,11 @@ import br.com.wdc.framework.api.ActionRequest;
 import br.com.wdc.framework.api.ApiAction;
 import br.com.wdc.framework.api.ApiReply;
 import br.com.wdc.framework.api.ApiTiming;
-import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.JsonCodec;
+import br.com.wdc.framework.api.JsonRecord;
 import br.com.wdc.framework.api.ParamType;
 import br.com.wdc.framework.commons.lang.SortTerm;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import br.com.wdc.petshop.api.pet.PetStructs.AnimalSize;
 import br.com.wdc.petshop.api.pet.PetStructs.PetRow;
 import br.com.wdc.petshop.api.pet.PetStructs.PetSort;
@@ -153,54 +151,14 @@ public final class PetQuery implements ApiAction<PetQuery.Outcome> {
      * @param totalItems how many pets there are
      */
     @Schema(description = "A page of pets")
+    @JsonRecord
     public record PetPage(
             @Schema(description = "The pets of the page") List<PetRow> items,
             @Schema(description = "The page, from 0") Integer page,
             @Schema(description = "How many pages there are") Integer totalPages,
             @Schema(description = "How many pets there are") Integer totalItems) {
 
-        public static final JsonCodec<PetPage> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, PetPage value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("items");
-                Codecs.listOf(PetRow.CODEC).write(out, value.items);
-                out.name("page");
-                Codecs.INT.write(out, value.page);
-                out.name("totalPages");
-                Codecs.INT.write(out, value.totalPages);
-                out.name("totalItems");
-                Codecs.INT.write(out, value.totalItems);
-                out.endObject();
-            }
-
-            @Override
-            public PetPage read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                List<PetRow> items = List.of();
-                Integer page = null;
-                Integer totalPages = null;
-                Integer totalItems = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "items" -> items = Codecs.listOf(PetRow.CODEC).read(in);
-                    case "page" -> page = Codecs.INT.read(in);
-                    case "totalPages" -> totalPages = Codecs.INT.read(in);
-                    case "totalItems" -> totalItems = Codecs.INT.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new PetPage(items, page, totalPages, totalItems);
-            }
-        };
+        public static final JsonCodec<PetPage> CODEC = PetQueryPetPageCodec.INSTANCE;
     }
 
     /** {@code GET /pets}. */

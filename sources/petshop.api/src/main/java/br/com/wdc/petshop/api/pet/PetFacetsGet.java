@@ -9,12 +9,10 @@ import br.com.wdc.framework.api.ActionRequest;
 import br.com.wdc.framework.api.ApiAction;
 import br.com.wdc.framework.api.ApiReply;
 import br.com.wdc.framework.api.ApiTiming;
-import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.JsonCodec;
+import br.com.wdc.framework.api.JsonRecord;
 import br.com.wdc.framework.api.ParamType;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import br.com.wdc.petshop.api.pet.PetStructs.AnimalSize;
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -105,49 +103,13 @@ public final class PetFacetsGet implements ApiAction<PetFacetsGet.Outcome> {
      * @param sizes each size's, from the smallest
      */
     @Schema(description = "The counts of the pet list's panel, each facet without its own filter")
+    @JsonRecord
     public record PetFacets(
             @Schema(description = "The pets every filter selects") Integer total,
             @Schema(description = "Each species', by name in the request's language") List<SpeciesCount> species,
             @Schema(description = "Each size's, from the smallest") List<SizeCount> sizes) {
 
-        public static final JsonCodec<PetFacets> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, PetFacets value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("total");
-                Codecs.INT.write(out, value.total);
-                out.name("species");
-                Codecs.listOf(SpeciesCount.CODEC).write(out, value.species);
-                out.name("sizes");
-                Codecs.listOf(SizeCount.CODEC).write(out, value.sizes);
-                out.endObject();
-            }
-
-            @Override
-            public PetFacets read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Integer total = null;
-                List<SpeciesCount> species = List.of();
-                List<SizeCount> sizes = List.of();
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "total" -> total = Codecs.INT.read(in);
-                    case "species" -> species = Codecs.listOf(SpeciesCount.CODEC).read(in);
-                    case "sizes" -> sizes = Codecs.listOf(SizeCount.CODEC).read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new PetFacets(total, species, sizes);
-            }
-        };
+        public static final JsonCodec<PetFacets> CODEC = PetFacetsGetPetFacetsCodec.INSTANCE;
     }
 
     /**
@@ -158,49 +120,13 @@ public final class PetFacetsGet implements ApiAction<PetFacetsGet.Outcome> {
      * @param count how many pets
      */
     @Schema(description = "How many pets a species has")
+    @JsonRecord
     public record SpeciesCount(
             @Schema(description = "The species") String id,
             @Schema(description = "Its name, in the request's language") String name,
             @Schema(description = "How many pets") Integer count) {
 
-        public static final JsonCodec<SpeciesCount> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, SpeciesCount value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("id");
-                Codecs.STRING.write(out, value.id);
-                out.name("name");
-                Codecs.STRING.write(out, value.name);
-                out.name("count");
-                Codecs.INT.write(out, value.count);
-                out.endObject();
-            }
-
-            @Override
-            public SpeciesCount read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                String id = null;
-                String name = null;
-                Integer count = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "id" -> id = Codecs.STRING.read(in);
-                    case "name" -> name = Codecs.STRING.read(in);
-                    case "count" -> count = Codecs.INT.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new SpeciesCount(id, name, count);
-            }
-        };
+        public static final JsonCodec<SpeciesCount> CODEC = PetFacetsGetSpeciesCountCodec.INSTANCE;
     }
 
     /**
@@ -210,44 +136,12 @@ public final class PetFacetsGet implements ApiAction<PetFacetsGet.Outcome> {
      * @param count how many pets
      */
     @Schema(description = "How many pets a size has")
+    @JsonRecord
     public record SizeCount(
             @Schema(description = "The size") AnimalSize size,
             @Schema(description = "How many pets") Integer count) {
 
-        public static final JsonCodec<SizeCount> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, SizeCount value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("size");
-                AnimalSize.CODEC.write(out, value.size);
-                out.name("count");
-                Codecs.INT.write(out, value.count);
-                out.endObject();
-            }
-
-            @Override
-            public SizeCount read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                AnimalSize size = null;
-                Integer count = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "size" -> size = AnimalSize.CODEC.read(in);
-                    case "count" -> count = Codecs.INT.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new SizeCount(size, count);
-            }
-        };
+        public static final JsonCodec<SizeCount> CODEC = PetFacetsGetSizeCountCodec.INSTANCE;
     }
 
     /** {@code GET /pets/facets}. */

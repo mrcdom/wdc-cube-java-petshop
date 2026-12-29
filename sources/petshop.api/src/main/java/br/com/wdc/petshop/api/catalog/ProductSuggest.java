@@ -12,9 +12,8 @@ import br.com.wdc.framework.api.ApiTiming;
 import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.JsonCodec;
+import br.com.wdc.framework.api.JsonRecord;
 import br.com.wdc.framework.api.ParamType;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.StockFilter;
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -180,49 +179,13 @@ public final class ProductSuggest implements ApiAction<ProductSuggest.Outcome> {
      * @param count the products that hold it, under the filters
      */
     @Schema(description = "What the search box suggests: a product's name or a SKU")
+    @JsonRecord
     public record Suggestion(
             @Schema(description = "What it matched") SuggestionKind kind,
             @Schema(description = "The name, in the request's language, or the SKU") String value,
             @Schema(description = "The products that hold it, under the filters") Integer count) {
 
-        public static final JsonCodec<Suggestion> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, Suggestion value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("kind");
-                SuggestionKind.CODEC.write(out, value.kind);
-                out.name("value");
-                Codecs.STRING.write(out, value.value);
-                out.name("count");
-                Codecs.INT.write(out, value.count);
-                out.endObject();
-            }
-
-            @Override
-            public Suggestion read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                SuggestionKind kind = null;
-                String value = null;
-                Integer count = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "kind" -> kind = SuggestionKind.CODEC.read(in);
-                    case "value" -> value = Codecs.STRING.read(in);
-                    case "count" -> count = Codecs.INT.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new Suggestion(kind, value, count);
-            }
-        };
+        public static final JsonCodec<Suggestion> CODEC = ProductSuggestSuggestionCodec.INSTANCE;
     }
 
     /** {@code GET /products/suggest}. */

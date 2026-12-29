@@ -4,10 +4,8 @@ import java.util.List;
 import java.util.Set;
 
 import br.com.wdc.framework.api.ApiError;
-import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.JsonCodec;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
+import br.com.wdc.framework.api.JsonRecord;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /** What more than one action uses of the subject {@code file}: its errors, a file's record and a file to store. */
@@ -77,54 +75,14 @@ public final class FileStructs {
      * @param size the size, in bytes
      */
     @Schema(description = "A stored file: its record")
+    @JsonRecord
     public record FileSummary(
             @Schema(description = "The file's key") Long id,
             @Schema(description = "The original name") String name,
             @Schema(description = "The media type") String type,
             @Schema(description = "The size, in bytes") Integer size) {
 
-        public static final JsonCodec<FileSummary> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, FileSummary value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("id");
-                Codecs.LONG.write(out, value.id);
-                out.name("name");
-                Codecs.STRING.write(out, value.name);
-                out.name("type");
-                Codecs.STRING.write(out, value.type);
-                out.name("size");
-                Codecs.INT.write(out, value.size);
-                out.endObject();
-            }
-
-            @Override
-            public FileSummary read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Long id = null;
-                String name = null;
-                String type = null;
-                Integer size = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "id" -> id = Codecs.LONG.read(in);
-                    case "name" -> name = Codecs.STRING.read(in);
-                    case "type" -> type = Codecs.STRING.read(in);
-                    case "size" -> size = Codecs.INT.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new FileSummary(id, name, type, size);
-            }
-        };
+        public static final JsonCodec<FileSummary> CODEC = FileStructsFileSummaryCodec.INSTANCE;
     }
 
     /**
@@ -135,49 +93,13 @@ public final class FileStructs {
      * @param content the bytes (Base64), at most 5 MB
      */
     @Schema(description = "A file to store")
+    @JsonRecord
     public record NewFile(
             @Schema(description = "The original name") String name,
             @Schema(description = "The media type, as the client says") String type,
             @Schema(description = "The bytes (Base64), at most 5 MB") byte[] content) {
 
-        public static final JsonCodec<NewFile> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, NewFile value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("name");
-                Codecs.STRING.write(out, value.name);
-                out.name("type");
-                Codecs.STRING.write(out, value.type);
-                out.name("content");
-                Codecs.BYTES.write(out, value.content);
-                out.endObject();
-            }
-
-            @Override
-            public NewFile read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                String name = null;
-                String type = null;
-                byte[] content = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "name" -> name = Codecs.STRING.read(in);
-                    case "type" -> type = Codecs.STRING.read(in);
-                    case "content" -> content = Codecs.BYTES.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new NewFile(name, type, content);
-            }
-        };
+        public static final JsonCodec<NewFile> CODEC = FileStructsNewFileCodec.INSTANCE;
     }
 
     /**
@@ -186,38 +108,10 @@ public final class FileStructs {
      * @param files the files, at least one
      */
     @Schema(description = "Files to store")
+    @JsonRecord
     public record Uploads(
             @Schema(description = "The files, at least one") List<NewFile> files) {
 
-        public static final JsonCodec<Uploads> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, Uploads value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("files");
-                Codecs.listOf(NewFile.CODEC).write(out, value.files);
-                out.endObject();
-            }
-
-            @Override
-            public Uploads read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                List<NewFile> files = List.of();
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "files" -> files = Codecs.listOf(NewFile.CODEC).read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new Uploads(files);
-            }
-        };
+        public static final JsonCodec<Uploads> CODEC = FileStructsUploadsCodec.INSTANCE;
     }
 }

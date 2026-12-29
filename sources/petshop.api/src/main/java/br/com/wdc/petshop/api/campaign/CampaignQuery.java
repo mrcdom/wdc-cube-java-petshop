@@ -9,12 +9,10 @@ import br.com.wdc.framework.api.ActionRequest;
 import br.com.wdc.framework.api.ApiAction;
 import br.com.wdc.framework.api.ApiReply;
 import br.com.wdc.framework.api.ApiTiming;
-import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.JsonCodec;
+import br.com.wdc.framework.api.JsonRecord;
 import br.com.wdc.framework.api.ParamType;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import br.com.wdc.petshop.api.campaign.CampaignStructs.CampaignStatus;
 import br.com.wdc.petshop.api.campaign.CampaignStructs.CampaignSummary;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -97,54 +95,14 @@ public final class CampaignQuery implements ApiAction<CampaignQuery.Outcome> {
      * @param totalItems how many campaigns there are
      */
     @Schema(description = "A page of campaigns")
+    @JsonRecord
     public record CampaignPage(
             @Schema(description = "The campaigns of the page") List<CampaignSummary> items,
             @Schema(description = "The page, from 0") Integer page,
             @Schema(description = "How many pages there are") Integer totalPages,
             @Schema(description = "How many campaigns there are") Integer totalItems) {
 
-        public static final JsonCodec<CampaignPage> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, CampaignPage value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("items");
-                Codecs.listOf(CampaignSummary.CODEC).write(out, value.items);
-                out.name("page");
-                Codecs.INT.write(out, value.page);
-                out.name("totalPages");
-                Codecs.INT.write(out, value.totalPages);
-                out.name("totalItems");
-                Codecs.INT.write(out, value.totalItems);
-                out.endObject();
-            }
-
-            @Override
-            public CampaignPage read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                List<CampaignSummary> items = List.of();
-                Integer page = null;
-                Integer totalPages = null;
-                Integer totalItems = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "items" -> items = Codecs.listOf(CampaignSummary.CODEC).read(in);
-                    case "page" -> page = Codecs.INT.read(in);
-                    case "totalPages" -> totalPages = Codecs.INT.read(in);
-                    case "totalItems" -> totalItems = Codecs.INT.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new CampaignPage(items, page, totalPages, totalItems);
-            }
-        };
+        public static final JsonCodec<CampaignPage> CODEC = CampaignQueryCampaignPageCodec.INSTANCE;
     }
 
     /** {@code GET /campaigns}. */

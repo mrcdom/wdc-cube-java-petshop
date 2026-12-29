@@ -11401,6 +11401,7 @@
         "description" : "A product counted"
       },
       "Credentials" : {
+        "required" : [ "nonce", "proof", "userName" ],
         "type" : "object",
         "properties" : {
           "userName" : {
@@ -13782,6 +13783,7 @@
         "description" : "A service of the catalog"
       },
       "SessionToken" : {
+        "required" : [ "token" ],
         "type" : "object",
         "properties" : {
           "token" : {
@@ -14398,6 +14400,7 @@
         "description" : "What a user's save writes"
       },
       "UserName" : {
+        "required" : [ "userName" ],
         "type" : "object",
         "properties" : {
           "userName" : {

@@ -9,12 +9,10 @@ import br.com.wdc.framework.api.ActionRequest;
 import br.com.wdc.framework.api.ApiAction;
 import br.com.wdc.framework.api.ApiReply;
 import br.com.wdc.framework.api.ApiTiming;
-import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.JsonCodec;
+import br.com.wdc.framework.api.JsonRecord;
 import br.com.wdc.framework.api.ParamType;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import br.com.wdc.petshop.api.report.ReportStructs.ReportPeriod;
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -91,44 +89,12 @@ public final class BasketGet implements ApiAction<BasketGet.Outcome> {
      * @param links each other one's link to the center
      */
     @Schema(description = "The products sold with one")
+    @JsonRecord
     public record BasketGraph(
             @Schema(description = "The center product, then up to 12 others") List<BasketNode> nodes,
             @Schema(description = "Each other one's link to the center") List<BasketLink> links) {
 
-        public static final JsonCodec<BasketGraph> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, BasketGraph value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("nodes");
-                Codecs.listOf(BasketNode.CODEC).write(out, value.nodes);
-                out.name("links");
-                Codecs.listOf(BasketLink.CODEC).write(out, value.links);
-                out.endObject();
-            }
-
-            @Override
-            public BasketGraph read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                List<BasketNode> nodes = List.of();
-                List<BasketLink> links = List.of();
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "nodes" -> nodes = Codecs.listOf(BasketNode.CODEC).read(in);
-                    case "links" -> links = Codecs.listOf(BasketLink.CODEC).read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new BasketGraph(nodes, links);
-            }
-        };
+        public static final JsonCodec<BasketGraph> CODEC = BasketGetBasketGraphCodec.INSTANCE;
     }
 
     /**
@@ -139,49 +105,13 @@ public final class BasketGet implements ApiAction<BasketGet.Outcome> {
      * @param center the product the others sell with
      */
     @Schema(description = "A product of the basket")
+    @JsonRecord
     public record BasketNode(
             @Schema(description = "The product") Long id,
             @Schema(description = "Its name, in the request's language") String name,
             @Schema(description = "The product the others sell with") Boolean center) {
 
-        public static final JsonCodec<BasketNode> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, BasketNode value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("id");
-                Codecs.LONG.write(out, value.id);
-                out.name("name");
-                Codecs.STRING.write(out, value.name);
-                out.name("center");
-                Codecs.BOOLEAN.write(out, value.center);
-                out.endObject();
-            }
-
-            @Override
-            public BasketNode read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Long id = null;
-                String name = null;
-                Boolean center = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "id" -> id = Codecs.LONG.read(in);
-                    case "name" -> name = Codecs.STRING.read(in);
-                    case "center" -> center = Codecs.BOOLEAN.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new BasketNode(id, name, center);
-            }
-        };
+        public static final JsonCodec<BasketNode> CODEC = BasketGetBasketNodeCodec.INSTANCE;
     }
 
     /**
@@ -192,49 +122,13 @@ public final class BasketGet implements ApiAction<BasketGet.Outcome> {
      * @param weight the item lines of it on the center's sales
      */
     @Schema(description = "A product sold with the center one")
+    @JsonRecord
     public record BasketLink(
             @Schema(description = "The center product") Long source,
             @Schema(description = "The other") Long target,
             @Schema(description = "The item lines of it on the center's sales") Long weight) {
 
-        public static final JsonCodec<BasketLink> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, BasketLink value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("source");
-                Codecs.LONG.write(out, value.source);
-                out.name("target");
-                Codecs.LONG.write(out, value.target);
-                out.name("weight");
-                Codecs.LONG.write(out, value.weight);
-                out.endObject();
-            }
-
-            @Override
-            public BasketLink read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Long source = null;
-                Long target = null;
-                Long weight = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "source" -> source = Codecs.LONG.read(in);
-                    case "target" -> target = Codecs.LONG.read(in);
-                    case "weight" -> weight = Codecs.LONG.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new BasketLink(source, target, weight);
-            }
-        };
+        public static final JsonCodec<BasketLink> CODEC = BasketGetBasketLinkCodec.INSTANCE;
     }
 
     /** {@code GET /reports/bought-together}. */

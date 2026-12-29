@@ -11,12 +11,10 @@ import br.com.wdc.framework.api.Api;
 import br.com.wdc.framework.api.ApiAction;
 import br.com.wdc.framework.api.ApiReply;
 import br.com.wdc.framework.api.ApiTiming;
-import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.JsonCodec;
+import br.com.wdc.framework.api.JsonRecord;
 import br.com.wdc.framework.api.ParamType;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import br.com.wdc.petshop.api.cash.CashStructs.CashMovementKind;
 import br.com.wdc.petshop.api.cash.CashStructs.CashSummary;
 import br.com.wdc.petshop.api.user.UserStructs.Profile;
@@ -84,49 +82,13 @@ public final class CashMovementCreate implements ApiAction<CashMovementCreate.Ou
      * @param note what it is for, up to 200 letters; null: nothing said
      */
     @Schema(description = "What a movement writes")
+    @JsonRecord
     public record NewMovement(
             @Schema(description = "Taken out or put in") CashMovementKind kind,
             @Schema(description = "In cents, 1 to R$ 100,000.00; a withdrawal, up to the cash expected") Integer amount,
             @Schema(description = "What it is for, up to 200 letters; null: nothing said") String note) {
 
-        public static final JsonCodec<NewMovement> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, NewMovement value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("kind");
-                CashMovementKind.CODEC.write(out, value.kind);
-                out.name("amount");
-                Codecs.INT.write(out, value.amount);
-                out.name("note");
-                Codecs.STRING.write(out, value.note);
-                out.endObject();
-            }
-
-            @Override
-            public NewMovement read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                CashMovementKind kind = null;
-                Integer amount = null;
-                String note = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "kind" -> kind = CashMovementKind.CODEC.read(in);
-                    case "amount" -> amount = Codecs.INT.read(in);
-                    case "note" -> note = Codecs.STRING.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new NewMovement(kind, amount, note);
-            }
-        };
+        public static final JsonCodec<NewMovement> CODEC = CashMovementCreateNewMovementCodec.INSTANCE;
     }
 
     /** {@code POST /cash-registers/{registerId}/movements}. */

@@ -10,12 +10,10 @@ import br.com.wdc.framework.api.ActionRequest;
 import br.com.wdc.framework.api.ApiAction;
 import br.com.wdc.framework.api.ApiReply;
 import br.com.wdc.framework.api.ApiTiming;
-import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.JsonCodec;
+import br.com.wdc.framework.api.JsonRecord;
 import br.com.wdc.framework.api.ParamType;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import br.com.wdc.petshop.api.pet.MedicalNoteQuery.MedicalNoteRow;
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -77,44 +75,12 @@ public final class MedicalNoteCreate implements ApiAction<MedicalNoteCreate.Outc
      * @param attachmentIds its attachments, stored files
      */
     @Schema(description = "What a note writes")
+    @JsonRecord
     public record NewMedicalNote(
             @Schema(description = "The note, HTML (sanitized when written), 1 to 50,000 characters") String html,
             @Schema(description = "Its attachments, stored files") List<Long> attachmentIds) {
 
-        public static final JsonCodec<NewMedicalNote> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, NewMedicalNote value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("html");
-                Codecs.STRING.write(out, value.html);
-                out.name("attachmentIds");
-                Codecs.listOf(Codecs.LONG).write(out, value.attachmentIds);
-                out.endObject();
-            }
-
-            @Override
-            public NewMedicalNote read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                String html = null;
-                List<Long> attachmentIds = List.of();
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "html" -> html = Codecs.STRING.read(in);
-                    case "attachmentIds" -> attachmentIds = Codecs.listOf(Codecs.LONG).read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new NewMedicalNote(html, attachmentIds);
-            }
-        };
+        public static final JsonCodec<NewMedicalNote> CODEC = MedicalNoteCreateNewMedicalNoteCodec.INSTANCE;
     }
 
     /** {@code POST /pets/{petId}/medical-notes}. */

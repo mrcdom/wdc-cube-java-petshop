@@ -11,11 +11,9 @@ import br.com.wdc.framework.api.Api;
 import br.com.wdc.framework.api.ApiAction;
 import br.com.wdc.framework.api.ApiReply;
 import br.com.wdc.framework.api.ApiTiming;
-import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.JsonCodec;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
+import br.com.wdc.framework.api.JsonRecord;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.CategoryFields;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.CategoryRow;
 import br.com.wdc.petshop.api.user.UserStructs.Profile;
@@ -72,39 +70,11 @@ public final class CategoryUpdate implements ApiAction<CategoryUpdate.Outcome> {
      * @param categories every category; one left out is removed
      */
     @Schema(description = "The whole category model")
+    @JsonRecord
     public record CategoryModel(
             @Schema(description = "Every category; one left out is removed") List<CategoryFields> categories) {
 
-        public static final JsonCodec<CategoryModel> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, CategoryModel value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("categories");
-                Codecs.listOf(CategoryFields.CODEC).write(out, value.categories);
-                out.endObject();
-            }
-
-            @Override
-            public CategoryModel read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                List<CategoryFields> categories = List.of();
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "categories" -> categories = Codecs.listOf(CategoryFields.CODEC).read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new CategoryModel(categories);
-            }
-        };
+        public static final JsonCodec<CategoryModel> CODEC = CategoryUpdateCategoryModelCodec.INSTANCE;
     }
 
     /** {@code PUT /categories}. */

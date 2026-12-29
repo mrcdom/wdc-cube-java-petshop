@@ -9,12 +9,10 @@ import br.com.wdc.framework.api.ActionRequest;
 import br.com.wdc.framework.api.ApiAction;
 import br.com.wdc.framework.api.ApiReply;
 import br.com.wdc.framework.api.ApiTiming;
-import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.JsonCodec;
+import br.com.wdc.framework.api.JsonRecord;
 import br.com.wdc.framework.api.ParamType;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /** Who referred whom, among the customers of the unit asked or of every one of the user's. */
@@ -76,6 +74,7 @@ public final class ReferralsGet implements ApiAction<ReferralsGet.Outcome> {
      * @param peopleCount the customers of the whole network, who referred or were referred
      */
     @Schema(description = "Who referred whom")
+    @JsonRecord
     public record ReferralGraph(
             @Schema(description = "The customers of the networks shown") List<ReferralNode> nodes,
             @Schema(description = "The referrals among them") List<Link> links,
@@ -83,52 +82,7 @@ public final class ReferralsGet implements ApiAction<ReferralsGet.Outcome> {
             @Schema(description = "The referrals of the whole network") Long linkCount,
             @Schema(description = "The customers of the whole network") Long peopleCount) {
 
-        public static final JsonCodec<ReferralGraph> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, ReferralGraph value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("nodes");
-                Codecs.listOf(ReferralNode.CODEC).write(out, value.nodes);
-                out.name("links");
-                Codecs.listOf(Link.CODEC).write(out, value.links);
-                out.name("top");
-                Codecs.listOf(ReferralNode.CODEC).write(out, value.top);
-                out.name("linkCount");
-                Codecs.LONG.write(out, value.linkCount);
-                out.name("peopleCount");
-                Codecs.LONG.write(out, value.peopleCount);
-                out.endObject();
-            }
-
-            @Override
-            public ReferralGraph read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                List<ReferralNode> nodes = List.of();
-                List<Link> links = List.of();
-                List<ReferralNode> top = List.of();
-                Long linkCount = null;
-                Long peopleCount = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "nodes" -> nodes = Codecs.listOf(ReferralNode.CODEC).read(in);
-                    case "links" -> links = Codecs.listOf(Link.CODEC).read(in);
-                    case "top" -> top = Codecs.listOf(ReferralNode.CODEC).read(in);
-                    case "linkCount" -> linkCount = Codecs.LONG.read(in);
-                    case "peopleCount" -> peopleCount = Codecs.LONG.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new ReferralGraph(nodes, links, top, linkCount, peopleCount);
-            }
-        };
+        public static final JsonCodec<ReferralGraph> CODEC = ReferralsGetReferralGraphCodec.INSTANCE;
     }
 
     /**
@@ -140,54 +94,14 @@ public final class ReferralsGet implements ApiAction<ReferralsGet.Outcome> {
      * @param referrals how many they referred
      */
     @Schema(description = "A customer in the referrals' network")
+    @JsonRecord
     public record ReferralNode(
             @Schema(description = "The customer") Long id,
             @Schema(description = "Their name") String name,
             @Schema(description = "Their unit") Long unitId,
             @Schema(description = "How many they referred") Long referrals) {
 
-        public static final JsonCodec<ReferralNode> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, ReferralNode value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("id");
-                Codecs.LONG.write(out, value.id);
-                out.name("name");
-                Codecs.STRING.write(out, value.name);
-                out.name("unitId");
-                Codecs.LONG.write(out, value.unitId);
-                out.name("referrals");
-                Codecs.LONG.write(out, value.referrals);
-                out.endObject();
-            }
-
-            @Override
-            public ReferralNode read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Long id = null;
-                String name = null;
-                Long unitId = null;
-                Long referrals = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "id" -> id = Codecs.LONG.read(in);
-                    case "name" -> name = Codecs.STRING.read(in);
-                    case "unitId" -> unitId = Codecs.LONG.read(in);
-                    case "referrals" -> referrals = Codecs.LONG.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new ReferralNode(id, name, unitId, referrals);
-            }
-        };
+        public static final JsonCodec<ReferralNode> CODEC = ReferralsGetReferralNodeCodec.INSTANCE;
     }
 
     /**
@@ -197,44 +111,12 @@ public final class ReferralsGet implements ApiAction<ReferralsGet.Outcome> {
      * @param target who was referred
      */
     @Schema(description = "Who referred whom")
+    @JsonRecord
     public record Link(
             @Schema(description = "Who referred") Long source,
             @Schema(description = "Who was referred") Long target) {
 
-        public static final JsonCodec<Link> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, Link value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("source");
-                Codecs.LONG.write(out, value.source);
-                out.name("target");
-                Codecs.LONG.write(out, value.target);
-                out.endObject();
-            }
-
-            @Override
-            public Link read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Long source = null;
-                Long target = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "source" -> source = Codecs.LONG.read(in);
-                    case "target" -> target = Codecs.LONG.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new Link(source, target);
-            }
-        };
+        public static final JsonCodec<Link> CODEC = ReferralsGetLinkCodec.INSTANCE;
     }
 
     /** {@code GET /reports/referrals}. */

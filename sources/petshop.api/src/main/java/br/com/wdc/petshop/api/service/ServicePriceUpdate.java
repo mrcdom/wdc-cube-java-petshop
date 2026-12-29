@@ -11,11 +11,9 @@ import br.com.wdc.framework.api.Api;
 import br.com.wdc.framework.api.ApiAction;
 import br.com.wdc.framework.api.ApiReply;
 import br.com.wdc.framework.api.ApiTiming;
-import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.JsonCodec;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
+import br.com.wdc.framework.api.JsonRecord;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServicePrices;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServiceRow;
 import br.com.wdc.petshop.api.user.UserStructs.Profile;
@@ -69,39 +67,11 @@ public final class ServicePriceUpdate implements ApiAction<ServicePriceUpdate.Ou
      * @param services each service's prices
      */
     @Schema(description = "The prices a price table saves")
+    @JsonRecord
     public record PriceTable(
             @Schema(description = "Each service's prices") List<ServicePrices> services) {
 
-        public static final JsonCodec<PriceTable> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, PriceTable value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("services");
-                Codecs.listOf(ServicePrices.CODEC).write(out, value.services);
-                out.endObject();
-            }
-
-            @Override
-            public PriceTable read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                List<ServicePrices> services = List.of();
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "services" -> services = Codecs.listOf(ServicePrices.CODEC).read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new PriceTable(services);
-            }
-        };
+        public static final JsonCodec<PriceTable> CODEC = ServicePriceUpdatePriceTableCodec.INSTANCE;
     }
 
     /** {@code PATCH /services/prices}. */

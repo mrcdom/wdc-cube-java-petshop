@@ -6,9 +6,8 @@ import java.util.Set;
 import br.com.wdc.framework.api.ApiError;
 import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.JsonCodec;
+import br.com.wdc.framework.api.JsonRecord;
 import br.com.wdc.framework.api.ParamType;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -147,6 +146,7 @@ public final class SupplierStructs {
      * @param openOrders how many of its purchase orders are not received
      */
     @Schema(description = "A supplier, with its product and open order counts")
+    @JsonRecord
     public record SupplierRow(
             @Schema(description = "The supplier's key") Long id,
             @Schema(description = "The name") String name,
@@ -156,60 +156,7 @@ public final class SupplierStructs {
             @Schema(description = "How many products it supplies") Integer productCount,
             @Schema(description = "How many of its purchase orders are not received") Integer openOrders) {
 
-        public static final JsonCodec<SupplierRow> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, SupplierRow value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("id");
-                Codecs.LONG.write(out, value.id);
-                out.name("name");
-                Codecs.STRING.write(out, value.name);
-                out.name("cnpj");
-                Codecs.STRING.write(out, value.cnpj);
-                out.name("contacts");
-                Codecs.listOf(Contact.CODEC).write(out, value.contacts);
-                out.name("leadDays");
-                Codecs.INT.write(out, value.leadDays);
-                out.name("productCount");
-                Codecs.INT.write(out, value.productCount);
-                out.name("openOrders");
-                Codecs.INT.write(out, value.openOrders);
-                out.endObject();
-            }
-
-            @Override
-            public SupplierRow read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Long id = null;
-                String name = null;
-                String cnpj = null;
-                List<Contact> contacts = List.of();
-                Integer leadDays = null;
-                Integer productCount = null;
-                Integer openOrders = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "id" -> id = Codecs.LONG.read(in);
-                    case "name" -> name = Codecs.STRING.read(in);
-                    case "cnpj" -> cnpj = Codecs.STRING.read(in);
-                    case "contacts" -> contacts = Codecs.listOf(Contact.CODEC).read(in);
-                    case "leadDays" -> leadDays = Codecs.INT.read(in);
-                    case "productCount" -> productCount = Codecs.INT.read(in);
-                    case "openOrders" -> openOrders = Codecs.INT.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new SupplierRow(id, name, cnpj, contacts, leadDays, productCount, openOrders);
-            }
-        };
+        public static final JsonCodec<SupplierRow> CODEC = SupplierStructsSupplierRowCodec.INSTANCE;
     }
 
     /**
@@ -220,49 +167,13 @@ public final class SupplierStructs {
      * @param email the e-mail; empty when none
      */
     @Schema(description = "A contact at a supplier")
+    @JsonRecord
     public record Contact(
             @Schema(description = "The name, 1 to 60 letters") String name,
             @Schema(description = "The phone, digits only; empty when none") String phone,
             @Schema(description = "The e-mail; empty when none") String email) {
 
-        public static final JsonCodec<Contact> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, Contact value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("name");
-                Codecs.STRING.write(out, value.name);
-                out.name("phone");
-                Codecs.STRING.write(out, value.phone);
-                out.name("email");
-                Codecs.STRING.write(out, value.email);
-                out.endObject();
-            }
-
-            @Override
-            public Contact read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                String name = null;
-                String phone = null;
-                String email = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "name" -> name = Codecs.STRING.read(in);
-                    case "phone" -> phone = Codecs.STRING.read(in);
-                    case "email" -> email = Codecs.STRING.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new Contact(name, phone, email);
-            }
-        };
+        public static final JsonCodec<Contact> CODEC = SupplierStructsContactCodec.INSTANCE;
     }
 
     /**
@@ -274,54 +185,14 @@ public final class SupplierStructs {
      * @param leadDays its lead time, 0 to 120 days
      */
     @Schema(description = "What a supplier's registration writes: every field")
+    @JsonRecord
     public record SupplierFields(
             @Schema(description = "The name, 1 to 80 letters") String name,
             @Schema(description = "The CNPJ, with or without its punctuation") String cnpj,
             @Schema(description = "Its contacts") List<Contact> contacts,
             @Schema(description = "Its lead time, 0 to 120 days") Integer leadDays) {
 
-        public static final JsonCodec<SupplierFields> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, SupplierFields value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("name");
-                Codecs.STRING.write(out, value.name);
-                out.name("cnpj");
-                Codecs.STRING.write(out, value.cnpj);
-                out.name("contacts");
-                Codecs.listOf(Contact.CODEC).write(out, value.contacts);
-                out.name("leadDays");
-                Codecs.INT.write(out, value.leadDays);
-                out.endObject();
-            }
-
-            @Override
-            public SupplierFields read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                String name = null;
-                String cnpj = null;
-                List<Contact> contacts = List.of();
-                Integer leadDays = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "name" -> name = Codecs.STRING.read(in);
-                    case "cnpj" -> cnpj = Codecs.STRING.read(in);
-                    case "contacts" -> contacts = Codecs.listOf(Contact.CODEC).read(in);
-                    case "leadDays" -> leadDays = Codecs.INT.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new SupplierFields(name, cnpj, contacts, leadDays);
-            }
-        };
+        public static final JsonCodec<SupplierFields> CODEC = SupplierStructsSupplierFieldsCodec.INSTANCE;
     }
 
     /**
@@ -336,6 +207,7 @@ public final class SupplierStructs {
      * @param createdAt when it was made, YYYY-MM-DDTHH:MM
      */
     @Schema(description = "A purchase order, with its items and total")
+    @JsonRecord
     public record OrderRow(
             @Schema(description = "The order's key") Long id,
             @Schema(description = "Its supplier") Long supplierId,
@@ -345,60 +217,7 @@ public final class SupplierStructs {
             @Schema(description = "The items' cost, in cents") Integer total,
             @Schema(description = "When it was made, YYYY-MM-DDTHH:MM") String createdAt) {
 
-        public static final JsonCodec<OrderRow> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, OrderRow value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("id");
-                Codecs.LONG.write(out, value.id);
-                out.name("supplierId");
-                Codecs.LONG.write(out, value.supplierId);
-                out.name("unitId");
-                Codecs.LONG.write(out, value.unitId);
-                out.name("status");
-                PurchaseOrderStatus.CODEC.write(out, value.status);
-                out.name("items");
-                Codecs.listOf(OrderItemRow.CODEC).write(out, value.items);
-                out.name("total");
-                Codecs.INT.write(out, value.total);
-                out.name("createdAt");
-                Codecs.STRING.write(out, value.createdAt);
-                out.endObject();
-            }
-
-            @Override
-            public OrderRow read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Long id = null;
-                Long supplierId = null;
-                Long unitId = null;
-                PurchaseOrderStatus status = null;
-                List<OrderItemRow> items = List.of();
-                Integer total = null;
-                String createdAt = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "id" -> id = Codecs.LONG.read(in);
-                    case "supplierId" -> supplierId = Codecs.LONG.read(in);
-                    case "unitId" -> unitId = Codecs.LONG.read(in);
-                    case "status" -> status = PurchaseOrderStatus.CODEC.read(in);
-                    case "items" -> items = Codecs.listOf(OrderItemRow.CODEC).read(in);
-                    case "total" -> total = Codecs.INT.read(in);
-                    case "createdAt" -> createdAt = Codecs.STRING.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new OrderRow(id, supplierId, unitId, status, items, total, createdAt);
-            }
-        };
+        public static final JsonCodec<OrderRow> CODEC = SupplierStructsOrderRowCodec.INSTANCE;
     }
 
     /**
@@ -411,6 +230,7 @@ public final class SupplierStructs {
      * @param cost its unit cost, in cents
      */
     @Schema(description = "An item of a purchase order")
+    @JsonRecord
     public record OrderItemRow(
             @Schema(description = "The product") Long productId,
             @Schema(description = "Its name, in the request's language") String productName,
@@ -418,52 +238,7 @@ public final class SupplierStructs {
             @Schema(description = "How many") Integer quantity,
             @Schema(description = "Its unit cost, in cents") Integer cost) {
 
-        public static final JsonCodec<OrderItemRow> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, OrderItemRow value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("productId");
-                Codecs.LONG.write(out, value.productId);
-                out.name("productName");
-                Codecs.STRING.write(out, value.productName);
-                out.name("sku");
-                Codecs.STRING.write(out, value.sku);
-                out.name("quantity");
-                Codecs.INT.write(out, value.quantity);
-                out.name("cost");
-                Codecs.INT.write(out, value.cost);
-                out.endObject();
-            }
-
-            @Override
-            public OrderItemRow read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Long productId = null;
-                String productName = null;
-                String sku = null;
-                Integer quantity = null;
-                Integer cost = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "productId" -> productId = Codecs.LONG.read(in);
-                    case "productName" -> productName = Codecs.STRING.read(in);
-                    case "sku" -> sku = Codecs.STRING.read(in);
-                    case "quantity" -> quantity = Codecs.INT.read(in);
-                    case "cost" -> cost = Codecs.INT.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new OrderItemRow(productId, productName, sku, quantity, cost);
-            }
-        };
+        public static final JsonCodec<OrderItemRow> CODEC = SupplierStructsOrderItemRowCodec.INSTANCE;
     }
 
     /**
@@ -474,48 +249,12 @@ public final class SupplierStructs {
      * @param cost its unit cost, in cents; null: the product's
      */
     @Schema(description = "An item an order writes")
+    @JsonRecord
     public record OrderItemFields(
             @Schema(description = "The product: one of the supplier's") Long productId,
             @Schema(description = "How many, 1 to 100,000") Integer quantity,
             @Schema(description = "Its unit cost, in cents; null: the product's") Integer cost) {
 
-        public static final JsonCodec<OrderItemFields> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, OrderItemFields value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("productId");
-                Codecs.LONG.write(out, value.productId);
-                out.name("quantity");
-                Codecs.INT.write(out, value.quantity);
-                out.name("cost");
-                Codecs.INT.write(out, value.cost);
-                out.endObject();
-            }
-
-            @Override
-            public OrderItemFields read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Long productId = null;
-                Integer quantity = null;
-                Integer cost = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "productId" -> productId = Codecs.LONG.read(in);
-                    case "quantity" -> quantity = Codecs.INT.read(in);
-                    case "cost" -> cost = Codecs.INT.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new OrderItemFields(productId, quantity, cost);
-            }
-        };
+        public static final JsonCodec<OrderItemFields> CODEC = SupplierStructsOrderItemFieldsCodec.INSTANCE;
     }
 }

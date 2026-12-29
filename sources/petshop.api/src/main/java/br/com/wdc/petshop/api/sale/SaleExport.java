@@ -9,13 +9,11 @@ import br.com.wdc.framework.api.ActionRequest;
 import br.com.wdc.framework.api.ApiAction;
 import br.com.wdc.framework.api.ApiReply;
 import br.com.wdc.framework.api.ApiTiming;
-import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.JsonCodec;
+import br.com.wdc.framework.api.JsonRecord;
 import br.com.wdc.framework.api.ParamType;
 import br.com.wdc.framework.commons.lang.SortTerm;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import br.com.wdc.petshop.api.sale.SaleStructs.PaymentMethod;
 import br.com.wdc.petshop.api.sale.SaleStructs.SalePeriod;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleSort;
@@ -182,49 +180,13 @@ public final class SaleExport implements ApiAction<SaleExport.Outcome> {
      * @param sum the paid ones' total, before the search, in cents
      */
     @Schema(description = "Every sale of a query, up to the most an export brings")
+    @JsonRecord
     public record SalesExport(
             @Schema(description = "The sales, in the order asked") List<SaleSummary> items,
             @Schema(description = "How many the query has") Integer total,
             @Schema(description = "The paid ones' total, before the search, in cents") Integer sum) {
 
-        public static final JsonCodec<SalesExport> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, SalesExport value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("items");
-                Codecs.listOf(SaleSummary.CODEC).write(out, value.items);
-                out.name("total");
-                Codecs.INT.write(out, value.total);
-                out.name("sum");
-                Codecs.INT.write(out, value.sum);
-                out.endObject();
-            }
-
-            @Override
-            public SalesExport read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                List<SaleSummary> items = List.of();
-                Integer total = null;
-                Integer sum = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "items" -> items = Codecs.listOf(SaleSummary.CODEC).read(in);
-                    case "total" -> total = Codecs.INT.read(in);
-                    case "sum" -> sum = Codecs.INT.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new SalesExport(items, total, sum);
-            }
-        };
+        public static final JsonCodec<SalesExport> CODEC = SaleExportSalesExportCodec.INSTANCE;
     }
 
     /** {@code GET /sales/export}. */

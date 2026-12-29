@@ -7,9 +7,8 @@ import java.util.Set;
 import br.com.wdc.framework.api.ApiError;
 import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.JsonCodec;
+import br.com.wdc.framework.api.JsonRecord;
 import br.com.wdc.framework.api.ParamType;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import br.com.wdc.petshop.api.pet.PetStructs.AnimalSize;
 import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -256,6 +255,7 @@ public final class SaleStructs {
      * @param methods the methods used, each once
      */
     @Schema(description = "A sale, with its seller's, customer's and unit's names")
+    @JsonRecord
     public record SaleSummary(
             @Schema(description = "The sale's key") Long id,
             @Schema(description = "Its unit") Long unitId,
@@ -271,85 +271,7 @@ public final class SaleStructs {
             @Schema(description = "Its payments, in their order") List<Payment> payments,
             @Schema(description = "The methods used, each once") List<PaymentMethod> methods) {
 
-        public static final JsonCodec<SaleSummary> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, SaleSummary value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("id");
-                Codecs.LONG.write(out, value.id);
-                out.name("unitId");
-                Codecs.LONG.write(out, value.unitId);
-                out.name("unitName");
-                Codecs.STRING.write(out, value.unitName);
-                out.name("sellerId");
-                Codecs.LONG.write(out, value.sellerId);
-                out.name("sellerName");
-                Codecs.STRING.write(out, value.sellerName);
-                out.name("customerId");
-                Codecs.LONG.write(out, value.customerId);
-                out.name("customerName");
-                Codecs.STRING.write(out, value.customerName);
-                out.name("status");
-                SaleStatus.CODEC.write(out, value.status);
-                out.name("total");
-                Codecs.INT.write(out, value.total);
-                out.name("at");
-                Codecs.STRING.write(out, value.at);
-                out.name("itemCount");
-                Codecs.INT.write(out, value.itemCount);
-                out.name("payments");
-                Codecs.listOf(Payment.CODEC).write(out, value.payments);
-                out.name("methods");
-                Codecs.listOf(PaymentMethod.CODEC).write(out, value.methods);
-                out.endObject();
-            }
-
-            @Override
-            public SaleSummary read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Long id = null;
-                Long unitId = null;
-                String unitName = null;
-                Long sellerId = null;
-                String sellerName = null;
-                Long customerId = null;
-                String customerName = null;
-                SaleStatus status = null;
-                Integer total = null;
-                String at = null;
-                Integer itemCount = null;
-                List<Payment> payments = List.of();
-                List<PaymentMethod> methods = List.of();
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "id" -> id = Codecs.LONG.read(in);
-                    case "unitId" -> unitId = Codecs.LONG.read(in);
-                    case "unitName" -> unitName = Codecs.STRING.read(in);
-                    case "sellerId" -> sellerId = Codecs.LONG.read(in);
-                    case "sellerName" -> sellerName = Codecs.STRING.read(in);
-                    case "customerId" -> customerId = Codecs.LONG.read(in);
-                    case "customerName" -> customerName = Codecs.STRING.read(in);
-                    case "status" -> status = SaleStatus.CODEC.read(in);
-                    case "total" -> total = Codecs.INT.read(in);
-                    case "at" -> at = Codecs.STRING.read(in);
-                    case "itemCount" -> itemCount = Codecs.INT.read(in);
-                    case "payments" -> payments = Codecs.listOf(Payment.CODEC).read(in);
-                    case "methods" -> methods = Codecs.listOf(PaymentMethod.CODEC).read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new SaleSummary(id, unitId, unitName, sellerId, sellerName, customerId, customerName, status,
-                        total, at, itemCount, payments, methods);
-            }
-        };
+        public static final JsonCodec<SaleSummary> CODEC = SaleStructsSaleSummaryCodec.INSTANCE;
     }
 
     /**
@@ -360,49 +282,13 @@ public final class SaleStructs {
      * @param installments in how many installments
      */
     @Schema(description = "A payment of a sale")
+    @JsonRecord
     public record Payment(
             @Schema(description = "The method") PaymentMethod method,
             @Schema(description = "The amount, in cents") Integer amount,
             @Schema(description = "In how many installments") Integer installments) {
 
-        public static final JsonCodec<Payment> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, Payment value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("method");
-                PaymentMethod.CODEC.write(out, value.method);
-                out.name("amount");
-                Codecs.INT.write(out, value.amount);
-                out.name("installments");
-                Codecs.INT.write(out, value.installments);
-                out.endObject();
-            }
-
-            @Override
-            public Payment read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                PaymentMethod method = null;
-                Integer amount = null;
-                Integer installments = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "method" -> method = PaymentMethod.CODEC.read(in);
-                    case "amount" -> amount = Codecs.INT.read(in);
-                    case "installments" -> installments = Codecs.INT.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new Payment(method, amount, installments);
-            }
-        };
+        public static final JsonCodec<Payment> CODEC = SaleStructsPaymentCodec.INSTANCE;
     }
 
     /**
@@ -412,44 +298,12 @@ public final class SaleStructs {
      * @param items its items, in their order
      */
     @Schema(description = "A sale and its items")
+    @JsonRecord
     public record SaleDetail(
             @Schema(description = "The sale") SaleSummary sale,
             @Schema(description = "Its items, in their order") List<SaleItemDetail> items) {
 
-        public static final JsonCodec<SaleDetail> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, SaleDetail value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("sale");
-                SaleSummary.CODEC.write(out, value.sale);
-                out.name("items");
-                Codecs.listOf(SaleItemDetail.CODEC).write(out, value.items);
-                out.endObject();
-            }
-
-            @Override
-            public SaleDetail read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                SaleSummary sale = null;
-                List<SaleItemDetail> items = List.of();
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "sale" -> sale = SaleSummary.CODEC.read(in);
-                    case "items" -> items = Codecs.listOf(SaleItemDetail.CODEC).read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new SaleDetail(sale, items);
-            }
-        };
+        public static final JsonCodec<SaleDetail> CODEC = SaleStructsSaleDetailCodec.INSTANCE;
     }
 
     /**
@@ -464,6 +318,7 @@ public final class SaleStructs {
      * @param subtotal price times quantity less the discount, in cents
      */
     @Schema(description = "An item of a sale")
+    @JsonRecord
     public record SaleItemDetail(
             @Schema(description = "What it is") SaleItemKind kind,
             @Schema(description = "The product or the service") Long refId,
@@ -473,60 +328,7 @@ public final class SaleStructs {
             @Schema(description = "The discount, in cents") Integer discount,
             @Schema(description = "Price times quantity less the discount, in cents") Integer subtotal) {
 
-        public static final JsonCodec<SaleItemDetail> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, SaleItemDetail value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("kind");
-                SaleItemKind.CODEC.write(out, value.kind);
-                out.name("refId");
-                Codecs.LONG.write(out, value.refId);
-                out.name("name");
-                Codecs.STRING.write(out, value.name);
-                out.name("quantity");
-                Codecs.INT.write(out, value.quantity);
-                out.name("price");
-                Codecs.INT.write(out, value.price);
-                out.name("discount");
-                Codecs.INT.write(out, value.discount);
-                out.name("subtotal");
-                Codecs.INT.write(out, value.subtotal);
-                out.endObject();
-            }
-
-            @Override
-            public SaleItemDetail read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                SaleItemKind kind = null;
-                Long refId = null;
-                String name = null;
-                Integer quantity = null;
-                Integer price = null;
-                Integer discount = null;
-                Integer subtotal = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "kind" -> kind = SaleItemKind.CODEC.read(in);
-                    case "refId" -> refId = Codecs.LONG.read(in);
-                    case "name" -> name = Codecs.STRING.read(in);
-                    case "quantity" -> quantity = Codecs.INT.read(in);
-                    case "price" -> price = Codecs.INT.read(in);
-                    case "discount" -> discount = Codecs.INT.read(in);
-                    case "subtotal" -> subtotal = Codecs.INT.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new SaleItemDetail(kind, refId, name, quantity, price, discount, subtotal);
-            }
-        };
+        public static final JsonCodec<SaleItemDetail> CODEC = SaleStructsSaleItemDetailCodec.INSTANCE;
     }
 
     /**
@@ -540,6 +342,7 @@ public final class SaleStructs {
              whose price it takes; null: the price it had at the same position, or M's
      */
     @Schema(description = "An item a draft writes: its price is the catalog's")
+    @JsonRecord
     public record SaleItemInput(
             @Schema(description = "What it is") SaleItemKind kind,
             @Schema(description = "The product or the service") Long refId,
@@ -547,51 +350,6 @@ public final class SaleStructs {
             @Schema(description = "The discount, in cents; null: none") Integer discount,
             @Schema(description = "A service's size, whose price it takes; null: the price it had at the same position, or M's") AnimalSize size) {
 
-        public static final JsonCodec<SaleItemInput> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, SaleItemInput value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("kind");
-                SaleItemKind.CODEC.write(out, value.kind);
-                out.name("refId");
-                Codecs.LONG.write(out, value.refId);
-                out.name("quantity");
-                Codecs.INT.write(out, value.quantity);
-                out.name("discount");
-                Codecs.INT.write(out, value.discount);
-                out.name("size");
-                AnimalSize.CODEC.write(out, value.size);
-                out.endObject();
-            }
-
-            @Override
-            public SaleItemInput read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                SaleItemKind kind = null;
-                Long refId = null;
-                Integer quantity = null;
-                Integer discount = null;
-                AnimalSize size = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "kind" -> kind = SaleItemKind.CODEC.read(in);
-                    case "refId" -> refId = Codecs.LONG.read(in);
-                    case "quantity" -> quantity = Codecs.INT.read(in);
-                    case "discount" -> discount = Codecs.INT.read(in);
-                    case "size" -> size = AnimalSize.CODEC.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new SaleItemInput(kind, refId, quantity, discount, size);
-            }
-        };
+        public static final JsonCodec<SaleItemInput> CODEC = SaleStructsSaleItemInputCodec.INSTANCE;
     }
 }

@@ -12,12 +12,10 @@ import br.com.wdc.framework.api.Api;
 import br.com.wdc.framework.api.ApiAction;
 import br.com.wdc.framework.api.ApiReply;
 import br.com.wdc.framework.api.ApiTiming;
-import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.JsonCodec;
+import br.com.wdc.framework.api.JsonRecord;
 import br.com.wdc.framework.api.ParamType;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import br.com.wdc.petshop.api.supplier.SupplierStructs.OrderItemFields;
 import br.com.wdc.petshop.api.supplier.SupplierStructs.OrderRow;
 import br.com.wdc.petshop.api.user.UserStructs.Profile;
@@ -84,44 +82,12 @@ public final class PurchaseOrderCreate implements ApiAction<PurchaseOrderCreate.
      * @param items its items
      */
     @Schema(description = "What a new purchase order writes")
+    @JsonRecord
     public record NewOrder(
             @Schema(description = "The unit it is for: one of the user's") Long unitId,
             @Schema(description = "Its items") List<OrderItemFields> items) {
 
-        public static final JsonCodec<NewOrder> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, NewOrder value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("unitId");
-                Codecs.LONG.write(out, value.unitId);
-                out.name("items");
-                Codecs.listOf(OrderItemFields.CODEC).write(out, value.items);
-                out.endObject();
-            }
-
-            @Override
-            public NewOrder read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Long unitId = null;
-                List<OrderItemFields> items = List.of();
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "unitId" -> unitId = Codecs.LONG.read(in);
-                    case "items" -> items = Codecs.listOf(OrderItemFields.CODEC).read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new NewOrder(unitId, items);
-            }
-        };
+        public static final JsonCodec<NewOrder> CODEC = PurchaseOrderCreateNewOrderCodec.INSTANCE;
     }
 
     /** {@code POST /suppliers/{supplierId}/purchase-orders}. */

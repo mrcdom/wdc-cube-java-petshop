@@ -4,10 +4,8 @@ import java.util.List;
 import java.util.Set;
 
 import br.com.wdc.framework.api.ApiError;
-import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.JsonCodec;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
+import br.com.wdc.framework.api.JsonRecord;
 import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -82,6 +80,7 @@ public final class UnitStructs {
      * @param holidays its holidays, YYYY-MM-DD, in order
      */
     @Schema(description = "A unit of the chain, with its hours and holidays")
+    @JsonRecord
     public record UnitDetail(
             @Schema(description = "The unit's key") Long id,
             @Schema(description = "Its name") String name,
@@ -91,60 +90,7 @@ public final class UnitStructs {
             @Schema(description = "Its hours, a weekday each from Sunday") List<DayHours> hours,
             @Schema(description = "Its holidays, YYYY-MM-DD, in order") List<String> holidays) {
 
-        public static final JsonCodec<UnitDetail> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, UnitDetail value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("id");
-                Codecs.LONG.write(out, value.id);
-                out.name("name");
-                Codecs.STRING.write(out, value.name);
-                out.name("city");
-                Codecs.STRING.write(out, value.city);
-                out.name("state");
-                Codecs.STRING.write(out, value.state);
-                out.name("monthlyGoal");
-                Codecs.LONG.write(out, value.monthlyGoal);
-                out.name("hours");
-                Codecs.listOf(DayHours.CODEC).write(out, value.hours);
-                out.name("holidays");
-                Codecs.listOf(Codecs.STRING).write(out, value.holidays);
-                out.endObject();
-            }
-
-            @Override
-            public UnitDetail read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Long id = null;
-                String name = null;
-                String city = null;
-                String state = null;
-                Long monthlyGoal = null;
-                List<DayHours> hours = List.of();
-                List<String> holidays = List.of();
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "id" -> id = Codecs.LONG.read(in);
-                    case "name" -> name = Codecs.STRING.read(in);
-                    case "city" -> city = Codecs.STRING.read(in);
-                    case "state" -> state = Codecs.STRING.read(in);
-                    case "monthlyGoal" -> monthlyGoal = Codecs.LONG.read(in);
-                    case "hours" -> hours = Codecs.listOf(DayHours.CODEC).read(in);
-                    case "holidays" -> holidays = Codecs.listOf(Codecs.STRING).read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new UnitDetail(id, name, city, state, monthlyGoal, hours, holidays);
-            }
-        };
+        public static final JsonCodec<UnitDetail> CODEC = UnitStructsUnitDetailCodec.INSTANCE;
     }
 
     /**
@@ -155,49 +101,13 @@ public final class UnitStructs {
      * @param closesAt HH:MM; null when it is closed
      */
     @Schema(description = "A weekday's hours")
+    @JsonRecord
     public record DayHours(
             @Schema(description = "0 is Sunday") Integer weekday,
             @Schema(description = "HH:MM; null when it is closed") String opensAt,
             @Schema(description = "HH:MM; null when it is closed") String closesAt) {
 
-        public static final JsonCodec<DayHours> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, DayHours value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("weekday");
-                Codecs.INT.write(out, value.weekday);
-                out.name("opensAt");
-                Codecs.STRING.write(out, value.opensAt);
-                out.name("closesAt");
-                Codecs.STRING.write(out, value.closesAt);
-                out.endObject();
-            }
-
-            @Override
-            public DayHours read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Integer weekday = null;
-                String opensAt = null;
-                String closesAt = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "weekday" -> weekday = Codecs.INT.read(in);
-                    case "opensAt" -> opensAt = Codecs.STRING.read(in);
-                    case "closesAt" -> closesAt = Codecs.STRING.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new DayHours(weekday, opensAt, closesAt);
-            }
-        };
+        public static final JsonCodec<DayHours> CODEC = UnitStructsDayHoursCodec.INSTANCE;
     }
 
     /**
@@ -209,6 +119,7 @@ public final class UnitStructs {
      * @param holidays its holidays, YYYY-MM-DD
      */
     @Schema(description = "What a unit's save writes: every field")
+    @JsonRecord
     public record UnitFields(
             @Schema(description = "Its name, 2 to 40 letters") String name,
             @Schema(description = "Its goal, in cents, not negative") Long monthlyGoal,
@@ -216,47 +127,6 @@ public final class UnitStructs {
                     List<DayHours> hours,
             @Schema(description = "Its holidays, YYYY-MM-DD") List<String> holidays) {
 
-        public static final JsonCodec<UnitFields> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, UnitFields value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("name");
-                Codecs.STRING.write(out, value.name);
-                out.name("monthlyGoal");
-                Codecs.LONG.write(out, value.monthlyGoal);
-                out.name("hours");
-                Codecs.listOf(DayHours.CODEC).write(out, value.hours);
-                out.name("holidays");
-                Codecs.listOf(Codecs.STRING).write(out, value.holidays);
-                out.endObject();
-            }
-
-            @Override
-            public UnitFields read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                String name = null;
-                Long monthlyGoal = null;
-                List<DayHours> hours = List.of();
-                List<String> holidays = List.of();
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "name" -> name = Codecs.STRING.read(in);
-                    case "monthlyGoal" -> monthlyGoal = Codecs.LONG.read(in);
-                    case "hours" -> hours = Codecs.listOf(DayHours.CODEC).read(in);
-                    case "holidays" -> holidays = Codecs.listOf(Codecs.STRING).read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new UnitFields(name, monthlyGoal, hours, holidays);
-            }
-        };
+        public static final JsonCodec<UnitFields> CODEC = UnitStructsUnitFieldsCodec.INSTANCE;
     }
 }

@@ -11,11 +11,9 @@ import br.com.wdc.framework.api.Api;
 import br.com.wdc.framework.api.ApiAction;
 import br.com.wdc.framework.api.ApiReply;
 import br.com.wdc.framework.api.ApiTiming;
-import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.JsonCodec;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
+import br.com.wdc.framework.api.JsonRecord;
 import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -71,44 +69,12 @@ public final class InventoryCreate implements ApiAction<InventoryCreate.Outcome>
      * @param counts the products counted
      */
     @Schema(description = "An inventory count of a unit")
+    @JsonRecord
     public record Inventory(
             @Schema(description = "The unit: one of the user's") Long unitId,
             @Schema(description = "The products counted") List<Count> counts) {
 
-        public static final JsonCodec<Inventory> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, Inventory value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("unitId");
-                Codecs.LONG.write(out, value.unitId);
-                out.name("counts");
-                Codecs.listOf(Count.CODEC).write(out, value.counts);
-                out.endObject();
-            }
-
-            @Override
-            public Inventory read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Long unitId = null;
-                List<Count> counts = List.of();
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "unitId" -> unitId = Codecs.LONG.read(in);
-                    case "counts" -> counts = Codecs.listOf(Count.CODEC).read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new Inventory(unitId, counts);
-            }
-        };
+        public static final JsonCodec<Inventory> CODEC = InventoryCreateInventoryCodec.INSTANCE;
     }
 
     /**
@@ -118,44 +84,12 @@ public final class InventoryCreate implements ApiAction<InventoryCreate.Outcome>
      * @param quantity how many were counted, 0 or more
      */
     @Schema(description = "A product counted")
+    @JsonRecord
     public record Count(
             @Schema(description = "The product") Long productId,
             @Schema(description = "How many were counted, 0 or more") Integer quantity) {
 
-        public static final JsonCodec<Count> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, Count value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("productId");
-                Codecs.LONG.write(out, value.productId);
-                out.name("quantity");
-                Codecs.INT.write(out, value.quantity);
-                out.endObject();
-            }
-
-            @Override
-            public Count read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Long productId = null;
-                Integer quantity = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "productId" -> productId = Codecs.LONG.read(in);
-                    case "quantity" -> quantity = Codecs.INT.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new Count(productId, quantity);
-            }
-        };
+        public static final JsonCodec<Count> CODEC = InventoryCreateCountCodec.INSTANCE;
     }
 
     /**
@@ -164,39 +98,11 @@ public final class InventoryCreate implements ApiAction<InventoryCreate.Outcome>
      * @param adjusted how many products it adjusted
      */
     @Schema(description = "What an inventory count adjusted")
+    @JsonRecord
     public record Adjusted(
             @Schema(description = "How many products it adjusted") Integer adjusted) {
 
-        public static final JsonCodec<Adjusted> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, Adjusted value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("adjusted");
-                Codecs.INT.write(out, value.adjusted);
-                out.endObject();
-            }
-
-            @Override
-            public Adjusted read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Integer adjusted = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "adjusted" -> adjusted = Codecs.INT.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new Adjusted(adjusted);
-            }
-        };
+        public static final JsonCodec<Adjusted> CODEC = InventoryCreateAdjustedCodec.INSTANCE;
     }
 
     /** {@code POST /stock/counts}. */

@@ -10,11 +10,9 @@ import br.com.wdc.framework.api.Api;
 import br.com.wdc.framework.api.ApiAction;
 import br.com.wdc.framework.api.ApiReply;
 import br.com.wdc.framework.api.ApiTiming;
-import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.JsonCodec;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
+import br.com.wdc.framework.api.JsonRecord;
 import br.com.wdc.petshop.api.cash.CashStructs.CashSummary;
 import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -68,44 +66,12 @@ public final class CashRegisterCreate implements ApiAction<CashRegisterCreate.Ou
      * @param opening the change, 0 to R$ 100,000.00, in cents
      */
     @Schema(description = "What opening a register writes")
+    @JsonRecord
     public record NewRegister(
             @Schema(description = "The unit: one of the user's") Long unitId,
             @Schema(description = "The change, 0 to R$ 100,000.00, in cents") Integer opening) {
 
-        public static final JsonCodec<NewRegister> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, NewRegister value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("unitId");
-                Codecs.LONG.write(out, value.unitId);
-                out.name("opening");
-                Codecs.INT.write(out, value.opening);
-                out.endObject();
-            }
-
-            @Override
-            public NewRegister read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Long unitId = null;
-                Integer opening = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "unitId" -> unitId = Codecs.LONG.read(in);
-                    case "opening" -> opening = Codecs.INT.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new NewRegister(unitId, opening);
-            }
-        };
+        public static final JsonCodec<NewRegister> CODEC = CashRegisterCreateNewRegisterCodec.INSTANCE;
     }
 
     /** {@code POST /cash-registers}. */

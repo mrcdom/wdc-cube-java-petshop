@@ -7,11 +7,9 @@ import br.com.wdc.framework.api.ActionRequest;
 import br.com.wdc.framework.api.ApiAction;
 import br.com.wdc.framework.api.ApiReply;
 import br.com.wdc.framework.api.ApiTiming;
-import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.JsonCodec;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
+import br.com.wdc.framework.api.JsonRecord;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
@@ -61,38 +59,10 @@ public final class PasswordRecover implements ApiAction<PasswordRecover.Outcome>
      * @param login what they sign in with
      */
     @Schema(description = "Whose password to recover")
+    @JsonRecord
     public record Request(@Schema(description = "What the user signs in with") String login) {
 
-        public static final JsonCodec<Request> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, Request value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("login");
-                Codecs.STRING.write(out, value.login);
-                out.endObject();
-            }
-
-            @Override
-            public Request read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                String login = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "login" -> login = Codecs.STRING.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new Request(login);
-            }
-        };
+        public static final JsonCodec<Request> CODEC = PasswordRecoverRequestCodec.INSTANCE;
     }
 
     /** {@code POST /session/recover}, public. */

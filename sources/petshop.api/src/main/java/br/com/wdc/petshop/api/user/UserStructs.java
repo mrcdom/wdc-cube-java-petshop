@@ -9,9 +9,8 @@ import java.util.Set;
 import br.com.wdc.framework.api.ApiError;
 import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.JsonCodec;
+import br.com.wdc.framework.api.JsonRecord;
 import br.com.wdc.framework.api.ParamType;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
@@ -143,6 +142,7 @@ public final class UserStructs {
      * @param password A new password, 6 to 64 letters; null keeps it (a new user's, the demonstration's)
      */
     @Schema(description = "What a user's save writes")
+    @JsonRecord
     public record UserFields(
             @Schema(description = "Their name, 3 to 60 letters") String name,
             @Schema(description = "What they sign in with, 3 to 20 of a-z, 0-9, . _ -: a new user's only")
@@ -152,51 +152,6 @@ public final class UserStructs {
             @Schema(description = "A new password, 6 to 64 letters; null keeps it (a new user's, the demonstration's)")
                     String password) {
 
-        public static final JsonCodec<UserFields> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, UserFields value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("name");
-                Codecs.STRING.write(out, value.name);
-                out.name("login");
-                Codecs.STRING.write(out, value.login);
-                out.name("profile");
-                Profile.CODEC.write(out, value.profile);
-                out.name("unitIds");
-                Codecs.listOf(Codecs.LONG).write(out, value.unitIds);
-                out.name("password");
-                Codecs.STRING.write(out, value.password);
-                out.endObject();
-            }
-
-            @Override
-            public UserFields read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                String name = null;
-                String login = null;
-                Profile profile = null;
-                List<Long> unitIds = List.of();
-                String password = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "name" -> name = Codecs.STRING.read(in);
-                    case "login" -> login = Codecs.STRING.read(in);
-                    case "profile" -> profile = Profile.CODEC.read(in);
-                    case "unitIds" -> unitIds = Codecs.listOf(Codecs.LONG).read(in);
-                    case "password" -> password = Codecs.STRING.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new UserFields(name, login, profile, unitIds, password);
-            }
-        };
+        public static final JsonCodec<UserFields> CODEC = UserStructsUserFieldsCodec.INSTANCE;
     }
 }

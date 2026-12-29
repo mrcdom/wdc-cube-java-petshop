@@ -8,11 +8,9 @@ import br.com.wdc.framework.api.ActionRequest;
 import br.com.wdc.framework.api.ApiAction;
 import br.com.wdc.framework.api.ApiReply;
 import br.com.wdc.framework.api.ApiTiming;
-import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.JsonCodec;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
+import br.com.wdc.framework.api.JsonRecord;
 import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -46,6 +44,7 @@ public final class UserQuery implements ApiAction<UserQuery.Outcome> {
      * @param unitIds the units they work in
      */
     @Schema(description = "A user of the staff")
+    @JsonRecord
     public record UserRow(
             @Schema(description = "The user's key") Long id,
             @Schema(description = "What they sign in with") String login,
@@ -53,52 +52,7 @@ public final class UserQuery implements ApiAction<UserQuery.Outcome> {
             @Schema(description = "What they do") Profile profile,
             @Schema(description = "The units they work in") List<Long> unitIds) {
 
-        public static final JsonCodec<UserRow> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, UserRow value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("id");
-                Codecs.LONG.write(out, value.id);
-                out.name("login");
-                Codecs.STRING.write(out, value.login);
-                out.name("name");
-                Codecs.STRING.write(out, value.name);
-                out.name("profile");
-                Profile.CODEC.write(out, value.profile);
-                out.name("unitIds");
-                Codecs.listOf(Codecs.LONG).write(out, value.unitIds);
-                out.endObject();
-            }
-
-            @Override
-            public UserRow read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Long id = null;
-                String login = null;
-                String name = null;
-                Profile profile = null;
-                List<Long> unitIds = List.of();
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "id" -> id = Codecs.LONG.read(in);
-                    case "login" -> login = Codecs.STRING.read(in);
-                    case "name" -> name = Codecs.STRING.read(in);
-                    case "profile" -> profile = Profile.CODEC.read(in);
-                    case "unitIds" -> unitIds = Codecs.listOf(Codecs.LONG).read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new UserRow(id, login, name, profile, unitIds);
-            }
-        };
+        public static final JsonCodec<UserRow> CODEC = UserQueryUserRowCodec.INSTANCE;
     }
 
     /** {@code GET /users}. */

@@ -8,11 +8,9 @@ import br.com.wdc.framework.api.ActionRequest;
 import br.com.wdc.framework.api.ApiAction;
 import br.com.wdc.framework.api.ApiReply;
 import br.com.wdc.framework.api.ApiTiming;
-import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.JsonCodec;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
+import br.com.wdc.framework.api.JsonRecord;
 import br.com.wdc.petshop.api.user.UserStructs;
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -51,6 +49,7 @@ public final class ProfileQuery implements ApiAction<ProfileQuery.Outcome> {
      * @param hue      the hue of the avatar, 0 to 359
      * @param units    the units they work in, by key
      */
+    @JsonRecord
     public record Profile(
             @Schema(description = "The user's key") Long id,
             @Schema(description = "What the user signs in with") String login,
@@ -60,62 +59,7 @@ public final class ProfileQuery implements ApiAction<ProfileQuery.Outcome> {
             @Schema(description = "The hue of the avatar, 0 to 359") Integer hue,
             @Schema(description = "The units the user works in, by key") List<UnitSummary> units) {
 
-        public static final JsonCodec<Profile> CODEC = new JsonCodec<>() {
-            private final JsonCodec<List<UnitSummary>> unitsCodec = Codecs.listOf(UnitSummary.CODEC);
-
-            @Override
-            public void write(ExtensibleObjectOutput out, Profile value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("id");
-                Codecs.LONG.write(out, value.id);
-                out.name("login");
-                Codecs.STRING.write(out, value.login);
-                out.name("name");
-                Codecs.STRING.write(out, value.name);
-                out.name("profile");
-                UserStructs.Profile.CODEC.write(out, value.profile);
-                out.name("initials");
-                Codecs.STRING.write(out, value.initials);
-                out.name("hue");
-                Codecs.INT.write(out, value.hue);
-                out.name("units");
-                this.unitsCodec.write(out, value.units);
-                out.endObject();
-            }
-
-            @Override
-            public Profile read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Long id = null;
-                String login = null;
-                String name = null;
-                UserStructs.Profile profile = null;
-                String initials = null;
-                Integer hue = null;
-                List<UnitSummary> units = List.of();
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "id" -> id = Codecs.LONG.read(in);
-                    case "login" -> login = Codecs.STRING.read(in);
-                    case "name" -> name = Codecs.STRING.read(in);
-                    case "profile" -> profile = UserStructs.Profile.CODEC.read(in);
-                    case "initials" -> initials = Codecs.STRING.read(in);
-                    case "hue" -> hue = Codecs.INT.read(in);
-                    case "units" -> units = this.unitsCodec.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new Profile(id, login, name, profile, initials, hue, units);
-            }
-        };
+        public static final JsonCodec<Profile> CODEC = ProfileQueryProfileCodec.INSTANCE;
     }
 
     /**
@@ -126,54 +70,14 @@ public final class ProfileQuery implements ApiAction<ProfileQuery.Outcome> {
      * @param city  its city
      * @param state its state's two letters
      */
+    @JsonRecord
     public record UnitSummary(
             @Schema(description = "The unit's key") Long id,
             @Schema(description = "The unit's name") String name,
             @Schema(description = "The unit's city") String city,
             @Schema(description = "The unit's state, two letters") String state) {
 
-        public static final JsonCodec<UnitSummary> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, UnitSummary value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("id");
-                Codecs.LONG.write(out, value.id);
-                out.name("name");
-                Codecs.STRING.write(out, value.name);
-                out.name("city");
-                Codecs.STRING.write(out, value.city);
-                out.name("state");
-                Codecs.STRING.write(out, value.state);
-                out.endObject();
-            }
-
-            @Override
-            public UnitSummary read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Long id = null;
-                String name = null;
-                String city = null;
-                String state = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "id" -> id = Codecs.LONG.read(in);
-                    case "name" -> name = Codecs.STRING.read(in);
-                    case "city" -> city = Codecs.STRING.read(in);
-                    case "state" -> state = Codecs.STRING.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new UnitSummary(id, name, city, state);
-            }
-        };
+        public static final JsonCodec<UnitSummary> CODEC = ProfileQueryUnitSummaryCodec.INSTANCE;
     }
 
     /** {@code GET /profile}. */

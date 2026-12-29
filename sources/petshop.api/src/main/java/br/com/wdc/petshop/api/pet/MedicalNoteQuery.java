@@ -9,12 +9,10 @@ import br.com.wdc.framework.api.ActionRequest;
 import br.com.wdc.framework.api.ApiAction;
 import br.com.wdc.framework.api.ApiReply;
 import br.com.wdc.framework.api.ApiTiming;
-import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.JsonCodec;
+import br.com.wdc.framework.api.JsonRecord;
 import br.com.wdc.framework.api.ParamType;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import br.com.wdc.petshop.api.file.FileStructs.FileSummary;
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -69,6 +67,7 @@ public final class MedicalNoteQuery implements ApiAction<MedicalNoteQuery.Outcom
      * @param attachments its attachments, in their order
      */
     @Schema(description = "A note of a pet's medical record")
+    @JsonRecord
     public record MedicalNoteRow(
             @Schema(description = "The note's key") Long id,
             @Schema(description = "The pet") Long petId,
@@ -78,60 +77,7 @@ public final class MedicalNoteQuery implements ApiAction<MedicalNoteQuery.Outcom
             @Schema(description = "The note, sanitized HTML") String html,
             @Schema(description = "Its attachments, in their order") List<FileSummary> attachments) {
 
-        public static final JsonCodec<MedicalNoteRow> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, MedicalNoteRow value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("id");
-                Codecs.LONG.write(out, value.id);
-                out.name("petId");
-                Codecs.LONG.write(out, value.petId);
-                out.name("date");
-                Codecs.STRING.write(out, value.date);
-                out.name("vetId");
-                Codecs.LONG.write(out, value.vetId);
-                out.name("vetName");
-                Codecs.STRING.write(out, value.vetName);
-                out.name("html");
-                Codecs.STRING.write(out, value.html);
-                out.name("attachments");
-                Codecs.listOf(FileSummary.CODEC).write(out, value.attachments);
-                out.endObject();
-            }
-
-            @Override
-            public MedicalNoteRow read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Long id = null;
-                Long petId = null;
-                String date = null;
-                Long vetId = null;
-                String vetName = null;
-                String html = null;
-                List<FileSummary> attachments = List.of();
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "id" -> id = Codecs.LONG.read(in);
-                    case "petId" -> petId = Codecs.LONG.read(in);
-                    case "date" -> date = Codecs.STRING.read(in);
-                    case "vetId" -> vetId = Codecs.LONG.read(in);
-                    case "vetName" -> vetName = Codecs.STRING.read(in);
-                    case "html" -> html = Codecs.STRING.read(in);
-                    case "attachments" -> attachments = Codecs.listOf(FileSummary.CODEC).read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new MedicalNoteRow(id, petId, date, vetId, vetName, html, attachments);
-            }
-        };
+        public static final JsonCodec<MedicalNoteRow> CODEC = MedicalNoteQueryMedicalNoteRowCodec.INSTANCE;
     }
 
     /** {@code GET /pets/{petId}/medical-notes}. */

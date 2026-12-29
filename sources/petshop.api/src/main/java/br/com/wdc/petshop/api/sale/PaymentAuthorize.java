@@ -12,12 +12,10 @@ import br.com.wdc.framework.api.Api;
 import br.com.wdc.framework.api.ApiAction;
 import br.com.wdc.framework.api.ApiReply;
 import br.com.wdc.framework.api.ApiTiming;
-import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.JsonCodec;
+import br.com.wdc.framework.api.JsonRecord;
 import br.com.wdc.framework.api.ParamType;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import br.com.wdc.petshop.api.sale.SaleStructs.Payment;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleDetail;
 import br.com.wdc.petshop.api.user.UserStructs.Profile;
@@ -89,39 +87,11 @@ public final class PaymentAuthorize
      * @param payments the payments: their sum is the total
      */
     @Schema(description = "What a payment writes")
+    @JsonRecord
     public record Payments(
             @Schema(description = "The payments: their sum is the total") List<Payment> payments) {
 
-        public static final JsonCodec<Payments> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, Payments value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("payments");
-                Codecs.listOf(Payment.CODEC).write(out, value.payments);
-                out.endObject();
-            }
-
-            @Override
-            public Payments read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                List<Payment> payments = List.of();
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "payments" -> payments = Codecs.listOf(Payment.CODEC).read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new Payments(payments);
-            }
-        };
+        public static final JsonCodec<Payments> CODEC = PaymentAuthorizePaymentsCodec.INSTANCE;
     }
 
     /**
@@ -130,39 +100,11 @@ public final class PaymentAuthorize
      * @param percent from 0 to 100
      */
     @Schema(description = "How far the issuer's authorization got: what the payment reports while it waits")
+    @JsonRecord
     public record Authorizing(
             @Schema(description = "From 0 to 100") Integer percent) {
 
-        public static final JsonCodec<Authorizing> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, Authorizing value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("percent");
-                Codecs.INT.write(out, value.percent);
-                out.endObject();
-            }
-
-            @Override
-            public Authorizing read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Integer percent = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "percent" -> percent = Codecs.INT.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new Authorizing(percent);
-            }
-        };
+        public static final JsonCodec<Authorizing> CODEC = PaymentAuthorizeAuthorizingCodec.INSTANCE;
     }
 
     /** {@code POST /sales/{saleId}/payments}. */

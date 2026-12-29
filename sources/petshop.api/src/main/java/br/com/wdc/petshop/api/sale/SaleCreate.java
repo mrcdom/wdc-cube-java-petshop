@@ -10,11 +10,9 @@ import br.com.wdc.framework.api.Api;
 import br.com.wdc.framework.api.ApiAction;
 import br.com.wdc.framework.api.ApiReply;
 import br.com.wdc.framework.api.ApiTiming;
-import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.JsonCodec;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
+import br.com.wdc.framework.api.JsonRecord;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleDetail;
 import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -71,44 +69,12 @@ public final class SaleCreate implements ApiAction<SaleCreate.Outcome> {
      * @param customerId its customer; null: none
      */
     @Schema(description = "What a new draft writes")
+    @JsonRecord
     public record NewSale(
             @Schema(description = "The unit it is made at: one of the user's") Long unitId,
             @Schema(description = "Its customer; null: none") Long customerId) {
 
-        public static final JsonCodec<NewSale> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, NewSale value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("unitId");
-                Codecs.LONG.write(out, value.unitId);
-                out.name("customerId");
-                Codecs.LONG.write(out, value.customerId);
-                out.endObject();
-            }
-
-            @Override
-            public NewSale read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                Long unitId = null;
-                Long customerId = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "unitId" -> unitId = Codecs.LONG.read(in);
-                    case "customerId" -> customerId = Codecs.LONG.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new NewSale(unitId, customerId);
-            }
-        };
+        public static final JsonCodec<NewSale> CODEC = SaleCreateNewSaleCodec.INSTANCE;
     }
 
     /** {@code POST /sales}. */
