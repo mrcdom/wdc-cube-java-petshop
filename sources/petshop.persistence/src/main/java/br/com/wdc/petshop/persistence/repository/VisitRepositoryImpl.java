@@ -27,7 +27,6 @@ import br.com.wdc.framework.jooq.CriterionTranslator;
 import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
 import br.com.wdc.framework.jooq.JsonQuery;
 import br.com.wdc.framework.jooq.JsonQueryBuilder;
-import br.com.wdc.framework.jooq.QueryContext;
 import br.com.wdc.petshop.domain.AnimalSize;
 import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.visit.Visit;
@@ -148,7 +147,7 @@ public class VisitRepositoryImpl extends AmbientRepositoryImpl implements VisitR
 
     public static Condition applyConditions(JsonChildQueryBuilder<?, EnVisit> cq) {
         if (cq.getCriteria() instanceof VisitCriteria criteria) {
-            return new ApplyConditions(cq.getChildTable(), cq.getCtx()).apply(criteria);
+            return new ApplyConditions(cq.getChildTable()).apply(criteria);
         }
         return DSL.noCondition();
     }
@@ -170,7 +169,7 @@ public class VisitRepositoryImpl extends AmbientRepositoryImpl implements VisitR
     public int count(VisitCriteria criteria) {
         return dsl().selectCount()
                 .from(EN_VISIT)
-                .where(new ApplyConditions(EN_VISIT, queryContext()).apply(criteria))
+                .where(new ApplyConditions(EN_VISIT).apply(criteria))
                 .fetchOne()
                 .value1();
     }
@@ -180,8 +179,8 @@ public class VisitRepositoryImpl extends AmbientRepositoryImpl implements VisitR
         var queryLimit = RowCap.queryLimit(offset, limit);
         var projection = criteria != null && criteria.projection() != null ? criteria.projection() : newProjection();
         return RowCap.fetched(limit, QUERY.withAmbient(ambient())
-                .fetchToList(projection, (t, q, ctx) -> {
-                    var step = q.where(new ApplyConditions(t, ctx).apply(criteria));
+                .fetchToList(projection, (t, q, _) -> {
+                    var step = q.where(new ApplyConditions(t).apply(criteria));
                     step.orderBy(orderingOf(t, criteria));
                     step.limit(queryLimit);
                     if (offset > 0) {
@@ -293,7 +292,7 @@ public class VisitRepositoryImpl extends AmbientRepositoryImpl implements VisitR
     public int delete(VisitCriteria criteria) {
         requireFilter("Visit", criteria);
         var dsl = dsl();
-        var where = new ApplyConditions(EN_VISIT, queryContext(dsl)).apply(criteria);
+        var where = new ApplyConditions(EN_VISIT).apply(criteria);
         var ids = DSL.select(EN_VISIT.ID)
                 .from(EN_VISIT)
                 .where(where);
@@ -408,7 +407,7 @@ public class VisitRepositoryImpl extends AmbientRepositoryImpl implements VisitR
         var rows = dsl.select(day, firstService, DSL.count()
                 .as("count"))
                 .from(t)
-                .where(new ApplyConditions(t, queryContext(dsl)).apply(criteria))
+                .where(new ApplyConditions(t).apply(criteria))
                 .groupBy(DSL.inline(1), DSL.inline(2))
                 .orderBy(DSL.inline(1)
                         .asc(),
@@ -439,7 +438,7 @@ public class VisitRepositoryImpl extends AmbientRepositoryImpl implements VisitR
                 .on(s.VISIT_ID.eq(v.ID))
                 .join(p)
                 .on(p.ID.eq(v.PET_ID))
-                .where(s.SERVICE_ID.isNotNull(), new ApplyConditions(v, queryContext(dsl)).apply(criteria))
+                .where(s.SERVICE_ID.isNotNull(), new ApplyConditions(v).apply(criteria))
                 .groupBy(v.UNIT_ID, s.SERVICE_ID, p.SIZE)
                 .orderBy(v.UNIT_ID.asc(), firstLine.asc())
                 .fetch();
@@ -462,7 +461,7 @@ public class VisitRepositoryImpl extends AmbientRepositoryImpl implements VisitR
                 .from(t)
                 .join(p)
                 .on(p.ID.eq(t.PET_ID))
-                .where(p.BREED_ID.isNotNull(), new ApplyConditions(t, queryContext(dsl)).apply(criteria))
+                .where(p.BREED_ID.isNotNull(), new ApplyConditions(t).apply(criteria))
                 .groupBy(p.BREED_ID)
                 .orderBy(p.BREED_ID.asc())
                 .fetch();
@@ -477,7 +476,7 @@ public class VisitRepositoryImpl extends AmbientRepositoryImpl implements VisitR
 
         private final EnVisit t;
 
-        ApplyConditions(EnVisit t, QueryContext ctx) {
+        ApplyConditions(EnVisit t) {
             this.t = t;
         }
 

@@ -513,7 +513,7 @@ final class SeedSchedule {
     /** The unit a professional works at on a day: those with two alternate. */
     static long workUnitOf(Staff user, LocalDate date) {
         return user.unitIds()
-                .get((int) Math.floorMod(date.toEpochDay(), user.unitIds()
+                .get(Math.floorMod(date.toEpochDay(), user.unitIds()
                         .size()));
     }
 

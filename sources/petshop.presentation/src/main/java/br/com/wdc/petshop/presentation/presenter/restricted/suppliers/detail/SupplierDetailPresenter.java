@@ -156,9 +156,10 @@ public class SupplierDetailPresenter extends AbstractCubePresenter<PetshopApplic
         }
         this.scope.contacts.set(this.scope.contacts.get()
                 .stream()
-                .map(contact -> !Objects.equals(contact.key, key) ? contact
-                        : new ContactLine(contact.key, field.equals("name") ? clean : contact.name, field.equals(
-                                "phone") ? clean : contact.phone, field.equals("email") ? clean : contact.email))
+                .map(contact -> Objects.equals(contact.key, key) ? new ContactLine(contact.key, field.equals("name")
+                        ? clean
+                        : contact.name, field.equals("phone") ? clean : contact.phone, field.equals("email") ? clean
+                                : contact.email) : contact)
                 .toList());
         changed();
     }

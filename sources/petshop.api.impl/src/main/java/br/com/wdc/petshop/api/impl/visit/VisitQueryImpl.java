@@ -8,8 +8,8 @@ import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
 import br.com.wdc.petshop.api.impl.UserUnits;
 import br.com.wdc.petshop.api.visit.VisitQuery;
-import br.com.wdc.petshop.api.visit.VisitStructs.VisitRow;
 import br.com.wdc.petshop.api.visit.VisitStructs;
+import br.com.wdc.petshop.api.visit.VisitStructs.VisitRow;
 import br.com.wdc.petshop.domain.visit.VisitCriteria;
 import br.com.wdc.petshop.domain.visit.VisitStatus;
 
@@ -25,7 +25,7 @@ public final class VisitQueryImpl implements ApiImpl<VisitQuery, List<VisitRow>>
         var unitId = UserUnits.chosen(action.unitId(), context, VisitStructs.Error.UNIT_NOT_YOURS);
         var range = AuxVisitFieldsReader.range(action.from(), action.to(), context);
         var professionalId = user.roles()
-                .contains("GROOMER") ? Long.valueOf(user.userId()) : action.professionalId();
+                .contains("GROOMER") ? user.userId() : action.professionalId();
         var criteria = new VisitCriteria().withUnitId(unitId)
                 .start()
                 .ge(range[0].atStartOfDay())

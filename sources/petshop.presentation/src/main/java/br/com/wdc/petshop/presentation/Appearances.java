@@ -89,6 +89,7 @@ public final class Appearances {
             case "family" -> fontFamily = orElse(Coded.of(FontFamily.values(), value), fontFamily);
             case "language" -> language = Language.of(value) != null ? value : null;
             default -> {
+                // a key of another version is skipped: the stored text stays readable
             }
             }
         }

@@ -2,6 +2,7 @@ package br.com.wdc.petshop.api.impl.customer;
 
 import java.time.LocalDateTime;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -11,10 +12,10 @@ import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
+import br.com.wdc.petshop.api.customer.CustomerHistoryGet;
 import br.com.wdc.petshop.api.customer.CustomerHistoryGet.CustomerHistory;
 import br.com.wdc.petshop.api.customer.CustomerHistoryGet.HistorySale;
 import br.com.wdc.petshop.api.customer.CustomerHistoryGet.HistoryVisit;
-import br.com.wdc.petshop.api.customer.CustomerHistoryGet;
 import br.com.wdc.petshop.api.customer.CustomerStructs;
 import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
@@ -146,7 +147,7 @@ public final class CustomerHistoryGetImpl implements ApiImpl<CustomerHistoryGet,
                         .withPrices(pv.singletonList(new ServicePrice().withSize(AnimalSize.M)
                                 .withCents(pv.i32), null))),
                         0, 1000)) {
-            var bySize = new HashMap<AnimalSize, Integer>();
+            var bySize = new EnumMap<AnimalSize, Integer>(AnimalSize.class);
             service.prices()
                     .forEach(price -> bySize.put(price.size(), price.cents()));
             prices.put(service.id(), bySize);

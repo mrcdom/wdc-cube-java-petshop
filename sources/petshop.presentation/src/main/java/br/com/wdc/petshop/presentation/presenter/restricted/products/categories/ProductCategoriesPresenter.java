@@ -251,6 +251,7 @@ public class ProductCategoriesPresenter extends AbstractCubePresenter<PetshopApp
             }
         }
         default -> {
+            // another kind of change asks nothing of the graph
         }
         }
     }
@@ -616,7 +617,7 @@ public class ProductCategoriesPresenter extends AbstractCubePresenter<PetshopApp
     private String placesText() {
         var out = new StringBuilder();
         this.places.forEach((id, at) -> {
-            if (out.length() > 0) {
+            if (!out.isEmpty()) {
                 out.append(';');
             }
             out.append(id)

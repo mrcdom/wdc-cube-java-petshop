@@ -177,9 +177,8 @@ public class SupplierOrderPresenter extends AbstractCubePresenter<PetshopApplica
         }
         this.scope.items.set(this.scope.items.get()
                 .stream()
-                .map(item -> !Objects.equals(item.productId, productId) ? item
-                        : new ItemLine(item.productId, item.sku, item.productName, Math.min(quantity, MAX_QUANTITY),
-                                item.cost))
+                .map(item -> Objects.equals(item.productId, productId) ? new ItemLine(item.productId, item.sku,
+                        item.productName, Math.min(quantity, MAX_QUANTITY), item.cost) : item)
                 .toList());
         this.scope.dirty.set(true);
         enable();

@@ -219,12 +219,11 @@ public class PosPresenter extends AbstractCubePresenter<PetshopApplication, PosS
         this.scope.shortcuts.set(shortcutsOf(this.services, size));
         this.scope.results.set(this.scope.results.get()
                 .stream()
-                .map(hit -> hit.kind != SaleItemKind.SERVICE ? hit
-                        : this.services.stream()
+                .map(hit -> hit.kind == SaleItemKind.SERVICE ? this.services.stream()
                                 .filter(service -> Objects.equals(service.id(), hit.refId))
                                 .findFirst()
                                 .map(service -> serviceHitOf(service, size))
-                                .orElse(hit))
+                                .orElse(hit) : hit)
                 .toList());
     }
 

@@ -216,7 +216,7 @@ public class PosCashTest {
     // :: The cash register
 
     @Test
-    public void theDay_atTheRegister_withdrawalAndClosing() throws Exception {
+    public void theDay_atTheRegister_withdrawalAndClosing() {
         signIn("elisa");
         this.app.flip("cash");
         assertSame(CashKeys.PLACE, this.app.lastPlace());

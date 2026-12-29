@@ -2,6 +2,7 @@ package br.com.wdc.petshop.tests;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
@@ -299,7 +300,7 @@ public class SupplierSaleActionsTest {
             assertFalse(LocalDate.parse(sale.at()
                     .substring(0, 10))
                     .isBefore(today.minusDays(29)));
-            assertFalse(sale.status() == SaleStatus.DRAFT);
+            assertNotSame(SaleStatus.DRAFT, sale.status());
             if (i > 0) {
                 assertTrue(month.items()
                         .get(i - 1)

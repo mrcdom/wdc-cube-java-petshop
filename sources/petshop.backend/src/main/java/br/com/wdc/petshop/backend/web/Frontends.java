@@ -51,7 +51,8 @@ public final class Frontends {
                     .toAbsolutePath()
                     .toString();
             config.staticFiles.add(files -> {
-                files.hostedPath = "/" + name;
+                // a URL path, whose separator is the slash whatever the system
+                files.hostedPath = "/" + name; // NOSONAR java:S1075
                 files.directory = folder;
                 files.location = Location.EXTERNAL;
             });

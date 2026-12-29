@@ -17,7 +17,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.function.Function;
+import java.util.function.UnaryOperator;
 
 import org.jooq.DSLContext;
 
@@ -173,7 +173,7 @@ final class SeedCatalog {
         return List.copyOf(suppliers);
     }
 
-    private static Text compose(Function<String, String> build) {
+    private static Text compose(UnaryOperator<String> build) {
         return new Text(build.apply("en"), build.apply("pt"), build.apply("it"));
     }
 

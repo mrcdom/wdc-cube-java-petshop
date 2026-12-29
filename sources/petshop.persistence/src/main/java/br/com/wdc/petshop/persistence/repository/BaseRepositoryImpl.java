@@ -8,7 +8,7 @@ import br.com.wdc.framework.domain.exception.InvalidRequestException;
 import br.com.wdc.petshop.persistence.PetshopDSLContext;
 
 /** What every repository of the pet shop shares: its jOOQ context and the guards of its writes. */
-public class BaseRepositoryImpl {
+public abstract class BaseRepositoryImpl {
 
     protected static DSLContext dsl() {
         return PetshopDSLContext.current();

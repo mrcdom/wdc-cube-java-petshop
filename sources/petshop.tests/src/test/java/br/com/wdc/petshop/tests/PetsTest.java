@@ -3,6 +3,7 @@ package br.com.wdc.petshop.tests;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
@@ -290,7 +291,7 @@ public class PetsTest {
                 .size());
         assertEquals(photos.photos.get()
                 .get(0).id, photos.mainPhotoId.get());
-        assertFalse("the header shows the photo now", portrait == petRecord.header.get().picture);
+        assertNotSame("the header shows the photo now", portrait, petRecord.header.get().picture);
 
         offTurn(() -> photos.onUpload.run(List.of(chosen("nota.pdf", "application/pdf", PetActionsTest.PNG))));
         assertEquals("apiError.file.badType", photos.error.message()

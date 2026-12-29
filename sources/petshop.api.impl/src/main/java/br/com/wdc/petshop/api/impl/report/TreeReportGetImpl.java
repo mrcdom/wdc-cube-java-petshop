@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
+import java.util.function.UnaryOperator;
 
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
@@ -244,13 +245,13 @@ public final class TreeReportGetImpl implements ApiImpl<TreeReportGet, ReportNod
     }
 
     /** The category tree: a leaf's value, or its children (its products). */
-    private static ReportNode categoryTree(AuxCategoryTree categories, Function<Long, Long> leafValue,
+    private static ReportNode categoryTree(AuxCategoryTree categories, UnaryOperator<Long> leafValue,
             Function<Long, List<ReportNode>> leafChildren) {
         return prune(node("root", ReportNodeKind.ROOT, "", 0, branch(categories, null, leafValue,
                 leafChildren, 0)));
     }
 
-    private static List<ReportNode> branch(AuxCategoryTree categories, Long parentId, Function<Long, Long> leafValue,
+    private static List<ReportNode> branch(AuxCategoryTree categories, Long parentId, UnaryOperator<Long> leafValue,
             Function<Long, List<ReportNode>> leafChildren, int depth) {
         var nodes = new ArrayList<ReportNode>();
         if (depth > 10) {

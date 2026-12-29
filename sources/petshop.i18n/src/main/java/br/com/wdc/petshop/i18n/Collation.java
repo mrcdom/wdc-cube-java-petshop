@@ -23,7 +23,7 @@ public final class Collation {
         primary.setStrength(Collator.PRIMARY);
         Comparator<String> order = (a, b) -> {
             var byLetters = compare(a, b, primary);
-            return byLetters != 0 ? byLetters : compare(a, b, collator);
+            return byLetters == 0 ? compare(a, b, collator) : byLetters;
         };
         return Comparator.nullsLast(order);
     }
@@ -72,6 +72,6 @@ public final class Collation {
             return Integer.compare(strippedA.length(), strippedB.length());
         }
         var order = strippedA.compareTo(strippedB);
-        return order != 0 ? order : Integer.compare(a.length(), b.length());
+        return order == 0 ? Integer.compare(a.length(), b.length()) : order;
     }
 }

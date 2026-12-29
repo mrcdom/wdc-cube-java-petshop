@@ -63,11 +63,15 @@ public abstract class PetRecordPresenter extends AbstractCubePresenter<PetshopAp
     protected abstract void goBack();
 
     /** The customer a new pet is registered for; {@code null}: chosen in the registration. */
+    // a hook: the mounts that read the address override it (CustomerPetPresenter)
+    @SuppressWarnings("java:S1172")
     protected Long fixedCustomerOf(CubeIntent intent) {
         return null;
     }
 
     /** Who wants to know when a pet is saved; {@code null}: no one. */
+    // a hook: the mounts that read the address override it (CustomerPetPresenter)
+    @SuppressWarnings("java:S1172")
     protected PetRecordHost hostOf(CubeIntent intent) {
         return null;
     }

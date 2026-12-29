@@ -64,14 +64,10 @@ public final class DataSourceSupport {
                 .reapTimeout(Duration.ofMinutes(10))
                 .maxLifetime(Duration.ofMinutes(config.getInt("database.pool.maxLifetimeMinutes", 30)))
                 .leakTimeout(Duration.ofSeconds(config.getInt("database.pool.leakTimeoutSeconds", 300)))
-                .exceptionSorter(new ExceptionSorter() {
-                    @Override
-                    public boolean isFatal(SQLException se) {
-                        // the connection is gone (08xxx) or the server is shutting down (57P01..57P03)
-                        var state = se.getSQLState();
-                        return state != null && (state.startsWith("08") || state.startsWith("57P0"));
-                    }
-                })
+                // the connection is gone (08xxx) or the server is shutting down (57P01..57P03)
+                .exceptionSorter((ExceptionSorter) se -> se.getSQLState() != null && (se.getSQLState()
+                        .startsWith("08") || se.getSQLState()
+                                .startsWith("57P0")))
                 .connectionFactoryConfiguration(factory);
 
         var dataSource = AgroalDataSource.from(new AgroalDataSourceConfigurationSupplier()

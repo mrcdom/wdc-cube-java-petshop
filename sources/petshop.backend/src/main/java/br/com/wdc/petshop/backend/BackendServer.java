@@ -195,9 +195,8 @@ public final class BackendServer {
     // a command's last word: any failure, an error included, is logged before the process ends with its status
     @SuppressWarnings("java:S1181")
     static boolean restoreData(AppConfig config) {
-        var cleanUp = new Defer();
-        try {
-            DataSource dataSource = DataSourceSupport.open(config, cleanUp);
+        try (var opened = new Defer()) {
+            DataSource dataSource = DataSourceSupport.open(config, opened);
             try (var connection = dataSource.getConnection()) {
                 new DBRestore().withConnection(connection)
                         .run();
@@ -206,8 +205,6 @@ public final class BackendServer {
         } catch (Exception | Error failed) {
             log.error("The data was not restored", failed);
             return false;
-        } finally {
-            cleanUp.run();
         }
     }
 

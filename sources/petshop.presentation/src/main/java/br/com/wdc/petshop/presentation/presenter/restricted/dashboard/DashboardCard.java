@@ -77,6 +77,8 @@ abstract class DashboardCard<S extends Scope> extends ChildPresenter<PetshopAppl
     protected abstract void fill(Dashboard data, Period period);
 
     /** The card of a kind. */
+    // each kind is a card over a scope of its own: no one type serves them all
+    @SuppressWarnings("java:S1452")
     static DashboardCard<?> of(DashboardCardKind id, DashboardPresenter owner) {
         return switch (id) {
         case SCHEDULE -> new Schedule(owner);

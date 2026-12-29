@@ -3,6 +3,7 @@ package br.com.wdc.petshop.tests;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertThrows;
@@ -517,9 +518,9 @@ public class PetActionsTest {
         assertTrue(one.startsWith("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 240 240\""));
         assertEquals(one, new String(actions.run(new PetImageGet().withPetId(1L))
                 .image(), StandardCharsets.UTF_8));
-        assertFalse(one.equals(new String(actions.run(new PetImageGet().withPetId(1L)
+        assertNotEquals(one, new String(actions.run(new PetImageGet().withPetId(1L)
                 .withVariant(1))
-                .image(), StandardCharsets.UTF_8)));
+                .image(), StandardCharsets.UTF_8));
         assertFails(PetStructs.Error.PET_NOT_FOUND, () -> actions.run(new PetImageGet().withPetId(999_999L)));
     }
 }
