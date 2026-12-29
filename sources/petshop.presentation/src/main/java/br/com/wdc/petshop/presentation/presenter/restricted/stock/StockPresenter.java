@@ -19,6 +19,7 @@ import br.com.wdc.petshop.api.stock.StockStructs.StockMovementKind;
 import br.com.wdc.petshop.api.stock.StockStructs.StockRow;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
+import br.com.wdc.petshop.presentation.IsoTimes;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedPresenter;
 import br.com.wdc.petshop.presentation.presenter.restricted.Section;
@@ -353,7 +354,8 @@ public class StockPresenter extends AbstractCubePresenter<PetshopApplication, St
         case VALUE -> Comparator.comparingInt(StockRow::value);
         case BATCH -> Comparator.comparing(row -> text(row.batch()), collator);
         // never expiring, last
-        case EXPIRES -> Comparator.comparing(row -> row.expires() == null ? "9999-99-99" : row.expires());
+        case EXPIRES -> Comparator.comparing(row -> IsoTimes.day(row.expires()), Comparator.nullsLast(Comparator
+                .naturalOrder()));
         };
     }
 

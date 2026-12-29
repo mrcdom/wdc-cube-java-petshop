@@ -83,9 +83,3 @@ export function formatKg(grams: number | null | undefined, signed = false): stri
   return t("pets.kg", { value: (signed ? signedKilos : kilos).format(grams / 1000) })
 }
 
-/** Today, `YYYY-MM-DD`, in the browser's time zone. */
-export function todayIso(): string {
-  const now = new Date()
-  const pad = (n: number) => String(n).padStart(2, "0")
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
-}

@@ -24,6 +24,7 @@ import br.com.wdc.petshop.api.visit.OpeningHoursQuery.OpeningDay;
 import br.com.wdc.petshop.api.visit.VisitStructs;
 import br.com.wdc.petshop.api.visit.VisitStructs.VisitRow;
 import br.com.wdc.petshop.api.visit.VisitStructs.VisitStatus;
+import br.com.wdc.petshop.presentation.IsoTimes;
 import br.com.wdc.petshop.presentation.presenter.restricted.schedule.ScheduleScope.Card;
 import br.com.wdc.petshop.presentation.presenter.restricted.schedule.ScheduleScope.Column;
 import br.com.wdc.petshop.presentation.presenter.restricted.schedule.ScheduleScope.KindOption;
@@ -37,6 +38,10 @@ import br.com.wdc.petshop.presentation.presenter.restricted.schedule.ScheduleSco
 final class ScheduleBoard {
 
     /** The grid's step, in minutes: a drop snaps to it. */
+    /** The visits in the order they start. */
+    private static final Comparator<VisitRow> BY_START = Comparator.comparing(visit -> IsoTimes.moment(visit
+            .start()));
+
     static final int SLOT_MINUTES = VisitStructs.SLOT_MINUTES;
 
     /** The profiles that are the schedule's columns. */
@@ -58,8 +63,8 @@ final class ScheduleBoard {
 
         /** The same, with a visit replaced (or added, when it falls in the days asked). */
         Loaded with(VisitRow visit) {
-            var day = LocalDate.parse(visit.start()
-                    .substring(0, 10));
+            var day = IsoTimes.moment(visit.start())
+                    .toLocalDate();
             var known = this.visits.stream()
                     .anyMatch(each -> each.id()
                             .equals(visit.id()));
@@ -99,18 +104,14 @@ final class ScheduleBoard {
                 .toList();
     }
 
-    /** Minutes from midnight. */
-    static int minuteOf(String dateTime) {
-        return Integer.parseInt(dateTime.substring(11, 13)) * 60 + Integer.parseInt(dateTime.substring(14, 16));
-    }
-
     /** A visit's end in minutes from midnight of its start's day (a boarding that crosses the day ends at 24:00). */
     static int endMinuteOf(VisitRow visit) {
-        return visit.end()
-                .substring(0, 10)
-                .equals(visit.start()
-                        .substring(0, 10)) ? minuteOf(visit.end()) : 24 * 60;
+        var end = IsoTimes.moment(visit.end());
+        return end.toLocalDate()
+                .equals(IsoTimes.moment(visit.start())
+                        .toLocalDate()) ? IsoTimes.minuteOf(end.toLocalTime()) : 24 * 60;
     }
+
 
     /**
      * The lane of each interval, and how many lanes its group takes,
@@ -204,24 +205,23 @@ final class ScheduleBoard {
                 .filter(day -> day.opensAt() != null)
                 .toList();
         var dayStart = open.stream()
-                .mapToInt(day -> minuteOf("0000-00-00T" + day.opensAt()))
+                .mapToInt(day -> IsoTimes.minuteOf(IsoTimes.time(day.opensAt())))
                 .min()
                 .orElse(8 * 60);
         var dayEnd = open.stream()
-                .mapToInt(day -> minuteOf("0000-00-00T" + day.closesAt()))
+                .mapToInt(day -> IsoTimes.minuteOf(IsoTimes.time(day.closesAt())))
                 .max()
                 .orElse(18 * 60);
-        var byStart = Comparator.comparing(VisitRow::start);
         return new Board(dayStart, dayEnd, shown.size(), loaded.visits()
                 .size() - shown.size(), List.copyOf(columns), view == ScheduleSpan.WEEK ? List.of()
                         : lodging.stream()
-                                .sorted(byStart)
+                                .sorted(BY_START)
                                 .map(cardOf)
                                 .toList(),
                 loaded.reminders()
                         .stream()
                         .filter(visit -> visit.status() == VisitStatus.SCHEDULED)
-                        .sorted(byStart)
+                        .sorted(BY_START)
                         .map(cardOf)
                         .toList());
     }
@@ -236,10 +236,10 @@ final class ScheduleBoard {
     /** A column's cards, by start, each in its lane. */
     private static List<Card> cardsOf(List<VisitRow> visits, Function<VisitRow, Card> cardOf) {
         var sorted = visits.stream()
-                .sorted(Comparator.comparing(VisitRow::start))
+                .sorted(BY_START)
                 .toList();
         var places = lanesOf(sorted.stream()
-                .map(visit -> new int[] { minuteOf(visit.start()), endMinuteOf(visit) })
+                .map(visit -> new int[] { IsoTimes.minuteOf(visit.start()), endMinuteOf(visit) })
                 .toList());
         var cards = new ArrayList<Card>();
         for (var i = 0; i < sorted.size(); i++) {
@@ -304,7 +304,7 @@ final class ScheduleBoard {
     /** A card of a visit, without its lane. */
     static Card cardOf(VisitRow visit, Download picture, boolean canMove) {
         return new Card(visit.id(), visit.petId(), visit.petName(), visit.customerName(), visit.professionalName(),
-                visit.serviceNames(), visit.start(), visit.end(), minuteOf(visit.start()), endMinuteOf(visit), 0, 1,
+                visit.serviceNames(), visit.start(), visit.end(), IsoTimes.minuteOf(visit.start()), endMinuteOf(visit), 0, 1,
                 visit.status(), visit.color(), visit.price(), visit.notes(), picture, canMove && visit.status()
                         .movable(), visit.status()
                                 .next());
@@ -315,14 +315,14 @@ final class ScheduleBoard {
      * when it would not move.
      */
     static LocalDateTime droppedStart(VisitRow visit, LocalDate day, int minute, Long professionalId) {
-        var duration = endMinuteOf(visit) - minuteOf(visit.start());
+        var duration = endMinuteOf(visit) - IsoTimes.minuteOf(visit.start());
         var snapped = Math.round(minute / (float) SLOT_MINUTES) * SLOT_MINUTES;
         var startMinute = Math.max(0, Math.min(snapped, 24 * 60 - duration));
         var start = day.atStartOfDay()
                 .plusMinutes(startMinute);
         var target = professionalId != null ? professionalId : visit.professionalId();
-        var same = start.toString()
-                .equals(visit.start()) && Objects.equals(target, visit.professionalId());
+        // as moments: the text of one may carry its seconds
+        var same = start.equals(IsoTimes.moment(visit.start())) && Objects.equals(target, visit.professionalId());
         return same ? null : start;
     }
 }

@@ -103,7 +103,7 @@ public class PetSummaryTabPresenter extends ChildPresenter<PetshopApplication, P
         s.nextVaccine.set(next == null ? null : next.name());
         s.nextDate.set(next == null ? null : next.next());
         s.overdue.set(next != null && LocalDate.parse(next.next())
-                .isBefore(LocalDate.now(this.app.clock())));
+                .isBefore(this.app.today()));
     }
 
     /** The nearest dose still to give: of each vaccine, the latest application's. */

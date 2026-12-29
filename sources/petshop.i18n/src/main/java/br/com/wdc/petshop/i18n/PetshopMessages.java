@@ -690,6 +690,7 @@ public final class PetshopMessages {
     public static final String PETS_DATA_ALLERGIES = "pets.data.allergies";
     public static final String PETS_DATA_BIRTH = "pets.data.birth";
     public static final String PETS_DATA_BIRTH_FUTURE = "pets.data.birthFuture";
+    public static final String PETS_DATA_BIRTH_INVALID = "pets.data.birthInvalid";
     public static final String PETS_DATA_BREED = "pets.data.breed";
     public static final String PETS_DATA_BREED_LOADING = "pets.data.breedLoading";
     public static final String PETS_DATA_CHOOSE = "pets.data.choose";
@@ -1400,9 +1401,6 @@ public final class PetshopMessages {
     public static final String SCHEDULE_VISIT_TITLE = "schedule.visit.title";
     public static final String SCHEDULE_VISIT_TITLE_ID = "schedule.visit.titleId";
     public static final String SCHEDULE_VISITS = "schedule.visits";
-    public static final String SCHEDULE_WEEK_OTHER = "schedule.week.other";
-    public static final String SCHEDULE_WEEK_SAME_MONTH = "schedule.week.sameMonth";
-    public static final String SCHEDULE_WEEK_SAME_YEAR = "schedule.week.sameYear";
     public static final String SECTIONS_BREEDS = "sections.breeds";
     public static final String SECTIONS_CAMPAIGNS = "sections.campaigns";
     public static final String SECTIONS_CASH = "sections.cash";
@@ -2241,8 +2239,6 @@ public final class PetshopMessages {
                 return "Appointment";
             case "schedule.visits":
                 return "{count, plural, one {# appointment} other {# appointments}}";
-            case "schedule.week.other":
-                return "{month1} {d1}, {year1} \u2013 {month2} {d2}, {year2}";
             case "services.adjust":
                 return "Adjustment (%)";
             case "services.adjustApply":
@@ -3739,8 +3735,6 @@ public final class PetshopMessages {
                 return "Schedule";
             case "schedule.visit.close":
                 return "Close";
-            case "schedule.week.sameMonth":
-                return "{month} {d1} \u2013 {d2}, {year}";
             case "sections.customers":
                 return "Owners";
             case "sections.products":
@@ -5017,6 +5011,8 @@ public final class PetshopMessages {
                 return "MM/dd/yyyy h:mm a";
             case "format.decimalSeparator":
                 return ".";
+            case "pets.data.birthInvalid":
+                return "The birth is not a valid date.";
             case "pets.list.cards":
                 return "Cards";
             case "pets.list.columns.detail":
@@ -5245,8 +5241,6 @@ public final class PetshopMessages {
                 return "Appointment #{id} does not exist.";
             case "schedule.visit.openFailed":
                 return "Could not open the appointment ({message}).";
-            case "schedule.week.sameYear":
-                return "{month1} {d1} \u2013 {month2} {d2}, {year}";
             case "sections.pets":
                 return "Pets";
             case "services.adjustInvalid":
@@ -5707,8 +5701,6 @@ public final class PetshopMessages {
                 return "Appuntamento";
             case "schedule.visits":
                 return "{count, plural, one {# appuntamento} other {# appuntamenti}}";
-            case "schedule.week.other":
-                return "{d1} {month1} {year1} \u2013 {d2} {month2} {year2}";
             case "services.adjust":
                 return "Adeguamento (%)";
             case "services.adjustApply":
@@ -7205,8 +7197,6 @@ public final class PetshopMessages {
                 return "Agenda";
             case "schedule.visit.close":
                 return "Chiudi";
-            case "schedule.week.sameMonth":
-                return "{d1} \u2013 {d2} {month} {year}";
             case "sections.customers":
                 return "Proprietari";
             case "sections.products":
@@ -8483,6 +8473,8 @@ public final class PetshopMessages {
                 return "dd/MM/yyyy HH:mm";
             case "format.decimalSeparator":
                 return ",";
+            case "pets.data.birthInvalid":
+                return "La nascita non \u00e8 una data valida.";
             case "pets.list.cards":
                 return "Schede";
             case "pets.list.columns.detail":
@@ -8711,8 +8703,6 @@ public final class PetshopMessages {
                 return "L\u2019appuntamento n. {id} non esiste.";
             case "schedule.visit.openFailed":
                 return "Impossibile aprire l\u2019appuntamento ({message}).";
-            case "schedule.week.sameYear":
-                return "{d1} {month1} \u2013 {d2} {month2} {year}";
             case "sections.pets":
                 return "Animali";
             case "services.adjustInvalid":
@@ -9173,8 +9163,6 @@ public final class PetshopMessages {
                 return "Atendimento";
             case "schedule.visits":
                 return "{count, plural, =1 {# atendimento} other {# atendimentos}}";
-            case "schedule.week.other":
-                return "{d1} de {month1} de {year1} a {d2} de {month2} de {year2}";
             case "services.adjust":
                 return "Reajuste (%)";
             case "services.adjustApply":
@@ -10671,8 +10659,6 @@ public final class PetshopMessages {
                 return "Agenda";
             case "schedule.visit.close":
                 return "Fechar";
-            case "schedule.week.sameMonth":
-                return "{d1} a {d2} de {month} de {year}";
             case "sections.customers":
                 return "Tutores";
             case "sections.products":
@@ -11949,6 +11935,8 @@ public final class PetshopMessages {
                 return "dd/MM/yyyy HH:mm";
             case "format.decimalSeparator":
                 return ",";
+            case "pets.data.birthInvalid":
+                return "O nascimento n\u00e3o \u00e9 uma data v\u00e1lida.";
             case "pets.list.cards":
                 return "Cart\u00f5es";
             case "pets.list.columns.detail":
@@ -12177,8 +12165,6 @@ public final class PetshopMessages {
                 return "O atendimento n\u00ba {id} n\u00e3o existe.";
             case "schedule.visit.openFailed":
                 return "N\u00e3o foi poss\u00edvel abrir o atendimento ({message}).";
-            case "schedule.week.sameYear":
-                return "{d1} de {month1} a {d2} de {month2} de {year}";
             case "sections.pets":
                 return "Pets";
             case "services.adjustInvalid":

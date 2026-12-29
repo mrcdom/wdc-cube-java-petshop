@@ -1,5 +1,6 @@
 // The words of the pets' codes and facts: the species, the sex, the size, the age, "dog · Labrador".
-import { formatAge, todayIso } from "@root/format"
+import { formatAge } from "@root/format"
+import { todayIso } from "@root/dates"
 import { t, type MessageKey } from "@root/i18n"
 import { AnimalSize } from "@root/generated/contract/br/com/wdc/petshop/api/pet/AnimalSize"
 

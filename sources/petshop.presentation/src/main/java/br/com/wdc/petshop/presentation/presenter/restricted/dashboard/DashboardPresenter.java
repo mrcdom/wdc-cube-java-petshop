@@ -1,6 +1,5 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.dashboard;
 
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -173,7 +172,7 @@ public class DashboardPresenter extends AbstractCubePresenter<PetshopApplication
     // :: Loading
 
     private String signature() {
-        return this.unitId + "|" + this.period.code() + "|" + LocalDate.now();
+        return this.unitId + "|" + this.period.code() + "|" + this.app.today();
     }
 
     private void reload() {

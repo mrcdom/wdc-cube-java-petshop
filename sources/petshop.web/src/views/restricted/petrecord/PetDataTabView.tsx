@@ -8,6 +8,7 @@ import { t, tm } from "@root/i18n"
 import { type Draw, drawView } from "../../draw"
 import { SIZES, sexLabel, sizeCodeLabel, sizeLabel } from "../pets/labels"
 import Sel from "./pet-record-sel"
+import { isoOf } from "@root/dates"
 
 export type PetDataTabEvents = Pick<
   PetDataTabEmitter,
@@ -29,9 +30,6 @@ const MAX_ALLERGIES = 200
 
 /** "No breed" in the breed's choices. */
 const NONE = "0"
-
-const isoOf = (date: Date) =>
-  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`
 
 export function PetDataTabScreen(props: { scope: PetDataTabState; send: PetDataTabEvents; draw: Draw }): Element {
   const s = props.scope

@@ -648,6 +648,7 @@ export type MessageKey =
   | "pets.data.allergies"
   | "pets.data.birth"
   | "pets.data.birthFuture"
+  | "pets.data.birthInvalid"
   | "pets.data.breed"
   | "pets.data.breedLoading"
   | "pets.data.choose"
@@ -1358,9 +1359,6 @@ export type MessageKey =
   | "schedule.visit.title"
   | "schedule.visit.titleId"
   | "schedule.visits"
-  | "schedule.week.other"
-  | "schedule.week.sameMonth"
-  | "schedule.week.sameYear"
   | "sections.breeds"
   | "sections.campaigns"
   | "sections.cash"
@@ -2358,6 +2356,7 @@ const TEXTS: Partial<Record<Language, Record<string, string>>> = {
     "pets.data.allergies": "Allergies and care ({count}/{max})",
     "pets.data.birth": "Birth",
     "pets.data.birthFuture": "The birth date cannot be in the future.",
+    "pets.data.birthInvalid": "The birth is not a valid date.",
     "pets.data.breed": "Breed",
     "pets.data.breedLoading": "Breed (loading…)",
     "pets.data.choose": "Choose",
@@ -3068,9 +3067,6 @@ const TEXTS: Partial<Record<Language, Record<string, string>>> = {
     "schedule.visit.title": "Appointment",
     "schedule.visit.titleId": "Appointment #{id}",
     "schedule.visits": "{count, plural, one {# appointment} other {# appointments}}",
-    "schedule.week.other": "{month1} {d1}, {year1} – {month2} {d2}, {year2}",
-    "schedule.week.sameMonth": "{month} {d1} – {d2}, {year}",
-    "schedule.week.sameYear": "{month1} {d1} – {month2} {d2}, {year}",
     "sections.breeds": "Breeds",
     "sections.campaigns": "Campaigns",
     "sections.cash": "Cash register",

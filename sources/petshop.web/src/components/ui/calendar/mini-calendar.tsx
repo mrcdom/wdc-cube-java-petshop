@@ -7,15 +7,8 @@ import { createSignal, Show, type Element } from "solid-js"
 import { Icon } from "../icon/icon"
 import { LANGUAGE, t } from "@root/i18n"
 import Sel from "@root/global-sel"
+import { dateOf, isoOf } from "@root/dates"
 
-const pad = (n: number) => String(n).padStart(2, "0")
-/** `yyyy-mm-dd` of the local date. */
-const isoOf = (date: Date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
-/** Local `Date` (noon, far from daylight-saving switches) of a `yyyy-mm-dd`. */
-const dateOf = (iso: string) => {
-  const [y, m, d] = iso.split("-").map(Number) as [number, number, number]
-  return new Date(y, m - 1, d, 12)
-}
 
 export type CalendarProps = {
   /** Picked date (`yyyy-mm-dd`); empty, none. */

@@ -1,7 +1,5 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.petrecord.tabs;
 
-import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -25,6 +23,7 @@ import br.com.wdc.petshop.api.pet.SpeciesQuery.SpeciesRow;
 import br.com.wdc.petshop.i18n.Message;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
+import br.com.wdc.petshop.presentation.IsoTimes;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.component.customerpicker.CustomerPickerPresenter;
 import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.PetRecordPresenter;
@@ -298,18 +297,17 @@ public class PetDataTabPresenter extends ChildPresenter<PetshopApplication, PetR
         s.birthError.set(birthError());
     }
 
-    /** A birth in the future, or no day. */
+    /** A birth that is no day, or in the future. */
     private Message birthError() {
         var birth = this.scope.birth.get();
         if (birth.isEmpty()) {
             return null;
         }
-        try {
-            return LocalDate.parse(birth)
-                    .isAfter(LocalDate.now(this.app.clock())) ? Messages.petsDataBirthFuture() : null;
-        } catch (DateTimeParseException wrong) {
-            return Messages.petsDataBirthFuture();
+        var day = IsoTimes.day(birth);
+        if (day == null) {
+            return Messages.petsDataBirthInvalid();
         }
+        return day.isAfter(this.app.today()) ? Messages.petsDataBirthFuture() : null;
     }
 
     // :: The breeds

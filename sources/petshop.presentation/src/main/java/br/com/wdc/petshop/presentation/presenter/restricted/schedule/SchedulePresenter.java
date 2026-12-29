@@ -96,7 +96,7 @@ public class SchedulePresenter extends AbstractCubePresenter<PetshopApplication,
             s.canFilterProfessional.set(role != Profile.GROOMER);
         }
         // today is read on every pass: after midnight, the screen follows the new day on its next trip
-        var today = LocalDate.now()
+        var today = this.app.today()
                 .toString();
         s.today.set(today);
         var date = keys.date();
@@ -134,7 +134,7 @@ public class SchedulePresenter extends AbstractCubePresenter<PetshopApplication,
     /** The day shown: a new booking's first suggestion. */
     public LocalDate shownDate() {
         var date = this.scope.date.get();
-        return date != null ? LocalDate.parse(date) : LocalDate.now();
+        return date != null ? LocalDate.parse(date) : this.app.today();
     }
 
     /** Shows a day (a booking's): the address follows when the dialog over it closes. */

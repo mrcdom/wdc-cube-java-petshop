@@ -11,22 +11,15 @@ import { ProductsCardEmitter, type ProductsCardState } from "@root/generated/con
 import { AlertsCardEmitter, type AlertsCardState } from "@root/generated/contract/presenter/restricted/dashboard/AlertsCardScope"
 import { Chart, cssVar, type ChartOption } from "@root/components/ui"
 import { formatMoney, formatNumber } from "@root/format"
-import { LANGUAGE, t } from "@root/i18n"
+import { t } from "@root/i18n"
 import { periodLabel } from "../../component/PeriodPickerView"
 import { Frame, Ring, linkAction, type FrameEvents } from "./parts"
 import Sel from "./dashboard-sel"
 import ProductsSel from "@root/views/restricted/products/products-sel"
 import { DashboardCardKind } from "@root/generated/contract/presenter/restricted/dashboard/DashboardCardKind"
 import { Period } from "@root/generated/contract/component/periodpicker/Period"
+import { dayMonth } from "@root/dates"
 
-const dayMonthFormat = new Intl.DateTimeFormat(LANGUAGE, { day: "2-digit", month: "2-digit" })
-
-/** "04/12" of a `YYYY-MM-DD`. */
-export function dayMonth(iso: string | undefined): string {
-  if (!iso) return ""
-  const [y, m, d] = iso.slice(0, 10).split("-").map(Number) as [number, number, number]
-  return dayMonthFormat.format(new Date(y, m - 1, d, 12))
-}
 
 /** A next visit's time: the hour today, the day and the hour otherwise. */
 export const whenOf = (start: string | undefined, today: string | undefined) =>

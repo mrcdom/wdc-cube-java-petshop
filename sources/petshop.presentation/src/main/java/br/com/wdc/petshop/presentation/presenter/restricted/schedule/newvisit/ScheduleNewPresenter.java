@@ -30,6 +30,7 @@ import br.com.wdc.petshop.api.visit.VisitStructs;
 import br.com.wdc.petshop.api.visit.VisitStructs.NewVisit;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
+import br.com.wdc.petshop.presentation.IsoTimes;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.component.customerpicker.CustomerPickerPresenter;
 import br.com.wdc.petshop.presentation.component.customerpicker.CustomerPickerScope.CustomerOption;
@@ -117,7 +118,7 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
         }
         this.owner = keys.owner();
         var s = this.scope;
-        var today = LocalDate.now();
+        var today = this.app.today();
         s.today.set(today.toString());
         var customer = keys.customer();
         if (!Objects.equals(customer, s.customer.get())) {
@@ -130,7 +131,8 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
         s.pet.set(customer != null ? keys.pet() : null);
         s.services.set(keys.services());
         var start = keys.start();
-        if (start != null && LocalDate.parse(start.substring(0, 10))
+        if (start != null && IsoTimes.moment(start)
+                .toLocalDate()
                 .isBefore(today)) {
             start = null;
         }
@@ -139,7 +141,9 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
         var chosen = slotOf(s.start.get(), s.professional.get());
         s.professionalName.set(chosen == null ? "" : chosen.professionalName());
         s.end.set(chosen == null ? null : chosen.end());
-        var date = start != null ? start.substring(0, 10) : keys.slotDate() != null ? keys.slotDate() : defaultDate();
+        var date = start != null ? IsoTimes.moment(start)
+                .toLocalDate()
+                .toString() : keys.slotDate() != null ? keys.slotDate() : defaultDate();
         s.date.set(LocalDate.parse(date)
                 .isBefore(today) ? today.toString() : date);
         writeServices();
@@ -175,7 +179,7 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
 
     /** The day the schedule shows, or today. */
     private String defaultDate() {
-        var today = LocalDate.now();
+        var today = this.app.today();
         var shown = this.owner == null ? today : this.owner.shownDate();
         return (shown.isBefore(today) ? today : shown).toString();
     }
@@ -264,7 +268,7 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
             return;
         }
         if (LocalDate.parse(date)
-                .isBefore(LocalDate.now())) {
+                .isBefore(this.app.today())) {
             s.slotsNote.set(Messages.scheduleNewPickFuture());
             return;
         }
@@ -330,7 +334,8 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
         }
         // whoever changed the data tells the list's owner, and the schedule shows the day booked
         if (this.owner != null) {
-            this.owner.showDay(LocalDate.parse(start.substring(0, 10)));
+            this.owner.showDay(IsoTimes.moment(start)
+                    .toLocalDate());
             this.owner.refresh();
         }
         new ScheduleKeys(this.app).flipReplacing();
@@ -445,9 +450,7 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
             if (who != null && !who.equals(slot.professionalId())) {
                 continue;
             }
-            var minute = Integer.parseInt(slot.start()
-                    .substring(11, 13)) * 60 + Integer.parseInt(slot.start()
-                            .substring(14, 16));
+            var minute = IsoTimes.minuteOf(slot.start());
             if (from != null && minute < from) {
                 continue;
             }
@@ -464,17 +467,10 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
         }
     }
 
-    /** "09:30", "0930" or "930" in minutes; {@code null} when it is no time. */
+    /** A time typed ({@link IsoTimes#typedTime}) in minutes; {@code null} when it is no time. */
     static Integer minutesOf(String text) {
-        var digits = text == null ? "" : text.replaceAll("\\D", "");
-        if (digits.length() < 3) {
-            return null;
-        }
-        var value = ("0000" + digits).substring(digits.length());
-        value = value.substring(0, 4);
-        var hours = Integer.parseInt(value.substring(0, 2));
-        var minutes = Integer.parseInt(value.substring(2));
-        return hours < 24 && minutes < 60 ? hours * 60 + minutes : null;
+        var time = IsoTimes.typedTime(text);
+        return time == null ? null : IsoTimes.minuteOf(time);
     }
 
     // :: Loading

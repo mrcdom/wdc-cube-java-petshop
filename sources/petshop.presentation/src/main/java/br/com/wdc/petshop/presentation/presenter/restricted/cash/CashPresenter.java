@@ -1,7 +1,6 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.cash;
 
 import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -19,6 +18,7 @@ import br.com.wdc.petshop.api.cash.CashStructs.CashSummary;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.i18n.TypedNumbers;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
+import br.com.wdc.petshop.presentation.IsoTimes;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedPresenter;
 import br.com.wdc.petshop.presentation.presenter.restricted.Section;
@@ -69,7 +69,7 @@ public class CashPresenter extends AbstractCubePresenter<PetshopApplication, Cas
             this.scope.canOperate.set(profile != null && CashStructs.OPERATORS.contains(profile.profile()));
         }
         // the clock read on every trip: after midnight, the next one shows the new day
-        var today = LocalDate.now();
+        var today = this.app.today();
         this.scope.today.set(today.toString());
         var date = keys.date();
         this.scope.day.set((date == null ? today : date).toString());
@@ -104,13 +104,8 @@ public class CashPresenter extends AbstractCubePresenter<PetshopApplication, Cas
     // :: Events
 
     private void onSelectDate(String text) {
-        LocalDate date;
-        try {
-            date = text == null ? null : LocalDate.parse(text);
-        } catch (DateTimeParseException wrong) {
-            return;
-        }
-        var today = LocalDate.parse(this.scope.today.get());
+        var date = IsoTimes.day(text);
+        var today = IsoTimes.day(this.scope.today.get());
         if (date == null || date.isAfter(today) || date.toString()
                 .equals(this.scope.day.get())) {
             return;

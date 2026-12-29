@@ -11,6 +11,7 @@ import { t, tm, type MessageKey } from "@root/i18n"
 import { methodLabel } from "../sales/labels"
 import { dayLabel, differenceClass, differenceLabel } from "./labels"
 import Sel from "./cash-sel"
+import { isoOf } from "@root/dates"
 
 export type CashEvents = Pick<
   CashEmitter,
@@ -19,10 +20,6 @@ export type CashEvents = Pick<
 
 const STEPS = ["open", "receive", "close"] as const
 
-function isoOf(date: Date): string {
-  const pad = (n: number) => String(n).padStart(2, "0")
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
-}
 
 const movementColumns = (): GridColumn<MovementLine>[] => [
   { id: "at", header: t("cash.col.time"), width: "80px", cell: (m) => formatDateTime(m.at).slice(-5) },

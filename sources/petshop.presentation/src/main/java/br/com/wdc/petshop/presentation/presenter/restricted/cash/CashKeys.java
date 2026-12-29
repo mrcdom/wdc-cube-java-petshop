@@ -1,10 +1,10 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.cash;
 
 import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
 
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.CubePlace;
+import br.com.wdc.petshop.presentation.IsoTimes;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 
@@ -41,20 +41,12 @@ public class CashKeys extends RestrictedKeys {
 
     /** A day before today; {@code null}: today (the future, an edited address, counts as today). */
     public LocalDate date() {
-        var text = intent().getParameterAsString(P.DATE, null);
-        if (text == null) {
-            return null;
-        }
-        try {
-            var day = LocalDate.parse(text);
-            return day.isBefore(LocalDate.now()) ? day : null;
-        } catch (DateTimeParseException wrong) {
-            return null;
-        }
+        var day = IsoTimes.day(intent().getParameterAsString(P.DATE, null));
+        return day != null && day.isBefore(this.app.today()) ? day : null;
     }
 
     public CashKeys withDate(LocalDate date) {
-        intent().setParameter(P.DATE, date == null || !date.isBefore(LocalDate.now()) ? null : date.toString());
+        intent().setParameter(P.DATE, date == null || !date.isBefore(this.app.today()) ? null : date.toString());
         return this;
     }
 

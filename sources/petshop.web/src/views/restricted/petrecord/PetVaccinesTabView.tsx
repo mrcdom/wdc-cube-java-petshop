@@ -8,6 +8,7 @@ import { formatDate } from "@root/format"
 import { type MessageKey, segmentOf, t, tm } from "@root/i18n"
 import Sel from "./pet-record-sel"
 import { VaccineStatus } from "@root/generated/contract/presenter/restricted/petrecord/tabs/VaccineStatus"
+import { isoOf } from "@root/dates"
 
 export type PetVaccinesTabEvents = Pick<
   PetVaccinesTabEmitter,
@@ -33,9 +34,6 @@ export function statusLabel(row: VaccineLine): string {
   const status = t(`pets.vaccines.status.${segmentOf(row.status ?? VaccineStatus.NO_BOOSTER)}` as MessageKey)
   return row.next ? t("pets.vaccines.statusAt", { status, date: formatDate(row.next) }) : status
 }
-
-const isoOf = (date: Date) =>
-  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`
 
 export function PetVaccinesTabScreen(props: { scope: PetVaccinesTabState; send: PetVaccinesTabEvents }): Element {
   const s = props.scope

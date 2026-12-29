@@ -1,11 +1,10 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.schedule;
 
-import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
 
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.CubePlace;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServiceCategory;
+import br.com.wdc.petshop.presentation.IsoTimes;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 
@@ -96,14 +95,7 @@ public class ScheduleKeys extends RestrictedKeys {
 
     /** A day, YYYY-MM-DD; {@code null} when it is none. */
     public static String dayOf(String text) {
-        if (text == null || text.isEmpty()) {
-            return null;
-        }
-        try {
-            return LocalDate.parse(text)
-                    .toString();
-        } catch (DateTimeParseException wrong) {
-            return null;
-        }
+        var day = IsoTimes.day(text);
+        return day == null ? null : day.toString();
     }
 }

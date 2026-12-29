@@ -7,6 +7,7 @@ import { Button, Chart, DataGrid, DateField, Icon, TextField, cssVar, type Chart
 import { formatDate, formatKg } from "@root/format"
 import { LANGUAGE, t, tm } from "@root/i18n"
 import Sel from "./pet-record-sel"
+import { dayMonthOf, isoOf } from "@root/dates"
 
 export type PetWeightTabEvents = Pick<PetWeightTabEmitter, "newDate" | "newKg" | "onAdd" | "onRemove">
 
@@ -20,9 +21,6 @@ export function weightRows(points: readonly WeightPoint[]): WeightRow[] {
     .reverse()
 }
 
-const isoOf = (date: Date) =>
-  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`
-
 export function PetWeightTabScreen(props: { scope: PetWeightTabState; send: PetWeightTabEvents }): Element {
   const s = props.scope
   const send = props.send
@@ -33,12 +31,11 @@ export function PetWeightTabScreen(props: { scope: PetWeightTabState; send: PetW
     if (!last) return t("pets.weight.currentNone")
     return last.delta === undefined ? formatKg(last.grams) : `${formatKg(last.grams)} (${formatKg(last.delta, true)})`
   }
-  const dayMonth = new Intl.DateTimeFormat(LANGUAGE, { day: "2-digit", month: "2-digit" })
   const number = new Intl.NumberFormat(LANGUAGE, { maximumFractionDigits: 3 })
   const option = (): ChartOption => ({
     grid: { left: 48, right: 24, top: 16, bottom: 32 },
     tooltip: { trigger: "axis", valueFormatter: (v: unknown) => t("pets.kg", { value: number.format(Number(v)) }) },
-    xAxis: { type: "time", axisLabel: { formatter: (v: number) => dayMonth.format(v) } },
+    xAxis: { type: "time", axisLabel: { formatter: (v: number) => dayMonthOf(v) } },
     yAxis: { type: "value", scale: true, axisLabel: { formatter: (v: number) => number.format(v) } },
     series: [
       {

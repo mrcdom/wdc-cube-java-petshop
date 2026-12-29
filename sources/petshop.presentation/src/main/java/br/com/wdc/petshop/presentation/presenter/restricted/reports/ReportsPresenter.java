@@ -1,6 +1,5 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.reports;
 
-import java.time.LocalDate;
 
 import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
@@ -96,7 +95,7 @@ public class ReportsPresenter extends AbstractCubePresenter<PetshopApplication, 
             };
         }
         s.tab.set(name);
-        this.tab.applyParameters(keys, new ReportTabPresenter.TabContext(this.unitId, this.period, LocalDate.now()));
+        this.tab.applyParameters(keys, new ReportTabPresenter.TabContext(this.unitId, this.period, this.app.today()));
         s.body.set(this.tab.scope());
     }
 }

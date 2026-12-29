@@ -108,8 +108,5 @@
   "schedule.visit.timeline": "Linha do tempo",
   "schedule.visit.title": "Atendimento",
   "schedule.visit.titleId": "Atendimento nº {id}",
-  "schedule.visits": "{count, plural, =1 {# atendimento} other {# atendimentos}}",
-  "schedule.week.other": "{d1} de {month1} de {year1} a {d2} de {month2} de {year2}",
-  "schedule.week.sameMonth": "{d1} a {d2} de {month} de {year}",
-  "schedule.week.sameYear": "{d1} de {month1} a {d2} de {month2} de {year}"
+  "schedule.visits": "{count, plural, =1 {# atendimento} other {# atendimentos}}"
 }

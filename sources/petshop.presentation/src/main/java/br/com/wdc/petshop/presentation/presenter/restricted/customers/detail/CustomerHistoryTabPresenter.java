@@ -1,7 +1,6 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.customers.detail;
 
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -15,6 +14,7 @@ import br.com.wdc.petshop.api.sale.SaleStructs.SaleStatus;
 import br.com.wdc.petshop.api.visit.VisitStructs.VisitStatus;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
+import br.com.wdc.petshop.presentation.IsoTimes;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.customers.detail.CustomerHistoryTabScope.HistoryEvent;
 import br.com.wdc.petshop.presentation.presenter.restricted.customers.detail.CustomerHistoryTabScope.HistoryKind;
@@ -26,8 +26,6 @@ import br.com.wdc.petshop.presentation.presenter.restricted.customers.detail.Cus
 public class CustomerHistoryTabPresenter
         extends ChildPresenter<PetshopApplication, CustomerDetailPresenter, CustomerHistoryTabScope>
         implements CustomerTab {
-
-    private static final DateTimeFormatter MINUTE = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
 
     private final Delivery<CustomerHistory> load = this.<CustomerHistory>delivery(this::loaded, this::loadFailed)
             .complementary();
@@ -74,12 +72,11 @@ public class CustomerHistoryTabPresenter
                 .filter(sale -> sale.status() == SaleStatus.PAID)
                 .mapToInt(sale -> sale.total())
                 .sum());
-        var now = LocalDateTime.now(this.app.clock())
-                .format(MINUTE);
+        var now = LocalDateTime.now(this.app.clock());
         var done = history.visits()
                 .stream()
-                .filter(visit -> visit.status() != VisitStatus.CANCELLED && visit.start()
-                        .compareTo(now) <= 0)
+                .filter(visit -> visit.status() != VisitStatus.CANCELLED && !IsoTimes.moment(visit.start())
+                        .isAfter(now))
                 .toList();
         s.visitCount.set(done.size());
         s.lastVisit.set(done.isEmpty() ? null
@@ -107,7 +104,7 @@ public class CustomerHistoryTabPresenter
                     .methods(), null, sale.status(), sale.total()));
         }
         // stable: each list comes in its own order already
-        events.sort(Comparator.comparing((HistoryEvent event) -> event.at)
+        events.sort(Comparator.comparing((HistoryEvent event) -> IsoTimes.moment(event.at))
                 .reversed());
         return List.copyOf(events);
     }

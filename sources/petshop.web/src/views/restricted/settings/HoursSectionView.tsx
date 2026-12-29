@@ -9,16 +9,13 @@ import { t } from "@root/i18n"
 import { weekdayLabel } from "./labels"
 import { SectionFrame } from "./SectionFrame"
 import Sel from "./settings-sel"
+import { todayIso } from "@root/dates"
 
 export type HoursSectionEvents = Pick<
   HoursSectionEmitter,
   "onRetry" | "onSyncOpen" | "onSyncStart" | "onSyncEnd" | "onToggleHoliday" | "onSave"
 >
 
-/** Today, YYYY-MM-DD, by the reader's clock. */
-export function todayIso(now = new Date()): string {
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`
-}
 
 export function HoursSectionScreen(props: { scope: HoursSectionState; send: HoursSectionEvents; today?: string }): Element {
   const s = props.scope

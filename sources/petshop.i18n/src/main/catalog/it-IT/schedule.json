@@ -108,8 +108,5 @@
   "schedule.visit.timeline": "Cronologia",
   "schedule.visit.title": "Appuntamento",
   "schedule.visit.titleId": "Appuntamento n. {id}",
-  "schedule.visits": "{count, plural, one {# appuntamento} other {# appuntamenti}}",
-  "schedule.week.other": "{d1} {month1} {year1} – {d2} {month2} {year2}",
-  "schedule.week.sameMonth": "{d1} – {d2} {month} {year}",
-  "schedule.week.sameYear": "{d1} {month1} – {d2} {month2} {year}"
+  "schedule.visits": "{count, plural, one {# appuntamento} other {# appuntamenti}}"
 }

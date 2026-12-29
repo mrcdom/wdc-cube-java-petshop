@@ -12,7 +12,8 @@ import { t, tm } from "@root/i18n"
 import { type Draw, drawView } from "../../draw"
 import { kindLabel, sizeCodeLabel } from "../pets/labels"
 import { formatMinutes } from "../services/labels"
-import { isoOf, longDateLabel, rangeLabel, teamLabel } from "./labels"
+import { isoOf } from "@root/dates"
+import { longDateLabel, rangeLabel, teamLabel } from "./labels"
 import Sel from "./schedule-sel"
 
 export type ScheduleNewEvents = Pick<

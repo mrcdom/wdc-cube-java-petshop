@@ -23,9 +23,9 @@ import {
   cardStatusClass,
   pillClass,
   statusLabel,
-  weekDays,
   weekLabel,
 } from "./labels"
+import { weekDays } from "@root/dates"
 import Sel from "./schedule-sel"
 import { ScheduleSpan } from "@root/generated/contract/presenter/restricted/schedule/ScheduleSpan"
 

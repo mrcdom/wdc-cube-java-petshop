@@ -243,7 +243,7 @@ public class SalesPresenter extends AbstractCubePresenter<PetshopApplication, Sa
     }
 
     private Signature signature() {
-        return new Signature(unitId(), where(), LocalDate.now());
+        return new Signature(unitId(), where(), this.app.today());
     }
 
     private static List<SortTerm<SaleSort>> sortOf(SalesWhere where) {

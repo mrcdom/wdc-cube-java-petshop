@@ -11,7 +11,8 @@ import {
   summaryRowsOf,
 } from "@root/views/restricted/schedule/ScheduleNewView"
 import { type ScheduleVisitEvents, ScheduleVisitScreen, whenLabelOf } from "@root/views/restricted/schedule/ScheduleVisitView"
-import { addDays, statusLabel, weekDays } from "@root/views/restricted/schedule/labels"
+import { addDays, weekDays } from "@root/dates"
+import { statusLabel, weekLabel } from "@root/views/restricted/schedule/labels"
 import { formatMoney } from "@root/format"
 import { t } from "@root/i18n"
 import { button, childViews, click, draw, field, recorder, scoped, type } from "./support"
@@ -74,6 +75,10 @@ describe("the schedule", () => {
     expect(weekDays("2027-01-13")[0]).toBe("2027-01-11")
     expect(weekDays("2027-01-17")[6]).toBe("2027-01-17")
     expect(addDays("2026-12-31", 1)).toBe("2027-01-01")
+    // the week as the language writes a range: from Monday to Sunday, the year once
+    const week = weekLabel("2026-12-02")
+    expect(week).toMatch(/30\D[\s\S]*\b6\b/)
+    expect(week.match(/2026/g)).toHaveLength(1)
     expect(summaryOf(SCHEDULE)).toBe(`${t("schedule.visits", { count: "1" })} · ${t("schedule.cancelled", { count: "2" })}`)
     expect(captionOf({ closed: true })).toBe(t("schedule.closedTitle"))
     expect(captionOf({ guests: 2 })).toBe(t("schedule.guests", { count: "2" }))

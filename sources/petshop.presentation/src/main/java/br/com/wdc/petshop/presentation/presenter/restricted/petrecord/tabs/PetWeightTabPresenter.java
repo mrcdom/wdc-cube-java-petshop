@@ -2,8 +2,6 @@ package br.com.wdc.petshop.presentation.presenter.restricted.petrecord.tabs;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -18,6 +16,7 @@ import br.com.wdc.petshop.api.pet.PetUpdate;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.i18n.TypedNumbers;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
+import br.com.wdc.petshop.presentation.IsoTimes;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.PetRecordPresenter;
 import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.PetRecordTab;
@@ -38,7 +37,7 @@ public class PetWeightTabPresenter extends ChildPresenter<PetshopApplication, Pe
         super(owner, new PetWeightTabScope());
         var s = this.scope;
         s.readOnly.set(!PetStructs.WRITERS.contains(owner.profile()));
-        s.newDate.set(LocalDate.now(this.app.clock())
+        s.newDate.set(this.app.today()
                 .toString());
         s.newDate.onInput(this::onNewDate);
         s.newKg.onInput(this::onNewKg);
@@ -78,7 +77,7 @@ public class PetWeightTabPresenter extends ChildPresenter<PetshopApplication, Pe
         this.submitted = true;
         mark();
         var grams = gramsOf(s.newKg.get());
-        var date = dayOf(s.newDate.get());
+        var date = IsoTimes.day(s.newDate.get());
         if (this.pet == null || Boolean.TRUE.equals(s.readOnly.get()) || grams == null || date == null) {
             return;
         }
@@ -140,7 +139,7 @@ public class PetWeightTabPresenter extends ChildPresenter<PetshopApplication, Pe
                 .trim();
         s.kgError.set(kg.isEmpty() ? (this.submitted ? Messages.petsWeightKgRequired() : null)
                 : gramsOf(kg) == null ? Messages.petsWeightKgInvalid() : null);
-        s.dateError.set(this.submitted && dayOf(s.newDate.get()) == null ? Messages.petsWeightDateRequired() : null);
+        s.dateError.set(this.submitted && IsoTimes.day(s.newDate.get()) == null ? Messages.petsWeightDateRequired() : null);
     }
 
     /**
@@ -154,11 +153,4 @@ public class PetWeightTabPresenter extends ChildPresenter<PetshopApplication, Pe
                 .intValueExact() : null;
     }
 
-    private static LocalDate dayOf(String text) {
-        try {
-            return text == null || text.isEmpty() ? null : LocalDate.parse(text);
-        } catch (DateTimeParseException wrong) {
-            return null;
-        }
-    }
 }

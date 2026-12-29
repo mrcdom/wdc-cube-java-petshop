@@ -2,9 +2,10 @@
 import type { ChartNode } from "@root/generated/contract/presenter/restricted/reports/ChartNode"
 import { cssVar } from "@root/components/ui"
 import { formatMoney, formatNumber } from "@root/format"
-import { LANGUAGE, type MessageKey, segmentOf, t } from "@root/i18n"
+import { type MessageKey, segmentOf, t } from "@root/i18n"
 import { categoryLabel, sizeLabel } from "../services/labels"
 import { ReportNodeKind } from "@root/generated/contract/br/com/wdc/petshop/api/report/ReportNodeKind"
+import { dayMonth } from "@root/dates"
 
 /** The text of `prefix.<segment of code>`, or the code itself. */
 function wordOf(prefix: string, code: string | undefined): string {
@@ -27,14 +28,6 @@ export const count = (n: number | undefined, what: "sales" | "pets" | "referrals
 /** "18%" of a part of a total. */
 export const percent = (part: number, total: number) => (total ? `${Math.round((part / total) * 100)}%` : "0%")
 
-const dayMonthFormat = new Intl.DateTimeFormat(LANGUAGE, { day: "2-digit", month: "2-digit" })
-
-/** "04/12" of a `YYYY-MM-DD`, the language's way. */
-export function dayMonth(iso: string | undefined): string {
-  if (!iso) return ""
-  const [y, m, d] = iso.split("-").map(Number) as [number, number, number]
-  return dayMonthFormat.format(new Date(y, m - 1, d, 12))
-}
 
 /** A node's name: the root's is the tab's, a service category's and a size's are worded, a top category says its customers. */
 export function nodeName(node: ChartNode, rootName = ""): string {

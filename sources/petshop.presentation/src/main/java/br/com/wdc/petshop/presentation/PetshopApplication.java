@@ -1,5 +1,6 @@
 package br.com.wdc.petshop.presentation;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
 
@@ -181,6 +182,11 @@ public abstract class PetshopApplication extends SessionApplication {
     /** The page's language, one of the catalog's: the client's, else the catalog's default. */
     public String language() {
         return PetshopMessages.language(clientLocale().language());
+    }
+
+    /** Today, by the application's clock: the client's time zone, or the one a test fixed. */
+    public LocalDate today() {
+        return LocalDate.now(clock());
     }
 
     /** The species the pet shop has, in the page's language; none without a session (pet shop D62). */

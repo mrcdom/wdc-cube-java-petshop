@@ -108,8 +108,5 @@
   "schedule.visit.timeline": "Timeline",
   "schedule.visit.title": "Appointment",
   "schedule.visit.titleId": "Appointment #{id}",
-  "schedule.visits": "{count, plural, one {# appointment} other {# appointments}}",
-  "schedule.week.other": "{month1} {d1}, {year1} – {month2} {d2}, {year2}",
-  "schedule.week.sameMonth": "{month} {d1} – {d2}, {year}",
-  "schedule.week.sameYear": "{month1} {d1} – {month2} {d2}, {year}"
+  "schedule.visits": "{count, plural, one {# appointment} other {# appointments}}"
 }

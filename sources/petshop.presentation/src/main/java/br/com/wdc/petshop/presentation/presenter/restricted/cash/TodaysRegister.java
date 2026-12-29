@@ -1,6 +1,5 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.cash;
 
-import java.time.LocalDate;
 
 import br.com.wdc.petshop.api.cash.CashRegisterQuery;
 import br.com.wdc.petshop.api.cash.CashStructs.CashSummary;
@@ -16,7 +15,7 @@ public final class TodaysRegister {
     public static CashSummary of(PetshopApplication app, Long unitId) {
         return app.actions()
                 .run(new CashRegisterQuery().withUnitId(unitId)
-                        .withDate(LocalDate.now()
+                        .withDate(app.today()
                                 .toString()))
                 .registers()
                 .stream()

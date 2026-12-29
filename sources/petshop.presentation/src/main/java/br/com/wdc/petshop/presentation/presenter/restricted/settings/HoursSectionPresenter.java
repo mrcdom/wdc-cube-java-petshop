@@ -14,6 +14,7 @@ import br.com.wdc.petshop.api.unit.UnitStructs.UnitFields;
 import br.com.wdc.petshop.api.unit.UnitUpdate;
 import br.com.wdc.petshop.i18n.Message;
 import br.com.wdc.petshop.i18n.Messages;
+import br.com.wdc.petshop.presentation.IsoTimes;
 import br.com.wdc.petshop.presentation.presenter.restricted.settings.HoursSectionScope.DayRow;
 
 /**
@@ -24,7 +25,6 @@ final class HoursSectionPresenter extends SettingsSectionPresenter<HoursSectionS
 
     private static final String TIME = "([01]\\d|2[0-3]):[0-5]\\d";
 
-    private static final String DAY = "\\d{4}-\\d{2}-\\d{2}";
 
 
     HoursSectionPresenter(SettingsPresenter owner) {
@@ -96,13 +96,15 @@ final class HoursSectionPresenter extends SettingsSectionPresenter<HoursSectionS
         }
     }
 
-    private void onToggleHoliday(String day) {
-        if (day == null || !day.matches(DAY)) {
+    private void onToggleHoliday(String text) {
+        // a real day, never 2026-13-45
+        var day = IsoTimes.day(text);
+        if (day == null) {
             return;
         }
         var holidays = new TreeSet<>(this.scope.holidays.get());
-        if (!holidays.remove(day)) {
-            holidays.add(day);
+        if (!holidays.remove(day.toString())) {
+            holidays.add(day.toString());
         }
         this.scope.holidays.set(List.copyOf(holidays));
     }

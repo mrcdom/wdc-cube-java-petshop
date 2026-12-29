@@ -3173,6 +3173,11 @@ public final class Messages {
         return Message.of(PetshopMessages.PETS_DATA_BIRTH_FUTURE);
     }
 
+    /** The birth is not a valid date. */
+    public static Message petsDataBirthInvalid() {
+        return Message.of(PetshopMessages.PETS_DATA_BIRTH_INVALID);
+    }
+
     /** Breed */
     public static Message petsDataBreed() {
         return Message.of(PetshopMessages.PETS_DATA_BREED);
@@ -6721,21 +6726,6 @@ public final class Messages {
     /** &#123;count, plural, one &#123;# appointment&#125; other &#123;# appointments&#125;&#125; */
     public static Message scheduleVisits(Number count) {
         return Message.of(PetshopMessages.SCHEDULE_VISITS, "count", Message.number(count));
-    }
-
-    /** &#123;month1&#125; &#123;d1&#125;, &#123;year1&#125; – &#123;month2&#125; &#123;d2&#125;, &#123;year2&#125; */
-    public static Message scheduleWeekOther(Object month1, Object d1, Object year1, Object month2, Object d2, Object year2) {
-        return Message.of(PetshopMessages.SCHEDULE_WEEK_OTHER, "month1", month1, "d1", d1, "year1", year1, "month2", month2, "d2", d2, "year2", year2);
-    }
-
-    /** &#123;month&#125; &#123;d1&#125; – &#123;d2&#125;, &#123;year&#125; */
-    public static Message scheduleWeekSameMonth(Object month, Object d1, Object d2, Object year) {
-        return Message.of(PetshopMessages.SCHEDULE_WEEK_SAME_MONTH, "month", month, "d1", d1, "d2", d2, "year", year);
-    }
-
-    /** &#123;month1&#125; &#123;d1&#125; – &#123;month2&#125; &#123;d2&#125;, &#123;year&#125; */
-    public static Message scheduleWeekSameYear(Object month1, Object d1, Object month2, Object d2, Object year) {
-        return Message.of(PetshopMessages.SCHEDULE_WEEK_SAME_YEAR, "month1", month1, "d1", d1, "month2", month2, "d2", d2, "year", year);
     }
 
     /** Breeds */

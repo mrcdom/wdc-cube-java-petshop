@@ -1,7 +1,6 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.petrecord.tabs;
 
 import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -19,6 +18,7 @@ import br.com.wdc.petshop.api.pet.VaccineReplace;
 import br.com.wdc.petshop.i18n.Message;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
+import br.com.wdc.petshop.presentation.IsoTimes;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.PetRecordPresenter;
 import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.PetRecordTab;
@@ -83,7 +83,7 @@ public class PetVaccinesTabPresenter
 
     private void onAdd() {
         if (!Boolean.TRUE.equals(this.scope.readOnly.get())) {
-            edit(NEW_ROW, "", LocalDate.now(this.app.clock())
+            edit(NEW_ROW, "", this.app.today()
                     .toString(), "", "");
         }
     }
@@ -118,9 +118,9 @@ public class PetVaccinesTabPresenter
         }
         // the row's fields come with this event, as typed
         var name = trimmed(s.editName.get());
-        var date = dayOf(trimmed(s.editDate.get()));
+        var date = IsoTimes.day(trimmed(s.editDate.get()));
         var nextTyped = trimmed(s.editNext.get());
-        var next = nextTyped.isEmpty() ? null : dayOf(nextTyped);
+        var next = nextTyped.isEmpty() ? null : IsoTimes.day(nextTyped);
         Message wrong = name.isEmpty() ? Messages.petsVaccinesNameRequired()
                 : date == null ? Messages.petsVaccinesDateRequired()
                         : !nextTyped.isEmpty() && (next == null || next.isBefore(date)) ? Messages.petsVaccinesNextBefore()
@@ -246,7 +246,7 @@ public class PetVaccinesTabPresenter
     }
 
     private VaccineLine line(String key, Long id, String name, String date, String batch, String next) {
-        return new VaccineLine(key, id, name, date, batch, next, statusOf(next, LocalDate.now(this.app.clock())));
+        return new VaccineLine(key, id, name, date, batch, next, statusOf(next, this.app.today()));
     }
 
     /** How the next dose stands on {@code today}. */
@@ -261,13 +261,6 @@ public class PetVaccinesTabPresenter
         return day.isAfter(today.plusDays(SOON_DAYS)) ? VaccineStatus.UP_TO_DATE : VaccineStatus.DUE_SOON;
     }
 
-    private static LocalDate dayOf(String text) {
-        try {
-            return text == null || text.isEmpty() ? null : LocalDate.parse(text);
-        } catch (DateTimeParseException wrong) {
-            return null;
-        }
-    }
 
     private static String trimmed(String text) {
         return text == null ? "" : text.trim();
