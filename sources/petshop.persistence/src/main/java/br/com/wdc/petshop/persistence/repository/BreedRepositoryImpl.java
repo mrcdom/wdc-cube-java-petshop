@@ -2,11 +2,13 @@ package br.com.wdc.petshop.persistence.repository;
 
 import static br.com.wdc.petshop.persistence.scheme.Sequences.SQ_BREED;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_BREED;
+import static br.com.wdc.petshop.persistence.scheme.Tables.EN_PET;
 
 import java.util.Arrays;
 import java.util.List;
 
 import org.jooq.Condition;
+import org.jooq.Field;
 import org.jooq.SortField;
 import org.jooq.impl.DSL;
 
@@ -48,6 +50,8 @@ public class BreedRepositoryImpl extends AmbientRepositoryImpl implements BreedR
             .addStr("group", b -> b.group(), (b, v) -> b.withGroup(v), (t, ctx) -> groupOf(t).read(ctx))
             .addStr("name",  b -> b.name(),  (b, v) -> b.withName(v),  (t, ctx) -> nameOf(t).read(ctx))
             .addEnm("size",  b -> b.size(),  (b, v) -> b.withSize(v),  AnimalSize.class, AnimalSize::valueOf, t -> t.SIZE)
+            // derived, read-only
+            .addI32("petCount", b -> b.petCount(), (b, v) -> b.withPetCount(v), t -> petCountOf(t))
             .lazy(qb -> qb
                     // its species: the key from SPECIES_ID, the rest when asked for
                     .addBeanField("species", b -> b.species(), (b, v) -> b.withSpecies(v), SpeciesRepositoryImpl.QUERY,
@@ -59,6 +63,14 @@ public class BreedRepositoryImpl extends AmbientRepositoryImpl implements BreedR
     // @formatter:on
 
     /** No ordering is provisioned: by key. */
+    /** How many pets the breed in row {@code t} has. */
+    static Field<Integer> petCountOf(EnBreed t) {
+        var p = EN_PET.as("breed_count_p");
+        return DSL.field(DSL.selectCount()
+                .from(p)
+                .where(p.BREED_ID.eq(t.ID)));
+    }
+
     public static List<SortField<?>> orderingOf(EnBreed t, Object criteria) {
         return List.of(t.ID.asc());
     }

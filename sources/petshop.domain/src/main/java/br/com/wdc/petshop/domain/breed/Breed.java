@@ -66,6 +66,18 @@ public class Breed implements KeyedEntity {
         return this;
     }
 
+    /** Derived, read-only: how many pets are of it. */
+    private Integer petCount;
+
+    public Integer petCount() {
+        return petCount;
+    }
+
+    public Breed withPetCount(Integer petCount) {
+        this.petCount = petCount;
+        return this;
+    }
+
     @Override
     public Long key() {
         return id;

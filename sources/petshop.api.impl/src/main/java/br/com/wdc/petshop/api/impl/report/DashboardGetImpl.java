@@ -2,6 +2,7 @@ package br.com.wdc.petshop.api.impl.report;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -47,6 +48,8 @@ import br.com.wdc.petshop.domain.stocklevel.StockLevelCriteria;
 import br.com.wdc.petshop.domain.stocklevel.StockLevelRepository;
 import br.com.wdc.petshop.domain.unit.Unit;
 import br.com.wdc.petshop.domain.unit.UnitCriteria;
+import br.com.wdc.petshop.domain.unit.UnitHoliday;
+import br.com.wdc.petshop.domain.unit.UnitHours;
 import br.com.wdc.petshop.domain.unit.UnitRepository;
 import br.com.wdc.petshop.domain.user.User;
 import br.com.wdc.petshop.domain.user.UserCriteria;
@@ -103,12 +106,17 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
                 count(todays, VisitStatus.CANCELLED));
 
         // the occupancy: the booked minutes over the capacity of who works at each unit today
+        // the units with their hours, in one query: their goals, and when each is open today
         var units = UnitRepository.BEAN.get()
                 .fetch(new UnitCriteria().unitId()
                         .in(scope.units())
                         .withProjection(new Unit().withId(pv.i64)
-                                .withMonthlyGoal(pv.i64)));
-        var capacity = capacityOf(scope, ambient, today);
+                                .withMonthlyGoal(pv.i64)
+                                .withHours(pv.singletonList(new UnitHours().withWeekday(pv.i32)
+                                        .withOpensAt(LocalTime.MIN)
+                                        .withClosesAt(LocalTime.MIN), null))
+                                .withHolidays(pv.singletonList(new UnitHoliday().withDay(LocalDate.MIN), null))));
+        var capacity = capacityOf(units, today);
         var booked = bookedOf(todays);
         var occupancy = capacity == 0 ? 0.0 : Math.min(1.0, booked / (double) capacity);
 
@@ -197,22 +205,28 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
                 top, campaigns, List.copyOf(next), alerts);
     }
 
-    /** The minutes the units' veterinarians and groomers work today: the open hours of each who works there today. */
-    private static long capacityOf(AuxReportScope scope, PetshopAmbient ambient, LocalDate today) {
+    /**
+     * The minutes the units' veterinarians and groomers work today: the open hours of each who works there today; the
+     * professionals of every unit in one query.
+     */
+    private static long capacityOf(List<Unit> units, LocalDate today) {
         var pv = ProjectionValues.INSTANCE;
+        var professionals = UserRepository.BEAN.get()
+                .fetch(new UserCriteria().unitId()
+                        .in(units.stream()
+                                .map(Unit::id)
+                                .toList())
+                        .profile()
+                        .in(Profile.VETERINARIAN, Profile.GROOMER)
+                        .withProjection(new User().withId(pv.i64)
+                                .withProfile(Profile.MANAGER)
+                                .withUnits(pv.singletonList(new Unit().withId(pv.i64), new UnitCriteria()))));
         long capacity = 0;
-        for (var unitId : scope.units()) {
-            var hours = AuxSlotCheck.openHours(new AuxVisitLookup(ambient).unit(unitId), today);
+        for (var unit : units) {
+            var hours = AuxSlotCheck.openHours(unit, today);
             if (hours != null) {
-                var working = UserRepository.BEAN.get()
-                        .fetch(new UserCriteria().withUnitId(unitId)
-                                .profile()
-                                .in(Profile.VETERINARIAN, Profile.GROOMER)
-                                .withProjection(new User().withId(pv.i64)
-                                        .withProfile(Profile.MANAGER)
-                                        .withUnits(pv.singletonList(new Unit().withId(pv.i64), new UnitCriteria()))))
-                        .stream()
-                        .filter(user -> AuxSlotCheck.workUnitOf(user, today) == unitId)
+                var working = professionals.stream()
+                        .filter(user -> AuxSlotCheck.workUnitOf(user, today) == unit.id())
                         .count();
                 capacity += working * (hours.closes() - hours.opens());
             }

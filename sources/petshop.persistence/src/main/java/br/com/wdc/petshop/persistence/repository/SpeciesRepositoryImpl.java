@@ -1,11 +1,14 @@
 package br.com.wdc.petshop.persistence.repository;
 
+import static br.com.wdc.petshop.persistence.scheme.Tables.EN_BREED;
+import static br.com.wdc.petshop.persistence.scheme.Tables.EN_PET;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_SPECIES;
 
 import java.util.Arrays;
 import java.util.List;
 
 import org.jooq.Condition;
+import org.jooq.Field;
 import org.jooq.SortField;
 import org.jooq.impl.DSL;
 
@@ -39,6 +42,9 @@ public class SpeciesRepositoryImpl extends AmbientRepositoryImpl implements Spec
             .setOrdering(SpeciesRepositoryImpl::orderingOf)
             .addStr("id",   s -> s.id(),   (s, v) -> s.withId(v),   t -> t.ID)
             .addStr("name", s -> s.name(), (s, v) -> s.withName(v), (t, ctx) -> nameOf(t).read(ctx))
+            // derived, read-only
+            .addI32("breedCount", s -> s.breedCount(), (s, v) -> s.withBreedCount(v), t -> breedCountOf(t))
+            .addI32("petCount", s -> s.petCount(), (s, v) -> s.withPetCount(v), t -> petCountOf(t))
             .lazy(qb -> qb
                     // its breeds, by key
                     .addBeanListField("breeds", s -> s.breeds(), (s, v) -> s.withBreeds(v), BreedRepositoryImpl.QUERY,
@@ -49,6 +55,22 @@ public class SpeciesRepositoryImpl extends AmbientRepositoryImpl implements Spec
     // @formatter:on
 
     /** No ordering is provisioned: the order they were made in. */
+    /** How many breeds the species in row {@code t} has. */
+    static Field<Integer> breedCountOf(EnSpecies t) {
+        var b = EN_BREED.as("species_count_b");
+        return DSL.field(DSL.selectCount()
+                .from(b)
+                .where(b.SPECIES_ID.eq(t.ID)));
+    }
+
+    /** How many pets the species in row {@code t} has. */
+    static Field<Integer> petCountOf(EnSpecies t) {
+        var p = EN_PET.as("species_count_p");
+        return DSL.field(DSL.selectCount()
+                .from(p)
+                .where(p.SPECIES_ID.eq(t.ID)));
+    }
+
     public static List<SortField<?>> orderingOf(EnSpecies t, Object criteria) {
         return List.of(t.POS.asc());
     }

@@ -44,6 +44,30 @@ public class Species implements KeyedEntity {
         return this;
     }
 
+    /** Derived, read-only: how many breeds it has. */
+    private Integer breedCount;
+
+    public Integer breedCount() {
+        return breedCount;
+    }
+
+    public Species withBreedCount(Integer breedCount) {
+        this.breedCount = breedCount;
+        return this;
+    }
+
+    /** Derived, read-only: how many pets are of it. */
+    private Integer petCount;
+
+    public Integer petCount() {
+        return petCount;
+    }
+
+    public Species withPetCount(Integer petCount) {
+        this.petCount = petCount;
+        return this;
+    }
+
     @Override
     public String key() {
         return id;
