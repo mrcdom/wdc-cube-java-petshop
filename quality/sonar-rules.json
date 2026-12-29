@@ -5,8 +5,46 @@
     "where it does not hold gets an exception there (@SuppressWarnings(\"java:Sxxx\") or // NOSONAR, with why)."
   ],
   "profiles": {
-    "java": { "deactivate": [], "activate": [] },
-    "ts": { "deactivate": [], "activate": [] },
-    "css": { "deactivate": [], "activate": [] }
+    "java": {
+      "deactivate": [
+        {
+          "rule": "java:S1845",
+          "why": "A constant in capitals beside an accessor of the same name (CARDS and cards(), CATEGORIES and categories()) is Java's naming, and the keys and the contracts do it by design (framework ADR 0119)."
+        },
+        {
+          "rule": "java:S2065",
+          "why": "In a scope, transient is the framework's: control state, which does not go to the view. It is no Java serialization."
+        },
+        {
+          "rule": "java:S2386",
+          "why": "The contracts' and keys' public collections (an action's ROLES, the default lists) are immutable (List.of, Profile.roles), which the rule only sees when written on the line."
+        },
+        {
+          "rule": "java:S5961",
+          "why": "A presenter's test is a scenario by design (pet shop ADR 0005): a screen's walk checks many things."
+        },
+        {
+          "rule": "java:S6218",
+          "why": "A record holding bytes is an action's answer (a file, a receipt, an image), never compared: an equals over the array would be dead code."
+        }
+      ],
+      "activate": [
+        {
+          "rule": "java:S110",
+          "params": {
+            "max": "8"
+          },
+          "why": "A place's keys extend its parent's (CLAUDE.md, who a place talks to), so their depth is the place tree's: RootKeys, RestrictedKeys, a section, its list, a dialog."
+        }
+      ]
+    },
+    "ts": {
+      "deactivate": [],
+      "activate": []
+    },
+    "css": {
+      "deactivate": [],
+      "activate": []
+    }
   }
 }
