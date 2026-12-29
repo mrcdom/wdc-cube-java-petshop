@@ -1,5 +1,6 @@
 package br.com.wdc.petshop.domain.product;
 
+import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
 import br.com.wdc.framework.domain.projection.ProjectionValues;
@@ -21,6 +22,9 @@ public interface ProductRepository extends Repository<Product, ProductCriteria, 
         DistinctValuesRepository<ProductCriteria> {
 
     AtomicReference<ProductRepository> BEAN = new AtomicReference<>();
+
+    /** How many each criteria picks, in their order, in one query: a filter panel's counts, the others' filters kept. */
+    List<Integer> countEach(List<ProductCriteria> criteria);
 
     @Override
     default Product newProjection() {

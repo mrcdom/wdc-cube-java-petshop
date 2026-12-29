@@ -200,6 +200,15 @@ public class ProductRepositoryImpl extends AmbientRepositoryImpl implements Prod
     }
 
     @Override
+    public List<Integer> countEach(List<ProductCriteria> criteria) {
+        var dsl = dsl();
+        var context = queryContext(dsl);
+        return countEach(dsl, EN_PRODUCT, criteria.stream()
+                .map(each -> new ApplyConditions(EN_PRODUCT, context).apply(each))
+                .toList());
+    }
+
+    @Override
     public int count(ProductCriteria criteria) {
         return dsl().selectCount()
                 .from(EN_PRODUCT)

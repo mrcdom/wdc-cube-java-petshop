@@ -1,6 +1,12 @@
 package br.com.wdc.petshop.persistence.repository;
 
+import java.util.ArrayList;
+import java.util.List;
+import org.jooq.Condition;
 import org.jooq.DSLContext;
+import org.jooq.SelectField;
+import org.jooq.Table;
+import org.jooq.impl.DSL;
 
 import br.com.wdc.framework.domain.criteria.Criteria;
 import br.com.wdc.framework.domain.criteria.Criterion;
@@ -16,6 +22,29 @@ public abstract class BaseRepositoryImpl {
 
     protected static DSLContext dsl() {
         return PetshopDSLContext.current();
+    }
+
+    /**
+     * How many rows of {@code table} each condition picks, in one query: a count filtered by each, over the rows any
+     * of them picks. The same numbers as one count per condition, overlapping ones included.
+     */
+    protected static List<Integer> countEach(DSLContext dsl, Table<?> table, List<Condition> conditions) {
+        if (conditions.isEmpty()) {
+            return List.of();
+        }
+        var counts = conditions.stream()
+                .<SelectField<?>>map(condition -> DSL.count()
+                        .filterWhere(condition))
+                .toList();
+        var row = dsl.select(counts)
+                .from(table)
+                .where(DSL.or(conditions))
+                .fetchOne();
+        var out = new ArrayList<Integer>(conditions.size());
+        for (var i = 0; i < conditions.size(); i++) {
+            out.add(row == null ? 0 : row.get(i, Integer.class));
+        }
+        return out;
     }
 
     /**

@@ -34,10 +34,14 @@ public final class StateReportGetImpl implements ApiImpl<StateReportGet, List<St
         Map<String, long[]> byState = new TreeMap<>();
         var customers = CustomerRepository.BEAN.get()
                 .with(scope.ambient());
-        for (var unitId : scope.units()) {
-            var count = customers.count(new CustomerCriteria().withUnitId(unitId));
-            if (count > 0) {
-                byState.computeIfAbsent(stateOf.get(unitId), _ -> new long[2])[0] += count;
+        // each unit's customers, in one query
+        var units = List.copyOf(scope.units());
+        var counts = customers.countEach(units.stream()
+                .map(unitId -> new CustomerCriteria().withUnitId(unitId))
+                .toList());
+        for (var i = 0; i < units.size(); i++) {
+            if (counts.get(i) > 0) {
+                byState.computeIfAbsent(stateOf.get(units.get(i)), _ -> new long[2])[0] += counts.get(i);
             }
         }
         for (var totals : SaleRepository.BEAN.get()

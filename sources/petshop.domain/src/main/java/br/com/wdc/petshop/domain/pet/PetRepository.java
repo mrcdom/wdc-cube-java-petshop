@@ -1,6 +1,7 @@
 package br.com.wdc.petshop.domain.pet;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
 import br.com.wdc.framework.domain.projection.ProjectionValues;
@@ -21,6 +22,9 @@ import br.com.wdc.petshop.domain.species.Species;
 public interface PetRepository extends Repository<Pet, PetCriteria, Long>, AmbientRepository<PetRepository> {
 
     AtomicReference<PetRepository> BEAN = new AtomicReference<>();
+
+    /** How many each criteria picks, in their order, in one query: a filter panel's counts, the others' filters kept. */
+    List<Integer> countEach(List<PetCriteria> criteria);
 
     /** What a read brings when the criteria does not say: the fields and the foreign keys, no lists. */
     @Override

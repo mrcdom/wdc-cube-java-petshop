@@ -194,13 +194,13 @@ public class QueriesTest {
     @Test
     public void theFacets() {
         var ana = as("ana");
-        atMost("customer facets", 999, () -> ana.run(new CustomerFacetsGet())
+        atMost("customer facets", 2, () -> ana.run(new CustomerFacetsGet())
                 .facets());
-        atMost("pet facets", 999, () -> ana.run(new PetFacetsGet())
+        atMost("pet facets", 2, () -> ana.run(new PetFacetsGet())
                 .facets());
-        atMost("product facets", 999, () -> ana.run(new ProductFacetsGet())
+        atMost("product facets", 4, () -> ana.run(new ProductFacetsGet())
                 .facets());
-        atMost("state report", 999, () -> ana.run(new StateReportGet())
+        atMost("state report", 4, () -> ana.run(new StateReportGet())
                 .states());
     }
 }

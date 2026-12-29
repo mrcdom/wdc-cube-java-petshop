@@ -213,6 +213,15 @@ public class CustomerRepositoryImpl extends AmbientRepositoryImpl implements Cus
     }
 
     @Override
+    public List<Integer> countEach(List<CustomerCriteria> criteria) {
+        var dsl = dsl();
+        var context = queryContext(dsl);
+        return countEach(dsl, EN_CUSTOMER, criteria.stream()
+                .map(each -> new ApplyConditions(EN_CUSTOMER, context).apply(each))
+                .toList());
+    }
+
+    @Override
     public int count(CustomerCriteria criteria) {
         return dsl().selectCount()
                 .from(EN_CUSTOMER)

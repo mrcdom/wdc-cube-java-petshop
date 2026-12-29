@@ -245,6 +245,15 @@ public class PetRepositoryImpl extends AmbientRepositoryImpl implements PetRepos
     }
 
     @Override
+    public List<Integer> countEach(List<PetCriteria> criteria) {
+        var dsl = dsl();
+        var context = queryContext(dsl);
+        return countEach(dsl, EN_PET, criteria.stream()
+                .map(each -> new ApplyConditions(EN_PET, context).apply(each))
+                .toList());
+    }
+
+    @Override
     public int count(PetCriteria criteria) {
         return dsl().selectCount()
                 .from(EN_PET)
