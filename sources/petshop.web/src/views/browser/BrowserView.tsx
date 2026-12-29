@@ -28,7 +28,7 @@ export function BrowserScreen(props: { scope: BrowserScope; send: BrowserEvents;
   return (
     <div class={Sel.page}>
       <Show when={props.scope.submitting}>
-        <div class={Sel.pageBusy} role="progressbar" aria-label={t("connection.reconnectingNow")} />
+        <progress class={Sel.pageBusy} aria-label={t("connection.reconnectingNow")} />
       </Show>
       <Show when={props.scope.error}>
         {(error) => <ConnectionNotice delay={error().delay} connection={props.connection} />}
@@ -73,7 +73,7 @@ function ConnectionNotice(props: { delay: number; connection: Connection }): Ele
   return (
     <div class={Sel.pageConnection} ref={notice}>
       <div class={Sel.pageShade} aria-hidden="true" />
-      <div class={Sel.pageConnectionNotice} role="status">
+      <output class={Sel.pageConnectionNotice}>
         <b>{t("connection.notConnected")}</b>
         <span>{when()}</span>
         <Show when={left() > 0}>
@@ -81,7 +81,7 @@ function ConnectionNotice(props: { delay: number; connection: Connection }): Ele
             {t("connection.retryNow")}
           </button>
         </Show>
-      </div>
+      </output>
     </div>
   )
 }

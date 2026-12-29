@@ -14,8 +14,10 @@ export type CustomerPickerEvents = Pick<CustomerPickerEmitter, "onSearch" | "onP
 
 /** A customer's option: "Name · 123.456.789-09", or with the phone when there is no CPF. */
 export function customerLabel(option: CustomerOption): string {
-  const extra = option.cpf ? formatCpf(option.cpf) : option.phone ? formatPhone(option.phone) : ""
-  return extra ? `${option.name ?? ""} · ${extra}` : (option.name ?? "")
+  const name = option.name ?? ""
+  if (option.cpf) return `${name} · ${formatCpf(option.cpf)}`
+  if (option.phone) return `${name} · ${formatPhone(option.phone)}`
+  return name
 }
 
 export function CustomerPickerScreen(props: { scope: CustomerPickerState; send: CustomerPickerEvents }): Element {

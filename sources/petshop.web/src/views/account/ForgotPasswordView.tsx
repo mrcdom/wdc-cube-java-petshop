@@ -28,9 +28,7 @@ export function ForgotPasswordScreen(props: { scope: ForgotPasswordState; send: 
         <TextField label={t("account.user")} value={login()} onInput={setLogin} autocomplete="username" autofocus />
         <Show when={s.sent}>
           {(sent) => (
-            <p class={Sel.doorMessage} role="status">
-              {tm(sent())}
-            </p>
+            <output class={Sel.doorMessage}>{tm(sent())}</output>
           )}
         </Show>
         <Show when={s.error}>

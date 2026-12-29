@@ -168,9 +168,9 @@ export function CashClosingScreen(props: { scope: CashClosingState; send: CashCl
               <dd class={[Sel.valueStrong, differenceClass(difference())]}>{differenceLabel(difference())}</dd>
             </dl>
             <Show when={s.draftsWarning}>
-              <p class={[Sel.notice, Sel.warn]} role="status">
+              <output class={[Sel.notice, Sel.warn]}>
                 {tm(s.draftsWarning)}
-              </p>
+              </output>
               <Checkbox label={t("cash.closing.force")} checked={!!s.force} onChange={(value) => send.onForce(value)} />
             </Show>
           </Show>

@@ -126,9 +126,9 @@ export function ProductCategoriesScreen(props: { scope: ProductCategoriesState; 
         </p>
       </Show>
       <Show when={s.notice}>
-        <p class={Sel.notice} role="status">
+        <output class={Sel.notice}>
           {tm(s.notice)}
-        </p>
+        </output>
       </Show>
       <div class={[Sel.layout, s.loading && ProductsSel.loading]} aria-busy={s.loading ? "true" : "false"}>
         <Card class={Sel.categoriesTree} title={t("products.categories.tree")}>

@@ -84,11 +84,11 @@ export function ProductImportScreen(props: { scope: ProductImportState; send: Pr
         </Show>
 
         <Show when={s.phase === "IMPORTING"}>
-          <div class={[Sel.flexCol, Sel.gap12, Sel.importProgress]} role="status" aria-live="polite">
+          <output class={[Sel.flexCol, Sel.gap12, Sel.importProgress]}>
             <strong>{status()}</strong>
             <progress class={PosSel.progress} max={100} value={s.progress ?? 0} />
             <span class={Sel.textSecondary}>{t("products.import.closeStops")}</span>
-          </div>
+          </output>
           <div class={Sel.formActions}>
             <Button onClick={() => send.onStop()}>{t("products.import.stop")}</Button>
           </div>

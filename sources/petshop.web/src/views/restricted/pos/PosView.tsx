@@ -163,9 +163,9 @@ export function PosScreen(props: { scope: PosState; send: PosEvents; draw: Draw 
     <div>
       <PageHeader title={t("sections.pos")} subtitle={s.sale ? t("pos.saleNumber", { id: String(s.sale) }) : t("pos.newSale")} />
       <Show when={s.notice}>
-        <p class={Sel.notice} role="status">
+        <output class={Sel.notice}>
           {tm(s.notice)}
-        </p>
+        </output>
       </Show>
       <Show when={s.error}>
         <p class={Sel.formError} role="alert">

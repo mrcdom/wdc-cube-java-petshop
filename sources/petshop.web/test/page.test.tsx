@@ -38,7 +38,7 @@ describe("the page", () => {
     const link = connection()
     const scope: BrowserScope = { contentViewId: "7a1c90e4b2d3:1", error: { numAttempt: 2, delay: 3400 } as never }
     const host = draw(() => <BrowserScreen scope={scope} send={send} connection={link} draw={childViews().draw} />)
-    const notice = host.querySelector("[role=status]")!
+    const notice = host.querySelector("output")!
     expect(notice.textContent).toContain(t("connection.notConnected"))
     expect(notice.textContent).toContain(t("connection.reconnectingInSeconds", { seconds: "4" }))
     click(button(host, t("connection.retryNow")))

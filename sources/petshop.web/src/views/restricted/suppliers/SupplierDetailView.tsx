@@ -88,9 +88,9 @@ export function SupplierDetailScreen(props: { scope: SupplierDetailState; send: 
         </p>
       </Show>
       <Show when={s.notice}>
-        <p class={Sel.notice} role="status">
+        <output class={Sel.notice}>
           {tm(s.notice)}
-        </p>
+        </output>
       </Show>
       <div class={Sel.columns}>
         <Card title={t("suppliers.detail.data")}>

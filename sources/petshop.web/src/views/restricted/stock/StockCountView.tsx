@@ -83,9 +83,9 @@ export function StockCountScreen(props: { scope: StockCountState; send: StockCou
     <DialogFrame title={t("stock.count")} size="lg" onClose={() => send.onClose()}>
       <div class={[Sel.flexCol, Sel.gap12]}>
         <Show when={s.notice}>
-          <p class={Sel.notice} role="status">
+          <output class={Sel.notice}>
             {tm(s.notice)}
-          </p>
+          </output>
         </Show>
         <div class={[Sel.flexItemsCenter, Sel.gap8, Sel.countHead]}>
           <Select

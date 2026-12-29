@@ -15,7 +15,10 @@ export function demoHint(password: string | undefined, users: DemoUser[] | undef
   return t("account.demoHint", {
     password: password ?? "",
     users: (users ?? [])
-      .map((user) => `${user.login} (${t(`profiles.${(user.profile ?? "").toLowerCase()}` as MessageKey).toLowerCase()})`)
+      .map((user) => {
+        const profile = t(`profiles.${(user.profile ?? "").toLowerCase()}` as MessageKey)
+        return `${user.login} (${profile.toLowerCase()})`
+      })
       .join(", "),
   })
 }

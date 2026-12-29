@@ -107,9 +107,9 @@ export function SalesScreen(props: {
         <span class={[Sel.toolbarNote, Sel.summary]}>{summary()}</span>
       </div>
       <Show when={s.exportNote}>
-        <p class={Sel.notice} role="status">
+        <output class={Sel.notice}>
           {tm(s.exportNote)}
-        </p>
+        </output>
       </Show>
       <DataGrid
         ariaLabel={t("sections.sales")}

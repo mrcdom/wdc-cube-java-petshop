@@ -66,7 +66,7 @@ export function PosPaymentScreen(props: { scope: PosPaymentState; send: PosPayme
       <Show
         when={!s.authorizing}
         fallback={
-          <div class={[Sel.flexCol, Sel.gap12, Sel.auth]} role="status" aria-live="polite">
+          <output class={[Sel.flexCol, Sel.gap12, Sel.auth]}>
             <strong>
               {card()
                 ? t("pos.payment.authCard", { amount: formatMoney(total()) })
@@ -74,7 +74,7 @@ export function PosPaymentScreen(props: { scope: PosPaymentState; send: PosPayme
             </strong>
             <progress class={Sel.progress} max={1} value={s.progress ?? 0} />
             <span class={Sel.textSecondary}>{authStatus(s.progress ?? 0)}</span>
-          </div>
+          </output>
         }
       >
         <div class={[Sel.flexCol, Sel.gap12]}>

@@ -116,9 +116,9 @@ export function SupplierOrderScreen(props: { scope: SupplierOrderState; send: Su
           empty={t("suppliers.order.noItems")}
         />
         <Show when={s.notice}>
-          <p class={Sel.notice} role="status">
+          <output class={Sel.notice}>
             {tm(s.notice)}
-          </p>
+          </output>
         </Show>
         <div class={Sel.formActions}>
           <span class={Sel.orderTotal}>

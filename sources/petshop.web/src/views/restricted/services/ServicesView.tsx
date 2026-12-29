@@ -134,9 +134,9 @@ export function ServicesScreen(props: { scope: ServicesState; send: ServicesEven
         <span class={Sel.toolbarNote}>{t("services.hint")}</span>
       </div>
       <Show when={s.notice}>
-        <p class={Sel.notice} role="status">
+        <output class={Sel.notice}>
           {tm(s.notice)}
-        </p>
+        </output>
       </Show>
       <DataGrid
         ariaLabel={t("services.title")}

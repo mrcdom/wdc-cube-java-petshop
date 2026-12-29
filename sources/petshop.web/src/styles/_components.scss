@@ -2,6 +2,7 @@
 
 // a line of information (a failure says it with the form's error instead)
 .ps-notice {
+  display: block;
   margin: 0;
   padding: 8px 12px;
   border-radius: var(--radius-sm);

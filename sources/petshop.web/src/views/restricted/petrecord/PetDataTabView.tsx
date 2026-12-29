@@ -52,6 +52,10 @@ export function PetDataTabScreen(props: { scope: PetDataTabState; send: PetDataT
     { value: NONE, label: t("pets.data.noBreed") },
     ...(s.breeds ?? []).map((breed) => ({ value: String(breed.id), label: breed.name ?? "" })),
   ]
+  const saveLabel = () => {
+    if (s.saving) return t("pets.saving")
+    return s.isNew ? t("pets.data.register") : t("common.save")
+  }
   return (
     <form
       class={[Sel.flexCol, Sel.gap12, Sel.form]}
@@ -167,7 +171,7 @@ export function PetDataTabScreen(props: { scope: PetDataTabState; send: PetDataT
             {t("common.cancel")}
           </Button>
           <Button type="submit" variant="primary" disabled={s.saving || (!s.dirty && !s.isNew)}>
-            {s.saving ? t("pets.saving") : s.isNew ? t("pets.data.register") : t("common.save")}
+            {saveLabel()}
           </Button>
         </div>
       </Show>

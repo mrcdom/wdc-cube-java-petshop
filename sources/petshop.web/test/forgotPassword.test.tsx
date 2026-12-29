@@ -25,7 +25,7 @@ describe("the recovery of a password", () => {
     const { send } = recorder<ForgotPasswordEvents>()
     const scope: ForgotPasswordState = { login: "davi", sent: { key: "account.sent", args: { login: "davi" } } }
     const host = draw(() => <ForgotPasswordScreen scope={scope} send={send} />)
-    expect(host.querySelector("[role=status]")?.textContent).toBe(t("account.sent", { login: "davi" }))
+    expect(host.querySelector("output")?.textContent).toBe(t("account.sent", { login: "davi" }))
   })
 
   test("goes back to the sign-in", () => {

@@ -114,9 +114,9 @@ export function ProductDetailScreen(props: { scope: ProductDetailState; send: Pr
         </p>
       </Show>
       <Show when={s.notice}>
-        <p class={Sel.notice} role="status">
+        <output class={Sel.notice}>
           {tm(s.notice)}
-        </p>
+        </output>
       </Show>
 
       <Show when={!isNew()}>
