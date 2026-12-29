@@ -13,11 +13,13 @@ import br.com.wdc.framework.api.server.ApiTasks;
 import br.com.wdc.framework.api.server.javalin.JavalinApiRoutes;
 import br.com.wdc.framework.commons.concurrent.ScheduledExecutor;
 import br.com.wdc.framework.commons.concurrent.ThreadScheduledExecutor;
+import br.com.wdc.framework.commons.lang.Words;
 import br.com.wdc.framework.commons.log.Log;
 import br.com.wdc.framework.commons.net.TrustedProxies;
 import br.com.wdc.framework.commons.log.Slf4jLogFactory;
 import br.com.wdc.framework.commons.util.Defer;
 import br.com.wdc.framework.domain.config.AppConfig;
+import br.com.wdc.framework.domain.criteria.NormalizerDecomposer;
 import br.com.wdc.petshop.api.impl.PetshopApiImpls;
 import br.com.wdc.petshop.backend.supports.DataSourceSupport;
 import br.com.wdc.petshop.backend.web.Frontends;
@@ -145,6 +147,8 @@ public final class BackendServer {
         }
         LogBootstrap.initialize(workDir);
         Log.setFactory(new Slf4jLogFactory());
+        // the presentations fold text by the JDK's Normalizer, as the actions do (framework ADR 0129)
+        Words.useDecomposer(NormalizerDecomposer.INSTANCE);
         log = Log.getLogger(BackendServer.class);
 
         var config = PetshopConfig.Internals.load(workDir);

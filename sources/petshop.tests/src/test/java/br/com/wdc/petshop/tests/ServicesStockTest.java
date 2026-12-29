@@ -10,6 +10,7 @@ import static org.junit.Assert.assertTrue;
 import java.util.List;
 
 import br.com.wdc.framework.commons.lang.SortTerm;
+import br.com.wdc.framework.commons.lang.Words;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.StockStatus;
 import br.com.wdc.petshop.api.pet.PetStructs.AnimalSize;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServiceCategory;
@@ -236,6 +237,20 @@ public class ServicesStockTest {
                 .intValue());
         assertEquals(sku, stock.rows.get()
                 .get(0).sku);
+
+        // the words of the search folded as the database folds them: no accents, no case, a word's start
+        stock.onSearch.run("");
+        var name = stock.rows.get()
+                .get(0).productName;
+        var asked = Words.fold(name)
+                .toUpperCase(java.util.Locale.ROOT);
+        var firstWord = Words.split(name)
+                .get(0);
+        stock.onSearch.run(firstWord.substring(0, Math.min(3, firstWord.length())) + " " + asked.substring(asked
+                .lastIndexOf(' ') + 1));
+        assertTrue(stock.rows.get()
+                .stream()
+                .anyMatch(row -> row.productName.equals(name)));
     }
 
     @Test

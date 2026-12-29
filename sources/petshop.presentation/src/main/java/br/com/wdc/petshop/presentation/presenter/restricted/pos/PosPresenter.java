@@ -1,13 +1,12 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.pos;
 
-import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Objects;
 
 import br.com.wdc.framework.api.ApiException;
+import br.com.wdc.framework.commons.lang.Words;
 import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
@@ -263,9 +262,9 @@ public class PosPresenter extends AbstractCubePresenter<PetshopApplication, PosS
                 .sorted((a, b) -> Boolean.compare(text.equals(b.ean()), text.equals(a.ean())))
                 .map(PosPresenter::productHitOf)
                 .forEach(hits::add);
-        var wanted = plain(text);
+        var wanted = Words.split(text);
         this.services.stream()
-                .filter(service -> atTheCounter(service) && plain(service.name()).contains(wanted))
+                .filter(service -> atTheCounter(service) && Words.matches(service.name(), wanted))
                 .map(service -> serviceHitOf(service, this.scope.size.get()))
                 .forEach(hits::add);
         this.scope.results.set(List.copyOf(hits));
@@ -592,14 +591,6 @@ public class PosPresenter extends AbstractCubePresenter<PetshopApplication, PosS
                 .mapToInt(price -> price.cents())
                 .findFirst()
                 .orElse(0);
-    }
-
-    /** Text with no accents and no case, to compare. */
-    static String plain(String text) {
-        return Normalizer.normalize(text == null ? "" : text, Normalizer.Form.NFD)
-                .replaceAll("\\p{M}", "")
-                .toLowerCase(Locale.ROOT)
-                .trim();
     }
 
     /** A sale's status, in words. */

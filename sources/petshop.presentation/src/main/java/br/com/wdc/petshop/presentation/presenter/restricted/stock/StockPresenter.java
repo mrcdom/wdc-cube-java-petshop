@@ -9,6 +9,7 @@ import java.util.function.Function;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.commons.lang.SortTerm;
+import br.com.wdc.framework.commons.lang.Words;
 import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
@@ -255,8 +256,8 @@ public class StockPresenter extends AbstractCubePresenter<PetshopApplication, St
     private void showPage() {
         var s = this.scope;
         var where = where();
-        var search = where.search()
-                .toLowerCase(Locale.ROOT);
+        // the words of the search, folded as the database folds them (framework ADR 0129)
+        var search = Words.split(where.search());
         var listed = this.all.stream()
                 .filter(row -> !where.alerts() || row.status() != StockStatus.OK)
                 .filter(row -> search.isEmpty() || holds(row, search))
@@ -301,9 +302,10 @@ public class StockPresenter extends AbstractCubePresenter<PetshopApplication, St
         s.groups.set(List.copyOf(groups.values()));
     }
 
-    private static boolean holds(StockRow row, String search) {
-        return lower(row.sku()).contains(search) || lower(row.productName()).contains(search) || lower(row
-                .categoryName()).contains(search) || lower(row.supplierName()).contains(search);
+    /** Each word searched starts a word of the row's SKU, product, category or supplier. */
+    private static boolean holds(StockRow row, List<String> search) {
+        return Words.matches(String.join(" ", text(row.sku()), text(row.productName()), text(row.categoryName()),
+                text(row.supplierName())), search);
     }
 
     private static String lower(String text) {
