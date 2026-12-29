@@ -65,6 +65,10 @@ only what is the pet shop's own.
   that is not bounded is not read whole: it is summed or picked in the database (a repository's totals, an
   `INSERT … SELECT`), read by the keys at hand (`Blocks.ofKeys`), or paged in the contract (`Pages`, a `XxxPage`). A
   limit is a choice of the screen ("the 5 newest"), never the cap.
+- **No read per row**: what a row needs of another table comes in the same query, the projection's (a related bean, a
+  list, a derived count: `Breed.petCount`, `Category.productCount`); what many lines name is read by keys at once
+  (`Blocks.ofKeys`, `AuxStockMovement.levelsAt`); a panel's counts are one `countEach`. `QueriesTest` counts the
+  statements an action runs (`Statements`) and holds each to its number.
 - **An update sets what changed** (framework ADR 0133): a repository's `update` lists its columns on one
   `ChangedColumns` (`set`, `setIf` for an extra condition, `setAll` for a translated text's columns), with no `if` per
   column, and `execute(where)`; an owned part is rewritten when `columns.changed(XxxRepositoryImpl::partOf)`, by
