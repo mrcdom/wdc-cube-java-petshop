@@ -55,16 +55,28 @@ public final class CategoryUpdateImpl implements ApiCall<CategoryUpdate, List<Ca
                                 .categories();
         var byId = check(model);
         var before = AuxCategoryTree.read(this.repos);
+        requireUnusedGone(before, byId);
+        insertNew(model, byId, before);
+        updateAll(model);
+        deleteGone(before, byId);
+        return inModelOrder(model, new CategoryQueryImpl(this.context).run(new CategoryQuery()));
+    }
+
+    /** A category left out of the model has no products: they would be left with none. */
+    private static void requireUnusedGone(AuxCategoryTree before, Map<Long, CategoryFields> byId) {
         for (var category : before.all()) {
             if (!byId.containsKey(category.id()) && category.productCount() != null && category.productCount() > 0) {
                 throw new ApiException(CatalogStructs.Error.CATEGORY_IN_USE, Map.of("id", String.valueOf(category
                         .id())));
             }
         }
-        var repository = this.repos.categories();
+    }
+
+    /** The new ones, parents first, with no relations yet: their targets may be new too. */
+    private void insertNew(List<CategoryFields> model, Map<Long, CategoryFields> byId, AuxCategoryTree before) {
         var depth = new HashMap<Long, Integer>();
         model.forEach(fields -> depth.put(fields.id(), depthOf(fields.id(), byId)));
-        // the new ones, parents first, with no relations yet: their targets may be new too
+        var repository = this.repos.categories();
         model.stream()
                 .filter(fields -> before.of(fields.id()) == null)
                 .sorted(Comparator.comparingInt(fields -> depth.get(fields.id())))
@@ -75,26 +87,37 @@ public final class CategoryUpdateImpl implements ApiCall<CategoryUpdate, List<Ca
                                 .strip())
                         .withAttributes(List.of())
                         .withRelations(List.of())));
+    }
+
+    /**
+     * Every category of the model as it says, against every one as it is now (the new ones included), read in one
+     * query: the tree is bounded by its nature.
+     */
+    private void updateAll(List<CategoryFields> model) {
+        var repository = this.repos.categories();
         var projection = projection();
-        // every category as it is now (the new ones included), in one query: the tree is bounded by its nature
         var current = new HashMap<Long, Category>();
         repository.fetch(new CategoryCriteria().withProjection(projection))
                 .forEach(category -> current.put(category.id(), category));
         for (var fields : model) {
             repository.update(beanOf(fields), current.get(fields.id()), projection);
         }
-        // the ones left out, the deepest first: a child before its parent
-        var gone = before.all()
+    }
+
+    /** The ones left out, the deepest first: a child before its parent. */
+    private void deleteGone(AuxCategoryTree before, Map<Long, CategoryFields> byId) {
+        var repository = this.repos.categories();
+        before.all()
                 .stream()
                 .filter(category -> !byId.containsKey(category.id()))
                 .sorted(Comparator.comparingInt((Category category) -> before.pathOf(category.id())
                         .size())
                         .reversed())
-                .toList();
-        for (var category : gone) {
-            repository.delete(new CategoryCriteria().withCategoryId(category.id()));
-        }
-        var saved = new CategoryQueryImpl(this.context).run(new CategoryQuery());
+                .forEach(category -> repository.delete(new CategoryCriteria().withCategoryId(category.id())));
+    }
+
+    /** The categories saved, in the model's order. */
+    private static List<CategoryRow> inModelOrder(List<CategoryFields> model, List<CategoryRow> saved) {
         var order = new HashMap<Long, Integer>();
         for (var i = 0; i < model.size(); i++) {
             order.put(model.get(i)

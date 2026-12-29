@@ -86,31 +86,56 @@ public final class DashboardGetImpl implements ApiCall<DashboardGet, Dashboard> 
     public Dashboard run(DashboardGet action) {
         var scope = AuxReportScope.of(action.unitId(), action.period(), ReportStructs.DEFAULT_PERIOD, this.context);
         var today = scope.to();
+        var todays = todaysVisits(scope);
+        var units = unitsOf(scope);
+        var sales = paidSales(scope);
+        var goal = units.stream()
+                .mapToLong(unit -> unit.monthlyGoal() == null ? 0 : unit.monthlyGoal())
+                .sum();
+        return new Dashboard(today.toString(), countsOf(todays), occupancyOf(units, todays, today), sales.today(),
+                new Goal(goal, sales.monthRevenue()), sales.daily(), topProducts(scope), banners(), nextVisits(scope),
+                alertsOf(scope));
+    }
 
-        // today's visits, with their first service's category
-        var visits = this.repos.visits();
-        var todays = visits.fetch(new VisitCriteria()
-                .withUnitId(unitId -> unitId.in(scope.units()))
-                .withStart(start -> start.ge(today.atStartOfDay()))
-                .withStart(start -> start.lt(today.plusDays(1)
-                        .atStartOfDay()))
-                .withProjection(todaysVisitProjection()));
-        var counts = new VisitCounts((long) todays.size(), count(todays, VisitStatus.READY, VisitStatus.PICKED_UP),
+    /** Today's visits, with their services' kinds. */
+    private List<Visit> todaysVisits(AuxReportScope scope) {
+        var today = scope.to();
+        return this.repos.visits()
+                .fetch(new VisitCriteria()
+                        .withUnitId(unitId -> unitId.in(scope.units()))
+                        .withStart(start -> start.ge(today.atStartOfDay()))
+                        .withStart(start -> start.lt(today.plusDays(1)
+                                .atStartOfDay()))
+                        .withProjection(todaysVisitProjection()));
+    }
+
+    private static VisitCounts countsOf(List<Visit> todays) {
+        return new VisitCounts((long) todays.size(), count(todays, VisitStatus.READY, VisitStatus.PICKED_UP),
                 count(todays, VisitStatus.IN_PROGRESS), count(todays, VisitStatus.SCHEDULED, VisitStatus.CONFIRMED),
                 count(todays, VisitStatus.CANCELLED));
+    }
 
-        // the occupancy: the booked minutes over the capacity of who works at each unit today
-        // the units with their hours, in one query: their goals, and when each is open today
-        var units = this.repos.units()
+    /** The units with their goals and hours, in one query. */
+    private List<Unit> unitsOf(AuxReportScope scope) {
+        return this.repos.units()
                 .fetch(new UnitCriteria()
                         .withUnitId(unitId -> unitId.in(scope.units()))
                         .withProjection(unitProjection()));
-        var capacity = capacityOf(units, today);
-        var booked = bookedOf(todays);
-        var occupancy = capacity == 0 ? 0.0 : Math.min(1.0, booked / (double) capacity);
+    }
 
-        // the paid sales per day, from the earlier of the period's and the month's start
-        var sales = this.repos.sales();
+    /** The booked minutes over the capacity of who works at each unit today, 0 to 1. */
+    private double occupancyOf(List<Unit> units, List<Visit> todays, LocalDate today) {
+        var capacity = capacityOf(units, today);
+        return capacity == 0 ? 0.0 : Math.min(1.0, bookedOf(todays) / (double) capacity);
+    }
+
+    /** The paid sales the dashboard sums: today's, the month's revenue, and the period's, day by day. */
+    private record PaidSales(SalesToday today, long monthRevenue, List<DailyTotal> daily) {
+    }
+
+    /** The paid sales per day, from the earlier of the period's and the month's start, summed in the database. */
+    private PaidSales paidSales(AuxReportScope scope) {
+        var today = scope.to();
         var monthStart = today.withDayOfMonth(1);
         var from = monthStart.isBefore(scope.from()) ? monthStart : scope.from();
         var daily = new LinkedHashMap<String, long[]>();
@@ -120,12 +145,13 @@ public final class DashboardGetImpl implements ApiCall<DashboardGet, Dashboard> 
         long todayCount = 0;
         long todayRevenue = 0;
         long monthRevenue = 0;
-        for (var totals : sales.totalsByDay(new SaleCriteria()
-                .withUnitId(unitId -> unitId.in(scope.units()))
-                .withStatus(SaleStatus.PAID)
-                .withAt(at -> at.ge(from.atStartOfDay()))
-                .withAt(at -> at.lt(today.plusDays(1)
-                        .atStartOfDay())))) {
+        for (var totals : this.repos.sales()
+                .totalsByDay(new SaleCriteria()
+                        .withUnitId(unitId -> unitId.in(scope.units()))
+                        .withStatus(SaleStatus.PAID)
+                        .withAt(at -> at.ge(from.atStartOfDay()))
+                        .withAt(at -> at.lt(today.plusDays(1)
+                                .atStartOfDay())))) {
             if (totals.day()
                     .equals(today)) {
                 todayCount += totals.count();
@@ -142,40 +168,34 @@ public final class DashboardGetImpl implements ApiCall<DashboardGet, Dashboard> 
                 row[1] += totals.count();
             }
         }
-        var goal = units.stream()
-                .mapToLong(unit -> unit.monthlyGoal() == null ? 0 : unit.monthlyGoal())
-                .sum();
+        var average = todayCount == 0 ? 0 : Math.round(todayRevenue / (double) todayCount);
+        return new PaidSales(new SalesToday(todayCount, todayRevenue, average), monthRevenue, daily.entrySet()
+                .stream()
+                .map(each -> new DailyTotal(each.getKey(), each.getValue()[0], each.getValue()[1]))
+                .toList());
+    }
 
-        var top = topProducts(sales, scope);
-        var campaigns = banners();
-
-        // the next visits from now
+    /** The first {@value #NEXT} visits from now, still to happen. */
+    private List<VisitRow> nextVisits(AuxReportScope scope) {
         var now = LocalDateTime.now(this.context.clock());
-        // their rows at once, the first NEXT of them
-        List<VisitRow> next = new AuxVisitLookup(this.repos).rows(new VisitCriteria()
+        return List.copyOf(new AuxVisitLookup(this.repos).rows(new VisitCriteria()
                 .withUnitId(unitId -> unitId.in(scope.units()))
                 .withStart(start -> start.ge(now))
                 .withStatus(status -> status.in(VisitStatus.SCHEDULED, VisitStatus.CONFIRMED))
-                .withOrderBy(VisitCriteria.OrderBy.BY_START), NEXT);
+                .withOrderBy(VisitCriteria.OrderBy.BY_START), NEXT));
+    }
 
-        // the stock's alerts
-        var levels = this.repos.stockLevels();
-        // the low ones and the expiring ones, in one query
-        var alertCounts = levels.countEach(List.of(new StockLevelCriteria()
-                .withUnitId(unitId -> unitId.in(scope.units()))
-                .withAlert(alert -> alert.eq(true)),
-                new StockLevelCriteria()
+    /** The stock's alerts: the low or out levels, and those expiring within {@value #EXPIRING_DAYS} days, in one query. */
+    private Alerts alertsOf(AuxReportScope scope) {
+        var counts = this.repos.stockLevels()
+                .countEach(List.of(new StockLevelCriteria()
                         .withUnitId(unitId -> unitId.in(scope.units()))
-                        .withExpires(expires -> expires.le(today.plusDays(EXPIRING_DAYS)))));
-        var alerts = new Alerts((long) alertCounts.get(0), (long) alertCounts.get(1));
-
-        return new Dashboard(today.toString(), counts, occupancy, new SalesToday(todayCount, todayRevenue,
-                todayCount == 0 ? 0 : Math.round(todayRevenue / (double) todayCount)), new Goal(goal, monthRevenue),
-                daily.entrySet()
-                        .stream()
-                        .map(each -> new DailyTotal(each.getKey(), each.getValue()[0], each.getValue()[1]))
-                        .toList(),
-                top, campaigns, List.copyOf(next), alerts);
+                        .withAlert(alert -> alert.eq(true)),
+                        new StockLevelCriteria()
+                                .withUnitId(unitId -> unitId.in(scope.units()))
+                                .withExpires(expires -> expires.le(scope.to()
+                                        .plusDays(EXPIRING_DAYS)))));
+        return new Alerts((long) counts.get(0), (long) counts.get(1));
     }
 
     /** One of today's visits: when, how it stands, and its services' kinds. */
@@ -249,7 +269,8 @@ public final class DashboardGetImpl implements ApiCall<DashboardGet, Dashboard> 
     }
 
     /** The best sellers by quantity, with their names. */
-    private List<TopProduct> topProducts(SaleRepository sales, AuxReportScope scope) {
+    private List<TopProduct> topProducts(AuxReportScope scope) {
+        var sales = this.repos.sales();
         var byProduct = new LinkedHashMap<Long, long[]>();
         for (var totals : sales.productTotals(scope.paidSales())) {
             var sum = byProduct.computeIfAbsent(totals.productId(), _ -> new long[2]);

@@ -59,15 +59,7 @@ public final class ProductImportImpl implements ApiCall<ProductImport, ImportRes
     @Override
     public ImportResult run(ProductImport action) {
         this.context.requireRole(ProductImport.ROLES);
-        var text = action.file() == null || action.file()
-                .csv() == null ? ""
-                        : action.file()
-                                .csv();
-        var csv = text.startsWith("\uFEFF") ? text.substring(1) : text;
-        var records = records(csv);
-        if (records.isEmpty()) {
-            throw new ApiException(CatalogStructs.Error.FILE_EMPTY);
-        }
+        var records = recordsOf(action);
         var header = records.get(0)
                 .cells()
                 .stream()
@@ -77,13 +69,7 @@ public final class ProductImportImpl implements ApiCall<ProductImport, ImportRes
         var categories = AuxCategoryTree.read(this.repos);
         var reader = new AuxProductFieldsReader(this.repos);
         var registration = new AuxProductRegistration(this.repos);
-        var products = this.repos.products();
-        // the products of the SKUs the file names, not the catalog: what is read follows the file
-        var bySku = new HashMap<String, Product>();
-        Blocks.ofKeys(skusOf(records, header), block -> products.fetch(new ProductCriteria()
-                .withSku(sku -> sku.in(block))
-                .withProjection(AuxProductRows.recordProjection())))
-                .forEach(product -> bySku.put(product.sku(), product));
+        var bySku = productsOf(records, header);
         var language = PetshopMessages.language(this.context.language());
         var progress = this.context.progress(action);
         var rows = records.size() - 1;
@@ -97,12 +83,8 @@ public final class ProductImportImpl implements ApiCall<ProductImport, ImportRes
             }
             pause();
             var cells = records.get(index);
-            var line = new LinkedHashMap<String, String>();
-            for (var column = 0; column < header.size(); column++) {
-                line.put(header.get(column), cells.get(column));
-            }
             try {
-                if (importLine(line, bySku, reader, registration, categories, language)) {
+                if (importLine(lineOf(header, cells), bySku, reader, registration, categories, language)) {
                     created++;
                 } else {
                     updated++;
@@ -113,6 +95,39 @@ public final class ProductImportImpl implements ApiCall<ProductImport, ImportRes
             progress.report(new ImportProgress(index, rows));
         }
         return new ImportResult(created, updated, List.copyOf(errors));
+    }
+
+    /** The file's records, its byte-order mark aside; a file with none is refused. */
+    private static List<Cells> recordsOf(ProductImport action) {
+        var text = action.file() == null || action.file()
+                .csv() == null ? ""
+                        : action.file()
+                                .csv();
+        var records = records(text.startsWith("\uFEFF") ? text.substring(1) : text);
+        if (records.isEmpty()) {
+            throw new ApiException(CatalogStructs.Error.FILE_EMPTY);
+        }
+        return records;
+    }
+
+    /** The products of the SKUs the file names, not the catalog: what is read follows the file. */
+    private Map<String, Product> productsOf(List<Cells> records, List<String> header) {
+        var products = this.repos.products();
+        var bySku = new HashMap<String, Product>();
+        Blocks.ofKeys(skusOf(records, header), block -> products.fetch(new ProductCriteria()
+                .withSku(sku -> sku.in(block))
+                .withProjection(AuxProductRows.recordProjection())))
+                .forEach(product -> bySku.put(product.sku(), product));
+        return bySku;
+    }
+
+    /** A record's cells by their column's name. */
+    private static Map<String, String> lineOf(List<String> header, Cells cells) {
+        var line = new LinkedHashMap<String, String>();
+        for (var column = 0; column < header.size(); column++) {
+            line.put(header.get(column), cells.get(column));
+        }
+        return line;
     }
 
     /** The SKUs the file's lines name, each once; none when it has no SKU column. */

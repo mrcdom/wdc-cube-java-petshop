@@ -67,8 +67,47 @@ public final class PaymentAuthorizeImpl implements ApiCall<PaymentAuthorize, Sal
     @Override
     public SaleDetail run(PaymentAuthorize action) {
         this.context.requireRole(PaymentAuthorize.ROLES);
+        var sale = draftOf(action.saleId());
+        var payments = paymentsOf(action);
+        requireTotal(payments, sale);
+        var onAccount = payments.stream()
+                .filter(payment -> payment.method() == PaymentMethod.ON_ACCOUNT)
+                .mapToInt(SalePayment::amount)
+                .sum();
+        var customer = customerOf(sale, onAccount);
+        var unitId = sale.unit()
+                .id();
+        var registerId = openRegisterAt(unitId);
+        var stock = new AuxStockMovement(this.context);
+        requireStock(sale, stock.levelsAt(unitId, productsOf(sale)));
+        authorize(payments, action);
+        // each move reads its level again: the issuer's wait lies between the check and the moves
+        for (var item : sale.items()) {
+            if (item.kind() == SaleItemKind.PRODUCT) {
+                stock.move(item.refId(), unitId, StockMovementKind.OUT, -item.quantity());
+            }
+        }
+        if (onAccount > 0) {
+            this.repos.customers()
+                    .update(new Customer()
+                            .withId(customer.id())
+                            .withBalance(customer.balance() - onAccount), customer, customerBalance());
+        }
         var sales = this.repos.sales();
-        var sale = new AuxSaleLookup(this.context).find(action.saleId(), AuxSaleRows.detailProjection(sales)
+        sales.update(new Sale()
+                .withId(sale.id())
+                .withStatus(SaleStatus.PAID)
+                .withPayments(List.copyOf(payments))
+                .withCashRegister(new CashRegister().withId(registerId))
+                .withAt(LocalDateTime.now(this.context.clock())
+                        .truncatedTo(ChronoUnit.SECONDS)),
+                sale, paymentProjection());
+        return AuxSaleRows.detailOf(sales.fetchById(sale.id(), AuxSaleRows.detailProjection(sales)));
+    }
+
+    /** The sale to pay, with its register: still a draft, with an item at least. */
+    private Sale draftOf(Long saleId) {
+        var sale = new AuxSaleLookup(this.context).find(saleId, AuxSaleRows.detailProjection(this.repos.sales())
                 .withCashRegister(new CashRegister().withId(PV.i64)));
         if (sale.status() != SaleStatus.DRAFT) {
             throw new ApiException(SaleStructs.Error.ALREADY_CLOSED);
@@ -77,71 +116,67 @@ public final class PaymentAuthorizeImpl implements ApiCall<PaymentAuthorize, Sal
                 .isEmpty()) {
             throw new ApiException(SaleStructs.Error.NO_ITEMS);
         }
-        var payments = paymentsOf(action);
+        return sale;
+    }
+
+    /** The payments sum the sale's total, to the cent. */
+    private void requireTotal(List<SalePayment> payments, Sale sale) {
         var paid = payments.stream()
                 .mapToInt(SalePayment::amount)
                 .sum();
         if (paid != sale.total()) {
-            throw new ApiException(SaleStructs.Error.PAYMENT_SUM, Map.of("paid", money(paid), "total", money(
-                    sale.total())));
+            throw new ApiException(SaleStructs.Error.PAYMENT_SUM, Map.of("paid", money(paid), "total", money(sale
+                    .total())));
         }
-        var customers = this.repos.customers();
-        var balance = new Customer()
-                .withId(PV.i64)
-                .withBalance(PV.i32);
+    }
+
+    /** The sale's customer with their balance; {@code null} for none, which a payment on account refuses. */
+    private Customer customerOf(Sale sale, int onAccount) {
         var customer = sale.customer() == null || sale.customer()
                 .id() == null ? null
-                        : customers.fetchById(sale.customer()
-                                .id(), balance);
-        var onAccount = payments.stream()
-                .filter(payment -> payment.method() == PaymentMethod.ON_ACCOUNT)
-                .mapToInt(SalePayment::amount)
-                .sum();
+                        : this.repos.customers()
+                                .fetchById(sale.customer()
+                                        .id(), customerBalance());
         if (onAccount > 0 && customer == null) {
             throw new ApiException(SaleStructs.Error.CREDIT_NEEDS_CUSTOMER);
         }
-        var unitId = sale.unit()
-                .id();
+        return customer;
+    }
+
+    private static Customer customerBalance() {
+        return new Customer()
+                .withId(PV.i64)
+                .withBalance(PV.i32);
+    }
+
+    /** The unit's register open today, which takes the payment. */
+    private long openRegisterAt(long unitId) {
         var registerId = new AuxCashLookup(this.context).openRegisterOf(unitId, this.context.today());
         if (registerId == null) {
             throw new ApiException(SaleStructs.Error.REGISTER_CLOSED);
         }
-        // the levels of the sale's products, in one query, to check them
-        var stock = new AuxStockMovement(this.context);
-        var levels = stock.levelsAt(unitId, sale.items()
+        return registerId;
+    }
+
+    private static List<Long> productsOf(Sale sale) {
+        return sale.items()
                 .stream()
                 .filter(item -> item.kind() == SaleItemKind.PRODUCT)
                 .map(SaleItem::refId)
-                .toList());
-        requireStock(sale, levels);
-        var card = payments.stream()
-                .anyMatch(PaymentAuthorizeImpl::byCard);
-        awaitIssuer(card, this.context.progress(action));
-        // the demo's issuer: a card whose amount ends in 13 cents is declined, and nothing is written
+                .toList();
+    }
+
+    /**
+     * The demo's issuer: it takes its time (a card the longest, reported as it goes), and declines a card whose amount
+     * ends in 13 cents, before anything is written.
+     */
+    private void authorize(List<SalePayment> payments, PaymentAuthorize action) {
+        awaitIssuer(payments.stream()
+                .anyMatch(PaymentAuthorizeImpl::byCard), this.context.progress(action));
         if (payments.stream()
                 .anyMatch(payment -> byCard(payment) && payment.amount() % 100 == 13)) {
             throw new ApiException(SaleStructs.Error.CARD_DECLINED);
         }
-        // each move reads its level again: the issuer's wait lies between the check and the moves
-        for (var item : sale.items()) {
-            if (item.kind() == SaleItemKind.PRODUCT) {
-                stock.move(item.refId(), unitId, StockMovementKind.OUT, -item.quantity());
-            }
-        }
-        if (onAccount > 0) {
-            customers.update(new Customer()
-                    .withId(customer.id())
-                    .withBalance(customer.balance() - onAccount), customer, balance);
-        }
-        sales.update(new Sale()
-                .withId(sale.id())
-                .withStatus(SaleStatus.PAID)
-                .withPayments(java.util.List.copyOf(payments))
-                .withCashRegister(new CashRegister().withId(registerId))
-                .withAt(LocalDateTime.now(this.context.clock())
-                        .truncatedTo(ChronoUnit.SECONDS)),
-                sale, paymentProjection());
-        return AuxSaleRows.detailOf(sales.fetchById(sale.id(), AuxSaleRows.detailProjection(sales)));
     }
 
     /** What a payment writes on the sale: its status, its payments, the register and the moment. */

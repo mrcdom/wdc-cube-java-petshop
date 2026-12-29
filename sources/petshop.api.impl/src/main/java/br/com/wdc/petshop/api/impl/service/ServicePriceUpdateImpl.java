@@ -36,28 +36,39 @@ public final class ServicePriceUpdateImpl implements ApiCall<ServicePriceUpdate,
     @Override
     public List<ServiceRow> run(ServicePriceUpdate action) {
         this.context.requireRole(ServicePriceUpdate.ROLES);
-        var services = this.repos.services();
         var table = action.table() == null || action.table()
                 .services() == null ? List.<ServiceStructs.ServicePrices>of()
                         : action.table()
                                 .services();
-        var projection = new Service()
-                .withId(PV.i64)
-                .withPrices(PV.singletonList(new ServicePrice()
-                        .withSize(AnimalSize.M)
-                        .withCents(PV.i32), null));
-        // the minutes are written only for a line that gives them
-        var withMinutes = new Service()
-                .withId(PV.i64)
-                .withPrices(projection.prices())
-                .withMinutes(PV.i32);
-        record Change(Service before, Service after, Service projection) {
+        var changes = changesOf(table);
+        var services = this.repos.services();
+        for (var change : changes) {
+            services.update(change.after(), change.before(), change.projection());
         }
-        // the services as they were, in one query; each entry then checked in its order
-        var before = byId(services, table.stream()
+        // and as they are now, in one query, in the table's order
+        var after = byId(services, changes.stream()
+                .map(change -> change.before()
+                        .id())
+                .toList(), services.newProjection());
+        return changes.stream()
+                .map(change -> AuxServiceRows.rowOf(after.get(change.before()
+                        .id())))
+                .toList();
+    }
+
+    /** A line of the table: the service as it was, as it will be, and the fields its update compares. */
+    private record Change(Service before, Service after, Service projection) {
+    }
+
+    /**
+     * Each line of the table, checked in its order against the services as they were, read in one query; the minutes
+     * written only for a line that gives them.
+     */
+    private List<Change> changesOf(List<ServiceStructs.ServicePrices> table) {
+        var before = byId(this.repos.services(), table.stream()
                 .filter(entry -> entry != null && entry.id() != null)
                 .map(ServiceStructs.ServicePrices::id)
-                .toList(), withMinutes);
+                .toList(), withMinutesProjection());
         var changes = new ArrayList<Change>();
         for (var entry : table) {
             var was = entry == null || entry.id() == null ? null : before.get(entry.id());
@@ -70,21 +81,23 @@ public final class ServicePriceUpdateImpl implements ApiCall<ServicePriceUpdate,
             if (entry.minutes() != null) {
                 after.withMinutes(AuxServiceFieldsReader.minutesOf(entry.minutes()));
             }
-            changes.add(new Change(was, after, entry.minutes() == null ? projection : withMinutes));
+            changes.add(new Change(was, after, entry.minutes() == null ? pricesProjection() : withMinutesProjection()));
         }
-        for (var change : changes) {
-            services.update(change.after(), change.before(), change.projection());
-        }
-        // and as they are now, in one query, in the table's order
-        var after = byId(services, changes.stream()
-                .map(change -> change.before()
-                        .id())
-                .toList(), services.newProjection());
-        var rows = changes.stream()
-                .map(change -> AuxServiceRows.rowOf(after.get(change.before()
-                        .id())))
-                .toList();
-        return List.copyOf(rows);
+        return changes;
+    }
+
+    /** A service's prices, by size. */
+    private static Service pricesProjection() {
+        return new Service()
+                .withId(PV.i64)
+                .withPrices(PV.singletonList(new ServicePrice()
+                        .withSize(AnimalSize.M)
+                        .withCents(PV.i32), null));
+    }
+
+    /** Its prices and its minutes. */
+    private static Service withMinutesProjection() {
+        return pricesProjection().withMinutes(PV.i32);
     }
 
     /** The services of {@code ids}, read with {@code projection}, by key. */

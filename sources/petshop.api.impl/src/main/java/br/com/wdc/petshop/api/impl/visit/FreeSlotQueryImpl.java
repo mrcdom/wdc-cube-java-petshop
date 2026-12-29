@@ -2,6 +2,7 @@ package br.com.wdc.petshop.api.impl.visit;
 
 import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -56,7 +57,17 @@ public final class FreeSlotQueryImpl implements ApiCall<FreeSlotQuery, List<Free
         if (hours == null) {
             return List.of();
         }
-        var now = LocalDateTime.now(this.context.clock());
+        var slots = new ArrayList<FreeSlot>();
+        for (var user : staffOf(team, unitId, action.professionalId())) {
+            if (AuxSlotCheck.workUnitOf(user, date) == unitId) {
+                slots.addAll(slotsOf(user, team, date, hours, minutes));
+            }
+        }
+        return slots;
+    }
+
+    /** The team's people at the unit, or the one professional asked, with the units they work at. */
+    private List<User> staffOf(Profile team, long unitId, Long professionalId) {
         var criteria = new UserCriteria()
                 .withProfile(team)
                 .withUnitId(unitId)
@@ -65,27 +76,29 @@ public final class FreeSlotQueryImpl implements ApiCall<FreeSlotQuery, List<Free
                         .withName(PV.str)
                         .withProfile(Profile.MANAGER)
                         .withUnits(PV.singletonList(new Unit().withId(PV.i64), new UnitCriteria())));
-        if (action.professionalId() != null) {
-            criteria.withUserId(action.professionalId());
+        if (professionalId != null) {
+            criteria.withUserId(professionalId);
         }
+        return this.repos.users()
+                .fetch(criteria, 0, MOST_STAFF);
+    }
+
+    /**
+     * The professional's free slots that day, every {@value VisitStructs#SLOT_MINUTES} minutes of the hours open, from
+     * now on: a slot that holds the services' minutes and meets no visit of theirs (the front desk's are never busy).
+     */
+    private List<FreeSlot> slotsOf(User user, Profile team, LocalDate date, AuxSlotCheck.OpenHours hours, int minutes) {
+        var now = LocalDateTime.now(this.context.clock());
+        var busy = team == Profile.RECEPTIONIST ? List.<AuxSlotCheck.Busy>of()
+                : new AuxSlotCheck(this.repos).busyOf(user.id(), date);
         var slots = new ArrayList<FreeSlot>();
-        for (var user : this.repos.users()
-                .fetch(criteria, 0, MOST_STAFF)) {
-            if (AuxSlotCheck.workUnitOf(user, date) != unitId) {
-                continue;
-            }
-            var busy = team == Profile.RECEPTIONIST ? List.<AuxSlotCheck.Busy>of()
-                    : new AuxSlotCheck(this.repos).busyOf(user.id(), date);
-            for (var t = hours.opens(); t + minutes <= hours.closes(); t += VisitStructs.SLOT_MINUTES) {
-                var start = date.atStartOfDay()
-                        .plusMinutes(t);
-                var end = start.plusMinutes(minutes);
-                if (!start.isAfter(now) || AuxSlotCheck.overlapping(busy, start, end, null) != null) {
-                    continue;
-                }
-                slots.add(
-                        new FreeSlot(user.id(), Objects.requireNonNullElse(user.name(), ""), AuxVisitRows.MINUTE.format(
-                                start), AuxVisitRows.MINUTE.format(end)));
+        for (var t = hours.opens(); t + minutes <= hours.closes(); t += VisitStructs.SLOT_MINUTES) {
+            var start = date.atStartOfDay()
+                    .plusMinutes(t);
+            var end = start.plusMinutes(minutes);
+            if (start.isAfter(now) && AuxSlotCheck.overlapping(busy, start, end, null) == null) {
+                slots.add(new FreeSlot(user.id(), Objects.requireNonNullElse(user.name(), ""), AuxVisitRows.MINUTE
+                        .format(start), AuxVisitRows.MINUTE.format(end)));
             }
         }
         return slots;
