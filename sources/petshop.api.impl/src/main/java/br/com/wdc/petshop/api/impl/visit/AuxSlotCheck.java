@@ -10,7 +10,6 @@ import java.util.Objects;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
-import br.com.wdc.petshop.api.impl.Blocks;
 import br.com.wdc.petshop.api.visit.VisitStructs;
 import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.security.Profile;
@@ -114,8 +113,7 @@ public final class AuxSlotCheck {
                         .withEnd(LocalDateTime.MIN)
                         .withServices(pv.singletonList(new VisitService().withService(new Service().withId(
                                 pv.i64)
-                                .withCategory(ServiceCategory.BATH)), null))),
-                0, Blocks.SIZE)
+                                .withCategory(ServiceCategory.BATH)), null))))
                 .stream()
                 .map(visit -> {
                     var services = AuxVisitRows.servicesOf(visit);

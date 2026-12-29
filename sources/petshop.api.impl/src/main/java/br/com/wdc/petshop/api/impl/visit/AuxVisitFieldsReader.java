@@ -13,7 +13,6 @@ import java.util.Objects;
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
-import br.com.wdc.petshop.api.impl.Blocks;
 import br.com.wdc.petshop.api.visit.VisitStructs;
 import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.service.Service;
@@ -90,7 +89,7 @@ final class AuxVisitFieldsReader {
         var byId = new HashMap<Long, Service>();
         this.services.fetch(new ServiceCriteria().serviceId()
                 .in(new LinkedHashSet<>(ids))
-                .withProjection(this.services.newProjection()), 0, Blocks.SIZE)
+                .withProjection(this.services.newProjection()))
                 .forEach(service -> byId.put(service.id(), service));
         var inOrder = new ArrayList<Service>();
         for (var id : ids) {

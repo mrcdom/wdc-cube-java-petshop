@@ -15,7 +15,6 @@ import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.file.FileStructs.FileSummary;
-import br.com.wdc.petshop.api.impl.Blocks;
 import br.com.wdc.petshop.api.impl.visit.AuxSlotCheck;
 import br.com.wdc.petshop.api.impl.visit.AuxVisitLookup;
 import br.com.wdc.petshop.api.report.DashboardGet;
@@ -83,7 +82,7 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
         // today's visits, with their first service's category
         var visits = VisitRepository.BEAN.get()
                 .with(ambient);
-        var todays = Blocks.all((offset, limit) -> visits.fetch(new VisitCriteria().unitId()
+        var todays = visits.fetch(new VisitCriteria().unitId()
                 .in(scope.units())
                 .start()
                 .ge(today.atStartOfDay())
@@ -95,8 +94,7 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
                         .withEnd(LocalDateTime.MIN)
                         .withStatus(VisitStatus.SCHEDULED)
                         .withServices(pv.singletonList(new VisitService().withService(new Service().withId(pv.i64)
-                                .withCategory(ServiceCategory.BATH)), null))),
-                offset, limit));
+                                .withCategory(ServiceCategory.BATH)), null))));
         var counts = new VisitCounts((long) todays.size(), count(todays, VisitStatus.READY, VisitStatus.PICKED_UP),
                 count(todays, VisitStatus.IN_PROGRESS), count(todays, VisitStatus.SCHEDULED, VisitStatus.CONFIRMED),
                 count(todays, VisitStatus.CANCELLED));
@@ -106,8 +104,7 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
                 .fetch(new UnitCriteria().unitId()
                         .in(scope.units())
                         .withProjection(new Unit().withId(pv.i64)
-                                .withMonthlyGoal(pv.i64)),
-                        0, Blocks.SIZE);
+                                .withMonthlyGoal(pv.i64)));
         var capacity = capacityOf(scope, ambient, today);
         var booked = bookedOf(todays);
         var occupancy = capacity == 0 ? 0.0 : Math.min(1.0, booked / (double) capacity);
@@ -210,8 +207,7 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
                                 .in(Profile.VETERINARIAN, Profile.GROOMER)
                                 .withProjection(new User().withId(pv.i64)
                                         .withProfile(Profile.MANAGER)
-                                        .withUnits(pv.singletonList(new Unit().withId(pv.i64), new UnitCriteria()))),
-                                0, Blocks.SIZE)
+                                        .withUnits(pv.singletonList(new Unit().withId(pv.i64), new UnitCriteria()))))
                         .stream()
                         .filter(user -> AuxSlotCheck.workUnitOf(user, today) == unitId)
                         .count();
@@ -264,8 +260,7 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
                                 .toList())
                         .withProjection(new Product().withId(pv.i64)
                                 .withName(pv.str)
-                                .withLine(pv.str)),
-                        0, Blocks.SIZE)
+                                .withLine(pv.str)))
                 .forEach(product -> named.put(product.id(), product));
     }
     return best.stream()
@@ -290,8 +285,7 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
                             .withBanner(new FileRecord().withId(pv.i64)
                                     .withName(pv.str)
                                     .withType(pv.str)
-                                    .withSize(pv.i32))),
-                    0, Blocks.SIZE)
+                                    .withSize(pv.i32))))
             .stream()
             .filter(campaign -> campaign.banner() != null && campaign.banner()
                     .id() != null)

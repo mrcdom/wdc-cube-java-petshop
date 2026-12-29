@@ -165,16 +165,16 @@ public final class TreeReportGetImpl implements ApiImpl<TreeReportGet, ReportNod
                         .ne(VisitStatus.CANCELLED))
                 .forEach(each -> counts.put(each.breedId(), each.pets()));
         var pv = ProjectionValues.INSTANCE;
-        var breeds = Blocks.all((offset, limit) -> BreedRepository.BEAN.get()
+        var breeds = BreedRepository.BEAN.get()
                 .with(scope.ambient())
                 .fetch(new BreedCriteria().withProjection(new Breed().withId(pv.i64)
                         .withSpecies(new Species().withId(pv.str))
-                        .withName(pv.str)), offset, limit));
+                        .withName(pv.str)));
         var children = new ArrayList<ReportNode>();
         for (var species : SpeciesRepository.BEAN.get()
                 .with(scope.ambient())
                 .fetch(new SpeciesCriteria().withProjection(new Species().withId(pv.str)
-                        .withName(pv.str)), 0, Blocks.SIZE)) {
+                        .withName(pv.str)))) {
             children.add(node(species.id(), ReportNodeKind.SPECIES, species.name(), 0, breeds.stream()
                     .filter(breed -> breed.species() != null && species.id()
                             .equals(breed.species()
@@ -190,8 +190,7 @@ public final class TreeReportGetImpl implements ApiImpl<TreeReportGet, ReportNod
     static ReportNode serviceRevenue(AuxReportScope scope) {
         var services = ServiceRepository.BEAN.get()
                 .with(scope.ambient());
-        var all = services.fetch(new ServiceCriteria().withProjection(services.newProjection()), 0,
-                Blocks.SIZE);
+        var all = services.fetch(new ServiceCriteria().withProjection(services.newProjection()));
         var byId = new HashMap<Long, Service>();
         all.forEach(service -> byId.put(service.id(), service));
         var bySize = new HashMap<Long, Map<AnimalSize, Long>>();

@@ -76,7 +76,7 @@ record AuxReportScope(List<Long> units, LocalDate from, LocalDate to, PetshopAmb
         Blocks.ofKeys(ids, block -> products.fetch(new ProductCriteria().productId()
                 .in(block)
                 .withProjection(new Product().withId(pv.i64)
-                        .withName(pv.str)), 0, Blocks.SIZE))
+                        .withName(pv.str))))
                 .forEach(product -> names.put(product.id(), product.name() == null ? "" : product.name()));
         return names;
     }

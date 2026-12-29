@@ -10,7 +10,6 @@ import java.util.Map;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
-import br.com.wdc.petshop.api.impl.Blocks;
 import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.report.ReportStructs;
 import br.com.wdc.petshop.api.report.SalesReportGet;
@@ -97,8 +96,7 @@ public final class SalesReportGetImpl implements ApiImpl<SalesReportGet, SalesRe
                 .fetch(new UnitCriteria().unitId()
                         .in(ids)
                         .withProjection(new Unit().withId(pv.i64)
-                                .withName(pv.str)),
-                        0, Blocks.SIZE)
+                                .withName(pv.str)))
                 .stream()
                 .sorted(Comparator.comparing(Unit::id))
                 .map(unit -> new UnitColumn(unit.id(), unit.name()))
@@ -113,8 +111,7 @@ public final class SalesReportGetImpl implements ApiImpl<SalesReportGet, SalesRe
                     .fetch(new UserCriteria().userId()
                             .in(ids)
                             .withProjection(new User().withId(pv.i64)
-                                    .withName(pv.str)),
-                            0, Blocks.SIZE)
+                                    .withName(pv.str)))
                     .forEach(user -> names.put(user.id(), user.name()));
         }
         return names;

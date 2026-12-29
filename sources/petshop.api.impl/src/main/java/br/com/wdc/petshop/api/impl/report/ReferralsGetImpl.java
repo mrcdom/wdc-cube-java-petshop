@@ -50,7 +50,7 @@ public final class ReferralsGetImpl implements ApiImpl<ReferralsGet, ReferralGra
                 .in(block)
                 .withProjection(new Customer().withId(pv.i64)
                         .withName(pv.str)
-                        .withUnit(new Unit().withId(pv.i64))), 0, Blocks.SIZE))
+                        .withUnit(new Unit().withId(pv.i64)))))
                 .forEach(customer -> named.put(customer.id(), customer));
         var referrals = new HashMap<Long, Long>();
         links.forEach(link -> referrals.merge(link.source(), 1L, Long::sum));

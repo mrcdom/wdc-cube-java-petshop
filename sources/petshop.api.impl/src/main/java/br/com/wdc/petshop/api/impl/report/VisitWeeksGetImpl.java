@@ -10,7 +10,6 @@ import java.util.TreeMap;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
-import br.com.wdc.petshop.api.impl.Blocks;
 import br.com.wdc.petshop.api.report.ReportStructs.ReportPeriod;
 import br.com.wdc.petshop.api.report.VisitWeeksGet;
 import br.com.wdc.petshop.api.report.VisitWeeksGet.VisitWeek;
@@ -35,7 +34,7 @@ public final class VisitWeeksGetImpl implements ApiImpl<VisitWeeksGet, List<Visi
         ServiceRepository.BEAN.get()
                 .with(scope.ambient())
                 .fetch(new ServiceCriteria().withProjection(new Service().withId(pv.i64)
-                        .withCategory(ServiceCategory.BATH)), 0, Blocks.SIZE)
+                        .withCategory(ServiceCategory.BATH)))
                 .forEach(service -> categories.put(service.id(), service.category()));
         var weeks = new TreeMap<String, long[]>();
         for (var day : VisitRepository.BEAN.get()

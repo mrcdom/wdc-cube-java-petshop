@@ -8,7 +8,6 @@ import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.customer.CustomerDelete;
 import br.com.wdc.petshop.api.customer.CustomerStructs;
-import br.com.wdc.petshop.api.impl.Blocks;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
 import br.com.wdc.petshop.api.impl.pet.AuxPetRemoval;
 import br.com.wdc.petshop.domain.customer.CustomerCriteria;
@@ -61,7 +60,8 @@ public final class CustomerDeleteImpl implements ApiImpl<CustomerDelete, Void> {
         var pv = ProjectionValues.INSTANCE;
         var criteria = new PetCriteria().withCustomerId(customerId)
                 .withProjection(new Pet().withId(pv.i64));
-        return Blocks.all((offset, limit) -> pets.fetch(criteria, offset, limit))
+        // a customer's pets are few: past the repositories' cap, the fetch refuses rather than cut
+        return pets.fetch(criteria)
                 .stream()
                 .map(Pet::id)
                 .toList();
