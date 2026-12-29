@@ -45,8 +45,7 @@ public class FileRecordCriteria implements Criteria {
 
     /** A condition on {@code fileId}, the fluent way: {@code withFileId(fileId -> fileId.eq(value))}. */
     public FileRecordCriteria withFileId(Consumer<ComparableCriterion<FileRecordCriteria, Long>> condition) {
-        condition.accept(fileId);
-        return this;
+        return Criteria.with(this, fileId, condition);
     }
 
     private final ComparableCriterion<FileRecordCriteria, Long> userId = new ComparableCriterion<>(this, "userId");
@@ -66,8 +65,7 @@ public class FileRecordCriteria implements Criteria {
 
     /** A condition on {@code userId}, the fluent way: {@code withUserId(userId -> userId.eq(value))}. */
     public FileRecordCriteria withUserId(Consumer<ComparableCriterion<FileRecordCriteria, Long>> condition) {
-        condition.accept(userId);
-        return this;
+        return Criteria.with(this, userId, condition);
     }
 
     @Override

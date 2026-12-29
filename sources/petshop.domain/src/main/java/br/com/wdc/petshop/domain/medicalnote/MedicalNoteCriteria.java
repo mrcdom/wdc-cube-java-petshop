@@ -46,8 +46,7 @@ public class MedicalNoteCriteria implements Criteria {
 
     /** A condition on {@code noteId}, the fluent way: {@code withNoteId(noteId -> noteId.eq(value))}. */
     public MedicalNoteCriteria withNoteId(Consumer<ComparableCriterion<MedicalNoteCriteria, Long>> condition) {
-        condition.accept(noteId);
-        return this;
+        return Criteria.with(this, noteId, condition);
     }
 
     private final ComparableCriterion<MedicalNoteCriteria, Long> petId = new ComparableCriterion<>(this, "petId");
@@ -67,8 +66,7 @@ public class MedicalNoteCriteria implements Criteria {
 
     /** A condition on {@code petId}, the fluent way: {@code withPetId(petId -> petId.eq(value))}. */
     public MedicalNoteCriteria withPetId(Consumer<ComparableCriterion<MedicalNoteCriteria, Long>> condition) {
-        condition.accept(petId);
-        return this;
+        return Criteria.with(this, petId, condition);
     }
 
     private final ComparableCriterion<MedicalNoteCriteria, Long> vetId = new ComparableCriterion<>(this, "vetId");
@@ -88,8 +86,7 @@ public class MedicalNoteCriteria implements Criteria {
 
     /** A condition on {@code vetId}, the fluent way: {@code withVetId(vetId -> vetId.eq(value))}. */
     public MedicalNoteCriteria withVetId(Consumer<ComparableCriterion<MedicalNoteCriteria, Long>> condition) {
-        condition.accept(vetId);
-        return this;
+        return Criteria.with(this, vetId, condition);
     }
 
     private final ComparableCriterion<MedicalNoteCriteria, LocalDateTime> date = new ComparableCriterion<>(this, "date");
@@ -109,8 +106,7 @@ public class MedicalNoteCriteria implements Criteria {
 
     /** A condition on {@code date}, the fluent way: {@code withDate(date -> date.eq(value))}. */
     public MedicalNoteCriteria withDate(Consumer<ComparableCriterion<MedicalNoteCriteria, LocalDateTime>> condition) {
-        condition.accept(date);
-        return this;
+        return Criteria.with(this, date, condition);
     }
 
     @Override

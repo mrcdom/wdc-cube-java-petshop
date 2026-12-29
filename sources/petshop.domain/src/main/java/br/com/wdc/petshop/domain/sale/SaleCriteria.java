@@ -48,8 +48,7 @@ public class SaleCriteria implements Criteria {
 
     /** A condition on {@code saleId}, the fluent way: {@code withSaleId(saleId -> saleId.eq(value))}. */
     public SaleCriteria withSaleId(Consumer<ComparableCriterion<SaleCriteria, Long>> condition) {
-        condition.accept(saleId);
-        return this;
+        return Criteria.with(this, saleId, condition);
     }
 
     private final ComparableCriterion<SaleCriteria, Long> unitId = new ComparableCriterion<>(this, "unitId");
@@ -69,8 +68,7 @@ public class SaleCriteria implements Criteria {
 
     /** A condition on {@code unitId}, the fluent way: {@code withUnitId(unitId -> unitId.eq(value))}. */
     public SaleCriteria withUnitId(Consumer<ComparableCriterion<SaleCriteria, Long>> condition) {
-        condition.accept(unitId);
-        return this;
+        return Criteria.with(this, unitId, condition);
     }
 
     private final ComparableCriterion<SaleCriteria, Long> cashId = new ComparableCriterion<>(this, "cashId");
@@ -90,8 +88,7 @@ public class SaleCriteria implements Criteria {
 
     /** A condition on {@code cashId}, the fluent way: {@code withCashId(cashId -> cashId.eq(value))}. */
     public SaleCriteria withCashId(Consumer<ComparableCriterion<SaleCriteria, Long>> condition) {
-        condition.accept(cashId);
-        return this;
+        return Criteria.with(this, cashId, condition);
     }
 
     private final ComparableCriterion<SaleCriteria, Long> sellerId = new ComparableCriterion<>(this, "sellerId");
@@ -111,8 +108,7 @@ public class SaleCriteria implements Criteria {
 
     /** A condition on {@code sellerId}, the fluent way: {@code withSellerId(sellerId -> sellerId.eq(value))}. */
     public SaleCriteria withSellerId(Consumer<ComparableCriterion<SaleCriteria, Long>> condition) {
-        condition.accept(sellerId);
-        return this;
+        return Criteria.with(this, sellerId, condition);
     }
 
     private final ComparableCriterion<SaleCriteria, Long> customerId = new ComparableCriterion<>(this, "customerId");
@@ -134,8 +130,7 @@ public class SaleCriteria implements Criteria {
      * A condition on {@code customerId}, the fluent way: {@code withCustomerId(customerId -> customerId.eq(value))}.
      */
     public SaleCriteria withCustomerId(Consumer<ComparableCriterion<SaleCriteria, Long>> condition) {
-        condition.accept(customerId);
-        return this;
+        return Criteria.with(this, customerId, condition);
     }
 
     private final ComparableCriterion<SaleCriteria, SaleStatus> status = new ComparableCriterion<>(this, "status");
@@ -155,8 +150,7 @@ public class SaleCriteria implements Criteria {
 
     /** A condition on {@code status}, the fluent way: {@code withStatus(status -> status.eq(value))}. */
     public SaleCriteria withStatus(Consumer<ComparableCriterion<SaleCriteria, SaleStatus>> condition) {
-        condition.accept(status);
-        return this;
+        return Criteria.with(this, status, condition);
     }
 
     private final ComparableCriterion<SaleCriteria, LocalDateTime> at = new ComparableCriterion<>(this, "at");
@@ -176,8 +170,7 @@ public class SaleCriteria implements Criteria {
 
     /** A condition on {@code at}, the fluent way: {@code withAt(at -> at.eq(value))}. */
     public SaleCriteria withAt(Consumer<ComparableCriterion<SaleCriteria, LocalDateTime>> condition) {
-        condition.accept(at);
-        return this;
+        return Criteria.with(this, at, condition);
     }
 
     /** The sales with an item of the product. */
@@ -198,8 +191,7 @@ public class SaleCriteria implements Criteria {
 
     /** A condition on {@code productId}, the fluent way: {@code withProductId(productId -> productId.eq(value))}. */
     public SaleCriteria withProductId(Consumer<ComparableCriterion<SaleCriteria, Long>> condition) {
-        condition.accept(productId);
-        return this;
+        return Criteria.with(this, productId, condition);
     }
 
     /** The sales with a payment of the method. */
@@ -224,8 +216,7 @@ public class SaleCriteria implements Criteria {
      * {@code withPaymentMethod(paymentMethod -> paymentMethod.eq(value))}.
      */
     public SaleCriteria withPaymentMethod(Consumer<ComparableCriterion<SaleCriteria, PaymentMethod>> condition) {
-        condition.accept(paymentMethod);
-        return this;
+        return Criteria.with(this, paymentMethod, condition);
     }
 
     /** Every word in the sale's number, the customer's name or the seller's name, accents and case aside. */
@@ -246,8 +237,7 @@ public class SaleCriteria implements Criteria {
 
     /** A condition on {@code search}, the fluent way: {@code withSearch(search -> search.eq(value))}. */
     public SaleCriteria withSearch(Consumer<WordsCriterion<SaleCriteria>> condition) {
-        condition.accept(search);
-        return this;
+        return Criteria.with(this, search, condition);
     }
 
     @Override

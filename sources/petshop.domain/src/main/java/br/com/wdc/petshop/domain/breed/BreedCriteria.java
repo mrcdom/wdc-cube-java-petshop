@@ -46,8 +46,7 @@ public class BreedCriteria implements Criteria {
 
     /** A condition on {@code breedId}, the fluent way: {@code withBreedId(breedId -> breedId.eq(value))}. */
     public BreedCriteria withBreedId(Consumer<ComparableCriterion<BreedCriteria, Long>> condition) {
-        condition.accept(breedId);
-        return this;
+        return Criteria.with(this, breedId, condition);
     }
 
     private final ComparableCriterion<BreedCriteria, String> speciesId = new ComparableCriterion<>(this, "speciesId");
@@ -67,8 +66,7 @@ public class BreedCriteria implements Criteria {
 
     /** A condition on {@code speciesId}, the fluent way: {@code withSpeciesId(speciesId -> speciesId.eq(value))}. */
     public BreedCriteria withSpeciesId(Consumer<ComparableCriterion<BreedCriteria, String>> condition) {
-        condition.accept(speciesId);
-        return this;
+        return Criteria.with(this, speciesId, condition);
     }
 
     /** Compared in the request's language. */
@@ -89,8 +87,7 @@ public class BreedCriteria implements Criteria {
 
     /** A condition on {@code group}, the fluent way: {@code withGroup(group -> group.eq(value))}. */
     public BreedCriteria withGroup(Consumer<TextCriterion<BreedCriteria>> condition) {
-        condition.accept(group);
-        return this;
+        return Criteria.with(this, group, condition);
     }
 
     /** Compared in the request's language. */
@@ -111,8 +108,7 @@ public class BreedCriteria implements Criteria {
 
     /** A condition on {@code name}, the fluent way: {@code withName(name -> name.eq(value))}. */
     public BreedCriteria withName(Consumer<TextCriterion<BreedCriteria>> condition) {
-        condition.accept(name);
-        return this;
+        return Criteria.with(this, name, condition);
     }
 
     @Override

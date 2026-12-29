@@ -53,8 +53,7 @@ public class ProductCriteria implements Criteria {
 
     /** A condition on {@code productId}, the fluent way: {@code withProductId(productId -> productId.eq(value))}. */
     public ProductCriteria withProductId(Consumer<ComparableCriterion<ProductCriteria, Long>> condition) {
-        condition.accept(productId);
-        return this;
+        return Criteria.with(this, productId, condition);
     }
 
     private final ComparableCriterion<ProductCriteria, Long> categoryId = new ComparableCriterion<>(this, "categoryId");
@@ -76,8 +75,7 @@ public class ProductCriteria implements Criteria {
      * A condition on {@code categoryId}, the fluent way: {@code withCategoryId(categoryId -> categoryId.eq(value))}.
      */
     public ProductCriteria withCategoryId(Consumer<ComparableCriterion<ProductCriteria, Long>> condition) {
-        condition.accept(categoryId);
-        return this;
+        return Criteria.with(this, categoryId, condition);
     }
 
     private final ComparableCriterion<ProductCriteria, Long> supplierId = new ComparableCriterion<>(this, "supplierId");
@@ -99,8 +97,7 @@ public class ProductCriteria implements Criteria {
      * A condition on {@code supplierId}, the fluent way: {@code withSupplierId(supplierId -> supplierId.eq(value))}.
      */
     public ProductCriteria withSupplierId(Consumer<ComparableCriterion<ProductCriteria, Long>> condition) {
-        condition.accept(supplierId);
-        return this;
+        return Criteria.with(this, supplierId, condition);
     }
 
     private final TextCriterion<ProductCriteria> sku = new TextCriterion<>(this, "sku");
@@ -120,8 +117,7 @@ public class ProductCriteria implements Criteria {
 
     /** A condition on {@code sku}, the fluent way: {@code withSku(sku -> sku.eq(value))}. */
     public ProductCriteria withSku(Consumer<TextCriterion<ProductCriteria>> condition) {
-        condition.accept(sku);
-        return this;
+        return Criteria.with(this, sku, condition);
     }
 
     private final TextCriterion<ProductCriteria> ean = new TextCriterion<>(this, "ean");
@@ -141,8 +137,7 @@ public class ProductCriteria implements Criteria {
 
     /** A condition on {@code ean}, the fluent way: {@code withEan(ean -> ean.eq(value))}. */
     public ProductCriteria withEan(Consumer<TextCriterion<ProductCriteria>> condition) {
-        condition.accept(ean);
-        return this;
+        return Criteria.with(this, ean, condition);
     }
 
     /** In the ambient's language. */
@@ -163,8 +158,7 @@ public class ProductCriteria implements Criteria {
 
     /** A condition on {@code name}, the fluent way: {@code withName(name -> name.eq(value))}. */
     public ProductCriteria withName(Consumer<TextCriterion<ProductCriteria>> condition) {
-        condition.accept(name);
-        return this;
+        return Criteria.with(this, name, condition);
     }
 
     private final ComparableCriterion<ProductCriteria, Boolean> active = new ComparableCriterion<>(this, "active");
@@ -184,8 +178,7 @@ public class ProductCriteria implements Criteria {
 
     /** A condition on {@code active}, the fluent way: {@code withActive(active -> active.eq(value))}. */
     public ProductCriteria withActive(Consumer<ComparableCriterion<ProductCriteria, Boolean>> condition) {
-        condition.accept(active);
-        return this;
+        return Criteria.with(this, active, condition);
     }
 
     /** In cents. */
@@ -206,8 +199,7 @@ public class ProductCriteria implements Criteria {
 
     /** A condition on {@code price}, the fluent way: {@code withPrice(price -> price.eq(value))}. */
     public ProductCriteria withPrice(Consumer<ComparableCriterion<ProductCriteria, Integer>> condition) {
-        condition.accept(price);
-        return this;
+        return Criteria.with(this, price, condition);
     }
 
     /**
@@ -231,8 +223,7 @@ public class ProductCriteria implements Criteria {
 
     /** A condition on {@code search}, the fluent way: {@code withSearch(search -> search.eq(value))}. */
     public ProductCriteria withSearch(Consumer<WordsCriterion<ProductCriteria>> condition) {
-        condition.accept(search);
-        return this;
+        return Criteria.with(this, search, condition);
     }
 
     /** Derived: the stock's status, over the sums. */
@@ -257,8 +248,7 @@ public class ProductCriteria implements Criteria {
      * {@code withStockStatus(stockStatus -> stockStatus.eq(value))}.
      */
     public ProductCriteria withStockStatus(Consumer<ComparableCriterion<ProductCriteria, StockStatus>> condition) {
-        condition.accept(stockStatus);
-        return this;
+        return Criteria.with(this, stockStatus, condition);
     }
 
     /** Derived: out of stock, or below the minimum (the status is not {@code OK}). */
@@ -279,8 +269,7 @@ public class ProductCriteria implements Criteria {
 
     /** A condition on {@code alert}, the fluent way: {@code withAlert(alert -> alert.eq(value))}. */
     public ProductCriteria withAlert(Consumer<ComparableCriterion<ProductCriteria, Boolean>> condition) {
-        condition.accept(alert);
-        return this;
+        return Criteria.with(this, alert, condition);
     }
 
     /** The tags the product has: {@code all(tags)}, every one of them. */
@@ -296,8 +285,7 @@ public class ProductCriteria implements Criteria {
 
     /** A condition on {@code tags}, the fluent way: {@code withTags(tags -> tags.eq(value))}. */
     public ProductCriteria withTags(Consumer<ContainsAllCriterion<ProductCriteria, String>> condition) {
-        condition.accept(tags);
-        return this;
+        return Criteria.with(this, tags, condition);
     }
 
     @Override

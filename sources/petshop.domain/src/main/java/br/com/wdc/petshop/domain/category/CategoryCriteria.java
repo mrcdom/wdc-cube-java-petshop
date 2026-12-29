@@ -48,8 +48,7 @@ public class CategoryCriteria implements Criteria {
      * A condition on {@code categoryId}, the fluent way: {@code withCategoryId(categoryId -> categoryId.eq(value))}.
      */
     public CategoryCriteria withCategoryId(Consumer<ComparableCriterion<CategoryCriteria, Long>> condition) {
-        condition.accept(categoryId);
-        return this;
+        return Criteria.with(this, categoryId, condition);
     }
 
     private final ComparableCriterion<CategoryCriteria, Long> parentId = new ComparableCriterion<>(this, "parentId");
@@ -69,8 +68,7 @@ public class CategoryCriteria implements Criteria {
 
     /** A condition on {@code parentId}, the fluent way: {@code withParentId(parentId -> parentId.eq(value))}. */
     public CategoryCriteria withParentId(Consumer<ComparableCriterion<CategoryCriteria, Long>> condition) {
-        condition.accept(parentId);
-        return this;
+        return Criteria.with(this, parentId, condition);
     }
 
     @Override

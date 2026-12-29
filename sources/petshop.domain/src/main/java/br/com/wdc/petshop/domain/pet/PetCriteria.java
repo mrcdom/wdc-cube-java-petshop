@@ -49,8 +49,7 @@ public class PetCriteria implements Criteria {
 
     /** A condition on {@code petId}, the fluent way: {@code withPetId(petId -> petId.eq(value))}. */
     public PetCriteria withPetId(Consumer<ComparableCriterion<PetCriteria, Long>> condition) {
-        condition.accept(petId);
-        return this;
+        return Criteria.with(this, petId, condition);
     }
 
     private final ComparableCriterion<PetCriteria, Long> customerId = new ComparableCriterion<>(this, "customerId");
@@ -72,8 +71,7 @@ public class PetCriteria implements Criteria {
      * A condition on {@code customerId}, the fluent way: {@code withCustomerId(customerId -> customerId.eq(value))}.
      */
     public PetCriteria withCustomerId(Consumer<ComparableCriterion<PetCriteria, Long>> condition) {
-        condition.accept(customerId);
-        return this;
+        return Criteria.with(this, customerId, condition);
     }
 
     private final ComparableCriterion<PetCriteria, String> speciesId = new ComparableCriterion<>(this, "speciesId");
@@ -93,8 +91,7 @@ public class PetCriteria implements Criteria {
 
     /** A condition on {@code speciesId}, the fluent way: {@code withSpeciesId(speciesId -> speciesId.eq(value))}. */
     public PetCriteria withSpeciesId(Consumer<ComparableCriterion<PetCriteria, String>> condition) {
-        condition.accept(speciesId);
-        return this;
+        return Criteria.with(this, speciesId, condition);
     }
 
     private final ComparableCriterion<PetCriteria, Long> breedId = new ComparableCriterion<>(this, "breedId");
@@ -114,8 +111,7 @@ public class PetCriteria implements Criteria {
 
     /** A condition on {@code breedId}, the fluent way: {@code withBreedId(breedId -> breedId.eq(value))}. */
     public PetCriteria withBreedId(Consumer<ComparableCriterion<PetCriteria, Long>> condition) {
-        condition.accept(breedId);
-        return this;
+        return Criteria.with(this, breedId, condition);
     }
 
     private final TextCriterion<PetCriteria> name = new TextCriterion<>(this, "name");
@@ -135,8 +131,7 @@ public class PetCriteria implements Criteria {
 
     /** A condition on {@code name}, the fluent way: {@code withName(name -> name.eq(value))}. */
     public PetCriteria withName(Consumer<TextCriterion<PetCriteria>> condition) {
-        condition.accept(name);
-        return this;
+        return Criteria.with(this, name, condition);
     }
 
     private final ComparableCriterion<PetCriteria, AnimalSize> size = new ComparableCriterion<>(this, "size");
@@ -156,8 +151,7 @@ public class PetCriteria implements Criteria {
 
     /** A condition on {@code size}, the fluent way: {@code withSize(size -> size.eq(value))}. */
     public PetCriteria withSize(Consumer<ComparableCriterion<PetCriteria, AnimalSize>> condition) {
-        condition.accept(size);
-        return this;
+        return Criteria.with(this, size, condition);
     }
 
     private final ComparableCriterion<PetCriteria, Long> fatherId = new ComparableCriterion<>(this, "fatherId");
@@ -177,8 +171,7 @@ public class PetCriteria implements Criteria {
 
     /** A condition on {@code fatherId}, the fluent way: {@code withFatherId(fatherId -> fatherId.eq(value))}. */
     public PetCriteria withFatherId(Consumer<ComparableCriterion<PetCriteria, Long>> condition) {
-        condition.accept(fatherId);
-        return this;
+        return Criteria.with(this, fatherId, condition);
     }
 
     private final ComparableCriterion<PetCriteria, Long> motherId = new ComparableCriterion<>(this, "motherId");
@@ -198,8 +191,7 @@ public class PetCriteria implements Criteria {
 
     /** A condition on {@code motherId}, the fluent way: {@code withMotherId(motherId -> motherId.eq(value))}. */
     public PetCriteria withMotherId(Consumer<ComparableCriterion<PetCriteria, Long>> condition) {
-        condition.accept(motherId);
-        return this;
+        return Criteria.with(this, motherId, condition);
     }
 
     /**
@@ -223,8 +215,7 @@ public class PetCriteria implements Criteria {
 
     /** A condition on {@code search}, the fluent way: {@code withSearch(search -> search.eq(value))}. */
     public PetCriteria withSearch(Consumer<WordsCriterion<PetCriteria>> condition) {
-        condition.accept(search);
-        return this;
+        return Criteria.with(this, search, condition);
     }
 
     @Override

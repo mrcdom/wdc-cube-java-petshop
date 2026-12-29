@@ -21,6 +21,20 @@ public class WordsCriterion<C> extends Criterion<C, String> {
         super(owner, name);
     }
 
+    // Covariant returns (framework ADR 0136): without them, or() and and() would return Criterion, and a condition
+    // would lose words() past them
+    @Override
+    public WordsCriterion<C> or() {
+        super.or();
+        return this;
+    }
+
+    @Override
+    public WordsCriterion<C> and() {
+        super.and();
+        return this;
+    }
+
     /** Every word of {@code text}, normalized; an empty or blank text adds none. */
     public C words(String text) {
         for (var word : normalize(text == null ? "" : text).split(" ")) {

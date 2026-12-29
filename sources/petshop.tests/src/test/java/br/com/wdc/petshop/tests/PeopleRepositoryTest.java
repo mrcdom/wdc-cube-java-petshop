@@ -168,10 +168,7 @@ public class PeopleRepositoryTest {
                         "olivia zzzz")
                 .withCustomerId(1L)));
         var any = new CustomerCriteria()
-                .withSearch(search -> {
-                    search.or();
-                    search.words("olivia zzzz");
-                })
+                .withSearch(search -> search.or().words("olivia zzzz"))
                 .withCustomerId(1L);
         assertEquals("after or(), any word", 1, customers(Language.EN_US).count(any));
     }

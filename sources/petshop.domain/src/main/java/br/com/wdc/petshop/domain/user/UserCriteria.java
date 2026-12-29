@@ -47,8 +47,7 @@ public class UserCriteria implements Criteria {
 
     /** A condition on {@code userId}, the fluent way: {@code withUserId(userId -> userId.eq(value))}. */
     public UserCriteria withUserId(Consumer<ComparableCriterion<UserCriteria, Long>> condition) {
-        condition.accept(userId);
-        return this;
+        return Criteria.with(this, userId, condition);
     }
 
     /** The login as typed; compared by its key (case and spaces aside), as the sign-in does. */
@@ -69,8 +68,7 @@ public class UserCriteria implements Criteria {
 
     /** A condition on {@code login}, the fluent way: {@code withLogin(login -> login.eq(value))}. */
     public UserCriteria withLogin(Consumer<TextCriterion<UserCriteria>> condition) {
-        condition.accept(login);
-        return this;
+        return Criteria.with(this, login, condition);
     }
 
     private final TextCriterion<UserCriteria> name = new TextCriterion<>(this, "name");
@@ -90,8 +88,7 @@ public class UserCriteria implements Criteria {
 
     /** A condition on {@code name}, the fluent way: {@code withName(name -> name.eq(value))}. */
     public UserCriteria withName(Consumer<TextCriterion<UserCriteria>> condition) {
-        condition.accept(name);
-        return this;
+        return Criteria.with(this, name, condition);
     }
 
     private final ComparableCriterion<UserCriteria, Profile> profile = new ComparableCriterion<>(this, "profile");
@@ -111,8 +108,7 @@ public class UserCriteria implements Criteria {
 
     /** A condition on {@code profile}, the fluent way: {@code withProfile(profile -> profile.eq(value))}. */
     public UserCriteria withProfile(Consumer<ComparableCriterion<UserCriteria, Profile>> condition) {
-        condition.accept(profile);
-        return this;
+        return Criteria.with(this, profile, condition);
     }
 
     /** Users who work in this unit (one of theirs). */
@@ -133,8 +129,7 @@ public class UserCriteria implements Criteria {
 
     /** A condition on {@code unitId}, the fluent way: {@code withUnitId(unitId -> unitId.eq(value))}. */
     public UserCriteria withUnitId(Consumer<ComparableCriterion<UserCriteria, Long>> condition) {
-        condition.accept(unitId);
-        return this;
+        return Criteria.with(this, unitId, condition);
     }
 
     @Override

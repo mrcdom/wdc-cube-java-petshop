@@ -51,8 +51,7 @@ public class SupplierCriteria implements Criteria {
      * A condition on {@code supplierId}, the fluent way: {@code withSupplierId(supplierId -> supplierId.eq(value))}.
      */
     public SupplierCriteria withSupplierId(Consumer<ComparableCriterion<SupplierCriteria, Long>> condition) {
-        condition.accept(supplierId);
-        return this;
+        return Criteria.with(this, supplierId, condition);
     }
 
     private final TextCriterion<SupplierCriteria> name = new TextCriterion<>(this, "name");
@@ -72,8 +71,7 @@ public class SupplierCriteria implements Criteria {
 
     /** A condition on {@code name}, the fluent way: {@code withName(name -> name.eq(value))}. */
     public SupplierCriteria withName(Consumer<TextCriterion<SupplierCriteria>> condition) {
-        condition.accept(name);
-        return this;
+        return Criteria.with(this, name, condition);
     }
 
     private final TextCriterion<SupplierCriteria> cnpj = new TextCriterion<>(this, "cnpj");
@@ -93,8 +91,7 @@ public class SupplierCriteria implements Criteria {
 
     /** A condition on {@code cnpj}, the fluent way: {@code withCnpj(cnpj -> cnpj.eq(value))}. */
     public SupplierCriteria withCnpj(Consumer<TextCriterion<SupplierCriteria>> condition) {
-        condition.accept(cnpj);
-        return this;
+        return Criteria.with(this, cnpj, condition);
     }
 
     /** Every word in the name, the CNPJ or a contact's name, accents and case aside. */
@@ -115,8 +112,7 @@ public class SupplierCriteria implements Criteria {
 
     /** A condition on {@code search}, the fluent way: {@code withSearch(search -> search.eq(value))}. */
     public SupplierCriteria withSearch(Consumer<WordsCriterion<SupplierCriteria>> condition) {
-        condition.accept(search);
-        return this;
+        return Criteria.with(this, search, condition);
     }
 
     @Override

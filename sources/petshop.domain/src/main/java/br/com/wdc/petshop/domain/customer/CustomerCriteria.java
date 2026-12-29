@@ -52,8 +52,7 @@ public class CustomerCriteria implements Criteria {
      * A condition on {@code customerId}, the fluent way: {@code withCustomerId(customerId -> customerId.eq(value))}.
      */
     public CustomerCriteria withCustomerId(Consumer<ComparableCriterion<CustomerCriteria, Long>> condition) {
-        condition.accept(customerId);
-        return this;
+        return Criteria.with(this, customerId, condition);
     }
 
     private final ComparableCriterion<CustomerCriteria, Long> unitId = new ComparableCriterion<>(this, "unitId");
@@ -73,8 +72,7 @@ public class CustomerCriteria implements Criteria {
 
     /** A condition on {@code unitId}, the fluent way: {@code withUnitId(unitId -> unitId.eq(value))}. */
     public CustomerCriteria withUnitId(Consumer<ComparableCriterion<CustomerCriteria, Long>> condition) {
-        condition.accept(unitId);
-        return this;
+        return Criteria.with(this, unitId, condition);
     }
 
     private final TextCriterion<CustomerCriteria> cpf = new TextCriterion<>(this, "cpf");
@@ -94,8 +92,7 @@ public class CustomerCriteria implements Criteria {
 
     /** A condition on {@code cpf}, the fluent way: {@code withCpf(cpf -> cpf.eq(value))}. */
     public CustomerCriteria withCpf(Consumer<TextCriterion<CustomerCriteria>> condition) {
-        condition.accept(cpf);
-        return this;
+        return Criteria.with(this, cpf, condition);
     }
 
     private final TextCriterion<CustomerCriteria> name = new TextCriterion<>(this, "name");
@@ -115,8 +112,7 @@ public class CustomerCriteria implements Criteria {
 
     /** A condition on {@code name}, the fluent way: {@code withName(name -> name.eq(value))}. */
     public CustomerCriteria withName(Consumer<TextCriterion<CustomerCriteria>> condition) {
-        condition.accept(name);
-        return this;
+        return Criteria.with(this, name, condition);
     }
 
     private final TextCriterion<CustomerCriteria> email = new TextCriterion<>(this, "email");
@@ -136,8 +132,7 @@ public class CustomerCriteria implements Criteria {
 
     /** A condition on {@code email}, the fluent way: {@code withEmail(email -> email.eq(value))}. */
     public CustomerCriteria withEmail(Consumer<TextCriterion<CustomerCriteria>> condition) {
-        condition.accept(email);
-        return this;
+        return Criteria.with(this, email, condition);
     }
 
     /** Who referred them, by key. */
@@ -161,8 +156,7 @@ public class CustomerCriteria implements Criteria {
      * A condition on {@code referredBy}, the fluent way: {@code withReferredBy(referredBy -> referredBy.eq(value))}.
      */
     public CustomerCriteria withReferredBy(Consumer<ComparableCriterion<CustomerCriteria, Long>> condition) {
-        condition.accept(referredBy);
-        return this;
+        return Criteria.with(this, referredBy, condition);
     }
 
     private final ComparableCriterion<CustomerCriteria, LocalDateTime> createdAt = new ComparableCriterion<>(this,
@@ -183,8 +177,7 @@ public class CustomerCriteria implements Criteria {
 
     /** A condition on {@code createdAt}, the fluent way: {@code withCreatedAt(createdAt -> createdAt.eq(value))}. */
     public CustomerCriteria withCreatedAt(Consumer<ComparableCriterion<CustomerCriteria, LocalDateTime>> condition) {
-        condition.accept(createdAt);
-        return this;
+        return Criteria.with(this, createdAt, condition);
     }
 
     private final ComparableCriterion<CustomerCriteria, Integer> balance = new ComparableCriterion<>(this, "balance");
@@ -204,8 +197,7 @@ public class CustomerCriteria implements Criteria {
 
     /** A condition on {@code balance}, the fluent way: {@code withBalance(balance -> balance.eq(value))}. */
     public CustomerCriteria withBalance(Consumer<ComparableCriterion<CustomerCriteria, Integer>> condition) {
-        condition.accept(balance);
-        return this;
+        return Criteria.with(this, balance, condition);
     }
 
     private final ComparableCriterion<CustomerCriteria, Boolean> marketing = new ComparableCriterion<>(this,
@@ -226,8 +218,7 @@ public class CustomerCriteria implements Criteria {
 
     /** A condition on {@code marketing}, the fluent way: {@code withMarketing(marketing -> marketing.eq(value))}. */
     public CustomerCriteria withMarketing(Consumer<ComparableCriterion<CustomerCriteria, Boolean>> condition) {
-        condition.accept(marketing);
-        return this;
+        return Criteria.with(this, marketing, condition);
     }
 
     /** The situation on the ambient's day. */
@@ -250,8 +241,7 @@ public class CustomerCriteria implements Criteria {
     /** A condition on {@code situation}, the fluent way: {@code withSituation(situation -> situation.eq(value))}. */
     public CustomerCriteria withSituation(
             Consumer<ComparableCriterion<CustomerCriteria, CustomerSituation>> condition) {
-        condition.accept(situation);
-        return this;
+        return Criteria.with(this, situation, condition);
     }
 
     /** Who has a pet of the species. */
@@ -276,8 +266,7 @@ public class CustomerCriteria implements Criteria {
      * {@code withPetSpeciesId(petSpeciesId -> petSpeciesId.eq(value))}.
      */
     public CustomerCriteria withPetSpeciesId(Consumer<ComparableCriterion<CustomerCriteria, String>> condition) {
-        condition.accept(petSpeciesId);
-        return this;
+        return Criteria.with(this, petSpeciesId, condition);
     }
 
     /** Every word in the name, the CPF, the e-mail or one of the phones, accents and case aside. */
@@ -298,8 +287,7 @@ public class CustomerCriteria implements Criteria {
 
     /** A condition on {@code search}, the fluent way: {@code withSearch(search -> search.eq(value))}. */
     public CustomerCriteria withSearch(Consumer<WordsCriterion<CustomerCriteria>> condition) {
-        condition.accept(search);
-        return this;
+        return Criteria.with(this, search, condition);
     }
 
     @Override

@@ -46,8 +46,7 @@ public class UnitCriteria implements Criteria {
 
     /** A condition on {@code unitId}, the fluent way: {@code withUnitId(unitId -> unitId.eq(value))}. */
     public UnitCriteria withUnitId(Consumer<ComparableCriterion<UnitCriteria, Long>> condition) {
-        condition.accept(unitId);
-        return this;
+        return Criteria.with(this, unitId, condition);
     }
 
     private final TextCriterion<UnitCriteria> name = new TextCriterion<>(this, "name");
@@ -67,8 +66,7 @@ public class UnitCriteria implements Criteria {
 
     /** A condition on {@code name}, the fluent way: {@code withName(name -> name.eq(value))}. */
     public UnitCriteria withName(Consumer<TextCriterion<UnitCriteria>> condition) {
-        condition.accept(name);
-        return this;
+        return Criteria.with(this, name, condition);
     }
 
     @Override

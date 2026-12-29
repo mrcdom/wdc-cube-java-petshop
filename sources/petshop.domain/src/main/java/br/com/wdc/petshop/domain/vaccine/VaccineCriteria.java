@@ -46,8 +46,7 @@ public class VaccineCriteria implements Criteria {
 
     /** A condition on {@code vaccineId}, the fluent way: {@code withVaccineId(vaccineId -> vaccineId.eq(value))}. */
     public VaccineCriteria withVaccineId(Consumer<ComparableCriterion<VaccineCriteria, Long>> condition) {
-        condition.accept(vaccineId);
-        return this;
+        return Criteria.with(this, vaccineId, condition);
     }
 
     private final ComparableCriterion<VaccineCriteria, Long> petId = new ComparableCriterion<>(this, "petId");
@@ -67,8 +66,7 @@ public class VaccineCriteria implements Criteria {
 
     /** A condition on {@code petId}, the fluent way: {@code withPetId(petId -> petId.eq(value))}. */
     public VaccineCriteria withPetId(Consumer<ComparableCriterion<VaccineCriteria, Long>> condition) {
-        condition.accept(petId);
-        return this;
+        return Criteria.with(this, petId, condition);
     }
 
     private final ComparableCriterion<VaccineCriteria, LocalDate> date = new ComparableCriterion<>(this, "date");
@@ -88,8 +86,7 @@ public class VaccineCriteria implements Criteria {
 
     /** A condition on {@code date}, the fluent way: {@code withDate(date -> date.eq(value))}. */
     public VaccineCriteria withDate(Consumer<ComparableCriterion<VaccineCriteria, LocalDate>> condition) {
-        condition.accept(date);
-        return this;
+        return Criteria.with(this, date, condition);
     }
 
     private final ComparableCriterion<VaccineCriteria, LocalDate> next = new ComparableCriterion<>(this, "next");
@@ -109,8 +106,7 @@ public class VaccineCriteria implements Criteria {
 
     /** A condition on {@code next}, the fluent way: {@code withNext(next -> next.eq(value))}. */
     public VaccineCriteria withNext(Consumer<ComparableCriterion<VaccineCriteria, LocalDate>> condition) {
-        condition.accept(next);
-        return this;
+        return Criteria.with(this, next, condition);
     }
 
     @Override

@@ -49,8 +49,7 @@ public class StockMovementCriteria implements Criteria {
      * A condition on {@code movementId}, the fluent way: {@code withMovementId(movementId -> movementId.eq(value))}.
      */
     public StockMovementCriteria withMovementId(Consumer<ComparableCriterion<StockMovementCriteria, Long>> condition) {
-        condition.accept(movementId);
-        return this;
+        return Criteria.with(this, movementId, condition);
     }
 
     private final ComparableCriterion<StockMovementCriteria, Long> productId = new ComparableCriterion<>(this,
@@ -71,8 +70,7 @@ public class StockMovementCriteria implements Criteria {
 
     /** A condition on {@code productId}, the fluent way: {@code withProductId(productId -> productId.eq(value))}. */
     public StockMovementCriteria withProductId(Consumer<ComparableCriterion<StockMovementCriteria, Long>> condition) {
-        condition.accept(productId);
-        return this;
+        return Criteria.with(this, productId, condition);
     }
 
     private final ComparableCriterion<StockMovementCriteria, Long> unitId = new ComparableCriterion<>(this, "unitId");
@@ -92,8 +90,7 @@ public class StockMovementCriteria implements Criteria {
 
     /** A condition on {@code unitId}, the fluent way: {@code withUnitId(unitId -> unitId.eq(value))}. */
     public StockMovementCriteria withUnitId(Consumer<ComparableCriterion<StockMovementCriteria, Long>> condition) {
-        condition.accept(unitId);
-        return this;
+        return Criteria.with(this, unitId, condition);
     }
 
     private final ComparableCriterion<StockMovementCriteria, StockMovementKind> kind = new ComparableCriterion<>(this,
@@ -115,8 +112,7 @@ public class StockMovementCriteria implements Criteria {
     /** A condition on {@code kind}, the fluent way: {@code withKind(kind -> kind.eq(value))}. */
     public StockMovementCriteria withKind(
             Consumer<ComparableCriterion<StockMovementCriteria, StockMovementKind>> condition) {
-        condition.accept(kind);
-        return this;
+        return Criteria.with(this, kind, condition);
     }
 
     private final ComparableCriterion<StockMovementCriteria, LocalDateTime> at = new ComparableCriterion<>(this, "at");
@@ -136,8 +132,7 @@ public class StockMovementCriteria implements Criteria {
 
     /** A condition on {@code at}, the fluent way: {@code withAt(at -> at.eq(value))}. */
     public StockMovementCriteria withAt(Consumer<ComparableCriterion<StockMovementCriteria, LocalDateTime>> condition) {
-        condition.accept(at);
-        return this;
+        return Criteria.with(this, at, condition);
     }
 
     @Override

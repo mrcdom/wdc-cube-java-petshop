@@ -59,7 +59,9 @@ only what is the pet shop's own.
   (`new Pet().withId(PV.i64)`), unless it passes 120 columns. A criteria declared so sets every field by its
   `withXxx` (framework FR-46): a value, `withUnitId(unitId)`; any other condition, `withStart(start -> start.ge(day))`,
   two on a field two lines; a test with no argument, `withParentId(Criterion::isNull)`. Each criteria gives each field
-  that `withXxx(Consumer<…> condition)` beside its value's; the getters (`start()`) are the repositories'. A projection's values are `PV`'s (framework ADR 0135,
+  that `withXxx(Consumer<…> condition)` beside its value's, `return Criteria.with(this, start, condition);` (framework
+  ADR 0136); a criterion of the pet shop's overrides `or()` and `and()` to return its own type (`WordsCriterion`), so
+  `search -> search.or().words(text)` chains. The getters (`start()`) are the repositories'. A projection's values are `PV`'s (framework ADR 0135,
   `import static …ProjectionValues.PV`). A projection that takes five lines or more in a query has a name: a
   `xxxProjection()` beside the method that reads it (`detailProjection`, `AuxVisitRows.rowProjection`), with what it
   reads in its Javadoc, and the query asks for it by name. The formatter keeps the lines as they are

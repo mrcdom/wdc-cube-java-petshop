@@ -45,8 +45,7 @@ public class ServiceCriteria implements Criteria {
 
     /** A condition on {@code serviceId}, the fluent way: {@code withServiceId(serviceId -> serviceId.eq(value))}. */
     public ServiceCriteria withServiceId(Consumer<ComparableCriterion<ServiceCriteria, Long>> condition) {
-        condition.accept(serviceId);
-        return this;
+        return Criteria.with(this, serviceId, condition);
     }
 
     private final ComparableCriterion<ServiceCriteria, ServiceCategory> category = new ComparableCriterion<>(this, "category");
@@ -66,8 +65,7 @@ public class ServiceCriteria implements Criteria {
 
     /** A condition on {@code category}, the fluent way: {@code withCategory(category -> category.eq(value))}. */
     public ServiceCriteria withCategory(Consumer<ComparableCriterion<ServiceCriteria, ServiceCategory>> condition) {
-        condition.accept(category);
-        return this;
+        return Criteria.with(this, category, condition);
     }
 
     @Override

@@ -19,6 +19,20 @@ public class ContainsAllCriterion<C, T> extends Criterion<C, T> {
         super(owner, name);
     }
 
+    // Covariant returns (framework ADR 0136): without them, or() and and() would return Criterion, and a condition
+    // would lose all() past them
+    @Override
+    public ContainsAllCriterion<C, T> or() {
+        super.or();
+        return this;
+    }
+
+    @Override
+    public ContainsAllCriterion<C, T> and() {
+        super.and();
+        return this;
+    }
+
     /** The list holds every one of {@code values}; {@code null} or none adds nothing. */
     public C all(Iterable<T> values) {
         if (values != null) {

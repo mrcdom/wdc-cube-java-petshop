@@ -46,8 +46,7 @@ public class SpeciesCriteria implements Criteria {
 
     /** A condition on {@code speciesId}, the fluent way: {@code withSpeciesId(speciesId -> speciesId.eq(value))}. */
     public SpeciesCriteria withSpeciesId(Consumer<ComparableCriterion<SpeciesCriteria, String>> condition) {
-        condition.accept(speciesId);
-        return this;
+        return Criteria.with(this, speciesId, condition);
     }
 
     /** Compared in the request's language. */
@@ -68,8 +67,7 @@ public class SpeciesCriteria implements Criteria {
 
     /** A condition on {@code name}, the fluent way: {@code withName(name -> name.eq(value))}. */
     public SpeciesCriteria withName(Consumer<TextCriterion<SpeciesCriteria>> condition) {
-        condition.accept(name);
-        return this;
+        return Criteria.with(this, name, condition);
     }
 
     @Override

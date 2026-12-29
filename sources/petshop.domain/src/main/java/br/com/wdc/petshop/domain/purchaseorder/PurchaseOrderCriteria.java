@@ -46,8 +46,7 @@ public class PurchaseOrderCriteria implements Criteria {
 
     /** A condition on {@code orderId}, the fluent way: {@code withOrderId(orderId -> orderId.eq(value))}. */
     public PurchaseOrderCriteria withOrderId(Consumer<ComparableCriterion<PurchaseOrderCriteria, Long>> condition) {
-        condition.accept(orderId);
-        return this;
+        return Criteria.with(this, orderId, condition);
     }
 
     private final ComparableCriterion<PurchaseOrderCriteria, Long> supplierId = new ComparableCriterion<>(this,
@@ -70,8 +69,7 @@ public class PurchaseOrderCriteria implements Criteria {
      * A condition on {@code supplierId}, the fluent way: {@code withSupplierId(supplierId -> supplierId.eq(value))}.
      */
     public PurchaseOrderCriteria withSupplierId(Consumer<ComparableCriterion<PurchaseOrderCriteria, Long>> condition) {
-        condition.accept(supplierId);
-        return this;
+        return Criteria.with(this, supplierId, condition);
     }
 
     private final ComparableCriterion<PurchaseOrderCriteria, Long> unitId = new ComparableCriterion<>(this, "unitId");
@@ -91,8 +89,7 @@ public class PurchaseOrderCriteria implements Criteria {
 
     /** A condition on {@code unitId}, the fluent way: {@code withUnitId(unitId -> unitId.eq(value))}. */
     public PurchaseOrderCriteria withUnitId(Consumer<ComparableCriterion<PurchaseOrderCriteria, Long>> condition) {
-        condition.accept(unitId);
-        return this;
+        return Criteria.with(this, unitId, condition);
     }
 
     private final ComparableCriterion<PurchaseOrderCriteria, PurchaseOrderStatus> status = new ComparableCriterion<>(
@@ -114,8 +111,7 @@ public class PurchaseOrderCriteria implements Criteria {
     /** A condition on {@code status}, the fluent way: {@code withStatus(status -> status.eq(value))}. */
     public PurchaseOrderCriteria withStatus(
             Consumer<ComparableCriterion<PurchaseOrderCriteria, PurchaseOrderStatus>> condition) {
-        condition.accept(status);
-        return this;
+        return Criteria.with(this, status, condition);
     }
 
     private final ComparableCriterion<PurchaseOrderCriteria, LocalDateTime> createdAt = new ComparableCriterion<>(this,
@@ -137,8 +133,7 @@ public class PurchaseOrderCriteria implements Criteria {
     /** A condition on {@code createdAt}, the fluent way: {@code withCreatedAt(createdAt -> createdAt.eq(value))}. */
     public PurchaseOrderCriteria withCreatedAt(
             Consumer<ComparableCriterion<PurchaseOrderCriteria, LocalDateTime>> condition) {
-        condition.accept(createdAt);
-        return this;
+        return Criteria.with(this, createdAt, condition);
     }
 
     @Override

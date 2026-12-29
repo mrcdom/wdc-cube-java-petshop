@@ -48,8 +48,7 @@ public class CampaignCriteria implements Criteria {
      * A condition on {@code campaignId}, the fluent way: {@code withCampaignId(campaignId -> campaignId.eq(value))}.
      */
     public CampaignCriteria withCampaignId(Consumer<ComparableCriterion<CampaignCriteria, Long>> condition) {
-        condition.accept(campaignId);
-        return this;
+        return Criteria.with(this, campaignId, condition);
     }
 
     private final ComparableCriterion<CampaignCriteria, CampaignStatus> status = new ComparableCriterion<>(this,
@@ -70,8 +69,7 @@ public class CampaignCriteria implements Criteria {
 
     /** A condition on {@code status}, the fluent way: {@code withStatus(status -> status.eq(value))}. */
     public CampaignCriteria withStatus(Consumer<ComparableCriterion<CampaignCriteria, CampaignStatus>> condition) {
-        condition.accept(status);
-        return this;
+        return Criteria.with(this, status, condition);
     }
 
     private final ComparableCriterion<CampaignCriteria, Long> bannerId = new ComparableCriterion<>(this, "bannerId");
@@ -91,8 +89,7 @@ public class CampaignCriteria implements Criteria {
 
     /** A condition on {@code bannerId}, the fluent way: {@code withBannerId(bannerId -> bannerId.eq(value))}. */
     public CampaignCriteria withBannerId(Consumer<ComparableCriterion<CampaignCriteria, Long>> condition) {
-        condition.accept(bannerId);
-        return this;
+        return Criteria.with(this, bannerId, condition);
     }
 
     @Override

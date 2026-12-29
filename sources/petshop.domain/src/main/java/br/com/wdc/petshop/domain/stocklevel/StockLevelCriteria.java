@@ -51,8 +51,7 @@ public class StockLevelCriteria implements Criteria {
 
     /** A condition on {@code productId}, the fluent way: {@code withProductId(productId -> productId.eq(value))}. */
     public StockLevelCriteria withProductId(Consumer<ComparableCriterion<StockLevelCriteria, Long>> condition) {
-        condition.accept(productId);
-        return this;
+        return Criteria.with(this, productId, condition);
     }
 
     private final ComparableCriterion<StockLevelCriteria, Long> unitId = new ComparableCriterion<>(this, "unitId");
@@ -72,8 +71,7 @@ public class StockLevelCriteria implements Criteria {
 
     /** A condition on {@code unitId}, the fluent way: {@code withUnitId(unitId -> unitId.eq(value))}. */
     public StockLevelCriteria withUnitId(Consumer<ComparableCriterion<StockLevelCriteria, Long>> condition) {
-        condition.accept(unitId);
-        return this;
+        return Criteria.with(this, unitId, condition);
     }
 
     private final ComparableCriterion<StockLevelCriteria, Integer> quantity = new ComparableCriterion<>(this,
@@ -94,8 +92,7 @@ public class StockLevelCriteria implements Criteria {
 
     /** A condition on {@code quantity}, the fluent way: {@code withQuantity(quantity -> quantity.eq(value))}. */
     public StockLevelCriteria withQuantity(Consumer<ComparableCriterion<StockLevelCriteria, Integer>> condition) {
-        condition.accept(quantity);
-        return this;
+        return Criteria.with(this, quantity, condition);
     }
 
     /** A level without one matches only {@code isNull}. */
@@ -117,8 +114,7 @@ public class StockLevelCriteria implements Criteria {
 
     /** A condition on {@code expires}, the fluent way: {@code withExpires(expires -> expires.eq(value))}. */
     public StockLevelCriteria withExpires(Consumer<ComparableCriterion<StockLevelCriteria, LocalDate>> condition) {
-        condition.accept(expires);
-        return this;
+        return Criteria.with(this, expires, condition);
     }
 
     /** Derived: out of stock, or below its minimum. */
@@ -139,8 +135,7 @@ public class StockLevelCriteria implements Criteria {
 
     /** A condition on {@code alert}, the fluent way: {@code withAlert(alert -> alert.eq(value))}. */
     public StockLevelCriteria withAlert(Consumer<ComparableCriterion<StockLevelCriteria, Boolean>> condition) {
-        condition.accept(alert);
-        return this;
+        return Criteria.with(this, alert, condition);
     }
 
     /** The product's category: {@code in} its descendants' too, as the caller expands them. */
@@ -159,8 +154,7 @@ public class StockLevelCriteria implements Criteria {
      * A condition on {@code categoryId}, the fluent way: {@code withCategoryId(categoryId -> categoryId.eq(value))}.
      */
     public StockLevelCriteria withCategoryId(Consumer<ComparableCriterion<StockLevelCriteria, Long>> condition) {
-        condition.accept(categoryId);
-        return this;
+        return Criteria.with(this, categoryId, condition);
     }
 
     /**
@@ -184,8 +178,7 @@ public class StockLevelCriteria implements Criteria {
 
     /** A condition on {@code search}, the fluent way: {@code withSearch(search -> search.eq(value))}. */
     public StockLevelCriteria withSearch(Consumer<TextCriterion<StockLevelCriteria>> condition) {
-        condition.accept(search);
-        return this;
+        return Criteria.with(this, search, condition);
     }
 
     @Override

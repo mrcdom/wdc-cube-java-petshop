@@ -46,8 +46,7 @@ public class CashRegisterCriteria implements Criteria {
 
     /** A condition on {@code cashId}, the fluent way: {@code withCashId(cashId -> cashId.eq(value))}. */
     public CashRegisterCriteria withCashId(Consumer<ComparableCriterion<CashRegisterCriteria, Long>> condition) {
-        condition.accept(cashId);
-        return this;
+        return Criteria.with(this, cashId, condition);
     }
 
     private final ComparableCriterion<CashRegisterCriteria, Long> unitId = new ComparableCriterion<>(this, "unitId");
@@ -67,8 +66,7 @@ public class CashRegisterCriteria implements Criteria {
 
     /** A condition on {@code unitId}, the fluent way: {@code withUnitId(unitId -> unitId.eq(value))}. */
     public CashRegisterCriteria withUnitId(Consumer<ComparableCriterion<CashRegisterCriteria, Long>> condition) {
-        condition.accept(unitId);
-        return this;
+        return Criteria.with(this, unitId, condition);
     }
 
     private final ComparableCriterion<CashRegisterCriteria, LocalDate> date = new ComparableCriterion<>(this, "date");
@@ -88,8 +86,7 @@ public class CashRegisterCriteria implements Criteria {
 
     /** A condition on {@code date}, the fluent way: {@code withDate(date -> date.eq(value))}. */
     public CashRegisterCriteria withDate(Consumer<ComparableCriterion<CashRegisterCriteria, LocalDate>> condition) {
-        condition.accept(date);
-        return this;
+        return Criteria.with(this, date, condition);
     }
 
     /** Whether it is still open (no closing yet). */
@@ -110,8 +107,7 @@ public class CashRegisterCriteria implements Criteria {
 
     /** A condition on {@code open}, the fluent way: {@code withOpen(open -> open.eq(value))}. */
     public CashRegisterCriteria withOpen(Consumer<ComparableCriterion<CashRegisterCriteria, Boolean>> condition) {
-        condition.accept(open);
-        return this;
+        return Criteria.with(this, open, condition);
     }
 
     @Override
