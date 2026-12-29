@@ -2,6 +2,7 @@ package br.com.wdc.petshop.tests;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
@@ -81,7 +82,7 @@ public class CampaignActionsTest {
                 .items()
                 .get(0);
         // the demonstration's banner: a key that names no file, drawn
-        assertTrue(scheduled.bannerId() != null);
+        assertNotNull(scheduled.bannerId());
         assertNull(scheduled.banner());
         var image = new String(manager.run(new CampaignBannerGet().withCampaignId(scheduled.id()))
                 .image(), java.nio.charset.StandardCharsets.UTF_8);
