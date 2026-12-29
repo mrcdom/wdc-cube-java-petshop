@@ -25,9 +25,9 @@ export function formatCpf(cpf: string | undefined): string {
   return d.length === 11 ? `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6, 9)}-${d.slice(9)}` : (cpf ?? "")
 }
 
-/** A CNPJ with its punctuation, when it has 14 digits: "11.222.333/0001-81". */
+/** A CNPJ with its punctuation, when it has its 14 characters: "11.222.333/0001-81", or alphanumeric "12.ABC.345/01DE-35". */
 export function formatCnpj(cnpj: string | undefined): string {
-  const d = digits(cnpj ?? "")
+  const d = (cnpj ?? "").toUpperCase().replace(/[^0-9A-Z]/g, "")
   return d.length === 14 ? `${d.slice(0, 2)}.${d.slice(2, 5)}.${d.slice(5, 8)}/${d.slice(8, 12)}-${d.slice(12)}` : (cnpj ?? "")
 }
 

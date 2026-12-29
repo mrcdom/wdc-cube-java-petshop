@@ -6,6 +6,7 @@ import java.util.Objects;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
+import br.com.wdc.petshop.api.BrDocuments;
 import br.com.wdc.petshop.api.catalog.CatalogStructs;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductFields;
 import br.com.wdc.petshop.domain.PetshopAmbient;
@@ -83,7 +84,7 @@ final class AuxProductFieldsReader {
         var ean = fields.ean() == null ? ""
                 : fields.ean()
                         .strip();
-        if (!ean.isEmpty() && !validEan(ean)) {
+        if (!ean.isEmpty() && !BrDocuments.validEan13(ean)) {
             throw new ApiException(CatalogStructs.Error.EAN_INVALID);
         }
         if (!ean.isEmpty() && this.products.fetch(new ProductCriteria().withEan(ean)
@@ -119,17 +120,5 @@ final class AuxProductFieldsReader {
 
     static boolean inRange(Integer cents) {
         return cents != null && cents >= 0 && cents <= CatalogStructs.MAX_PRICE;
-    }
-
-    /** An EAN-13 whose check digit holds. */
-    static boolean validEan(String ean) {
-        if (!ean.matches("\\d{13}")) {
-            return false;
-        }
-        var sum = 0;
-        for (var i = 0; i < 12; i++) {
-            sum += (ean.charAt(i) - '0') * (i % 2 == 0 ? 1 : 3);
-        }
-        return (10 - sum % 10) % 10 == ean.charAt(12) - '0';
     }
 }

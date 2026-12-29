@@ -9,6 +9,7 @@ import br.com.wdc.framework.cube.AbstractPresenter;
 import br.com.wdc.framework.cube.ChildPresenter;
 import br.com.wdc.framework.cube.Delivery;
 import br.com.wdc.framework.cube.Prop;
+import br.com.wdc.petshop.api.BrDocuments;
 import br.com.wdc.petshop.api.customer.CustomerGet;
 import br.com.wdc.petshop.api.customer.CustomerStructs;
 import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerFields;
@@ -165,15 +166,15 @@ public class CustomerFormPresenter
     }
 
     private void onCpf(String typed) {
-        typed(this.scope.cpf, cut(digits(typed), 11));
+        typed(this.scope.cpf, BrDocuments.cpf(typed));
     }
 
     private void onPhone(String typed) {
-        typed(this.scope.phone, phoneDigits(typed));
+        typed(this.scope.phone, BrDocuments.phone(typed));
     }
 
     private void onPhone2(String typed) {
-        typed(this.scope.phone2, phoneDigits(typed));
+        typed(this.scope.phone2, BrDocuments.phone(typed));
     }
 
     private void onEmail(String typed) {
@@ -255,55 +256,20 @@ public class CustomerFormPresenter
                 : name.length() < 3 ? Messages.customersFormNameShort() : null);
         out.add(cpf.isEmpty() ? (strict ? Messages.customersFormCpfRequired() : null)
                 : cpf.length() < 11 ? (strict ? Messages.customersFormCpfLength() : null)
-                        : validCpf(cpf) ? null : Messages.customersFormCpfInvalid());
+                        : BrDocuments.validCpf(cpf) ? null : Messages.customersFormCpfInvalid());
         out.add(phone.isEmpty() ? (strict ? Messages.customersFormPhoneRequired() : null)
-                : validPhone(phone) || !strict ? null : Messages.customersFormPhoneInvalid());
-        out.add(phone2.isEmpty() || validPhone(phone2) || !strict ? null : Messages.customersFormPhoneInvalid());
-        out.add(email.isEmpty() || email.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+") ? null
+                : BrDocuments.validPhone(phone) || !strict ? null : Messages.customersFormPhoneInvalid());
+        out.add(phone2.isEmpty() || BrDocuments.validPhone(phone2) || !strict ? null : Messages.customersFormPhoneInvalid());
+        out.add(email.isEmpty() || BrDocuments.validEmail(email) ? null
                 : Messages.customersFormEmailInvalid());
         return out;
     }
 
     // :: The rules of a registration (the server checks them again)
 
-    private static String digits(String text) {
-        return text == null ? "" : text.replaceAll("\\D", "");
-    }
-
     private static String cut(String text, int max) {
         var value = text == null ? "" : text;
         return value.length() > max ? value.substring(0, max) : value;
-    }
-
-    /** A phone's digits, without the country's code ({@code +55}), at most 11. */
-    static String phoneDigits(String text) {
-        var digits = digits(text);
-        if (digits.length() > 11 && digits.startsWith("55")) {
-            digits = digits.substring(2);
-        }
-        return cut(digits, 11);
-    }
-
-    static boolean validPhone(String phone) {
-        return phone.length() == 10 || phone.length() == 11;
-    }
-
-    /** A CPF with its two check digits right: 11 digits, not all the same. */
-    static boolean validCpf(String cpf) {
-        if (cpf.length() != 11 || cpf.matches("(\\d)\\1{10}")) {
-            return false;
-        }
-        for (var length = 9; length <= 10; length++) {
-            var sum = 0;
-            for (var i = 0; i < length; i++) {
-                sum += (cpf.charAt(i) - '0') * (length + 1 - i);
-            }
-            var rest = (sum * 10) % 11;
-            if ((rest == 10 ? 0 : rest) != cpf.charAt(length) - '0') {
-                return false;
-            }
-        }
-        return true;
     }
 
     private static UnitChoice choiceOf(UnitSummary unit) {

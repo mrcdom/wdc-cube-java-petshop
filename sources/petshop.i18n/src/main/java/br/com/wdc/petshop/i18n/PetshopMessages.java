@@ -1658,6 +1658,7 @@ public final class PetshopMessages {
     public static final String SUPPLIERS_DETAIL_COL_STATUS = "suppliers.detail.colStatus";
     public static final String SUPPLIERS_DETAIL_COL_TOTAL = "suppliers.detail.colTotal";
     public static final String SUPPLIERS_DETAIL_COMPANY = "suppliers.detail.company";
+    public static final String SUPPLIERS_DETAIL_CONTACT_EMAIL_INVALID = "suppliers.detail.contactEmailInvalid";
     public static final String SUPPLIERS_DETAIL_CONTACT_NAME = "suppliers.detail.contactName";
     public static final String SUPPLIERS_DETAIL_CONTACT_NAME_REQUIRED = "suppliers.detail.contactNameRequired";
     public static final String SUPPLIERS_DETAIL_CONTACTS = "suppliers.detail.contacts";
@@ -3327,6 +3328,8 @@ public final class PetshopMessages {
                 return "Invalid CNPJ.";
             case "suppliers.detail.colTotal":
                 return "Total";
+            case "suppliers.detail.contactEmailInvalid":
+                return "A contact's e-mail is not in its form.";
             case "suppliers.detail.contacts":
                 return "Contacts";
             case "suppliers.detail.leadDays":
@@ -6789,6 +6792,8 @@ public final class PetshopMessages {
                 return "CNPJ non valido.";
             case "suppliers.detail.colTotal":
                 return "Totale";
+            case "suppliers.detail.contactEmailInvalid":
+                return "L'e-mail di un contatto non \u00e8 nel formato giusto.";
             case "suppliers.detail.contacts":
                 return "Contatti";
             case "suppliers.detail.leadDays":
@@ -10251,6 +10256,8 @@ public final class PetshopMessages {
                 return "CNPJ inv\u00e1lido.";
             case "suppliers.detail.colTotal":
                 return "Total";
+            case "suppliers.detail.contactEmailInvalid":
+                return "O e-mail de um contato n\u00e3o est\u00e1 no formato certo.";
             case "suppliers.detail.contacts":
                 return "Contatos";
             case "suppliers.detail.leadDays":

@@ -14,6 +14,7 @@ import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
+import br.com.wdc.petshop.api.BrDocuments;
 import br.com.wdc.petshop.api.catalog.CatalogStructs;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.CategoryRow;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductDetail;
@@ -371,7 +372,7 @@ public class ProductDetailPresenter extends AbstractCubePresenter<PetshopApplica
                 .strip();
         var price = TypedNumbers.cents(s.price.get(), this.app.language());
         var cost = TypedNumbers.cents(s.cost.get(), this.app.language());
-        var eanWrong = !ean.isEmpty() && !validEan(ean);
+        var eanWrong = !ean.isEmpty() && !BrDocuments.validEan13(ean);
         s.nameError.set(submitted && name.isEmpty() ? Messages.productsDetailNameRequired() : null);
         s.eanError.set(eanWrong ? Messages.productsDetailEanInvalid() : null);
         s.priceError.set((submitted || !s.price.get()
@@ -433,17 +434,5 @@ public class ProductDetailPresenter extends AbstractCubePresenter<PetshopApplica
     /** An amount as its field shows it, in the page's language. */
     private String reais(Integer cents) {
         return cents == null ? "" : TypedNumbers.reais(cents, this.app.language());
-    }
-
-    /** An EAN-13 whose check digit holds. */
-    static boolean validEan(String ean) {
-        if (!ean.matches("\\d{13}")) {
-            return false;
-        }
-        var sum = 0;
-        for (var i = 0; i < 12; i++) {
-            sum += (ean.charAt(i) - '0') * (i % 2 == 0 ? 1 : 3);
-        }
-        return (10 - sum % 10) % 10 == ean.charAt(12) - '0';
     }
 }

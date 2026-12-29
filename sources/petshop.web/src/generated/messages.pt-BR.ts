@@ -1603,6 +1603,7 @@ const texts: Record<string, string> = {
   "suppliers.detail.colStatus": "Situação",
   "suppliers.detail.colTotal": "Total",
   "suppliers.detail.company": "Empresa",
+  "suppliers.detail.contactEmailInvalid": "O e-mail de um contato não está no formato certo.",
   "suppliers.detail.contactName": "Nome do contato",
   "suppliers.detail.contactNameRequired": "Todo contato precisa de nome.",
   "suppliers.detail.contacts": "Contatos",

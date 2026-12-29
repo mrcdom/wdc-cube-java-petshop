@@ -10,6 +10,7 @@
   "suppliers.detail.colStatus": "Status",
   "suppliers.detail.colTotal": "Total",
   "suppliers.detail.company": "Company",
+  "suppliers.detail.contactEmailInvalid": "A contact's e-mail is not in its form.",
   "suppliers.detail.contactName": "Contact name",
   "suppliers.detail.contactNameRequired": "Every contact needs a name.",
   "suppliers.detail.contacts": "Contacts",

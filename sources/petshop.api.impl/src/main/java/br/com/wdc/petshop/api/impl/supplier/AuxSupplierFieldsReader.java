@@ -5,6 +5,7 @@ import java.util.List;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
+import br.com.wdc.petshop.api.BrDocuments;
 import br.com.wdc.petshop.api.supplier.SupplierStructs;
 import br.com.wdc.petshop.api.supplier.SupplierStructs.Contact;
 import br.com.wdc.petshop.api.supplier.SupplierStructs.SupplierFields;
@@ -16,7 +17,8 @@ import br.com.wdc.petshop.domain.supplier.SupplierRepository;
 
 /**
  * Reads what a registration writes into a supplier, as the TypeScript pet shop does: the name 1 to 80 letters, a valid
- * CNPJ no other supplier has, contacts with a name of 1 to 60 letters, a lead time of 0 to 120 days.
+ * CNPJ (numeric or alphanumeric) no other supplier has, contacts with a name of 1 to 60 letters and an e-mail, when
+ * there is one, in its form, a lead time of 0 to 120 days.
  */
 final class AuxSupplierFieldsReader {
 
@@ -37,8 +39,8 @@ final class AuxSupplierFieldsReader {
         if (name.isEmpty() || name.length() > 80) {
             throw new ApiException(SupplierStructs.Error.INVALID_NAME);
         }
-        var cnpj = digits(fields.cnpj());
-        if (!validCnpj(cnpj)) {
+        var cnpj = BrDocuments.cnpjOf(fields.cnpj());
+        if (!BrDocuments.validCnpj(cnpj)) {
             throw new ApiException(SupplierStructs.Error.CNPJ_INVALID);
         }
         var pv = ProjectionValues.INSTANCE;
@@ -57,11 +59,12 @@ final class AuxSupplierFieldsReader {
             var email = contact == null || contact.email() == null ? ""
                     : contact.email()
                             .strip();
-            if (contactName.isEmpty() || contactName.length() > 60 || email.length() > 120) {
+            if (contactName.isEmpty() || contactName.length() > 60 || email.length() > 120 || !email.isEmpty()
+                    && !BrDocuments.validEmail(email)) {
                 throw new ApiException(SupplierStructs.Error.INVALID_CONTACT);
             }
             contacts.add(new SupplierContact().withName(contactName)
-                    .withPhone(digits(contact.phone()))
+                    .withPhone(BrDocuments.phoneOf(contact.phone()))
                     .withEmail(email));
         }
         var leadDays = fields.leadDays();
@@ -72,29 +75,5 @@ final class AuxSupplierFieldsReader {
                 .withCnpj(cnpj)
                 .withContacts(List.copyOf(contacts))
                 .withLeadDays(leadDays);
-    }
-
-    private static String digits(String text) {
-        return text == null ? "" : text.replaceAll("\\D", "");
-    }
-
-    /** A CNPJ with its two check digits right: 14 digits, not all the same. */
-    static boolean validCnpj(String cnpj) {
-        if (cnpj.length() != 14 || cnpj.matches("(\\d)\\1{13}")) {
-            return false;
-        }
-        int[] weights = { 6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2 };
-        for (var length = 12; length <= 13; length++) {
-            var sum = 0;
-            for (var i = 0; i < length; i++) {
-                sum += (cnpj.charAt(i) - '0') * weights[weights.length - length + i];
-            }
-            var rest = sum % 11;
-            var digit = rest < 2 ? 0 : 11 - rest;
-            if (digit != cnpj.charAt(length) - '0') {
-                return false;
-            }
-        }
-        return true;
     }
 }

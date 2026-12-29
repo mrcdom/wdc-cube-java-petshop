@@ -1616,6 +1616,7 @@ export type MessageKey =
   | "suppliers.detail.colStatus"
   | "suppliers.detail.colTotal"
   | "suppliers.detail.company"
+  | "suppliers.detail.contactEmailInvalid"
   | "suppliers.detail.contactName"
   | "suppliers.detail.contactNameRequired"
   | "suppliers.detail.contacts"
@@ -3324,6 +3325,7 @@ const TEXTS: Partial<Record<Language, Record<string, string>>> = {
     "suppliers.detail.colStatus": "Status",
     "suppliers.detail.colTotal": "Total",
     "suppliers.detail.company": "Company",
+    "suppliers.detail.contactEmailInvalid": "A contact's e-mail is not in its form.",
     "suppliers.detail.contactName": "Contact name",
     "suppliers.detail.contactNameRequired": "Every contact needs a name.",
     "suppliers.detail.contacts": "Contacts",

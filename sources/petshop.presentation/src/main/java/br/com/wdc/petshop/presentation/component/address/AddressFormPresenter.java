@@ -5,6 +5,7 @@ import br.com.wdc.framework.cube.AbstractPresenter;
 import br.com.wdc.framework.cube.ChildPresenter;
 import br.com.wdc.framework.cube.Delivery;
 import br.com.wdc.framework.cube.Prop;
+import br.com.wdc.petshop.api.BrDocuments;
 import br.com.wdc.petshop.api.customer.CepGet;
 import br.com.wdc.petshop.api.customer.CepGet.CepAddress;
 import br.com.wdc.petshop.api.customer.CustomerStructs;
@@ -85,9 +86,8 @@ public class AddressFormPresenter
 
     /** Fills in the city and state of the CEP shown, leaving what was typed as it is. */
     public void complete() {
-        if (this.scope.cep.get()
-                .length() == 8 && this.scope.city.get()
-                        .isEmpty()) {
+        if (BrDocuments.validCep(this.scope.cep.get()) && this.scope.city.get()
+                .isEmpty()) {
             startLookup(false);
         }
     }
@@ -125,10 +125,7 @@ public class AddressFormPresenter
     // :: What the user types
 
     private void onCep(String typed) {
-        var cep = (typed == null ? "" : typed).replaceAll("\\D", "");
-        if (cep.length() > 8) {
-            cep = cep.substring(0, 8);
-        }
+        var cep = BrDocuments.cep(typed);
         // what was typed is the field's already: the CEP changed when its digits did
         var changed = !cep.equals(this.cep);
         this.cep = cep;
@@ -136,7 +133,7 @@ public class AddressFormPresenter
         if (changed) {
             this.cepUnknown = false;
             mark();
-            if (cep.length() == 8) {
+            if (BrDocuments.validCep(cep)) {
                 startLookup(true);
             }
         }
@@ -159,8 +156,7 @@ public class AddressFormPresenter
     }
 
     private void onLookup() {
-        if (this.scope.cep.get()
-                .length() == 8) {
+        if (BrDocuments.validCep(this.scope.cep.get())) {
             startLookup(true);
         }
     }
@@ -238,7 +234,7 @@ public class AddressFormPresenter
         if (this.cepUnknown) {
             return Messages.componentsAddressCepNotFound();
         }
-        return !cep.isEmpty() && cep.length() != 8 ? Messages.componentsAddressCepDigits() : null;
+        return !cep.isEmpty() && !BrDocuments.validCep(cep) ? Messages.componentsAddressCepDigits() : null;
     }
 
     /** The marks of the fields: the CEP's at once, the required ones once the owner tried to save. */

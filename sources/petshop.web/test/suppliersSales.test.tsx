@@ -38,6 +38,7 @@ describe("the suppliers", () => {
     const host = draw(() => <SupplierListScreen scope={state} send={send} />)
     expect(host.textContent).toContain(formatCnpj(SUPPLIER.cnpj))
     expect(formatCnpj(SUPPLIER.cnpj)).toBe("48.991.582/0001-41")
+    expect(formatCnpj("12abc34501de35")).toBe("12.ABC.345/01DE-35")
     expect(host.textContent).toContain("(11) 98888-7777")
     expect(host.textContent).toContain(t("suppliers.leadDays", { count: "7" }))
 

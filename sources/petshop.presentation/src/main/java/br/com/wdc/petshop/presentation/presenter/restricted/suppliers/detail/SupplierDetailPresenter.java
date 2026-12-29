@@ -9,6 +9,7 @@ import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
+import br.com.wdc.petshop.api.BrDocuments;
 import br.com.wdc.petshop.api.supplier.PurchaseOrderQuery;
 import br.com.wdc.petshop.api.supplier.SupplierCreate;
 import br.com.wdc.petshop.api.supplier.SupplierDelete;
@@ -131,7 +132,7 @@ public class SupplierDetailPresenter extends AbstractCubePresenter<PetshopApplic
     }
 
     private void onCnpj(String typed) {
-        typed(this.scope.cnpj, cut(digits(typed), 14));
+        typed(this.scope.cnpj, BrDocuments.cnpj(typed));
     }
 
     private void onLeadDays(String typed) {
@@ -142,7 +143,7 @@ public class SupplierDetailPresenter extends AbstractCubePresenter<PetshopApplic
     private void onEditContact(String key, String field, String value) {
         var clean = switch (field == null ? "" : field) {
         case "name" -> cut(value == null ? "" : value.trim(), 60);
-        case "phone" -> cut(digits(value), 11);
+        case "phone" -> BrDocuments.phone(value);
         case "email" -> cut(value == null ? "" : value.trim(), 120);
         default -> null;
         };
@@ -410,44 +411,32 @@ public class SupplierDetailPresenter extends AbstractCubePresenter<PetshopApplic
         var out = new ArrayList<Message>();
         out.add(strict && s.name.get()
                 .isBlank() ? Messages.suppliersDetailNameRequired() : null);
-        out.add(!strict && cnpj.length() < 14 || validCnpj(cnpj) ? null : Messages.suppliersDetailCnpjInvalid());
+        out.add(!strict && cnpj.length() < 14 || BrDocuments.validCnpj(cnpj) ? null : Messages.suppliersDetailCnpjInvalid());
         out.add(!strict && lead.isEmpty() || TypedNumbers.whole(lead, 0, 120) != null ? null
                 : Messages.suppliersDetailLeadRange());
-        out.add(s.contacts.get()
-                .stream()
-                .anyMatch(contact -> contact.name.isBlank()) ? Messages.suppliersDetailContactNameRequired() : null);
+        out.add(contactsError());
         return out;
+    }
+
+    /** A contact without a name, or with an e-mail out of its form. */
+    private Message contactsError() {
+        var contacts = this.scope.contacts.get();
+        if (contacts.stream()
+                .anyMatch(contact -> contact.name.isBlank())) {
+            return Messages.suppliersDetailContactNameRequired();
+        }
+        return contacts.stream()
+                .anyMatch(contact -> !contact.email.isBlank() && !BrDocuments.validEmail(contact.email))
+                        ? Messages.suppliersDetailContactEmailInvalid()
+                        : null;
     }
 
     private static String markOf(Long supplierId) {
         return supplierId == null ? "new" : supplierId.toString();
     }
 
-    private static String digits(String text) {
-        return text == null ? "" : text.replaceAll("\\D", "");
-    }
-
     private static String cut(String text, int max) {
         var value = text == null ? "" : text;
         return value.length() > max ? value.substring(0, max) : value;
-    }
-
-    /** A CNPJ with its two check digits right: 14 digits, not all the same. */
-    static boolean validCnpj(String cnpj) {
-        if (cnpj.length() != 14 || cnpj.matches("(\\d)\\1{13}")) {
-            return false;
-        }
-        int[] weights = { 6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2 };
-        for (var length = 12; length <= 13; length++) {
-            var sum = 0;
-            for (var i = 0; i < length; i++) {
-                sum += (cnpj.charAt(i) - '0') * weights[weights.length - length + i];
-            }
-            var rest = sum % 11;
-            if ((rest < 2 ? 0 : 11 - rest) != cnpj.charAt(length) - '0') {
-                return false;
-            }
-        }
-        return true;
     }
 }

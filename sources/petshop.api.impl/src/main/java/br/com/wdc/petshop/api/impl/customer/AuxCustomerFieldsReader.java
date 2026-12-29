@@ -8,6 +8,7 @@ import java.util.Objects;
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
+import br.com.wdc.petshop.api.BrDocuments;
 import br.com.wdc.petshop.api.customer.CustomerStructs;
 import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerFields;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
@@ -50,8 +51,8 @@ final class AuxCustomerFieldsReader {
         if (name.length() < 3 || name.length() > 80) {
             throw new ApiException(CustomerStructs.Error.INVALID_NAME);
         }
-        var cpf = digits(fields.cpf());
-        if (!validCpf(cpf)) {
+        var cpf = BrDocuments.digits(fields.cpf());
+        if (!BrDocuments.validCpf(cpf)) {
             throw new ApiException(CustomerStructs.Error.INVALID_CPF);
         }
         var others = new CustomerCriteria().withCpf(cpf);
@@ -64,8 +65,8 @@ final class AuxCustomerFieldsReader {
         }
         var phones = new ArrayList<CustomerPhone>();
         for (var phone : fields.phones() == null ? List.<String>of() : fields.phones()) {
-            var number = digits(phone);
-            if (number.length() < 10 || number.length() > 11) {
+            var number = BrDocuments.phoneOf(phone);
+            if (!BrDocuments.validPhone(number)) {
                 throw new ApiException(CustomerStructs.Error.INVALID_PHONE, Map.of("phone", phone == null ? ""
                         : phone));
             }
@@ -75,11 +76,11 @@ final class AuxCustomerFieldsReader {
             throw new ApiException(CustomerStructs.Error.PHONE_REQUIRED);
         }
         var email = trim(fields.email());
-        if (!email.isEmpty() && (email.length() > 120 || !email.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+"))) {
+        if (!email.isEmpty() && (email.length() > 120 || !BrDocuments.validEmail(email))) {
             throw new ApiException(CustomerStructs.Error.INVALID_EMAIL);
         }
-        var cep = digits(fields.cep());
-        if (!cep.isEmpty() && cep.length() != 8) {
+        var cep = BrDocuments.digits(fields.cep());
+        if (!cep.isEmpty() && !BrDocuments.validCep(cep)) {
             throw new ApiException(CustomerStructs.Error.INVALID_CEP);
         }
         var address = trim(fields.address());
@@ -127,27 +128,5 @@ final class AuxCustomerFieldsReader {
 
     private static String trim(String text) {
         return text == null ? "" : text.trim();
-    }
-
-    private static String digits(String text) {
-        return text == null ? "" : text.replaceAll("\\D", "");
-    }
-
-    /** A CPF with its two check digits right: 11 digits, not all the same. */
-    static boolean validCpf(String cpf) {
-        if (cpf.length() != 11 || cpf.matches("(\\d)\\1{10}")) {
-            return false;
-        }
-        for (var length = 9; length <= 10; length++) {
-            var sum = 0;
-            for (var i = 0; i < length; i++) {
-                sum += (cpf.charAt(i) - '0') * (length + 1 - i);
-            }
-            var rest = (sum * 10) % 11;
-            if ((rest == 10 ? 0 : rest) != cpf.charAt(length) - '0') {
-                return false;
-            }
-        }
-        return true;
     }
 }

@@ -8013,6 +8013,11 @@ public final class Messages {
         return Message.of(PetshopMessages.SUPPLIERS_DETAIL_COMPANY);
     }
 
+    /** A contact's e-mail is not in its form. */
+    public static Message suppliersDetailContactEmailInvalid() {
+        return Message.of(PetshopMessages.SUPPLIERS_DETAIL_CONTACT_EMAIL_INVALID);
+    }
+
     /** Contact name */
     public static Message suppliersDetailContactName() {
         return Message.of(PetshopMessages.SUPPLIERS_DETAIL_CONTACT_NAME);
