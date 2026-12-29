@@ -49,6 +49,19 @@ describe("the campaigns' list", () => {
       { event: "onNew", args: [] },
     ])
   })
+
+  test("pages when the status has more campaigns than a page", () => {
+    const { send, sent } = recorder<CampaignsEvents>()
+    const host = draw(() => (
+      <CampaignsScreen
+        scope={{ loading: false, rows: [{ id: 3, title: "Inverno", status: "DRAFT", audience: {} }], units: [], page: 1, pageSize: 25, total: 30 }}
+        send={send}
+      />
+    ))
+    expect(host.textContent).toContain(t("components.ui.pageOf", { page: "1", pages: "2" }))
+    click(host.querySelector(`button[aria-label="${t("components.ui.nextPage")}"]`))
+    expect(sent).toEqual([{ event: "onPage", args: [2] }])
+  })
 })
 
 describe("the campaign's editor", () => {

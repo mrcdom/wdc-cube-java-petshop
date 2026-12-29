@@ -7,8 +7,8 @@ import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 
 /**
- * The section {@code campaigns}: the status the list shows (none: every one), and the list itself, the owner its
- * editor tells.
+ * The section {@code campaigns}: the status the list shows (none: every one) and its page, and the list itself, the
+ * owner its editor tells.
  */
 public class CampaignsKeys extends RestrictedKeys {
 
@@ -18,6 +18,8 @@ public class CampaignsKeys extends RestrictedKeys {
 
     private static final class P {
         static final String STATUS = PREFIX + "-status";
+
+        static final String PAGE = PREFIX + "-page";
     }
 
     private static final class A {
@@ -44,6 +46,16 @@ public class CampaignsKeys extends RestrictedKeys {
 
     public CampaignsKeys withStatus(CampaignStatus status) {
         intent().setParameter(P.STATUS, status);
+        return this;
+    }
+
+    /** The page, from 1; the first stays out of the address. */
+    public int page() {
+        return intent().getParameterAsPage(P.PAGE);
+    }
+
+    public CampaignsKeys withPage(int page) {
+        intent().setPageParameter(P.PAGE, page);
         return this;
     }
 

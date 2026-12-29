@@ -1,7 +1,5 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.reports;
 
-import java.util.Comparator;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;

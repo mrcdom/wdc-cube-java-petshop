@@ -1,15 +1,15 @@
-// The campaigns: the status filter and the cards with their banners; a card opens the editor.
+// The campaigns: the status filter, a page of cards with their banners and the pages; a card opens the editor.
 import { For, Show, type Element } from "solid-js"
 import bridge, { type ViewProps } from "@root/bridge"
 import { CampaignsEmitter, type CampaignsState } from "@root/generated/contract/presenter/restricted/campaigns/CampaignsScope"
-import { Badge, Button, PageHeader, RadioGroup } from "@root/components/ui"
+import { Badge, Button, PageHeader, Pagination, RadioGroup } from "@root/components/ui"
 import { formatNumber } from "@root/format"
 import { t, tm } from "@root/i18n"
 import { STATUS_TONES, describeAudience, statusLabel } from "./labels"
 import Sel from "./campaigns-sel"
 import { CampaignStatus } from "@root/generated/contract/br/com/wdc/petshop/api/campaign/CampaignStatus"
 
-export type CampaignsEvents = Pick<CampaignsEmitter, "onFilter" | "onNew" | "onOpen" | "onRetry">
+export type CampaignsEvents = Pick<CampaignsEmitter, "onFilter" | "onNew" | "onOpen" | "onRetry" | "onPage">
 
 /** Every status: the filter's first option. */
 const ALL = "*" as const
@@ -24,7 +24,7 @@ export function CampaignsScreen(props: { scope: CampaignsState; send: CampaignsE
     <div>
       <PageHeader
         title={t("campaigns.title")}
-        subtitle={s.loading ? t("campaigns.list.loading") : t("campaigns.list.count", { count: String(s.rows?.length ?? 0) })}
+        subtitle={s.loading ? t("campaigns.list.loading") : t("campaigns.list.count", { count: String(s.total ?? 0) })}
         actions={
           <Button variant="primary" onClick={() => send.onNew()}>
             {t("campaigns.list.newCampaign")}
@@ -78,6 +78,9 @@ export function CampaignsScreen(props: { scope: CampaignsState; send: CampaignsE
       </div>
       <Show when={!s.loading && !s.rows?.length && !s.error}>
         <p class={Sel.textSecondary}>{t("campaigns.list.empty")}</p>
+      </Show>
+      <Show when={(s.total ?? 0) > (s.pageSize ?? 25)}>
+        <Pagination page={s.page ?? 1} pageSize={s.pageSize ?? 25} total={s.total ?? 0} onPage={(page) => send.onPage(page)} />
       </Show>
     </div>
   )

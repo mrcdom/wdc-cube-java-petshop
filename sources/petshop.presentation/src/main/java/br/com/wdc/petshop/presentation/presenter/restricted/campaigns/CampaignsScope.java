@@ -14,7 +14,7 @@ import br.com.wdc.petshop.api.campaign.CampaignStructs.CampaignStatus;
 import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerSituation;
 import br.com.wdc.petshop.i18n.Message;
 
-/** The campaigns ({@link CampaignsPresenter}): the status filter and the cards. */
+/** The campaigns ({@link CampaignsPresenter}): the status filter, a page of cards and the pages. */
 public class CampaignsScope extends Scope {
 
     public static final String CLASS_ID = "d10356bcb748";
@@ -26,7 +26,16 @@ public class CampaignsScope extends Scope {
     /** The status shown (from the address); {@code null}: every one. */
     public final Prop<CampaignStatus> status = prop();
 
+    /** The page, from 1 (from the address). */
+    public final Prop<Integer> page = prop(1);
+
+    /** Cards per page. */
+    public final Prop<Integer> pageSize = prop(CampaignsPresenter.PAGE_SIZE);
+
     public final Prop<List<Row>> rows = prop(List.of());
+
+    /** How many campaigns the status has. */
+    public final Prop<Integer> total = prop(0);
 
     /** The user's units, for the audiences' words. */
     public final Prop<List<UnitName>> units = prop(List.of());
@@ -39,6 +48,9 @@ public class CampaignsScope extends Scope {
     public final EventOf<Long> onOpen = eventOf(3, FormParam.asLong("p.campaignId"));
 
     public final Event onRetry = event(4);
+
+    /** Goes to a page, from 1. */
+    public final EventOf<Integer> onPage = eventOf(5, FormParam.asInt("p.page"));
 
     /** A campaign of the list */
     public static final class Row {

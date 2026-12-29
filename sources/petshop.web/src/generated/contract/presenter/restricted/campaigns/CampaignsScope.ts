@@ -5,12 +5,15 @@ import type { CampaignStatus } from "../../../br/com/wdc/petshop/api/campaign/Ca
 import type { Row } from "./Row"
 import type { UnitName } from "./UnitName"
 
-/** The campaigns (CampaignsPresenter): the status filter and the cards. */
+/** The campaigns (CampaignsPresenter): the status filter, a page of cards and the pages. */
 export type CampaignsState = {
   loading?: boolean
   error?: ScopeError
   status?: CampaignStatus
+  page?: number
+  pageSize?: number
   rows?: Row[]
+  total?: number
   units?: UnitName[]
 }
 
@@ -43,5 +46,11 @@ export class CampaignsEmitter {
   readonly onRetry = (): void => {
     const { vsid } = this.view
     bridge.submit(vsid, 4)
+  }
+
+  readonly onPage = (page: number): void => {
+    const { vsid } = this.view
+    bridge.setFormField(vsid, "p.page", page)
+    bridge.submit(vsid, 5)
   }
 }

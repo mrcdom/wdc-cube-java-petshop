@@ -1,16 +1,16 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.campaigns;
 
 import java.util.List;
-import java.util.Objects;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
+import br.com.wdc.framework.commons.util.PageCount;
 import br.com.wdc.petshop.api.campaign.CampaignQuery;
+import br.com.wdc.petshop.api.campaign.CampaignQuery.CampaignPage;
 import br.com.wdc.petshop.api.campaign.CampaignStructs.Audience;
 import br.com.wdc.petshop.api.campaign.CampaignStructs.CampaignStatus;
-import br.com.wdc.petshop.api.campaign.CampaignStructs.CampaignSummary;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
@@ -26,13 +26,21 @@ import br.com.wdc.petshop.presentation.presenter.restricted.campaigns.editor.Cam
  */
 public class CampaignsPresenter extends AbstractCubePresenter<PetshopApplication, CampaignsScope> {
 
-    /** What the list at hand (or on its way) is for: the status. */
-    private CampaignStatus loadedFor;
+    /** Cards per page. */
+    public static final int PAGE_SIZE = 25;
 
-    private boolean loaded;
+    /** What a page is of: the status and the page, from 1. */
+    private record Signature(CampaignStatus status, int page) {
+    }
 
-    private final Delivery<List<CampaignSummary>> load = this.<List<CampaignSummary>>delivery(this::loaded,
-            this::failed);
+    /** A page read, with what it was asked for. */
+    private record Loaded(Signature signature, CampaignPage page) {
+    }
+
+    /** What the page at hand (or on its way) is for; {@code null} before the first, or after one failed. */
+    private Signature loadedFor;
+
+    private final Delivery<Loaded> load = this.<Loaded>delivery(this::loaded, this::failed);
 
     public CampaignsPresenter(PetshopApplication app) {
         super(app, new CampaignsScope());
@@ -41,6 +49,7 @@ public class CampaignsPresenter extends AbstractCubePresenter<PetshopApplication
         s.onNew.bind(this::onNew);
         s.onOpen.bind(this::onOpen);
         s.onRetry.bind(this::onRetry);
+        s.onPage.bind(this::onPage);
     }
 
     private void onNew() {
@@ -67,11 +76,12 @@ public class CampaignsPresenter extends AbstractCubePresenter<PetshopApplication
                             .toList());
         }
         this.scope.status.set(keys.status());
+        this.scope.page.set(keys.page());
         keys.showInParent(this.scope);
         if (!deepest) {
             keys.withOwner(this);
         }
-        if (!this.loaded || !Objects.equals(keys.status(), this.loadedFor)) {
+        if (!signature().equals(this.loadedFor)) {
             reload();
         }
         return true;
@@ -79,7 +89,8 @@ public class CampaignsPresenter extends AbstractCubePresenter<PetshopApplication
 
     @Override
     public void publishParameters(CubeIntent intent) {
-        new CampaignsKeys(this.app, intent).withStatus(this.scope.status.get());
+        new CampaignsKeys(this.app, intent).withStatus(this.scope.status.get())
+                .withPage(this.scope.page.get());
     }
 
     /** The editor saved or deleted: the list is read again. */
@@ -90,6 +101,15 @@ public class CampaignsPresenter extends AbstractCubePresenter<PetshopApplication
     private void onFilter(CampaignStatus status) {
         if (status != this.scope.status.get()) {
             this.scope.status.set(status);
+            this.scope.page.set(1);
+            reload();
+        }
+    }
+
+    private void onPage(Integer page) {
+        var to = new PageCount(this.scope.total.get(), PAGE_SIZE).clamp(page == null ? 1 : page);
+        if (to != this.scope.page.get()) {
+            this.scope.page.set(to);
             reload();
         }
     }
@@ -101,21 +121,38 @@ public class CampaignsPresenter extends AbstractCubePresenter<PetshopApplication
         }
     }
 
-    private void reload() {
-        var status = this.scope.status.get();
-        this.loadedFor = status;
-        this.loaded = true;
-        this.scope.loading.set(true);
-        this.load.start(() -> this.app.actions()
-                .run(new CampaignQuery().withStatus(status))
-                .campaigns());
+    private Signature signature() {
+        return new Signature(this.scope.status.get(), this.scope.page.get());
     }
 
-    private void loaded(List<CampaignSummary> campaigns) {
+    private void reload() {
+        var signature = signature();
+        this.loadedFor = signature;
+        this.scope.loading.set(true);
+        this.load.start(() -> new Loaded(signature, this.app.actions()
+                .run(new CampaignQuery().withStatus(signature.status())
+                        .withPage(signature.page() - 1)
+                        .withSize(PAGE_SIZE))
+                .page()));
+    }
+
+    private void loaded(Loaded loaded) {
         var pictures = this.app.pictures();
-        this.scope.loading.set(false);
-        this.scope.error.clear();
-        this.scope.rows.set(campaigns.stream()
+        var s = this.scope;
+        var page = loaded.page();
+        s.loading.set(false);
+        s.error.clear();
+        s.total.set(page.totalItems());
+        // past the last page the action answers the last: the list follows, and the address is set right in place
+        var served = page.page() + 1;
+        if (served != loaded.signature()
+                .page() && page.totalItems() > 0) {
+            this.app.replaceHistoryEntry();
+            s.page.set(served);
+            this.loadedFor = signature();
+        }
+        s.rows.set(page.items()
+                .stream()
                 .map(campaign -> new Row(campaign.id(), campaign.title(), campaign.status(), audienceOf(campaign
                         .audience()), campaign.recipientCount(), campaign.banner() == null ? null
                                 : pictures.file(campaign.banner())))
@@ -132,7 +169,7 @@ public class CampaignsPresenter extends AbstractCubePresenter<PetshopApplication
     }
 
     private void failed(Exception caught) {
-        this.loaded = false;
+        this.loadedFor = null;
         this.scope.loading.set(false);
         this.scope.error.set(1, caught instanceof ApiException refused ? ApiErrorMessages.of(refused)
                 : Messages.campaignsListLoadFailed());

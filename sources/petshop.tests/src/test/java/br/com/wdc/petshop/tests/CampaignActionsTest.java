@@ -75,16 +75,31 @@ public class CampaignActionsTest {
     @Test
     public void aCampaign_draftedScheduledAndDeleted_itsAudienceCounted() {
         var manager = as("ana");
-        var all = manager.run(new CampaignQuery())
-                .campaigns();
+        var first = manager.run(new CampaignQuery())
+                .page();
+        var all = first.items();
         assertFalse(all.isEmpty());
+        assertEquals("the first page", 0, first.page()
+                .intValue());
+        assertEquals("every seeded campaign fits a page", first.totalItems()
+                .intValue(), all.size());
+        // a page of one: as many pages as campaigns, and past the last, the last
+        var past = manager.run(new CampaignQuery().withPage(99)
+                .withSize(1))
+                .page();
+        assertEquals(first.totalItems(), past.totalPages());
+        assertEquals(past.totalPages() - 1, past.page()
+                .intValue());
+        assertEquals(1, past.items()
+                .size());
         var sent = all.stream()
                 .filter(campaign -> campaign.status() == CampaignStatus.SENT)
                 .findFirst()
                 .orElseThrow();
         assertTrue(sent.recipientCount() > 0);
         assertTrue(manager.run(new CampaignQuery().withStatus(CampaignStatus.DRAFT))
-                .campaigns()
+                .page()
+                .items()
                 .stream()
                 .allMatch(campaign -> campaign.status() == CampaignStatus.DRAFT));
 

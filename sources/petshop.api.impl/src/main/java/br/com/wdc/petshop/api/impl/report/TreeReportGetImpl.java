@@ -24,7 +24,6 @@ import br.com.wdc.petshop.domain.breed.Breed;
 import br.com.wdc.petshop.domain.breed.BreedCriteria;
 import br.com.wdc.petshop.domain.breed.BreedRepository;
 import br.com.wdc.petshop.domain.category.CategoryRoots;
-import br.com.wdc.petshop.domain.product.ProductRepository;
 import br.com.wdc.petshop.domain.sale.SaleRepository;
 import br.com.wdc.petshop.domain.service.Service;
 import br.com.wdc.petshop.domain.service.ServiceCategory;
