@@ -1,8 +1,9 @@
 package br.com.wdc.petshop.domain.service;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.util.concurrent.atomic.AtomicReference;
 
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.framework.domain.repository.Repository;
 import br.com.wdc.petshop.domain.AmbientRepository;
 
@@ -17,15 +18,14 @@ public interface ServiceRepository
 
     @Override
     default Service newProjection() {
-        var pv = ProjectionValues.INSTANCE;
         return new Service()
-                .withId(pv.i64)
+                .withId(PV.i64)
                 .withCategory(ServiceCategory.BATH)
-                .withName(pv.str)
-                .withMinutes(pv.i32)
-                .withPrices(pv.singletonList(new ServicePrice().withSize(br.com.wdc.petshop.domain.AnimalSize.M)
-                        .withCents(pv.i32), null))
-                .withColor(pv.str);
+                .withName(PV.str)
+                .withMinutes(PV.i32)
+                .withPrices(PV.singletonList(new ServicePrice().withSize(br.com.wdc.petshop.domain.AnimalSize.M)
+                        .withCents(PV.i32), null))
+                .withColor(PV.str);
     }
 
     @Override

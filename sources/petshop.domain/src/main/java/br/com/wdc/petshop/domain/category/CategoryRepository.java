@@ -1,8 +1,9 @@
 package br.com.wdc.petshop.domain.category;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.util.concurrent.atomic.AtomicReference;
 
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.framework.domain.repository.Repository;
 import br.com.wdc.petshop.domain.AmbientRepository;
 
@@ -19,11 +20,10 @@ public interface CategoryRepository
 
     @Override
     default Category newProjection() {
-        var pv = ProjectionValues.INSTANCE;
         return new Category()
-                .withId(pv.i64)
-                .withParent(new Category().withId(pv.i64))
-                .withName(pv.str);
+                .withId(PV.i64)
+                .withParent(new Category().withId(PV.i64))
+                .withName(PV.str);
     }
 
     @Override

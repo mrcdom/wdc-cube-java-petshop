@@ -1,5 +1,7 @@
 package br.com.wdc.petshop.api.impl.pet;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.HashSet;
@@ -10,7 +12,6 @@ import java.util.Objects;
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.pet.MedicalNoteCreate;
 import br.com.wdc.petshop.api.pet.MedicalNoteQuery.MedicalNoteRow;
@@ -79,7 +80,7 @@ public final class MedicalNoteCreateImpl implements ApiImpl<MedicalNoteCreate, M
                         .filter(Objects::nonNull)
                         .toList())
                 .withProjection(new FileRecord().withId(
-                        ProjectionValues.INSTANCE.i64)))
+                        PV.i64)))
                 .forEach(file -> there.add(file.id()));
         return attachments.stream()
                 .filter(id -> id == null || !there.contains(id))

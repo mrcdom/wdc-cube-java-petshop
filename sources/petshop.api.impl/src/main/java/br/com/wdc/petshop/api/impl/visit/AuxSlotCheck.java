@@ -1,5 +1,7 @@
 package br.com.wdc.petshop.api.impl.visit;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -9,7 +11,6 @@ import java.util.Map;
 import java.util.Objects;
 
 import br.com.wdc.framework.api.ApiException;
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.visit.VisitStructs;
 import br.com.wdc.petshop.domain.security.Profile;
@@ -97,7 +98,6 @@ public final class AuxSlotCheck {
 
     /** The professional's visits not cancelled that start around the day: those a time on it may overlap. */
     List<Busy> busyOf(long professionalId, LocalDate date) {
-        var pv = ProjectionValues.INSTANCE;
         return this.visits.fetch(new VisitCriteria().withProfessionalId(professionalId)
                 .status()
                 .ne(VisitStatus.CANCELLED)
@@ -107,11 +107,11 @@ public final class AuxSlotCheck {
                 .start()
                 .lt(date.plusDays(2)
                         .atStartOfDay())
-                .withProjection(new Visit().withId(pv.i64)
+                .withProjection(new Visit().withId(PV.i64)
                         .withStart(LocalDateTime.MIN)
                         .withEnd(LocalDateTime.MIN)
-                        .withServices(pv.singletonList(new VisitService().withService(new Service().withId(
-                                pv.i64)
+                        .withServices(PV.singletonList(new VisitService().withService(new Service().withId(
+                                PV.i64)
                                 .withCategory(ServiceCategory.BATH)), null))))
                 .stream()
                 .map(visit -> {

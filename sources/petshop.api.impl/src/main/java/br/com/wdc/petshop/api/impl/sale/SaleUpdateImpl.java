@@ -1,10 +1,11 @@
 package br.com.wdc.petshop.api.impl.sale;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.framework.domain.security.SecurityContext;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.impl.stock.AuxStockMovement;
@@ -56,7 +57,6 @@ public final class SaleUpdateImpl implements ApiImpl<SaleUpdate, SaleDetail> {
                     .id());
             customer = customerId == null ? null : new Customer().withId(customerId);
         }
-        var pv = ProjectionValues.INSTANCE;
         sales.update(new Sale().withId(sale.id())
                 .withItems(items.stream()
                         .map(item -> new SaleItem().withKind(item.kind())
@@ -67,14 +67,14 @@ public final class SaleUpdateImpl implements ApiImpl<SaleUpdate, SaleDetail> {
                         .toList())
                 .withCustomer(customer)
                 .withTotal(AuxSaleFieldsReader.totalOf(items)), sale,
-                new Sale().withItems(pv.singletonList(new SaleItem()
+                new Sale().withItems(PV.singletonList(new SaleItem()
                         .withKind(SaleItemKind.PRODUCT)
-                        .withRefId(pv.i64)
-                        .withQuantity(pv.i32)
-                        .withPrice(pv.i32)
-                        .withDiscount(pv.i32), null))
-                        .withCustomer(new Customer().withId(pv.i64))
-                        .withTotal(pv.i32));
+                        .withRefId(PV.i64)
+                        .withQuantity(PV.i32)
+                        .withPrice(PV.i32)
+                        .withDiscount(PV.i32), null))
+                        .withCustomer(new Customer().withId(PV.i64))
+                        .withTotal(PV.i32));
         return AuxSaleRows.detailOf(sales.fetchById(sale.id(), AuxSaleRows.detailProjection(sales)));
     }
 
@@ -102,9 +102,8 @@ public final class SaleUpdateImpl implements ApiImpl<SaleUpdate, SaleDetail> {
             if (onAccount > 0 && sale.customer() != null && sale.customer()
                     .id() != null) {
                 var customers = repos.customers();
-                var pv = ProjectionValues.INSTANCE;
-                var balance = new Customer().withId(pv.i64)
-                        .withBalance(pv.i32);
+                var balance = new Customer().withId(PV.i64)
+                        .withBalance(PV.i32);
                 var customer = customers.fetchById(sale.customer()
                         .id(), balance);
                 if (customer != null) {

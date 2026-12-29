@@ -1,5 +1,6 @@
 package br.com.wdc.petshop.tests;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
@@ -15,7 +16,6 @@ import java.util.List;
 import java.util.function.Consumer;
 
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.domain.AnimalSize;
 import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.PetshopTransactions;
@@ -52,8 +52,6 @@ import org.junit.Test;
 
 /** The units' hours, the services and the schedule over the seeded database. */
 public class ScheduleRepositoryTest {
-
-    private static final ProjectionValues PV = ProjectionValues.INSTANCE;
 
     private static TestServer server;
 

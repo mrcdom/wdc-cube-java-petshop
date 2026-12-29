@@ -1,6 +1,7 @@
 package br.com.wdc.petshop.api.impl.pet;
 
-import br.com.wdc.framework.domain.projection.ProjectionValues;
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.domain.medicalnote.MedicalNoteCriteria;
 import br.com.wdc.petshop.domain.medicalnote.MedicalNoteRepository;
@@ -31,14 +32,13 @@ public final class AuxPetRemoval {
     public void remove(long petId) {
         this.vaccines.delete(new VaccineCriteria().withPetId(petId));
         this.notes.delete(new MedicalNoteCriteria().withPetId(petId));
-        var pv = ProjectionValues.INSTANCE;
-        var parents = new Pet().withFather(new Pet().withId(pv.i64))
-                .withMother(new Pet().withId(pv.i64));
+        var parents = new Pet().withFather(new Pet().withId(PV.i64))
+                .withMother(new Pet().withId(PV.i64));
         var offspring = new PetCriteria().withAnyOf(new PetCriteria().withFatherId(petId), new PetCriteria()
                 .withMotherId(petId))
-                .withProjection(new Pet().withId(pv.i64)
-                        .withFather(new Pet().withId(pv.i64))
-                        .withMother(new Pet().withId(pv.i64)));
+                .withProjection(new Pet().withId(PV.i64)
+                        .withFather(new Pet().withId(PV.i64))
+                        .withMother(new Pet().withId(PV.i64)));
         var children = this.pets.fetch(offspring);
         for (var child : children) {
             var unlinked = new Pet().withId(child.id())

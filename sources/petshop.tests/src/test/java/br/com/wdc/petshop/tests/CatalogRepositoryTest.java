@@ -1,5 +1,6 @@
 package br.com.wdc.petshop.tests;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -12,7 +13,6 @@ import java.util.function.Consumer;
 
 import br.com.wdc.framework.commons.lang.SortTerm;
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.PetshopTransactions;
 import br.com.wdc.petshop.domain.category.Category;
@@ -42,8 +42,6 @@ import org.junit.Test;
 
 /** The categories, the suppliers, the products and the stock over the seeded database. */
 public class CatalogRepositoryTest {
-
-    private static final ProjectionValues PV = ProjectionValues.INSTANCE;
 
     private static TestServer server;
 

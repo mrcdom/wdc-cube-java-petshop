@@ -1,9 +1,10 @@
 package br.com.wdc.petshop.domain.medicalnote;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.time.LocalDateTime;
 import java.util.concurrent.atomic.AtomicReference;
 
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.framework.domain.repository.Repository;
 import br.com.wdc.petshop.domain.AmbientRepository;
 import br.com.wdc.petshop.domain.pet.Pet;
@@ -21,13 +22,12 @@ public interface MedicalNoteRepository
 
     @Override
     default MedicalNote newProjection() {
-        var pv = ProjectionValues.INSTANCE;
         return new MedicalNote()
-                .withId(pv.i64)
-                .withPet(new Pet().withId(pv.i64))
+                .withId(PV.i64)
+                .withPet(new Pet().withId(PV.i64))
                 .withDate(LocalDateTime.MIN)
-                .withVet(new User().withId(pv.i64))
-                .withHtml(pv.str);
+                .withVet(new User().withId(PV.i64))
+                .withHtml(PV.str);
     }
 
     @Override

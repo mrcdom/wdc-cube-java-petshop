@@ -1,5 +1,6 @@
 package br.com.wdc.petshop.persistence.repository;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
 import static br.com.wdc.petshop.persistence.scheme.Sequences.SQ_USER;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_USER;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_USER_UNIT;
@@ -18,7 +19,6 @@ import org.jooq.impl.DSL;
 import br.com.wdc.framework.api.security.ScramVerifier;
 import br.com.wdc.framework.auth.AuthUsers;
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.framework.domain.repository.RowCap;
 import br.com.wdc.framework.domain.security.AuthenticationService;
 import br.com.wdc.framework.domain.security.LoginKey;
@@ -148,7 +148,7 @@ public class UserRepositoryImpl extends BaseRepositoryImpl implements UserReposi
         requireKey(newBean.id(), "update of User");
         if (projection == null) {
             // the password too: a read leaves it out, but an update that carries one means to write it
-            projection = newProjection().withPassword(ProjectionValues.INSTANCE.str);
+            projection = newProjection().withPassword(PV.str);
             if (oldBean == null) {
                 oldBean = new User();
             }

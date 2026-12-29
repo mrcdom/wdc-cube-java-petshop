@@ -1,5 +1,7 @@
 package br.com.wdc.petshop.api.impl.stock;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -10,7 +12,6 @@ import java.util.Map;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Blocks;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.stock.StockStructs;
@@ -105,7 +106,7 @@ public final class AuxStockMovement {
     /** Moves {@code delta} of the product's stock at the unit: its level exists, and never goes below zero. */
     LevelRow checkedMove(Long productId, long unitId, StockMovementKind kind, int delta) {
         var product = productId == null ? null
-                : this.products.fetchById(productId, new Product().withId(ProjectionValues.INSTANCE.i64));
+                : this.products.fetchById(productId, new Product().withId(PV.i64));
         if (product == null) {
             throw new ApiException(StockStructs.Error.PRODUCT_NOT_FOUND);
         }

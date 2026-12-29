@@ -1,12 +1,13 @@
 package br.com.wdc.petshop.api.impl.profile;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.util.List;
 
 import br.com.wdc.framework.api.Api;
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.profile.ProfileQuery.UnitSummary;
@@ -26,18 +27,17 @@ public final class ProfileQueryImpl implements ApiImpl<ProfileQuery, ProfileQuer
         var repos = Repos.of(context);
         var userId = context.requireUser()
                 .userId();
-        var pv = ProjectionValues.INSTANCE;
         var user = repos.users()
                 .fetchById(userId, new User()
-                        .withId(pv.i64)
-                        .withLogin(pv.str)
-                        .withName(pv.str)
+                        .withId(PV.i64)
+                        .withLogin(PV.str)
+                        .withName(PV.str)
                         .withProfile(Profile.MANAGER) // a projection asks for a field by giving it a value
-                        .withUnits(pv.singletonList(new Unit()
-                                .withId(pv.i64)
-                                .withName(pv.str)
-                                .withCity(pv.str)
-                                .withState(pv.str), new UnitCriteria())));
+                        .withUnits(PV.singletonList(new Unit()
+                                .withId(PV.i64)
+                                .withName(PV.str)
+                                .withCity(PV.str)
+                                .withState(PV.str), new UnitCriteria())));
         if (user == null) {
             // the session outlived its user (deleted meanwhile): it ends
             throw new ApiException(Api.Error.SESSION_EXPIRED);

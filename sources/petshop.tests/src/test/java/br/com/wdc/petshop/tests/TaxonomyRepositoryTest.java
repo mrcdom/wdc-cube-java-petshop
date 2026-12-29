@@ -1,5 +1,6 @@
 package br.com.wdc.petshop.tests;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
@@ -12,7 +13,6 @@ import java.util.function.Consumer;
 
 import br.com.wdc.framework.domain.exception.ConstraintViolationException;
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.domain.AnimalSize;
 import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.PetshopTransactions;
@@ -120,20 +120,18 @@ public class TaxonomyRepositoryTest {
         assertNull("the species' name is not asked for by default", first.species()
                 .name());
 
-        var pv = ProjectionValues.INSTANCE;
-        var withSpecies = breeds(PT).fetchById(1L, new Breed().withId(pv.i64)
-                .withSpecies(new Species().withId(pv.str)
-                        .withName(pv.str)));
+        var withSpecies = breeds(PT).fetchById(1L, new Breed().withId(PV.i64)
+                .withSpecies(new Species().withId(PV.str)
+                        .withName(PV.str)));
         assertEquals("the child reads in the parent's language", "Cão", withSpecies.species()
                 .name());
     }
 
     @Test
     public void aSpecies_bringsItsBreedsByKey_whenAskedFor() {
-        var pv = ProjectionValues.INSTANCE;
-        var fish = species(IT).fetchById("fish", new Species().withId(pv.str)
-                .withBreeds(pv.singletonList(new Breed().withId(pv.i64)
-                        .withName(pv.str), new BreedCriteria())));
+        var fish = species(IT).fetchById("fish", new Species().withId(PV.str)
+                .withBreeds(PV.singletonList(new Breed().withId(PV.i64)
+                        .withName(PV.str), new BreedCriteria())));
         assertFalse(fish.breeds()
                 .isEmpty());
         var ids = fish.breeds()

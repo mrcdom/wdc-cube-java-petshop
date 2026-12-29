@@ -1,11 +1,12 @@
 package br.com.wdc.petshop.domain.sale;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.framework.domain.repository.Repository;
 import br.com.wdc.petshop.domain.AmbientRepository;
 import br.com.wdc.petshop.domain.cashregister.CashRegister;
@@ -29,15 +30,14 @@ public interface SaleRepository extends Repository<Sale, SaleCriteria, Long>, Am
 
     @Override
     default Sale newProjection() {
-        var pv = ProjectionValues.INSTANCE;
         return new Sale()
-                .withId(pv.i64)
-                .withUnit(new Unit().withId(pv.i64))
-                .withCashRegister(new CashRegister().withId(pv.i64))
-                .withSeller(new User().withId(pv.i64))
-                .withCustomer(new Customer().withId(pv.i64))
+                .withId(PV.i64)
+                .withUnit(new Unit().withId(PV.i64))
+                .withCashRegister(new CashRegister().withId(PV.i64))
+                .withSeller(new User().withId(PV.i64))
+                .withCustomer(new Customer().withId(PV.i64))
                 .withStatus(SaleStatus.DRAFT)
-                .withTotal(pv.i32)
+                .withTotal(PV.i32)
                 .withAt(LocalDateTime.MIN);
     }
 
@@ -46,18 +46,17 @@ public interface SaleRepository extends Repository<Sale, SaleCriteria, Long>, Am
      * payments and the item count.
      */
     default Sale rowProjection() {
-        var pv = ProjectionValues.INSTANCE;
         return newProjection()
-                .withUnit(new Unit().withId(pv.i64)
-                        .withName(pv.str))
-                .withSeller(new User().withId(pv.i64)
-                        .withName(pv.str))
-                .withCustomer(new Customer().withId(pv.i64)
-                        .withName(pv.str))
-                .withPayments(pv.singletonList(new SalePayment().withMethod(PaymentMethod.CASH)
-                        .withAmount(pv.i32)
-                        .withInstallments(pv.i32), null))
-                .withItemCount(pv.i32);
+                .withUnit(new Unit().withId(PV.i64)
+                        .withName(PV.str))
+                .withSeller(new User().withId(PV.i64)
+                        .withName(PV.str))
+                .withCustomer(new Customer().withId(PV.i64)
+                        .withName(PV.str))
+                .withPayments(PV.singletonList(new SalePayment().withMethod(PaymentMethod.CASH)
+                        .withAmount(PV.i32)
+                        .withInstallments(PV.i32), null))
+                .withItemCount(PV.i32);
     }
 
     @Override

@@ -1,5 +1,7 @@
 package br.com.wdc.petshop.api.impl.campaign;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -9,7 +11,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.file.FileStructs.FileSummary;
 import br.com.wdc.petshop.api.impl.Blocks;
 import br.com.wdc.petshop.api.impl.HtmlText;
@@ -45,15 +46,14 @@ public final class AuxCampaignBanners {
                 .map(AuxCampaignBanners::keyOf)
                 .filter(Objects::nonNull)
                 .forEach(keys::add);
-        var pv = ProjectionValues.INSTANCE;
         var files = repos.files();
         var found = new HashMap<Long, FileSummary>();
         Blocks.ofKeys(new ArrayList<>(keys), block -> files.fetch(new FileRecordCriteria().fileId()
                 .in(block)
-                .withProjection(new FileRecord().withId(pv.i64)
-                        .withName(pv.str)
-                        .withType(pv.str)
-                        .withSize(pv.i32))))
+                .withProjection(new FileRecord().withId(PV.i64)
+                        .withName(PV.str)
+                        .withType(PV.str)
+                        .withSize(PV.i32))))
                 .forEach(file -> found.put(file.id(), AuxFileStorage.summaryOf(file)));
         return found;
     }

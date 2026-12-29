@@ -1,11 +1,12 @@
 package br.com.wdc.petshop.domain.stocklevel;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.framework.domain.repository.Repository;
 import br.com.wdc.petshop.domain.AmbientRepository;
 import br.com.wdc.petshop.domain.product.Product;
@@ -36,13 +37,12 @@ public interface StockLevelRepository
 
     @Override
     default StockLevel newProjection() {
-        var pv = ProjectionValues.INSTANCE;
         return new StockLevel()
-                .withProduct(new Product().withId(pv.i64))
-                .withUnit(new Unit().withId(pv.i64))
-                .withQuantity(pv.i32)
-                .withMinimum(pv.i32)
-                .withBatch(pv.str)
+                .withProduct(new Product().withId(PV.i64))
+                .withUnit(new Unit().withId(PV.i64))
+                .withQuantity(PV.i32)
+                .withMinimum(PV.i32)
+                .withBatch(PV.str)
                 .withExpires(LocalDate.MIN);
     }
 

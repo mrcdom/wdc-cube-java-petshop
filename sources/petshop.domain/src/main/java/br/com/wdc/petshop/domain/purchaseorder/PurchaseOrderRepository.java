@@ -1,9 +1,10 @@
 package br.com.wdc.petshop.domain.purchaseorder;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.time.LocalDateTime;
 import java.util.concurrent.atomic.AtomicReference;
 
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.framework.domain.repository.Repository;
 import br.com.wdc.petshop.domain.AmbientRepository;
 import br.com.wdc.petshop.domain.supplier.Supplier;
@@ -20,11 +21,10 @@ public interface PurchaseOrderRepository
 
     @Override
     default PurchaseOrder newProjection() {
-        var pv = ProjectionValues.INSTANCE;
         return new PurchaseOrder()
-                .withId(pv.i64)
-                .withSupplier(new Supplier().withId(pv.i64))
-                .withUnit(new Unit().withId(pv.i64))
+                .withId(PV.i64)
+                .withSupplier(new Supplier().withId(PV.i64))
+                .withUnit(new Unit().withId(PV.i64))
                 .withStatus(PurchaseOrderStatus.DRAFT)
                 .withCreatedAt(LocalDateTime.MIN);
     }

@@ -1,11 +1,12 @@
 package br.com.wdc.petshop.api.impl.pet;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.util.ArrayList;
 import java.util.Comparator;
 
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.pet.PetFacetsGet.PetFacets;
@@ -32,11 +33,10 @@ public final class PetFacetsGetImpl implements ApiImpl<PetFacetsGet, PetFacets> 
         var pets = repos.pets();
         var size = AuxPetFilters.sizeOf(action.animalSize());
         var speciesId = action.speciesId();
-        var pv = ProjectionValues.INSTANCE;
         var collator = Collation.of(context.language());
         var species = repos.species()
-                .fetch(new SpeciesCriteria().withProjection(new Species().withId(pv.str)
-                        .withName(pv.str)), 0, 100)
+                .fetch(new SpeciesCriteria().withProjection(new Species().withId(PV.str)
+                        .withName(PV.str)), 0, 100)
                 .stream()
                 .sorted(Comparator.comparing((Species each) -> each.name() == null ? "" : each.name(), collator)
                         .thenComparing(Species::id))

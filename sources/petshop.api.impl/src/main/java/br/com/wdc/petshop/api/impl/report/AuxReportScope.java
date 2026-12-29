@@ -1,5 +1,7 @@
 package br.com.wdc.petshop.api.impl.report;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
@@ -7,7 +9,6 @@ import java.util.Map;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Blocks;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.impl.UserUnits;
@@ -67,12 +68,11 @@ record AuxReportScope(List<Long> units, LocalDate from, LocalDate to, Repos repo
         if (ids.isEmpty()) {
             return names;
         }
-        var pv = ProjectionValues.INSTANCE;
         var products = this.repos.products();
         Blocks.ofKeys(ids, block -> products.fetch(new ProductCriteria().productId()
                 .in(block)
-                .withProjection(new Product().withId(pv.i64)
-                        .withName(pv.str))))
+                .withProjection(new Product().withId(PV.i64)
+                        .withName(PV.str))))
                 .forEach(product -> names.put(product.id(), product.name() == null ? "" : product.name()));
         return names;
     }

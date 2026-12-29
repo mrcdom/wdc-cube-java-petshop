@@ -1,11 +1,12 @@
 package br.com.wdc.petshop.api.impl.user;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.util.Comparator;
 import java.util.List;
 
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.user.UserQuery.UserRow;
@@ -28,14 +29,13 @@ public final class UserQueryImpl implements ApiImpl<UserQuery, List<UserRow>> {
     public List<UserRow> run(UserQuery action, ApiContext context) {
         var repos = Repos.of(context);
         context.requireUser();
-        var pv = ProjectionValues.INSTANCE;
         var collator = Collation.of(context.language());
         return repos.users()
-                .fetch(new UserCriteria().withProjection(new User().withId(pv.i64)
-                        .withLogin(pv.str)
-                        .withName(pv.str)
+                .fetch(new UserCriteria().withProjection(new User().withId(PV.i64)
+                        .withLogin(PV.str)
+                        .withName(PV.str)
                         .withProfile(Profile.MANAGER)
-                        .withUnits(pv.singletonList(new Unit().withId(pv.i64), new UnitCriteria()))), 0, MOST)
+                        .withUnits(PV.singletonList(new Unit().withId(PV.i64), new UnitCriteria()))), 0, MOST)
                 .stream()
                 .sorted(Comparator.comparing((User user) -> user.name() == null ? "" : user.name(), collator)
                         .thenComparing(User::id))

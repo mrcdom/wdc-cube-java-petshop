@@ -1,9 +1,10 @@
 package br.com.wdc.petshop.domain.vaccine;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.time.LocalDate;
 import java.util.concurrent.atomic.AtomicReference;
 
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.framework.domain.repository.Repository;
 import br.com.wdc.petshop.domain.AmbientRepository;
 import br.com.wdc.petshop.domain.pet.Pet;
@@ -16,13 +17,12 @@ public interface VaccineRepository
 
     @Override
     default Vaccine newProjection() {
-        var pv = ProjectionValues.INSTANCE;
         return new Vaccine()
-                .withId(pv.i64)
-                .withPet(new Pet().withId(pv.i64))
-                .withName(pv.str)
+                .withId(PV.i64)
+                .withPet(new Pet().withId(PV.i64))
+                .withName(PV.str)
                 .withDate(LocalDate.MIN)
-                .withBatch(pv.str)
+                .withBatch(PV.str)
                 .withNext(LocalDate.MIN);
     }
 

@@ -1,8 +1,9 @@
 package br.com.wdc.petshop.domain.species;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.util.concurrent.atomic.AtomicReference;
 
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.framework.domain.repository.Repository;
 import br.com.wdc.petshop.domain.AmbientRepository;
 
@@ -18,10 +19,9 @@ public interface SpeciesRepository
     /** What a read brings when the criteria does not say: the key and the name, no breeds. */
     @Override
     default Species newProjection() {
-        var pv = ProjectionValues.INSTANCE;
         return new Species()
-                .withId(pv.str)
-                .withName(pv.str);
+                .withId(PV.str)
+                .withName(PV.str);
     }
 
     /** Lookup by key; {@code null} projects {@link #newProjection()}. {@code null} when there is no such species. */

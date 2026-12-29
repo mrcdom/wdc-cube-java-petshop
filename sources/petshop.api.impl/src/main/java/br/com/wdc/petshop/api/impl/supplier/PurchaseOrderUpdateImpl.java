@@ -1,11 +1,12 @@
 package br.com.wdc.petshop.api.impl.supplier;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.util.Objects;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.impl.stock.AuxStockMovement;
@@ -61,7 +62,6 @@ public final class PurchaseOrderUpdateImpl implements ApiImpl<PurchaseOrderUpdat
                         StockMovementKind.IN, item.quantity());
             }
         }
-        var pv = ProjectionValues.INSTANCE;
         var saved = new PurchaseOrder().withId(current.id())
                 .withStatus(status)
                 .withItems(items.stream()
@@ -70,11 +70,11 @@ public final class PurchaseOrderUpdateImpl implements ApiImpl<PurchaseOrderUpdat
                                 .withQuantity(item.quantity())
                                 .withCost(item.cost()))
                         .toList());
-        orders.update(saved, current, new PurchaseOrder().withId(pv.i64)
+        orders.update(saved, current, new PurchaseOrder().withId(PV.i64)
                 .withStatus(PurchaseOrderStatus.DRAFT)
-                .withItems(pv.singletonList(new PurchaseOrderItem().withProduct(new Product().withId(pv.i64))
-                        .withQuantity(pv.i32)
-                        .withCost(pv.i32), null)));
+                .withItems(PV.singletonList(new PurchaseOrderItem().withProduct(new Product().withId(PV.i64))
+                        .withQuantity(PV.i32)
+                        .withCost(PV.i32), null)));
         return AuxPurchaseOrderRows.rowOf(orders.fetchById(current.id(), AuxPurchaseOrderRows.projection()));
     }
 }

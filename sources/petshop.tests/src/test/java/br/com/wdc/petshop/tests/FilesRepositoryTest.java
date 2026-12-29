@@ -1,5 +1,6 @@
 package br.com.wdc.petshop.tests;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -11,7 +12,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.function.Consumer;
 
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.PetshopTransactions;
 import br.com.wdc.petshop.domain.filerecord.FileRecord;
@@ -34,8 +34,6 @@ import org.junit.Test;
 
 /** The stored files: their contents, a pet's photos and main photo, a medical note's attachments. */
 public class FilesRepositoryTest {
-
-    private static final ProjectionValues PV = ProjectionValues.INSTANCE;
 
     private static TestServer server;
 

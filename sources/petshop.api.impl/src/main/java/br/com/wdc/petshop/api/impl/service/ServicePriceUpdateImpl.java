@@ -1,5 +1,7 @@
 package br.com.wdc.petshop.api.impl.service;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -8,7 +10,6 @@ import java.util.Map;
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Blocks;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.service.ServicePriceUpdate;
@@ -31,14 +32,13 @@ public final class ServicePriceUpdateImpl implements ApiImpl<ServicePriceUpdate,
                 .services() == null ? List.<ServiceStructs.ServicePrices>of()
                         : action.table()
                                 .services();
-        var pv = ProjectionValues.INSTANCE;
-        var projection = new Service().withId(pv.i64)
-                .withPrices(pv.singletonList(new ServicePrice().withSize(AnimalSize.M)
-                        .withCents(pv.i32), null));
+        var projection = new Service().withId(PV.i64)
+                .withPrices(PV.singletonList(new ServicePrice().withSize(AnimalSize.M)
+                        .withCents(PV.i32), null));
         // the minutes are written only for a line that gives them
-        var withMinutes = new Service().withId(pv.i64)
+        var withMinutes = new Service().withId(PV.i64)
                 .withPrices(projection.prices())
-                .withMinutes(pv.i32);
+                .withMinutes(PV.i32);
         record Change(Service before, Service after, Service projection) {
         }
         // the services as they were, in one query; each entry then checked in its order

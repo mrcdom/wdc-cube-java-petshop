@@ -1,5 +1,7 @@
 package br.com.wdc.petshop.api.impl.report;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -13,7 +15,6 @@ import java.util.function.UnaryOperator;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.catalog.AuxCategoryTree;
 import br.com.wdc.petshop.api.report.ReportStructs;
 import br.com.wdc.petshop.api.report.ReportStructs.ReportNode;
@@ -136,15 +137,14 @@ public final class TreeReportGetImpl implements ApiImpl<TreeReportGet, ReportNod
                         .status()
                         .ne(VisitStatus.CANCELLED))
                 .forEach(each -> counts.put(each.breedId(), each.pets()));
-        var pv = ProjectionValues.INSTANCE;
         var breeds = scope.repos().breeds()
-                .fetch(new BreedCriteria().withProjection(new Breed().withId(pv.i64)
-                        .withSpecies(new Species().withId(pv.str))
-                        .withName(pv.str)));
+                .fetch(new BreedCriteria().withProjection(new Breed().withId(PV.i64)
+                        .withSpecies(new Species().withId(PV.str))
+                        .withName(PV.str)));
         var children = new ArrayList<ReportNode>();
         for (var species : scope.repos().species()
-                .fetch(new SpeciesCriteria().withProjection(new Species().withId(pv.str)
-                        .withName(pv.str)))) {
+                .fetch(new SpeciesCriteria().withProjection(new Species().withId(PV.str)
+                        .withName(PV.str)))) {
             children.add(node(species.id(), ReportNodeKind.SPECIES, species.name(), 0, breeds.stream()
                     .filter(breed -> breed.species() != null && species.id()
                             .equals(breed.species()

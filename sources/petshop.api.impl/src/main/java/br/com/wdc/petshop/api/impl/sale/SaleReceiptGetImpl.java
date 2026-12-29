@@ -1,5 +1,7 @@
 package br.com.wdc.petshop.api.impl.sale;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.nio.charset.StandardCharsets;
 import java.text.NumberFormat;
 import java.time.format.DateTimeFormatter;
@@ -10,7 +12,6 @@ import java.util.Locale;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.commons.lang.Coded;
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.HtmlText;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.sale.SaleReceiptGet;
@@ -26,12 +27,11 @@ public final class SaleReceiptGetImpl implements ApiImpl<SaleReceiptGet, byte[]>
     public byte[] run(SaleReceiptGet action, ApiContext context) {
         context.requireUser();
         var sales = Repos.of(context).sales();
-        var pv = ProjectionValues.INSTANCE;
         var projection = AuxSaleRows.detailProjection(sales)
-                .withUnit(new Unit().withId(pv.i64)
-                        .withName(pv.str)
-                        .withCity(pv.str)
-                        .withState(pv.str));
+                .withUnit(new Unit().withId(PV.i64)
+                        .withName(PV.str)
+                        .withCity(PV.str)
+                        .withState(PV.str));
         var sale = new AuxSaleLookup(context).find(action.saleId(), projection);
         return html(sale, context.language()).getBytes(StandardCharsets.UTF_8);
     }

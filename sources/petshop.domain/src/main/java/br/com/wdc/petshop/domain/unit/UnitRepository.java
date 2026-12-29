@@ -1,8 +1,9 @@
 package br.com.wdc.petshop.domain.unit;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.util.concurrent.atomic.AtomicReference;
 
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.framework.domain.repository.Repository;
 
 public interface UnitRepository extends Repository<Unit, UnitCriteria, Long> {
@@ -12,15 +13,14 @@ public interface UnitRepository extends Repository<Unit, UnitCriteria, Long> {
     /** What a read brings when the criteria does not say: every field of the unit. */
     @Override
     default Unit newProjection() {
-        var pv = ProjectionValues.INSTANCE;
         return new Unit()
-                .withId(pv.i64)
-                .withName(pv.str)
-                .withCity(pv.str)
-                .withState(pv.str)
-                .withLatitude(pv.f64)
-                .withLongitude(pv.f64)
-                .withMonthlyGoal(pv.i64);
+                .withId(PV.i64)
+                .withName(PV.str)
+                .withCity(PV.str)
+                .withState(PV.str)
+                .withLatitude(PV.f64)
+                .withLongitude(PV.f64)
+                .withMonthlyGoal(PV.i64);
     }
 
     /** Lookup by key; {@code null} projects {@link #newProjection()}. {@code null} when there is no such unit. */

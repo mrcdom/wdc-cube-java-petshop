@@ -1,5 +1,7 @@
 package br.com.wdc.petshop.api.impl.catalog;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -7,7 +9,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.domain.category.Category;
 import br.com.wdc.petshop.domain.category.CategoryAttribute;
@@ -36,15 +37,14 @@ public final class AuxCategoryTree {
 
     /** Every category, with its attributes, relations and own products. */
     public static AuxCategoryTree read(Repos repos) {
-        var pv = ProjectionValues.INSTANCE;
         return new AuxCategoryTree(repos.categories()
-                .fetch(new CategoryCriteria().withProjection(new Category().withId(pv.i64)
-                        .withParent(new Category().withId(pv.i64))
-                        .withName(pv.str)
-                        .withAttributes(pv.singletonList(new CategoryAttribute().withName(pv.str), null))
-                        .withRelations(pv.singletonList(new CategoryRelation().withKind(CategoryRelationKind.IS_A)
-                                .withTarget(new Category().withId(pv.i64)), null))
-                        .withProductCount(pv.i32)), 0, 0));
+                .fetch(new CategoryCriteria().withProjection(new Category().withId(PV.i64)
+                        .withParent(new Category().withId(PV.i64))
+                        .withName(PV.str)
+                        .withAttributes(PV.singletonList(new CategoryAttribute().withName(PV.str), null))
+                        .withRelations(PV.singletonList(new CategoryRelation().withKind(CategoryRelationKind.IS_A)
+                                .withTarget(new Category().withId(PV.i64)), null))
+                        .withProductCount(PV.i32)), 0, 0));
     }
 
     public List<Category> all() {

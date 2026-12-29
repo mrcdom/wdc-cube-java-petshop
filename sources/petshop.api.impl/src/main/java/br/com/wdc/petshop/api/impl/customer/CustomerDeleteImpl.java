@@ -1,11 +1,12 @@
 package br.com.wdc.petshop.api.impl.customer;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.util.List;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.customer.CustomerDelete;
 import br.com.wdc.petshop.api.customer.CustomerStructs;
 import br.com.wdc.petshop.api.impl.Repos;
@@ -50,9 +51,8 @@ public final class CustomerDeleteImpl implements ApiImpl<CustomerDelete, Void> {
     }
 
     private static List<Long> petIdsOf(PetRepository pets, long customerId) {
-        var pv = ProjectionValues.INSTANCE;
         var criteria = new PetCriteria().withCustomerId(customerId)
-                .withProjection(new Pet().withId(pv.i64));
+                .withProjection(new Pet().withId(PV.i64));
         // a customer's pets are few: past the repositories' cap, the fetch refuses rather than cut
         return pets.fetch(criteria)
                 .stream()

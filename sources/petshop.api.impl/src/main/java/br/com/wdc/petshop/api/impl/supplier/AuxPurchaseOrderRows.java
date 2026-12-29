@@ -1,10 +1,11 @@
 package br.com.wdc.petshop.api.impl.supplier;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.supplier.SupplierStructs.OrderItemRow;
 import br.com.wdc.petshop.api.supplier.SupplierStructs.OrderRow;
@@ -28,16 +29,15 @@ final class AuxPurchaseOrderRows {
     }
 
     static PurchaseOrder projection() {
-        var pv = ProjectionValues.INSTANCE;
-        return new PurchaseOrder().withId(pv.i64)
-                .withSupplier(new Supplier().withId(pv.i64))
-                .withUnit(new Unit().withId(pv.i64))
+        return new PurchaseOrder().withId(PV.i64)
+                .withSupplier(new Supplier().withId(PV.i64))
+                .withUnit(new Unit().withId(PV.i64))
                 .withStatus(PurchaseOrderStatus.DRAFT)
-                .withItems(pv.singletonList(new PurchaseOrderItem().withProduct(new Product().withId(pv.i64)
-                        .withName(pv.str)
-                        .withSku(pv.str))
-                        .withQuantity(pv.i32)
-                        .withCost(pv.i32), null))
+                .withItems(PV.singletonList(new PurchaseOrderItem().withProduct(new Product().withId(PV.i64)
+                        .withName(PV.str)
+                        .withSku(PV.str))
+                        .withQuantity(PV.i32)
+                        .withCost(PV.i32), null))
                 .withCreatedAt(LocalDateTime.MIN);
     }
 

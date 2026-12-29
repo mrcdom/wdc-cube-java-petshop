@@ -1,11 +1,12 @@
 package br.com.wdc.petshop.api.impl.pet;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.util.Comparator;
 import java.util.List;
 
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.pet.BreedQuery.BreedRow;
@@ -32,7 +33,7 @@ public final class BreedQueryImpl implements ApiImpl<BreedQuery, List<BreedRow>>
         // each breed's pets counted in the same query (a derived count of the projection)
         return breeds.fetch(new BreedCriteria().withSpeciesId(speciesId)
                 .withProjection(breeds.newProjection()
-                        .withPetCount(ProjectionValues.INSTANCE.i32)), 0, MOST)
+                        .withPetCount(PV.i32)), 0, MOST)
                 .stream()
                 .sorted(Comparator.comparing((Breed each) -> each.name() == null ? "" : each.name(), collator)
                         .thenComparing(Breed::id))

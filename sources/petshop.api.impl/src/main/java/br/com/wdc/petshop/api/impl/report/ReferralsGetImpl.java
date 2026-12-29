@@ -1,5 +1,7 @@
 package br.com.wdc.petshop.api.impl.report;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -10,7 +12,6 @@ import java.util.Map;
 
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Blocks;
 import br.com.wdc.petshop.api.report.ReferralsGet;
 import br.com.wdc.petshop.api.report.ReferralsGet.Link;
@@ -56,15 +57,14 @@ public final class ReferralsGetImpl implements ApiImpl<ReferralsGet, ReferralGra
     /** The customers of {@code shown} and of {@code top}, with their names and units, by key. */
     private static Map<Long, Customer> namesOf(CustomerRepository customers, Collection<Long> shown,
             Collection<Long> top) {
-        var pv = ProjectionValues.INSTANCE;
         var ids = new LinkedHashSet<>(shown);
         ids.addAll(top);
         var named = new HashMap<Long, Customer>();
         Blocks.ofKeys(new ArrayList<>(ids), block -> customers.fetch(new CustomerCriteria().customerId()
                 .in(block)
-                .withProjection(new Customer().withId(pv.i64)
-                        .withName(pv.str)
-                        .withUnit(new Unit().withId(pv.i64)))))
+                .withProjection(new Customer().withId(PV.i64)
+                        .withName(PV.str)
+                        .withUnit(new Unit().withId(PV.i64)))))
                 .forEach(customer -> named.put(customer.id(), customer));
         return named;
     }

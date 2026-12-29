@@ -1,10 +1,11 @@
 package br.com.wdc.petshop.api.impl.supplier;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.util.ArrayList;
 import java.util.List;
 
 import br.com.wdc.framework.api.ApiException;
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.BrDocuments;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.supplier.SupplierStructs;
@@ -59,9 +60,8 @@ final class AuxSupplierFieldsReader {
         if (!BrDocuments.validCnpj(cnpj)) {
             throw new ApiException(SupplierStructs.Error.CNPJ_INVALID);
         }
-        var pv = ProjectionValues.INSTANCE;
         var same = this.suppliers.fetch(new SupplierCriteria().withCnpj(cnpj)
-                .withProjection(new Supplier().withId(pv.i64)), 0, 10);
+                .withProjection(new Supplier().withId(PV.i64)), 0, 10);
         if (same.stream()
                 .anyMatch(other -> !other.id()
                         .equals(into.id()))) {

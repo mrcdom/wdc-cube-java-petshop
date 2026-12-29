@@ -1,5 +1,6 @@
 package br.com.wdc.petshop.tests;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
@@ -13,7 +14,6 @@ import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.domain.PetshopTransactions;
 import br.com.wdc.petshop.domain.product.Product;
 import br.com.wdc.petshop.domain.purchaseorder.PurchaseOrder;
@@ -32,8 +32,6 @@ import br.com.wdc.petshop.domain.user.User;
 
 /** The purchase orders and the stock movements over the seeded database. */
 public class OrdersRepositoryTest {
-
-    private static final ProjectionValues PV = ProjectionValues.INSTANCE;
 
     private static TestServer server;
 

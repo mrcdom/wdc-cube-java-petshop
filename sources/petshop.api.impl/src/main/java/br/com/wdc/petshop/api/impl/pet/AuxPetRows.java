@@ -1,10 +1,11 @@
 package br.com.wdc.petshop.api.impl.pet;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.time.LocalDate;
 import java.util.List;
 import java.util.function.Function;
 
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.impl.file.AuxFileStorage;
 import br.com.wdc.petshop.api.pet.PetStructs;
@@ -28,32 +29,31 @@ final class AuxPetRows {
 
     /** What a row reads: the record, its customer's, species', breed's and parents' names, weighings and photos. */
     static Pet projection() {
-        var pv = ProjectionValues.INSTANCE;
-        return new Pet().withId(pv.i64)
-                .withCustomer(new Customer().withId(pv.i64)
-                        .withName(pv.str))
-                .withName(pv.str)
-                .withSpecies(new Species().withId(pv.str)
-                        .withName(pv.str))
-                .withBreed(new Breed().withId(pv.i64)
-                        .withName(pv.str))
+        return new Pet().withId(PV.i64)
+                .withCustomer(new Customer().withId(PV.i64)
+                        .withName(PV.str))
+                .withName(PV.str)
+                .withSpecies(new Species().withId(PV.str)
+                        .withName(PV.str))
+                .withBreed(new Breed().withId(PV.i64)
+                        .withName(PV.str))
                 .withSize(AnimalSize.M)
                 .withSex(PetSex.M)
-                .withCoat(pv.str)
+                .withCoat(PV.str)
                 .withBirth(LocalDate.MIN)
-                .withNeutered(pv.bool)
-                .withAllergies(pv.str)
-                .withWeights(pv.singletonList(new PetWeight().withDate(LocalDate.MIN)
-                        .withGrams(pv.i32), null))
-                .withPhotos(pv.singletonList(new PetPhoto().withFile(new FileRecord().withId(pv.i64)
-                        .withName(pv.str)
-                        .withType(pv.str)
-                        .withSize(pv.i32)), null))
-                .withMainPhoto(new FileRecord().withId(pv.i64))
-                .withFather(new Pet().withId(pv.i64)
-                        .withName(pv.str))
-                .withMother(new Pet().withId(pv.i64)
-                        .withName(pv.str));
+                .withNeutered(PV.bool)
+                .withAllergies(PV.str)
+                .withWeights(PV.singletonList(new PetWeight().withDate(LocalDate.MIN)
+                        .withGrams(PV.i32), null))
+                .withPhotos(PV.singletonList(new PetPhoto().withFile(new FileRecord().withId(PV.i64)
+                        .withName(PV.str)
+                        .withType(PV.str)
+                        .withSize(PV.i32)), null))
+                .withMainPhoto(new FileRecord().withId(PV.i64))
+                .withFather(new Pet().withId(PV.i64)
+                        .withName(PV.str))
+                .withMother(new Pet().withId(PV.i64)
+                        .withName(PV.str));
     }
 
     static PetRow rowOf(Pet pet) {

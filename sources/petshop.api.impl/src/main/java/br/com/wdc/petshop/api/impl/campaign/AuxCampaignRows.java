@@ -1,6 +1,7 @@
 package br.com.wdc.petshop.api.impl.campaign;
 
-import br.com.wdc.framework.domain.projection.ProjectionValues;
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import br.com.wdc.petshop.api.campaign.CampaignStructs.Audience;
 import br.com.wdc.petshop.api.campaign.CampaignStructs.CampaignRow;
 import br.com.wdc.petshop.api.campaign.CampaignStructs.CampaignSummary;
@@ -23,30 +24,27 @@ final class AuxCampaignRows {
 
     /** The fields a row reads: the content, the banner's key (its file read apart), the recipients' count. */
     static Campaign projection(boolean withHtml) {
-        var pv = ProjectionValues.INSTANCE;
-        var campaign = withAudience(new Campaign()).withId(pv.i64)
-                .withTitle(pv.str)
+        var campaign = withAudience(new Campaign()).withId(PV.i64)
+                .withTitle(PV.str)
                 .withStatus(CampaignStatus.DRAFT)
-                .withRecipientCount(pv.i32)
-                .withBanner(new FileRecord().withId(pv.i64));
-        return withHtml ? campaign.withHtml(pv.str) : campaign;
+                .withRecipientCount(PV.i32)
+                .withBanner(new FileRecord().withId(PV.i64));
+        return withHtml ? campaign.withHtml(PV.str) : campaign;
     }
 
     /** What a write compares: the scalars and the banner's key (the recipients are written in the database). */
     static Campaign recordProjection() {
-        var pv = ProjectionValues.INSTANCE;
-        return withAudience(new Campaign()).withId(pv.i64)
-                .withTitle(pv.str)
-                .withHtml(pv.str)
+        return withAudience(new Campaign()).withId(PV.i64)
+                .withTitle(PV.str)
+                .withHtml(PV.str)
                 .withStatus(CampaignStatus.DRAFT)
-                .withBanner(new FileRecord().withId(pv.i64));
+                .withBanner(new FileRecord().withId(PV.i64));
     }
 
     private static Campaign withAudience(Campaign projection) {
-        var pv = ProjectionValues.INSTANCE;
-        return projection.withAudienceSpecies(new Species().withId(pv.str))
-                .withAudienceUnit(new Unit().withId(pv.i64))
-                .withAudienceMarketing(pv.bool)
+        return projection.withAudienceSpecies(new Species().withId(PV.str))
+                .withAudienceUnit(new Unit().withId(PV.i64))
+                .withAudienceMarketing(PV.bool)
                 .withAudienceSituation(CustomerSituation.ACTIVE);
     }
 

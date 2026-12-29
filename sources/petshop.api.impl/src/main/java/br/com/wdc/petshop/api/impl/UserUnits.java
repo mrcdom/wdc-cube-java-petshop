@@ -1,12 +1,13 @@
 package br.com.wdc.petshop.api.impl;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.util.List;
 
 import br.com.wdc.framework.api.Api;
 import br.com.wdc.framework.api.ApiError;
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.domain.unit.Unit;
 import br.com.wdc.petshop.domain.unit.UnitCriteria;
 import br.com.wdc.petshop.domain.user.User;
@@ -21,11 +22,10 @@ public final class UserUnits {
     public static List<Long> of(ApiContext context) {
         var userId = context.requireUser()
                 .userId();
-        var pv = ProjectionValues.INSTANCE;
         var user = Repos.of(context)
                 .users()
-                .fetchById(userId, new User().withId(pv.i64)
-                        .withUnits(pv.singletonList(new Unit().withId(pv.i64), new UnitCriteria())));
+                .fetchById(userId, new User().withId(PV.i64)
+                        .withUnits(PV.singletonList(new Unit().withId(PV.i64), new UnitCriteria())));
         if (user == null) {
             throw new ApiException(Api.Error.SESSION_EXPIRED);
         }

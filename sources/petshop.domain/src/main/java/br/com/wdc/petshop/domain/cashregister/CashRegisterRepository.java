@@ -1,9 +1,10 @@
 package br.com.wdc.petshop.domain.cashregister;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.time.LocalDate;
 import java.util.concurrent.atomic.AtomicReference;
 
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.framework.domain.repository.Repository;
 import br.com.wdc.petshop.domain.AmbientRepository;
 import br.com.wdc.petshop.domain.unit.Unit;
@@ -21,14 +22,13 @@ public interface CashRegisterRepository
 
     @Override
     default CashRegister newProjection() {
-        var pv = ProjectionValues.INSTANCE;
         return new CashRegister()
-                .withId(pv.i64)
-                .withUnit(new Unit().withId(pv.i64))
+                .withId(PV.i64)
+                .withUnit(new Unit().withId(PV.i64))
                 .withDate(LocalDate.MIN)
-                .withOpening(pv.i32)
-                .withClosing(pv.i32)
-                .withDifference(pv.i32);
+                .withOpening(PV.i32)
+                .withClosing(PV.i32)
+                .withDifference(PV.i32);
     }
 
     @Override

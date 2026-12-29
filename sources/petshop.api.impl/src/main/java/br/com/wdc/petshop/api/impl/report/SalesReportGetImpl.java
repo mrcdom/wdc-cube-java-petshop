@@ -1,5 +1,7 @@
 package br.com.wdc.petshop.api.impl.report;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -9,7 +11,6 @@ import java.util.Map;
 
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.report.ReportStructs;
@@ -88,12 +89,11 @@ public final class SalesReportGetImpl implements ApiImpl<SalesReportGet, SalesRe
 
     /** The units, with their names, by key. */
     static List<UnitColumn> unitsOf(Repos repos, List<Long> ids) {
-        var pv = ProjectionValues.INSTANCE;
         return repos.units()
                 .fetch(new UnitCriteria().unitId()
                         .in(ids)
-                        .withProjection(new Unit().withId(pv.i64)
-                                .withName(pv.str)))
+                        .withProjection(new Unit().withId(PV.i64)
+                                .withName(PV.str)))
                 .stream()
                 .sorted(Comparator.comparing(Unit::id))
                 .map(unit -> new UnitColumn(unit.id(), unit.name()))
@@ -103,12 +103,11 @@ public final class SalesReportGetImpl implements ApiImpl<SalesReportGet, SalesRe
     private static Map<Long, String> sellerNames(Repos repos, List<Long> ids) {
         var names = new HashMap<Long, String>();
         if (!ids.isEmpty()) {
-            var pv = ProjectionValues.INSTANCE;
             repos.users()
                     .fetch(new UserCriteria().userId()
                             .in(ids)
-                            .withProjection(new User().withId(pv.i64)
-                                    .withName(pv.str)))
+                            .withProjection(new User().withId(PV.i64)
+                                    .withName(PV.str)))
                     .forEach(user -> names.put(user.id(), user.name()));
         }
         return names;

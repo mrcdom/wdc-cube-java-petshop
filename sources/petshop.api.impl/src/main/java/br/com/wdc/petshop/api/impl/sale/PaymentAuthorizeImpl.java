@@ -1,5 +1,7 @@
 package br.com.wdc.petshop.api.impl.sale;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.text.NumberFormat;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
@@ -15,7 +17,6 @@ import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.commons.concurrent.ProgressSink;
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.impl.Pace;
 import br.com.wdc.petshop.api.impl.Repos;
@@ -59,9 +60,8 @@ public final class PaymentAuthorizeImpl implements ApiImpl<PaymentAuthorize, Sal
         context.requireRole(PaymentAuthorize.ROLES);
         var repos = Repos.of(context);
         var sales = repos.sales();
-        var pv = ProjectionValues.INSTANCE;
         var sale = new AuxSaleLookup(context).find(action.saleId(), AuxSaleRows.detailProjection(sales)
-                .withCashRegister(new CashRegister().withId(pv.i64)));
+                .withCashRegister(new CashRegister().withId(PV.i64)));
         if (sale.status() != SaleStatus.DRAFT) {
             throw new ApiException(SaleStructs.Error.ALREADY_CLOSED);
         }
@@ -78,8 +78,8 @@ public final class PaymentAuthorizeImpl implements ApiImpl<PaymentAuthorize, Sal
                     sale.total(), context)));
         }
         var customers = repos.customers();
-        var balance = new Customer().withId(pv.i64)
-                .withBalance(pv.i32);
+        var balance = new Customer().withId(PV.i64)
+                .withBalance(PV.i32);
         var customer = sale.customer() == null || sale.customer()
                 .id() == null ? null
                         : customers.fetchById(sale.customer()
@@ -130,10 +130,10 @@ public final class PaymentAuthorizeImpl implements ApiImpl<PaymentAuthorize, Sal
                 .withAt(LocalDateTime.now(context.clock())
                         .truncatedTo(ChronoUnit.SECONDS)),
                 sale, new Sale().withStatus(SaleStatus.DRAFT)
-                        .withPayments(pv.singletonList(new SalePayment().withMethod(PaymentMethod.CASH)
-                                .withAmount(pv.i32)
-                                .withInstallments(pv.i32), null))
-                        .withCashRegister(new CashRegister().withId(pv.i64))
+                        .withPayments(PV.singletonList(new SalePayment().withMethod(PaymentMethod.CASH)
+                                .withAmount(PV.i32)
+                                .withInstallments(PV.i32), null))
+                        .withCashRegister(new CashRegister().withId(PV.i64))
                         .withAt(LocalDateTime.MIN));
         return AuxSaleRows.detailOf(sales.fetchById(sale.id(), AuxSaleRows.detailProjection(sales)));
     }

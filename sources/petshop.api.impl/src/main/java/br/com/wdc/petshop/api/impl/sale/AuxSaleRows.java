@@ -1,9 +1,10 @@
 package br.com.wdc.petshop.api.impl.sale;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.sale.SaleStructs.Payment;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleDetail;
@@ -28,17 +29,16 @@ final class AuxSaleRows {
 
     /** The detail's projection: the row's, and the items with their product's or service's name. */
     static Sale detailProjection(SaleRepository sales) {
-        var pv = ProjectionValues.INSTANCE;
         return sales.rowProjection()
-                .withItems(pv.singletonList(new SaleItem().withKind(SaleItemKind.PRODUCT)
-                        .withRefId(pv.i64)
-                        .withProduct(new Product().withId(pv.i64)
-                                .withName(pv.str))
-                        .withService(new Service().withId(pv.i64)
-                                .withName(pv.str))
-                        .withQuantity(pv.i32)
-                        .withPrice(pv.i32)
-                        .withDiscount(pv.i32), null));
+                .withItems(PV.singletonList(new SaleItem().withKind(SaleItemKind.PRODUCT)
+                        .withRefId(PV.i64)
+                        .withProduct(new Product().withId(PV.i64)
+                                .withName(PV.str))
+                        .withService(new Service().withId(PV.i64)
+                                .withName(PV.str))
+                        .withQuantity(PV.i32)
+                        .withPrice(PV.i32)
+                        .withDiscount(PV.i32), null));
     }
 
     static SaleSummary summaryOf(Sale sale) {

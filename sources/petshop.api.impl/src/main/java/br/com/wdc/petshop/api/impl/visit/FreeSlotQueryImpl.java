@@ -1,5 +1,7 @@
 package br.com.wdc.petshop.api.impl.visit;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -7,7 +9,6 @@ import java.util.Objects;
 
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.impl.UserUnits;
 import br.com.wdc.petshop.api.visit.FreeSlotQuery;
@@ -48,13 +49,12 @@ public final class FreeSlotQueryImpl implements ApiImpl<FreeSlotQuery, List<Free
             return List.of();
         }
         var now = LocalDateTime.now(context.clock());
-        var pv = ProjectionValues.INSTANCE;
         var criteria = new UserCriteria().withProfile(team)
                 .withUnitId(unitId)
-                .withProjection(new User().withId(pv.i64)
-                        .withName(pv.str)
+                .withProjection(new User().withId(PV.i64)
+                        .withName(PV.str)
                         .withProfile(Profile.MANAGER)
-                        .withUnits(pv.singletonList(new Unit().withId(pv.i64), new UnitCriteria())));
+                        .withUnits(PV.singletonList(new Unit().withId(PV.i64), new UnitCriteria())));
         if (action.professionalId() != null) {
             criteria.withUserId(action.professionalId());
         }

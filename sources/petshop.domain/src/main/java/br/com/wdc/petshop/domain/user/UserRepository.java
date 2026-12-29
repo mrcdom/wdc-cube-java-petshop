@@ -1,8 +1,9 @@
 package br.com.wdc.petshop.domain.user;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.util.concurrent.atomic.AtomicReference;
 
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.framework.domain.repository.Repository;
 import br.com.wdc.petshop.domain.security.Profile;
 import br.com.wdc.petshop.domain.unit.Unit;
@@ -18,16 +19,15 @@ public interface UserRepository extends Repository<User, UserCriteria, Long> {
      */
     @Override
     default User newProjection() {
-        var pv = ProjectionValues.INSTANCE;
         return new User()
-                .withId(pv.i64)
-                .withLogin(pv.str)
-                .withName(pv.str)
+                .withId(PV.i64)
+                .withLogin(PV.str)
+                .withName(PV.str)
                 // a projection asks for a field by giving it a value: any profile asks for the profile
                 .withProfile(Profile.MANAGER)
-                .withUnits(pv.singletonList(new Unit()
-                        .withId(pv.i64)
-                        .withName(pv.str), new UnitCriteria()));
+                .withUnits(PV.singletonList(new Unit()
+                        .withId(PV.i64)
+                        .withName(PV.str), new UnitCriteria()));
     }
 
     /** Lookup by key; {@code null} projects {@link #newProjection()}. {@code null} when there is no such user. */

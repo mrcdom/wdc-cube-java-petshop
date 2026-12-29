@@ -1,12 +1,13 @@
 package br.com.wdc.petshop.api.impl.visit;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
 
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.service.ServiceStructs;
 import br.com.wdc.petshop.api.visit.VisitStructs;
@@ -45,46 +46,44 @@ final class AuxVisitRows {
 
     /** The record's fields: what a change writes back. */
     static Visit recordProjection() {
-        var pv = ProjectionValues.INSTANCE;
-        return new Visit().withId(pv.i64)
-                .withUnit(new Unit().withId(pv.i64))
-                .withPet(new Pet().withId(pv.i64))
-                .withServices(pv.singletonList(new VisitService().withService(new Service().withId(pv.i64)), null))
-                .withProfessional(new User().withId(pv.i64))
+        return new Visit().withId(PV.i64)
+                .withUnit(new Unit().withId(PV.i64))
+                .withPet(new Pet().withId(PV.i64))
+                .withServices(PV.singletonList(new VisitService().withService(new Service().withId(PV.i64)), null))
+                .withProfessional(new User().withId(PV.i64))
                 .withStart(LocalDateTime.MIN)
                 .withEnd(LocalDateTime.MIN)
                 .withStatus(VisitStatus.SCHEDULED)
-                .withNotes(pv.str)
-                .withEvents(pv.singletonList(new VisitEvent().withAt(LocalDateTime.MIN)
+                .withNotes(PV.str)
+                .withEvents(PV.singletonList(new VisitEvent().withAt(LocalDateTime.MIN)
                         .withStatus(VisitStatus.SCHEDULED)
-                        .withUser(new User().withId(pv.i64))
-                        .withNote(pv.str), null));
+                        .withUser(new User().withId(PV.i64))
+                        .withNote(PV.str), null));
     }
 
     /** The schedule's row: the record, the pet with its owner, the services' data and the people's names. */
     static Visit rowProjection() {
-        var pv = ProjectionValues.INSTANCE;
         return recordProjection()
-                .withPet(new Pet().withId(pv.i64)
-                        .withName(pv.str)
+                .withPet(new Pet().withId(PV.i64)
+                        .withName(PV.str)
                         .withSize(AnimalSize.M)
-                        .withSpecies(new Species().withId(pv.str))
-                        .withCustomer(new Customer().withId(pv.i64)
-                                .withName(pv.str)))
-                .withServices(pv.singletonList(new VisitService().withService(new Service().withId(pv.i64)
-                        .withName(pv.str)
+                        .withSpecies(new Species().withId(PV.str))
+                        .withCustomer(new Customer().withId(PV.i64)
+                                .withName(PV.str)))
+                .withServices(PV.singletonList(new VisitService().withService(new Service().withId(PV.i64)
+                        .withName(PV.str)
                         .withCategory(ServiceCategory.BATH)
-                        .withColor(pv.str)
-                        .withPrices(pv.singletonList(new ServicePrice().withSize(AnimalSize.M)
-                                .withCents(pv.i32), null))),
+                        .withColor(PV.str)
+                        .withPrices(PV.singletonList(new ServicePrice().withSize(AnimalSize.M)
+                                .withCents(PV.i32), null))),
                         null))
-                .withProfessional(new User().withId(pv.i64)
-                        .withName(pv.str))
-                .withEvents(pv.singletonList(new VisitEvent().withAt(LocalDateTime.MIN)
+                .withProfessional(new User().withId(PV.i64)
+                        .withName(PV.str))
+                .withEvents(PV.singletonList(new VisitEvent().withAt(LocalDateTime.MIN)
                         .withStatus(VisitStatus.SCHEDULED)
-                        .withUser(new User().withId(pv.i64)
-                                .withName(pv.str))
-                        .withNote(pv.str), null));
+                        .withUser(new User().withId(PV.i64)
+                                .withName(PV.str))
+                        .withNote(PV.str), null));
     }
 
     /** The row of a visit read with {@link #rowProjection()}. */

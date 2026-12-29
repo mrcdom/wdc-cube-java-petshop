@@ -1,9 +1,10 @@
 package br.com.wdc.petshop.api.impl.user;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.user.UserQuery.UserRow;
 import br.com.wdc.petshop.api.user.UserStructs;
@@ -35,9 +36,8 @@ public final class UserUpdateImpl implements ApiImpl<UserUpdate, UserRow> {
         }
         var units = manager ? new AuxUserFieldsReader(repos).units(fields) : stored.units();
         var password = AuxUserFieldsReader.password(fields);
-        var pv = ProjectionValues.INSTANCE;
         var projection = AuxUserRows.projection()
-                .withPassword(pv.str);
+                .withPassword(PV.str);
         var changed = new User().withId(stored.id())
                 .withLogin(stored.login())
                 .withName(name)

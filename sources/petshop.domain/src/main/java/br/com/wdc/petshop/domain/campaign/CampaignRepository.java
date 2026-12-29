@@ -1,8 +1,9 @@
 package br.com.wdc.petshop.domain.campaign;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.util.concurrent.atomic.AtomicReference;
 
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.framework.domain.repository.Repository;
 import br.com.wdc.petshop.domain.customer.CustomerCriteria;
 import br.com.wdc.petshop.domain.AmbientRepository;
@@ -24,15 +25,14 @@ public interface CampaignRepository
 
     @Override
     default Campaign newProjection() {
-        var pv = ProjectionValues.INSTANCE;
         return new Campaign()
-                .withId(pv.i64)
-                .withTitle(pv.str)
-                .withHtml(pv.str)
-                .withBanner(new FileRecord().withId(pv.i64))
-                .withAudienceSpecies(new Species().withId(pv.str))
-                .withAudienceUnit(new Unit().withId(pv.i64))
-                .withAudienceMarketing(pv.bool)
+                .withId(PV.i64)
+                .withTitle(PV.str)
+                .withHtml(PV.str)
+                .withBanner(new FileRecord().withId(PV.i64))
+                .withAudienceSpecies(new Species().withId(PV.str))
+                .withAudienceUnit(new Unit().withId(PV.i64))
+                .withAudienceMarketing(PV.bool)
                 .withAudienceSituation(CustomerSituation.ACTIVE)
                 .withStatus(CampaignStatus.DRAFT);
     }

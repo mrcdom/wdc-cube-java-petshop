@@ -1,11 +1,12 @@
 package br.com.wdc.petshop.api.impl.cash;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.util.Map;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.cash.CashRegisterClose;
 import br.com.wdc.petshop.api.cash.CashStructs;
 import br.com.wdc.petshop.api.cash.CashStructs.CashSummary;
@@ -52,12 +53,11 @@ public final class CashRegisterCloseImpl implements ApiImpl<CashRegisterClose, C
         }
         var expected = AuxCashRows.summaryOf(register)
                 .expected();
-        var pv = ProjectionValues.INSTANCE;
         registers.update(new CashRegister().withId(register.id())
                 .withClosing(counted)
                 .withDifference(counted - expected), register,
-                new CashRegister().withClosing(pv.i32)
-                        .withDifference(pv.i32));
+                new CashRegister().withClosing(PV.i32)
+                        .withDifference(PV.i32));
         return AuxCashRows.summaryOf(registers.fetchById(register.id(), AuxCashRows.projection()));
     }
 }

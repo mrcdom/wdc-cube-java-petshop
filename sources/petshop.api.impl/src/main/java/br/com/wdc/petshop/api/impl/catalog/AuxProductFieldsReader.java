@@ -1,12 +1,13 @@
 package br.com.wdc.petshop.api.impl.catalog;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
 import br.com.wdc.framework.api.ApiException;
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.BrDocuments;
 import br.com.wdc.petshop.api.catalog.CatalogStructs;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductFields;
@@ -76,7 +77,7 @@ final class AuxProductFieldsReader {
         var category = leafOf(fields, categories);
         var ean = eanOf(fields, productId);
         if (fields.supplierId() == null || this.suppliers.fetchById(fields.supplierId(),
-                new Supplier().withId(ProjectionValues.INSTANCE.i64)) == null) {
+                new Supplier().withId(PV.i64)) == null) {
             throw new ApiException(CatalogStructs.Error.SUPPLIER_MISSING);
         }
         var tags = tagsOf(fields);
@@ -119,7 +120,7 @@ final class AuxProductFieldsReader {
             throw new ApiException(CatalogStructs.Error.EAN_INVALID);
         }
         if (this.products.fetch(new ProductCriteria().withEan(ean)
-                .withProjection(new Product().withId(ProjectionValues.INSTANCE.i64)), 0, 10)
+                .withProjection(new Product().withId(PV.i64)), 0, 10)
                 .stream()
                 .anyMatch(other -> !other.id()
                         .equals(productId))) {

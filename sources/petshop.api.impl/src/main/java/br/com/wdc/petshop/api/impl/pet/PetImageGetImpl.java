@@ -1,9 +1,10 @@
 package br.com.wdc.petshop.api.impl.pet;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.pet.PetImageGet;
 import br.com.wdc.petshop.api.pet.PetStructs;
@@ -21,15 +22,14 @@ public final class PetImageGetImpl implements ApiImpl<PetImageGet, byte[]> {
     public byte[] run(PetImageGet action, ApiContext context) {
         var repos = Repos.of(context);
         context.requireUser();
-        var pv = ProjectionValues.INSTANCE;
         var pet = action.petId() == null ? null
                 : repos.pets()
-                        .fetchById(action.petId(), new Pet().withId(pv.i64)
-                                .withName(pv.str)
-                                .withSpecies(new Species().withId(pv.str))
-                                .withCoat(pv.str)
-                                .withBreed(new Breed().withId(pv.i64)
-                                        .withGroup(pv.str)));
+                        .fetchById(action.petId(), new Pet().withId(PV.i64)
+                                .withName(PV.str)
+                                .withSpecies(new Species().withId(PV.str))
+                                .withCoat(PV.str)
+                                .withBreed(new Breed().withId(PV.i64)
+                                        .withGroup(PV.str)));
         if (pet == null) {
             throw new ApiException(PetStructs.Error.PET_NOT_FOUND);
         }

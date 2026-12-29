@@ -1,5 +1,7 @@
 package br.com.wdc.petshop.api.impl.pet;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
@@ -10,7 +12,6 @@ import java.util.Map;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.pet.PetStructs;
@@ -136,10 +137,9 @@ final class AuxPetFieldsReader {
         if (breedId == null) {
             return null;
         }
-        var pv = ProjectionValues.INSTANCE;
         var breed = this.repos.breeds()
-                .fetchById(breedId, new Breed().withId(pv.i64)
-                        .withSpecies(new Species().withId(pv.str)));
+                .fetchById(breedId, new Breed().withId(PV.i64)
+                        .withSpecies(new Species().withId(PV.str)));
         if (breed == null || breed.species() == null || !speciesId.equals(breed.species()
                 .id())) {
             throw new ApiException(PetStructs.Error.BREED_NOT_OF_SPECIES);
@@ -186,9 +186,8 @@ final class AuxPetFieldsReader {
         if (id == null) {
             return null;
         }
-        var pv = ProjectionValues.INSTANCE;
-        var parent = pets.fetchById(id, new Pet().withId(pv.i64)
-                .withSpecies(new Species().withId(pv.str))
+        var parent = pets.fetchById(id, new Pet().withId(PV.i64)
+                .withSpecies(new Species().withId(PV.str))
                 .withSex(PetSex.M));
         if (parent == null || id.equals(self) || parent.species() == null || !speciesId.equals(parent.species()
                 .id()) || parent.sex() != sex) {

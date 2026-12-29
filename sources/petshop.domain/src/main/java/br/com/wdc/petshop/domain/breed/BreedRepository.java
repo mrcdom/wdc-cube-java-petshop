@@ -1,8 +1,9 @@
 package br.com.wdc.petshop.domain.breed;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.util.concurrent.atomic.AtomicReference;
 
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.framework.domain.repository.Repository;
 import br.com.wdc.petshop.domain.AmbientRepository;
 import br.com.wdc.petshop.domain.AnimalSize;
@@ -19,12 +20,11 @@ public interface BreedRepository extends Repository<Breed, BreedCriteria, Long>,
     /** What a read brings when the criteria does not say: the fields and the species' key. */
     @Override
     default Breed newProjection() {
-        var pv = ProjectionValues.INSTANCE;
         return new Breed()
-                .withId(pv.i64)
-                .withSpecies(new Species().withId(pv.str))
-                .withGroup(pv.str)
-                .withName(pv.str)
+                .withId(PV.i64)
+                .withSpecies(new Species().withId(PV.str))
+                .withGroup(PV.str)
+                .withName(PV.str)
                 // a projection asks for a field by giving it a value: any size asks for the size
                 .withSize(AnimalSize.M);
     }

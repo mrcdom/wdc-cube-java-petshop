@@ -1,10 +1,11 @@
 package br.com.wdc.petshop.domain.visit;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.framework.domain.repository.Repository;
 import br.com.wdc.petshop.domain.AmbientRepository;
 import br.com.wdc.petshop.domain.pet.Pet;
@@ -28,16 +29,15 @@ public interface VisitRepository extends Repository<Visit, VisitCriteria, Long>,
 
     @Override
     default Visit newProjection() {
-        var pv = ProjectionValues.INSTANCE;
         return new Visit()
-                .withId(pv.i64)
-                .withUnit(new Unit().withId(pv.i64))
-                .withPet(new Pet().withId(pv.i64))
-                .withProfessional(new User().withId(pv.i64))
+                .withId(PV.i64)
+                .withUnit(new Unit().withId(PV.i64))
+                .withPet(new Pet().withId(PV.i64))
+                .withProfessional(new User().withId(PV.i64))
                 .withStart(LocalDateTime.MIN)
                 .withEnd(LocalDateTime.MIN)
                 .withStatus(VisitStatus.SCHEDULED)
-                .withNotes(pv.str);
+                .withNotes(PV.str);
     }
 
     @Override

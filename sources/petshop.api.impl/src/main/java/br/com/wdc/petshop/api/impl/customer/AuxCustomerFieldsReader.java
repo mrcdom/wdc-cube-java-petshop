@@ -1,5 +1,7 @@
 package br.com.wdc.petshop.api.impl.customer;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -7,7 +9,6 @@ import java.util.Objects;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.BrDocuments;
 import br.com.wdc.petshop.api.customer.CustomerStructs;
 import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerFields;
@@ -137,10 +138,9 @@ final class AuxCustomerFieldsReader {
     private static Long firstUnitOf(Repos repos, ApiContext context) {
         var userId = context.requireUser()
                 .userId();
-        var pv = ProjectionValues.INSTANCE;
         var user = repos.users()
-                .fetchById(userId, new User().withId(pv.i64)
-                        .withUnits(pv.singletonList(new Unit().withId(pv.i64), new UnitCriteria())));
+                .fetchById(userId, new User().withId(PV.i64)
+                        .withUnits(PV.singletonList(new Unit().withId(PV.i64), new UnitCriteria())));
         return user == null || user.units() == null || user.units()
                 .isEmpty() ? null
                         : user.units()

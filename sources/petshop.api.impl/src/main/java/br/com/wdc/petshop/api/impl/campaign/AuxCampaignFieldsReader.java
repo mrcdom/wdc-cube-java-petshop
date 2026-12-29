@@ -1,8 +1,8 @@
 package br.com.wdc.petshop.api.impl.campaign;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
 
 import br.com.wdc.framework.api.ApiException;
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.campaign.CampaignStructs.CampaignFields;
 import br.com.wdc.petshop.api.campaign.CampaignStructs;
 import br.com.wdc.petshop.api.impl.Codes;
@@ -72,7 +72,7 @@ final class AuxCampaignFieldsReader {
         var audience = this.audiences.read(fields.audience());
         if (fields.bannerId() != null && !fields.bannerId()
                 .equals(keptBanner) && this.files.fetchById(fields.bannerId(), new FileRecord().withId(
-                ProjectionValues.INSTANCE.i64)) == null) {
+                PV.i64)) == null) {
             throw new ApiException(CampaignStructs.Error.BANNER_MISSING);
         }
         return audience.applyTo(into)

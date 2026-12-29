@@ -1,10 +1,11 @@
 package br.com.wdc.petshop.domain.pet;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.time.LocalDate;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.framework.domain.repository.Repository;
 import br.com.wdc.petshop.domain.AmbientRepository;
 import br.com.wdc.petshop.domain.filerecord.FileRecord;
@@ -29,23 +30,22 @@ public interface PetRepository extends Repository<Pet, PetCriteria, Long>, Ambie
     /** What a read brings when the criteria does not say: the fields and the foreign keys, no lists. */
     @Override
     default Pet newProjection() {
-        var pv = ProjectionValues.INSTANCE;
         return new Pet()
-                .withId(pv.i64)
-                .withCustomer(new Customer().withId(pv.i64))
-                .withName(pv.str)
-                .withSpecies(new Species().withId(pv.str))
-                .withBreed(new Breed().withId(pv.i64))
+                .withId(PV.i64)
+                .withCustomer(new Customer().withId(PV.i64))
+                .withName(PV.str)
+                .withSpecies(new Species().withId(PV.str))
+                .withBreed(new Breed().withId(PV.i64))
                 // a projection asks for an enum by giving it any value
                 .withSize(AnimalSize.M)
                 .withSex(PetSex.M)
-                .withCoat(pv.str)
+                .withCoat(PV.str)
                 .withBirth(LocalDate.MIN)
-                .withNeutered(pv.bool)
-                .withFather(new Pet().withId(pv.i64))
-                .withMother(new Pet().withId(pv.i64))
-                .withMainPhoto(new FileRecord().withId(pv.i64))
-                .withAllergies(pv.str);
+                .withNeutered(PV.bool)
+                .withFather(new Pet().withId(PV.i64))
+                .withMother(new Pet().withId(PV.i64))
+                .withMainPhoto(new FileRecord().withId(PV.i64))
+                .withAllergies(PV.str);
     }
 
     /** Lookup by key; {@code null} projects {@link #newProjection()}. {@code null} when there is no such pet. */

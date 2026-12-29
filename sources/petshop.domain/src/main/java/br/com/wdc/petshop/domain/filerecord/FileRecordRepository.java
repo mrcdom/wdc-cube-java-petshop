@@ -1,9 +1,10 @@
 package br.com.wdc.petshop.domain.filerecord;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.time.LocalDateTime;
 import java.util.concurrent.atomic.AtomicReference;
 
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.framework.domain.repository.Repository;
 import br.com.wdc.petshop.domain.user.User;
 
@@ -14,14 +15,13 @@ public interface FileRecordRepository extends Repository<FileRecord, FileRecordC
 
     @Override
     default FileRecord newProjection() {
-        var pv = ProjectionValues.INSTANCE;
         return new FileRecord()
-                .withId(pv.i64)
-                .withName(pv.str)
-                .withType(pv.str)
-                .withSize(pv.i32)
+                .withId(PV.i64)
+                .withName(PV.str)
+                .withType(PV.str)
+                .withSize(PV.i32)
                 .withCreatedAt(LocalDateTime.MIN)
-                .withUser(new User().withId(pv.i64));
+                .withUser(new User().withId(PV.i64));
     }
 
     @Override

@@ -1,5 +1,7 @@
 package br.com.wdc.petshop.api.impl.catalog;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -11,7 +13,6 @@ import java.util.Objects;
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.catalog.CatalogStructs;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.CategoryFields;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.CategoryRow;
@@ -160,13 +161,12 @@ public final class CategoryUpdateImpl implements ApiImpl<CategoryUpdate, List<Ca
     }
 
     private static Category projection() {
-        var pv = ProjectionValues.INSTANCE;
-        return new Category().withId(pv.i64)
-                .withParent(new Category().withId(pv.i64))
-                .withName(pv.str)
-                .withAttributes(pv.singletonList(new CategoryAttribute().withName(pv.str), null))
-                .withRelations(pv.singletonList(new CategoryRelation().withKind(CategoryRelationKind.IS_A)
-                        .withTarget(new Category().withId(pv.i64)), null));
+        return new Category().withId(PV.i64)
+                .withParent(new Category().withId(PV.i64))
+                .withName(PV.str)
+                .withAttributes(PV.singletonList(new CategoryAttribute().withName(PV.str), null))
+                .withRelations(PV.singletonList(new CategoryRelation().withKind(CategoryRelationKind.IS_A)
+                        .withTarget(new Category().withId(PV.i64)), null));
     }
 
     private static Category beanOf(CategoryFields fields) {

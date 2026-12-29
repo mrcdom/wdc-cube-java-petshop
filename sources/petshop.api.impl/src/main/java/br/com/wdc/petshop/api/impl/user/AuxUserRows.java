@@ -1,8 +1,9 @@
 package br.com.wdc.petshop.api.impl.user;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.util.List;
 
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.user.UserQuery.UserRow;
 import br.com.wdc.petshop.api.user.UserStructs;
@@ -19,12 +20,11 @@ final class AuxUserRows {
 
     /** A user with their units. */
     static User projection() {
-        var pv = ProjectionValues.INSTANCE;
-        return new User().withId(pv.i64)
-                .withLogin(pv.str)
-                .withName(pv.str)
+        return new User().withId(PV.i64)
+                .withLogin(PV.str)
+                .withName(PV.str)
                 .withProfile(Profile.MANAGER)
-                .withUnits(pv.singletonList(new Unit().withId(pv.i64), new UnitCriteria()));
+                .withUnits(PV.singletonList(new Unit().withId(PV.i64), new UnitCriteria()));
     }
 
     static UserRow rowOf(User user) {

@@ -1,5 +1,7 @@
 package br.com.wdc.petshop.api.impl.sale;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -8,7 +10,6 @@ import java.util.Objects;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Blocks;
 import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.impl.Repos;
@@ -55,7 +56,7 @@ final class AuxSaleFieldsReader {
         if (customerId == null) {
             return null;
         }
-        var customer = this.customers.fetchById(customerId, new Customer().withId(ProjectionValues.INSTANCE.i64));
+        var customer = this.customers.fetchById(customerId, new Customer().withId(PV.i64));
         if (customer == null) {
             throw new ApiException(SaleStructs.Error.CUSTOMER_MISSING);
         }
@@ -88,25 +89,23 @@ final class AuxSaleFieldsReader {
     }
 
     private Map<Long, Product> productsOf(List<Long> ids) {
-        var pv = ProjectionValues.INSTANCE;
         var found = new HashMap<Long, Product>();
         Blocks.ofKeys(ids, block -> this.products.fetch(new ProductCriteria().productId()
                 .in(block)
-                .withProjection(new Product().withId(pv.i64)
-                        .withPrice(pv.i32)
-                        .withActive(pv.bool))))
+                .withProjection(new Product().withId(PV.i64)
+                        .withPrice(PV.i32)
+                        .withActive(PV.bool))))
                 .forEach(product -> found.put(product.id(), product));
         return found;
     }
 
     private Map<Long, Service> servicesOf(List<Long> ids) {
-        var pv = ProjectionValues.INSTANCE;
         var found = new HashMap<Long, Service>();
         Blocks.ofKeys(ids, block -> this.services.fetch(new ServiceCriteria().serviceId()
                 .in(block)
-                .withProjection(new Service().withId(pv.i64)
-                        .withPrices(pv.singletonList(new ServicePrice().withSize(AnimalSize.M)
-                                .withCents(pv.i32), null)))))
+                .withProjection(new Service().withId(PV.i64)
+                        .withPrices(PV.singletonList(new ServicePrice().withSize(AnimalSize.M)
+                                .withCents(PV.i32), null)))))
                 .forEach(service -> found.put(service.id(), service));
         return found;
     }

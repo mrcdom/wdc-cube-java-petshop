@@ -1,10 +1,11 @@
 package br.com.wdc.petshop.api.impl.customer;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerRow;
 import br.com.wdc.petshop.api.customer.CustomerStructs;
 import br.com.wdc.petshop.api.impl.Codes;
@@ -27,22 +28,21 @@ public final class AuxCustomerRows {
 
     /** What a row reads of a customer. */
     public static Customer projection() {
-        var pv = ProjectionValues.INSTANCE;
         return new Customer()
-                .withId(pv.i64)
-                .withName(pv.str)
-                .withCpf(pv.str)
-                .withPhones(pv.singletonList(new CustomerPhone().withPhone(pv.str), null))
-                .withEmail(pv.str)
-                .withCep(pv.str)
-                .withAddress(pv.str)
-                .withReferredBy(new Customer().withId(pv.i64))
-                .withMarketing(pv.bool)
-                .withBalance(pv.i32)
+                .withId(PV.i64)
+                .withName(PV.str)
+                .withCpf(PV.str)
+                .withPhones(PV.singletonList(new CustomerPhone().withPhone(PV.str), null))
+                .withEmail(PV.str)
+                .withCep(PV.str)
+                .withAddress(PV.str)
+                .withReferredBy(new Customer().withId(PV.i64))
+                .withMarketing(PV.bool)
+                .withBalance(PV.i32)
                 .withCreatedAt(LocalDateTime.MIN)
-                .withUnit(new Unit().withId(pv.i64)
-                        .withName(pv.str))
-                .withPetCount(pv.i32)
+                .withUnit(new Unit().withId(PV.i64)
+                        .withName(PV.str))
+                .withPetCount(PV.i32)
                 .withSituation(CustomerSituation.ACTIVE);
     }
 

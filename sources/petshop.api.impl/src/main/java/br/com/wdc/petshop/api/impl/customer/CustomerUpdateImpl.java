@@ -1,9 +1,10 @@
 package br.com.wdc.petshop.api.impl.customer;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.customer.CustomerStructs;
 import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerRow;
 import br.com.wdc.petshop.api.customer.CustomerUpdate;
@@ -34,17 +35,16 @@ public final class CustomerUpdateImpl implements ApiImpl<CustomerUpdate, Custome
 
     /** What a registration writes, as an update compares it. */
     private static Customer registration() {
-        var pv = ProjectionValues.INSTANCE;
         return new Customer()
-                .withId(pv.i64)
-                .withName(pv.str)
-                .withCpf(pv.str)
-                .withPhones(pv.singletonList(new CustomerPhone().withPhone(pv.str), null))
-                .withEmail(pv.str)
-                .withCep(pv.str)
-                .withAddress(pv.str)
-                .withReferredBy(new Customer().withId(pv.i64))
-                .withMarketing(pv.bool)
-                .withUnit(new Unit().withId(pv.i64));
+                .withId(PV.i64)
+                .withName(PV.str)
+                .withCpf(PV.str)
+                .withPhones(PV.singletonList(new CustomerPhone().withPhone(PV.str), null))
+                .withEmail(PV.str)
+                .withCep(PV.str)
+                .withAddress(PV.str)
+                .withReferredBy(new Customer().withId(PV.i64))
+                .withMarketing(PV.bool)
+                .withUnit(new Unit().withId(PV.i64));
     }
 }

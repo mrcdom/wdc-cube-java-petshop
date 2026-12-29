@@ -1,12 +1,13 @@
 package br.com.wdc.petshop.api.impl.stock;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.impl.UserUnits;
 import br.com.wdc.petshop.api.stock.StockLevelUpdate;
@@ -46,14 +47,13 @@ public final class StockLevelUpdateImpl implements ApiImpl<StockLevelUpdate, Lev
                 throw new ApiException(StockStructs.Error.INVALID_LEVEL);
             }
         }
-        var pv = ProjectionValues.INSTANCE;
         levels.update(new StockLevel().withProduct(level.product())
                 .withUnit(level.unit())
                 .withMinimum(minimum)
                 .withBatch(batch)
                 .withExpires(expires), level,
-                new StockLevel().withMinimum(pv.i32)
-                        .withBatch(pv.str)
+                new StockLevel().withMinimum(PV.i32)
+                        .withBatch(PV.str)
                         .withExpires(LocalDate.MIN));
         return AuxStockRows.levelOf(levels.fetchById(key, null), action.productId(), unitId);
     }

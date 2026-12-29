@@ -1,5 +1,7 @@
 package br.com.wdc.petshop.api.impl.report;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -9,7 +11,6 @@ import java.util.Map;
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.report.BasketGet;
 import br.com.wdc.petshop.api.report.BasketGet.BasketGraph;
 import br.com.wdc.petshop.api.report.BasketGet.BasketLink;
@@ -41,8 +42,8 @@ public final class BasketGetImpl implements ApiImpl<BasketGet, BasketGraph> {
         }
         var center = productId == null ? null
                 : scope.repos().products()
-                        .fetchById(productId, new Product().withId(ProjectionValues.INSTANCE.i64)
-                                .withName(ProjectionValues.INSTANCE.str));
+                        .fetchById(productId, new Product().withId(PV.i64)
+                                .withName(PV.str));
         if (center == null) {
             throw new ApiException(ReportStructs.Error.PRODUCT_NOT_FOUND);
         }

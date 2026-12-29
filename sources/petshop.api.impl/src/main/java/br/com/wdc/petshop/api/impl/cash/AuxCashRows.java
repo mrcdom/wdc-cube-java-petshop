@@ -1,5 +1,7 @@
 package br.com.wdc.petshop.api.impl.cash;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -7,7 +9,6 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Objects;
 
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.cash.CashStructs;
 import br.com.wdc.petshop.api.cash.CashStructs.CashSummary;
 import br.com.wdc.petshop.api.cash.CashStructs.MethodTotal;
@@ -40,28 +41,26 @@ final class AuxCashRows {
     }
 
     static CashRegister projection() {
-        var pv = ProjectionValues.INSTANCE;
-        return new CashRegister().withId(pv.i64)
-                .withUnit(new Unit().withId(pv.i64)
-                        .withName(pv.str))
+        return new CashRegister().withId(PV.i64)
+                .withUnit(new Unit().withId(PV.i64)
+                        .withName(PV.str))
                 .withDate(LocalDate.MIN)
-                .withOpening(pv.i32)
+                .withOpening(PV.i32)
                 .withMovements(movementsProjection())
-                .withClosing(pv.i32)
-                .withDifference(pv.i32)
-                .withSales(pv.singletonList(new Sale().withId(pv.i64)
+                .withClosing(PV.i32)
+                .withDifference(PV.i32)
+                .withSales(PV.singletonList(new Sale().withId(PV.i64)
                         .withStatus(SaleStatus.PAID)
-                        .withPayments(pv.singletonList(new SalePayment().withMethod(PaymentMethod.CASH)
-                                .withAmount(pv.i32), null)),
+                        .withPayments(PV.singletonList(new SalePayment().withMethod(PaymentMethod.CASH)
+                                .withAmount(PV.i32), null)),
                         new SaleCriteria().withStatus(SaleStatus.PAID)));
     }
 
     static List<CashMovement> movementsProjection() {
-        var pv = ProjectionValues.INSTANCE;
-        return pv.singletonList(new CashMovement().withKind(CashMovementKind.WITHDRAWAL)
-                .withAmount(pv.i32)
+        return PV.singletonList(new CashMovement().withKind(CashMovementKind.WITHDRAWAL)
+                .withAmount(PV.i32)
                 .withAt(LocalDateTime.MIN)
-                .withNote(pv.str), null);
+                .withNote(PV.str), null);
     }
 
     /** The cash the register's paid sales brought in. */

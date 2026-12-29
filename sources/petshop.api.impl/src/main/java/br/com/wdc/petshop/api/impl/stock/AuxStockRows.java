@@ -1,9 +1,10 @@
 package br.com.wdc.petshop.api.impl.stock;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.catalog.CatalogStructs;
 import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.stock.StockStructs.LevelRow;
@@ -28,20 +29,19 @@ final class AuxStockRows {
 
     /** A row's projection: the level and its product's data, its category's and supplier's names. */
     static StockLevel rowProjection() {
-        var pv = ProjectionValues.INSTANCE;
-        return new StockLevel().withProduct(new Product().withId(pv.i64)
-                .withSku(pv.str)
-                .withName(pv.str)
-                .withCost(pv.i32)
-                .withPrice(pv.i32)
-                .withCategory(new Category().withId(pv.i64)
-                        .withName(pv.str))
-                .withSupplier(new Supplier().withId(pv.i64)
-                        .withName(pv.str)))
-                .withUnit(new Unit().withId(pv.i64))
-                .withQuantity(pv.i32)
-                .withMinimum(pv.i32)
-                .withBatch(pv.str)
+        return new StockLevel().withProduct(new Product().withId(PV.i64)
+                .withSku(PV.str)
+                .withName(PV.str)
+                .withCost(PV.i32)
+                .withPrice(PV.i32)
+                .withCategory(new Category().withId(PV.i64)
+                        .withName(PV.str))
+                .withSupplier(new Supplier().withId(PV.i64)
+                        .withName(PV.str)))
+                .withUnit(new Unit().withId(PV.i64))
+                .withQuantity(PV.i32)
+                .withMinimum(PV.i32)
+                .withBatch(PV.str)
                 .withExpires(LocalDate.MIN);
     }
 

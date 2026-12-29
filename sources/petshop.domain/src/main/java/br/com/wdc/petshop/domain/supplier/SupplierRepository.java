@@ -1,8 +1,9 @@
 package br.com.wdc.petshop.domain.supplier;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.util.concurrent.atomic.AtomicReference;
 
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.framework.domain.repository.Repository;
 import br.com.wdc.petshop.domain.AmbientRepository;
 
@@ -18,12 +19,11 @@ public interface SupplierRepository
 
     @Override
     default Supplier newProjection() {
-        var pv = ProjectionValues.INSTANCE;
         return new Supplier()
-                .withId(pv.i64)
-                .withName(pv.str)
-                .withCnpj(pv.str)
-                .withLeadDays(pv.i32);
+                .withId(PV.i64)
+                .withName(PV.str)
+                .withCnpj(PV.str)
+                .withLeadDays(PV.i32);
     }
 
     @Override

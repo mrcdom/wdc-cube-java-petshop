@@ -1,10 +1,11 @@
 package br.com.wdc.petshop.api.impl.pet;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.file.AuxFileStorage;
 import br.com.wdc.petshop.api.pet.MedicalNoteQuery.MedicalNoteRow;
 import br.com.wdc.petshop.domain.filerecord.FileRecord;
@@ -23,17 +24,16 @@ final class AuxMedicalNoteRows {
 
     /** What a note's row reads: the note, its author's name, its attachments' records. */
     static MedicalNote projection() {
-        var pv = ProjectionValues.INSTANCE;
-        return new MedicalNote().withId(pv.i64)
-                .withPet(new Pet().withId(pv.i64))
+        return new MedicalNote().withId(PV.i64)
+                .withPet(new Pet().withId(PV.i64))
                 .withDate(LocalDateTime.MIN)
-                .withVet(new User().withId(pv.i64)
-                        .withName(pv.str))
-                .withHtml(pv.str)
-                .withAttachments(pv.singletonList(new MedicalNoteAttachment().withFile(new FileRecord().withId(pv.i64)
-                        .withName(pv.str)
-                        .withType(pv.str)
-                        .withSize(pv.i32)), null));
+                .withVet(new User().withId(PV.i64)
+                        .withName(PV.str))
+                .withHtml(PV.str)
+                .withAttachments(PV.singletonList(new MedicalNoteAttachment().withFile(new FileRecord().withId(PV.i64)
+                        .withName(PV.str)
+                        .withType(PV.str)
+                        .withSize(PV.i32)), null));
     }
 
     static MedicalNoteRow rowOf(MedicalNote note) {

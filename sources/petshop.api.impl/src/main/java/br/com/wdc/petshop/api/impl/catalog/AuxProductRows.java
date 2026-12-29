@@ -1,8 +1,9 @@
 package br.com.wdc.petshop.api.impl.catalog;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.util.List;
 
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductRow;
 import br.com.wdc.petshop.api.catalog.CatalogStructs;
 import br.com.wdc.petshop.api.impl.Codes;
@@ -20,37 +21,35 @@ final class AuxProductRows {
 
     /** A record's projection: what a registration writes. */
     static Product recordProjection() {
-        var pv = ProjectionValues.INSTANCE;
-        return new Product().withId(pv.i64)
-                .withSku(pv.str)
-                .withEan(pv.str)
-                .withName(pv.str)
-                .withCategory(new Category().withId(pv.i64))
-                .withSupplier(new Supplier().withId(pv.i64))
-                .withTags(pv.singletonList(new ProductTag().withTag(pv.str), null))
-                .withPrice(pv.i32)
-                .withCost(pv.i32)
-                .withActive(pv.bool);
+        return new Product().withId(PV.i64)
+                .withSku(PV.str)
+                .withEan(PV.str)
+                .withName(PV.str)
+                .withCategory(new Category().withId(PV.i64))
+                .withSupplier(new Supplier().withId(PV.i64))
+                .withTags(PV.singletonList(new ProductTag().withTag(PV.str), null))
+                .withPrice(PV.i32)
+                .withCost(PV.i32)
+                .withActive(PV.bool);
     }
 
     /** A row's projection: the product, its category's and supplier's names, its tags and stock. */
     static Product rowProjection() {
-        var pv = ProjectionValues.INSTANCE;
-        return new Product().withId(pv.i64)
-                .withSku(pv.str)
-                .withEan(pv.str)
-                .withName(pv.str)
-                .withLine(pv.str)
-                .withCategory(new Category().withId(pv.i64)
-                        .withName(pv.str))
-                .withTags(pv.singletonList(new ProductTag().withTag(pv.str), null))
-                .withPrice(pv.i32)
-                .withCost(pv.i32)
-                .withSupplier(new Supplier().withId(pv.i64)
-                        .withName(pv.str))
-                .withActive(pv.bool)
-                .withStock(pv.i32)
-                .withMinimum(pv.i32);
+        return new Product().withId(PV.i64)
+                .withSku(PV.str)
+                .withEan(PV.str)
+                .withName(PV.str)
+                .withLine(PV.str)
+                .withCategory(new Category().withId(PV.i64)
+                        .withName(PV.str))
+                .withTags(PV.singletonList(new ProductTag().withTag(PV.str), null))
+                .withPrice(PV.i32)
+                .withCost(PV.i32)
+                .withSupplier(new Supplier().withId(PV.i64)
+                        .withName(PV.str))
+                .withActive(PV.bool)
+                .withStock(PV.i32)
+                .withMinimum(PV.i32);
     }
 
     static ProductRow rowOf(Product product, AuxCategoryTree categories) {

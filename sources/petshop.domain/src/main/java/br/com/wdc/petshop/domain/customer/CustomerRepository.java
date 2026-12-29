@@ -1,10 +1,11 @@
 package br.com.wdc.petshop.domain.customer;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.framework.domain.repository.Repository;
 import br.com.wdc.petshop.domain.AmbientRepository;
 import br.com.wdc.petshop.domain.unit.Unit;
@@ -32,19 +33,18 @@ public interface CustomerRepository
     /** What a read brings when the criteria does not say: the fields and the foreign keys, no lists. */
     @Override
     default Customer newProjection() {
-        var pv = ProjectionValues.INSTANCE;
         return new Customer()
-                .withId(pv.i64)
-                .withName(pv.str)
-                .withCpf(pv.str)
-                .withEmail(pv.str)
-                .withCep(pv.str)
-                .withAddress(pv.str)
-                .withReferredBy(new Customer().withId(pv.i64))
-                .withMarketing(pv.bool)
-                .withBalance(pv.i32)
+                .withId(PV.i64)
+                .withName(PV.str)
+                .withCpf(PV.str)
+                .withEmail(PV.str)
+                .withCep(PV.str)
+                .withAddress(PV.str)
+                .withReferredBy(new Customer().withId(PV.i64))
+                .withMarketing(PV.bool)
+                .withBalance(PV.i32)
                 .withCreatedAt(LocalDateTime.MIN)
-                .withUnit(new Unit().withId(pv.i64));
+                .withUnit(new Unit().withId(PV.i64));
     }
 
     /** Lookup by key; {@code null} projects {@link #newProjection()}. {@code null} when there is no such customer. */

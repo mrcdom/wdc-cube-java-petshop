@@ -1,5 +1,7 @@
 package br.com.wdc.petshop.api.impl.report;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -13,7 +15,6 @@ import java.util.Objects;
 
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.impl.visit.AuxSlotCheck;
 import br.com.wdc.petshop.api.impl.visit.AuxVisitLookup;
@@ -76,7 +77,6 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
         var scope = AuxReportScope.of(action.unitId(), action.period(), ReportStructs.DEFAULT_PERIOD, context);
         var repos = scope.repos();
         var today = scope.to();
-        var pv = ProjectionValues.INSTANCE;
 
         // today's visits, with their first service's category
         var visits = repos.visits();
@@ -87,11 +87,11 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
                 .start()
                 .lt(today.plusDays(1)
                         .atStartOfDay())
-                .withProjection(new Visit().withId(pv.i64)
+                .withProjection(new Visit().withId(PV.i64)
                         .withStart(LocalDateTime.MIN)
                         .withEnd(LocalDateTime.MIN)
                         .withStatus(VisitStatus.SCHEDULED)
-                        .withServices(pv.singletonList(new VisitService().withService(new Service().withId(pv.i64)
+                        .withServices(PV.singletonList(new VisitService().withService(new Service().withId(PV.i64)
                                 .withCategory(ServiceCategory.BATH)), null))));
         var counts = new VisitCounts((long) todays.size(), count(todays, VisitStatus.READY, VisitStatus.PICKED_UP),
                 count(todays, VisitStatus.IN_PROGRESS), count(todays, VisitStatus.SCHEDULED, VisitStatus.CONFIRMED),
@@ -102,12 +102,12 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
         var units = repos.units()
                 .fetch(new UnitCriteria().unitId()
                         .in(scope.units())
-                        .withProjection(new Unit().withId(pv.i64)
-                                .withMonthlyGoal(pv.i64)
-                                .withHours(pv.singletonList(new UnitHours().withWeekday(pv.i32)
+                        .withProjection(new Unit().withId(PV.i64)
+                                .withMonthlyGoal(PV.i64)
+                                .withHours(PV.singletonList(new UnitHours().withWeekday(PV.i32)
                                         .withOpensAt(LocalTime.MIN)
                                         .withClosesAt(LocalTime.MIN), null))
-                                .withHolidays(pv.singletonList(new UnitHoliday().withDay(LocalDate.MIN), null))));
+                                .withHolidays(PV.singletonList(new UnitHoliday().withDay(LocalDate.MIN), null))));
         var capacity = capacityOf(repos, units, today);
         var booked = bookedOf(todays);
         var occupancy = capacity == 0 ? 0.0 : Math.min(1.0, booked / (double) capacity);
@@ -191,7 +191,6 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
      * professionals of every unit in one query.
      */
     private static long capacityOf(Repos repos, List<Unit> units, LocalDate today) {
-        var pv = ProjectionValues.INSTANCE;
         var professionals = repos.users()
                 .fetch(new UserCriteria().unitId()
                         .in(units.stream()
@@ -199,9 +198,9 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
                                 .toList())
                         .profile()
                         .in(Profile.VETERINARIAN, Profile.GROOMER)
-                        .withProjection(new User().withId(pv.i64)
+                        .withProjection(new User().withId(PV.i64)
                                 .withProfile(Profile.MANAGER)
-                                .withUnits(pv.singletonList(new Unit().withId(pv.i64), new UnitCriteria()))));
+                                .withUnits(PV.singletonList(new Unit().withId(PV.i64), new UnitCriteria()))));
         long capacity = 0;
         for (var unit : units) {
             var hours = AuxSlotCheck.openHours(unit, today);
@@ -235,7 +234,6 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
 
     /** The best sellers by quantity, with their names. */
     private static List<TopProduct> topProducts(SaleRepository sales, AuxReportScope scope, Repos repos) {
-        var pv = ProjectionValues.INSTANCE;
     var byProduct = new LinkedHashMap<Long, long[]>();
     for (var totals : sales.productTotals(scope.paidSales())) {
         var sum = byProduct.computeIfAbsent(totals.productId(), _ -> new long[2]);
@@ -255,9 +253,9 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
                         .in(best.stream()
                                 .map(Map.Entry::getKey)
                                 .toList())
-                        .withProjection(new Product().withId(pv.i64)
-                                .withName(pv.str)
-                                .withLine(pv.str)))
+                        .withProjection(new Product().withId(PV.i64)
+                                .withName(PV.str)
+                                .withLine(PV.str)))
                 .forEach(product -> named.put(product.id(), product));
     }
     return best.stream()
@@ -276,15 +274,14 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
      * (the view draws it).
      */
     private static List<Banner> banners(Repos repos) {
-        var pv = ProjectionValues.INSTANCE;
         var onAir = new CampaignCriteria().status()
                 .ne(CampaignStatus.DRAFT)
                 .bannerId()
                 .isNotNull()
                 .withOrderBy(CampaignCriteria.OrderBy.NEWEST_FIRST)
-                .withProjection(new Campaign().withId(pv.i64)
-                        .withTitle(pv.str)
-                        .withBanner(new FileRecord().withId(pv.i64)));
+                .withProjection(new Campaign().withId(PV.i64)
+                        .withTitle(PV.str)
+                        .withBanner(new FileRecord().withId(PV.i64)));
         var campaigns = repos.campaigns()
                 .fetch(onAir, BANNERS);
         var files = AuxCampaignBanners.filesOf(repos, campaigns);

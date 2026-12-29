@@ -1,11 +1,12 @@
 package br.com.wdc.petshop.api.impl.customer;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.util.ArrayList;
 import java.util.Comparator;
 
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.customer.CustomerFacetsGet.CustomerFacets;
 import br.com.wdc.petshop.api.customer.CustomerFacetsGet.SituationCount;
 import br.com.wdc.petshop.api.customer.CustomerFacetsGet.UnitCount;
@@ -31,11 +32,10 @@ public final class CustomerFacetsGetImpl implements ApiImpl<CustomerFacetsGet, C
         context.requireUser();
         var customers = repos.customers();
         var situation = AuxCustomerFilters.situationOf(action.situation());
-        var pv = ProjectionValues.INSTANCE;
         var collator = Collation.of(context.language());
         var units = repos.units()
-                .fetch(new UnitCriteria().withProjection(new Unit().withId(pv.i64)
-                        .withName(pv.str)))
+                .fetch(new UnitCriteria().withProjection(new Unit().withId(PV.i64)
+                        .withName(PV.str)))
                 .stream()
                 .sorted(Comparator.comparing(Unit::name, collator)
                         .thenComparing(Unit::id))

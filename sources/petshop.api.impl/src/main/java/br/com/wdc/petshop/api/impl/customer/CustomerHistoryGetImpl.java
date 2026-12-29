@@ -1,5 +1,7 @@
 package br.com.wdc.petshop.api.impl.customer;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -9,7 +11,6 @@ import java.util.Objects;
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.customer.CustomerHistoryGet;
 import br.com.wdc.petshop.api.customer.CustomerHistoryGet.CustomerHistory;
 import br.com.wdc.petshop.api.customer.CustomerHistoryGet.HistorySale;
@@ -56,10 +57,9 @@ public final class CustomerHistoryGetImpl implements ApiImpl<CustomerHistoryGet,
         if (customerId == null) {
             throw new ApiException(CustomerStructs.Error.CUSTOMER_NOT_FOUND);
         }
-        var pv = ProjectionValues.INSTANCE;
         var pets = repos.pets()
                 .fetch(new PetCriteria().withCustomerId(customerId)
-                        .withProjection(new Pet().withId(pv.i64)), 0, MOST_VISITS)
+                        .withProjection(new Pet().withId(PV.i64)), 0, MOST_VISITS)
                 .stream()
                 .map(Pet::id)
                 .toList();
@@ -75,25 +75,24 @@ public final class CustomerHistoryGetImpl implements ApiImpl<CustomerHistoryGet,
         if (pets.isEmpty()) {
             return List.of();
         }
-        var pv = ProjectionValues.INSTANCE;
         var visits = repos.visits()
                 .fetch(new VisitCriteria().petId()
                         .in(pets)
                         .withProjection(new Visit()
-                                .withId(pv.i64)
+                                .withId(PV.i64)
                                 .withStart(LocalDateTime.MIN)
                                 .withStatus(VisitStatus.SCHEDULED)
-                                .withPet(new Pet().withId(pv.i64)
-                                        .withName(pv.str)
+                                .withPet(new Pet().withId(PV.i64)
+                                        .withName(PV.str)
                                         .withSize(AnimalSize.M))
-                                .withProfessional(new User().withId(pv.i64)
-                                        .withName(pv.str))
+                                .withProfessional(new User().withId(PV.i64)
+                                        .withName(PV.str))
                                 // each service's name and prices, in the same query
-                                .withServices(pv.singletonList(new VisitService().withService(new Service().withId(
-                                        pv.i64)
-                                        .withName(pv.str)
-                                        .withPrices(pv.singletonList(new ServicePrice().withSize(AnimalSize.M)
-                                                .withCents(pv.i32), null))), null))),
+                                .withServices(PV.singletonList(new VisitService().withService(new Service().withId(
+                                        PV.i64)
+                                        .withName(PV.str)
+                                        .withPrices(PV.singletonList(new ServicePrice().withSize(AnimalSize.M)
+                                                .withCents(PV.i32), null))), null))),
                         0, MOST_VISITS);
         var petOrder = new HashMap<Long, Integer>();
         for (var i = 0; i < pets.size(); i++) {
@@ -143,17 +142,16 @@ public final class CustomerHistoryGetImpl implements ApiImpl<CustomerHistoryGet,
     }
 
     private static List<HistorySale> salesOf(long customerId, Repos repos) {
-        var pv = ProjectionValues.INSTANCE;
         return repos.sales()
                 .fetch(new SaleCriteria().withCustomerId(customerId)
                         .withOrderBy(SaleCriteria.OrderBy.MOST_RECENT_FIRST)
                         .withProjection(new Sale()
-                                .withId(pv.i64)
+                                .withId(PV.i64)
                                 .withAt(LocalDateTime.MIN)
                                 .withStatus(SaleStatus.DRAFT)
-                                .withTotal(pv.i32)
-                                .withItemCount(pv.i32)
-                                .withPayments(pv.singletonList(new SalePayment().withMethod(
+                                .withTotal(PV.i32)
+                                .withItemCount(PV.i32)
+                                .withPayments(PV.singletonList(new SalePayment().withMethod(
                                         PaymentMethod.CASH), null))),
                         0, LIMIT)
                 .stream()

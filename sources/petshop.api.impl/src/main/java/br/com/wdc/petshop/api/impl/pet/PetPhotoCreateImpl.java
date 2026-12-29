@@ -1,10 +1,11 @@
 package br.com.wdc.petshop.api.impl.pet;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.util.ArrayList;
 
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.file.FileStructs;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.impl.file.AuxFileStorage;
@@ -23,10 +24,9 @@ public final class PetPhotoCreateImpl implements ApiImpl<PetPhotoCreate, PetRow>
         context.requireRole(PetPhotoCreate.ROLES);
         var pets = repos.pets();
         var petId = new AuxPetLookup(repos).require(action.petId());
-        var pv = ProjectionValues.INSTANCE;
-        var projection = new Pet().withId(pv.i64)
-                .withPhotos(pv.singletonList(new PetPhoto().withFile(new FileRecord().withId(pv.i64)), null))
-                .withMainPhoto(new FileRecord().withId(pv.i64));
+        var projection = new Pet().withId(PV.i64)
+                .withPhotos(PV.singletonList(new PetPhoto().withFile(new FileRecord().withId(PV.i64)), null))
+                .withMainPhoto(new FileRecord().withId(PV.i64));
         var current = pets.fetchById(petId, projection);
         var stored = AuxFileStorage.store(action.files(), FileStructs.IMAGE_TYPES, context);
         var photos = new ArrayList<PetPhoto>(current.photos() == null ? java.util.List.of() : current.photos());

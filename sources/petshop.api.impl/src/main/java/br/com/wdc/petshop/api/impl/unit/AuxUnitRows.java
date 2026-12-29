@@ -1,11 +1,12 @@
 package br.com.wdc.petshop.api.impl.unit;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.unit.UnitStructs.DayHours;
 import br.com.wdc.petshop.api.unit.UnitStructs.UnitDetail;
 import br.com.wdc.petshop.domain.unit.Unit;
@@ -20,25 +21,23 @@ final class AuxUnitRows {
 
     /** A unit with what its save writes. */
     static Unit projection() {
-        var pv = ProjectionValues.INSTANCE;
-        return new Unit().withId(pv.i64)
-                .withName(pv.str)
-                .withCity(pv.str)
-                .withState(pv.str)
-                .withMonthlyGoal(pv.i64)
-                .withHours(pv.singletonList(new UnitHours().withWeekday(pv.i32)
+        return new Unit().withId(PV.i64)
+                .withName(PV.str)
+                .withCity(PV.str)
+                .withState(PV.str)
+                .withMonthlyGoal(PV.i64)
+                .withHours(PV.singletonList(new UnitHours().withWeekday(PV.i32)
                         .withOpensAt(LocalTime.MIN)
                         .withClosesAt(LocalTime.MIN), null))
-                .withHolidays(pv.singletonList(new UnitHoliday().withDay(LocalDate.MIN), null));
+                .withHolidays(PV.singletonList(new UnitHoliday().withDay(LocalDate.MIN), null));
     }
 
     /** What a save writes: its name, goal, hours and holidays. */
     static Unit saveProjection() {
-        var pv = ProjectionValues.INSTANCE;
         var all = projection();
-        return new Unit().withId(pv.i64)
-                .withName(pv.str)
-                .withMonthlyGoal(pv.i64)
+        return new Unit().withId(PV.i64)
+                .withName(PV.str)
+                .withMonthlyGoal(PV.i64)
                 .withHours(all.hours())
                 .withHolidays(all.holidays());
     }

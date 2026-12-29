@@ -1,11 +1,12 @@
 package br.com.wdc.petshop.api.impl.visit;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 
 import br.com.wdc.framework.api.ApiException;
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.visit.VisitStructs;
 import br.com.wdc.petshop.api.visit.VisitStructs.VisitRow;
@@ -74,13 +75,12 @@ public final class AuxVisitLookup {
 
     /** The user, with their profile and units; {@code PROFESSIONAL_MISSING} when there is none. */
     User professional(Long userId) {
-        var pv = ProjectionValues.INSTANCE;
         var user = userId == null ? null
                 : this.repos.users()
-                        .fetchById(userId, new User().withId(pv.i64)
-                                .withName(pv.str)
+                        .fetchById(userId, new User().withId(PV.i64)
+                                .withName(PV.str)
                                 .withProfile(Profile.MANAGER)
-                                .withUnits(pv.singletonList(new Unit().withId(pv.i64), new UnitCriteria())));
+                                .withUnits(PV.singletonList(new Unit().withId(PV.i64), new UnitCriteria())));
         if (user == null) {
             throw new ApiException(VisitStructs.Error.PROFESSIONAL_MISSING);
         }
@@ -89,12 +89,11 @@ public final class AuxVisitLookup {
 
     /** The unit with its hours and holidays. */
     public Unit unit(long unitId) {
-        var pv = ProjectionValues.INSTANCE;
         return this.repos.units()
-                .fetchById(unitId, new Unit().withId(pv.i64)
-                        .withHours(pv.singletonList(new UnitHours().withWeekday(pv.i32)
+                .fetchById(unitId, new Unit().withId(PV.i64)
+                        .withHours(PV.singletonList(new UnitHours().withWeekday(PV.i32)
                                 .withOpensAt(LocalTime.MIN)
                                 .withClosesAt(LocalTime.MIN), null))
-                        .withHolidays(pv.singletonList(new UnitHoliday().withDay(LocalDate.MIN), null)));
+                        .withHolidays(PV.singletonList(new UnitHoliday().withDay(LocalDate.MIN), null)));
     }
 }

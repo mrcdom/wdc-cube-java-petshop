@@ -1,5 +1,7 @@
 package br.com.wdc.petshop.api.impl.visit;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -9,7 +11,6 @@ import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.impl.UserUnits;
 import br.com.wdc.petshop.api.visit.VisitCreate;
@@ -44,7 +45,7 @@ public final class VisitCreateImpl implements ApiImpl<VisitCreate, VisitRow> {
         var repos = Repos.of(context);
         var pet = fields.petId() == null ? null
                 : repos.pets()
-                        .fetchById(fields.petId(), new Pet().withId(ProjectionValues.INSTANCE.i64));
+                        .fetchById(fields.petId(), new Pet().withId(PV.i64));
         if (pet == null) {
             throw new ApiException(VisitStructs.Error.PET_MISSING);
         }

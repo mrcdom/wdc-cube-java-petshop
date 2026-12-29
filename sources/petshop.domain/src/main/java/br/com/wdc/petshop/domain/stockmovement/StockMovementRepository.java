@@ -1,9 +1,10 @@
 package br.com.wdc.petshop.domain.stockmovement;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.time.LocalDateTime;
 import java.util.concurrent.atomic.AtomicReference;
 
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.framework.domain.repository.Repository;
 import br.com.wdc.petshop.domain.AmbientRepository;
 import br.com.wdc.petshop.domain.product.Product;
@@ -22,15 +23,14 @@ public interface StockMovementRepository
 
     @Override
     default StockMovement newProjection() {
-        var pv = ProjectionValues.INSTANCE;
         return new StockMovement()
-                .withId(pv.i64)
-                .withProduct(new Product().withId(pv.i64))
-                .withUnit(new Unit().withId(pv.i64))
+                .withId(PV.i64)
+                .withProduct(new Product().withId(PV.i64))
+                .withUnit(new Unit().withId(PV.i64))
                 .withKind(StockMovementKind.IN)
-                .withQuantity(pv.i32)
+                .withQuantity(PV.i32)
                 .withAt(LocalDateTime.MIN)
-                .withUser(new User().withId(pv.i64));
+                .withUser(new User().withId(PV.i64));
     }
 
     @Override

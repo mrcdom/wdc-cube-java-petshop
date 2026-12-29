@@ -1,10 +1,11 @@
 package br.com.wdc.petshop.api.impl.sale;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.util.Objects;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.impl.UserUnits;
 import br.com.wdc.petshop.api.sale.SaleStructs;
@@ -28,7 +29,7 @@ final class AuxSaleLookup {
     Sale find(Long saleId, Sale projection) {
         var sale = saleId == null ? null
                 : this.sales.fetchById(saleId, projection.withUnit(Objects.requireNonNullElseGet(projection.unit(),
-                        () -> new Unit().withId(ProjectionValues.INSTANCE.i64))));
+                        () -> new Unit().withId(PV.i64))));
         if (sale == null || sale.unit() == null || !UserUnits.of(this.context)
                 .contains(sale.unit()
                         .id())) {

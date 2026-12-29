@@ -1,8 +1,9 @@
 package br.com.wdc.petshop.api.impl.campaign;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.campaign.CampaignBannerGet;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.domain.campaign.Campaign;
@@ -13,10 +14,9 @@ public final class CampaignBannerGetImpl implements ApiImpl<CampaignBannerGet, b
     @Override
     public byte[] run(CampaignBannerGet action, ApiContext context) {
         context.requireUser();
-        var pv = ProjectionValues.INSTANCE;
         var campaign = new AuxCampaignLookup(Repos.of(context)).find(action.campaignId(), new Campaign()
-                .withId(pv.i64)
-                .withTitle(pv.str));
+                .withId(PV.i64)
+                .withTitle(PV.str));
         return AuxCampaignBanners.svg(campaign.id(), campaign.title());
     }
 }

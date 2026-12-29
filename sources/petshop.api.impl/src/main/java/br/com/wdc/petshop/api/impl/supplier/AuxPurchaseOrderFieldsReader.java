@@ -1,5 +1,7 @@
 package br.com.wdc.petshop.api.impl.supplier;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -7,7 +9,6 @@ import java.util.Map;
 import java.util.Objects;
 
 import br.com.wdc.framework.api.ApiException;
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Blocks;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.supplier.SupplierStructs;
@@ -34,7 +35,6 @@ final class AuxPurchaseOrderFieldsReader {
     List<PurchaseOrderItem> itemsOf(List<OrderItemFields> items, long supplierId) {
         var asked = items == null ? List.<OrderItemFields>of() : items;
         // the products of every item, in one query
-        var pv = ProjectionValues.INSTANCE;
         var named = new HashMap<Long, Product>();
         Blocks.ofKeys(asked.stream()
                 .filter(item -> item != null && item.productId() != null)
@@ -42,10 +42,10 @@ final class AuxPurchaseOrderFieldsReader {
                 .distinct()
                 .toList(), block -> this.products.fetch(new ProductCriteria().productId()
                         .in(block)
-                        .withProjection(new Product().withId(pv.i64)
-                                .withName(pv.str)
-                                .withCost(pv.i32)
-                                .withSupplier(new Supplier().withId(pv.i64)))))
+                        .withProjection(new Product().withId(PV.i64)
+                                .withName(PV.str)
+                                .withCost(PV.i32)
+                                .withSupplier(new Supplier().withId(PV.i64)))))
                 .forEach(product -> named.put(product.id(), product));
         var out = new ArrayList<PurchaseOrderItem>();
         for (var item : asked) {

@@ -1,10 +1,11 @@
 package br.com.wdc.petshop.api.impl.cash;
 
+import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+
 import java.time.LocalDate;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
-import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.cash.CashStructs;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.impl.UserUnits;
@@ -43,7 +44,7 @@ public final class AuxCashLookup {
         var found = this.registers.fetch(new CashRegisterCriteria().withUnitId(unitId)
                 .withDate(day)
                 .withOpen(true)
-                .withProjection(new CashRegister().withId(ProjectionValues.INSTANCE.i64)), 0, 1);
+                .withProjection(new CashRegister().withId(PV.i64)), 0, 1);
         return found.isEmpty() ? null
                 : found.get(0)
                         .id();
