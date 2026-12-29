@@ -1,10 +1,5 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.reports;
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
 import br.com.wdc.framework.commons.function.ThrowingSupplier;
 import br.com.wdc.petshop.api.report.ReferralsGet;
 import br.com.wdc.petshop.api.report.ReferralsGet.Link;

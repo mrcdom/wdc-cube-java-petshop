@@ -38,8 +38,7 @@ public final class ReferralsGetImpl implements ApiImpl<ReferralsGet, ReferralGra
         var shown = AuxReferralNetworks.shown(referrals);
         var top = people.stream()
                 .filter(counts::containsKey)
-                .sorted(Comparator.comparing((Long id) -> counts.get(id))
-                        .reversed())
+                .sorted(Comparator.comparing(counts::get, Comparator.reverseOrder()))
                 .limit(ReferralsGet.TOP)
                 .toList();
         var named = namesOf(customers, shown, top);
