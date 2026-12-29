@@ -10,7 +10,7 @@ import { dayMonth } from "@root/dates"
 import { count, drawnTree, methodLabel, money, nodeName, percent } from "@root/views/restricted/reports/labels"
 import { categoryLabel, sizeLabel } from "@root/views/restricted/services/labels"
 import { t } from "@root/i18n"
-import { button, childViews, click, draw, recorder } from "./support"
+import { button, childViews, click, draw, field, recorder } from "./support"
 import ReportsSel from "@root/views/restricted/reports/reports-sel"
 import { ReportNodeKind } from "@root/generated/contract/br/com/wdc/petshop/api/report/ReportNodeKind"
 import { ReportTab } from "@root/generated/contract/presenter/restricted/reports/ReportTab"
@@ -87,7 +87,7 @@ describe("the reports' screen", () => {
       />
     ))
     expect(host.textContent).toContain(money(12345))
-    click(button(host, t("reports.sales.count")))
+    click(field(host, t("reports.sales.count")))
     expect(sent).toEqual([{ event: "onMetric", args: [SalesMetric.SALES] }])
   })
 

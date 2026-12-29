@@ -9,20 +9,29 @@
   background: var(--surface-3);
 
   &__item {
-    white-space: nowrap;
+    display: flex;
     height: calc(var(--control-h) - 6px);
-    padding: 0 14px;
-    border: 0;
     border-radius: 999px;
-    background: none;
     color: var(--ink-soft);
     font-weight: 600;
-    cursor: pointer;
   }
 
-  &__item--on {
+  &__item[data-checked] {
     background: var(--surface);
     color: var(--brand-800);
     box-shadow: var(--shadow-1);
+  }
+
+  // the radio is visually hidden (Kobalte's); its label is the pill one clicks
+  &__label {
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  &__item:has(.ps-segmented__input:focus-visible) {
+    box-shadow: var(--focus);
   }
 }

@@ -95,7 +95,7 @@ describe("the schedule", () => {
     expect(host.querySelector(`.${ScheduleSel.reminders}`)?.textContent).toContain("Mia")
     click(card.querySelector(`.${ScheduleSel.visitOpen}`))
     click(button(host, t("schedule.bar.today")))
-    click(button(host, t("schedule.bar.weekView")))
+    click(field(host, t("schedule.bar.weekView")))
     click(button(host, t("schedule.remindersPanel.confirm")))
     click(button(host, t("schedule.bar.newVisit")))
     expect(sent).toEqual([

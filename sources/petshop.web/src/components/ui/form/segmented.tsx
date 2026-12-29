@@ -1,8 +1,10 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Segmented toggle.
+ * Segmented toggle, on top of Kobalte's SegmentedControl: a radio group of native radios (one tab stop, the arrows
+ * move and choose), drawn as pills.
  */
+import { SegmentedControl } from '@kobalte/core/segmented-control';
 import { For, type Element } from 'solid-js';
 import { type ChoiceOption } from './radio-group';
 import Sel from '@root/global-sel';
@@ -14,21 +16,22 @@ export function Segmented<T extends string = string>(props: {
   onChange: (value: T) => void;
   ariaLabel?: string;
 }): Element {
+  // Kobalte hands back the string of the option chosen: one of the options' values
   return (
-    <div class={Sel.segmented} role="radiogroup" aria-label={props.ariaLabel}>
+    <SegmentedControl
+      class={Sel.segmented}
+      value={props.value}
+      onChange={(value) => value !== props.value && props.onChange(value as T)}
+      aria-label={props.ariaLabel}
+    >
       <For each={props.options}>
         {(option) => (
-          <button
-            type="button"
-            role="radio"
-            aria-checked={option.value === props.value ? 'true' : 'false'}
-            class={[Sel.segmentedItem, option.value === props.value && Sel.segmentedItemOn]}
-            onClick={() => option.value !== props.value && props.onChange(option.value)}
-          >
-            {option.label}
-          </button>
+          <SegmentedControl.Item value={option.value} class={Sel.segmentedItem}>
+            <SegmentedControl.ItemInput class={Sel.segmentedInput} />
+            <SegmentedControl.ItemLabel class={Sel.segmentedLabel}>{option.label}</SegmentedControl.ItemLabel>
+          </SegmentedControl.Item>
         )}
       </For>
-    </div>
+    </SegmentedControl>
   );
 }

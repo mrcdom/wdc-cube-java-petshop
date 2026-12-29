@@ -8,6 +8,7 @@ import { type PeriodPickerEvents, PeriodPickerScreen, periodLabel } from "@root/
 import { type CustomerPickerEvents, CustomerPickerScreen } from "@root/views/component/CustomerPickerView"
 import { type ProductPickerEvents, ProductPickerScreen } from "@root/views/component/ProductPickerView"
 import { type AddressFormEvents, AddressFormScreen } from "@root/views/component/AddressFormView"
+import { Segmented } from "@root/components/ui"
 import { formatMoney } from "@root/format"
 import { t } from "@root/i18n"
 import { click, draw, field, recorder, type } from "./support"
@@ -288,5 +289,26 @@ describe("the address form", () => {
     const errors = [...host.querySelectorAll(`.${GlobalSel.fieldError}`)].map((error) => error.textContent)
     expect(errors).toContain(t("components.address.cepNotFound"))
     expect(errors).toContain(t("components.address.streetRequired"))
+  })
+})
+
+describe("the kit's segmented toggle", () => {
+  test("is a group of radios named by its label, the value checked; sends only a change", () => {
+    const changes: string[] = []
+    const host = draw(() => (
+      <Segmented
+        ariaLabel="View"
+        options={[{ value: "CARDS", label: "Cards" }, { value: "GRID", label: "Grid" }]}
+        value="CARDS"
+        onChange={(value) => changes.push(value)}
+      />
+    ))
+    const group = host.querySelector("[role=radiogroup]") as HTMLElement
+    expect(group.getAttribute("aria-label")).toBe("View")
+    const radios = [...group.querySelectorAll<HTMLInputElement>("input[type=radio]")]
+    expect(radios.map((radio) => radio.checked)).toEqual([true, false])
+    click(radios[0])
+    click(radios[1])
+    expect(changes).toEqual(["GRID"])
   })
 })
