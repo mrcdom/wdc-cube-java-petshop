@@ -2,7 +2,6 @@ package br.com.wdc.petshop.tests;
 
 import br.com.wdc.framework.cube.AbstractPresenter;
 import br.com.wdc.framework.cube.CubePlace;
-import br.com.wdc.framework.cube.session.SessionApplication.ActionsOf;
 import br.com.wdc.framework.cube.test.TestHost;
 import br.com.wdc.petshop.api.impl.PetshopApiImpls;
 import br.com.wdc.petshop.presentation.PetshopApplication;

@@ -411,7 +411,7 @@ public class StockLevelRepositoryImpl extends AmbientRepositoryImpl implements S
 
         /** The words a search looks in: the SKU, the product's, category's and supplier's names. */
         Field<String> searched() {
-            return DSL.concatWs(DSL.inline(" "), sku(), productName(), categoryName(), supplierName());
+            return DSL.concatWs(DSL.inline(" "), List.of(sku(), productName(), categoryName(), supplierName()));
         }
 
         Field<Integer> shortage() {
