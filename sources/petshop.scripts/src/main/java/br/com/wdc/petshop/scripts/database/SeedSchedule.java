@@ -232,38 +232,15 @@ final class SeedSchedule {
 
     private static final List<String> FLOW = List.of("confirmed", "in_progress", "ready", "picked_up");
 
+    /** What a veterinarian's visit is, and a groomer's, by weight. */
+    private static final List<Map.Entry<String, Integer>> VET_CATEGORIES = List.of(Map.entry("consultation", 70), Map
+            .entry("vaccination", 30));
+
+    private static final List<Map.Entry<String, Integer>> GROOM_CATEGORIES = List.of(Map.entry("bath", 40), Map.entry(
+            "bath_grooming", 30), Map.entry("grooming", 15), Map.entry("beauty_care", 15));
+
     /** The schedule's generation (the seed's {@code generateVisits}). */
     private static final class Generation {
-
-        /** A consultation's note, in a language: the complaint, the exam, the conduct. */
-        private static String html(String language, String complaint, double celsius, SeedPeople.Weight weight,
-                String conduct) {
-            return "<p><strong>" + label("complaint", language) + ":</strong> " + complaint + ".</p>"
-                    + "<p><strong>" + label("exam", language) + ":</strong> " + label("temperature", language) + " "
-                    + number(language, celsius) + " °C"
-                    + (weight != null ? ", " + label("weight", language) + " " + number(language, weight.grams() / 1000.0)
-                            + " kg" : "")
-                    + "; " + label("mucosa", language) + ".</p>"
-                    + "<p><strong>" + label("conduct", language) + ":</strong> " + conduct + "</p>";
-        }
-
-        private static String label(String key, String language) {
-            var text = NOTE_LABELS.get(key);
-            return switch (language) {
-            case "pt" -> text.pt();
-            case "it" -> text.it();
-            default -> text.en();
-            };
-        }
-
-        /** One decimal, as JavaScript's {@code toFixed(1)}; a decimal comma in Portuguese and Italian. */
-        // the double's exact value, as toFixed rounds it (0.15 is 0.1): BigDecimal.valueOf would round its shortest text
-        @SuppressWarnings("java:S2111")
-        private static String number(String language, double value) {
-            var text = new BigDecimal(value).setScale(1, RoundingMode.HALF_UP)
-                    .toPlainString();
-            return "en".equals(language) ? text : text.replace('.', ',');
-        }
 
         final SeedRng rng;
 
@@ -275,10 +252,107 @@ final class SeedSchedule {
 
         final List<Note> notes = new ArrayList<>();
 
-        Generation(SeedContext ctx, List<Staff> users) {
+        /** The services by category. */
+        final Map<String, List<Service>> byCategory = new LinkedHashMap<>();
+
+        /** The pets of each unit (their customer's) that bath and grooming take: only dogs and cats. */
+        final Map<Long, List<SeedPeople.Pet>> groomPets = new LinkedHashMap<>();
+
+        /** The pets of each unit, every one a veterinarian takes. */
+        final Map<Long, List<SeedPeople.Pet>> anyPets = new LinkedHashMap<>();
+
+        Generation(SeedContext ctx, List<Staff> users, List<Unit> units, List<Service> services,
+                SeedPeople.People people) {
             this.rng = ctx.rng("agenda");
             this.users = users;
             this.nowAbs = absMinutes(ctx.now());
+            for (var service : services) {
+                this.byCategory.computeIfAbsent(service.category(), _ -> new ArrayList<>())
+                        .add(service);
+            }
+            var unitOfCustomer = new LinkedHashMap<Long, Long>();
+            people.customers()
+                    .forEach(customer -> unitOfCustomer.put(customer.id(), customer.unitId()));
+            for (var unit : units) {
+                this.groomPets.put(unit.id(), new ArrayList<>());
+                this.anyPets.put(unit.id(), new ArrayList<>());
+            }
+            for (var pet : people.pets()) {
+                var unitId = unitOfCustomer.get(pet.customerId());
+                this.anyPets.get(unitId)
+                        .add(pet);
+                if ("dog".equals(pet.speciesId()) || "cat".equals(pet.speciesId())) {
+                    this.groomPets.get(unitId)
+                            .add(pet);
+                }
+            }
+        }
+
+        /** A day at every unit open: each professional's visits, then the boarders. */
+        void day(List<Unit> units, long day, long anchorDay) {
+            var date = LocalDate.ofEpochDay(day);
+            var distance = day - anchorDay;
+            // the past is full; the future thins out with the distance
+            var fill = distance <= 0 ? 0.93 : Math.max(0.2, 0.85 - distance * 0.02);
+            for (var unit : units) {
+                var hours = openHours(unit, date);
+                if (hours != null) {
+                    for (var user : this.users) {
+                        // a veterinarian or a groomer, at this unit that day
+                        if (serves(user) && user.unitIds()
+                                .contains(unit.id()) && workUnitOf(user, date) == unit.id()) {
+                            workday(unit, user, hours, day * 1440, fill);
+                        }
+                    }
+                    boarders(unit, hours, day * 1440, distance);
+                }
+            }
+        }
+
+        /** A professional's visits through the day, one after the other, some of the times left free. */
+        private void workday(Unit unit, Staff user, OpenHours hours, long base, double fill) {
+            var close = hours.closes();
+            var vet = user.profile() == Profile.VETERINARIAN;
+            var t = hours.opens() + this.rng.pick(List.of(0, 0, 15, 30));
+            while (t < close) {
+                var category = this.rng.weighted(vet ? VET_CATEGORIES : GROOM_CATEGORIES);
+                var main = this.rng.pick(this.byCategory.get(category));
+                var chosen = new ArrayList<Service>();
+                chosen.add(main);
+                if (!vet && !"beauty_care".equals(category) && this.rng.chance(0.25)) {
+                    chosen.add(this.rng.pick(this.byCategory.get("beauty_care")));
+                }
+                var minutes = chosen.stream()
+                        .mapToInt(Service::minutes)
+                        .sum();
+                if (t + minutes > close) {
+                    return;
+                }
+                if (this.rng.chance(fill)) {
+                    var pet = this.rng.pick(vet ? this.anyPets.get(unit.id()) : this.groomPets.get(unit.id()));
+                    push(unit, pet, List.copyOf(chosen), user, base + t, base + t + minutes);
+                    t += minutes + this.rng.pick(List.of(0, 0, 0, 15));
+                } else {
+                    t += this.rng.pick(List.of(15, 30, 45));
+                }
+            }
+        }
+
+        /** Boarding and daycare: all day, by the front desk (they take no professional's time). */
+        private void boarders(Unit unit, OpenHours hours, long base, long distance) {
+            var desk = reception(unit.id());
+            var boarders = this.rng.integer(distance <= 0 ? 1 : 0, distance <= 0 ? 7 : 3);
+            for (var i = 0; i < boarders; i++) {
+                var service = this.rng.pick(this.byCategory.get("boarding"));
+                var start = hours.opens() + this.rng.pick(List.of(0, 30, 60));
+                push(unit, this.rng.pick(this.groomPets.get(unit.id())), List.of(service), desk, base + start, base
+                        + Math.min(hours.closes(), start + service.minutes()));
+            }
+        }
+
+        /** Whether a user takes visits: a veterinarian or a groomer. */
+        private static boolean serves(Staff user) {
+            return user.profile() == Profile.VETERINARIAN || user.profile() == Profile.GROOMER;
         }
 
         Staff reception(long unitId) {
@@ -348,98 +422,48 @@ final class SeedSchedule {
                     html("it", complaint.it(), celsius, weight, conduct.it()));
             return new Note(id, pet.id(), visit.start(), visit.professionalId(), html);
         }
+
+        /** A consultation's note, in a language: the complaint, the exam, the conduct. */
+        private static String html(String language, String complaint, double celsius, SeedPeople.Weight weight,
+                String conduct) {
+            return "<p><strong>" + label("complaint", language) + ":</strong> " + complaint + ".</p>"
+                    + "<p><strong>" + label("exam", language) + ":</strong> " + label("temperature", language) + " "
+                    + number(language, celsius) + " °C"
+                    + (weight != null ? ", " + label("weight", language) + " " + number(language, weight.grams() / 1000.0)
+                            + " kg" : "")
+                    + "; " + label("mucosa", language) + ".</p>"
+                    + "<p><strong>" + label("conduct", language) + ":</strong> " + conduct + "</p>";
+        }
+
+        private static String label(String key, String language) {
+            var text = NOTE_LABELS.get(key);
+            return switch (language) {
+            case "pt" -> text.pt();
+            case "it" -> text.it();
+            default -> text.en();
+            };
+        }
+
+        /** One decimal, as JavaScript's {@code toFixed(1)}; a decimal comma in Portuguese and Italian. */
+        // the double's exact value, as toFixed rounds it (0.15 is 0.1): BigDecimal.valueOf would round its shortest text
+        @SuppressWarnings("java:S2111")
+        private static String number(String language, double value) {
+            var text = new BigDecimal(value).setScale(1, RoundingMode.HALF_UP)
+                    .toPlainString();
+            return "en".equals(language) ? text : text.replace('.', ',');
+        }
     }
 
     static Schedule generate(SeedContext ctx, List<Staff> users, SeedPeople.People people) {
         var units = units(ctx.anchor());
         var services = services();
-        var gen = new Generation(ctx, users);
-        var rng = gen.rng;
-        var byCategory = new LinkedHashMap<String, List<Service>>();
-        for (var service : services) {
-            byCategory.computeIfAbsent(service.category(), _ -> new ArrayList<>())
-                    .add(service);
-        }
-        var unitOfCustomer = new LinkedHashMap<Long, Long>();
-        people.customers()
-                .forEach(customer -> unitOfCustomer.put(customer.id(), customer.unitId()));
-        // the pets of each unit (their customer's), split by who serves them: bath and grooming only dogs and cats
-        var groomPets = new LinkedHashMap<Long, List<SeedPeople.Pet>>();
-        var anyPets = new LinkedHashMap<Long, List<SeedPeople.Pet>>();
-        for (var unit : units) {
-            groomPets.put(unit.id(), new ArrayList<>());
-            anyPets.put(unit.id(), new ArrayList<>());
-        }
-        for (var pet : people.pets()) {
-            var unitId = unitOfCustomer.get(pet.customerId());
-            anyPets.get(unitId)
-                    .add(pet);
-            if ("dog".equals(pet.speciesId()) || "cat".equals(pet.speciesId())) {
-                groomPets.get(unitId)
-                        .add(pet);
-            }
-        }
+        var gen = new Generation(ctx, users, units, services, people);
         var anchorDay = ctx.anchor()
                 .toEpochDay();
-        var vetCategories = List.of(Map.entry("consultation", 70), Map.entry("vaccination", 30));
-        var groomCategories = List.of(Map.entry("bath", 40), Map.entry("bath_grooming", 30), Map.entry("grooming", 15),
-                Map.entry("beauty_care", 15));
         for (var day = ctx.first()
                 .toEpochDay(); day <= ctx.last()
                         .toEpochDay(); day++) {
-            var date = LocalDate.ofEpochDay(day);
-            var distance = day - anchorDay;
-            // the past is full; the future thins out with the distance
-            var fill = distance <= 0 ? 0.93 : Math.max(0.2, 0.85 - distance * 0.02);
-            for (var unit : units) {
-                var hours = openHours(unit, date);
-                if (hours == null) {
-                    continue;
-                }
-                var open = hours.opens();
-                var close = hours.closes();
-                var base = day * 1440;
-                for (var user : users) {
-                    // a veterinarian or a groomer, at this unit that day
-                    if (user.profile() != Profile.VETERINARIAN && user.profile() != Profile.GROOMER || !user.unitIds()
-                            .contains(unit.id()) || workUnitOf(user, date) != unit.id()) {
-                        continue;
-                    }
-                    var t = open + rng.pick(List.of(0, 0, 15, 30));
-                    while (t < close) {
-                        var vet = user.profile() == Profile.VETERINARIAN;
-                        var category = rng.weighted(vet ? vetCategories : groomCategories);
-                        var main = rng.pick(byCategory.get(category));
-                        var chosen = new ArrayList<Service>();
-                        chosen.add(main);
-                        if (!vet && !"beauty_care".equals(category) && rng.chance(0.25)) {
-                            chosen.add(rng.pick(byCategory.get("beauty_care")));
-                        }
-                        var minutes = chosen.stream()
-                                .mapToInt(Service::minutes)
-                                .sum();
-                        if (t + minutes > close) {
-                            break;
-                        }
-                        if (rng.chance(fill)) {
-                            var pet = rng.pick(vet ? anyPets.get(unit.id()) : groomPets.get(unit.id()));
-                            gen.push(unit, pet, List.copyOf(chosen), user, base + t, base + t + minutes);
-                            t += minutes + rng.pick(List.of(0, 0, 0, 15));
-                        } else {
-                            t += rng.pick(List.of(15, 30, 45));
-                        }
-                    }
-                }
-                // boarding and daycare: all day, by the front desk (they take no professional's time)
-                var desk = gen.reception(unit.id());
-                var boarders = rng.integer(distance <= 0 ? 1 : 0, distance <= 0 ? 7 : 3);
-                for (var i = 0; i < boarders; i++) {
-                    var service = rng.pick(byCategory.get("boarding"));
-                    var start = open + rng.pick(List.of(0, 30, 60));
-                    gen.push(unit, rng.pick(groomPets.get(unit.id())), List.of(service), desk, base + start,
-                            base + Math.min(close, start + service.minutes()));
-                }
-            }
+            gen.day(units, day, anchorDay);
         }
         return new Schedule(units, services, List.copyOf(gen.visits), List.copyOf(gen.notes));
     }

@@ -55,23 +55,7 @@ final class SeedOrders {
             }
             var count = rng.integer(2, 5);
             for (var i = 0; i < count; i++) {
-                var back = rng.integer(0, 180);
-                // the chance is drawn only for an order of today or yesterday
-                String status;
-                if (back <= 1 && rng.chance(0.5)) {
-                    status = "draft";
-                } else {
-                    status = back < supplier.leadDays() ? "sent" : "received";
-                }
-                var unitId = rng.pick(UNITS);
-                var chosen = rng.sample(products, rng.integer(3, 10));
-                var items = new ArrayList<Item>();
-                for (var product : chosen) {
-                    items.add(new Item(product.id(), rng.pick(List.of(6, 12, 12, 24, 24, 36, 48)), product.cost()));
-                }
-                var createdAt = at(ctx.anchor()
-                        .minusDays(back), rng.integer(8 * 60, 17 * 60));
-                drafts.add(new Order(0, supplier.id(), unitId, status, List.copyOf(items), createdAt));
+                drafts.add(draftOf(ctx, rng, supplier, products));
             }
         }
         drafts.sort(Comparator.comparing(Order::createdAt));
@@ -101,6 +85,28 @@ final class SeedOrders {
                     movement.quantity(), movement.at(), movement.userId()));
         }
         return new Orders(List.copyOf(orders), List.copyOf(numbered));
+    }
+
+    /** An order to a supplier, up to six months back: a draft, sent, or received after the supplier's lead time. */
+    private static Order draftOf(SeedContext ctx, SeedRng rng, SeedCatalog.Supplier supplier,
+            List<SeedCatalog.Product> products) {
+        var back = rng.integer(0, 180);
+        // the chance is drawn only for an order of today or yesterday
+        String status;
+        if (back <= 1 && rng.chance(0.5)) {
+            status = "draft";
+        } else {
+            status = back < supplier.leadDays() ? "sent" : "received";
+        }
+        var unitId = rng.pick(UNITS);
+        var chosen = rng.sample(products, rng.integer(3, 10));
+        var items = new ArrayList<Item>();
+        for (var product : chosen) {
+            items.add(new Item(product.id(), rng.pick(List.of(6, 12, 12, 24, 24, 36, 48)), product.cost()));
+        }
+        var createdAt = at(ctx.anchor()
+                .minusDays(back), rng.integer(8 * 60, 17 * 60));
+        return new Order(0, supplier.id(), unitId, status, List.copyOf(items), createdAt);
     }
 
     /** The unit's first manager; the first user when it has none. */

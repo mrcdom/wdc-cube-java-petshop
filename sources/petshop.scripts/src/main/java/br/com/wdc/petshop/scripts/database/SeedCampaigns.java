@@ -108,6 +108,28 @@ final class SeedCampaigns {
             List<SeedSales.Sale> sales, Map<Long, Integer> balances) {
         var today = ctx.anchor()
                 .toEpochDay();
+        var last = lastActivity(people, visits, sales, today);
+        var speciesOf = new HashMap<Long, List<String>>();
+        for (var pet : people.pets()) {
+            speciesOf.computeIfAbsent(pet.customerId(), _ -> new ArrayList<>())
+                    .add(pet.speciesId());
+        }
+        var campaigns = new ArrayList<Campaign>();
+        for (var index = 0; index < DEFS.size(); index++) {
+            var def = DEFS.get(index);
+            var audience = audienceOf(def.filter());
+            List<Long> recipients = "draft".equals(def.status()) ? List.of()
+                    : recipientsOf(audience, people, balances, speciesOf, last, today);
+            var html = new Text(html(def, "en"), html(def, "pt"), html(def, "it"));
+            campaigns.add(new Campaign(index + 1L, def.title(), html, index + 1L, def.filter(), audience, def.status(), List
+                    .copyOf(recipients)));
+        }
+        return List.copyOf(campaigns);
+    }
+
+    /** Each customer's last day of activity: a visit not cancelled of one of their pets, or a sale to them. */
+    private static Map<Long, Long> lastActivity(SeedPeople.People people, List<SeedSchedule.Visit> visits,
+            List<SeedSales.Sale> sales, long today) {
         var ownerOf = new HashMap<Long, Long>();
         people.pets()
                 .forEach(pet -> ownerOf.put(pet.id(), pet.customerId()));
@@ -126,33 +148,23 @@ final class SeedCampaigns {
                         .toEpochDay(), today);
             }
         }
-        var speciesOf = new HashMap<Long, List<String>>();
-        for (var pet : people.pets()) {
-            speciesOf.computeIfAbsent(pet.customerId(), _ -> new ArrayList<>())
-                    .add(pet.speciesId());
-        }
-        var campaigns = new ArrayList<Campaign>();
-        for (var index = 0; index < DEFS.size(); index++) {
-            var def = DEFS.get(index);
-            var audience = audienceOf(def.filter());
-            var recipients = new ArrayList<Long>();
-            if (!"draft".equals(def.status())) {
-                for (var customer : people.customers()) {
-                    var balance = balances.get(customer.id());
-                    if (audience.includes(customer.unitId(), customer.marketing(), speciesOf.getOrDefault(customer
-                            .id(), List.of()), () -> CustomerSituation.of(balance, last.get(customer.id()), today,
-                                    customer.createdAt()
-                                            .toLocalDate()
-                                            .toEpochDay()))) {
-                        recipients.add(customer.id());
-                    }
-                }
+        return last;
+    }
+
+    /** The customers an audience takes, by id, in the customers' order. */
+    private static List<Long> recipientsOf(CampaignAudience audience, SeedPeople.People people,
+            Map<Long, Integer> balances, Map<Long, List<String>> speciesOf, Map<Long, Long> last, long today) {
+        var recipients = new ArrayList<Long>();
+        for (var customer : people.customers()) {
+            var balance = balances.get(customer.id());
+            if (audience.includes(customer.unitId(), customer.marketing(), speciesOf.getOrDefault(customer.id(), List
+                    .of()), () -> CustomerSituation.of(balance, last.get(customer.id()), today, customer.createdAt()
+                            .toLocalDate()
+                            .toEpochDay()))) {
+                recipients.add(customer.id());
             }
-            var html = new Text(html(def, "en"), html(def, "pt"), html(def, "it"));
-            campaigns.add(new Campaign(index + 1L, def.title(), html, index + 1L, def.filter(), audience, def.status(), List
-                    .copyOf(recipients)));
         }
-        return List.copyOf(campaigns);
+        return recipients;
     }
 
     /**

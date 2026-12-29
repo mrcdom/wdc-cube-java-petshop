@@ -207,20 +207,7 @@ final class SeedPeople {
                     .minusDays(ageDays);
             var size = breed.size();
             var adult = typicalWeight(speciesId, size, breed) * (0.8 + rng.next() * 0.4);
-            var weights = new ArrayList<Weight>();
-            var count = rng.integer(1, 5);
-            for (var i = count - 1; i >= 0; i--) {
-                var back = i * rng.integer(30, 75) + rng.integer(0, 20);
-                if (back > ageDays - 30) {
-                    continue;
-                }
-                var age = ageDays - back;
-                var big = "dog".equals(speciesId) && ("L".equals(size) || "XL".equals(size));
-                var growth = Math.min(1, 0.25 + age / (big ? 540.0 : 365.0));
-                var grams = Math.max(5, Math.round(adult * growth * (0.97 + rng.next() * 0.06) / 10) * 10);
-                weights.add(new Weight(ctx.anchor()
-                        .minusDays(back), (int) grams));
-            }
+            var weights = weights(ctx, rng, speciesId, size, adult, ageDays);
             var name = rng.pick("M".equals(sex) ? names.petNamesM : names.petNamesF);
             var coat = rng.pick(species.coats());
             var neutered = rng.chance(neuteredShare(speciesId));
@@ -239,41 +226,68 @@ final class SeedPeople {
             var breedId = draft.breed()
                     .id();
             var pool = byBreed.computeIfAbsent(breedId, _ -> new ArrayList<>());
-            Long fatherId = null;
-            Long motherId = null;
-            if (("dog".equals(draft.speciesId()) || "cat".equals(draft.speciesId())) && !draft.breed()
-                    .group()
-                    .equals(srdGroup) && rng.chance(0.35)) {
-                var limit = draft.birth()
-                        .minusDays(365);
-                var older = pool.stream()
-                        .filter(p -> !p.birth()
-                                .isAfter(limit)
-                                && !p.birth()
-                                        .isBefore(limit.minusDays(3000)))
-                        .toList();
-                var fathers = older.stream()
-                        .filter(p -> "M".equals(p.sex()))
-                        .toList();
-                var mothers = older.stream()
-                        .filter(p -> "F".equals(p.sex()))
-                        .toList();
-                if (!fathers.isEmpty()) {
-                    fatherId = rng.pick(fathers)
-                            .id();
-                }
-                if (!mothers.isEmpty()) {
-                    motherId = rng.pick(mothers)
-                            .id();
-                }
-            }
+            var parents = parentsOf(draft, pool, srdGroup, rng);
             var pet = new Pet(index + 1L, draft.customerId(), draft.name(), draft.speciesId(), breedId, draft.breed()
-                    .size(), draft.sex(), draft.coat(), draft.birth(), draft.neutered(), draft.weights(), fatherId,
-                    motherId, draft.allergies());
+                    .size(), draft.sex(), draft.coat(), draft.birth(), draft.neutered(), draft.weights(), parents
+                            .fatherId(), parents.motherId(), draft.allergies());
             pool.add(pet);
             pets.add(pet);
         }
         return pets;
+    }
+
+    /** A pet's weighings: up to five, back from the anchor day, growing to its adult weight; none before a month old. */
+    private static List<Weight> weights(SeedContext ctx, SeedRng rng, String speciesId, String size, double adult,
+            long ageDays) {
+        var weights = new ArrayList<Weight>();
+        var count = rng.integer(1, 5);
+        var big = "dog".equals(speciesId) && ("L".equals(size) || "XL".equals(size));
+        for (var i = count - 1; i >= 0; i--) {
+            var back = i * rng.integer(30, 75) + rng.integer(0, 20);
+            if (back <= ageDays - 30) {
+                var growth = Math.min(1, 0.25 + (ageDays - back) / (big ? 540.0 : 365.0));
+                var grams = Math.max(5, Math.round(adult * growth * (0.97 + rng.next() * 0.06) / 10) * 10);
+                weights.add(new Weight(ctx.anchor()
+                        .minusDays(back), (int) grams));
+            }
+        }
+        return weights;
+    }
+
+    private record Parents(Long fatherId, Long motherId) {
+    }
+
+    /**
+     * A purebred dog's or cat's parents, now and then: of the same stock (already made), at least a year older and not
+     * eight more; none when there is no such father or mother.
+     */
+    private static Parents parentsOf(Draft draft, List<Pet> pool, Text srdGroup, SeedRng rng) {
+        if (!("dog".equals(draft.speciesId()) || "cat".equals(draft.speciesId())) || draft.breed()
+                .group()
+                .equals(srdGroup) || !rng.chance(0.35)) {
+            return new Parents(null, null);
+        }
+        var limit = draft.birth()
+                .minusDays(365);
+        var older = pool.stream()
+                .filter(p -> !p.birth()
+                        .isAfter(limit)
+                        && !p.birth()
+                                .isBefore(limit.minusDays(3000)))
+                .toList();
+        var fathers = older.stream()
+                .filter(p -> "M".equals(p.sex()))
+                .toList();
+        var mothers = older.stream()
+                .filter(p -> "F".equals(p.sex()))
+                .toList();
+        var fatherId = fathers.isEmpty() ? null
+                : rng.pick(fathers)
+                        .id();
+        var motherId = mothers.isEmpty() ? null
+                : rng.pick(mothers)
+                        .id();
+        return new Parents(fatherId, motherId);
     }
 
     /** The allergies drawn, as one text per language. */

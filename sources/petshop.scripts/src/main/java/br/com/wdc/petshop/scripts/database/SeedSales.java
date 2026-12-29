@@ -120,168 +120,250 @@ final class SeedSales {
     static Sales generate(SeedContext ctx, List<SeedSchedule.Unit> units, List<SeedSchedule.Staff> users,
             List<SeedPeople.Customer> customers, List<SeedCatalog.Product> products,
             List<SeedSchedule.Service> services, double[] popularity) {
-        var rng = ctx.rng("vendas");
-        var pickProduct = new Sampler(rng, popularity);
-        var sellable = services.stream()
-                .filter(s -> !"boarding".equals(s.category()) && s.prices()[1] > 0)
-                .toList();
-        var customersByUnit = new LinkedHashMap<Long, List<SeedPeople.Customer>>();
-        for (var customer : customers) {
-            customersByUnit.computeIfAbsent(customer.unitId(), _ -> new ArrayList<>())
-                    .add(customer);
-        }
-        var nowMinutes = ctx.now()
-                .getHour() * 60 + ctx.now()
-                        .getMinute();
-        var anchorDay = ctx.anchor()
-                .toEpochDay();
-        var sales = new ArrayList<Sale>();
-        var cash = new ArrayList<CashRegister>();
-
+        var gen = new Generation(ctx, units, users, customers, products, services, popularity);
         for (var day = ctx.first()
-                .toEpochDay(); day <= anchorDay; day++) {
+                .toEpochDay(); day <= gen.anchorDay; day++) {
+            gen.day(day);
+        }
+        var closed = gen.closeRegisters();
+        return new Sales(List.copyOf(gen.sales), List.copyOf(closed), gen.balances());
+    }
+
+    /** One run of the generation: what every step draws from, and the sales and registers made so far. */
+    private static final class Generation {
+
+        final SeedContext ctx;
+
+        final SeedRng rng;
+
+        final List<SeedSchedule.Unit> units;
+
+        final List<SeedSchedule.Staff> users;
+
+        final List<SeedPeople.Customer> customers;
+
+        final List<SeedCatalog.Product> products;
+
+        final Sampler pickProduct;
+
+        final List<SeedSchedule.Service> sellable;
+
+        final Map<Long, List<SeedPeople.Customer>> customersByUnit = new LinkedHashMap<>();
+
+        final int nowMinutes;
+
+        final long anchorDay;
+
+        final List<Sale> sales = new ArrayList<>();
+
+        final List<CashRegister> cash = new ArrayList<>();
+
+        Generation(SeedContext ctx, List<SeedSchedule.Unit> units, List<SeedSchedule.Staff> users,
+                List<SeedPeople.Customer> customers, List<SeedCatalog.Product> products,
+                List<SeedSchedule.Service> services, double[] popularity) {
+            this.ctx = ctx;
+            this.rng = ctx.rng("vendas");
+            this.units = units;
+            this.users = users;
+            this.customers = customers;
+            this.products = products;
+            this.pickProduct = new Sampler(this.rng, popularity);
+            this.sellable = services.stream()
+                    .filter(s -> !"boarding".equals(s.category()) && s.prices()[1] > 0)
+                    .toList();
+            for (var customer : customers) {
+                this.customersByUnit.computeIfAbsent(customer.unitId(), _ -> new ArrayList<>())
+                        .add(customer);
+            }
+            this.nowMinutes = ctx.now()
+                    .getHour() * 60 + ctx.now()
+                            .getMinute();
+            this.anchorDay = ctx.anchor()
+                    .toEpochDay();
+        }
+
+        /** A day's sales in every unit open that day, numbered in the order they happened. */
+        void day(long day) {
             var date = LocalDate.ofEpochDay(day);
-            var today = day == anchorDay;
+            var today = day == this.anchorDay;
             var daySales = new ArrayList<Sale>();
-            for (var unit : units) {
-                var hours = SeedSchedule.openHours(unit, date);
-                if (hours == null) {
-                    continue;
-                }
-                var open = hours.opens();
-                var closeTime = hours.closes();
-                var close = today ? Math.min(closeTime, nowMinutes) : closeTime;
-                var register = new CashRegister(cash.size() + 1L, unit.id(), date, CASH_OPENING, null, null, null);
-                cash.add(register);
-                var span = (closeTime - open) / 600.0;
-                var expected = SALES_PER_DAY * UNIT_FACTOR.get(unit.id()) * span * (close - open) / Math.max(1,
-                        closeTime - open);
-                var count = (int) Math.max(0, Math.round(expected * (0.75 + rng.next() * 0.5)));
-                var team = users.stream()
-                        .filter(u -> (u.profile() == Profile.CASHIER || u.profile() == Profile.RECEPTIONIST || u
-                                .profile() == Profile.MANAGER) && u.unitIds()
-                                        .contains(unit.id()))
-                        .toList();
-                var pool = customersByUnit.get(unit.id());
-                for (var i = 0; i < count; i++) {
-                    var minute = rng.integer(open, Math.max(open, close - 1));
-                    var items = new ArrayList<Item>();
-                    var lines = rng.weighted(LINES);
-                    var discount = rng.chance(0.1) ? rng.pick(List.of(0.05, 0.1)) : 0.0;
-                    for (var j = 0; j < lines; j++) {
-                        if (rng.chance(0.2)) {
-                            var service = rng.pick(sellable);
-                            var size = rng.pick(SIZES);
-                            var price = service.prices()[sizeIndex(size)];
-                            items.add(new Item("service", service.id(), 1, price, (int) Math.round(price * discount)));
-                        } else {
-                            var product = products.get(Math.max(1, pickProduct.next()) - 1);
-                            if (items.stream()
-                                    .anyMatch(item -> "product".equals(item.kind()) && item.refId() == product.id())) {
-                                continue;
-                            }
-                            var quantity = rng.weighted(QUANTITIES);
-                            items.add(new Item("product", product.id(), quantity, product.price(), (int) Math.round(
-                                    product.price() * quantity * discount)));
-                        }
-                    }
-                    if (items.isEmpty()) {
-                        continue;
-                    }
-                    var total = items.stream()
-                            .mapToInt(item -> item.price() * item.quantity() - item.discount())
-                            .sum();
-                    var customer = rng.chance(0.7) ? rng.pick(pool) : null;
-                    var method = rng.weighted(List.of(Map.entry("cash", 18), Map.entry("pix", 32), Map.entry("debit",
-                            20), Map.entry("credit", 25), Map.entry("on_account", customer != null ? 5 : 0)));
-                    var payments = new ArrayList<Payment>();
-                    if (!"on_account".equals(method) && !"cash".equals(method) && total > 6000 && rng.chance(0.08)) {
-                        var part = (int) Math.round(total * (double) rng.integer(20, 60) / 100);
-                        payments.add(new Payment("cash", part, 1));
-                        payments.add(new Payment(method, total - part, 1));
-                    } else {
-                        var installments = "credit".equals(method) && total > 20000 ? rng.integer(1, Math.min(6, total
-                                / 10000)) : 1;
-                        payments.add(new Payment(method, total, installments));
-                    }
-                    var sellerId = rng.pick(team)
-                            .id();
-                    var status = rng.chance(0.02) ? "cancelled" : "paid";
-                    daySales.add(new Sale(0, unit.id(), register.id(), sellerId, customer == null ? null : customer
-                            .id(), status, List.copyOf(items), List.copyOf(payments), total, date.atTime(minute / 60,
-                                    minute % 60)));
-                }
+            for (var unit : this.units) {
+                unitDay(unit, date, today, daySales);
             }
             daySales.sort(Comparator.comparing(Sale::at)
                     .thenComparingLong(Sale::unitId));
             for (var sale : daySales) {
-                sales.add(new Sale(sales.size() + 1L, sale.unitId(), sale.cashId(), sale.sellerId(), sale.customerId(),
-                        sale.status(), sale.items(), sale.payments(), sale.total(), sale.at()));
+                this.sales.add(new Sale(this.sales.size() + 1L, sale.unitId(), sale.cashId(), sale.sellerId(), sale
+                        .customerId(), sale.status(), sale.items(), sale.payments(), sale.total(), sale.at()));
             }
         }
 
-        // the registers: withdrawals when the drawer fills up; the closing, now and then with a difference
-        var cashByRegister = new HashMap<Long, Integer>();
-        for (var sale : sales) {
-            cashByRegister.merge(sale.cashId(), cashOf(sale), Integer::sum);
+        /** A unit's register of the day and its sales, up to now on the anchor day; nothing when it is closed. */
+        private void unitDay(SeedSchedule.Unit unit, LocalDate date, boolean today, List<Sale> daySales) {
+            var hours = SeedSchedule.openHours(unit, date);
+            if (hours == null) {
+                return;
+            }
+            var open = hours.opens();
+            var closeTime = hours.closes();
+            var close = today ? Math.min(closeTime, this.nowMinutes) : closeTime;
+            var register = new CashRegister(this.cash.size() + 1L, unit.id(), date, CASH_OPENING, null, null, null);
+            this.cash.add(register);
+            var span = (closeTime - open) / 600.0;
+            var expected = SALES_PER_DAY * UNIT_FACTOR.get(unit.id()) * span * (close - open) / Math.max(1, closeTime
+                    - open);
+            var count = (int) Math.max(0, Math.round(expected * (0.75 + this.rng.next() * 0.5)));
+            var team = this.users.stream()
+                    .filter(u -> sells(u) && u.unitIds()
+                            .contains(unit.id()))
+                    .toList();
+            var pool = this.customersByUnit.get(unit.id());
+            for (var i = 0; i < count; i++) {
+                var minute = this.rng.integer(open, Math.max(open, close - 1));
+                var sale = sale(unit, register, date.atTime(minute / 60, minute % 60), team, pool);
+                if (sale != null) {
+                    daySales.add(sale);
+                }
+            }
         }
-        var unitsById = new HashMap<Long, SeedSchedule.Unit>();
-        units.forEach(unit -> unitsById.put(unit.id(), unit));
-        var closed = new ArrayList<CashRegister>(cash.size());
-        for (var register : cash) {
+
+        /** A sale at {@code at}; {@code null} when its lines drew nothing. */
+        private Sale sale(SeedSchedule.Unit unit, CashRegister register, LocalDateTime at,
+                List<SeedSchedule.Staff> team, List<SeedPeople.Customer> pool) {
+            var items = items();
+            if (items.isEmpty()) {
+                return null;
+            }
+            var total = items.stream()
+                    .mapToInt(item -> item.price() * item.quantity() - item.discount())
+                    .sum();
+            var customer = this.rng.chance(0.7) ? this.rng.pick(pool) : null;
+            var method = this.rng.weighted(List.of(Map.entry("cash", 18), Map.entry("pix", 32), Map.entry("debit", 20),
+                    Map.entry("credit", 25), Map.entry("on_account", customer != null ? 5 : 0)));
+            var payments = payments(method, total);
+            var sellerId = this.rng.pick(team)
+                    .id();
+            var status = this.rng.chance(0.02) ? "cancelled" : "paid";
+            return new Sale(0, unit.id(), register.id(), sellerId, customer == null ? null : customer.id(), status, List
+                    .copyOf(items), payments, total, at);
+        }
+
+        /** A sale's lines: a service now and then, else a product not on the sale yet; a discount over them all. */
+        private List<Item> items() {
+            var items = new ArrayList<Item>();
+            var lines = this.rng.weighted(LINES);
+            var discount = this.rng.chance(0.1) ? this.rng.pick(List.of(0.05, 0.1)) : 0.0;
+            for (var j = 0; j < lines; j++) {
+                if (this.rng.chance(0.2)) {
+                    var service = this.rng.pick(this.sellable);
+                    var size = this.rng.pick(SIZES);
+                    var price = service.prices()[sizeIndex(size)];
+                    items.add(new Item("service", service.id(), 1, price, (int) Math.round(price * discount)));
+                } else {
+                    var product = this.products.get(Math.max(1, this.pickProduct.next()) - 1);
+                    if (items.stream()
+                            .noneMatch(item -> "product".equals(item.kind()) && item.refId() == product.id())) {
+                        var quantity = this.rng.weighted(QUANTITIES);
+                        items.add(new Item("product", product.id(), quantity, product.price(), (int) Math.round(
+                                product.price() * quantity * discount)));
+                    }
+                }
+            }
+            return items;
+        }
+
+        /** How a sale is paid: by {@code method}, now and then part in cash, a large credit one in installments. */
+        private List<Payment> payments(String method, int total) {
+            if (!"on_account".equals(method) && !"cash".equals(method) && total > 6000 && this.rng.chance(0.08)) {
+                var part = (int) Math.round(total * (double) this.rng.integer(20, 60) / 100);
+                return List.of(new Payment("cash", part, 1), new Payment(method, total - part, 1));
+            }
+            var installments = "credit".equals(method) && total > 20000 ? this.rng.integer(1, Math.min(6, total
+                    / 10000)) : 1;
+            return List.of(new Payment(method, total, installments));
+        }
+
+        /** The registers: withdrawals when the drawer fills up; the closing, now and then with a difference. */
+        List<CashRegister> closeRegisters() {
+            var cashByRegister = new HashMap<Long, Integer>();
+            for (var sale : this.sales) {
+                cashByRegister.merge(sale.cashId(), cashOf(sale), Integer::sum);
+            }
+            var unitsById = new HashMap<Long, SeedSchedule.Unit>();
+            this.units.forEach(unit -> unitsById.put(unit.id(), unit));
+            var closed = new ArrayList<CashRegister>(this.cash.size());
+            for (var register : this.cash) {
+                closed.add(closeRegister(register, cashByRegister.getOrDefault(register.id(), 0), unitsById.get(register
+                        .unitId())));
+            }
+            return closed;
+        }
+
+        /** A register with its movements; closed, unless it is the anchor day's. */
+        private CashRegister closeRegister(CashRegister register, int cashIn, SeedSchedule.Unit unit) {
             var today = register.date()
-                    .equals(ctx.anchor());
-            var cashIn = cashByRegister.getOrDefault(register.id(), 0);
-            var hours = SeedSchedule.openHours(unitsById.get(register.unitId()), register.date());
+                    .equals(this.ctx.anchor());
+            var hours = SeedSchedule.openHours(unit, register.date());
             var movements = new ArrayList<Movement>();
-            if (rng.chance(0.05)) {
+            if (this.rng.chance(0.05)) {
                 movements.add(new Movement("top_up", 5000, at(register.date(), hours.opens() + 30), CHANGE_FUND));
             }
             var drawer = register.opening() + cashIn;
             for (var k = 0; drawer > 60_000 && k < 2; k++) {
                 var amount = (int) (Math.round(drawer * 0.6 / 1000) * 1000);
-                var minute = Math.min(hours.opens() + 240 + k * 120, today ? nowMinutes - 5 : hours.closes() - 10);
+                var minute = Math.min(hours.opens() + 240 + k * 120, today ? this.nowMinutes - 5 : hours.closes() - 10);
                 movements.add(new Movement("withdrawal", amount, at(register.date(), minute), SAFE_DEPOSIT));
                 drawer -= amount;
             }
             if (today) {
-                closed.add(new CashRegister(register.id(), register.unitId(), register.date(), register.opening(), List
-                        .copyOf(movements), null, null));
-                continue;
+                return new CashRegister(register.id(), register.unitId(), register.date(), register.opening(), List
+                        .copyOf(movements), null, null);
             }
             var expected = register.opening() + cashIn;
             for (var movement : movements) {
                 expected += "top_up".equals(movement.kind()) ? movement.amount() : -movement.amount();
             }
-            var difference = rng.chance(0.8) ? 0 : rng.integer(-3000, 1500);
-            closed.add(new CashRegister(register.id(), register.unitId(), register.date(), register.opening(), List
-                    .copyOf(movements), expected + difference, difference));
+            var difference = this.rng.chance(0.8) ? 0 : this.rng.integer(-3000, 1500);
+            return new CashRegister(register.id(), register.unitId(), register.date(), register.opening(), List.copyOf(
+                    movements), expected + difference, difference);
         }
 
-        // the on-account sales of the last 60 days become a debt; some customers have credit
-        var balances = new LinkedHashMap<Long, Integer>();
-        customers.forEach(customer -> balances.put(customer.id(), customer.balance()));
-        for (var sale : sales) {
-            if (!"paid".equals(sale.status()) || sale.customerId() == null || anchorDay - sale.at()
+        /** The on-account sales of the last 60 days become a debt; some customers have credit. */
+        Map<Long, Integer> balances() {
+            var balances = new LinkedHashMap<Long, Integer>();
+            this.customers.forEach(customer -> balances.put(customer.id(), customer.balance()));
+            for (var sale : this.sales) {
+                if (owes(sale)) {
+                    var onAccount = sale.payments()
+                            .stream()
+                            .filter(p -> "on_account".equals(p.method()))
+                            .mapToInt(Payment::amount)
+                            .sum();
+                    if (onAccount != 0) {
+                        balances.merge(sale.customerId(), -onAccount, Integer::sum);
+                    }
+                }
+            }
+            for (var customer : this.customers) {
+                if (balances.get(customer.id()) == 0 && this.rng.chance(0.02)) {
+                    balances.put(customer.id(), this.rng.integer(1, 10) * 1000);
+                }
+            }
+            return balances;
+        }
+
+        /** Whether a sale counts in its customer's balance: paid, by a customer, in the last 60 days. */
+        private boolean owes(Sale sale) {
+            return "paid".equals(sale.status()) && sale.customerId() != null && this.anchorDay - sale.at()
                     .toLocalDate()
-                    .toEpochDay() > 60) {
-                continue;
-            }
-            var onAccount = sale.payments()
-                    .stream()
-                    .filter(p -> "on_account".equals(p.method()))
-                    .mapToInt(Payment::amount)
-                    .sum();
-            if (onAccount != 0) {
-                balances.merge(sale.customerId(), -onAccount, Integer::sum);
-            }
+                    .toEpochDay() <= 60;
         }
-        for (var customer : customers) {
-            if (balances.get(customer.id()) == 0 && rng.chance(0.02)) {
-                balances.put(customer.id(), rng.integer(1, 10) * 1000);
-            }
+
+        /** Whether a user sells at the counter: a cashier, the front desk or a manager. */
+        private static boolean sells(SeedSchedule.Staff user) {
+            return user.profile() == Profile.CASHIER || user.profile() == Profile.RECEPTIONIST || user
+                    .profile() == Profile.MANAGER;
         }
-        return new Sales(List.copyOf(sales), List.copyOf(closed), balances);
     }
 
     // :: Loading

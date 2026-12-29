@@ -17,6 +17,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.UnaryOperator;
 
 import org.jooq.DSLContext;
@@ -205,43 +206,12 @@ final class SeedCatalog {
         for (long id = 1; id <= PRODUCT_COUNT; id++) {
             var category = rng.weighted(leafWeights);
             var leaf = category.leaf();
-            Text name;
-            Text line;
-            var tries = 0;
-            // the brand (a proper name) is the same in every language; in English it comes first
-            do {
-                var noun = rng.pick(leaf.nouns());
-                var brand = rng.pick(brands);
-                line = compose(l -> "en".equals(l) ? brand + " " + noun.en() : of(noun, l) + " " + brand);
-                var variant = rng.pick(leaf.variants());
-                var size = rng.pick(leaf.sizes());
-                var base = line;
-                name = compose(l -> of(base, l) + " " + of(variant, l) + " " + of(size, l));
-            } while (names.contains(name.pt()) && ++tries < 50);
-            if (names.contains(name.pt())) {
-                var repeated = name;
-                var suffix = id;
-                name = compose(l -> of(repeated, l) + " (" + suffix + ")");
-            }
-            names.add(name.pt());
+            var named = nameOf(rng, leaf, brands, names, id);
+            var name = named.name();
+            var line = named.line();
             var price = (int) (Math.round((leaf.priceMin() + (leaf.priceMax() - leaf.priceMin()) * StrictMath.pow(rng
                     .next(), 1.7)) / 100) * 100 - 10);
-            var tags = new ArrayList<String>();
-            for (var tag : leaf.tags()) {
-                if (leaf.tags()
-                        .size() == 1 || rng.chance(0.7)) {
-                    tags.add(tag);
-                }
-            }
-            if (tags.isEmpty()) {
-                tags.add(leaf.tags()
-                        .get(0));
-            }
-            for (var extra : EXTRA_TAGS) {
-                if (rng.chance(extra.getValue())) {
-                    tags.add(extra.getKey());
-                }
-            }
+            var tags = tagsOf(rng, leaf);
             var suppliers = suppliersByRoot.getOrDefault(rootOf(categories, category), allSuppliers);
             var ean = SeedText.randomEan(rng);
             var cost = (int) (Math.round(price * (0.52 + rng.next() * 0.18) / 10) * 10);
@@ -283,16 +253,7 @@ final class SeedCatalog {
             for (long unitId = 1; unitId <= 4; unitId++) {
                 var minimum = (int) Math.max(2, Math.round(3 + popularity[(int) product.id()] * 25 + rng.integer(0,
                         4)));
-                var roll = rng.next();
-                // out of stock, low, or a healthy stock: the draws in the same order as before
-                int quantity;
-                if (roll < 0.03) {
-                    quantity = 0;
-                } else if (roll < 0.11) {
-                    quantity = rng.integer(1, minimum - 1);
-                } else {
-                    quantity = (int) Math.round(minimum * (1.1 + rng.next() * 3.5));
-                }
+                var quantity = quantityOf(rng, minimum);
                 var batch = perishable ? (char) ('A' + rng.integer(0, 25)) + rng.digits(5) : "";
                 LocalDate expires = null;
                 if (perishable) {
@@ -303,6 +264,67 @@ final class SeedCatalog {
             }
         }
         return List.copyOf(levels);
+    }
+
+    private record Named(Text name, Text line) {
+    }
+
+    /**
+     * A product's name, not taken yet (fifty tries, then the id after it), and its line; the brand (a proper name) is
+     * the same in every language, first in English.
+     */
+    private static Named nameOf(SeedRng rng, Leaf leaf, List<String> brands, Set<String> names, long id) {
+        Text name;
+        Text line;
+        var tries = 0;
+        do {
+            var noun = rng.pick(leaf.nouns());
+            var brand = rng.pick(brands);
+            line = compose(l -> "en".equals(l) ? brand + " " + noun.en() : of(noun, l) + " " + brand);
+            var variant = rng.pick(leaf.variants());
+            var size = rng.pick(leaf.sizes());
+            var base = line;
+            name = compose(l -> of(base, l) + " " + of(variant, l) + " " + of(size, l));
+        } while (names.contains(name.pt()) && ++tries < 50);
+        if (names.contains(name.pt())) {
+            var repeated = name;
+            name = compose(l -> of(repeated, l) + " (" + id + ")");
+        }
+        names.add(name.pt());
+        return new Named(name, line);
+    }
+
+    /** A product's tags: most of its leaf's (one at least), now and then an extra one. */
+    private static List<String> tagsOf(SeedRng rng, Leaf leaf) {
+        var tags = new ArrayList<String>();
+        for (var tag : leaf.tags()) {
+            if (leaf.tags()
+                    .size() == 1 || rng.chance(0.7)) {
+                tags.add(tag);
+            }
+        }
+        if (tags.isEmpty()) {
+            tags.add(leaf.tags()
+                    .get(0));
+        }
+        for (var extra : EXTRA_TAGS) {
+            if (rng.chance(extra.getValue())) {
+                tags.add(extra.getKey());
+            }
+        }
+        return tags;
+    }
+
+    /** A stock's quantity: out of stock, low (under the minimum), or a healthy one, the draws in that order. */
+    private static int quantityOf(SeedRng rng, int minimum) {
+        var roll = rng.next();
+        if (roll < 0.03) {
+            return 0;
+        }
+        if (roll < 0.11) {
+            return rng.integer(1, minimum - 1);
+        }
+        return (int) Math.round(minimum * (1.1 + rng.next() * 3.5));
     }
 
     // :: Loading
