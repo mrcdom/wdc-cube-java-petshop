@@ -2,12 +2,15 @@ package br.com.wdc.petshop.api.impl.pet;
 
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
+import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
 import br.com.wdc.petshop.api.pet.MedicalNoteCreate;
 import br.com.wdc.petshop.api.pet.MedicalNoteQuery.MedicalNoteRow;
@@ -46,10 +49,15 @@ public final class MedicalNoteCreateImpl implements ApiImpl<MedicalNoteCreate, M
         }
         var files = FileRecordRepository.BEAN.get();
         var attachments = note.attachmentIds() == null ? List.<Long>of() : note.attachmentIds();
-        for (var id : attachments) {
-            if (id == null || files.count(new FileRecordCriteria().withFileId(id)) == 0) {
-                throw new ApiException(PetStructs.Error.ATTACHMENT_MISSING, Map.of("id", String.valueOf(id)));
-            }
+        // every attachment there, in one query; the first missing one named
+        var asked = attachments.stream()
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
+        if (attachments.contains(null) || !asked.isEmpty() && files.count(new FileRecordCriteria().fileId()
+                .in(asked)) != asked.size()) {
+            throw new ApiException(PetStructs.Error.ATTACHMENT_MISSING, Map.of("id", String.valueOf(missingOf(attachments,
+                    files))));
         }
         var notes = MedicalNoteRepository.BEAN.get()
                 .with(ambient);
@@ -63,5 +71,21 @@ public final class MedicalNoteCreateImpl implements ApiImpl<MedicalNoteCreate, M
                         .toList());
         notes.insert(written);
         return AuxMedicalNoteRows.rowOf(notes.fetchById(written.id(), AuxMedicalNoteRows.projection()));
+    }
+
+    /** The first attachment that is not there, in their order, to name it; {@code null} for a missing key. */
+    private static Long missingOf(List<Long> attachments, FileRecordRepository files) {
+        var there = new HashSet<Long>();
+        files.fetch(new FileRecordCriteria().fileId()
+                .in(attachments.stream()
+                        .filter(Objects::nonNull)
+                        .toList())
+                .withProjection(new FileRecord().withId(
+                        ProjectionValues.INSTANCE.i64)))
+                .forEach(file -> there.add(file.id()));
+        return attachments.stream()
+                .filter(id -> id == null || !there.contains(id))
+                .findFirst()
+                .orElse(null);
     }
 }

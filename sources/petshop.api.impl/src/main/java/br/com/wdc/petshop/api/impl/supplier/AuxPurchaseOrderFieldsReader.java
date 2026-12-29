@@ -1,16 +1,19 @@
 package br.com.wdc.petshop.api.impl.supplier;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
+import br.com.wdc.petshop.api.impl.Blocks;
 import br.com.wdc.petshop.api.supplier.SupplierStructs;
 import br.com.wdc.petshop.api.supplier.SupplierStructs.OrderItemFields;
 import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.product.Product;
+import br.com.wdc.petshop.domain.product.ProductCriteria;
 import br.com.wdc.petshop.domain.product.ProductRepository;
 import br.com.wdc.petshop.domain.purchaseorder.PurchaseOrderItem;
 import br.com.wdc.petshop.domain.supplier.Supplier;
@@ -30,21 +33,31 @@ final class AuxPurchaseOrderFieldsReader {
 
     /** The items an order writes: each of the supplier's products, its cost the product's when none is given. */
     List<PurchaseOrderItem> itemsOf(List<OrderItemFields> items, long supplierId) {
+        var asked = items == null ? List.<OrderItemFields>of() : items;
+        // the products of every item, in one query
+        var pv = ProjectionValues.INSTANCE;
+        var products = new HashMap<Long, Product>();
+        Blocks.ofKeys(asked.stream()
+                .filter(item -> item != null && item.productId() != null)
+                .map(OrderItemFields::productId)
+                .distinct()
+                .toList(), block -> this.products.fetch(new ProductCriteria().productId()
+                        .in(block)
+                        .withProjection(new Product().withId(pv.i64)
+                                .withName(pv.str)
+                                .withCost(pv.i32)
+                                .withSupplier(new Supplier().withId(pv.i64)))))
+                .forEach(product -> products.put(product.id(), product));
         var out = new ArrayList<PurchaseOrderItem>();
-        for (var item : items == null ? List.<OrderItemFields>of() : items) {
-            out.add(itemOf(item, supplierId));
+        for (var item : asked) {
+            out.add(itemOf(item, item == null || item.productId() == null ? null : products.get(item.productId()),
+                    supplierId));
         }
         return List.copyOf(out);
     }
 
-    /** An item: a product of the supplier, 1 to {@value #MAX_QUANTITY} of it, at a cost not negative. */
-    private PurchaseOrderItem itemOf(OrderItemFields item, long supplierId) {
-        var pv = ProjectionValues.INSTANCE;
-        var product = item == null || item.productId() == null ? null
-                : this.products.fetchById(item.productId(), new Product().withId(pv.i64)
-                        .withName(pv.str)
-                        .withCost(pv.i32)
-                        .withSupplier(new Supplier().withId(pv.i64)));
+    /** An item, {@code product} the one it names ({@code null}: none): a product of the supplier, 1 to {@value #MAX_QUANTITY} of it, at a cost not negative. */
+    private static PurchaseOrderItem itemOf(OrderItemFields item, Product product, long supplierId) {
         if (product == null) {
             throw new ApiException(SupplierStructs.Error.PRODUCT_MISSING);
         }

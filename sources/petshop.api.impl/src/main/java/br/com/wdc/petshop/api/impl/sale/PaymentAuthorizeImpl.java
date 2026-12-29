@@ -31,12 +31,12 @@ import br.com.wdc.petshop.domain.customer.Customer;
 import br.com.wdc.petshop.domain.customer.CustomerRepository;
 import br.com.wdc.petshop.domain.sale.PaymentMethod;
 import br.com.wdc.petshop.domain.sale.Sale;
+import br.com.wdc.petshop.domain.sale.SaleItem;
 import br.com.wdc.petshop.domain.sale.SaleItemKind;
 import br.com.wdc.petshop.domain.sale.SalePayment;
 import br.com.wdc.petshop.domain.sale.SaleRepository;
 import br.com.wdc.petshop.domain.sale.SaleStatus;
-import br.com.wdc.petshop.domain.stocklevel.StockLevelKey;
-import br.com.wdc.petshop.domain.stocklevel.StockLevelRepository;
+import br.com.wdc.petshop.domain.stocklevel.StockLevel;
 import br.com.wdc.petshop.domain.stockmovement.StockMovementKind;
 
 /**
@@ -101,8 +101,14 @@ public final class PaymentAuthorizeImpl implements ApiImpl<PaymentAuthorize, Sal
         if (registerId == null) {
             throw new ApiException(SaleStructs.Error.REGISTER_CLOSED);
         }
-        requireStock(sale, unitId, StockLevelRepository.BEAN.get()
-                .with(ambient));
+        // the levels of the sale's products, in one query, to check them
+        var stock = new AuxStockMovement(context);
+        var levels = stock.levelsAt(unitId, sale.items()
+                .stream()
+                .filter(item -> item.kind() == SaleItemKind.PRODUCT)
+                .map(SaleItem::refId)
+                .toList());
+        requireStock(sale, levels);
         var card = payments.stream()
                 .anyMatch(PaymentAuthorizeImpl::byCard);
         awaitIssuer(card, context.progress(action));
@@ -111,9 +117,10 @@ public final class PaymentAuthorizeImpl implements ApiImpl<PaymentAuthorize, Sal
                 .anyMatch(payment -> byCard(payment) && payment.amount() % 100 == 13)) {
             throw new ApiException(SaleStructs.Error.CARD_DECLINED);
         }
+        // each move reads its level again: the issuer's wait lies between the check and the moves
         for (var item : sale.items()) {
             if (item.kind() == SaleItemKind.PRODUCT) {
-                new AuxStockMovement(context).move(item.refId(), unitId, StockMovementKind.OUT, -item.quantity());
+                stock.move(item.refId(), unitId, StockMovementKind.OUT, -item.quantity());
             }
         }
         if (onAccount > 0) {
@@ -173,11 +180,11 @@ public final class PaymentAuthorizeImpl implements ApiImpl<PaymentAuthorize, Sal
                 .withInstallments(installments);
     }
 
-    /** The unit's stock has every product of the sale, as many as it takes. */
-    private static void requireStock(Sale sale, long unitId, StockLevelRepository levels) {
+    /** The unit's stock ({@code levels}, by product) has every product of the sale, as many as it takes. */
+    private static void requireStock(Sale sale, Map<Long, StockLevel> levels) {
         for (var item : sale.items()) {
             if (item.kind() == SaleItemKind.PRODUCT) {
-                var level = levels.fetchById(new StockLevelKey(item.refId(), unitId), null);
+                var level = levels.get(item.refId());
                 var available = level == null ? 0 : level.quantity();
                 if (available < item.quantity()) {
                     throw new ApiException(SaleStructs.Error.STOCK_SHORT, Map.of("item", AuxSaleRows.nameOf(item),

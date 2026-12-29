@@ -1,12 +1,15 @@
 package br.com.wdc.petshop.api.impl.sale;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
+import br.com.wdc.petshop.api.impl.Blocks;
 import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.pet.PetStructs;
 import br.com.wdc.petshop.api.sale.SaleStructs;
@@ -16,10 +19,12 @@ import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.customer.Customer;
 import br.com.wdc.petshop.domain.customer.CustomerRepository;
 import br.com.wdc.petshop.domain.product.Product;
+import br.com.wdc.petshop.domain.product.ProductCriteria;
 import br.com.wdc.petshop.domain.product.ProductRepository;
 import br.com.wdc.petshop.domain.sale.SaleItem;
 import br.com.wdc.petshop.domain.sale.SaleItemKind;
 import br.com.wdc.petshop.domain.service.Service;
+import br.com.wdc.petshop.domain.service.ServiceCriteria;
 import br.com.wdc.petshop.domain.service.ServicePrice;
 import br.com.wdc.petshop.domain.service.ServiceRepository;
 
@@ -62,16 +67,55 @@ final class AuxSaleFieldsReader {
 
     /** The items, at the catalog's price; {@code current}: the draft's, whose services keep their price. */
     List<SaleItem> itemsOf(List<SaleItemInput> items, List<SaleItem> current) {
+        // the products and the services of every item, in one query each
+        var catalog = new Catalog(productsOf(refsOf(items, SaleStructs.SaleItemKind.PRODUCT)), servicesOf(refsOf(items,
+                SaleStructs.SaleItemKind.SERVICE)));
         var out = new ArrayList<SaleItem>();
         for (var index = 0; index < items.size(); index++) {
             var before = current != null && index < current.size() ? current.get(index) : null;
-            out.add(itemOf(items.get(index), before));
+            out.add(itemOf(items.get(index), before, catalog));
         }
         return List.copyOf(out);
     }
 
+    /** The products and the services the items name, by key. */
+    private record Catalog(Map<Long, Product> products, Map<Long, Service> services) {
+    }
+
+    private static List<Long> refsOf(List<SaleItemInput> items, SaleStructs.SaleItemKind kind) {
+        return items.stream()
+                .filter(item -> item != null && item.refId() != null && item.kind() == kind)
+                .map(SaleItemInput::refId)
+                .distinct()
+                .toList();
+    }
+
+    private Map<Long, Product> productsOf(List<Long> ids) {
+        var pv = ProjectionValues.INSTANCE;
+        var found = new HashMap<Long, Product>();
+        Blocks.ofKeys(ids, block -> this.products.fetch(new ProductCriteria().productId()
+                .in(block)
+                .withProjection(new Product().withId(pv.i64)
+                        .withPrice(pv.i32)
+                        .withActive(pv.bool))))
+                .forEach(product -> found.put(product.id(), product));
+        return found;
+    }
+
+    private Map<Long, Service> servicesOf(List<Long> ids) {
+        var pv = ProjectionValues.INSTANCE;
+        var found = new HashMap<Long, Service>();
+        Blocks.ofKeys(ids, block -> this.services.fetch(new ServiceCriteria().serviceId()
+                .in(block)
+                .withProjection(new Service().withId(pv.i64)
+                        .withPrices(pv.singletonList(new ServicePrice().withSize(AnimalSize.M)
+                                .withCents(pv.i32), null)))))
+                .forEach(service -> found.put(service.id(), service));
+        return found;
+    }
+
     /** An item, at the catalog's price; {@code before}: the draft's at its position, {@code null} for none. */
-    private SaleItem itemOf(SaleItemInput item, SaleItem before) {
+    private static SaleItem itemOf(SaleItemInput item, SaleItem before, Catalog catalog) {
         if (item == null || item.refId() == null || item.kind() == null) {
             throw new InvalidRequestException("items: each with its kind and refId");
         }
@@ -81,8 +125,10 @@ final class AuxSaleFieldsReader {
         }
         var kind = Codes.as(SaleItemKind.class, item.kind());
         var price = switch (kind) {
-        case PRODUCT -> productPriceOf(item.refId());
-        case SERVICE -> servicePriceOf(item, before);
+        case PRODUCT -> productPriceOf(catalog.products()
+                .get(item.refId()));
+        case SERVICE -> servicePriceOf(item, before, catalog.services()
+                .get(item.refId()));
         };
         var discount = item.discount() == null ? 0 : item.discount();
         if (discount < 0) {
@@ -98,12 +144,8 @@ final class AuxSaleFieldsReader {
                 .withDiscount(discount);
     }
 
-    /** An active product's price. */
-    private int productPriceOf(long productId) {
-        var pv = ProjectionValues.INSTANCE;
-        var product = this.products.fetchById(productId, new Product().withId(pv.i64)
-                .withPrice(pv.i32)
-                .withActive(pv.bool));
+    /** An active product's price; {@code product}: the one the item names, {@code null} when there is none. */
+    private static int productPriceOf(Product product) {
         if (product == null || !Boolean.TRUE.equals(product.active())) {
             throw new ApiException(SaleStructs.Error.PRODUCT_MISSING);
         }
@@ -111,11 +153,7 @@ final class AuxSaleFieldsReader {
     }
 
     /** A service's price for the size asked; no size asked, the same service at the same position: the price it had. */
-    private int servicePriceOf(SaleItemInput item, SaleItem before) {
-        var pv = ProjectionValues.INSTANCE;
-        var service = this.services.fetchById(item.refId(), new Service().withId(pv.i64)
-                .withPrices(pv.singletonList(new ServicePrice().withSize(AnimalSize.M)
-                        .withCents(pv.i32), null)));
+    private static int servicePriceOf(SaleItemInput item, SaleItem before, Service service) {
         if (service == null) {
             throw new ApiException(SaleStructs.Error.SERVICE_MISSING);
         }

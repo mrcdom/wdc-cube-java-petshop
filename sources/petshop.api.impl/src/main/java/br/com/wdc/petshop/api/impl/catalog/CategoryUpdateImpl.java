@@ -68,9 +68,12 @@ public final class CategoryUpdateImpl implements ApiImpl<CategoryUpdate, List<Ca
                         .withAttributes(List.of())
                         .withRelations(List.of())));
         var projection = projection();
+        // every category as it is now (the new ones included), in one query: the tree is bounded by its nature
+        var current = new HashMap<Long, Category>();
+        repository.fetch(new CategoryCriteria().withProjection(projection))
+                .forEach(category -> current.put(category.id(), category));
         for (var fields : model) {
-            var current = repository.fetchById(fields.id(), projection);
-            repository.update(beanOf(fields), current, projection);
+            repository.update(beanOf(fields), current.get(fields.id()), projection);
         }
         // the ones left out, the deepest first: a child before its parent
         var gone = before.all()

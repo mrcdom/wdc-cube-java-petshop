@@ -2,17 +2,23 @@ package br.com.wdc.petshop.api.impl.stock;
 
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.Map;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
+import br.com.wdc.petshop.api.impl.Blocks;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
 import br.com.wdc.petshop.api.stock.StockStructs;
 import br.com.wdc.petshop.api.stock.StockStructs.LevelRow;
 import br.com.wdc.petshop.domain.product.Product;
 import br.com.wdc.petshop.domain.product.ProductRepository;
 import br.com.wdc.petshop.domain.stocklevel.StockLevel;
+import br.com.wdc.petshop.domain.stocklevel.StockLevelCriteria;
 import br.com.wdc.petshop.domain.stocklevel.StockLevelKey;
 import br.com.wdc.petshop.domain.stocklevel.StockLevelRepository;
 import br.com.wdc.petshop.domain.stockmovement.StockMovement;
@@ -50,9 +56,29 @@ public final class AuxStockMovement {
                 .with(ambient);
     }
 
+    /** The unit's levels of the products, by product, in one query: a product the unit does not stock is not there. */
+    public Map<Long, StockLevel> levelsAt(long unitId, Collection<Long> productIds) {
+        var found = new HashMap<Long, StockLevel>();
+        Blocks.ofKeys(new ArrayList<>(new LinkedHashSet<>(productIds)), block -> this.levels.fetch(
+                new StockLevelCriteria().withUnitId(unitId)
+                        .productId()
+                        .in(block)
+                        .withProjection(this.levels.newProjection())))
+                .forEach(level -> found.put(level.product()
+                        .id(), level));
+        return found;
+    }
+
     /** Moves {@code delta} (positive in, negative out) of the product's stock at the unit; the level's new quantity. */
     public int move(long productId, long unitId, StockMovementKind kind, int delta) {
-        var level = this.levels.fetchById(new StockLevelKey(productId, unitId), null);
+        return move(this.levels.fetchById(new StockLevelKey(productId, unitId), null), productId, unitId, kind, delta);
+    }
+
+    /**
+     * Moves {@code delta} of the product's stock at the unit, from {@code level}, the unit's level of the product the
+     * caller read ({@code null} when it stocks none); the level's new quantity.
+     */
+    public int move(StockLevel level, long productId, long unitId, StockMovementKind kind, int delta) {
         var now = LocalDateTime.now(this.context.clock())
                 .truncatedTo(ChronoUnit.SECONDS);
         this.movements.insert(new StockMovement().withProduct(new Product().withId(productId))

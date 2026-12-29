@@ -128,7 +128,7 @@ public class QueriesTest {
                 .toList();
         assertTrue(stocked.size() >= 10);
         // the same quantities: the inventory reads them all and moves none
-        atMost("inventory of " + stocked.size(), 999, () -> ana.run(new InventoryCreate().withInventory(new Inventory(
+        atMost("inventory of " + stocked.size(), 2, () -> ana.run(new InventoryCreate().withInventory(new Inventory(
                 UNIT, stocked.stream()
                         .map(row -> new Count(row.id(), row.stock()))
                         .toList())))
@@ -141,7 +141,7 @@ public class QueriesTest {
                 .stream()
                 .map(row -> new SaleItemInput(SaleItemKind.PRODUCT, row.id(), 1, null, null))
                 .toList();
-        var total = atMost("sale of 5 items", 999, () -> ana.run(new SaleUpdate().withSaleId(sale.id())
+        var total = atMost("sale of 5 items", 7, () -> ana.run(new SaleUpdate().withSaleId(sale.id())
                 .withChanges(new SaleChanges(null, items, null)))
                 .sale())
                 .sale()
@@ -153,7 +153,7 @@ public class QueriesTest {
                 .isEmpty()) {
             ana.run(new CashRegisterCreate().withRegister(new NewRegister(UNIT, 10_000)));
         }
-        atMost("payment of 5 items", 999, () -> ana.run(new PaymentAuthorize().withSaleId(sale.id())
+        atMost("payment of 5 items", 33, () -> ana.run(new PaymentAuthorize().withSaleId(sale.id())
                 .withPayments(new Payments(List.of(new Payment(PaymentMethod.PIX, total, 1)))))
                 .sale());
 
@@ -164,7 +164,7 @@ public class QueriesTest {
                 .withSize(5))
                 .page()
                 .items();
-        atMost("purchase order of " + ofSupplier.size() + " items", 999, () -> ana.run(new PurchaseOrderCreate()
+        atMost("purchase order of " + ofSupplier.size() + " items", 7, () -> ana.run(new PurchaseOrderCreate()
                 .withSupplierId(supplierId)
                 .withOrder(new NewOrder(UNIT, ofSupplier.stream()
                         .map(row -> new OrderItemFields(row.id(), 6, null))
@@ -173,7 +173,7 @@ public class QueriesTest {
 
         var services = ana.run(new ServiceQuery())
                 .services();
-        atMost("price table of " + services.size() + " services", 999, () -> ana.run(new ServicePriceUpdate()
+        atMost("price table of " + services.size() + " services", 2, () -> ana.run(new ServicePriceUpdate()
                 .withTable(new PriceTable(services.stream()
                         .map(row -> new ServicePrices(row.id(), row.prices()))
                         .toList())))
@@ -181,7 +181,7 @@ public class QueriesTest {
 
         var categories = ana.run(new CategoryQuery())
                 .categories();
-        atMost("category model of " + categories.size(), 999, () -> ana.run(new CategoryUpdate().withModel(
+        atMost("category model of " + categories.size(), 3, () -> ana.run(new CategoryUpdate().withModel(
                 new CategoryModel(categories.stream()
                         .map(row -> new CategoryFields(row.id(), row.parentId(), row.name(), row.attributes(), row
                                 .relations()))

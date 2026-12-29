@@ -78,8 +78,9 @@ final class AuxUserFieldsReader {
                 }
             }
         }
-        if (ids.isEmpty() || ids.stream()
-                .anyMatch(id -> this.units.count(new UnitCriteria().withUnitId(id)) == 0)) {
+        // every unit there, in one query
+        if (ids.isEmpty() || this.units.count(new UnitCriteria().unitId()
+                .in(List.copyOf(ids))) != ids.size()) {
             throw new ApiException(UserStructs.Error.INVALID_UNITS);
         }
         return ids.stream()

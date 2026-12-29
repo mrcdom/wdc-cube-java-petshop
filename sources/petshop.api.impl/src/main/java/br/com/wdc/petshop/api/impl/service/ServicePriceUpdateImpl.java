@@ -1,18 +1,22 @@
 package br.com.wdc.petshop.api.impl.service;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
+import br.com.wdc.petshop.api.impl.Blocks;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
 import br.com.wdc.petshop.api.service.ServicePriceUpdate;
 import br.com.wdc.petshop.api.service.ServiceStructs;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServiceRow;
 import br.com.wdc.petshop.domain.AnimalSize;
 import br.com.wdc.petshop.domain.service.Service;
+import br.com.wdc.petshop.domain.service.ServiceCriteria;
 import br.com.wdc.petshop.domain.service.ServicePrice;
 import br.com.wdc.petshop.domain.service.ServiceRepository;
 
@@ -34,21 +38,44 @@ public final class ServicePriceUpdateImpl implements ApiImpl<ServicePriceUpdate,
                         .withCents(pv.i32), null));
         record Change(Service before, Service after) {
         }
+        // the services as they were, in one query; each entry then checked in its order
+        var before = byId(services, table.stream()
+                .filter(entry -> entry != null && entry.id() != null)
+                .map(ServiceStructs.ServicePrices::id)
+                .toList(), projection);
         var changes = new ArrayList<Change>();
         for (var entry : table) {
-            var before = entry == null || entry.id() == null ? null : services.fetchById(entry.id(), projection);
-            if (before == null) {
+            var was = entry == null || entry.id() == null ? null : before.get(entry.id());
+            if (was == null) {
                 throw new ApiException(ServiceStructs.Error.SERVICE_NOT_FOUND);
             }
-            changes.add(new Change(before, new Service().withId(before.id())
+            changes.add(new Change(was, new Service().withId(was.id())
                     .withPrices(AuxServiceFieldsReader.pricesOf(entry.prices()))));
         }
-        var rows = new ArrayList<ServiceRow>();
         for (var change : changes) {
             services.update(change.after(), change.before(), projection);
-            rows.add(AuxServiceRows.rowOf(new AuxServiceLookup(PetshopAmbients.of(context)).find(change.before()
-                    .id())));
         }
+        // and as they are now, in one query, in the table's order
+        var after = byId(services, changes.stream()
+                .map(change -> change.before()
+                        .id())
+                .toList(), services.newProjection());
+        var rows = changes.stream()
+                .map(change -> AuxServiceRows.rowOf(after.get(change.before()
+                        .id())))
+                .toList();
         return List.copyOf(rows);
+    }
+
+    /** The services of {@code ids}, read with {@code projection}, by key. */
+    private static Map<Long, Service> byId(ServiceRepository services, List<Long> ids, Service projection) {
+        var found = new HashMap<Long, Service>();
+        Blocks.ofKeys(ids.stream()
+                .distinct()
+                .toList(), block -> services.fetch(new ServiceCriteria().serviceId()
+                        .in(block)
+                        .withProjection(projection)))
+                .forEach(service -> found.put(service.id(), service));
+        return found;
     }
 }
