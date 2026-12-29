@@ -62,7 +62,6 @@ public class BreedRepositoryImpl extends AmbientRepositoryImpl implements BreedR
             .build();
     // @formatter:on
 
-    /** No ordering is provisioned: by key. */
     /** How many pets the breed in row {@code t} has. */
     static Field<Integer> petCountOf(EnBreed t) {
         var p = EN_PET.as("breed_count_p");
@@ -71,6 +70,7 @@ public class BreedRepositoryImpl extends AmbientRepositoryImpl implements BreedR
                 .where(p.BREED_ID.eq(t.ID)));
     }
 
+    /** No ordering is provisioned: by key. */
     public static List<SortField<?>> orderingOf(EnBreed t, Object criteria) {
         return List.of(t.ID.asc());
     }

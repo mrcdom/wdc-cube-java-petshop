@@ -54,7 +54,6 @@ public class SpeciesRepositoryImpl extends AmbientRepositoryImpl implements Spec
             .build();
     // @formatter:on
 
-    /** No ordering is provisioned: the order they were made in. */
     /** How many breeds the species in row {@code t} has. */
     static Field<Integer> breedCountOf(EnSpecies t) {
         var b = EN_BREED.as("species_count_b");
@@ -71,6 +70,7 @@ public class SpeciesRepositoryImpl extends AmbientRepositoryImpl implements Spec
                 .where(p.SPECIES_ID.eq(t.ID)));
     }
 
+    /** No ordering is provisioned: the order they were made in. */
     public static List<SortField<?>> orderingOf(EnSpecies t, Object criteria) {
         return List.of(t.POS.asc());
     }

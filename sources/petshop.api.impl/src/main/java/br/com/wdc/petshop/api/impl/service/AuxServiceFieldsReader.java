@@ -50,7 +50,6 @@ final class AuxServiceFieldsReader {
                 .withColor(color);
     }
 
-    /** A price for each of the four sizes, 0 to {@value #MAX_PRICE} cents. */
     /** A service's minutes: 5 to 720. */
     static int minutesOf(Integer minutes) {
         if (minutes == null || minutes < 5 || minutes > 720) {
@@ -59,6 +58,7 @@ final class AuxServiceFieldsReader {
         return minutes;
     }
 
+    /** A price for each of the four sizes, 0 to {@value #MAX_PRICE} cents. */
     static List<ServicePrice> pricesOf(List<SizePrice> prices) {
         var out = new ArrayList<ServicePrice>();
         for (var size : AnimalSize.values()) {

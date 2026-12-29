@@ -36,7 +36,7 @@ final class AuxPurchaseOrderFieldsReader {
         var asked = items == null ? List.<OrderItemFields>of() : items;
         // the products of every item, in one query
         var pv = ProjectionValues.INSTANCE;
-        var products = new HashMap<Long, Product>();
+        var named = new HashMap<Long, Product>();
         Blocks.ofKeys(asked.stream()
                 .filter(item -> item != null && item.productId() != null)
                 .map(OrderItemFields::productId)
@@ -47,10 +47,10 @@ final class AuxPurchaseOrderFieldsReader {
                                 .withName(pv.str)
                                 .withCost(pv.i32)
                                 .withSupplier(new Supplier().withId(pv.i64)))))
-                .forEach(product -> products.put(product.id(), product));
+                .forEach(product -> named.put(product.id(), product));
         var out = new ArrayList<PurchaseOrderItem>();
         for (var item : asked) {
-            out.add(itemOf(item, item == null || item.productId() == null ? null : products.get(item.productId()),
+            out.add(itemOf(item, item == null || item.productId() == null ? null : named.get(item.productId()),
                     supplierId));
         }
         return List.copyOf(out);
