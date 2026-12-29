@@ -2,6 +2,7 @@ package br.com.wdc.petshop.api.impl.pet;
 
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
+import br.com.wdc.petshop.api.file.FileStructs.FileSummary;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
 import br.com.wdc.petshop.api.pet.PetStructs.PetRow;
 import br.com.wdc.petshop.api.pet.PetUpdate;
@@ -21,7 +22,7 @@ public final class PetUpdateImpl implements ApiImpl<PetUpdate, PetRow> {
         var photos = AuxPetRows.rowOf(current)
                 .photos()
                 .stream()
-                .map(photo -> photo.id())
+                .map(FileSummary::id)
                 .toList();
         var changed = new AuxPetFieldsReader(context).read(action.fields(), new Pet().withId(current.id()), photos);
         pets.update(changed, current, projection);

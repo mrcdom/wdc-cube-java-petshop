@@ -17,6 +17,7 @@ import br.com.wdc.petshop.api.supplier.SupplierDelete;
 import br.com.wdc.petshop.api.supplier.SupplierGet;
 import br.com.wdc.petshop.api.supplier.SupplierStructs;
 import br.com.wdc.petshop.api.supplier.SupplierStructs.Contact;
+import br.com.wdc.petshop.api.supplier.SupplierStructs.OrderItemRow;
 import br.com.wdc.petshop.api.supplier.SupplierStructs.OrderRow;
 import br.com.wdc.petshop.api.supplier.SupplierStructs.SupplierFields;
 import br.com.wdc.petshop.api.supplier.SupplierStructs.SupplierRow;
@@ -330,7 +331,7 @@ public class SupplierDetailPresenter extends AbstractCubePresenter<PetshopApplic
                 .filter(order -> Objects.equals(order.supplierId(), this.scope.supplier.get()))
                 .map(order -> new OrderLine(order.id(), order.createdAt(), order.status(), order.items()
                         .stream()
-                        .mapToInt(item -> item.quantity())
+                        .mapToInt(OrderItemRow::quantity)
                         .sum(), order.total()))
                 .toList());
         enable();

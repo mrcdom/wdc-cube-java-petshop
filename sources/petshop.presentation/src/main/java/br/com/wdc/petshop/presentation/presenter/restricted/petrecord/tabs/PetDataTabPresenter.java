@@ -11,6 +11,7 @@ import br.com.wdc.framework.cube.FormChecks;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.petshop.api.customer.CustomerGet;
 import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerRow;
+import br.com.wdc.petshop.api.file.FileStructs.FileSummary;
 import br.com.wdc.petshop.api.pet.BreedQuery;
 import br.com.wdc.petshop.api.pet.BreedQuery.BreedRow;
 import br.com.wdc.petshop.api.pet.PetCreate;
@@ -219,7 +220,7 @@ public class PetDataTabPresenter extends ChildPresenter<PetshopApplication, PetR
                         .run(new PetUpdate().withPetId(row.id())
                                 .withFields(read(row.weights(), row.photos()
                                         .stream()
-                                        .map(photo -> photo.id())
+                                        .map(FileSummary::id)
                                         .toList(), row.mainPhotoId(), row.fatherId(), row.motherId())))
                         .pet();
                 reset();

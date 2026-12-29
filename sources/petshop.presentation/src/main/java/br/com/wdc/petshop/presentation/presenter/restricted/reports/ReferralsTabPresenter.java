@@ -9,6 +9,7 @@ import java.util.List;
 
 import br.com.wdc.framework.commons.function.ThrowingSupplier;
 import br.com.wdc.petshop.api.report.ReferralsGet;
+import br.com.wdc.petshop.api.report.ReferralsGet.Link;
 import br.com.wdc.petshop.api.report.ReferralsGet.ReferralGraph;
 import br.com.wdc.petshop.presentation.presenter.restricted.reports.ReferralsReportScope.ReferralNode;
 import br.com.wdc.petshop.presentation.presenter.restricted.reports.ReferralsReportScope.TopReferrer;
@@ -57,12 +58,12 @@ class ReferralsTabPresenter extends ReportTabPresenter<ReferralsReportScope, Ref
                         .stream()
                         .filter(link -> link.source()
                                 .equals(node.id()))
-                        .map(link -> link.target())
+                        .map(Link::target)
                         .toList()))
                 .toList());
         s.top.set(graph.nodes()
                 .stream()
-                .sorted(Comparator.comparing((ReferralsGet.ReferralNode node) -> node.referrals())
+                .sorted(Comparator.comparing(ReferralsGet.ReferralNode::referrals)
                         .reversed())
                 .limit(TOP)
                 .map(node -> new TopReferrer(node.name(), node.referrals()))
@@ -105,7 +106,7 @@ class ReferralsTabPresenter extends ReportTabPresenter<ReferralsReportScope, Ref
                 groups.add(group);
             }
         }
-        groups.sort(Comparator.comparing((List<Long> group) -> group.size())
+        groups.sort(Comparator.<List<Long>>comparingInt(List::size)
                 .reversed());
         var ids = new HashSet<Long>();
         for (var group : groups) {

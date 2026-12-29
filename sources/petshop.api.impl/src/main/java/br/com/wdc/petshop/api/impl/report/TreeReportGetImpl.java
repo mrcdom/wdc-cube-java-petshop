@@ -32,6 +32,7 @@ import br.com.wdc.petshop.domain.sale.SaleRepository;
 import br.com.wdc.petshop.domain.service.Service;
 import br.com.wdc.petshop.domain.service.ServiceCategory;
 import br.com.wdc.petshop.domain.service.ServiceCriteria;
+import br.com.wdc.petshop.domain.service.ServicePrice;
 import br.com.wdc.petshop.domain.service.ServiceRepository;
 import br.com.wdc.petshop.domain.species.Species;
 import br.com.wdc.petshop.domain.species.SpeciesCriteria;
@@ -93,7 +94,7 @@ public final class TreeReportGetImpl implements ApiImpl<TreeReportGet, ReportNod
         return categoryTree(AuxCategoryTree.read(scope.ambient()), _ -> 0L, categoryId -> byCategory
                 .getOrDefault(categoryId, List.of())
                 .stream()
-                .sorted(Comparator.comparing((Long id) -> revenue.get(id))
+                .sorted(Comparator.comparing(revenue::get)
                         .reversed())
                 .limit(LEAF_PRODUCTS)
                 .map(id -> node("p" + id, ReportNodeKind.PRODUCT, Objects.requireNonNullElse(products.get(id)
@@ -205,7 +206,7 @@ public final class TreeReportGetImpl implements ApiImpl<TreeReportGet, ReportNod
             var cents = service.prices()
                     .stream()
                     .filter(price -> price.size() == line.size())
-                    .mapToLong(price -> price.cents())
+                    .mapToLong(ServicePrice::cents)
                     .sum();
             bySize.computeIfAbsent(service.id(), _ -> new LinkedHashMap<>())
                     .merge(line.size(), line.lines() * cents, Long::sum);

@@ -5,6 +5,7 @@ import java.util.Objects;
 import br.com.wdc.framework.commons.function.ThrowingSupplier;
 import br.com.wdc.petshop.api.report.BasketGet;
 import br.com.wdc.petshop.api.report.BasketGet.BasketGraph;
+import br.com.wdc.petshop.api.report.BasketGet.BasketLink;
 import br.com.wdc.petshop.presentation.presenter.restricted.reports.BasketReportScope.BasketNode;
 
 /** The basket's tab: a product (the best seller, or the one put at the center) and those sold with it. */
@@ -62,13 +63,13 @@ class BasketTabPresenter extends ReportTabPresenter<BasketReportScope, BasketGra
                         .stream()
                         .filter(link -> link.target()
                                 .equals(node.id()))
-                        .mapToLong(link -> link.weight())
+                        .mapToLong(BasketLink::weight)
                         .sum()))
                 .toList());
         this.scope.centerName.set(graph.nodes()
                 .stream()
                 .filter(node -> Boolean.TRUE.equals(node.center()))
-                .map(node -> node.name())
+                .map(BasketGet.BasketNode::name)
                 .findFirst()
                 .orElse(""));
     }

@@ -5,6 +5,7 @@ import java.util.List;
 
 import br.com.wdc.framework.commons.function.ThrowingSupplier;
 import br.com.wdc.petshop.api.report.SalesReportGet;
+import br.com.wdc.petshop.api.report.SalesReportGet.MethodTotal;
 import br.com.wdc.petshop.api.report.SalesReportGet.SalesReport;
 import br.com.wdc.petshop.presentation.presenter.restricted.reports.SalesReportScope.SalesDay;
 import br.com.wdc.petshop.presentation.presenter.restricted.reports.SalesReportScope.Slice;
@@ -76,7 +77,7 @@ class SalesTabPresenter extends ReportTabPresenter<SalesReportScope, SalesReport
                 .toList());
         s.total.set(report.methods()
                 .stream()
-                .mapToLong(method -> method.amount())
+                .mapToLong(MethodTotal::amount)
                 .sum());
         showSellers();
     }

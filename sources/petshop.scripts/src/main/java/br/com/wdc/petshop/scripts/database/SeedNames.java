@@ -3,6 +3,7 @@ package br.com.wdc.petshop.scripts.database;
 import java.util.List;
 
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
 /**
@@ -53,7 +54,7 @@ final class SeedNames {
     static List<String> strings(JsonArray array) {
         return array.asList()
                 .stream()
-                .map(element -> element.getAsString())
+                .map(JsonElement::getAsString)
                 .toList();
     }
 }

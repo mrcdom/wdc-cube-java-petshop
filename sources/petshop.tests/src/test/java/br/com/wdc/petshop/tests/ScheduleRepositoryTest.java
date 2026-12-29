@@ -39,10 +39,12 @@ import br.com.wdc.petshop.domain.unit.UnitRepository;
 import br.com.wdc.petshop.domain.user.User;
 import br.com.wdc.petshop.domain.visit.Visit;
 import br.com.wdc.petshop.domain.visit.VisitCriteria;
+import br.com.wdc.petshop.domain.visit.VisitDayCount;
 import br.com.wdc.petshop.domain.visit.VisitEvent;
 import br.com.wdc.petshop.domain.visit.VisitRepository;
 import br.com.wdc.petshop.domain.visit.VisitService;
 import br.com.wdc.petshop.domain.visit.VisitStatus;
+import br.com.wdc.petshop.domain.visit.VisitedBreed;
 import br.com.wdc.petshop.i18n.PetshopMessages.Language;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
@@ -318,10 +320,10 @@ public class ScheduleRepositoryTest {
         var counts = visits(Language.EN_US).countsByDay(week);
         assertFalse(counts.isEmpty());
         assertEquals(visits(Language.EN_US).count(week), counts.stream()
-                .mapToLong(count -> count.count())
+                .mapToLong(VisitDayCount::count)
                 .sum());
         var days = counts.stream()
-                .map(count -> count.day())
+                .map(VisitDayCount::day)
                 .toList();
         assertEquals("by day", days.stream()
                 .sorted()
@@ -352,7 +354,7 @@ public class ScheduleRepositoryTest {
         var breeds = visits(Language.EN_US).visitedPetsByBreed(new VisitCriteria().withUnitId(3L));
         assertFalse(breeds.isEmpty());
         var pets = breeds.stream()
-                .mapToLong(breed -> breed.pets())
+                .mapToLong(VisitedBreed::pets)
                 .sum();
         assertTrue(pets <= PetRepository.BEAN.get()
                 .with(in(Language.EN_US))

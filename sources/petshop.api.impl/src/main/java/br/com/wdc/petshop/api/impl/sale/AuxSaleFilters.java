@@ -14,6 +14,7 @@ import br.com.wdc.petshop.api.sale.SaleStructs;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleSort;
 import br.com.wdc.petshop.domain.sale.PaymentMethod;
 import br.com.wdc.petshop.domain.sale.SaleCriteria;
+import br.com.wdc.petshop.domain.sale.SaleDayTotals;
 import br.com.wdc.petshop.domain.sale.SaleRepository;
 import br.com.wdc.petshop.domain.sale.SaleStatus;
 
@@ -95,7 +96,7 @@ final class AuxSaleFilters {
         }
         return (int) sales.totalsByDay(paid)
                 .stream()
-                .mapToLong(totals -> totals.total())
+                .mapToLong(SaleDayTotals::total)
                 .sum();
     }
 

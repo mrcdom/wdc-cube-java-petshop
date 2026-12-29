@@ -3,6 +3,7 @@ package br.com.wdc.petshop.presentation.presenter.restricted.settings;
 import java.util.List;
 
 import br.com.wdc.framework.commons.function.ThrowingSupplier;
+import br.com.wdc.petshop.api.profile.ProfileQuery.UnitSummary;
 import br.com.wdc.petshop.api.user.UserQuery;
 import br.com.wdc.petshop.api.user.UserQuery.UserRow;
 import br.com.wdc.petshop.i18n.Messages;
@@ -65,7 +66,7 @@ final class UsersSectionPresenter extends SettingsSectionPresenter<UsersSectionS
                         .stream()
                         .filter(unit -> unit.id()
                                 .equals(unitId))
-                        .map(unit -> unit.name())
+                        .map(UnitSummary::name)
                         .findFirst()
                         .orElse(null);
         return name != null ? name

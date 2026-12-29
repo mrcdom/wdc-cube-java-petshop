@@ -15,6 +15,7 @@ import br.com.wdc.framework.api.Api;
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.commons.locale.ClientLocale;
 import br.com.wdc.framework.cube.AbstractPresenter;
+import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductRow;
 import br.com.wdc.petshop.api.catalog.ProductQuery;
 import br.com.wdc.petshop.api.customer.CepGet;
 import br.com.wdc.petshop.api.customer.CustomerQuery;
@@ -430,10 +431,10 @@ public class ComponentsTest {
         assertEquals(inPortuguese, rows.get(0)
                 .name());
         assertSortedByName(rows.stream()
-                .map(row -> row.name())
+                .map(ProductRow::name)
                 .toList());
         var sizes = rows.stream()
-                .map(row -> row.name())
+                .map(ProductRow::name)
                 .filter(name -> name.startsWith("Ração Filhotes Aqualume Peru "))
                 .toList();
         assertTrue("the weights by their value: " + sizes, sizes.size() < 2 || naturally(sizes.get(0), sizes.get(

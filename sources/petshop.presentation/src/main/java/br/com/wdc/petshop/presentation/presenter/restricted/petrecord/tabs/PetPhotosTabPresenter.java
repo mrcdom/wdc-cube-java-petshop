@@ -7,6 +7,7 @@ import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.cube.ChildPresenter;
 import br.com.wdc.framework.cube.ChosenFile;
 import br.com.wdc.framework.cube.Delivery;
+import br.com.wdc.petshop.api.file.FileStructs.FileSummary;
 import br.com.wdc.petshop.api.pet.PetPhotoCreate;
 import br.com.wdc.petshop.api.pet.PetStructs;
 import br.com.wdc.petshop.api.pet.PetStructs.PetFields;
@@ -133,7 +134,7 @@ public class PetPhotosTabPresenter extends ChildPresenter<PetshopApplication, Pe
     private static List<Long> photoIdsOf(PetRow pet) {
         return pet.photos()
                 .stream()
-                .map(photo -> photo.id())
+                .map(FileSummary::id)
                 .toList();
     }
 }

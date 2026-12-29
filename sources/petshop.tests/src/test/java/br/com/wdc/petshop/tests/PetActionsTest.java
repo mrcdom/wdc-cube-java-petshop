@@ -23,6 +23,7 @@ import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerFields;
 import br.com.wdc.petshop.api.file.FileCreate;
 import br.com.wdc.petshop.api.file.FileGet;
 import br.com.wdc.petshop.api.file.FileStructs;
+import br.com.wdc.petshop.api.file.FileStructs.FileSummary;
 import br.com.wdc.petshop.api.file.FileStructs.NewFile;
 import br.com.wdc.petshop.api.pet.BreedQuery;
 import br.com.wdc.petshop.api.pet.MedicalNoteCreate;
@@ -32,6 +33,8 @@ import br.com.wdc.petshop.api.pet.PedigreeGet;
 import br.com.wdc.petshop.api.pet.PetCreate;
 import br.com.wdc.petshop.api.pet.PetDelete;
 import br.com.wdc.petshop.api.pet.PetFacetsGet;
+import br.com.wdc.petshop.api.pet.PetFacetsGet.SizeCount;
+import br.com.wdc.petshop.api.pet.PetFacetsGet.SpeciesCount;
 import br.com.wdc.petshop.api.pet.PetGet;
 import br.com.wdc.petshop.api.pet.PetImageGet;
 import br.com.wdc.petshop.api.pet.PetPhotoCreate;
@@ -43,9 +46,11 @@ import br.com.wdc.petshop.api.pet.PetStructs.PetRow;
 import br.com.wdc.petshop.api.pet.PetStructs.PetSort;
 import br.com.wdc.petshop.api.pet.PetStructs.Sex;
 import br.com.wdc.petshop.api.pet.PetStructs.VaccineFields;
+import br.com.wdc.petshop.api.pet.PetStructs.VaccineRow;
 import br.com.wdc.petshop.api.pet.PetStructs.Weighing;
 import br.com.wdc.petshop.api.pet.PetUpdate;
 import br.com.wdc.petshop.api.pet.SpeciesQuery;
+import br.com.wdc.petshop.api.pet.SpeciesQuery.SpeciesRow;
 import br.com.wdc.petshop.api.pet.VaccineQuery;
 import br.com.wdc.petshop.api.pet.VaccineReplace;
 import br.com.wdc.petshop.presentation.presenter.account.signin.SignInScope;
@@ -104,7 +109,7 @@ public class PetActionsTest {
         return new PetFields(row.customerId(), row.name(), row.speciesId(), row.breedId(), row.size(), row.sex(), row
                 .coat(), row.birth(), row.neutered(), row.allergies(), row.weights(), row.photos()
                         .stream()
-                        .map(photo -> photo.id())
+                        .map(FileSummary::id)
                         .toList(),
                 row.mainPhotoId(), row.fatherId(), row.motherId());
     }
@@ -177,7 +182,7 @@ public class PetActionsTest {
                 .totalItems(), facets.total());
         assertEquals(List.of(AnimalSize.S, AnimalSize.M, AnimalSize.L, AnimalSize.XL), facets.sizes()
                 .stream()
-                .map(each -> each.size())
+                .map(SizeCount::size)
                 .toList());
         assertEquals("the sizes under the species alone", actions.run(new PetQuery().withSpeciesId("dog")
                 .withSize(1))
@@ -185,7 +190,7 @@ public class PetActionsTest {
                 .totalItems()
                 .intValue(), facets.sizes()
                         .stream()
-                        .mapToInt(each -> each.count())
+                        .mapToInt(SizeCount::count)
                         .sum());
         assertEquals(6, facets.species()
                 .size());
@@ -195,7 +200,7 @@ public class PetActionsTest {
                 .totalItems()
                 .intValue(), facets.species()
                         .stream()
-                        .mapToInt(each -> each.count())
+                        .mapToInt(SpeciesCount::count)
                         .sum());
     }
 
@@ -407,7 +412,7 @@ public class PetActionsTest {
                         new VaccineFields(null, "Raiva", "2025-03-01", "", null))))
                 .vaccines();
         assertEquals("the most recent first", List.of("Raiva", "V10"), first.stream()
-                .map(each -> each.name())
+                .map(VaccineRow::name)
                 .toList());
         var v10 = first.get(1);
         var second = receptionist.run(new VaccineReplace().withPetId(pet.id())
@@ -450,7 +455,7 @@ public class PetActionsTest {
         assertEquals("Carla Menezes", note.vetName());
         assertEquals(List.of("raio-x.png"), note.attachments()
                 .stream()
-                .map(each -> each.name())
+                .map(FileSummary::name)
                 .toList());
         var notes = vet.run(new MedicalNoteQuery().withPetId(2L))
                 .notes();
@@ -488,7 +493,7 @@ public class PetActionsTest {
                 .species();
         assertEquals(6, species.size());
         assertEquals(3600, species.stream()
-                .mapToInt(each -> each.petCount())
+                .mapToInt(SpeciesRow::petCount)
                 .sum());
         var dogs = actions.run(new BreedQuery().withSpeciesId("dog"))
                 .breeds();

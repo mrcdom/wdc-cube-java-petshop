@@ -15,6 +15,7 @@ import br.com.wdc.framework.api.Api;
 import br.com.wdc.framework.api.ApiError;
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.petshop.api.catalog.CatalogStructs;
+import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductLevel;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.StockStatus;
 import br.com.wdc.petshop.api.catalog.CategoryQuery;
 import br.com.wdc.petshop.api.catalog.ProductGet;
@@ -28,6 +29,7 @@ import br.com.wdc.petshop.api.service.ServiceStructs;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServiceCategory;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServiceFields;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServicePrices;
+import br.com.wdc.petshop.api.service.ServiceStructs.ServiceRow;
 import br.com.wdc.petshop.api.service.ServiceStructs.SizePrice;
 import br.com.wdc.petshop.api.service.ServiceUpdate;
 import br.com.wdc.petshop.api.stock.InventoryCreate;
@@ -40,6 +42,7 @@ import br.com.wdc.petshop.api.stock.StockMovementCreate.NewMovement;
 import br.com.wdc.petshop.api.stock.StockMovementQuery;
 import br.com.wdc.petshop.api.stock.StockQuery;
 import br.com.wdc.petshop.api.stock.StockStructs;
+import br.com.wdc.petshop.api.stock.StockStructs.MovementRow;
 import br.com.wdc.petshop.api.stock.StockStructs.StockMovementKind;
 import br.com.wdc.petshop.api.stock.StockStructs.StockRow;
 import br.com.wdc.petshop.presentation.presenter.account.signin.SignInScope;
@@ -105,7 +108,7 @@ public class ServiceStockActionsTest {
                 .categories();
         assertEquals(List.of(ServiceCategory.BATH, ServiceCategory.GROOMING, ServiceCategory.BATH_GROOMING, ServiceCategory.BEAUTY_CARE, ServiceCategory.CONSULTATION, ServiceCategory.VACCINATION,
                 ServiceCategory.BOARDING), categories.stream()
-                        .map(category -> category.id())
+                        .map(ServiceStructs.CategoryRow::id)
                         .toList());
         assertTrue(categories.stream()
                 .allMatch(category -> category.color()
@@ -117,7 +120,7 @@ public class ServiceStockActionsTest {
         var ids = as("bruno").run(new ServiceQuery())
                 .services()
                 .stream()
-                .map(service -> service.id())
+                .map(ServiceRow::id)
                 .toList();
         assertFalse(ids.isEmpty());
         assertEquals("as the TypeScript pet shop lists them: the POS's shortcuts and an appointment's services follow",
@@ -226,7 +229,7 @@ public class ServiceStockActionsTest {
         var children = categories.stream()
                 .filter(category -> root.id()
                         .equals(category.parentId()))
-                .mapToInt(category -> category.productCount())
+                .mapToInt(CatalogStructs.CategoryRow::productCount)
                 .sum();
         assertTrue("a root counts its descendants' products", root.productCount() >= children);
     }
@@ -249,7 +252,7 @@ public class ServiceStockActionsTest {
                         .equals(row.quantity())));
         assertEquals(product.levels()
                 .stream()
-                .mapToInt(level -> level.quantity())
+                .mapToInt(ProductLevel::quantity)
                 .sum(), product.stock()
                         .intValue());
         assertFails(CatalogStructs.Error.PRODUCT_NOT_FOUND, () -> actions.run(new ProductGet().withProductId(
@@ -283,7 +286,7 @@ public class ServiceStockActionsTest {
         // the same second: by key
         assertEquals(Set.of(StockMovementKind.ADJUSTMENT, StockMovementKind.OUT, StockMovementKind.IN), last.subList(0, 3)
                 .stream()
-                .map(movement -> movement.kind())
+                .map(MovementRow::kind)
                 .collect(Collectors.toSet()));
         assertTrue(last.subList(0, 3)
                 .stream()

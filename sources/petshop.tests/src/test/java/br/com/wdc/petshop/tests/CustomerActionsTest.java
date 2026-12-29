@@ -17,6 +17,7 @@ import br.com.wdc.framework.commons.lang.SortTerm;
 import br.com.wdc.petshop.api.customer.CustomerCreate;
 import br.com.wdc.petshop.api.customer.CustomerDelete;
 import br.com.wdc.petshop.api.customer.CustomerFacetsGet;
+import br.com.wdc.petshop.api.customer.CustomerFacetsGet.UnitCount;
 import br.com.wdc.petshop.api.customer.CustomerGet;
 import br.com.wdc.petshop.api.customer.CustomerHistoryGet;
 import br.com.wdc.petshop.api.customer.CustomerQuery;
@@ -161,7 +162,7 @@ public class CustomerActionsTest {
         assertEquals("every unit, by name", List.of("Belo Horizonte", "Campinas", "Curitiba", "São Paulo"),
                 facets.units()
                         .stream()
-                        .map(each -> each.name())
+                        .map(UnitCount::name)
                         .toList());
         var active = actions.run(new CustomerQuery().withSituation(CustomerSituation.ACTIVE)
                 .withSize(1))
@@ -169,7 +170,7 @@ public class CustomerActionsTest {
                 .totalItems();
         assertEquals("the units under the situation alone", active.intValue(), facets.units()
                 .stream()
-                .mapToInt(each -> each.count())
+                .mapToInt(UnitCount::count)
                 .sum());
     }
 

@@ -10,6 +10,7 @@ import java.util.List;
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.cube.ChildPresenter;
 import br.com.wdc.framework.cube.FormChecks;
+import br.com.wdc.petshop.api.file.FileStructs.FileSummary;
 import br.com.wdc.petshop.api.pet.PetStructs;
 import br.com.wdc.petshop.api.pet.PetStructs.PetFields;
 import br.com.wdc.petshop.api.pet.PetStructs.PetRow;
@@ -111,7 +112,7 @@ public class PetWeightTabPresenter extends ChildPresenter<PetshopApplication, Pe
                                     .size(), row.sex(), row.coat(), row.birth(), row.neutered(), row.allergies(),
                                     weights, row.photos()
                                             .stream()
-                                            .map(photo -> photo.id())
+                                            .map(FileSummary::id)
                                             .toList(),
                                     row.mainPhotoId(), row.fatherId(), row.motherId())))
                     .pet();

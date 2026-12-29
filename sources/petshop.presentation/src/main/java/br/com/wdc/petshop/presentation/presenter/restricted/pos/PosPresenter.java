@@ -26,6 +26,7 @@ import br.com.wdc.petshop.api.sale.SaleUpdate.SaleChanges;
 import br.com.wdc.petshop.api.service.ServiceQuery;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServiceCategory;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServiceRow;
+import br.com.wdc.petshop.api.service.ServiceStructs.SizePrice;
 import br.com.wdc.petshop.i18n.Message;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
@@ -587,7 +588,7 @@ public class PosPresenter extends AbstractCubePresenter<PetshopApplication, PosS
         return service.prices()
                 .stream()
                 .filter(price -> price.size() == size)
-                .mapToInt(price -> price.cents())
+                .mapToInt(SizePrice::cents)
                 .findFirst()
                 .orElse(0);
     }

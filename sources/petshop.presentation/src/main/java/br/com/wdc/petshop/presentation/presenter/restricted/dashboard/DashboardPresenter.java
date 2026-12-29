@@ -9,6 +9,7 @@ import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
+import br.com.wdc.framework.cube.PresenterBase;
 import br.com.wdc.framework.cube.Scope;
 import br.com.wdc.petshop.api.report.DashboardGet;
 import br.com.wdc.petshop.api.report.DashboardGet.Dashboard;
@@ -162,7 +163,7 @@ public class DashboardPresenter extends AbstractCubePresenter<PetshopApplication
         }
         var s = this.scope;
         s.cards.set(next.stream()
-                .<Scope>map(card -> card.scope())
+                .<Scope>map(PresenterBase::scope)
                 .toList());
         s.hidden.set(Arrays.stream(DashboardCardKind.values())
                 .filter(id -> !wanted.contains(id))

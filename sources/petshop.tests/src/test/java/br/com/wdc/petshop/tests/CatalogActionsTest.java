@@ -19,6 +19,7 @@ import br.com.wdc.framework.commons.lang.SortTerm;
 import br.com.wdc.petshop.api.catalog.CatalogStructs;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.CategoryFields;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.CategoryRelationKind;
+import br.com.wdc.petshop.api.catalog.CatalogStructs.CategoryRow;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductFields;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductRow;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductSort;
@@ -30,8 +31,11 @@ import br.com.wdc.petshop.api.catalog.CategoryUpdate.CategoryModel;
 import br.com.wdc.petshop.api.catalog.ProductCreate;
 import br.com.wdc.petshop.api.catalog.ProductDelete;
 import br.com.wdc.petshop.api.catalog.ProductFacetsGet;
+import br.com.wdc.petshop.api.catalog.ProductFacetsGet.CategoryCount;
+import br.com.wdc.petshop.api.catalog.ProductFacetsGet.StockCount;
 import br.com.wdc.petshop.api.catalog.ProductGet;
 import br.com.wdc.petshop.api.catalog.ProductImport;
+import br.com.wdc.petshop.api.catalog.ProductImport.ImportError;
 import br.com.wdc.petshop.api.catalog.ProductImport.ImportFile;
 import br.com.wdc.petshop.api.catalog.ProductImport.ImportProgress;
 import br.com.wdc.petshop.api.catalog.ProductQuery;
@@ -96,7 +100,7 @@ public class CatalogActionsTest {
         var categories = actions.run(new CategoryQuery())
                 .categories();
         var parents = categories.stream()
-                .map(category -> category.parentId())
+                .map(CategoryRow::parentId)
                 .collect(Collectors.toSet());
         var leaf = categories.stream()
                 .filter(category -> !parents.contains(category.id()) && category.productCount() > 0
@@ -194,11 +198,11 @@ public class CatalogActionsTest {
                 .totalItems()
                 .intValue(), facets.categories()
                         .stream()
-                        .mapToInt(count -> count.count())
+                        .mapToInt(CategoryCount::count)
                         .sum());
         assertEquals(List.of(StockFilter.values()), facets.stock()
                 .stream()
-                .map(count -> count.status())
+                .map(StockCount::status)
                 .toList());
         var stock = facets.stock();
         assertEquals("ALERT is LOW and OUT_OF_STOCK", stock.get(1)
@@ -334,7 +338,7 @@ public class CatalogActionsTest {
                 .intValue());
         assertEquals(List.of(4, 5, 6), result.errors()
                 .stream()
-                .map(error -> error.line())
+                .map(ImportError::line)
                 .toList());
         assertTrue(result.errors()
                 .get(0)
@@ -379,7 +383,7 @@ public class CatalogActionsTest {
                 .intValue());
         assertEquals("each error at the line its record starts", List.of(4, 5), result.errors()
                 .stream()
-                .map(error -> error.line())
+                .map(ImportError::line)
                 .toList());
         assertTrue(wordings(CatalogStructs.Error.CATEGORY_MISSING).contains(result.errors()
                 .get(0)
@@ -420,7 +424,7 @@ public class CatalogActionsTest {
                 .findFirst()
                 .orElseThrow();
         var newId = before.stream()
-                .mapToLong(row -> row.id())
+                .mapToLong(CategoryRow::id)
                 .max()
                 .orElseThrow() + 1;
         model.add(new CategoryFields(newId, root.id(), "Categoria de teste", List.of("Cor"), List.of(

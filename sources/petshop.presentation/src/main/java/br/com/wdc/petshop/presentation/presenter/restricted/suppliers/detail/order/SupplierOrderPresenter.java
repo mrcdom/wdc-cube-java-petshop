@@ -9,6 +9,7 @@ import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
 import br.com.wdc.framework.cube.ScopeSlot;
+import br.com.wdc.petshop.api.profile.ProfileQuery.UnitSummary;
 import br.com.wdc.petshop.api.supplier.PurchaseOrderCreate;
 import br.com.wdc.petshop.api.supplier.PurchaseOrderCreate.NewOrder;
 import br.com.wdc.petshop.api.supplier.PurchaseOrderQuery;
@@ -93,7 +94,7 @@ public class SupplierOrderPresenter extends AbstractCubePresenter<PetshopApplica
                 : profile.units()
                         .stream()
                         .filter(unit -> Objects.equals(unit.id(), this.unitId))
-                        .map(unit -> unit.name())
+                        .map(UnitSummary::name)
                         .findFirst()
                         .orElse(""));
         var orderId = keys.order();

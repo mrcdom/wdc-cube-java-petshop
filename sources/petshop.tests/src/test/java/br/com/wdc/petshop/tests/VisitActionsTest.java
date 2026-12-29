@@ -30,6 +30,7 @@ import br.com.wdc.petshop.api.visit.VisitStructs;
 import br.com.wdc.petshop.api.visit.VisitStructs.NewVisit;
 import br.com.wdc.petshop.api.visit.VisitStructs.VisitChanges;
 import br.com.wdc.petshop.api.visit.VisitStructs.VisitEventFields;
+import br.com.wdc.petshop.api.visit.VisitStructs.VisitEventRow;
 import br.com.wdc.petshop.api.visit.VisitStructs.VisitRow;
 import br.com.wdc.petshop.api.visit.VisitStructs.VisitStatus;
 import br.com.wdc.petshop.api.visit.VisitUpdate;
@@ -306,7 +307,7 @@ public class VisitActionsTest {
         assertEquals(VisitStatus.IN_PROGRESS, row.status());
         assertEquals(List.of(VisitStatus.SCHEDULED, VisitStatus.SCHEDULED, VisitStatus.CONFIRMED, VisitStatus.IN_PROGRESS), row.events()
                 .stream()
-                .map(event -> event.status())
+                .map(VisitEventRow::status)
                 .toList());
         assertNotNull(row.customerName());
         assertFails(VisitStructs.Error.VISIT_NOT_FOUND, () -> desk.run(new VisitGet().withVisitId(999_999_999L)));

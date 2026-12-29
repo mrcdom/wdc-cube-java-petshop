@@ -15,6 +15,7 @@ import br.com.wdc.petshop.api.cash.CashRegisterQuery;
 import br.com.wdc.petshop.api.cash.CashStructs;
 import br.com.wdc.petshop.api.cash.CashStructs.CashMovementKind;
 import br.com.wdc.petshop.api.cash.CashStructs.CashSummary;
+import br.com.wdc.petshop.api.cash.CashStructs.Movement;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.i18n.TypedNumbers;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
@@ -233,7 +234,7 @@ public class CashPresenter extends AbstractCubePresenter<PetshopApplication, Cas
                 .stream()
                 .filter(movement -> movement.kind()
                         .equals(kind))
-                .mapToInt(movement -> movement.amount())
+                .mapToInt(Movement::amount)
                 .sum();
     }
 

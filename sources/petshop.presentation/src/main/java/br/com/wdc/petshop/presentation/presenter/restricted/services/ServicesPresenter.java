@@ -337,7 +337,7 @@ public class ServicesPresenter extends AbstractCubePresenter<PetshopApplication,
         return service.prices()
                 .stream()
                 .filter(price -> price.size() == size)
-                .map(price -> price.cents())
+                .map(SizePrice::cents)
                 .findFirst()
                 .orElse(0);
     }

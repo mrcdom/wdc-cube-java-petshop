@@ -10,6 +10,7 @@ import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
 import br.com.wdc.petshop.api.file.FileStructs.FileSummary;
 import br.com.wdc.petshop.api.report.DashboardGet.Dashboard;
+import br.com.wdc.petshop.api.report.DashboardGet.TopProduct;
 import br.com.wdc.petshop.presentation.IsoTimes;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.component.periodpicker.Period;
@@ -248,11 +249,11 @@ abstract class DashboardCard<S extends Scope> extends ChildPresenter<PetshopAppl
                     .limit(CLOUD)
                     .toList();
             var max = Math.max(1, top.stream()
-                    .mapToLong(product -> product.quantity())
+                    .mapToLong(TopProduct::quantity)
                     .max()
                     .orElse(1));
             var min = Math.min(max, top.stream()
-                    .mapToLong(product -> product.quantity())
+                    .mapToLong(TopProduct::quantity)
                     .min()
                     .orElse(max));
             // two products of one line (variants): the line does not tell them apart, the name does

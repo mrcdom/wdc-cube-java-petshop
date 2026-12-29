@@ -15,6 +15,7 @@ import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.StockStatus;
+import br.com.wdc.petshop.api.profile.ProfileQuery.UnitSummary;
 import br.com.wdc.petshop.api.stock.StockQuery;
 import br.com.wdc.petshop.api.stock.StockStructs.StockMovementKind;
 import br.com.wdc.petshop.api.stock.StockStructs.StockRow;
@@ -112,7 +113,7 @@ public class StockPresenter extends AbstractCubePresenter<PetshopApplication, St
                 : profile.units()
                         .stream()
                         .filter(unit -> Objects.equals(unit.id(), unitId))
-                        .map(unit -> unit.name())
+                        .map(UnitSummary::name)
                         .findFirst()
                         .orElse("");
     }

@@ -14,12 +14,14 @@ import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.petshop.api.report.BasketGet;
 import br.com.wdc.petshop.api.report.DashboardGet;
 import br.com.wdc.petshop.api.report.ReferralsGet;
+import br.com.wdc.petshop.api.report.ReferralsGet.ReferralNode;
 import br.com.wdc.petshop.api.report.ReportStructs;
 import br.com.wdc.petshop.api.report.ReportStructs.ReportNode;
 import br.com.wdc.petshop.api.report.ReportStructs.ReportNodeKind;
 import br.com.wdc.petshop.api.report.ReportStructs.ReportPeriod;
 import br.com.wdc.petshop.api.report.ReportStructs.ReportTree;
 import br.com.wdc.petshop.api.report.SalesReportGet;
+import br.com.wdc.petshop.api.report.SalesReportGet.SellerTotal;
 import br.com.wdc.petshop.api.report.StateReportGet;
 import br.com.wdc.petshop.api.report.TreeReportGet;
 import br.com.wdc.petshop.api.report.VisitWeeksGet;
@@ -89,7 +91,7 @@ public class ReportActionsTest {
         assertTrue(byDays > 0);
         assertEquals("the sellers sum the same sales", byDays, report.sellers()
                 .stream()
-                .mapToLong(seller -> seller.amount())
+                .mapToLong(SellerTotal::amount)
                 .sum());
         for (var i = 1; i < report.sellers()
                 .size(); i++) {
@@ -109,7 +111,7 @@ public class ReportActionsTest {
                 .size());
         assertTrue(unit.sellers()
                 .stream()
-                .mapToLong(seller -> seller.amount())
+                .mapToLong(SellerTotal::amount)
                 .sum() < byDays);
         assertFails(ReportStructs.Error.UNIT_NOT_YOURS, () -> as("bruno").run(new SalesReportGet().withUnitId(2L)));
     }
@@ -173,7 +175,7 @@ public class ReportActionsTest {
                 .isEmpty());
         var ids = graph.nodes()
                 .stream()
-                .map(node -> node.id())
+                .map(ReferralNode::id)
                 .toList();
         assertTrue(graph.links()
                 .stream()
@@ -181,7 +183,7 @@ public class ReportActionsTest {
         assertEquals(graph.links()
                 .size(), graph.nodes()
                         .stream()
-                        .mapToLong(node -> node.referrals())
+                        .mapToLong(ReferralNode::referrals)
                         .sum());
 
         var basket = manager.run(new BasketGet())

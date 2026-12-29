@@ -24,6 +24,8 @@ import br.com.wdc.petshop.api.cash.CashRegisterQuery;
 import br.com.wdc.petshop.api.cash.CashStructs;
 import br.com.wdc.petshop.api.cash.CashStructs.CashMovementKind;
 import br.com.wdc.petshop.api.cash.CashStructs.CashSummary;
+import br.com.wdc.petshop.api.cash.CashStructs.MethodTotal;
+import br.com.wdc.petshop.api.cash.CashStructs.Movement;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductRow;
 import br.com.wdc.petshop.api.catalog.ProductQuery;
 import br.com.wdc.petshop.api.customer.CustomerQuery;
@@ -46,6 +48,7 @@ import br.com.wdc.petshop.api.sale.SaleUpdate.SaleChanges;
 import br.com.wdc.petshop.api.service.ServiceQuery;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServiceCategory;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServiceRow;
+import br.com.wdc.petshop.api.service.ServiceStructs.SizePrice;
 import br.com.wdc.petshop.domain.customer.CustomerRepository;
 import br.com.wdc.petshop.domain.stocklevel.StockLevelKey;
 import br.com.wdc.petshop.domain.stocklevel.StockLevelRepository;
@@ -158,7 +161,7 @@ public class PosCashActionsTest {
         assertTrue(services.stream()
                 .allMatch(service -> service.prices()
                         .stream()
-                        .map(price -> price.size())
+                        .map(SizePrice::size)
                         .toList()
                         .equals(List.of(AnimalSize.S, AnimalSize.M, AnimalSize.L, AnimalSize.XL))));
     }
@@ -254,7 +257,7 @@ public class PosCashActionsTest {
         assertEquals(List.of(CashMovementKind.TOP_UP, CashMovementKind.WITHDRAWAL), register.movements()
                 .subList(movements, movements + 2)
                 .stream()
-                .map(movement -> movement.kind())
+                .map(Movement::kind)
                 .toList());
         assertEquals("troco extra", register.movements()
                 .get(movements)
@@ -288,7 +291,7 @@ public class PosCashActionsTest {
         return register.byMethod()
                 .stream()
                 .filter(total -> total.method() == method)
-                .mapToInt(total -> total.amount())
+                .mapToInt(MethodTotal::amount)
                 .sum();
     }
 

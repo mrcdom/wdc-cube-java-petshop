@@ -22,6 +22,7 @@ import br.com.wdc.petshop.api.service.ServiceQuery;
 import br.com.wdc.petshop.api.service.ServiceStructs.CategoryRow;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServiceCategory;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServiceRow;
+import br.com.wdc.petshop.api.service.ServiceStructs.SizePrice;
 import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import br.com.wdc.petshop.api.visit.FreeSlotQuery;
 import br.com.wdc.petshop.api.visit.FreeSlotQuery.FreeSlot;
@@ -394,7 +395,7 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
                         .minutes(), service.prices()
                                 .stream()
                                 .filter(price -> size.equals(price.size()))
-                                .map(price -> price.cents())
+                                .map(SizePrice::cents)
                                 .findFirst()
                                 .orElse(0)))
                 .toList());

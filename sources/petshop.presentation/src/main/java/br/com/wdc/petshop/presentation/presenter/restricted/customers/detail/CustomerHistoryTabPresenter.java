@@ -9,6 +9,7 @@ import br.com.wdc.framework.cube.ChildPresenter;
 import br.com.wdc.framework.cube.Delivery;
 import br.com.wdc.petshop.api.customer.CustomerHistoryGet;
 import br.com.wdc.petshop.api.customer.CustomerHistoryGet.CustomerHistory;
+import br.com.wdc.petshop.api.customer.CustomerHistoryGet.HistorySale;
 import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerRow;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleStatus;
 import br.com.wdc.petshop.api.visit.VisitStructs.VisitStatus;
@@ -70,7 +71,7 @@ public class CustomerHistoryTabPresenter
         s.spent.set(history.sales()
                 .stream()
                 .filter(sale -> sale.status() == SaleStatus.PAID)
-                .mapToInt(sale -> sale.total())
+                .mapToInt(HistorySale::total)
                 .sum());
         var now = LocalDateTime.now(this.app.clock());
         var done = history.visits()

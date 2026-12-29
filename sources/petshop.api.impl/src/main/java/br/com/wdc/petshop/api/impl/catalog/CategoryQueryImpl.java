@@ -4,12 +4,13 @@ import java.util.List;
 
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
+import br.com.wdc.petshop.api.catalog.CatalogStructs;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.CategoryRow;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.Relation;
-import br.com.wdc.petshop.api.catalog.CatalogStructs;
 import br.com.wdc.petshop.api.catalog.CategoryQuery;
 import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
+import br.com.wdc.petshop.domain.category.CategoryAttribute;
 
 /** The categories of products, for any member of the staff, each with its products and its descendants'. */
 public final class CategoryQueryImpl implements ApiImpl<CategoryQuery, List<CategoryRow>> {
@@ -26,7 +27,7 @@ public final class CategoryQueryImpl implements ApiImpl<CategoryQuery, List<Cate
                         category.attributes() == null ? List.of()
                                 : category.attributes()
                                         .stream()
-                                        .map(attribute -> attribute.name())
+                                        .map(CategoryAttribute::name)
                                         .toList(),
                         category.relations() == null ? List.of()
                                 : category.relations()

@@ -21,6 +21,7 @@ import br.com.wdc.petshop.api.sale.SaleGet;
 import br.com.wdc.petshop.api.sale.SaleQuery;
 import br.com.wdc.petshop.api.sale.SaleReceiptGet;
 import br.com.wdc.petshop.api.sale.SaleStructs;
+import br.com.wdc.petshop.api.sale.SaleStructs.Payment;
 import br.com.wdc.petshop.api.sale.SaleStructs.PaymentMethod;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleItemKind;
 import br.com.wdc.petshop.api.sale.SaleStructs.SalePeriod;
@@ -40,8 +41,10 @@ import br.com.wdc.petshop.api.supplier.SupplierQuery;
 import br.com.wdc.petshop.api.supplier.SupplierStructs;
 import br.com.wdc.petshop.api.supplier.SupplierStructs.Contact;
 import br.com.wdc.petshop.api.supplier.SupplierStructs.OrderItemFields;
+import br.com.wdc.petshop.api.supplier.SupplierStructs.OrderItemRow;
 import br.com.wdc.petshop.api.supplier.SupplierStructs.PurchaseOrderStatus;
 import br.com.wdc.petshop.api.supplier.SupplierStructs.SupplierFields;
+import br.com.wdc.petshop.api.supplier.SupplierStructs.SupplierRow;
 import br.com.wdc.petshop.api.supplier.SupplierStructs.SupplierSort;
 import br.com.wdc.petshop.api.supplier.SupplierUpdate;
 import br.com.wdc.petshop.api.user.UserQuery;
@@ -115,7 +118,7 @@ public class SupplierSaleActionsTest {
         assertTrue(all.totalItems() > 5);
         var names = all.items()
                 .stream()
-                .map(row -> row.name())
+                .map(SupplierRow::name)
                 .toList();
         var collator = java.text.Collator.getInstance(java.util.Locale.forLanguageTag("pt-BR"));
         collator.setStrength(java.text.Collator.PRIMARY);
@@ -140,7 +143,7 @@ public class SupplierSaleActionsTest {
                 .page()
                 .items();
         assertEquals(List.of(first.id()), found.stream()
-                .map(row -> row.id())
+                .map(SupplierRow::id)
                 .toList());
         assertEquals(first, actions.run(new SupplierGet().withSupplierId(first.id()))
                 .supplier());
@@ -236,7 +239,7 @@ public class SupplierSaleActionsTest {
                 .order();
         assertEquals(List.of(1L, 10L), edited.items()
                 .stream()
-                .map(item -> item.productId())
+                .map(OrderItemRow::productId)
                 .toList());
         assertEquals(4 * 300 + 2 * 7250, edited.total()
                 .intValue());
@@ -396,7 +399,7 @@ public class SupplierSaleActionsTest {
         var credit = onAccount.payments()
                 .stream()
                 .filter(payment -> payment.method() == PaymentMethod.ON_ACCOUNT)
-                .mapToInt(payment -> payment.amount())
+                .mapToInt(Payment::amount)
                 .sum();
         var customers = CustomerRepository.BEAN.get();
         var balance = customers.fetchById(onAccount.customerId(), null)

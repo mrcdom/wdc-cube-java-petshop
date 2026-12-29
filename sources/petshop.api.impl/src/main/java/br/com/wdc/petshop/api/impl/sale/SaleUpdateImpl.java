@@ -19,6 +19,7 @@ import br.com.wdc.petshop.domain.sale.PaymentMethod;
 import br.com.wdc.petshop.domain.sale.Sale;
 import br.com.wdc.petshop.domain.sale.SaleItem;
 import br.com.wdc.petshop.domain.sale.SaleItemKind;
+import br.com.wdc.petshop.domain.sale.SalePayment;
 import br.com.wdc.petshop.domain.sale.SaleRepository;
 import br.com.wdc.petshop.domain.sale.SaleStatus;
 import br.com.wdc.petshop.domain.stockmovement.StockMovementKind;
@@ -99,7 +100,7 @@ public final class SaleUpdateImpl implements ApiImpl<SaleUpdate, SaleDetail> {
             var onAccount = sale.payments()
                     .stream()
                     .filter(payment -> payment.method() == PaymentMethod.ON_ACCOUNT)
-                    .mapToInt(payment -> payment.amount())
+                    .mapToInt(SalePayment::amount)
                     .sum();
             if (onAccount > 0 && sale.customer() != null && sale.customer()
                     .id() != null) {
