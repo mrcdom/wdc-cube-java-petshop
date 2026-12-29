@@ -178,6 +178,11 @@ curl localhost:8080/health/ready
 - **Who a place talks to** (in its keys, attributes of the intent): `shell()` is the store's shell, which a section
   asks to enter and reads the unit from (`RestrictedKeys`); `owner()` is the section a dialog serves, which it reads
   from and tells of a change (`ScheduleKeys`, `SalesKeys`, …), as `ChildPresenter.owner` in the framework.
+  A presenter reads and writes the intent through one keys, its own place's (`var keys = new XxxKeys(this.app,
+  intent)`): a place's keys extend its parent's, so they hold every parameter and attribute of the path, wherever it
+  is declared (`keys.owner()`, never `new ProductListKeys(this.app, intent).owner()`). A keys of another place stands
+  for that place (its `flip`, its address), and naming the class that declares an attribute ties the caller to where
+  it is declared today.
 - **Events** (framework ADR 0045): a scope's event is bound to the presenter's method of its name,
   `scope.onXxx.bind(this::onXxx)`, never to a lambda or to a method named otherwise (a retry that reloads is
   `onRetry() { reload(); }`). A row's event, which names no row, hands its row to that method:
