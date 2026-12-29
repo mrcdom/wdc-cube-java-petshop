@@ -65,7 +65,7 @@ public final class BackendServer {
      * Starts a server on {@code port}, over the work directory already loaded into {@link PetshopConfig}
      * ({@link PetshopConfig.Internals#load}). What it opened is closed again when the start fails.
      */
-    public static BackendServer start(int port) throws Exception {
+    public static BackendServer start(int port) throws SQLException {
         var server = new BackendServer();
         var started = false;
         try {

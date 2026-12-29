@@ -247,6 +247,24 @@ final class SeedSchedule {
                     + "<p><strong>" + label("conduct", language) + ":</strong> " + conduct + "</p>";
         }
 
+        private static String label(String key, String language) {
+            var text = NOTE_LABELS.get(key);
+            return switch (language) {
+            case "pt" -> text.pt();
+            case "it" -> text.it();
+            default -> text.en();
+            };
+        }
+
+        /** One decimal, as JavaScript's {@code toFixed(1)}; a decimal comma in Portuguese and Italian. */
+        // the double's exact value, as toFixed rounds it (0.15 is 0.1): BigDecimal.valueOf would round its shortest text
+        @SuppressWarnings("java:S2111")
+        private static String number(String language, double value) {
+            var text = new BigDecimal(value).setScale(1, RoundingMode.HALF_UP)
+                    .toPlainString();
+            return "en".equals(language) ? text : text.replace('.', ',');
+        }
+
         final SeedRng rng;
 
         final List<Staff> users;
@@ -569,22 +587,4 @@ final class SeedSchedule {
             "weight", new Text("weight", "weight", "weight"),
             "mucosa", new Text("mucous membranes pink", "mucosas normocoradas", "mucose rosee"),
             "conduct", new Text("Plan", "Conduta", "Terapia"));
-
-    private static String label(String key, String language) {
-        var text = NOTE_LABELS.get(key);
-        return switch (language) {
-        case "pt" -> text.pt();
-        case "it" -> text.it();
-        default -> text.en();
-        };
-    }
-
-    /** One decimal, as JavaScript's {@code toFixed(1)}; a decimal comma in Portuguese and Italian. */
-    // the double's exact value, as toFixed rounds it (0.15 is 0.1): BigDecimal.valueOf would round its shortest text
-    @SuppressWarnings("java:S2111")
-    private static String number(String language, double value) {
-        var text = new BigDecimal(value).setScale(1, RoundingMode.HALF_UP)
-                .toPlainString();
-        return "en".equals(language) ? text : text.replace('.', ',');
-    }
 }

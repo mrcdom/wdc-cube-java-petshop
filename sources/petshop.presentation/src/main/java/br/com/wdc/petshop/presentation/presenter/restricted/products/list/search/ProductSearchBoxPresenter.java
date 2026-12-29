@@ -84,12 +84,12 @@ public class ProductSearchBoxPresenter
     }
 
     /** Enter, the button: the words typed (none: no search). */
-    private void onSearch(String typed) throws Exception {
+    private void onSearch(String typed) {
         close();
         this.onApply.apply(TypedText.search(typed), null, null);
     }
 
-    private void onPick(String id) throws Exception {
+    private void onPick(String id) {
         var chosen = this.scope.suggestions.get()
                 .stream()
                 .filter(each -> each.id.equals(id))
