@@ -37,10 +37,7 @@ final class AuxServiceFieldsReader {
         if (name.isEmpty() || name.length() > 60) {
             throw new ApiException(ServiceStructs.Error.INVALID_NAME);
         }
-        var minutes = fields.minutes();
-        if (minutes == null || minutes < 5 || minutes > 720) {
-            throw new ApiException(ServiceStructs.Error.INVALID_MINUTES);
-        }
+        var minutes = minutesOf(fields.minutes());
         var color = fields.color() == null || fields.color()
                 .isEmpty() ? category.color() : fields.color();
         if (!color.matches("#[0-9a-fA-F]{6}")) {
@@ -54,6 +51,14 @@ final class AuxServiceFieldsReader {
     }
 
     /** A price for each of the four sizes, 0 to {@value #MAX_PRICE} cents. */
+    /** A service's minutes: 5 to 720. */
+    static int minutesOf(Integer minutes) {
+        if (minutes == null || minutes < 5 || minutes > 720) {
+            throw new ApiException(ServiceStructs.Error.INVALID_MINUTES);
+        }
+        return minutes;
+    }
+
     static List<ServicePrice> pricesOf(List<SizePrice> prices) {
         var out = new ArrayList<ServicePrice>();
         for (var size : AnimalSize.values()) {

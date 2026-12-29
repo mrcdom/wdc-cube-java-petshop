@@ -18,11 +18,9 @@ import br.com.wdc.petshop.api.service.ServicePriceUpdate.PriceTable;
 import br.com.wdc.petshop.api.service.ServiceQuery;
 import br.com.wdc.petshop.api.service.ServiceStructs.CategoryRow;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServiceCategory;
-import br.com.wdc.petshop.api.service.ServiceStructs.ServiceFields;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServicePrices;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServiceRow;
 import br.com.wdc.petshop.api.service.ServiceStructs.SizePrice;
-import br.com.wdc.petshop.api.service.ServiceUpdate;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.i18n.TypedNumbers;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
@@ -232,23 +230,15 @@ public class ServicesPresenter extends AbstractCubePresenter<PetshopApplication,
         var actions = this.app.actions();
         var table = new ArrayList<ServicePrices>();
         try {
+            // every service edited in one action: its prices (the edited ones, or what they are) and its minutes
             for (var entry : this.edits.entrySet()) {
                 var service = serviceOf(entry.getKey());
-                if (service == null) {
-                    continue;
-                }
-                var edit = entry.getValue();
-                if (edit.minutes() != null) {
-                    actions.run(new ServiceUpdate().withServiceId(service.id())
-                            .withFields(new ServiceFields(service.category(), service.name(), edit.minutes(), service
-                                    .prices(), service.color())));
-                }
-                if (!edit.prices()
-                        .isEmpty()) {
+                if (service != null) {
+                    var edit = entry.getValue();
                     table.add(new ServicePrices(service.id(), SIZES.stream()
                             .map(size -> new SizePrice(size, edit.prices()
                                     .getOrDefault(size, priceOf(service, size))))
-                            .toList()));
+                            .toList(), edit.minutes()));
                 }
             }
             if (!table.isEmpty()) {

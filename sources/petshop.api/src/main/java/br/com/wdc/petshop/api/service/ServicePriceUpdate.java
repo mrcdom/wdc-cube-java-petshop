@@ -19,7 +19,10 @@ import br.com.wdc.petshop.api.service.ServiceStructs.ServiceRow;
 import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import io.swagger.v3.oas.annotations.media.Schema;
 
-/** Saves the price table (profile MANAGER): each service's prices for the four sizes, at once. */
+/**
+ * Saves the services' table (profile MANAGER): each service's prices for the four sizes and, when given, its minutes,
+ * at once.
+ */
 public final class ServicePriceUpdate implements ApiAction<ServicePriceUpdate.Outcome> {
 
     /** Who may carry it out. */
@@ -85,7 +88,8 @@ public final class ServicePriceUpdate implements ApiAction<ServicePriceUpdate.Ou
                     ActionAnswer.listOf(ServiceRow.CODEC, ServiceRow.class),
                     Api.Error.FORBIDDEN,
                     ServiceStructs.Error.SERVICE_NOT_FOUND,
-                    ServiceStructs.Error.INVALID_PRICES);
+                    ServiceStructs.Error.INVALID_PRICES,
+                    ServiceStructs.Error.INVALID_MINUTES);
         }
 
         @Override

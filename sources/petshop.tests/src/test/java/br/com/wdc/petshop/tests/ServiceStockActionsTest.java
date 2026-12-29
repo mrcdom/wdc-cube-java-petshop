@@ -160,10 +160,22 @@ public class ServiceStockActionsTest {
         assertEquals("#123abc", changed.color());
 
         var saved = manager.run(new ServicePriceUpdate().withTable(new PriceTable(List.of(new ServicePrices(created
-                .id(), prices(100, 200, 300, 400))))))
+                .id(), prices(100, 200, 300, 400), null)))))
                 .services();
         assertEquals(prices(100, 200, 300, 400), saved.get(0)
                 .prices());
+        assertEquals("no minutes given: the same", 60, saved.get(0)
+                .minutes()
+                .intValue());
+        // the table saves the minutes too, when a line gives them
+        var timed = manager.run(new ServicePriceUpdate().withTable(new PriceTable(List.of(new ServicePrices(created
+                .id(), prices(100, 200, 300, 400), 75)))))
+                .services();
+        assertEquals(75, timed.get(0)
+                .minutes()
+                .intValue());
+        assertFails(ServiceStructs.Error.INVALID_MINUTES, () -> manager.run(new ServicePriceUpdate().withTable(
+                new PriceTable(List.of(new ServicePrices(created.id(), prices(100, 200, 300, 400), 4))))));
 
         assertFails(ServiceStructs.Error.INVALID_NAME, () -> manager.run(new ServiceCreate().withFields(
                 new ServiceFields(ServiceCategory.BATH, " ", 45, prices(1, 2, 3, 4), null))));
@@ -178,8 +190,8 @@ public class ServiceStockActionsTest {
         assertFails(ServiceStructs.Error.INVALID_COLOR, () -> manager.run(new ServiceCreate().withFields(
                 new ServiceFields(ServiceCategory.BATH, "X", 45, prices(1, 2, 3, 4), "red"))));
         assertFails(ServiceStructs.Error.SERVICE_NOT_FOUND, () -> manager.run(new ServicePriceUpdate().withTable(
-                new PriceTable(List.of(new ServicePrices(created.id(), prices(9, 9, 9, 9)), new ServicePrices(
-                        999_999L, prices(1, 2, 3, 4)))))));
+                new PriceTable(List.of(new ServicePrices(created.id(), prices(9, 9, 9, 9), null), new ServicePrices(
+                        999_999L, prices(1, 2, 3, 4), null))))));
         assertEquals("nothing written when one fails", prices(100, 200, 300, 400), manager.run(new ServiceQuery()
                 .withCategory(ServiceCategory.GROOMING))
                 .services()

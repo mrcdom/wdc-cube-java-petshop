@@ -20,7 +20,7 @@ import br.com.wdc.petshop.domain.service.ServiceCriteria;
 import br.com.wdc.petshop.domain.service.ServicePrice;
 import br.com.wdc.petshop.domain.service.ServiceRepository;
 
-/** Saves the price table: each service's four prices, every one checked before any is written. */
+/** Saves the services' table: each service's four prices and, when given, its minutes, every line checked before any is written. */
 public final class ServicePriceUpdateImpl implements ApiImpl<ServicePriceUpdate, List<ServiceRow>> {
 
     @Override
@@ -36,24 +36,32 @@ public final class ServicePriceUpdateImpl implements ApiImpl<ServicePriceUpdate,
         var projection = new Service().withId(pv.i64)
                 .withPrices(pv.singletonList(new ServicePrice().withSize(AnimalSize.M)
                         .withCents(pv.i32), null));
-        record Change(Service before, Service after) {
+        // the minutes are written only for a line that gives them
+        var withMinutes = new Service().withId(pv.i64)
+                .withPrices(projection.prices())
+                .withMinutes(pv.i32);
+        record Change(Service before, Service after, Service projection) {
         }
         // the services as they were, in one query; each entry then checked in its order
         var before = byId(services, table.stream()
                 .filter(entry -> entry != null && entry.id() != null)
                 .map(ServiceStructs.ServicePrices::id)
-                .toList(), projection);
+                .toList(), withMinutes);
         var changes = new ArrayList<Change>();
         for (var entry : table) {
             var was = entry == null || entry.id() == null ? null : before.get(entry.id());
             if (was == null) {
                 throw new ApiException(ServiceStructs.Error.SERVICE_NOT_FOUND);
             }
-            changes.add(new Change(was, new Service().withId(was.id())
-                    .withPrices(AuxServiceFieldsReader.pricesOf(entry.prices()))));
+            var after = new Service().withId(was.id())
+                    .withPrices(AuxServiceFieldsReader.pricesOf(entry.prices()));
+            if (entry.minutes() != null) {
+                after.withMinutes(AuxServiceFieldsReader.minutesOf(entry.minutes()));
+            }
+            changes.add(new Change(was, after, entry.minutes() == null ? projection : withMinutes));
         }
         for (var change : changes) {
-            services.update(change.after(), change.before(), projection);
+            services.update(change.after(), change.before(), change.projection());
         }
         // and as they are now, in one query, in the table's order
         var after = byId(services, changes.stream()

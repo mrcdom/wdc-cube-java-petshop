@@ -162,16 +162,18 @@ public final class ServiceStructs {
     }
 
     /**
-     * A service's prices, as the price table saves them
+     * A service's line of the table, as the table saves it
      *
      * @param id the service
      * @param prices its price for each of the four sizes
+     * @param minutes its minutes, 5 to 720; null: the same
      */
-    @Schema(description = "A service's prices, as the price table saves them")
+    @Schema(description = "A service's line of the table, as the table saves it")
     @JsonRecord
     public record ServicePrices(
             @Schema(description = "The service") Long id,
-            @Schema(description = "Its price for each of the four sizes") List<SizePrice> prices) {
+            @Schema(description = "Its price for each of the four sizes") List<SizePrice> prices,
+            @Schema(description = "Its minutes, 5 to 720; null: the same") Integer minutes) {
 
         public static final JsonCodec<ServicePrices> CODEC = ServiceStructsServicePricesCodec.INSTANCE;
     }

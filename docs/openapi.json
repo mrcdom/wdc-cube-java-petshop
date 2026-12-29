@@ -7335,7 +7335,7 @@
             }
           },
           "400" : {
-            "description" : "`service.INVALID_PRICES`: A price for each size, 0 to R$ 100,000.00.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
+            "description" : "`service.INVALID_PRICES`: A price for each size, 0 to R$ 100,000.00.\n\n`service.INVALID_MINUTES`: A service takes 5 to 720 minutes.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -13744,9 +13744,14 @@
             "items" : {
               "$ref" : "#/components/schemas/SizePrice"
             }
+          },
+          "minutes" : {
+            "type" : "integer",
+            "description" : "Its minutes, 5 to 720; null: the same",
+            "format" : "int32"
           }
         },
-        "description" : "A service's prices, as the price table saves them"
+        "description" : "A service's line of the table, as the table saves it"
       },
       "ServiceRow" : {
         "type" : "object",

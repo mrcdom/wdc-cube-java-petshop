@@ -175,7 +175,7 @@ public class QueriesTest {
                 .services();
         atMost("price table of " + services.size() + " services", 2, () -> ana.run(new ServicePriceUpdate()
                 .withTable(new PriceTable(services.stream()
-                        .map(row -> new ServicePrices(row.id(), row.prices()))
+                        .map(row -> new ServicePrices(row.id(), row.prices(), null))
                         .toList())))
                 .services());
 
