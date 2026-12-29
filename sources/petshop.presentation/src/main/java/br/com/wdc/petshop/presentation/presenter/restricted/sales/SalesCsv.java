@@ -40,7 +40,8 @@ public final class SalesCsv {
                     .max()
                     .orElse(1);
             lines.add(List.of(String.valueOf(sale.id()), sale.at()
-                    .replace('T', ' '), sale.unitName(), sale.sellerName(), sale.customerName(), String.valueOf(sale
+                    .replace('T', ' '), inert(sale.unitName()), inert(sale.sellerName()), inert(sale
+                            .customerName()), String.valueOf(sale
                             .itemCount()),
                     methodsOf(sale.methods(), installments, language), statusOf(sale.status()).in(language), money(sale
                             .total())));
@@ -84,6 +85,14 @@ public final class SalesCsv {
         var sign = cents < 0 ? "-" : "";
         var abs = Math.abs(cents);
         return String.format(Locale.ROOT, "%s%d,%02d", sign, abs / 100, abs % 100);
+    }
+
+    /**
+     * A free text as a spreadsheet takes it as text: one that begins as a formula would ({@code = + - @}, a tab or a
+     * carriage return) gets a leading apostrophe, so a customer's name never runs as a formula (CSV injection).
+     */
+    static String inert(String text) {
+        return text != null && !text.isEmpty() && "=+-@\t\r".indexOf(text.charAt(0)) >= 0 ? "'" + text : text;
     }
 
     private static String field(String value) {

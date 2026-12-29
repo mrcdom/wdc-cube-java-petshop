@@ -43,9 +43,19 @@ export type CampaignEditorEvents = Pick<
 /** Any: the filters' first option. */
 const ANY = "*" as const
 
-/** The e-mail as the preview draws it: the banner, then the body. */
+/**
+ * The e-mail as the preview draws it: the banner, then the body (sanitized by the server). The banner's address goes
+ * in as the image's attribute, by the DOM, never spliced into the markup.
+ */
 export function previewHtml(html: string | undefined, bannerUrl: string | undefined): string {
-  const banner = bannerUrl ? `<p><img src="${bannerUrl}" alt="" style="max-width:100%"></p>` : ""
+  let banner = ""
+  if (bannerUrl) {
+    const image = document.createElement("img")
+    image.setAttribute("src", bannerUrl)
+    image.setAttribute("alt", "")
+    image.setAttribute("style", "max-width:100%")
+    banner = `<p>${image.outerHTML}</p>`
+  }
   return `<div style="font-family:Arial,sans-serif;max-width:640px;margin:0 auto">${banner}${html ?? ""}</div>`
 }
 

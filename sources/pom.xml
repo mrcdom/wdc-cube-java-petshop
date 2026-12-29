@@ -36,6 +36,9 @@
         <!-- The tests' PostgreSQL, embedded (io.zonky.test), and the version of its binaries: the compose's -->
         <embedded-postgres.version>2.2.3</embedded-postgres.version>
         <postgres-binaries.version>19.0.0</postgres-binaries.version>
+        <!-- HTML sanitized by an allow list (Apache-2.0 or BSD-2-Clause); CSV read and written (MIT) -->
+        <owasp-html-sanitizer.version>20261228.1</owasp-html-sanitizer.version>
+        <fastcsv.version>4.4.1</fastcsv.version>
 
         <!-- A module that runs presenters away from the server, or holds what they call, sets it to false: its
              classpath then holds no server code (the enforcer rule below; framework ADR 0046) -->
@@ -44,6 +47,16 @@
 
     <dependencyManagement>
         <dependencies>
+            <dependency>
+                <groupId>com.googlecode.owasp-java-html-sanitizer</groupId>
+                <artifactId>owasp-java-html-sanitizer</artifactId>
+                <version>${owasp-html-sanitizer.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>de.siegmar</groupId>
+                <artifactId>fastcsv</artifactId>
+                <version>${fastcsv.version}</version>
+            </dependency>
             <dependency>
                 <groupId>io.github.mrcdom.wdc.java</groupId>
                 <artifactId>framework-dependencies</artifactId>

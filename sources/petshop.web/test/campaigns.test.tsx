@@ -16,6 +16,11 @@ describe("the campaigns' words", () => {
     expect(describeAudience({}, () => undefined)).toBe(t("campaigns.audience.allOwners"))
     expect(statusLabel("SCHEDULED")).toBe(t("campaigns.status.scheduled"))
     expect(previewHtml("<p>Oi</p>", "/x.png")).toContain('<img src="/x.png"')
+    // the banner's address stays the image's attribute
+    const frame = document.createElement("div")
+    frame.innerHTML = previewHtml("", '/x.png" onerror="alert(1)')
+    expect(frame.querySelector("img")?.getAttribute("onerror")).toBeNull()
+    expect(frame.querySelector("img")?.getAttribute("src")).toBe('/x.png" onerror="alert(1)')
   })
 })
 

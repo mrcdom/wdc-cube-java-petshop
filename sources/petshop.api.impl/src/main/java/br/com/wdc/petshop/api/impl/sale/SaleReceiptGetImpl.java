@@ -10,6 +10,7 @@ import java.util.Locale;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
+import br.com.wdc.petshop.api.impl.HtmlText;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
 import br.com.wdc.petshop.api.sale.SaleReceiptGet;
 import br.com.wdc.petshop.api.sale.SaleStructs;
@@ -49,7 +50,7 @@ public final class SaleReceiptGetImpl implements ApiImpl<SaleReceiptGet, byte[]>
         var lines = new StringBuilder();
         for (var item : detail.items()) {
             lines.append("<tr><td>")
-                    .append(escape(item.name()))
+                    .append(HtmlText.escaped(item.name()))
                     .append("</td><td class=\"n\">")
                     .append(item.quantity())
                     .append("</td><td class=\"n\">")
@@ -71,9 +72,9 @@ public final class SaleReceiptGetImpl implements ApiImpl<SaleReceiptGet, byte[]>
         }
         var customer = summary.customerName()
                 .isEmpty() ? ""
-                        : " · " + Message.of("receipt.customer", "name", escape(summary.customerName()))
+                        : " · " + Message.of("receipt.customer", "name", HtmlText.escaped(summary.customerName()))
                                 .in(language);
-        return "<!doctype html><html lang=\"" + language + "\"><head><meta charset=\"utf-8\"><title>" + Message.of(
+        return "<!doctype html><html lang=\"" + HtmlText.escaped(language) + "\"><head><meta charset=\"utf-8\"><title>" + Message.of(
                 "receipt.title", "id", String.valueOf(sale.id()))
                 .in(language)
                 + "</title><style>"
@@ -81,11 +82,11 @@ public final class SaleReceiptGetImpl implements ApiImpl<SaleReceiptGet, byte[]>
                 + "color:#222}h1{font-size:16px;margin:0}table{width:100%;border-collapse:collapse;margin:12px 0}"
                 + "td,th{padding:4px;border-bottom:1px solid #ddd;text-align:left}.n{text-align:right}"
                 + ".total{font-size:15px;font-weight:bold;text-align:right}.muted{color:#666}"
-                + "</style></head><body><h1>Patas &amp; Cia — " + escape(unit.name()) + "</h1><div class=\"muted\">"
-                + escape(unit.city()) + "/" + escape(unit.state()) + " · " + Message.of("receipt.number", "id", String
+                + "</style></head><body><h1>Patas &amp; Cia — " + HtmlText.escaped(unit.name()) + "</h1><div class=\"muted\">"
+                + HtmlText.escaped(unit.city()) + "/" + HtmlText.escaped(unit.state()) + " · " + Message.of("receipt.number", "id", String
                         .valueOf(sale.id()))
                         .in(language)
-                + " · " + when.format(sale.at()) + "</div><div>" + Message.of("receipt.seller", "name", escape(
+                + " · " + when.format(sale.at()) + "</div><div>" + Message.of("receipt.seller", "name", HtmlText.escaped(
                         summary.sellerName()))
                         .in(language)
                 + customer + "</div><table><thead><tr><th>" + text("receipt.item", language) + "</th><th class=\"n\">"
@@ -122,11 +123,4 @@ public final class SaleReceiptGetImpl implements ApiImpl<SaleReceiptGet, byte[]>
                 .in(language);
     }
 
-    private static String escape(String text) {
-        return text == null ? ""
-                : text.replace("&", "&amp;")
-                        .replace("<", "&lt;")
-                        .replace(">", "&gt;")
-                        .replace("\"", "&quot;");
-    }
 }

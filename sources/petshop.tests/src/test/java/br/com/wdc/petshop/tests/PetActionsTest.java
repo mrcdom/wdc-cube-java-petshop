@@ -446,7 +446,7 @@ public class PetActionsTest {
                 .withNote(new NewMedicalNote("<p onclick=\"x()\">Otite <b>leve</b></p><script>alert(1)</script>"
                         + "<a href=\"javascript:alert(1)\">x</a>", List.of(file.id()))))
                 .note();
-        assertEquals("<p>Otite <b>leve</b></p><a>x</a>", note.html());
+        assertEquals("a link with no safe address keeps only its text", "<p>Otite <b>leve</b></p>x", note.html());
         assertEquals("Carla Menezes", note.vetName());
         assertEquals(List.of("raio-x.png"), note.attachments()
                 .stream()

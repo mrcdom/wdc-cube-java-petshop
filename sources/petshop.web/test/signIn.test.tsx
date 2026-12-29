@@ -79,4 +79,13 @@ describe("the sign-in", () => {
     expect(hint.textContent).toContain(`ana (${t("profiles.manager").toLowerCase()})`)
     expect(hint.textContent).toContain(`elisa (${t("profiles.cashier").toLowerCase()})`)
   })
+
+  test("draws a login as text, never as markup", () => {
+    const { send } = recorder<SignInEvents>()
+    const scope: SignInState = { ...DEMO, demoUsers: [{ login: '<img src=x onerror="alert(1)">', profile: "MANAGER" }] }
+    const host = draw(() => <SignInScreen scope={scope} send={send} />)
+    const hint = host.querySelector(`.${AccountSel.doorHint}`)!
+    expect(hint.querySelector("img")).toBeNull()
+    expect(hint.textContent).toContain('<img src=x onerror="alert(1)">')
+  })
 })

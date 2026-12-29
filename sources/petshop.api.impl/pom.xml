@@ -34,10 +34,10 @@
             <groupId>io.github.mrcdom.wdc.java</groupId>
             <artifactId>framework-auth</artifactId>
         </dependency>
-        <!-- the medical notes' HTML, sanitized by an allow list -->
+        <!-- the medical notes' and the campaigns' HTML, sanitized by an allow list; the server's HTML escaped -->
         <dependency>
-            <groupId>org.jsoup</groupId>
-            <artifactId>jsoup</artifactId>
+            <groupId>com.googlecode.owasp-java-html-sanitizer</groupId>
+            <artifactId>owasp-java-html-sanitizer</artifactId>
         </dependency>
     </dependencies>
 </project>

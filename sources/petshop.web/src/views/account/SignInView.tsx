@@ -1,18 +1,21 @@
 // The sign-in. The fields are the view's until a try: the login and the password go together, the password ciphered.
-import { Show, createSignal, type Element } from "solid-js"
+import { For, Show, createSignal, type Element } from "solid-js"
 import bridge, { type ViewProps } from "@root/bridge"
 import { SignInEmitter, type SignInState } from "@root/generated/contract/presenter/account/signin/SignInScope"
 import type { DemoUser } from "@root/generated/contract/presenter/account/signin/DemoUser"
 import { Button, TextField } from "@root/components/ui"
-import { t, tm, type MessageKey } from "@root/i18n"
+import { t, tm, tMarked, type MessageKey, type TextSegment } from "@root/i18n"
 import { Door } from "./Door"
 import Sel from "./account-sel"
 
 export type SignInEvents = Pick<SignInEmitter, "onSignIn" | "onForgot">
 
-/** The demonstration's hint: the password and one user of each profile, the profile in the reader's language. */
-export function demoHint(password: string | undefined, users: DemoUser[] | undefined): string {
-  return t("account.demoHint", {
+/**
+ * The demonstration's hint: the password, in bold, and one user of each profile, the profile in the reader's
+ * language; in the catalog's pieces, the logins always as text.
+ */
+export function demoHint(password: string | undefined, users: DemoUser[] | undefined): TextSegment[] {
+  return tMarked("account.demoHint", {
     password: password ?? "",
     users: (users ?? [])
       .map((user) => {
@@ -62,8 +65,11 @@ export function SignInScreen(props: { scope: SignInState; send: SignInEvents }):
           {t("account.forgot")}
         </button>
       </form>
-      {/* the catalog's text, with the password in bold */}
-      <p class={Sel.doorHint} innerHTML={demoHint(s.demoPassword, s.demoUsers)} />
+      <p class={Sel.doorHint}>
+        <For each={demoHint(s.demoPassword, s.demoUsers)}>
+          {(segment) => (segment.bold ? <b>{segment.text}</b> : segment.text)}
+        </For>
+      </p>
     </Door>
   )
 }

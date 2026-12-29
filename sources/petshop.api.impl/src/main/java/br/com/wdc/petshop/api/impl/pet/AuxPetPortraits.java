@@ -3,6 +3,8 @@ package br.com.wdc.petshop.api.impl.pet;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
+import br.com.wdc.petshop.api.impl.HtmlText;
+
 /**
  * A pet's drawn portrait (pet shop D36), ported from the TypeScript pet shop's {@code images/svg.ts}: a 240 × 240
  * SVG by species, coat color and breed group; the same pet and variant, the same drawing.
@@ -147,7 +149,7 @@ final class AuxPetPortraits {
                 + "<ellipse cx=\"138\" cy=\"76\" rx=\"16\" ry=\"22\" fill=\"" + fur + "\"/>"
                 + "<ellipse cx=\"170\" cy=\"100\" rx=\"16\" ry=\"21\" fill=\"" + fur + "\"/>";
         }
-        var title = escape(name == null ? "" : name);
+        var title = HtmlText.escaped(name == null ? "" : name);
         return "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 240 240\" width=\"240\" height=\"240\" "
                 + "role=\"img\" aria-label=\""
                 + title + "\"><title>" + title + "</title><rect width=\"240\" height=\"240\" rx=\"24\" fill=\"" + bg
@@ -194,13 +196,5 @@ final class AuxPetPortraits {
     private static int channel(int v, double factor) {
         var shaded = factor > 1 ? v + (255 - v) * (factor - 1) : v * factor;
         return (int) Math.max(0, Math.min(255, Math.round(shaded)));
-    }
-
-    private static String escape(String text) {
-        return text.replace("&", "&amp;")
-                .replace("<", "&lt;")
-                .replace(">", "&gt;")
-                .replace("\"", "&quot;")
-                .replace("'", "&apos;");
     }
 }
