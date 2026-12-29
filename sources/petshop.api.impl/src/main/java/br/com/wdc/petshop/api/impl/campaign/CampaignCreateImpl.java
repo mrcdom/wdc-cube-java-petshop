@@ -15,10 +15,12 @@ public final class CampaignCreateImpl implements ApiImpl<CampaignCreate, Campaig
     public CampaignRow run(CampaignCreate action, ApiContext context) {
         context.requireRole(CampaignCreate.ROLES);
         var ambient = PetshopAmbients.of(context);
-        var campaign = new AuxCampaignFieldsReader(ambient).read(action.fields(), new Campaign());
+        var reader = new AuxCampaignFieldsReader(ambient);
+        var campaign = reader.read(action.fields(), new Campaign());
         CampaignRepository.BEAN.get()
                 .with(ambient)
                 .insert(campaign);
+        reader.writeRecipients(campaign);
         return new AuxCampaignLookup(ambient).row(campaign.id());
     }
 }

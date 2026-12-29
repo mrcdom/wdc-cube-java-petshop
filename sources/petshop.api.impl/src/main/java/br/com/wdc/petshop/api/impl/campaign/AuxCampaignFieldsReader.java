@@ -1,6 +1,5 @@
 package br.com.wdc.petshop.api.impl.campaign;
 
-import java.util.ArrayList;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
@@ -10,7 +9,8 @@ import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.impl.pet.AuxNoteHtml;
 import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.campaign.Campaign;
-import br.com.wdc.petshop.domain.campaign.CampaignRecipient;
+import br.com.wdc.petshop.domain.campaign.CampaignAudience;
+import br.com.wdc.petshop.domain.campaign.CampaignRepository;
 import br.com.wdc.petshop.domain.campaign.CampaignStatus;
 import br.com.wdc.petshop.domain.customer.Customer;
 import br.com.wdc.petshop.domain.filerecord.FileRecord;
@@ -18,7 +18,8 @@ import br.com.wdc.petshop.domain.filerecord.FileRecordRepository;
 
 /**
  * What a campaign's save writes, read from what was sent: checked, the e-mail sanitized, the audience one the pet
- * shop has, the banner's file there, and the recipients fixed when it is scheduled (none for a draft).
+ * shop has, the banner's file there. The recipients are not read here: {@link #writeRecipients} writes them in the
+ * database once the campaign is saved.
  */
 final class AuxCampaignFieldsReader {
 
@@ -32,10 +33,18 @@ final class AuxCampaignFieldsReader {
 
     private final AuxAudienceReader audiences = new AuxAudienceReader();
 
-    private final AuxAudienceResolver customers;
+    private final CampaignRepository campaigns;
 
     AuxCampaignFieldsReader(PetshopAmbient ambient) {
-        this.customers = new AuxAudienceResolver(ambient);
+        this.campaigns = CampaignRepository.BEAN.get()
+                .with(ambient);
+    }
+
+    /** The recipients of a campaign saved: its audience's customers when it is scheduled, none for a draft. */
+    void writeRecipients(Campaign saved) {
+        this.campaigns.writeRecipients(saved.id(), saved.status() == CampaignStatus.DRAFT ? null
+                : CampaignAudience.of(saved)
+                        .customers());
     }
 
     /** Every field, written into {@code into}. */
@@ -62,17 +71,10 @@ final class AuxCampaignFieldsReader {
                 ProjectionValues.INSTANCE.i64)) == null) {
             throw new ApiException(CampaignStructs.Error.BANNER_MISSING);
         }
-        var recipients = new ArrayList<CampaignRecipient>();
-        if (status != CampaignStatus.DRAFT) {
-            for (var id : this.customers.customersOf(audience)) {
-                recipients.add(new CampaignRecipient().withCustomer(new Customer().withId(id)));
-            }
-        }
         return audience.applyTo(into)
                 .withTitle(title)
                 .withHtml(AuxNoteHtml.sanitized(html))
                 .withStatus(status)
-                .withBanner(new FileRecord().withId(fields.bannerId()))
-                .withRecipients(recipients);
+                .withBanner(new FileRecord().withId(fields.bannerId()));
     }
 }

@@ -25,8 +25,10 @@ public final class CampaignUpdateImpl implements ApiImpl<CampaignUpdate, Campaig
         if (stored.status() == CampaignStatus.SENT) {
             throw new ApiException(CampaignStructs.Error.SENT_READ_ONLY);
         }
-        var changed = new AuxCampaignFieldsReader(ambient).read(action.fields(), new Campaign().withId(stored.id()));
+        var reader = new AuxCampaignFieldsReader(ambient);
+        var changed = reader.read(action.fields(), new Campaign().withId(stored.id()));
         campaigns.update(changed, stored, AuxCampaignRows.recordProjection());
+        reader.writeRecipients(changed);
         return lookup.row(stored.id());
     }
 }

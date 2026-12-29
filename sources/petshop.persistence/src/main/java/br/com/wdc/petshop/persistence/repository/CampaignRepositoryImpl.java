@@ -3,6 +3,7 @@ package br.com.wdc.petshop.persistence.repository;
 import static br.com.wdc.petshop.persistence.scheme.Sequences.SQ_CAMPAIGN;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_CAMPAIGN;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_CAMPAIGN_RECIPIENT;
+import static br.com.wdc.petshop.persistence.scheme.Tables.EN_CUSTOMER;
 
 import java.util.Arrays;
 import java.util.List;
@@ -27,6 +28,7 @@ import br.com.wdc.petshop.domain.campaign.CampaignRecipient;
 import br.com.wdc.petshop.domain.campaign.CampaignRepository;
 import br.com.wdc.petshop.domain.campaign.CampaignStatus;
 import br.com.wdc.petshop.domain.customer.Customer;
+import br.com.wdc.petshop.domain.customer.CustomerCriteria;
 import br.com.wdc.petshop.domain.customer.CustomerSituation;
 import br.com.wdc.petshop.persistence.scheme.tables.EnCampaign;
 import br.com.wdc.petshop.persistence.scheme.tables.EnCampaignRecipient;
@@ -206,6 +208,26 @@ public class CampaignRepositoryImpl extends AmbientRepositoryImpl implements Cam
             updated = true;
         }
         return updated;
+    }
+
+    @Override
+    public int writeRecipients(long campaignId, CustomerCriteria audience) {
+        var dsl = dsl();
+        var r = EN_CAMPAIGN_RECIPIENT;
+        dsl.deleteFrom(r)
+                .where(r.CAMPAIGN_ID.eq(campaignId))
+                .execute();
+        if (audience == null) {
+            return 0;
+        }
+        // in the database: an audience may be every customer, none of whom has to pass through here
+        var c = EN_CUSTOMER;
+        return dsl.insertInto(r, r.CAMPAIGN_ID, r.POSITION, r.CUSTOMER_ID)
+                .select(DSL.select(DSL.val(campaignId), DSL.rowNumber()
+                        .over(DSL.orderBy(c.ID)), c.ID)
+                        .from(c)
+                        .where(new CustomerRepositoryImpl.ApplyConditions(c, queryContext(dsl)).apply(audience)))
+                .execute();
     }
 
     /** Needs a criterion; takes the recipients along. */

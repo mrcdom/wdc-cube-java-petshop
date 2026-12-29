@@ -10,9 +10,7 @@ import br.com.wdc.petshop.api.file.FileStructs.FileSummary;
 import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.domain.campaign.Campaign;
 import br.com.wdc.petshop.domain.campaign.CampaignAudience;
-import br.com.wdc.petshop.domain.campaign.CampaignRecipient;
 import br.com.wdc.petshop.domain.campaign.CampaignStatus;
-import br.com.wdc.petshop.domain.customer.Customer;
 import br.com.wdc.petshop.domain.customer.CustomerSituation;
 import br.com.wdc.petshop.domain.filerecord.FileRecord;
 import br.com.wdc.petshop.domain.species.Species;
@@ -38,16 +36,14 @@ final class AuxCampaignRows {
         return withHtml ? campaign.withHtml(pv.str) : campaign;
     }
 
-    /** What a write compares: the scalars, the banner's key and the recipients. */
+    /** What a write compares: the scalars and the banner's key (the recipients are written in the database). */
     static Campaign recordProjection() {
         var pv = ProjectionValues.INSTANCE;
         return withAudience(new Campaign()).withId(pv.i64)
                 .withTitle(pv.str)
                 .withHtml(pv.str)
                 .withStatus(CampaignStatus.DRAFT)
-                .withBanner(new FileRecord().withId(pv.i64))
-                .withRecipients(pv.singletonList(new CampaignRecipient().withCustomer(new Customer().withId(pv.i64)),
-                        null));
+                .withBanner(new FileRecord().withId(pv.i64));
     }
 
     private static Campaign withAudience(Campaign projection) {

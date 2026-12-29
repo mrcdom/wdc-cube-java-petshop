@@ -186,6 +186,44 @@ public class CampaignsRepositoryTest {
         });
     }
 
+    @Test
+    public void anAudiencesRecipients_areWrittenInTheDatabase_byKey_andNoneClearsThem() {
+        rolledBack(_ -> {
+            var repo = campaigns(Language.EN_US);
+            var audience = new CampaignAudience("cat", 1L, false, null);
+            var campaign = audience.applyTo(new Campaign())
+                    .withTitle("Cats")
+                    .withHtml("<p>Cats</p>")
+                    .withStatus(CampaignStatus.SCHEDULED);
+            assertTrue(repo.insert(campaign));
+            var customers = CustomerRepository.BEAN.get()
+                    .with(PetshopAmbient.of(Language.EN_US, today));
+            var reached = customers.count(audience.customers());
+            assertTrue("the seed has cats' owners at the unit", reached > 0);
+            assertEquals("every customer it reaches", reached, repo.writeRecipients(campaign.id(), audience.customers()));
+            var read = repo.fetchById(campaign.id(), withRecipients());
+            assertEquals(reached, read.recipientCount()
+                    .intValue());
+            var keys = read.recipients()
+                    .stream()
+                    .map(recipient -> recipient.customer()
+                            .id())
+                    .toList();
+            assertEquals("by key", keys.stream()
+                    .sorted()
+                    .toList(), keys);
+            assertEquals("numbered from one", 1, read.recipients()
+                    .get(0)
+                    .position()
+                    .intValue());
+            assertEquals("written again, the same", reached, repo.writeRecipients(campaign.id(), audience.customers()));
+            assertEquals("none for a draft", 0, repo.writeRecipients(campaign.id(), null));
+            assertEquals(0, repo.fetchById(campaign.id(), withRecipients())
+                    .recipientCount()
+                    .intValue());
+        });
+    }
+
     // :: File records
 
     @Test
