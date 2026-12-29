@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Objects;
 
 import br.com.wdc.framework.commons.lang.SortTerm;
+import br.com.wdc.framework.commons.util.PageCount;
 import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
@@ -124,7 +125,7 @@ public class CustomerListPresenter extends AbstractCubePresenter<PetshopApplicat
 
     private void onPage(Integer page) {
         var where = where();
-        var to = page == null || page < 1 ? 1 : page;
+        var to = new PageCount(this.scope.total.get(), PAGE_SIZE).clamp(page == null ? 1 : page);
         if (to != where.page()) {
             moveTo(where.onPage(to));
         }

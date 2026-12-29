@@ -10,6 +10,7 @@ import java.util.function.Function;
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.commons.lang.SortTerm;
 import br.com.wdc.framework.commons.lang.Words;
+import br.com.wdc.framework.commons.util.PageCount;
 import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
@@ -151,7 +152,7 @@ public class StockPresenter extends AbstractCubePresenter<PetshopApplication, St
 
     private void onPage(Integer page) {
         var where = where();
-        var to = page == null ? 1 : Math.min(Math.max(1, page), pages(this.scope.total.get()));
+        var to = new PageCount(this.scope.total.get(), PAGE_SIZE).clamp(page == null ? 1 : page);
         if (to != where.page()) {
             moveTo(where.onPage(to));
         }
@@ -201,10 +202,6 @@ public class StockPresenter extends AbstractCubePresenter<PetshopApplication, St
         if (this.all != null) {
             showPage();
         }
-    }
-
-    private static int pages(int total) {
-        return Math.max(1, (total + PAGE_SIZE - 1) / PAGE_SIZE);
     }
 
     // :: Loading
@@ -273,9 +270,10 @@ public class StockPresenter extends AbstractCubePresenter<PetshopApplication, St
         s.sumValue.set(listed.stream()
                 .mapToInt(StockRow::value)
                 .sum());
-        var page = Math.min(where.page(), pages(listed.size()));
+        var count = new PageCount(listed.size(), PAGE_SIZE);
+        var page = count.clamp(where.page());
         s.page.set(page);
-        var from = (page - 1) * PAGE_SIZE;
+        var from = (int) count.offsetOf(page);
         var shown = listed.subList(Math.min(from, listed.size()), Math.min(from + PAGE_SIZE, listed.size()));
         var groupOf = groupOf(where.group());
         s.rows.set(shown.stream()

@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Objects;
 
 import br.com.wdc.framework.commons.lang.SortTerm;
+import br.com.wdc.framework.commons.util.PageCount;
 import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
@@ -263,8 +264,7 @@ public class ProductListPresenter extends AbstractCubePresenter<PetshopApplicati
 
     private void onPage(Integer page) {
         var where = where();
-        var pages = Math.max(1, (this.scope.total.get() + where.size() - 1) / where.size());
-        var to = page == null ? 1 : Math.min(Math.max(1, page), pages);
+        var to = new PageCount(this.scope.total.get(), where.size()).clamp(page == null ? 1 : page);
         if (to != where.page()) {
             moveTo(where.onPage(to));
         }

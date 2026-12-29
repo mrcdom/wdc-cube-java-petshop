@@ -7,6 +7,7 @@ import java.util.Set;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.commons.lang.SortTerm;
+import br.com.wdc.framework.commons.util.PageCount;
 import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
@@ -167,8 +168,7 @@ public class SalesPresenter extends AbstractCubePresenter<PetshopApplication, Sa
 
     private void onPage(Integer page) {
         var where = where();
-        var pages = Math.max(1, (this.scope.total.get() + PAGE_SIZE - 1) / PAGE_SIZE);
-        var to = page == null ? 1 : Math.min(Math.max(1, page), pages);
+        var to = new PageCount(this.scope.total.get(), PAGE_SIZE).clamp(page == null ? 1 : page);
         if (to != where.page()) {
             moveTo(where.onPage(to));
         }

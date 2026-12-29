@@ -76,12 +76,11 @@ public class PetsKeys extends RestrictedKeys {
 
     /** The page, from 1; the first stays out of the address. */
     public int page() {
-        var page = intent().getParameterAsInteger(P.PAGE, null);
-        return page != null && page > 1 && page <= 100_000 ? page : 1;
+        return intent().getParameterAsPage(P.PAGE);
     }
 
     public PetsKeys withPage(int page) {
-        intent().setParameter(P.PAGE, page > 1 ? Integer.valueOf(page) : null);
+        intent().setPageParameter(P.PAGE, page);
         return this;
     }
 

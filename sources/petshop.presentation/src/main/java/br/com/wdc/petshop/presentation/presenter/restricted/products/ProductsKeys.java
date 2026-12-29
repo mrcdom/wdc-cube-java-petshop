@@ -93,7 +93,7 @@ public class ProductsKeys extends RestrictedKeys {
                 .isEmpty() ? null : String.join(",", where.tags()));
         intent().setParameter(P.PRICE, priceText(where.priceMin(), where.priceMax()));
         intent().setParameter(P.STOCK, where.stock());
-        intent().setParameter(P.PAGE, where.page() > 1 ? Integer.valueOf(where.page()) : null);
+        intent().setPageParameter(P.PAGE, where.page());
         intent().setParameter(P.SIZE, where.size() == PAGE_SIZES.get(0) ? null : Integer.valueOf(where.size()));
         intent().setSortParameter(P.SORT, where.sort());
         return this;
@@ -105,8 +105,7 @@ public class ProductsKeys extends RestrictedKeys {
     }
 
     private int page() {
-        var page = intent().getParameterAsInteger(P.PAGE, null);
-        return page != null && page > 1 && page <= 100_000 ? page : 1;
+        return intent().getParameterAsPage(P.PAGE);
     }
 
     private int size() {
