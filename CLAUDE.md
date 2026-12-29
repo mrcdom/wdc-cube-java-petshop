@@ -48,9 +48,9 @@ only what is the pet shop's own.
 - **An action's members** follow the framework's ADR 0119.
 - **An action's records are `@JsonRecord`** (framework ADR 0134): their `CODEC` is the generated one
   (`<EnclosingTypes><Name>Codec.INSTANCE`, written into `target/generated-sources` while `petshop.api` compiles), its
-  components boxed. A codec stays by hand only where a generated one cannot say it, with why at its point: the two
-  changes whose items' `null` means "the same" (`SaleUpdate.SaleChanges`, `PurchaseOrderUpdate.OrderChanges`), where a
-  generated codec reads it as an empty list.
+  components boxed; none is by hand. A change's list that a client may leave out to keep it is
+  `@JsonField(nullable = true)`: absent or `null` reads as `null` ("the same"), `[]` as none (`SaleChanges.items`,
+  `OrderChanges.items`).
 - **An action's implementation** follows the framework's ADR 0120: what several of a subject's implementations share
   is in package-private support classes prefixed `Aux`, one role each; what every subject needs is in `api.impl`
   itself (`Blocks`, `UserUnits`).

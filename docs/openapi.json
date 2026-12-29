@@ -12326,6 +12326,7 @@
           "items" : {
             "type" : "array",
             "description" : "The items, a draft's only; null: the same",
+            "nullable" : true,
             "items" : {
               "$ref" : "#/components/schemas/OrderItemFields"
             }
@@ -13368,6 +13369,7 @@
           "items" : {
             "type" : "array",
             "description" : "A draft's items, the whole list; null: the same",
+            "nullable" : true,
             "items" : {
               "$ref" : "#/components/schemas/SaleItemInput"
             }

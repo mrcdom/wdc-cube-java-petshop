@@ -12,13 +12,11 @@ import br.com.wdc.framework.api.Api;
 import br.com.wdc.framework.api.ApiAction;
 import br.com.wdc.framework.api.ApiReply;
 import br.com.wdc.framework.api.ApiTiming;
-import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.JsonCodec;
+import br.com.wdc.framework.api.JsonField;
 import br.com.wdc.framework.api.JsonRecord;
 import br.com.wdc.framework.api.ParamType;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleDetail;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleItemInput;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleStatus;
@@ -90,52 +88,14 @@ public final class SaleUpdate implements ApiAction<SaleUpdate.Outcome> {
      * @param customer A draft's customer; null: the same
      */
     @Schema(description = "What a change of a sale writes; a field left null stays as it is")
+    @JsonRecord
     public record SaleChanges(
             @Schema(description = "CANCELLED: a draft discarded, or a paid sale refunded; null: no cancellation")
                     SaleStatus status,
+            @JsonField(nullable = true)
             @Schema(description = "A draft's items, the whole list; null: the same") List<SaleItemInput> items,
             @Schema(description = "A draft's customer; null: the same") CustomerChoice customer) {
-
-        // by hand, not generated (framework ADR 0134): an items' null is "the same", where a generated codec reads it
-        // as an empty list
-        public static final JsonCodec<SaleChanges> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, SaleChanges value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("status");
-                SaleStatus.CODEC.write(out, value.status);
-                out.name("items");
-                Codecs.listOf(SaleItemInput.CODEC).write(out, value.items);
-                out.name("customer");
-                CustomerChoice.CODEC.write(out, value.customer);
-                out.endObject();
-            }
-
-            @Override
-            public SaleChanges read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                SaleStatus status = null;
-                List<SaleItemInput> items = List.of();
-                CustomerChoice customer = null;
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "status" -> status = SaleStatus.CODEC.read(in);
-                    case "items" -> items = Codecs.listOf(SaleItemInput.CODEC).read(in);
-                    case "customer" -> customer = CustomerChoice.CODEC.read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new SaleChanges(status, items, customer);
-            }
-        };
+        public static final JsonCodec<SaleChanges> CODEC = SaleUpdateSaleChangesCodec.INSTANCE;
     }
 
     /**

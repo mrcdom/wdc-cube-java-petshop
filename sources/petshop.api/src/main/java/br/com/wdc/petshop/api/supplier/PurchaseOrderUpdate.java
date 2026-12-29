@@ -12,12 +12,11 @@ import br.com.wdc.framework.api.Api;
 import br.com.wdc.framework.api.ApiAction;
 import br.com.wdc.framework.api.ApiReply;
 import br.com.wdc.framework.api.ApiTiming;
-import br.com.wdc.framework.api.Codecs;
 import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.JsonCodec;
+import br.com.wdc.framework.api.JsonField;
+import br.com.wdc.framework.api.JsonRecord;
 import br.com.wdc.framework.api.ParamType;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectInput;
-import br.com.wdc.framework.commons.serialization.ExtensibleObjectOutput;
 import br.com.wdc.petshop.api.supplier.SupplierStructs.OrderItemFields;
 import br.com.wdc.petshop.api.supplier.SupplierStructs.OrderRow;
 import br.com.wdc.petshop.api.supplier.SupplierStructs.PurchaseOrderStatus;
@@ -100,47 +99,13 @@ public final class PurchaseOrderUpdate implements ApiAction<PurchaseOrderUpdate.
      * @param items the items, a draft's only; null: the same
      */
     @Schema(description = "What a purchase order's change writes")
+    @JsonRecord
     public record OrderChanges(
             @Schema(description = "The new status, not before the order's; null: the same")
                     PurchaseOrderStatus status,
+            @JsonField(nullable = true)
             @Schema(description = "The items, a draft's only; null: the same") List<OrderItemFields> items) {
-
-        // by hand, not generated (framework ADR 0134): an items' null is "the same", where a generated codec reads it
-        // as an empty list
-        public static final JsonCodec<OrderChanges> CODEC = new JsonCodec<>() {
-            @Override
-            public void write(ExtensibleObjectOutput out, OrderChanges value) {
-                if (value == null) {
-                    out.nullValue();
-                    return;
-                }
-                out.beginObject();
-                out.name("status");
-                PurchaseOrderStatus.CODEC.write(out, value.status);
-                out.name("items");
-                Codecs.listOf(OrderItemFields.CODEC).write(out, value.items);
-                out.endObject();
-            }
-
-            @Override
-            public OrderChanges read(ExtensibleObjectInput in) {
-                if (Codecs.isNull(in)) {
-                    return null;
-                }
-                PurchaseOrderStatus status = null;
-                List<OrderItemFields> items = List.of();
-                in.beginObject();
-                while (in.hasNext()) {
-                    switch (in.nextName()) {
-                    case "status" -> status = PurchaseOrderStatus.CODEC.read(in);
-                    case "items" -> items = Codecs.listOf(OrderItemFields.CODEC).read(in);
-                    default -> in.skipValue();
-                    }
-                }
-                in.endObject();
-                return new OrderChanges(status, items);
-            }
-        };
+        public static final JsonCodec<OrderChanges> CODEC = PurchaseOrderUpdateOrderChangesCodec.INSTANCE;
     }
 
     /** {@code PUT /suppliers/{supplierId}/purchase-orders/{orderId}}. */
