@@ -2,6 +2,7 @@ package br.com.wdc.petshop.tests;
 
 import br.com.wdc.framework.cube.AbstractPresenter;
 import br.com.wdc.framework.cube.CubePlace;
+import br.com.wdc.framework.cube.session.SessionApplication.ActionsOf;
 import br.com.wdc.framework.cube.test.TestHost;
 import br.com.wdc.petshop.api.impl.PetshopApiImpls;
 import br.com.wdc.petshop.presentation.PetshopApplication;
@@ -15,7 +16,12 @@ final class PetshopTestApplication extends PetshopApplication {
     final TestHost host = new TestHost(this);
 
     PetshopTestApplication() {
-        super(PetshopApiImpls::actionsThroughCodecs);
+        this(PetshopApiImpls::actionsThroughCodecs);
+    }
+
+    /** Over {@code actions}: a test that notes the actions run gives them through {@link ActionLog#recording}. */
+    PetshopTestApplication(ActionsOf actions) {
+        super(actions);
         this.useHost(this.host);
         // the system's clock in the client's time zone, not the host's fixed one: the demonstration's data is anchored
         // on the day the run made it (the actions run at this clock too, framework ADR 0128)
