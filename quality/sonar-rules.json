@@ -2,7 +2,9 @@
   "_doc": [
     "The pet shop's rules of the code's analysis: each language's profile \"Patas & Cia\" is the Sonar way with these",
     "changes, applied by work/bin/sonar.sh. A rule the project disagrees with is changed here, with why; a single place",
-    "where it does not hold gets an exception there (@SuppressWarnings(\"java:Sxxx\") or // NOSONAR, with why)."
+    "where it does not hold gets an exception there (@SuppressWarnings(\"java:Sxxx\") or // NOSONAR, with why).",
+    "The quality gate \"Patas & Cia\" (gate) is rebuilt by the same script and judges every analysis: it reports, it fails",
+    "no build. Its conditions are over the whole code, not the new code alone: the project is at zero, so any issue is new."
   ],
   "profiles": {
     "java": {
@@ -46,5 +48,34 @@
       "deactivate": [],
       "activate": []
     }
+  },
+  "gate": {
+    "name": "Patas & Cia",
+    "conditions": [
+      {
+        "metric": "violations",
+        "op": "GT",
+        "error": "0",
+        "why": "An issue is a rule broken: it is fixed, the rule changed here, or an exception put at its point, each with why."
+      },
+      {
+        "metric": "security_hotspots_reviewed",
+        "op": "LT",
+        "error": "100",
+        "why": "A hotspot needs someone's judgement, not a fix: every one is reviewed on the dashboard."
+      },
+      {
+        "metric": "duplicated_lines_density",
+        "op": "GT",
+        "error": "3",
+        "why": "The Sonar way's bound for duplicated lines."
+      }
+    ],
+    "left_out": [
+      {
+        "metric": "coverage",
+        "why": "The tests are written by ADR 0005 (the presenters on the test host, each view over its scopes), not to a coverage target, and no coverage report is sent: the Sonar way's 80% would always fail."
+      }
+    ]
   }
 }

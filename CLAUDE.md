@@ -158,8 +158,10 @@ curl localhost:8080/health/ready
   `PETSHOP_SERVER`, `http://127.0.0.1:8080` by default). The bridges need the vendor clone's install:
   `pnpm install --frozen-lockfile --filter "wdc-cube-java-remote-bridge-solid..."` in its `fontes/`.
 - **The code's analysis** (D71): `./work/bin/sonar.sh [java|web]` starts the local SonarQube (compose profile
-  `quality`, `127.0.0.1:9010`), rebuilds its profiles from `quality/sonar-rules.json`, analyses the Java and the web
-  client, and writes what it found to `work/temp/sonar/issues.md`. It reports, it fails no build. A rule the project
+  `quality`, `127.0.0.1:9010`), rebuilds its profiles and the quality gate "Patas & Cia" from `quality/sonar-rules.json`,
+  analyses the Java and the web client, and writes what it found and the gate's verdict to `work/temp/sonar/issues.md`.
+  It reports, it fails no build. The gate fails on any issue, a security hotspot not reviewed, or more than 3%
+  duplicated lines, over the whole code: the project is at zero, so the analysis stays there. A rule the project
   disagrees with is changed in `quality/sonar-rules.json`, with why; one place where a rule does not hold gets an
   exception there, `@SuppressWarnings("java:Sxxx")` or `// NOSONAR`, with why. The IDE's SonarLint can bind to it
   (connected mode, the projects `petshop` and `petshop-web`) to show the same rules.

@@ -3,8 +3,9 @@
 #
 # Starts the local SonarQube (compose profile `quality`, 127.0.0.1:9010), makes its credentials once (work/config/
 # sonar.admin and sonar.token, never committed), rebuilds the profiles "Patas & Cia" from quality/sonar-rules.json
-# (the Sonar way, with the project's changes), analyses the Java (Maven) and the web client (@sonar/scan), and
-# writes what it found to work/temp/sonar/ (issues.json, issues.md). It reports; it fails no build.
+# (the Sonar way, with the project's changes) and the quality gate "Patas & Cia" from the same file, analyses the Java
+# (Maven) and the web client (@sonar/scan), and writes what it found and the gate's verdict to work/temp/sonar/
+# (issues.json, issues.md). It reports; it fails no build, a gate that failed included.
 #
 # Needs Docker, a Java 25 JDK (JAVA25_HOME, or JAVA_HOME), Node (npx), python3 and curl.
 set -euo pipefail
@@ -97,6 +98,39 @@ for language, changes in json.load(open(rules_file))["profiles"].items():
     print(f"  {language}: {NAME}, {len(changes.get('deactivate', []))} off, {len(changes.get('activate', []))} on or changed")
 EOF
 
+# :: The quality gate: "Patas & Cia", the default one, from quality/sonar-rules.json's gate
+
+python3 - "$URL" "$ADMIN" "$PROJECT_ROOT/quality/sonar-rules.json" <<'EOF2'
+import base64, json, sys, urllib.parse, urllib.request
+
+url, admin, rules_file = sys.argv[1], sys.argv[2], sys.argv[3]
+auth = "Basic " + base64.b64encode(admin.encode()).decode()
+BASE = "Sonar way"
+gate = json.load(open(rules_file))["gate"]
+
+def call(method, path, **params):
+    data = urllib.parse.urlencode(params).encode() if method == "POST" else None
+    query = "" if method == "POST" else "?" + urllib.parse.urlencode(params)
+    request = urllib.request.Request(url + path + query, data=data, method=method, headers={"Authorization": auth})
+    with urllib.request.urlopen(request) as answer:
+        body = answer.read()
+        return json.loads(body) if body else {}
+
+# rebuilt on each run, as the profiles: the default gate cannot go, so the Sonar way is the default meanwhile
+call("POST", "/api/qualitygates/set_as_default", name=BASE)
+if any(each["name"] == gate["name"] for each in call("GET", "/api/qualitygates/list")["qualitygates"]):
+    call("POST", "/api/qualitygates/destroy", name=gate["name"])
+call("POST", "/api/qualitygates/create", name=gate["name"])
+# a new gate comes with the Sonar way's conditions on the new code: only the file's stay
+for condition in call("GET", "/api/qualitygates/show", name=gate["name"]).get("conditions", []):
+    call("POST", "/api/qualitygates/delete_condition", id=condition["id"])
+for condition in gate["conditions"]:
+    call("POST", "/api/qualitygates/create_condition", gateName=gate["name"], metric=condition["metric"],
+         op=condition["op"], error=condition["error"])
+call("POST", "/api/qualitygates/set_as_default", name=gate["name"])
+print(f"  the gate: {gate['name']}, {len(gate['conditions'])} conditions")
+EOF2
+
 # :: The analyses
 
 mkdir -p "$OUT_DIR"
@@ -132,7 +166,7 @@ done
 # :: What it found
 
 python3 - "$URL" "$TOKEN" "$OUT_DIR" <<'EOF'
-import base64, collections, json, sys, urllib.parse, urllib.request
+import base64, collections, json, sys, urllib.error, urllib.parse, urllib.request
 
 url, token, out = sys.argv[1], sys.argv[2], sys.argv[3]
 auth = "Basic " + base64.b64encode((token + ":").encode()).decode()
@@ -157,12 +191,30 @@ hotspots = []
 for project in ("petshop", "petshop-web"):
     hotspots += get("/api/hotspots/search", project=project, ps=500, status="TO_REVIEW").get("hotspots", [])
 
-json.dump({"issues": issues, "rules": rules, "hotspots": hotspots}, open(f"{out}/issues.json", "w"), indent=2)
+# the gate's verdict on each project: what it reports, never a failure of this script
+verdicts = {}
+for project in ("petshop", "petshop-web"):
+    try:
+        verdicts[project] = get("/api/qualitygates/project_status", projectKey=project)["projectStatus"]
+    except urllib.error.HTTPError:
+        verdicts[project] = {"status": "NONE", "conditions": []}
+
+json.dump({"issues": issues, "rules": rules, "hotspots": hotspots, "gate": verdicts}, open(f"{out}/issues.json", "w"),
+          indent=2)
+
+WORD = {"OK": "passed", "ERROR": "FAILED", "NONE": "not analysed"}
+gate_lines = []
+for project, verdict in verdicts.items():
+    failed = [c for c in verdict.get("conditions", []) if c.get("status") == "ERROR"]
+    detail = "; ".join(f"{c['metricKey']} {c.get('actualValue', '?')} ({c['comparator']} {c['errorThreshold']})"
+                       for c in failed)
+    gate_lines.append(f"{project}: {WORD.get(verdict['status'], verdict['status'])}" + (f" — {detail}" if detail else ""))
 
 by_rule = collections.defaultdict(list)
 for issue in issues:
     by_rule[issue["rule"]].append(issue)
-lines = [f"# The code's analysis: {len(issues)} issues, {len(hotspots)} security hotspots to review", ""]
+lines = [f"# The code's analysis: {len(issues)} issues, {len(hotspots)} security hotspots to review", "",
+         "The quality gate \"Patas & Cia\":", ""] + [f"- {line}" for line in gate_lines] + [""]
 for rule, found in sorted(by_rule.items(), key=lambda item: -len(item[1])):
     severity = found[0].get("severity", "")
     lines.append(f"## {rule} ({len(found)}, {severity}): {rules.get(rule, '')}")
@@ -176,5 +228,7 @@ if hotspots:
         lines.append(f"- `{spot['component'].split(':', 1)[-1]}:{spot.get('line', '')}` {spot['message']}")
 open(f"{out}/issues.md", "w").write("\n".join(lines) + "\n")
 print(f"{len(issues)} issues in {len(by_rule)} rules, {len(hotspots)} hotspots: {out}/issues.md")
+for line in gate_lines:
+    print(f"The gate, {line}")
 EOF
 echo "The dashboards: $URL (admin's password in work/config/sonar.admin)"
