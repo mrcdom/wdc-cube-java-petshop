@@ -608,7 +608,8 @@ final class SeedSchedule {
             "complaint", new Text("Complaint", "Queixa", "Motivo della visita"),
             "exam", new Text("Physical exam", "Exame físico", "Esame obiettivo"),
             "temperature", new Text("temperature", "temperatura", "temperatura"),
-            "weight", new Text("weight", "weight", "weight"),
+            // the TypeScript seed has the English word in every language: corrected here, and in the golden record
+            "weight", new Text("weight", "peso", "peso"),
             "mucosa", new Text("mucous membranes pink", "mucosas normocoradas", "mucose rosee"),
             "conduct", new Text("Plan", "Conduta", "Terapia"));
 }
