@@ -1223,6 +1223,7 @@ public final class PetshopMessages {
     public static final String REPORTS_UNITS_REVENUE_IN_PERIOD = "reports.units.revenueInPeriod";
     public static final String REPORTS_UNITS_STATE = "reports.units.state";
     public static final String REPORTS_UNITS_STATES = "reports.units.states";
+    public static final String ROOT_NOTIFICATIONS = "root.notifications";
     public static final String ROOT_SESSION_ENDED = "root.sessionEnded";
     public static final String ROOT_SESSION_ENDED_TITLE = "root.sessionEndedTitle";
     public static final String ROOT_SESSION_LOST = "root.sessionLost";
@@ -5186,6 +5187,8 @@ public final class PetshopMessages {
                 return "{metric} by state";
             case "reports.units.owners":
                 return "{count} owners";
+            case "root.notifications":
+                return "Notifications ({hotkey})";
             case "sales.col.item":
                 return "Item";
             case "sales.col.subtotal":
@@ -8650,6 +8653,8 @@ public final class PetshopMessages {
                 return "{metric} per stato";
             case "reports.units.owners":
                 return "{count} proprietari";
+            case "root.notifications":
+                return "Notifiche ({hotkey})";
             case "sales.col.item":
                 return "Articolo";
             case "sales.col.subtotal":
@@ -12114,6 +12119,8 @@ public final class PetshopMessages {
                 return "{metric} por estado";
             case "reports.units.owners":
                 return "{count} tutores";
+            case "root.notifications":
+                return "Notifica\u00e7\u00f5es ({hotkey})";
             case "sales.col.item":
                 return "Item";
             case "sales.col.subtotal":

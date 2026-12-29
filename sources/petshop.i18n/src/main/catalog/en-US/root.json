@@ -1,4 +1,5 @@
 {
+  "root.notifications": "Notifications ({hotkey})",
   "root.sessionEnded": "Your session has ended. Sign in again to continue.",
   "root.sessionEndedTitle": "Session ended",
   "root.sessionLost": "Could not restore the session.",

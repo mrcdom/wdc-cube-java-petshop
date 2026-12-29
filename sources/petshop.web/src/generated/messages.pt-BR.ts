@@ -1168,6 +1168,7 @@ const texts: Record<string, string> = {
   "reports.units.revenueInPeriod": "Faturamento no período",
   "reports.units.state": "Estado",
   "reports.units.states": "Estados",
+  "root.notifications": "Notificações ({hotkey})",
   "root.sessionEnded": "Sua sessão terminou. Entre de novo para continuar.",
   "root.sessionEndedTitle": "Sessão encerrada",
   "root.sessionLost": "Não foi possível recuperar a sessão.",

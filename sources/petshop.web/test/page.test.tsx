@@ -124,6 +124,30 @@ describe("the page's body", () => {
     expect(children.drawn.map((child) => child.vsid)).toEqual(["e93a0b7c4d58:2", "a8c35f02e7d1:5"])
   })
 
+  test("a notice waits while the pointer is on it, and its button closes it", () => {
+    vi.useFakeTimers()
+    try {
+      const [scope, setScope] = createStore<RootState>({ errorSeq: 0 })
+      const host = draw(() => <RootScreen scope={scope} draw={childViews().draw} />)
+      setScope((s) => {
+        s.errorMessage = { key: "apiError.api.internal" }
+        s.errorSeq = 1
+      })
+      flush()
+      const notice = host.querySelector("[role=alert]") as HTMLElement
+      notice.dispatchEvent(new PointerEvent("pointermove", { bubbles: true }))
+      flush()
+      wait(TOAST_MS * 2)
+      expect(host.querySelector("[role=alert]")).not.toBeNull()
+
+      click(notice.querySelector(`[aria-label="${t("common.close")}"]`))
+      wait(0)
+      expect(host.querySelector("[role=alert]")).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   test("shows each new unexpected error once, the same text again included, and lets it go", () => {
     vi.useFakeTimers()
     try {
@@ -138,8 +162,7 @@ describe("the page's body", () => {
       flush()
       expect(host.querySelector("[role=alert]")?.textContent).toBe(t("apiError.api.internal"))
 
-      vi.advanceTimersByTime(TOAST_MS)
-      flush()
+      wait(TOAST_MS)
       expect(host.querySelector("[role=alert]")).toBeNull()
 
       setScope((s) => {
@@ -152,6 +175,14 @@ describe("the page's body", () => {
     }
   })
 })
+
+/** Lets `ms` pass, and what it set off: a notice leaves on a timer of its own once it closes. */
+function wait(ms: number): void {
+  vi.advanceTimersByTime(ms)
+  flush()
+  vi.advanceTimersByTime(0)
+  flush()
+}
 
 describe("the application's dialogs", () => {
   test("a confirmation says yes or no", () => {

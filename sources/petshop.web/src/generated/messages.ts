@@ -1181,6 +1181,7 @@ export type MessageKey =
   | "reports.units.revenueInPeriod"
   | "reports.units.state"
   | "reports.units.states"
+  | "root.notifications"
   | "root.sessionEnded"
   | "root.sessionEndedTitle"
   | "root.sessionLost"
@@ -2890,6 +2891,7 @@ const TEXTS: Partial<Record<Language, Record<string, string>>> = {
     "reports.units.revenueInPeriod": "Revenue in the period",
     "reports.units.state": "State",
     "reports.units.states": "States",
+    "root.notifications": "Notifications ({hotkey})",
     "root.sessionEnded": "Your session has ended. Sign in again to continue.",
     "root.sessionEndedTitle": "Session ended",
     "root.sessionLost": "Could not restore the session.",

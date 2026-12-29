@@ -5838,6 +5838,11 @@ public final class Messages {
         return Message.of(PetshopMessages.REPORTS_UNITS_STATES);
     }
 
+    /** Notifications (&#123;hotkey&#125;) */
+    public static Message rootNotifications(Object hotkey) {
+        return Message.of(PetshopMessages.ROOT_NOTIFICATIONS, "hotkey", hotkey);
+    }
+
     /** Your session has ended. Sign in again to continue. */
     public static Message rootSessionEnded() {
         return Message.of(PetshopMessages.ROOT_SESSION_ENDED);
