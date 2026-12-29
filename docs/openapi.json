@@ -13092,17 +13092,34 @@
         "properties" : {
           "nodes" : {
             "type" : "array",
-            "description" : "The customers that referred or were referred",
+            "description" : "The customers of the networks shown",
             "items" : {
               "$ref" : "#/components/schemas/ReferralNode"
             }
           },
           "links" : {
             "type" : "array",
-            "description" : "The referrals",
+            "description" : "The referrals among them",
             "items" : {
               "$ref" : "#/components/schemas/Link"
             }
+          },
+          "top" : {
+            "type" : "array",
+            "description" : "Those who referred the most, of the whole network",
+            "items" : {
+              "$ref" : "#/components/schemas/ReferralNode"
+            }
+          },
+          "linkCount" : {
+            "type" : "integer",
+            "description" : "The referrals of the whole network",
+            "format" : "int64"
+          },
+          "peopleCount" : {
+            "type" : "integer",
+            "description" : "The customers of the whole network",
+            "format" : "int64"
           }
         },
         "description" : "Who referred whom"

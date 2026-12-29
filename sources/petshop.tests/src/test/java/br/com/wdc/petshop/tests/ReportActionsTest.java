@@ -185,6 +185,24 @@ public class ReportActionsTest {
                         .stream()
                         .mapToLong(ReferralNode::referrals)
                         .sum());
+        // the networks shown, within the bound; the list and the counts of the whole network
+        assertTrue(graph.nodes()
+                .size() <= ReferralsGet.MOST);
+        assertTrue(graph.linkCount() >= graph.links()
+                .size());
+        assertTrue(graph.peopleCount() >= graph.nodes()
+                .size());
+        assertEquals(ReferralsGet.TOP, graph.top()
+                .size());
+        assertTrue(graph.top()
+                .get(0)
+                .referrals() >= graph.top()
+                        .get(ReferralsGet.TOP - 1)
+                        .referrals());
+        assertFalse(graph.top()
+                .get(0)
+                .name()
+                .isEmpty());
 
         var basket = manager.run(new BasketGet())
                 .graph();

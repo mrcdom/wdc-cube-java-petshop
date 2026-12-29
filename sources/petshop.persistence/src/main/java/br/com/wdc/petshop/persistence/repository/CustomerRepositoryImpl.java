@@ -32,6 +32,7 @@ import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.customer.Customer;
 import br.com.wdc.petshop.domain.customer.CustomerCriteria;
 import br.com.wdc.petshop.domain.customer.CustomerPhone;
+import br.com.wdc.petshop.domain.customer.CustomerReferral;
 import br.com.wdc.petshop.domain.customer.CustomerRepository;
 import br.com.wdc.petshop.domain.customer.CustomerSituation;
 import br.com.wdc.petshop.domain.unit.Unit;
@@ -199,6 +200,16 @@ public class CustomerRepositoryImpl extends AmbientRepositoryImpl implements Cus
     @Override
     public CustomerRepository with(PetshopAmbient ambient) {
         return new CustomerRepositoryImpl(ambient);
+    }
+
+    @Override
+    public List<CustomerReferral> referrals(CustomerCriteria criteria) {
+        var t = EN_CUSTOMER;
+        return dsl().select(t.REFERRED_BY, t.ID)
+                .from(t)
+                .where(new ApplyConditions(t, queryContext()).apply(criteria), t.REFERRED_BY.isNotNull())
+                .orderBy(t.ID)
+                .fetch(row -> new CustomerReferral(row.value1(), row.value2()));
     }
 
     @Override

@@ -23,6 +23,15 @@ public final class ReferralsGet implements ApiAction<ReferralsGet.Outcome> {
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
+    /** The fewest customers of a network the graph shows: the loose pairs say nothing the list does not. */
+    public static final int SMALLEST = 3;
+
+    /** The most customers the graph shows, the largest networks first. */
+    public static final int MOST = 70;
+
+    /** How many of those who referred the most the list names. */
+    public static final int TOP = 5;
+
     private final Long unitId;
 
     public ReferralsGet() {
@@ -57,15 +66,22 @@ public final class ReferralsGet implements ApiAction<ReferralsGet.Outcome> {
     }
 
     /**
-     * Who referred whom
+     * Who referred whom: the networks of {@link #SMALLEST} customers or more, the largest first, up to {@link #MOST}
+     * customers; those who referred the most; and the counts of the whole network
      *
-     * @param nodes the customers that referred or were referred
-     * @param links the referrals
+     * @param nodes the customers of the networks shown
+     * @param links the referrals among them
+     * @param top the {@link #TOP} who referred the most, of the whole network
+     * @param linkCount the referrals of the whole network
+     * @param peopleCount the customers of the whole network, who referred or were referred
      */
     @Schema(description = "Who referred whom")
     public record ReferralGraph(
-            @Schema(description = "The customers that referred or were referred") List<ReferralNode> nodes,
-            @Schema(description = "The referrals") List<Link> links) {
+            @Schema(description = "The customers of the networks shown") List<ReferralNode> nodes,
+            @Schema(description = "The referrals among them") List<Link> links,
+            @Schema(description = "Those who referred the most, of the whole network") List<ReferralNode> top,
+            @Schema(description = "The referrals of the whole network") Long linkCount,
+            @Schema(description = "The customers of the whole network") Long peopleCount) {
 
         public static final JsonCodec<ReferralGraph> CODEC = new JsonCodec<>() {
             @Override
@@ -79,6 +95,12 @@ public final class ReferralsGet implements ApiAction<ReferralsGet.Outcome> {
                 Codecs.listOf(ReferralNode.CODEC).write(out, value.nodes);
                 out.name("links");
                 Codecs.listOf(Link.CODEC).write(out, value.links);
+                out.name("top");
+                Codecs.listOf(ReferralNode.CODEC).write(out, value.top);
+                out.name("linkCount");
+                Codecs.LONG.write(out, value.linkCount);
+                out.name("peopleCount");
+                Codecs.LONG.write(out, value.peopleCount);
                 out.endObject();
             }
 
@@ -89,16 +111,22 @@ public final class ReferralsGet implements ApiAction<ReferralsGet.Outcome> {
                 }
                 List<ReferralNode> nodes = List.of();
                 List<Link> links = List.of();
+                List<ReferralNode> top = List.of();
+                Long linkCount = null;
+                Long peopleCount = null;
                 in.beginObject();
                 while (in.hasNext()) {
                     switch (in.nextName()) {
                     case "nodes" -> nodes = Codecs.listOf(ReferralNode.CODEC).read(in);
                     case "links" -> links = Codecs.listOf(Link.CODEC).read(in);
+                    case "top" -> top = Codecs.listOf(ReferralNode.CODEC).read(in);
+                    case "linkCount" -> linkCount = Codecs.LONG.read(in);
+                    case "peopleCount" -> peopleCount = Codecs.LONG.read(in);
                     default -> in.skipValue();
                     }
                 }
                 in.endObject();
-                return new ReferralGraph(nodes, links);
+                return new ReferralGraph(nodes, links, top, linkCount, peopleCount);
             }
         };
     }

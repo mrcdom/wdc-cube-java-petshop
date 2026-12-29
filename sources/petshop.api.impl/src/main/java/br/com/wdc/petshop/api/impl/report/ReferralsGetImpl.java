@@ -1,9 +1,12 @@
 package br.com.wdc.petshop.api.impl.report;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
@@ -27,43 +30,57 @@ public final class ReferralsGetImpl implements ApiImpl<ReferralsGet, ReferralGra
         var scope = AuxReportScope.of(action.unitId(), null, ReportStructs.DEFAULT_PERIOD, context);
         var customers = CustomerRepository.BEAN.get()
                 .with(scope.ambient());
-        var pv = ProjectionValues.INSTANCE;
-        var referred = Blocks.all((offset, limit) -> customers.fetch(new CustomerCriteria().unitId()
-                .in(scope.units())
-                .referredBy()
-                .isNotNull()
-                .withProjection(new Customer().withId(pv.i64)
-                        .withReferredBy(new Customer().withId(pv.i64))),
-                offset, limit));
-        var links = referred.stream()
-                .map(customer -> new Link(customer.referredBy()
-                        .id(), customer.id()))
+        // two keys a referral: the whole network, light; the names only of whom the graph and the list show
+        var referrals = customers.referrals(new CustomerCriteria().unitId()
+                .in(scope.units()));
+        var counts = AuxReferralNetworks.counts(referrals);
+        var people = AuxReferralNetworks.people(referrals);
+        var shown = AuxReferralNetworks.shown(referrals);
+        var top = people.stream()
+                .filter(counts::containsKey)
+                .sorted(Comparator.comparing((Long id) -> counts.get(id))
+                        .reversed())
+                .limit(ReferralsGet.TOP)
                 .toList();
-        var ids = new LinkedHashSet<Long>();
-        links.forEach(link -> {
-            ids.add(link.source());
-            ids.add(link.target());
-        });
+        var named = namesOf(customers, shown, top);
+        var links = referrals.stream()
+                .filter(referral -> shown.contains(referral.referrerId()))
+                .map(referral -> new Link(referral.referrerId(), referral.customerId()))
+                .toList();
+        // the nodes in the order the network first names them, as before
+        var shownInOrder = people.stream()
+                .filter(shown::contains)
+                .toList();
+        return new ReferralGraph(nodesOf(shownInOrder, named, counts), links, nodesOf(top, named, counts), (long) referrals
+                .size(), (long) people.size());
+    }
+
+    /** The customers of {@code shown} and of {@code top}, with their names and units, by key. */
+    private static Map<Long, Customer> namesOf(CustomerRepository customers, Collection<Long> shown,
+            Collection<Long> top) {
+        var pv = ProjectionValues.INSTANCE;
+        var ids = new LinkedHashSet<>(shown);
+        ids.addAll(top);
         var named = new HashMap<Long, Customer>();
-        var all = new ArrayList<>(ids);
-        Blocks.ofKeys(all, block -> customers.fetch(new CustomerCriteria().customerId()
+        Blocks.ofKeys(new ArrayList<>(ids), block -> customers.fetch(new CustomerCriteria().customerId()
                 .in(block)
                 .withProjection(new Customer().withId(pv.i64)
                         .withName(pv.str)
                         .withUnit(new Unit().withId(pv.i64)))))
                 .forEach(customer -> named.put(customer.id(), customer));
-        var referrals = new HashMap<Long, Long>();
-        links.forEach(link -> referrals.merge(link.source(), 1L, Long::sum));
-        List<ReferralNode> nodes = all.stream()
+        return named;
+    }
+
+    private static List<ReferralNode> nodesOf(Collection<Long> ids, Map<Long, Customer> named, Map<Long, Long> counts) {
+        return ids.stream()
                 .map(id -> {
                     var customer = named.get(id);
                     return new ReferralNode(id, customer == null ? "" : customer.name(), customer == null
                             || customer.unit() == null ? null
                                     : customer.unit()
                                             .id(),
-                            referrals.getOrDefault(id, 0L));
+                            counts.getOrDefault(id, 0L));
                 })
                 .toList();
-        return new ReferralGraph(nodes, links);
     }
 }

@@ -1,6 +1,7 @@
 package br.com.wdc.petshop.domain.customer;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
 import br.com.wdc.framework.domain.projection.ProjectionValues;
@@ -18,6 +19,12 @@ public interface CustomerRepository
         extends Repository<Customer, CustomerCriteria, Long>, AmbientRepository<CustomerRepository> {
 
     AtomicReference<CustomerRepository> BEAN = new AtomicReference<>();
+
+    /**
+     * The referrals of the customers {@code criteria} picks (those referred by someone), by the customer's key: two keys
+     * each, for a network of every customer; not capped, as the other totals.
+     */
+    List<CustomerReferral> referrals(CustomerCriteria criteria);
 
     /** What a read brings when the criteria does not say: the fields and the foreign keys, no lists. */
     @Override
