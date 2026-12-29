@@ -8,7 +8,7 @@ import {
   CustomerFormEmitter,
   type CustomerFormState,
 } from "@root/generated/contract/presenter/restricted/customers/form/CustomerFormScope"
-import { Button, Checkbox, Fieldset, Select, TextField } from "@root/components/ui"
+import { Button, Checkbox, createTyped, Fieldset, Select, TextField } from "@root/components/ui"
 import { formatCpf, formatPhone } from "@root/format"
 import { t, tm } from "@root/i18n"
 import { type Draw, drawView } from "../../draw"
@@ -27,23 +27,15 @@ export type CustomerFormEvents = Pick<
   | "onCancel"
 >
 
-/** A field the user types into: its text, from the scope's whenever the scope's changes. */
-function typed(from: () => string) {
-  const [value, setValue] = createSignal(from())
-  createEffect(from, (next) => {
-    setValue(next)
-  })
-  return [value, setValue] as const
-}
 
 export function CustomerFormScreen(props: { scope: CustomerFormState; send: CustomerFormEvents; draw: Draw }): Element {
   const s = props.scope
   const send = props.send
-  const [name, setName] = typed(() => s.name ?? "")
-  const [cpf, setCpf] = typed(() => formatCpf(s.cpf))
-  const [email, setEmail] = typed(() => s.email ?? "")
-  const [phone, setPhone] = typed(() => formatPhone(s.phone))
-  const [phone2, setPhone2] = typed(() => formatPhone(s.phone2))
+  const [name, inputName] = createTyped(() => s.name ?? "", send.name)
+  const [cpf, inputCpf] = createTyped(() => formatCpf(s.cpf), send.cpf)
+  const [email, inputEmail] = createTyped(() => s.email ?? "", send.email)
+  const [phone, inputPhone] = createTyped(() => formatPhone(s.phone), send.phone)
+  const [phone2, inputPhone2] = createTyped(() => formatPhone(s.phone2), send.phone2)
   const units = () => (s.units ?? []).map((unit) => ({ value: String(unit.id), label: `${unit.name} (${unit.state})` }))
   const error = (message: CustomerFormState["nameError"]) => (message ? tm(message) : undefined)
   return (
@@ -60,10 +52,7 @@ export function CustomerFormScreen(props: { scope: CustomerFormState; send: Cust
             class={Sel.formSpan6}
             label={t("customers.form.fullName")}
             value={name()}
-            onInput={(value) => {
-              setName(value)
-              send.name(value)
-            }}
+            onInput={inputName}
             readOnly={s.readOnly}
             error={error(s.nameError)}
           />
@@ -71,10 +60,7 @@ export function CustomerFormScreen(props: { scope: CustomerFormState; send: Cust
             class={Sel.formSpan3}
             label={t("customers.form.cpf")}
             value={cpf()}
-            onInput={(value) => {
-              setCpf(value)
-              send.cpf(value)
-            }}
+            onInput={inputCpf}
             readOnly={s.readOnly}
             error={error(s.cpfError)}
           />
@@ -83,10 +69,7 @@ export function CustomerFormScreen(props: { scope: CustomerFormState; send: Cust
             label={t("customers.form.email")}
             type="email"
             value={email()}
-            onInput={(value) => {
-              setEmail(value)
-              send.email(value)
-            }}
+            onInput={inputEmail}
             readOnly={s.readOnly}
             error={error(s.emailError)}
           />
@@ -95,10 +78,7 @@ export function CustomerFormScreen(props: { scope: CustomerFormState; send: Cust
             label={t("customers.form.phone")}
             type="tel"
             value={phone()}
-            onInput={(value) => {
-              setPhone(value)
-              send.phone(value)
-            }}
+            onInput={inputPhone}
             readOnly={s.readOnly}
             error={error(s.phoneError)}
           />
@@ -107,10 +87,7 @@ export function CustomerFormScreen(props: { scope: CustomerFormState; send: Cust
             label={t("customers.form.phone2")}
             type="tel"
             value={phone2()}
-            onInput={(value) => {
-              setPhone2(value)
-              send.phone2(value)
-            }}
+            onInput={inputPhone2}
             readOnly={s.readOnly}
             error={error(s.phone2Error)}
           />

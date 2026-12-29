@@ -1,10 +1,10 @@
 // A product's record: its heading, the tabs (its data, its stock at each store), the form with what is wrong with it,
 // and its doors (back, move its stock, delete, which the presentation confirms).
-import { Show, createEffect, createSignal, type Element } from "solid-js"
+import { Show, type Element } from "solid-js"
 import bridge, { type ViewProps } from "@root/bridge"
 import { ProductDetailEmitter, type ProductDetailState } from "@root/generated/contract/presenter/restricted/products/detail/ProductDetailScope"
 import type { Level } from "@root/generated/contract/presenter/restricted/products/detail/Level"
-import { Badge, Button, Checkbox, DataGrid, Select, TabBar, TextField, type GridColumn, type Tone } from "@root/components/ui"
+import { Badge, Button, Checkbox, createTyped, DataGrid, type GridColumn, Select, TabBar, TextField, type Tone } from "@root/components/ui"
 import { formatDate, formatNumber } from "@root/format"
 import { LANGUAGE, type MessageKey, segmentOf, t, tm } from "@root/i18n"
 import { stockStatusLabel } from "./labels"
@@ -54,21 +54,11 @@ export function ProductDetailScreen(props: { scope: ProductDetailState; send: Pr
   const s = props.scope
   const send = props.send
   // what the user types is the view's; what the presentation sets (a discard, a save) comes back into it
-  const field = (read: () => string | undefined) => {
-    const [value, setValue] = createSignal(read() ?? "")
-    createEffect(
-      () => read() ?? "",
-      (next) => {
-        setValue(next)
-      },
-    )
-    return [value, setValue] as const
-  }
-  const [name, setName] = field(() => s.name)
-  const [ean, setEan] = field(() => s.ean)
-  const [price, setPrice] = field(() => s.price)
-  const [cost, setCost] = field(() => s.cost)
-  const [tags, setTags] = field(() => s.tags)
+  const [name, inputName] = createTyped(() => s.name, send.name)
+  const [ean, inputEan] = createTyped(() => s.ean, send.ean)
+  const [price, inputPrice] = createTyped(() => s.price, send.price)
+  const [cost, inputCost] = createTyped(() => s.cost, send.cost)
+  const [tags, inputTags] = createTyped(() => s.tags, send.tags)
   const isNew = () => s.product === undefined || s.product === null
   const heading = () => (isNew() ? t("products.detail.newProduct") : s.title || t("products.detail.product"))
   const subtitle = () =>
@@ -135,20 +125,14 @@ export function ProductDetailScreen(props: { scope: ProductDetailState; send: Pr
               class={Sel.formSpan8}
               label={t("products.detail.name")}
               value={name()}
-              onInput={(value) => {
-                setName(value)
-                send.name(value)
-              }}
+              onInput={inputName}
               error={s.nameError ? tm(s.nameError) : undefined}
             />
             <TextField
               class={Sel.formSpan4}
               label={t("products.detail.ean")}
               value={ean()}
-              onInput={(value) => {
-                setEan(value)
-                send.ean(value)
-              }}
+              onInput={inputEan}
               error={s.eanError ? tm(s.eanError) : undefined}
               placeholder={t("products.detail.eanPlaceholder")}
             />
@@ -174,10 +158,7 @@ export function ProductDetailScreen(props: { scope: ProductDetailState; send: Pr
               class={Sel.formSpan3}
               label={t("products.detail.price")}
               value={price()}
-              onInput={(value) => {
-                setPrice(value)
-                send.price(value)
-              }}
+              onInput={inputPrice}
               error={s.priceError ? tm(s.priceError) : undefined}
               placeholder={t("products.detail.moneyPlaceholder")}
             />
@@ -185,10 +166,7 @@ export function ProductDetailScreen(props: { scope: ProductDetailState; send: Pr
               class={Sel.formSpan3}
               label={t("products.detail.cost")}
               value={cost()}
-              onInput={(value) => {
-                setCost(value)
-                send.cost(value)
-              }}
+              onInput={inputCost}
               error={s.costError ? tm(s.costError) : undefined}
               placeholder={t("products.detail.moneyPlaceholder")}
             />
@@ -203,10 +181,7 @@ export function ProductDetailScreen(props: { scope: ProductDetailState; send: Pr
               class={Sel.formSpan12}
               label={t("products.detail.tags")}
               value={tags()}
-              onInput={(value) => {
-                setTags(value)
-                send.tags(value)
-              }}
+              onInput={inputTags}
               description={t("products.detail.tagsHint")}
             />
           </div>

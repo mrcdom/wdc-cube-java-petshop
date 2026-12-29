@@ -13,11 +13,3 @@ export const sectionNote = (id: SettingsSection) => t(`settings.section.${segmen
 /** A weekday: 0 is Sunday. */
 export const weekdayLabel = (weekday: number | undefined) => t(`settings.hours.weekdays.d${weekday ?? 0}` as MessageKey)
 
-/** A field the user types into: its text, from the scope's whenever the scope's changes. */
-export function typed(from: () => string) {
-  const [value, setValue] = createSignal(from())
-  createEffect(from, (next) => {
-    setValue(next)
-  })
-  return [value, setValue] as const
-}

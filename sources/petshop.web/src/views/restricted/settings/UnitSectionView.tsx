@@ -2,9 +2,8 @@
 import { type Element } from "solid-js"
 import bridge, { type ViewProps } from "@root/bridge"
 import { UnitSectionEmitter, type UnitSectionState } from "@root/generated/contract/presenter/restricted/settings/UnitSectionScope"
-import { Button, Card, TextField } from "@root/components/ui"
+import { Button, Card, createTyped, TextField } from "@root/components/ui"
 import { t } from "@root/i18n"
-import { typed } from "./labels"
 import { SectionFrame } from "./SectionFrame"
 import Sel from "./settings-sel"
 
@@ -13,8 +12,8 @@ export type UnitSectionEvents = Pick<UnitSectionEmitter, "onRetry" | "name" | "g
 export function UnitSectionScreen(props: { scope: UnitSectionState; send: UnitSectionEvents }): Element {
   const s = props.scope
   const send = props.send
-  const [name, setName] = typed(() => s.name ?? "")
-  const [goal, setGoal] = typed(() => s.goal ?? "")
+  const [name, inputName] = createTyped(() => s.name ?? "", send.name)
+  const [goal, inputGoal] = createTyped(() => s.goal ?? "", send.goal)
   return (
     <SectionFrame scope={s} onRetry={() => send.onRetry()}>
       <Card>
@@ -30,10 +29,7 @@ export function UnitSectionScreen(props: { scope: UnitSectionState; send: UnitSe
               class={Sel.formSpan6}
               label={t("settings.unit.name")}
               value={name()}
-              onInput={(value) => {
-                setName(value)
-                send.name(value)
-              }}
+              onInput={inputName}
             />
             <TextField class={Sel.formSpan4} label={t("settings.unit.city")} value={s.city ?? ""} readOnly />
             <TextField class={Sel.formSpan2} label={t("settings.unit.state")} value={s.state ?? ""} readOnly />
@@ -41,10 +37,7 @@ export function UnitSectionScreen(props: { scope: UnitSectionState; send: UnitSe
               class={Sel.formSpan4}
               label={t("settings.unit.goal")}
               value={goal()}
-              onInput={(value) => {
-                setGoal(value)
-                send.goal(value)
-              }}
+              onInput={inputGoal}
             />
           </div>
           <div class={Sel.formActions}>

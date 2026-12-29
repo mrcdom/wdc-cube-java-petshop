@@ -2,10 +2,9 @@
 import { createEffect, createSignal, For, Show, type Element } from "solid-js"
 import bridge, { type ViewProps } from "@root/bridge"
 import { SettingsUserEmitter, type SettingsUserState } from "@root/generated/contract/presenter/restricted/settings/user/SettingsUserScope"
-import { Button, Checkbox, DialogFrame, Select, TextField } from "@root/components/ui"
+import { Button, Checkbox, createTyped, DialogFrame, Select, TextField } from "@root/components/ui"
 import { t, tm } from "@root/i18n"
 import { profileLabel } from "../schedule/labels"
-import { typed } from "./labels"
 import Sel from "./settings-sel"
 import { Profile } from "@root/generated/contract/br/com/wdc/petshop/api/user/Profile"
 
@@ -20,8 +19,8 @@ export function SettingsUserScreen(props: { scope: SettingsUserState; send: Sett
   const s = props.scope
   const send = props.send
   const isNew = () => s.userId == null
-  const [name, setName] = typed(() => s.name ?? "")
-  const [login, setLogin] = typed(() => s.login ?? "")
+  const [name, inputName] = createTyped(() => s.name ?? "", send.name)
+  const [login, inputLogin] = createTyped(() => s.login ?? "", send.login)
   // the password is the view's alone, sent with the save, ciphered; the scope says when to clear it
   const [password, setPassword] = createSignal("")
   createEffect(
@@ -51,20 +50,14 @@ export function SettingsUserScreen(props: { scope: SettingsUserState; send: Sett
               class={Sel.formSpan8}
               label={t("settings.user.name")}
               value={name()}
-              onInput={(value) => {
-                setName(value)
-                send.name(value)
-              }}
+              onInput={inputName}
             />
             <TextField
               class={Sel.formSpan4}
               label={t("settings.user.login")}
               value={login()}
               readOnly={!isNew()}
-              onInput={(value) => {
-                setLogin(value)
-                send.login(value)
-              }}
+              onInput={inputLogin}
             />
             <Select
               class={Sel.formSpan6}
