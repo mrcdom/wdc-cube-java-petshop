@@ -9964,7 +9964,7 @@
             }
           },
           "400" : {
-            "description" : "`visit.RANGE_ORDER`: The range's end is before its start.\n\n`visit.RANGE_MAX`: A range has at most 62 days.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
+            "description" : "`visit.RANGE_ORDER`: The range's end is before its start.\n\n`visit.RANGE_MAX`: A range has more days than the query takes.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -10290,7 +10290,7 @@
             }
           },
           "400" : {
-            "description" : "`visit.RANGE_ORDER`: The range's end is before its start.\n\n`visit.RANGE_MAX`: A range has at most 62 days.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
+            "description" : "`visit.RANGE_ORDER`: The range's end is before its start.\n\n`visit.RANGE_MAX`: A range has more days than the query takes.\n\n`api.INVALID_INPUT`: The request has an invalid value.",
             "content" : {
               "application/json" : {
                 "schema" : {

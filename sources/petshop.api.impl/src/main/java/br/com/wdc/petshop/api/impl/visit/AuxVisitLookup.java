@@ -6,7 +6,6 @@ import java.util.List;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
-import br.com.wdc.petshop.api.impl.Blocks;
 import br.com.wdc.petshop.api.visit.VisitStructs;
 import br.com.wdc.petshop.api.visit.VisitStructs.VisitRow;
 import br.com.wdc.petshop.domain.PetshopAmbient;
@@ -56,10 +55,13 @@ public final class AuxVisitLookup {
         return AuxVisitRows.rowOf(visit);
     }
 
-    /** The rows of every visit that matches, in the criteria's order, block by block. */
+    /**
+     * The rows of every visit that matches, in the criteria's order: a bounded set (a week of a unit, the visits of some
+     * keys), read at once; past the repositories' cap the fetch refuses.
+     */
     public List<VisitRow> rows(VisitCriteria criteria) {
         criteria.withProjection(AuxVisitRows.rowProjection());
-        return Blocks.all((offset, limit) -> this.visits.fetch(criteria, offset, limit))
+        return this.visits.fetch(criteria)
                 .stream()
                 .map(AuxVisitRows::rowOf)
                 .toList();

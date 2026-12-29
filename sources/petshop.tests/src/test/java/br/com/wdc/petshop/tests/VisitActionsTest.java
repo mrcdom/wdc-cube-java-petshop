@@ -160,6 +160,14 @@ public class VisitActionsTest {
                 .withTo("2026-12-19")));
         assertFails(VisitStructs.Error.RANGE_MAX, () -> desk.run(new OpeningHoursQuery().withFrom("2026-01-01")
                 .withTo("2026-03-31")));
+        // the visits: a week at most, the schedule's
+        assertNotNull(desk.run(new VisitQuery().withUnitId(UNIT)
+                .withFrom("2026-12-20")
+                .withTo("2026-12-26"))
+                .visits());
+        assertFails(VisitStructs.Error.RANGE_MAX, () -> desk.run(new VisitQuery().withUnitId(UNIT)
+                .withFrom("2026-12-20")
+                .withTo("2026-12-27")));
         assertFails(VisitStructs.Error.UNIT_NOT_YOURS, () -> desk.run(new OpeningHoursQuery().withUnitId(2L)));
     }
 

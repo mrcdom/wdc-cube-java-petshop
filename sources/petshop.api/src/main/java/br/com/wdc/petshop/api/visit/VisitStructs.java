@@ -28,8 +28,14 @@ public final class VisitStructs {
     /** The longest note of a status change. */
     public static final int NOTE_MAX = 300;
 
-    /** The most days a schedule's range has, besides its first. */
-    public static final int MAX_RANGE_DAYS = 62;
+    /** The most days a range of opening hours has, its first included. */
+    public static final int MAX_RANGE_DAYS = 63;
+
+    /**
+     * The most days a range of visits has, its first included: the schedule's week. A week of a unit stays within the
+     * repositories' row cap, read at once.
+     */
+    public static final int MAX_VISIT_DAYS = 7;
 
     /** The free times' step, in minutes. */
     public static final int SLOT_MINUTES = 15;
@@ -93,7 +99,7 @@ public final class VisitStructs {
         RANGE_ORDER(400, "The range's end is before its start."),
 
         /** A range too long (its param {@code days}). */
-        RANGE_MAX(400, "A range has at most 62 days."),
+        RANGE_MAX(400, "A range has more days than the query takes."),
 
         /** No service asked for. */
         SERVICE_REQUIRED(400, "Choose at least one service."),

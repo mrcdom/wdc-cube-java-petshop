@@ -44,17 +44,16 @@ final class AuxVisitFieldsReader {
         }
     }
 
-    /** A range of days, its end not before its start and at most {@code MAX_RANGE_DAYS} past it. */
-    static LocalDate[] range(String from, String to, ApiContext context) {
+    /** A range of days, its end not before its start, of at most {@code mostDays} days, its first included. */
+    static LocalDate[] range(String from, String to, int mostDays, ApiContext context) {
         var first = day(from, "from", context.today());
         var last = day(to, "to", first);
         if (last.isBefore(first)) {
             throw new ApiException(VisitStructs.Error.RANGE_ORDER);
         }
-        if (first.plusDays(VisitStructs.MAX_RANGE_DAYS)
+        if (first.plusDays(mostDays - 1L)
                 .isBefore(last)) {
-            throw new ApiException(VisitStructs.Error.RANGE_MAX, Map.of("days", String.valueOf(
-                    VisitStructs.MAX_RANGE_DAYS)));
+            throw new ApiException(VisitStructs.Error.RANGE_MAX, Map.of("days", String.valueOf(mostDays)));
         }
         return new LocalDate[] { first, last };
     }

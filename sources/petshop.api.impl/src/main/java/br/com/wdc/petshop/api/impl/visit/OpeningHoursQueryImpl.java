@@ -18,7 +18,7 @@ public final class OpeningHoursQueryImpl implements ApiImpl<OpeningHoursQuery, L
     public List<OpeningDay> run(OpeningHoursQuery action, ApiContext context) {
         context.requireUser();
         var unitId = UserUnits.chosen(action.unitId(), context, VisitStructs.Error.UNIT_NOT_YOURS);
-        var range = AuxVisitFieldsReader.range(action.from(), action.to(), context);
+        var range = AuxVisitFieldsReader.range(action.from(), action.to(), VisitStructs.MAX_RANGE_DAYS, context);
         var unit = new AuxVisitLookup(PetshopAmbients.of(context)).unit(unitId);
         var days = new ArrayList<OpeningDay>();
         for (var day = range[0]; !day.isAfter(range[1]); day = day.plusDays(1)) {

@@ -23,7 +23,7 @@ public final class VisitQueryImpl implements ApiImpl<VisitQuery, List<VisitRow>>
     public List<VisitRow> run(VisitQuery action, ApiContext context) {
         var user = context.requireUser();
         var unitId = UserUnits.chosen(action.unitId(), context, VisitStructs.Error.UNIT_NOT_YOURS);
-        var range = AuxVisitFieldsReader.range(action.from(), action.to(), context);
+        var range = AuxVisitFieldsReader.range(action.from(), action.to(), VisitStructs.MAX_VISIT_DAYS, context);
         var professionalId = user.roles()
                 .contains("GROOMER") ? user.userId() : action.professionalId();
         var criteria = new VisitCriteria().withUnitId(unitId)
