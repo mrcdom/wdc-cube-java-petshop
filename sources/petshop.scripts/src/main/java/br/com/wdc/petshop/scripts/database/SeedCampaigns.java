@@ -255,6 +255,9 @@ final class SeedCampaigns {
         var r = EN_CAMPAIGN_RECIPIENT;
         SeedLoad.rows(dsl, r, List.of(r.CAMPAIGN_ID, r.POSITION, r.CUSTOMER_ID), recipients, Arrays::asList);
         SeedLoad.sequenceAfter(dsl, "sq_campaign", "en_campaign");
+        // the banners' keys name no file (the TypeScript seed drew them; so do the actions): the files' keys go on after
+        // them, so no file sent later becomes a campaign's banner by chance
+        dsl.execute("SELECT setval('sq_file', GREATEST(1, (SELECT coalesce(max(banner_id), 0) FROM en_campaign)))");
         return campaigns.size();
     }
 }

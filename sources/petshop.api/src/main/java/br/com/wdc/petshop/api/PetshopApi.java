@@ -11,6 +11,7 @@ import br.com.wdc.petshop.api.campaign.CampaignAudienceCount;
 import br.com.wdc.petshop.api.campaign.CampaignCreate;
 import br.com.wdc.petshop.api.campaign.CampaignDelete;
 import br.com.wdc.petshop.api.campaign.CampaignGet;
+import br.com.wdc.petshop.api.campaign.CampaignBannerGet;
 import br.com.wdc.petshop.api.campaign.CampaignQuery;
 import br.com.wdc.petshop.api.campaign.CampaignUpdate;
 import br.com.wdc.petshop.api.cash.CashMovementCreate;
@@ -190,6 +191,7 @@ public final class PetshopApi {
             BasketGet.CONTRACT,
             DashboardGet.CONTRACT,
             CampaignQuery.CONTRACT,
+            CampaignBannerGet.CONTRACT,
             CampaignGet.CONTRACT,
             CampaignCreate.CONTRACT,
             CampaignUpdate.CONTRACT,

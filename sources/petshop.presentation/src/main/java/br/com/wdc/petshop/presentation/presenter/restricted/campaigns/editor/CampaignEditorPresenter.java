@@ -143,12 +143,10 @@ public class CampaignEditorPresenter extends AbstractCubePresenter<PetshopApplic
         s.subject.set(campaign.title());
         s.html.set(campaign.html());
         s.status.set(campaign.status());
-        this.bannerId = campaign.banner() == null ? null
-                : campaign.banner()
-                        .id();
-        s.banner.set(campaign.banner() == null ? null
-                : this.app.pictures()
-                        .file(campaign.banner()));
+        // the key, even when it names no file: a save keeps the demonstration's drawn banner
+        this.bannerId = campaign.bannerId();
+        s.banner.set(this.app.pictures()
+                .campaignBanner(campaign.id(), campaign.bannerId(), campaign.banner()));
         showAudience(campaign.audience());
     }
 

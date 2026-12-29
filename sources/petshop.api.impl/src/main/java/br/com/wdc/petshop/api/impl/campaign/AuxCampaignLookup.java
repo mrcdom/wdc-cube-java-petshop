@@ -1,5 +1,7 @@
 package br.com.wdc.petshop.api.impl.campaign;
 
+import java.util.List;
+
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.petshop.api.campaign.CampaignStructs;
 import br.com.wdc.petshop.api.campaign.CampaignStructs.CampaignRow;
@@ -28,6 +30,8 @@ final class AuxCampaignLookup {
 
     /** The campaign's row. */
     CampaignRow row(Long campaignId) {
-        return AuxCampaignRows.rowOf(find(campaignId, AuxCampaignRows.projection(true)));
+        var campaign = find(campaignId, AuxCampaignRows.projection(true));
+        return AuxCampaignRows.rowOf(campaign, AuxCampaignBanners.bannersOf(List.of(campaign))
+                .get(campaign.id()));
     }
 }

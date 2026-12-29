@@ -1180,6 +1180,97 @@
         } ]
       }
     },
+    "/campaigns/{campaignId}/banner" : {
+      "get" : {
+        "tags" : [ "campaign" ],
+        "summary" : "A campaign's drawn banner (SVG)",
+        "operationId" : "CampaignBannerGet",
+        "parameters" : [ {
+          "name" : "campaignId",
+          "in" : "path",
+          "description" : "The campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The bytes",
+            "headers" : {
+              "Server-Timing" : {
+                "description" : "The time the server took to carry the action out, in milliseconds: `action;dur=12.345`",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "content" : {
+              "application/octet-stream" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "`api.INVALID_INPUT`: The request has an invalid value.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "`api.SESSION_EXPIRED`: The session is over. Sign in again to go on.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "`campaign.CAMPAIGN_NOT_FOUND`: No such campaign.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "`api.INTERNAL`: Something went wrong on the server.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "`api.UNAVAILABLE`: The service is unavailable now. Try again in a moment.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ]
+      }
+    },
     "/cash-registers" : {
       "get" : {
         "tags" : [ "cash" ],
@@ -10789,7 +10880,7 @@
             "description" : "Its title"
           },
           "banner" : {
-            "description" : "Its banner's file",
+            "description" : "Its banner's file; null when the key names no file (the demonstration's: drawn)",
             "allOf" : [ {
               "$ref" : "#/components/schemas/FileSummary"
             } ]
@@ -10914,7 +11005,7 @@
           },
           "bannerId" : {
             "type" : "integer",
-            "description" : "Its banner, a stored file; null for none",
+            "description" : "Its banner, a stored file, or the key the campaign has; null for none",
             "format" : "int64"
           }
         },
@@ -10980,8 +11071,13 @@
             "description" : "Its recipients; 0 for a draft",
             "format" : "int32"
           },
+          "bannerId" : {
+            "type" : "integer",
+            "description" : "Its banner's key; null for none",
+            "format" : "int64"
+          },
           "banner" : {
-            "description" : "Its banner; null for none",
+            "description" : "Its banner's file; null for none, or when the key names no file",
             "allOf" : [ {
               "$ref" : "#/components/schemas/FileSummary"
             } ]
@@ -11017,8 +11113,13 @@
             "description" : "Its recipients, fixed once scheduled; 0 for a draft",
             "format" : "int32"
           },
+          "bannerId" : {
+            "type" : "integer",
+            "description" : "Its banner's key; null for none",
+            "format" : "int64"
+          },
           "banner" : {
-            "description" : "Its banner; null for none",
+            "description" : "Its banner's file; null for none, or when the key names no file",
             "allOf" : [ {
               "$ref" : "#/components/schemas/FileSummary"
             } ]

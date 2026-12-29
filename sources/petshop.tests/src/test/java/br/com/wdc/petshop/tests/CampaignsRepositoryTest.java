@@ -258,6 +258,7 @@ public class CampaignsRepositoryTest {
                     .withCreatedAt(LocalDateTime.of(2026, 1, 2, 10, 0))
                     .withUser(new User().withId(1L));
             assertTrue(files.insert(file));
+            assertTrue("past the demonstration's banners' keys", file.id() > 12);
             var read = files.fetchById(file.id(), null);
             assertEquals("rex.png", read.name());
             assertEquals(1L, read.user()

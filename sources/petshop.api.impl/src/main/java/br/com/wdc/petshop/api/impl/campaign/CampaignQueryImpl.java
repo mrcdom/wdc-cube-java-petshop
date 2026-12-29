@@ -23,10 +23,11 @@ public final class CampaignQueryImpl implements ApiImpl<CampaignQuery, CampaignP
                 .with(PetshopAmbients.of(context));
         var total = campaigns.count(criteria);
         var pages = Pages.of(action.page(), action.size(), CampaignQuery.DEFAULT_SIZE, total);
-        var rows = campaigns.fetch(criteria.withProjection(AuxCampaignRows.projection(false)), pages.offset(), pages
-                .size())
-                .stream()
-                .map(AuxCampaignRows::summaryOf)
+        var read = campaigns.fetch(criteria.withProjection(AuxCampaignRows.projection(false)), pages.offset(), pages
+                .size());
+        var banners = AuxCampaignBanners.bannersOf(read);
+        var rows = read.stream()
+                .map(campaign -> AuxCampaignRows.summaryOf(campaign, banners.get(campaign.id())))
                 .toList();
         return new CampaignPage(rows, pages.page(), pages.totalPages(), total);
     }

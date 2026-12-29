@@ -6,7 +6,6 @@ import br.com.wdc.petshop.api.campaign.CampaignStructs.CampaignRow;
 import br.com.wdc.petshop.api.campaign.CampaignStructs.CampaignSummary;
 import br.com.wdc.petshop.api.campaign.CampaignStructs;
 import br.com.wdc.petshop.api.customer.CustomerStructs;
-import br.com.wdc.petshop.api.file.FileStructs.FileSummary;
 import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.domain.campaign.Campaign;
 import br.com.wdc.petshop.domain.campaign.CampaignAudience;
@@ -22,17 +21,14 @@ final class AuxCampaignRows {
     private AuxCampaignRows() {
     }
 
-    /** The fields a row reads: the content, the banner's file, the recipients' count. */
+    /** The fields a row reads: the content, the banner's key (its file read apart), the recipients' count. */
     static Campaign projection(boolean withHtml) {
         var pv = ProjectionValues.INSTANCE;
         var campaign = withAudience(new Campaign()).withId(pv.i64)
                 .withTitle(pv.str)
                 .withStatus(CampaignStatus.DRAFT)
                 .withRecipientCount(pv.i32)
-                .withBanner(new FileRecord().withId(pv.i64)
-                        .withName(pv.str)
-                        .withType(pv.str)
-                        .withSize(pv.i32));
+                .withBanner(new FileRecord().withId(pv.i64));
         return withHtml ? campaign.withHtml(pv.str) : campaign;
     }
 
@@ -60,22 +56,16 @@ final class AuxCampaignRows {
                 CustomerStructs.CustomerSituation.class, audience.situation()));
     }
 
-    static FileSummary bannerOf(Campaign campaign) {
-        var banner = campaign.banner();
-        return banner == null || banner.id() == null ? null
-                : new FileSummary(banner.id(), banner.name(), banner.type(), banner.size());
-    }
-
-    static CampaignSummary summaryOf(Campaign campaign) {
+    static CampaignSummary summaryOf(Campaign campaign, AuxCampaignBanners.Banner banner) {
         return new CampaignSummary(campaign.id(), campaign.title(), Codes.as(CampaignStructs.CampaignStatus.class, campaign
                 .status()), audienceOf(CampaignAudience.of(campaign)), campaign.recipientCount() == null ? 0 : campaign.recipientCount(),
-                bannerOf(campaign));
+                banner.key(), banner.file());
     }
 
     /** The row of a campaign read with {@code projection(true)}. */
-    static CampaignRow rowOf(Campaign campaign) {
+    static CampaignRow rowOf(Campaign campaign, AuxCampaignBanners.Banner banner) {
         return new CampaignRow(campaign.id(), campaign.title(), campaign.html(), Codes.as(CampaignStructs.CampaignStatus.class, campaign
                 .status()), audienceOf(CampaignAudience.of(campaign)), campaign.recipientCount() == null ? 0 : campaign.recipientCount(),
-                bannerOf(campaign));
+                banner.key(), banner.file());
     }
 }

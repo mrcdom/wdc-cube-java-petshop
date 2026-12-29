@@ -4,6 +4,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import br.com.wdc.framework.cube.Download;
+import br.com.wdc.petshop.api.campaign.CampaignBannerGet;
 import br.com.wdc.petshop.api.file.FileGet;
 import br.com.wdc.petshop.api.file.FileStructs.FileSummary;
 import br.com.wdc.petshop.api.pet.PetImageGet;
@@ -45,6 +46,28 @@ public final class Pictures {
             var actions = this.app.actions();
             return Download.of("pet-" + petId + ".svg", "image/svg+xml", () -> actions.run(new PetImageGet()
                     .withPetId(petId))
+                    .image())
+                    .inline();
+        });
+    }
+
+    /**
+     * A campaign's banner: its file, when its key names one, or its drawn banner (the demonstration's, whose keys name
+     * no file); {@code null} when it has none.
+     */
+    public synchronized Download campaignBanner(long campaignId, Long bannerId, FileSummary file) {
+        return bannerId == null && file == null ? null : campaignBanner(campaignId, file);
+    }
+
+    /** The banner of a campaign that has one: its file, or drawn when its key names no file. */
+    public synchronized Download campaignBanner(long campaignId, FileSummary file) {
+        if (file != null) {
+            return file(file);
+        }
+        return this.kept.computeIfAbsent("banner:" + campaignId, _ -> {
+            var actions = this.app.actions();
+            return Download.of("campaign-" + campaignId + ".svg", "image/svg+xml", () -> actions.run(
+                    new CampaignBannerGet().withCampaignId(campaignId))
                     .image())
                     .inline();
         });

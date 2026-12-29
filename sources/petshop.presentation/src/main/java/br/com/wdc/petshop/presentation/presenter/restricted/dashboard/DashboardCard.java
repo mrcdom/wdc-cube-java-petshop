@@ -8,7 +8,6 @@ import br.com.wdc.framework.cube.ChildPresenter;
 import br.com.wdc.framework.cube.Event;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
-import br.com.wdc.petshop.api.file.FileStructs.FileSummary;
 import br.com.wdc.petshop.api.report.DashboardGet.Dashboard;
 import br.com.wdc.petshop.api.report.DashboardGet.TopProduct;
 import br.com.wdc.petshop.presentation.IsoTimes;
@@ -213,10 +212,9 @@ abstract class DashboardCard<S extends Scope> extends ChildPresenter<PetshopAppl
             var pictures = this.app.pictures();
             this.scope.banners.set(data.campaigns()
                     .stream()
-                    .map(banner -> {
-                        FileSummary file = banner.banner();
-                        return new BannerItem(banner.id(), banner.title(), pictures.file(file));
-                    })
+                    // a banner of the newest on air: its file, or drawn when its key names none
+                    .map(banner -> new BannerItem(banner.id(), banner.title(), pictures.campaignBanner(banner.id(),
+                            banner.banner())))
                     .toList());
         }
     }

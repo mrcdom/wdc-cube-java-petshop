@@ -16,7 +16,7 @@ public final class CampaignCreateImpl implements ApiImpl<CampaignCreate, Campaig
         context.requireRole(CampaignCreate.ROLES);
         var ambient = PetshopAmbients.of(context);
         var reader = new AuxCampaignFieldsReader(ambient);
-        var campaign = reader.read(action.fields(), new Campaign());
+        var campaign = reader.read(action.fields(), new Campaign(), null);
         CampaignRepository.BEAN.get()
                 .with(ambient)
                 .insert(campaign);

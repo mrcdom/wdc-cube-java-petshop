@@ -154,8 +154,8 @@ public class CampaignsPresenter extends AbstractCubePresenter<PetshopApplication
         s.rows.set(page.items()
                 .stream()
                 .map(campaign -> new Row(campaign.id(), campaign.title(), campaign.status(), audienceOf(campaign
-                        .audience()), campaign.recipientCount(), campaign.banner() == null ? null
-                                : pictures.file(campaign.banner())))
+                        .audience()), campaign.recipientCount(), pictures.campaignBanner(campaign.id(), campaign
+                                .bannerId(), campaign.banner())))
                 .toList());
     }
 

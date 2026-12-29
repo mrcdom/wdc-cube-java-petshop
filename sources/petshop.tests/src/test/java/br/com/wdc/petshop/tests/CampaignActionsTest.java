@@ -13,6 +13,7 @@ import br.com.wdc.framework.api.Api;
 import br.com.wdc.framework.api.ApiError;
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.petshop.api.campaign.CampaignAudienceCount;
+import br.com.wdc.petshop.api.campaign.CampaignBannerGet;
 import br.com.wdc.petshop.api.campaign.CampaignCreate;
 import br.com.wdc.petshop.api.campaign.CampaignDelete;
 import br.com.wdc.petshop.api.campaign.CampaignGet;
@@ -70,6 +71,41 @@ public class CampaignActionsTest {
     private static void assertFails(ApiError error, Runnable call) {
         var failure = assertThrows(ApiException.class, call::run);
         assertEquals(error.code(), failure.code());
+    }
+
+    @Test
+    public void theSeededBanners_areDrawn_andAnEditKeepsThem() {
+        var manager = as("ana");
+        var scheduled = manager.run(new CampaignQuery().withStatus(CampaignStatus.SCHEDULED))
+                .page()
+                .items()
+                .get(0);
+        // the demonstration's banner: a key that names no file, drawn
+        assertTrue(scheduled.bannerId() != null);
+        assertNull(scheduled.banner());
+        var image = new String(manager.run(new CampaignBannerGet().withCampaignId(scheduled.id()))
+                .image(), java.nio.charset.StandardCharsets.UTF_8);
+        assertTrue(image.startsWith("<svg "));
+        assertTrue(image.contains("viewBox=\"0 0 800 240\""));
+        assertTrue(image.contains("Patas &amp; Cia"));
+        assertEquals("the same campaign, the same drawing", image, new String(manager.run(new CampaignBannerGet()
+                .withCampaignId(scheduled.id()))
+                .image(), java.nio.charset.StandardCharsets.UTF_8));
+        assertFails(CampaignStructs.Error.CAMPAIGN_NOT_FOUND, () -> manager.run(new CampaignBannerGet()
+                .withCampaignId(999_999L)));
+
+        // an edit that keeps its banner keeps the key, though it names no file; another key must name one
+        var row = manager.run(new CampaignGet().withCampaignId(scheduled.id()))
+                .campaign();
+        var saved = manager.run(new CampaignUpdate().withCampaignId(row.id())
+                .withFields(new CampaignFields(row.title(), row.html(), row.audience(), CampaignStatus.SCHEDULED, row
+                        .bannerId())))
+                .campaign();
+        assertEquals(scheduled.bannerId(), saved.bannerId());
+        assertFails(CampaignStructs.Error.BANNER_MISSING, () -> manager.run(new CampaignUpdate().withCampaignId(row
+                .id())
+                .withFields(new CampaignFields(row.title(), row.html(), row.audience(), CampaignStatus.SCHEDULED,
+                        999_999_999L))));
     }
 
     @Test

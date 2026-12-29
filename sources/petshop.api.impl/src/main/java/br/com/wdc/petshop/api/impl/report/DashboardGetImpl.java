@@ -14,7 +14,6 @@ import java.util.Objects;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
-import br.com.wdc.petshop.api.file.FileStructs.FileSummary;
 import br.com.wdc.petshop.api.impl.visit.AuxSlotCheck;
 import br.com.wdc.petshop.api.impl.visit.AuxVisitLookup;
 import br.com.wdc.petshop.api.report.DashboardGet;
@@ -28,6 +27,7 @@ import br.com.wdc.petshop.api.report.DashboardGet.TopProduct;
 import br.com.wdc.petshop.api.report.DashboardGet.VisitCounts;
 import br.com.wdc.petshop.api.report.ReportStructs;
 import br.com.wdc.petshop.api.visit.VisitStructs.VisitRow;
+import br.com.wdc.petshop.api.impl.campaign.AuxCampaignBanners;
 import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.campaign.Campaign;
 import br.com.wdc.petshop.domain.campaign.CampaignCriteria;
@@ -277,7 +277,10 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
             .toList();
     }
 
-    /** The newest campaigns on air with a banner, up to {@value #BANNERS}; those whose file is there. */
+    /**
+     * The newest campaigns on air with a banner, up to {@value #BANNERS}: its file, or none when its key names no file
+     * (the view draws it).
+     */
     private static List<Banner> banners() {
         var pv = ProjectionValues.INSTANCE;
         var onAir = new CampaignCriteria().status()
@@ -287,20 +290,13 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
                 .withOrderBy(CampaignCriteria.OrderBy.NEWEST_FIRST)
                 .withProjection(new Campaign().withId(pv.i64)
                         .withTitle(pv.str)
-                        .withBanner(new FileRecord().withId(pv.i64)
-                                .withName(pv.str)
-                                .withType(pv.str)
-                                .withSize(pv.i32)));
-        return CampaignRepository.BEAN.get()
-                .fetch(onAir, BANNERS)
-                .stream()
-                // a banner whose file is gone (the key has no foreign key) is not drawn
-                .filter(campaign -> campaign.banner() != null)
-                .map(campaign -> new Banner(campaign.id(), campaign.title(), new FileSummary(campaign.banner()
-                        .id(), campaign.banner()
-                                .name(), campaign.banner()
-                                        .type(), campaign.banner()
-                                                .size())))
+                        .withBanner(new FileRecord().withId(pv.i64)));
+        var campaigns = CampaignRepository.BEAN.get()
+                .fetch(onAir, BANNERS);
+        var files = AuxCampaignBanners.filesOf(campaigns);
+        return campaigns.stream()
+                .map(campaign -> new Banner(campaign.id(), campaign.title(), files.get(campaign.banner()
+                        .id())))
                 .toList();
     }
 

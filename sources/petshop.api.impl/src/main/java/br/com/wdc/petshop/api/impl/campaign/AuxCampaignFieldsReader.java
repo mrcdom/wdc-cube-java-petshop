@@ -46,8 +46,11 @@ final class AuxCampaignFieldsReader {
                         .customers());
     }
 
-    /** Every field, written into {@code into}. */
-    Campaign read(CampaignFields fields, Campaign into) {
+    /**
+     * Every field, written into {@code into}; {@code keptBanner}: the banner's key the campaign has (none for a new one),
+     * taken again even when it names no file (the demonstration's, drawn). Any other key names a file there is.
+     */
+    Campaign read(CampaignFields fields, Campaign into, Long keptBanner) {
         if (fields == null) {
             throw new ApiException(CampaignStructs.Error.INVALID_TITLE);
         }
@@ -66,7 +69,8 @@ final class AuxCampaignFieldsReader {
             throw new ApiException(CampaignStructs.Error.INVALID_CONTENT);
         }
         var audience = this.audiences.read(fields.audience());
-        if (fields.bannerId() != null && this.files.fetchById(fields.bannerId(), new FileRecord().withId(
+        if (fields.bannerId() != null && !fields.bannerId()
+                .equals(keptBanner) && this.files.fetchById(fields.bannerId(), new FileRecord().withId(
                 ProjectionValues.INSTANCE.i64)) == null) {
             throw new ApiException(CampaignStructs.Error.BANNER_MISSING);
         }

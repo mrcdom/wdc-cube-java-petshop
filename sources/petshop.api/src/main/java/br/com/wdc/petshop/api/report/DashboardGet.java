@@ -458,13 +458,13 @@ public final class DashboardGet implements ApiAction<DashboardGet.Outcome> {
      *
      * @param id the campaign
      * @param title its title
-     * @param banner its banner's file
+     * @param banner its banner's file; null when the key names no file (the demonstration's: drawn)
      */
     @Schema(description = "A campaign on air, with its banner")
     public record Banner(
             @Schema(description = "The campaign") Long id,
             @Schema(description = "Its title") String title,
-            @Schema(description = "Its banner's file") FileSummary banner) {
+            @Schema(description = "Its banner's file; null when the key names no file (the demonstration's: drawn)") FileSummary banner) {
 
         public static final JsonCodec<Banner> CODEC = new JsonCodec<>() {
             @Override

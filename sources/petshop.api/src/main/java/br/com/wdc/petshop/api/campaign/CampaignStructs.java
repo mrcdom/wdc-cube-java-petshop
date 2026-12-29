@@ -169,7 +169,8 @@ public final class CampaignStructs {
      * @param status where it is
      * @param audience its audience
      * @param recipientCount its recipients, fixed once scheduled; 0 for a draft
-     * @param banner its banner; null for none
+     * @param bannerId its banner's key; null for none
+     * @param banner its banner's file; null for none, or when the key names no file (the demonstration's: drawn)
      */
     @Schema(description = "A campaign of the list")
     public record CampaignSummary(
@@ -178,7 +179,8 @@ public final class CampaignStructs {
             @Schema(description = "Where it is") CampaignStatus status,
             @Schema(description = "Its audience") Audience audience,
             @Schema(description = "Its recipients, fixed once scheduled; 0 for a draft") Integer recipientCount,
-            @Schema(description = "Its banner; null for none") FileSummary banner) {
+            @Schema(description = "Its banner's key; null for none") Long bannerId,
+            @Schema(description = "Its banner's file; null for none, or when the key names no file") FileSummary banner) {
 
         public static final JsonCodec<CampaignSummary> CODEC = new JsonCodec<>() {
             @Override
@@ -198,6 +200,8 @@ public final class CampaignStructs {
                 Audience.CODEC.write(out, value.audience);
                 out.name("recipientCount");
                 Codecs.INT.write(out, value.recipientCount);
+                out.name("bannerId");
+                Codecs.LONG.write(out, value.bannerId);
                 out.name("banner");
                 FileSummary.CODEC.write(out, value.banner);
                 out.endObject();
@@ -213,6 +217,7 @@ public final class CampaignStructs {
                 CampaignStatus status = null;
                 Audience audience = null;
                 Integer recipientCount = null;
+                Long bannerId = null;
                 FileSummary banner = null;
                 in.beginObject();
                 while (in.hasNext()) {
@@ -222,12 +227,13 @@ public final class CampaignStructs {
                     case "status" -> status = CampaignStatus.CODEC.read(in);
                     case "audience" -> audience = Audience.CODEC.read(in);
                     case "recipientCount" -> recipientCount = Codecs.INT.read(in);
+                    case "bannerId" -> bannerId = Codecs.LONG.read(in);
                     case "banner" -> banner = FileSummary.CODEC.read(in);
                     default -> in.skipValue();
                     }
                 }
                 in.endObject();
-                return new CampaignSummary(id, title, status, audience, recipientCount, banner);
+                return new CampaignSummary(id, title, status, audience, recipientCount, bannerId, banner);
             }
         };
     }
@@ -241,7 +247,8 @@ public final class CampaignStructs {
      * @param status where it is
      * @param audience its audience
      * @param recipientCount its recipients; 0 for a draft
-     * @param banner its banner; null for none
+     * @param bannerId its banner's key; null for none
+     * @param banner its banner's file; null for none, or when the key names no file (the demonstration's: drawn)
      */
     @Schema(description = "A campaign, with its content")
     public record CampaignRow(
@@ -251,7 +258,8 @@ public final class CampaignStructs {
             @Schema(description = "Where it is") CampaignStatus status,
             @Schema(description = "Its audience") Audience audience,
             @Schema(description = "Its recipients; 0 for a draft") Integer recipientCount,
-            @Schema(description = "Its banner; null for none") FileSummary banner) {
+            @Schema(description = "Its banner's key; null for none") Long bannerId,
+            @Schema(description = "Its banner's file; null for none, or when the key names no file") FileSummary banner) {
 
         public static final JsonCodec<CampaignRow> CODEC = new JsonCodec<>() {
             @Override
@@ -273,6 +281,8 @@ public final class CampaignStructs {
                 Audience.CODEC.write(out, value.audience);
                 out.name("recipientCount");
                 Codecs.INT.write(out, value.recipientCount);
+                out.name("bannerId");
+                Codecs.LONG.write(out, value.bannerId);
                 out.name("banner");
                 FileSummary.CODEC.write(out, value.banner);
                 out.endObject();
@@ -289,6 +299,7 @@ public final class CampaignStructs {
                 CampaignStatus status = null;
                 Audience audience = null;
                 Integer recipientCount = null;
+                Long bannerId = null;
                 FileSummary banner = null;
                 in.beginObject();
                 while (in.hasNext()) {
@@ -299,12 +310,13 @@ public final class CampaignStructs {
                     case "status" -> status = CampaignStatus.CODEC.read(in);
                     case "audience" -> audience = Audience.CODEC.read(in);
                     case "recipientCount" -> recipientCount = Codecs.INT.read(in);
+                    case "bannerId" -> bannerId = Codecs.LONG.read(in);
                     case "banner" -> banner = FileSummary.CODEC.read(in);
                     default -> in.skipValue();
                     }
                 }
                 in.endObject();
-                return new CampaignRow(id, title, html, status, audience, recipientCount, banner);
+                return new CampaignRow(id, title, html, status, audience, recipientCount, bannerId, banner);
             }
         };
     }
@@ -316,7 +328,7 @@ public final class CampaignStructs {
      * @param html its e-mail, HTML, up to 200,000 letters; sanitized
      * @param audience its audience; null: every customer
      * @param status dRAFT, or SCHEDULED, which fixes its recipients; DRAFT when absent
-     * @param bannerId its banner, a stored file; null for none
+     * @param bannerId its banner, a stored file, or the key the campaign has; null for none
      */
     @Schema(description = "What a campaign's save writes: every field")
     public record CampaignFields(
@@ -324,7 +336,7 @@ public final class CampaignStructs {
             @Schema(description = "Its e-mail, HTML, up to 200,000 letters; sanitized") String html,
             @Schema(description = "Its audience; null: every customer") Audience audience,
             @Schema(description = "DRAFT, or SCHEDULED, which fixes its recipients; DRAFT when absent") CampaignStatus status,
-            @Schema(description = "Its banner, a stored file; null for none") Long bannerId) {
+            @Schema(description = "Its banner, a stored file, or the key the campaign has; null for none") Long bannerId) {
 
         public static final JsonCodec<CampaignFields> CODEC = new JsonCodec<>() {
             @Override
