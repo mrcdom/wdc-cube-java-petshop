@@ -93,13 +93,14 @@ public class PetNotesTabPresenter extends ChildPresenter<PetshopApplication, Pet
     }
 
     /** A file refused (too large, of a type not accepted, gone from the client) shows next to the note. */
-    private void attachFailed(Exception caught) throws Exception {
+    private void attachFailed(Exception caught) {
         this.scope.uploading.set(false);
         if (caught instanceof ApiException refused && ApiErrorMessages.isTheRequests(refused)) {
             this.scope.saveError.set(1, ApiErrorMessages.of(refused));
             return;
         }
-        throw caught;
+        // unexpected: alerted as an action's failure is
+        onActionFailure(caught);
     }
 
     private void onRemoveAttachment(Long fileId) {

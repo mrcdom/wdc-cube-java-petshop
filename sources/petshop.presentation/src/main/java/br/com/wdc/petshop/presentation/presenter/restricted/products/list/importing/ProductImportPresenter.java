@@ -172,7 +172,7 @@ public class ProductImportPresenter extends AbstractCubePresenter<PetshopApplica
         }
     }
 
-    private void importFailed(Exception caught) throws Exception {
+    private void importFailed(Exception caught) {
         var s = this.scope;
         s.phase.set(ImportPhase.FAILED);
         if (caught instanceof ApiException refused && ApiErrorMessages.isTheRequests(refused)) {
@@ -180,6 +180,7 @@ public class ProductImportPresenter extends AbstractCubePresenter<PetshopApplica
             return;
         }
         s.failure.set(Messages.productsImportSendFailed());
-        throw caught;
+        // unexpected: alerted as an action's failure is
+        onActionFailure(caught);
     }
 }

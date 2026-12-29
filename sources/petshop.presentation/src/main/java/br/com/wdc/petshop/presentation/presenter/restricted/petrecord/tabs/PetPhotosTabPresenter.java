@@ -76,13 +76,14 @@ public class PetPhotosTabPresenter extends ChildPresenter<PetshopApplication, Pe
         this.owner.petChanged(row);
     }
 
-    private void uploadFailed(Exception caught) throws Exception {
+    private void uploadFailed(Exception caught) {
         this.scope.uploading.set(false);
         if (caught instanceof ApiException refused && ApiErrorMessages.isTheRequests(refused)) {
             this.scope.error.set(1, ApiErrorMessages.of(refused));
             return;
         }
-        throw caught;
+        // unexpected: alerted as an action's failure is
+        onActionFailure(caught);
     }
 
     private void onMain(Long fileId) {

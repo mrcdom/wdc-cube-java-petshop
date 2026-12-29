@@ -186,10 +186,11 @@ public class PosPaymentPresenter extends AbstractCubePresenter<PetshopApplicatio
                 .id());
     }
 
-    private void paymentFailed(Exception caught) throws Exception {
+    private void paymentFailed(Exception caught) {
         this.scope.authorizing.set(false);
         enable();
-        throw caught;
+        // unexpected: alerted as an action's failure is
+        onActionFailure(caught);
     }
 
     /** The sale was paid: the point of sale empties its cart, and the receipt opens in place of the dialog. */

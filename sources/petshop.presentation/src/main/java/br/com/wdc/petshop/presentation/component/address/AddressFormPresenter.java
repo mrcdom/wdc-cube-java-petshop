@@ -45,8 +45,11 @@ public class AddressFormPresenter
     /** The address's checks: the CEP's at once, the required fields once the owner tried to save. */
     private final FormChecks<Message> form;
 
-    /** The CEP's digits the form holds: what the user typed is the field's before its reaction runs. */
-    private String cep = "";
+    /**
+     * The CEP's digits the form kept last: what the user typed is the field's before its reaction runs, so a change of
+     * the digits is told against these.
+     */
+    private String lastCep = "";
 
     /** The CEP the lookup could not find. */
     private boolean cepUnknown;
@@ -73,8 +76,8 @@ public class AddressFormPresenter
     public void show(AddressValue value) {
         this.lookup.cancel();
         var parts = AddressLine.parse(value == null ? "" : value.address());
-        this.cep = value == null || value.cep() == null ? "" : value.cep();
-        this.scope.cep.set(this.cep);
+        this.lastCep = value == null || value.cep() == null ? "" : value.cep();
+        this.scope.cep.set(this.lastCep);
         this.scope.street.set(parts.street());
         this.scope.number.set(parts.number());
         this.scope.complement.set(parts.complement());
@@ -121,8 +124,8 @@ public class AddressFormPresenter
     private void onCep(String typed) {
         var cep = BrDocuments.cep(typed);
         // what was typed is the field's already: the CEP changed when its digits did
-        var changed = !cep.equals(this.cep);
-        this.cep = cep;
+        var changed = !cep.equals(this.lastCep);
+        this.lastCep = cep;
         typed(this.scope.cep, cep);
         if (changed) {
             this.cepUnknown = false;
@@ -207,9 +210,10 @@ public class AddressFormPresenter
         this.form.check();
     }
 
-    private void lookupFailed(Exception caught) throws Exception {
+    private void lookupFailed(Exception caught) {
         this.scope.looking.set(false);
-        throw caught;
+        // unexpected: alerted as an action's failure is
+        onActionFailure(caught);
     }
 
     // :: What is wrong

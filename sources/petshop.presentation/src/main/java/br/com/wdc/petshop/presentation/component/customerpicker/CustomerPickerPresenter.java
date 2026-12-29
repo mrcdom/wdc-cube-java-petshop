@@ -127,9 +127,10 @@ public class CustomerPickerPresenter
         this.scope.loading.set(false);
     }
 
-    private void searchFailed(Exception caught) throws Exception {
+    private void searchFailed(Exception caught) {
         this.scope.loading.set(false);
-        throw caught;
+        // unexpected: alerted as an action's failure is
+        onActionFailure(caught);
     }
 
     private void onPick(Long customerId) throws Exception {
