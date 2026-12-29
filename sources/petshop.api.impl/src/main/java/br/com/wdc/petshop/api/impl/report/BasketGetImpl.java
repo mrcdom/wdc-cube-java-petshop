@@ -21,8 +21,8 @@ import br.com.wdc.petshop.api.report.ReportStructs.ReportPeriod;
 import br.com.wdc.petshop.domain.product.Product;
 
 /**
- * The products on the paid sales of one (by default, the one on the most item lines, the first to appear on a tie),
- * the 12 on the most lines.
+ * The products on the paid sales of one (by default, the one on the most item lines, the first to appear on a tie), the
+ * 12 on the most lines.
  */
 public final class BasketGetImpl implements ApiCall<BasketGet, BasketGraph> {
 
@@ -41,26 +41,11 @@ public final class BasketGetImpl implements ApiCall<BasketGet, BasketGraph> {
     @Override
     public BasketGraph run(BasketGet action) {
         var scope = AuxReportScope.of(action.unitId(), action.period(), ReportPeriod.DAYS90, this.context);
-        var sales = this.repos.sales();
-        var productId = action.productId();
-        if (productId == null) {
-            productId = lines(sales.productTotals(scope.paidSales())).entrySet()
-                    .stream()
-                    .max(Map.Entry.comparingByValue())
-                    .map(Map.Entry::getKey)
-                    .orElse(null);
-        }
-        var center = productId == null ? null
-                : this.repos.products()
-                        .fetchById(productId, new Product()
-                                .withId(PV.i64)
-                                .withName(PV.str));
-        if (center == null) {
-            throw new ApiException(ReportStructs.Error.PRODUCT_NOT_FOUND);
-        }
+        var center = centerOf(scope, action.productId());
         var centerId = center.id();
-        var together = lines(sales.productTotals(scope.paidSales()
-                .withProductId(centerId)));
+        var together = lines(this.repos.sales()
+                .productTotals(scope.paidSales()
+                        .withProductId(centerId)));
         together.remove(centerId);
         var top = together.entrySet()
                 .stream()
@@ -76,6 +61,26 @@ public final class BasketGetImpl implements ApiCall<BasketGet, BasketGraph> {
         return new BasketGraph(List.copyOf(nodes), top.stream()
                 .map(each -> new BasketLink(centerId, each.getKey(), each.getValue()))
                 .toList());
+    }
+
+    /** The product at the center: the one asked, or the period's best seller by lines; a product there is. */
+    private Product centerOf(AuxReportScope scope, Long asked) {
+        var productId = asked != null ? asked
+                : lines(this.repos.sales()
+                        .productTotals(scope.paidSales())).entrySet()
+                                .stream()
+                                .max(Map.Entry.comparingByValue())
+                                .map(Map.Entry::getKey)
+                                .orElse(null);
+        var center = productId == null ? null
+                : this.repos.products()
+                        .fetchById(productId, new Product()
+                                .withId(PV.i64)
+                                .withName(PV.str));
+        if (center == null) {
+            throw new ApiException(ReportStructs.Error.PRODUCT_NOT_FOUND);
+        }
+        return center;
     }
 
     /** The item lines per product, in the order the products first appear. */

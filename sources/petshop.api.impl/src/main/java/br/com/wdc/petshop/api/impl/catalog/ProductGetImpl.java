@@ -45,26 +45,28 @@ public final class ProductGetImpl implements ApiCall<ProductGet, ProductDetail> 
         if (product == null) {
             throw new ApiException(CatalogStructs.Error.PRODUCT_NOT_FOUND);
         }
-        var collator = Collation.of(this.context.language());
         var categoryId = product.category() == null ? null
                 : product.category()
                         .id();
-        var levels = product.stockLevels() == null ? List.<StockLevel>of() : product.stockLevels();
+        return detailOf(product, categoryId, AuxCategoryTree.read(this.repos)
+                .pathOf(categoryId));
+    }
+
+    /** The product's detail, its category's path from the root, its levels by unit's name. */
+    private ProductDetail detailOf(Product product, Long categoryId, List<String> categoryPath) {
         var stock = product.stock() == null ? 0 : product.stock();
         var minimum = product.minimum() == null ? 0 : product.minimum();
+        var tags = product.tags() == null ? List.<String>of()
+                : product.tags()
+                        .stream()
+                        .map(ProductTag::tag)
+                        .toList();
         return new ProductDetail(product.id(), text(product.sku()), text(product.ean()), text(product.name()), text(
                 product.line()), categoryId,
                 product.category() == null ? ""
                         : text(product.category()
                                 .name()),
-                AuxCategoryTree.read(this.repos)
-                        .pathOf(categoryId),
-                product.tags() == null ? List.of()
-                        : product.tags()
-                                .stream()
-                                .map(ProductTag::tag)
-                                .toList(),
-                product.price(), product.cost(), product.supplier() == null ? null
+                categoryPath, tags, product.price(), product.cost(), product.supplier() == null ? null
                         : product.supplier()
                                 .id(),
                 product.supplier() == null ? ""
@@ -72,19 +74,26 @@ public final class ProductGetImpl implements ApiCall<ProductGet, ProductDetail> 
                                 .name()),
                 product.active(), stock, minimum, Codes.as(CatalogStructs.StockStatus.class, StockStatus.of(stock,
                         minimum)),
-                levels.stream()
-                        .sorted(Comparator.comparing(level -> text(level.unit()
-                                .name()), collator))
-                        .map(level -> new ProductLevel(level.unit()
-                                .id(),
-                                text(level.unit()
-                                        .name()),
-                                level.quantity(), level.minimum(), text(level.batch()), level.expires() == null ? null
-                                        : level.expires()
-                                                .toString(),
-                                Codes.as(CatalogStructs.StockStatus.class, StockStatus.of(level.quantity(), level
-                                        .minimum()))))
-                        .toList());
+                levelsOf(product));
+    }
+
+    /** Its stock at each unit, by the unit's name in the request's language. */
+    private List<ProductLevel> levelsOf(Product product) {
+        var collator = Collation.of(this.context.language());
+        var levels = product.stockLevels() == null ? List.<StockLevel>of() : product.stockLevels();
+        return levels.stream()
+                .sorted(Comparator.comparing(level -> text(level.unit()
+                        .name()), collator))
+                .map(level -> new ProductLevel(level.unit()
+                        .id(),
+                        text(level.unit()
+                                .name()),
+                        level.quantity(), level.minimum(), text(level.batch()), level.expires() == null ? null
+                                : level.expires()
+                                        .toString(),
+                        Codes.as(CatalogStructs.StockStatus.class, StockStatus.of(level.quantity(), level
+                                .minimum()))))
+                .toList();
     }
 
     /** The product's detail: its data, its category, tags and supplier, and its stock at each unit. */

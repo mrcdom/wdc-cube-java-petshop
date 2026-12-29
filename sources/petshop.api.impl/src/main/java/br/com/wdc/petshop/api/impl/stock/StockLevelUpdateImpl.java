@@ -10,6 +10,7 @@ import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiCall;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.impl.UserUnits;
+import br.com.wdc.petshop.api.stock.StockLevelUpdate.LevelChanges;
 import br.com.wdc.petshop.api.stock.StockLevelUpdate;
 import br.com.wdc.petshop.api.stock.StockStructs;
 import br.com.wdc.petshop.api.stock.StockStructs.LevelRow;
@@ -38,7 +39,15 @@ public final class StockLevelUpdateImpl implements ApiCall<StockLevelUpdate, Lev
         if (level == null) {
             throw new ApiException(StockStructs.Error.LEVEL_NOT_FOUND);
         }
-        var changes = action.changes();
+        levels.update(changedOf(level, action.changes()), level, new StockLevel()
+                .withMinimum(PV.i32)
+                .withBatch(PV.str)
+                .withExpires(LocalDate.MIN));
+        return AuxStockRows.levelOf(levels.fetchById(key, null), action.productId(), unitId);
+    }
+
+    /** The level as changed: a minimum in range, a batch of up to 20 letters, an expiry that is a day or none. */
+    private static StockLevel changedOf(StockLevel level, LevelChanges changes) {
         var minimum = changes == null ? null : changes.minimum();
         var batch = changes == null || changes.batch() == null ? ""
                 : changes.batch()
@@ -56,16 +65,11 @@ public final class StockLevelUpdateImpl implements ApiCall<StockLevelUpdate, Lev
                 throw new ApiException(StockStructs.Error.INVALID_LEVEL);
             }
         }
-        levels.update(new StockLevel()
+        return new StockLevel()
                 .withProduct(level.product())
                 .withUnit(level.unit())
                 .withMinimum(minimum)
                 .withBatch(batch)
-                .withExpires(expires), level,
-                new StockLevel()
-                        .withMinimum(PV.i32)
-                        .withBatch(PV.str)
-                        .withExpires(LocalDate.MIN));
-        return AuxStockRows.levelOf(levels.fetchById(key, null), action.productId(), unitId);
+                .withExpires(expires);
     }
 }

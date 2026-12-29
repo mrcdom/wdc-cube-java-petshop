@@ -26,8 +26,8 @@ import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.i18n.PetshopMessages.Language;
 
 /**
- * Reschedules a visit or saves its notes: only the fields given. A new start, professional or services are checked as
- * a booking's (the visit's own time aside), and only a scheduled or confirmed visit moves. A new start goes into the
+ * Reschedules a visit or saves its notes: only the fields given. A new start, professional or services are checked as a
+ * booking's (the visit's own time aside), and only a scheduled or confirmed visit moves. A new start goes into the
  * timeline, its note written in the three languages.
  */
 public final class VisitUpdateImpl implements ApiCall<VisitUpdate, VisitRow> {
@@ -55,34 +55,37 @@ public final class VisitUpdateImpl implements ApiCall<VisitUpdate, VisitRow> {
         var slot = moving ? moved(stored, changes, serviceIds)
                 : new Slot(stored.start(), stored.end(), stored.professional()
                         .id(), stored.services());
-        var start = slot.start();
-        var end = slot.end();
-        var professionalId = slot.professionalId();
-        var lines = slot.lines();
         var notes = changes.notes() != null ? AuxVisitFieldsReader.notes(changes.notes(), VisitStructs.NOTES_MAX)
                 : stored.notes();
+        this.repos.visits()
+                .update(AuxVisitRows.recordProjection()
+                        .withId(stored.id())
+                        .withUnit(stored.unit())
+                        .withPet(stored.pet())
+                        .withServices(slot.lines())
+                        .withProfessional(new User().withId(slot.professionalId()))
+                        .withStart(slot.start())
+                        .withEnd(slot.end())
+                        .withStatus(stored.status())
+                        .withNotes(notes)
+                        .withEvents(eventsOf(stored, slot.start(), user.userId())), stored,
+                        AuxVisitRows
+                                .recordProjection());
+        return new AuxVisitLookup(this.repos).row(stored.id());
+    }
+
+    /** The visit's events, and one more when it moved in time: from when to when, by whom. */
+    private List<VisitEvent> eventsOf(Visit stored, LocalDateTime start, long userId) {
         var events = new ArrayList<>(stored.events());
         if (!Objects.equals(start, stored.start())) {
             events.add(new VisitEvent()
                     .withAt(LocalDateTime.now(this.context.clock())
                             .truncatedTo(ChronoUnit.MINUTES))
                     .withStatus(stored.status())
-                    .withUser(new User().withId(user.userId()))
+                    .withUser(new User().withId(userId))
                     .withNoteTexts(movedNote(stored.start(), start)));
         }
-        this.repos.visits()
-                .update(AuxVisitRows.recordProjection()
-                        .withId(stored.id())
-                        .withUnit(stored.unit())
-                        .withPet(stored.pet())
-                        .withServices(lines)
-                        .withProfessional(new User().withId(professionalId))
-                        .withStart(start)
-                        .withEnd(end)
-                        .withStatus(stored.status())
-                        .withNotes(notes)
-                        .withEvents(events), stored, AuxVisitRows.recordProjection());
-        return new AuxVisitLookup(this.repos).row(stored.id());
+        return events;
     }
 
     /** Where a visit is: when, with whom, doing what. */

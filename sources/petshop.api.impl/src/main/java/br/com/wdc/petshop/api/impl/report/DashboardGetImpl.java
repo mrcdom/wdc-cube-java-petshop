@@ -38,7 +38,6 @@ import br.com.wdc.petshop.domain.filerecord.FileRecord;
 import br.com.wdc.petshop.domain.product.Product;
 import br.com.wdc.petshop.domain.product.ProductCriteria;
 import br.com.wdc.petshop.domain.sale.SaleCriteria;
-import br.com.wdc.petshop.domain.sale.SaleRepository;
 import br.com.wdc.petshop.domain.sale.SaleStatus;
 import br.com.wdc.petshop.domain.security.Profile;
 import br.com.wdc.petshop.domain.service.Service;
@@ -185,7 +184,9 @@ public final class DashboardGetImpl implements ApiCall<DashboardGet, Dashboard> 
                 .withOrderBy(VisitCriteria.OrderBy.BY_START), NEXT));
     }
 
-    /** The stock's alerts: the low or out levels, and those expiring within {@value #EXPIRING_DAYS} days, in one query. */
+    /**
+     * The stock's alerts: the low or out levels, and those expiring within {@value #EXPIRING_DAYS} days, in one query.
+     */
     private Alerts alertsOf(AuxReportScope scope) {
         var counts = this.repos.stockLevels()
                 .countEach(List.of(new StockLevelCriteria()

@@ -57,7 +57,10 @@ only what is the pet shop's own.
   `ApiCall`, registered by its factory (`register(Xxx.CONTRACT, XxxImpl::new)`), its `context` and `repos` final
   fields set in its constructor, which reads nothing (the call's transaction is not open yet), and its steps instance
   methods that read them, with no parameter to hand them on. One with nothing per call stays an `ApiImpl`, one
-  instance (`PasswordRecoverImpl`).
+  instance (`PasswordRecoverImpl`). Its `run` reads as the action's steps (check, read, decide, write, answer): a part with
+  a purpose of its own is a method named for what it gives (`todaysVisits`, `paidSales`, `draftOf`, `customerOf`), its
+  comment become its Javadoc; what `run` reads from the database (a report's scope) goes to them as a parameter, never
+  a field set after the constructor. The checks keep their order: the first failure is the answer.
 - **A fluent bean reads as a list** (a projection, a criteria, an action, a record written): with two `withXxx` or
   more, `new Unit()` alone on its line and each call on one of its own below, the first too; with one, all on one line
   (`new Pet().withId(PV.i64)`), unless it passes 120 columns. A criteria declared so sets every field by its

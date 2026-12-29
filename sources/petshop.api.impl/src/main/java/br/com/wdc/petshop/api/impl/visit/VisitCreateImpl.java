@@ -4,7 +4,6 @@ import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
 
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
 import java.util.List;
 
 import br.com.wdc.framework.api.ApiException;
@@ -51,35 +50,27 @@ public final class VisitCreateImpl implements ApiCall<VisitCreate, VisitRow> {
             throw new InvalidRequestException("visit: the unit, the pet, the services, the professional and the start");
         }
         var unitId = UserUnits.chosen(fields.unitId(), this.context, VisitStructs.Error.UNIT_NOT_YOURS);
-        var pet = fields.petId() == null ? null
-                : this.repos.pets()
-                        .fetchById(fields.petId(), new Pet().withId(PV.i64));
-        if (pet == null) {
-            throw new ApiException(VisitStructs.Error.PET_MISSING);
-        }
+        var petId = petOf(fields.petId());
         var services = new AuxVisitFieldsReader(this.repos).services(fields.serviceIds());
         var professional = new AuxVisitLookup(this.repos).professional(fields.professionalId());
-        var start = AuxVisitFieldsReader.start(fields.start());
         var now = LocalDateTime.now(this.context.clock())
                 .truncatedTo(ChronoUnit.MINUTES);
+        var start = AuxVisitFieldsReader.start(fields.start());
         if (start.isBefore(now.minusMinutes(GRACE_MINUTES))) {
             throw new ApiException(VisitStructs.Error.PAST);
         }
         var end = new AuxSlotCheck(this.repos).checkSlot(unitId, services, professional, start, null);
-        var notes = AuxVisitFieldsReader.notes(fields.notes(), VisitStructs.NOTES_MAX);
-        var lines = new ArrayList<VisitService>();
-        for (var service : services) {
-            lines.add(new VisitService().withService(new Service().withId(service.id())));
-        }
         var visit = new Visit()
                 .withUnit(new Unit().withId(unitId))
-                .withPet(new Pet().withId(pet.id()))
-                .withServices(lines)
+                .withPet(new Pet().withId(petId))
+                .withServices(services.stream()
+                        .map(service -> new VisitService().withService(new Service().withId(service.id())))
+                        .toList())
                 .withProfessional(new User().withId(professional.id()))
                 .withStart(start)
                 .withEnd(end)
                 .withStatus(VisitStatus.SCHEDULED)
-                .withNotes(notes)
+                .withNotes(AuxVisitFieldsReader.notes(fields.notes(), VisitStructs.NOTES_MAX))
                 .withEvents(List.of(new VisitEvent()
                         .withAt(now)
                         .withStatus(VisitStatus.SCHEDULED)
@@ -88,5 +79,16 @@ public final class VisitCreateImpl implements ApiCall<VisitCreate, VisitRow> {
         this.repos.visits()
                 .insert(visit);
         return new AuxVisitLookup(this.repos).row(visit.id());
+    }
+
+    /** The pet's key, a pet there is. */
+    private long petOf(Long petId) {
+        var pet = petId == null ? null
+                : this.repos.pets()
+                        .fetchById(petId, new Pet().withId(PV.i64));
+        if (pet == null) {
+            throw new ApiException(VisitStructs.Error.PET_MISSING);
+        }
+        return pet.id();
     }
 }
