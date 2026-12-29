@@ -12,9 +12,9 @@ import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
+import br.com.wdc.petshop.api.catalog.CatalogStructs;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.CategoryFields;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.CategoryRow;
-import br.com.wdc.petshop.api.catalog.CatalogStructs;
 import br.com.wdc.petshop.api.catalog.CategoryQuery;
 import br.com.wdc.petshop.api.catalog.CategoryUpdate;
 import br.com.wdc.petshop.api.impl.Codes;
@@ -99,43 +99,55 @@ public final class CategoryUpdateImpl implements ApiImpl<CategoryUpdate, List<Ca
     static Map<Long, CategoryFields> check(List<CategoryFields> model) {
         var byId = new HashMap<Long, CategoryFields>();
         for (var fields : model) {
-            var name = fields == null || fields.name() == null ? ""
-                    : fields.name()
-                            .strip();
-            if (fields == null || fields.id() == null || fields.id() < 1 || name.isEmpty() || name
-                    .length() > MAX_NAME) {
-                throw new ApiException(CatalogStructs.Error.INVALID_CATEGORY);
-            }
-            for (var relation : fields.relations() == null ? List.<CatalogStructs.Relation>of() : fields.relations()) {
-                if (relation == null || relation.kind() == null) {
-                    throw new ApiException(CatalogStructs.Error.INVALID_CATEGORY);
-                }
-            }
+            requireValid(fields);
             if (byId.put(fields.id(), fields) != null) {
                 throw new ApiException(CatalogStructs.Error.CATEGORY_IDS_REPEATED);
             }
         }
         for (var fields : model) {
-            if (fields.parentId() != null && !byId.containsKey(fields.parentId())) {
-                throw new ApiException(CatalogStructs.Error.PARENT_MISSING, Map.of("id", String.valueOf(fields
-                        .parentId())));
-            }
-            for (var relation : fields.relations() == null ? List.<CatalogStructs.Relation>of() : fields.relations()) {
-                if (!byId.containsKey(relation.targetId())) {
-                    throw new ApiException(CatalogStructs.Error.RELATION_MISSING, Map.of("id", String.valueOf(relation
-                            .targetId())));
-                }
-            }
-            var seen = new HashSet<Long>();
-            for (var at = fields.id(); at != null; at = byId.get(at)
-                    .parentId()) {
-                if (!seen.add(at)) {
-                    throw new ApiException(CatalogStructs.Error.CYCLE, Map.of("name", fields.name()
-                            .strip()));
-                }
-            }
+            requireLinked(fields, byId);
         }
         return byId;
+    }
+
+    /** A category on its own: a key, a name of up to {@value #MAX_NAME} letters, each relation of a kind. */
+    private static void requireValid(CategoryFields fields) {
+        var name = fields == null || fields.name() == null ? ""
+                : fields.name()
+                        .strip();
+        if (fields == null || fields.id() == null || fields.id() < 1 || name.isEmpty() || name.length() > MAX_NAME) {
+            throw new ApiException(CatalogStructs.Error.INVALID_CATEGORY);
+        }
+        if (relationsOf(fields).stream()
+                .anyMatch(relation -> relation == null || relation.kind() == null)) {
+            throw new ApiException(CatalogStructs.Error.INVALID_CATEGORY);
+        }
+    }
+
+    /** A category among the others: its parent and its relations' targets are in the model, and no parent is its own. */
+    private static void requireLinked(CategoryFields fields, Map<Long, CategoryFields> byId) {
+        if (fields.parentId() != null && !byId.containsKey(fields.parentId())) {
+            throw new ApiException(CatalogStructs.Error.PARENT_MISSING, Map.of("id", String.valueOf(fields
+                    .parentId())));
+        }
+        for (var relation : relationsOf(fields)) {
+            if (!byId.containsKey(relation.targetId())) {
+                throw new ApiException(CatalogStructs.Error.RELATION_MISSING, Map.of("id", String.valueOf(relation
+                        .targetId())));
+            }
+        }
+        var seen = new HashSet<Long>();
+        for (var at = fields.id(); at != null; at = byId.get(at)
+                .parentId()) {
+            if (!seen.add(at)) {
+                throw new ApiException(CatalogStructs.Error.CYCLE, Map.of("name", fields.name()
+                        .strip()));
+            }
+        }
+    }
+
+    private static List<CatalogStructs.Relation> relationsOf(CategoryFields fields) {
+        return fields.relations() == null ? List.of() : fields.relations();
     }
 
     private static int depthOf(Long id, Map<Long, CategoryFields> byId) {

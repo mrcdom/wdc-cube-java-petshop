@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Function;
 
 import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Codes;
@@ -92,16 +93,13 @@ final class AuxVisitRows {
         var customer = pet == null ? null : pet.customer();
         var services = servicesOf(visit);
         var size = pet == null || pet.size() == null ? AnimalSize.M : pet.size();
-        var price = 0;
-        for (var service : services) {
-            if (service.prices() != null) {
-                price += service.prices()
-                        .stream()
-                        .filter(line -> line.size() == size)
-                        .mapToInt(ServicePrice::cents)
-                        .sum();
-            }
-        }
+        var price = services.stream()
+                .filter(service -> service.prices() != null)
+                .flatMap(service -> service.prices()
+                        .stream())
+                .filter(line -> line.size() == size)
+                .mapToInt(ServicePrice::cents)
+                .sum();
         var first = services.isEmpty() ? null : services.get(0);
         var events = visit.events() == null ? List.<VisitEventRow>of()
                 : visit.events()
@@ -112,33 +110,28 @@ final class AuxVisitRows {
                                 nameOf(event.user()),
                                 Objects.requireNonNullElse(event.note(), "")))
                         .toList();
-        return new VisitRow(visit.id(), visit.unit() == null ? null
-                : visit.unit()
-                        .id(),
-                pet == null ? null : pet.id(), services.stream()
-                        .map(Service::id)
-                        .toList(),
-                visit.professional() == null ? null
-                        : visit.professional()
-                                .id(),
-                MINUTE.format(visit.start()), MINUTE.format(visit.end()), Codes.as(
-                        VisitStructs.VisitStatus.class, visit.status()),
-                Objects.requireNonNullElse(visit.notes(), ""), events,
-                pet == null ? "" : Objects.requireNonNullElse(pet.name(), ""),
-                pet == null || pet.species() == null ? ""
-                        : pet.species()
-                                .id(),
-                customer == null ? null : customer.id(), customer == null ? ""
-                        : Objects.requireNonNullElse(customer.name(), ""),
-                services.stream()
-                        .map(service -> Objects.requireNonNullElse(service.name(), ""))
-                        .toList(),
+        var species = fieldOf(pet, Pet::species);
+        return new VisitRow(visit.id(), fieldOf(visit.unit(), Unit::id), fieldOf(pet, Pet::id), services.stream()
+                .map(Service::id)
+                .toList(), fieldOf(visit.professional(), User::id), MINUTE.format(visit.start()), MINUTE.format(visit
+                        .end()), Codes.as(VisitStructs.VisitStatus.class, visit.status()), Objects.requireNonNullElse(
+                                visit.notes(), ""), events, text(fieldOf(pet, Pet::name)), text(fieldOf(species,
+                                        Species::id)), fieldOf(customer, Customer::id), text(fieldOf(customer,
+                                                Customer::name)), services.stream()
+                                                        .map(service -> text(service.name()))
+                                                        .toList(),
                 first == null ? null : Codes.as(ServiceStructs.ServiceCategory.class, first.category()),
-                first == null || first.color() == null ? "#888888" : first.color(),
-                visit.professional() == null ? ""
-                        : Objects.requireNonNullElse(visit.professional()
-                                .name(), ""),
-                price);
+                Objects.requireNonNullElse(fieldOf(first, Service::color), "#888888"), text(fieldOf(visit
+                        .professional(), User::name)), price);
+    }
+
+    /** A field of {@code bean}; {@code null} when there is no bean. */
+    private static <T, V> V fieldOf(T bean, Function<T, V> field) {
+        return bean == null ? null : field.apply(bean);
+    }
+
+    private static String text(String value) {
+        return value == null ? "" : value;
     }
 
     static List<Service> servicesOf(Visit visit) {

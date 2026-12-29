@@ -39,6 +39,23 @@ final class AuxSupplierFieldsReader {
         if (name.isEmpty() || name.length() > 80) {
             throw new ApiException(SupplierStructs.Error.INVALID_NAME);
         }
+        var cnpj = cnpjOf(fields, into);
+        var contacts = new ArrayList<SupplierContact>();
+        for (var contact : fields.contacts() == null ? List.<Contact>of() : fields.contacts()) {
+            contacts.add(contactOf(contact));
+        }
+        var leadDays = fields.leadDays();
+        if (leadDays == null || leadDays < 0 || leadDays > 120) {
+            throw new ApiException(SupplierStructs.Error.INVALID_LEAD_DAYS);
+        }
+        return into.withName(name)
+                .withCnpj(cnpj)
+                .withContacts(List.copyOf(contacts))
+                .withLeadDays(leadDays);
+    }
+
+    /** The CNPJ, its digits: valid, and no other supplier's. */
+    private String cnpjOf(SupplierFields fields, Supplier into) {
         var cnpj = BrDocuments.cnpjOf(fields.cnpj());
         if (!BrDocuments.validCnpj(cnpj)) {
             throw new ApiException(SupplierStructs.Error.CNPJ_INVALID);
@@ -51,29 +68,23 @@ final class AuxSupplierFieldsReader {
                         .equals(into.id()))) {
             throw new ApiException(SupplierStructs.Error.CNPJ_TAKEN);
         }
-        var contacts = new ArrayList<SupplierContact>();
-        for (var contact : fields.contacts() == null ? List.<Contact>of() : fields.contacts()) {
-            var contactName = contact == null || contact.name() == null ? ""
-                    : contact.name()
-                            .strip();
-            var email = contact == null || contact.email() == null ? ""
-                    : contact.email()
-                            .strip();
-            if (contactName.isEmpty() || contactName.length() > 60 || email.length() > 120 || !email.isEmpty()
-                    && !BrDocuments.validEmail(email)) {
-                throw new ApiException(SupplierStructs.Error.INVALID_CONTACT);
-            }
-            contacts.add(new SupplierContact().withName(contactName)
-                    .withPhone(BrDocuments.phoneOf(contact.phone()))
-                    .withEmail(email));
+        return cnpj;
+    }
+
+    /** A contact: a name of up to 60 letters, a phone, an e-mail (valid, when given). */
+    private static SupplierContact contactOf(Contact contact) {
+        var contactName = contact == null || contact.name() == null ? ""
+                : contact.name()
+                        .strip();
+        var email = contact == null || contact.email() == null ? ""
+                : contact.email()
+                        .strip();
+        if (contactName.isEmpty() || contactName.length() > 60 || email.length() > 120 || !email.isEmpty()
+                && !BrDocuments.validEmail(email)) {
+            throw new ApiException(SupplierStructs.Error.INVALID_CONTACT);
         }
-        var leadDays = fields.leadDays();
-        if (leadDays == null || leadDays < 0 || leadDays > 120) {
-            throw new ApiException(SupplierStructs.Error.INVALID_LEAD_DAYS);
-        }
-        return into.withName(name)
-                .withCnpj(cnpj)
-                .withContacts(List.copyOf(contacts))
-                .withLeadDays(leadDays);
+        return new SupplierContact().withName(contactName)
+                .withPhone(BrDocuments.phoneOf(contact.phone()))
+                .withEmail(email);
     }
 }

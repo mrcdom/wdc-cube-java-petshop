@@ -21,11 +21,11 @@ import br.com.wdc.petshop.api.impl.Pace;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
 import br.com.wdc.petshop.api.impl.cash.AuxCashLookup;
 import br.com.wdc.petshop.api.impl.stock.AuxStockMovement;
-import br.com.wdc.petshop.api.sale.PaymentAuthorize.Authorizing;
 import br.com.wdc.petshop.api.sale.PaymentAuthorize;
+import br.com.wdc.petshop.api.sale.PaymentAuthorize.Authorizing;
+import br.com.wdc.petshop.api.sale.SaleStructs;
 import br.com.wdc.petshop.api.sale.SaleStructs.Payment;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleDetail;
-import br.com.wdc.petshop.api.sale.SaleStructs;
 import br.com.wdc.petshop.domain.cashregister.CashRegister;
 import br.com.wdc.petshop.domain.customer.Customer;
 import br.com.wdc.petshop.domain.customer.CustomerRepository;
@@ -72,34 +72,7 @@ public final class PaymentAuthorizeImpl implements ApiImpl<PaymentAuthorize, Sal
                 .isEmpty()) {
             throw new ApiException(SaleStructs.Error.NO_ITEMS);
         }
-        var payments = new ArrayList<SalePayment>();
-        var asked = action.payments() == null || action.payments()
-                .payments() == null ? java.util.List.<Payment>of()
-                        : action.payments()
-                                .payments();
-        for (var payment : asked) {
-            if (payment.method() == null) {
-                throw new InvalidRequestException("method: one of " + List.of(SaleStructs.PaymentMethod.values()));
-            }
-            var method = Codes.as(PaymentMethod.class, payment.method());
-            var amount = payment.amount();
-            if (amount == null || amount < 1) {
-                throw new InvalidRequestException("amount: at least 1 cent");
-            }
-            var installments = payment.installments() == null ? 1 : payment.installments();
-            if (installments < 1 || installments > MAX_INSTALLMENTS) {
-                throw new InvalidRequestException("installments: 1 to " + MAX_INSTALLMENTS);
-            }
-            if (installments > 1 && method != PaymentMethod.CREDIT) {
-                throw new ApiException(SaleStructs.Error.INSTALLMENTS_CREDIT);
-            }
-            payments.add(new SalePayment().withMethod(method)
-                    .withAmount(amount)
-                    .withInstallments(installments));
-        }
-        if (payments.isEmpty()) {
-            throw new ApiException(SaleStructs.Error.PAYMENT_REQUIRED);
-        }
+        var payments = paymentsOf(action);
         var paid = payments.stream()
                 .mapToInt(SalePayment::amount)
                 .sum();
@@ -128,28 +101,14 @@ public final class PaymentAuthorizeImpl implements ApiImpl<PaymentAuthorize, Sal
         if (registerId == null) {
             throw new ApiException(SaleStructs.Error.REGISTER_CLOSED);
         }
-        var levels = StockLevelRepository.BEAN.get()
-                .with(ambient);
-        for (var item : sale.items()) {
-            if (item.kind() != SaleItemKind.PRODUCT) {
-                continue;
-            }
-            var level = levels.fetchById(new StockLevelKey(item.refId(), unitId), null);
-            var available = level == null ? 0 : level.quantity();
-            if (available < item.quantity()) {
-                throw new ApiException(SaleStructs.Error.STOCK_SHORT,
-                        Map.of("item", AuxSaleRows.nameOf(item), "quantity",
-                                String.valueOf(available)));
-            }
-        }
+        requireStock(sale, unitId, StockLevelRepository.BEAN.get()
+                .with(ambient));
         var card = payments.stream()
-                .anyMatch(
-                        payment -> payment.method() == PaymentMethod.CREDIT || payment.method() == PaymentMethod.DEBIT);
+                .anyMatch(PaymentAuthorizeImpl::byCard);
         awaitIssuer(card, context.progress(action));
         // the demo's issuer: a card whose amount ends in 13 cents is declined, and nothing is written
         if (payments.stream()
-                .anyMatch(payment -> (payment.method() == PaymentMethod.CREDIT || payment
-                        .method() == PaymentMethod.DEBIT) && payment.amount() % 100 == 13)) {
+                .anyMatch(payment -> byCard(payment) && payment.amount() % 100 == 13)) {
             throw new ApiException(SaleStructs.Error.CARD_DECLINED);
         }
         for (var item : sale.items()) {
@@ -174,6 +133,63 @@ public final class PaymentAuthorizeImpl implements ApiImpl<PaymentAuthorize, Sal
                         .withCashRegister(new CashRegister().withId(pv.i64))
                         .withAt(LocalDateTime.MIN));
         return AuxSaleRows.detailOf(sales.fetchById(sale.id(), AuxSaleRows.detailProjection(sales)));
+    }
+
+    /** The payments asked: one at least. */
+    private static List<SalePayment> paymentsOf(PaymentAuthorize action) {
+        var asked = action.payments() == null || action.payments()
+                .payments() == null ? List.<Payment>of()
+                        : action.payments()
+                                .payments();
+        var payments = new ArrayList<SalePayment>();
+        for (var payment : asked) {
+            payments.add(paymentOf(payment));
+        }
+        if (payments.isEmpty()) {
+            throw new ApiException(SaleStructs.Error.PAYMENT_REQUIRED);
+        }
+        return payments;
+    }
+
+    /** A payment: a method, at least a cent, 1 to {@value #MAX_INSTALLMENTS} installments (on credit alone, more than one). */
+    private static SalePayment paymentOf(Payment payment) {
+        if (payment.method() == null) {
+            throw new InvalidRequestException("method: one of " + List.of(SaleStructs.PaymentMethod.values()));
+        }
+        var method = Codes.as(PaymentMethod.class, payment.method());
+        var amount = payment.amount();
+        if (amount == null || amount < 1) {
+            throw new InvalidRequestException("amount: at least 1 cent");
+        }
+        var installments = payment.installments() == null ? 1 : payment.installments();
+        if (installments < 1 || installments > MAX_INSTALLMENTS) {
+            throw new InvalidRequestException("installments: 1 to " + MAX_INSTALLMENTS);
+        }
+        if (installments > 1 && method != PaymentMethod.CREDIT) {
+            throw new ApiException(SaleStructs.Error.INSTALLMENTS_CREDIT);
+        }
+        return new SalePayment().withMethod(method)
+                .withAmount(amount)
+                .withInstallments(installments);
+    }
+
+    /** The unit's stock has every product of the sale, as many as it takes. */
+    private static void requireStock(Sale sale, long unitId, StockLevelRepository levels) {
+        for (var item : sale.items()) {
+            if (item.kind() == SaleItemKind.PRODUCT) {
+                var level = levels.fetchById(new StockLevelKey(item.refId(), unitId), null);
+                var available = level == null ? 0 : level.quantity();
+                if (available < item.quantity()) {
+                    throw new ApiException(SaleStructs.Error.STOCK_SHORT, Map.of("item", AuxSaleRows.nameOf(item),
+                            "quantity", String.valueOf(available)));
+                }
+            }
+        }
+    }
+
+    /** Whether a payment goes through the card's issuer: credit or debit. */
+    private static boolean byCard(SalePayment payment) {
+        return payment.method() == PaymentMethod.CREDIT || payment.method() == PaymentMethod.DEBIT;
     }
 
     /** The demo's issuer: a card takes 1.8 to 3.5 seconds, anything else half a second, at the demo's pace. */

@@ -65,11 +65,7 @@ public final class ProductImportImpl implements ApiImpl<ProductImport, ImportRes
                 .stream()
                 .map(cell -> cell.toLowerCase(Locale.ROOT))
                 .toList();
-        for (var required : List.of("name", "category", "price")) {
-            if (!header.contains(required)) {
-                throw new ApiException(CatalogStructs.Error.COLUMN_MISSING, Map.of("column", required));
-            }
-        }
+        requireColumns(header);
         var ambient = PetshopAmbients.of(context);
         var categories = AuxCategoryTree.read(ambient);
         var reader = new AuxProductFieldsReader(ambient);
@@ -98,20 +94,10 @@ public final class ProductImportImpl implements ApiImpl<ProductImport, ImportRes
                 line.put(header.get(column), cells.get(column));
             }
             try {
-                var sku = line.getOrDefault("sku", "");
-                var current = sku.isEmpty() ? null : bySku.get(sku);
-                if (!sku.isEmpty() && current == null) {
-                    throw new ApiException(CatalogStructs.Error.SKU_MISSING, Map.of("sku", sku));
-                }
-                var fields = fieldsOf(line, current, language);
-                if (current != null) {
-                    var next = reader.read(fields, current.id(), categories);
-                    registration.update(current, next);
-                    bySku.put(sku, next.withSku(sku));
-                    updated++;
-                } else {
-                    registration.insert(reader.read(fields, null, categories));
+                if (importLine(line, bySku, reader, registration, categories, language)) {
                     created++;
+                } else {
+                    updated++;
                 }
             } catch (ApiException refused) {
                 errors.add(new ImportError(cells.line(), textOf(refused, language)));
@@ -119,6 +105,39 @@ public final class ProductImportImpl implements ApiImpl<ProductImport, ImportRes
             progress.report(new ImportProgress(index, rows));
         }
         return new ImportResult(created, updated, List.copyOf(errors));
+    }
+
+    /** The header has the columns a new product needs. */
+    private static void requireColumns(List<String> header) {
+        for (var required : List.of("name", "category", "price")) {
+            if (!header.contains(required)) {
+                throw new ApiException(CatalogStructs.Error.COLUMN_MISSING, Map.of("column", required));
+            }
+        }
+    }
+
+    /**
+     * Writes a line: the product of its SKU, changed, or a new one when it has none; answers whether it is new.
+     *
+     * @throws ApiException when the line is refused
+     */
+    private static boolean importLine(Map<String, String> line, Map<String, Product> bySku,
+            AuxProductFieldsReader reader, AuxProductRegistration registration, AuxCategoryTree categories,
+            String language) {
+        var sku = line.getOrDefault("sku", "");
+        var current = sku.isEmpty() ? null : bySku.get(sku);
+        if (!sku.isEmpty() && current == null) {
+            throw new ApiException(CatalogStructs.Error.SKU_MISSING, Map.of("sku", sku));
+        }
+        var fields = fieldsOf(line, current, language);
+        if (current == null) {
+            registration.insert(reader.read(fields, null, categories));
+            return true;
+        }
+        var next = reader.read(fields, current.id(), categories);
+        registration.update(current, next);
+        bySku.put(sku, next.withSku(sku));
+        return false;
     }
 
     /** A line's fields: a new product's, or the current one's with the columns the line fills. */

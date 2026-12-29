@@ -3,6 +3,7 @@ package br.com.wdc.petshop.api.impl.catalog;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
@@ -72,39 +73,13 @@ final class AuxProductFieldsReader {
         if (!inRange(fields.price()) || !inRange(fields.cost())) {
             throw new ApiException(CatalogStructs.Error.INVALID_PRICE);
         }
-        var category = categories.of(fields.categoryId());
-        if (category == null) {
-            throw new ApiException(CatalogStructs.Error.CATEGORY_MISSING);
-        }
-        if (categories.all()
-                .stream()
-                .anyMatch(other -> Objects.equals(categories.parentOf(other), category.id()))) {
-            throw new ApiException(CatalogStructs.Error.CATEGORY_NOT_LEAF);
-        }
-        var ean = fields.ean() == null ? ""
-                : fields.ean()
-                        .strip();
-        if (!ean.isEmpty() && !BrDocuments.validEan13(ean)) {
-            throw new ApiException(CatalogStructs.Error.EAN_INVALID);
-        }
-        if (!ean.isEmpty() && this.products.fetch(new ProductCriteria().withEan(ean)
-                .withProjection(new Product().withId(ProjectionValues.INSTANCE.i64)), 0, 10)
-                .stream()
-                .anyMatch(other -> !other.id()
-                        .equals(productId))) {
-            throw new ApiException(CatalogStructs.Error.EAN_TAKEN);
-        }
+        var category = leafOf(fields, categories);
+        var ean = eanOf(fields, productId);
         if (fields.supplierId() == null || this.suppliers.fetchById(fields.supplierId(),
                 new Supplier().withId(ProjectionValues.INSTANCE.i64)) == null) {
             throw new ApiException(CatalogStructs.Error.SUPPLIER_MISSING);
         }
-        var tags = new LinkedHashSet<String>();
-        for (var tag : fields.tags() == null ? List.<String>of() : fields.tags()) {
-            if (tag == null || !tag.matches("[a-z0-9][a-z0-9_-]{0,31}")) {
-                throw new ApiException(CatalogStructs.Error.TAG_INVALID, java.util.Map.of("tag", String.valueOf(tag)));
-            }
-            tags.add(tag);
-        }
+        var tags = tagsOf(fields);
         return new Product().withId(productId)
                 .withName(name)
                 .withEan(ean)
@@ -116,6 +91,53 @@ final class AuxProductFieldsReader {
                 .withPrice(fields.price())
                 .withCost(fields.cost())
                 .withActive(fields.active() == null ? Boolean.TRUE : fields.active());
+    }
+
+    /** The category: one there is, with no children. */
+    private static Category leafOf(Fields fields, AuxCategoryTree categories) {
+        var category = categories.of(fields.categoryId());
+        if (category == null) {
+            throw new ApiException(CatalogStructs.Error.CATEGORY_MISSING);
+        }
+        if (categories.all()
+                .stream()
+                .anyMatch(other -> Objects.equals(categories.parentOf(other), category.id()))) {
+            throw new ApiException(CatalogStructs.Error.CATEGORY_NOT_LEAF);
+        }
+        return category;
+    }
+
+    /** The EAN-13, stripped: valid, and no other product's; empty for none. */
+    private String eanOf(Fields fields, Long productId) {
+        var ean = fields.ean() == null ? ""
+                : fields.ean()
+                        .strip();
+        if (ean.isEmpty()) {
+            return ean;
+        }
+        if (!BrDocuments.validEan13(ean)) {
+            throw new ApiException(CatalogStructs.Error.EAN_INVALID);
+        }
+        if (this.products.fetch(new ProductCriteria().withEan(ean)
+                .withProjection(new Product().withId(ProjectionValues.INSTANCE.i64)), 0, 10)
+                .stream()
+                .anyMatch(other -> !other.id()
+                        .equals(productId))) {
+            throw new ApiException(CatalogStructs.Error.EAN_TAKEN);
+        }
+        return ean;
+    }
+
+    /** The tags, each a lowercase code, each once, in their order. */
+    private static Set<String> tagsOf(Fields fields) {
+        var tags = new LinkedHashSet<String>();
+        for (var tag : fields.tags() == null ? List.<String>of() : fields.tags()) {
+            if (tag == null || !tag.matches("[a-z0-9][a-z0-9_-]{0,31}")) {
+                throw new ApiException(CatalogStructs.Error.TAG_INVALID, java.util.Map.of("tag", String.valueOf(tag)));
+            }
+            tags.add(tag);
+        }
+        return tags;
     }
 
     static boolean inRange(Integer cents) {

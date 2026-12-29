@@ -108,15 +108,6 @@ final class SeedSales {
         }
     }
 
-    private static int sizeIndex(String size) {
-        return switch (size) {
-        case "S" -> 0;
-        case "M" -> 1;
-        case "L" -> 2;
-        default -> 3;
-        };
-    }
-
     static Sales generate(SeedContext ctx, List<SeedSchedule.Unit> units, List<SeedSchedule.Staff> users,
             List<SeedPeople.Customer> customers, List<SeedCatalog.Product> products,
             List<SeedSchedule.Service> services, double[] popularity) {
@@ -364,6 +355,19 @@ final class SeedSales {
             return user.profile() == Profile.CASHIER || user.profile() == Profile.RECEPTIONIST || user
                     .profile() == Profile.MANAGER;
         }
+
+        private static int sizeIndex(String size) {
+            return switch (size) {
+            case "S" -> 0;
+            case "M" -> 1;
+            case "L" -> 2;
+            default -> 3;
+            };
+        }
+
+        private static LocalDateTime at(LocalDate date, int minutes) {
+            return date.atTime(minutes / 60, minutes % 60);
+        }
     }
 
     // :: Loading
@@ -468,9 +472,5 @@ final class SeedSales {
                 .filter(p -> "cash".equals(p.method()))
                 .mapToInt(Payment::amount)
                 .sum() : 0;
-    }
-
-    private static LocalDateTime at(LocalDate date, int minutes) {
-        return date.atTime(minutes / 60, minutes % 60);
     }
 }

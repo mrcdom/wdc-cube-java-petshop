@@ -9,8 +9,8 @@ import br.com.wdc.framework.domain.exception.InvalidRequestException;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.pet.PetStructs;
-import br.com.wdc.petshop.api.sale.SaleStructs.SaleItemInput;
 import br.com.wdc.petshop.api.sale.SaleStructs;
+import br.com.wdc.petshop.api.sale.SaleStructs.SaleItemInput;
 import br.com.wdc.petshop.domain.AnimalSize;
 import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.customer.Customer;
@@ -62,56 +62,66 @@ final class AuxSaleFieldsReader {
 
     /** The items, at the catalog's price; {@code current}: the draft's, whose services keep their price. */
     List<SaleItem> itemsOf(List<SaleItemInput> items, List<SaleItem> current) {
-        var pv = ProjectionValues.INSTANCE;
         var out = new ArrayList<SaleItem>();
         for (var index = 0; index < items.size(); index++) {
-            var item = items.get(index);
-            if (item == null || item.refId() == null || item.kind() == null) {
-                throw new InvalidRequestException("items: each with its kind and refId");
-            }
-            var quantity = item.quantity();
-            if (quantity == null || quantity < 1 || quantity > MAX_QUANTITY) {
-                throw new InvalidRequestException("items: a quantity is 1 to " + MAX_QUANTITY);
-            }
-            var kind = Codes.as(SaleItemKind.class, item.kind());
             var before = current != null && index < current.size() ? current.get(index) : null;
-            var price = switch (kind) {
-            case PRODUCT -> {
-                var product = this.products.fetchById(item.refId(), new Product().withId(pv.i64)
-                        .withPrice(pv.i32)
-                        .withActive(pv.bool));
-                if (product == null || !Boolean.TRUE.equals(product.active())) {
-                    throw new ApiException(SaleStructs.Error.PRODUCT_MISSING);
-                }
-                yield product.price() == null ? 0 : product.price();
-            }
-            case SERVICE -> {
-                var service = this.services.fetchById(item.refId(), new Service().withId(pv.i64)
-                        .withPrices(pv.singletonList(new ServicePrice().withSize(AnimalSize.M)
-                                .withCents(pv.i32), null)));
-                if (service == null) {
-                    throw new ApiException(SaleStructs.Error.SERVICE_MISSING);
-                }
-                // no size asked, the same service at the same position: the price it had
-                var same = item.size() == null && before != null && before.kind() == SaleItemKind.SERVICE && Objects
-                        .equals(before.refId(), item.refId());
-                yield same ? before.price() : priceOf(service, sizeOf(item.size()));
-            }
-            };
-            var discount = item.discount() == null ? 0 : item.discount();
-            if (discount < 0) {
-                throw new InvalidRequestException("items: a discount is not negative");
-            }
-            if (discount > price * quantity) {
-                throw new ApiException(SaleStructs.Error.DISCOUNT_TOO_HIGH);
-            }
-            out.add(new SaleItem().withKind(kind)
-                    .withRefId(item.refId())
-                    .withQuantity(quantity)
-                    .withPrice(price)
-                    .withDiscount(discount));
+            out.add(itemOf(items.get(index), before));
         }
         return List.copyOf(out);
+    }
+
+    /** An item, at the catalog's price; {@code before}: the draft's at its position, {@code null} for none. */
+    private SaleItem itemOf(SaleItemInput item, SaleItem before) {
+        if (item == null || item.refId() == null || item.kind() == null) {
+            throw new InvalidRequestException("items: each with its kind and refId");
+        }
+        var quantity = item.quantity();
+        if (quantity == null || quantity < 1 || quantity > MAX_QUANTITY) {
+            throw new InvalidRequestException("items: a quantity is 1 to " + MAX_QUANTITY);
+        }
+        var kind = Codes.as(SaleItemKind.class, item.kind());
+        var price = switch (kind) {
+        case PRODUCT -> productPriceOf(item.refId());
+        case SERVICE -> servicePriceOf(item, before);
+        };
+        var discount = item.discount() == null ? 0 : item.discount();
+        if (discount < 0) {
+            throw new InvalidRequestException("items: a discount is not negative");
+        }
+        if (discount > price * quantity) {
+            throw new ApiException(SaleStructs.Error.DISCOUNT_TOO_HIGH);
+        }
+        return new SaleItem().withKind(kind)
+                .withRefId(item.refId())
+                .withQuantity(quantity)
+                .withPrice(price)
+                .withDiscount(discount);
+    }
+
+    /** An active product's price. */
+    private int productPriceOf(long productId) {
+        var pv = ProjectionValues.INSTANCE;
+        var product = this.products.fetchById(productId, new Product().withId(pv.i64)
+                .withPrice(pv.i32)
+                .withActive(pv.bool));
+        if (product == null || !Boolean.TRUE.equals(product.active())) {
+            throw new ApiException(SaleStructs.Error.PRODUCT_MISSING);
+        }
+        return product.price() == null ? 0 : product.price();
+    }
+
+    /** A service's price for the size asked; no size asked, the same service at the same position: the price it had. */
+    private int servicePriceOf(SaleItemInput item, SaleItem before) {
+        var pv = ProjectionValues.INSTANCE;
+        var service = this.services.fetchById(item.refId(), new Service().withId(pv.i64)
+                .withPrices(pv.singletonList(new ServicePrice().withSize(AnimalSize.M)
+                        .withCents(pv.i32), null)));
+        if (service == null) {
+            throw new ApiException(SaleStructs.Error.SERVICE_MISSING);
+        }
+        var same = item.size() == null && before != null && before.kind() == SaleItemKind.SERVICE && Objects.equals(
+                before.refId(), item.refId());
+        return same ? before.price() : priceOf(service, sizeOf(item.size()));
     }
 
     /** The items' total: price times quantity, less the discount. */

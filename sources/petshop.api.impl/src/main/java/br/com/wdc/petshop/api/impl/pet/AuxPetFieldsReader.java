@@ -13,8 +13,8 @@ import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
-import br.com.wdc.petshop.api.pet.PetStructs.PetFields;
 import br.com.wdc.petshop.api.pet.PetStructs;
+import br.com.wdc.petshop.api.pet.PetStructs.PetFields;
 import br.com.wdc.petshop.domain.AnimalSize;
 import br.com.wdc.petshop.domain.breed.Breed;
 import br.com.wdc.petshop.domain.breed.BreedRepository;
@@ -60,33 +60,10 @@ final class AuxPetFieldsReader {
         if (fields == null) {
             throw new ApiException(PetStructs.Error.INVALID_NAME);
         }
-        var customerId = fields.customerId();
-        if (customerId == null || CustomerRepository.BEAN.get()
-                .count(new CustomerCriteria().withCustomerId(customerId)) == 0) {
-            throw new ApiException(PetStructs.Error.CUSTOMER_MISSING);
-        }
-        var speciesId = fields.speciesId();
-        if (speciesId == null || SpeciesRepository.BEAN.get()
-                .count(new SpeciesCriteria().withSpeciesId(speciesId)) == 0) {
-            throw new ApiException(PetStructs.Error.SPECIES_MISSING);
-        }
-        var name = fields.name() == null ? ""
-                : fields.name()
-                        .strip();
-        if (name.isEmpty() || name.length() > 40) {
-            throw new ApiException(PetStructs.Error.INVALID_NAME);
-        }
-        var pv = ProjectionValues.INSTANCE;
-        var breedId = fields.breedId();
-        if (breedId != null) {
-            var breed = BreedRepository.BEAN.get()
-                    .fetchById(breedId, new Breed().withId(pv.i64)
-                            .withSpecies(new Species().withId(pv.str)));
-            if (breed == null || breed.species() == null || !speciesId.equals(breed.species()
-                    .id())) {
-                throw new ApiException(PetStructs.Error.BREED_NOT_OF_SPECIES);
-            }
-        }
+        var customerId = customerIdOf(fields);
+        var speciesId = speciesIdOf(fields);
+        var name = nameOf(fields);
+        var breedId = breedIdOf(fields, speciesId);
         if (fields.size() == null) {
             throw new ApiException(PetStructs.Error.INVALID_SIZE);
         }
@@ -97,25 +74,9 @@ final class AuxPetFieldsReader {
         var sex = Codes.as(PetSex.class, fields.sex());
         var coat = text(fields.coat(), 40, "coat");
         var allergies = text(fields.allergies(), 200, "allergies");
-        var birth = day(fields.birth(), PetStructs.Error.INVALID_BIRTH);
-        if (birth != null && birth.isAfter(this.context.today())) {
-            throw new ApiException(PetStructs.Error.INVALID_BIRTH);
-        }
-        var weights = new ArrayList<PetWeight>();
-        for (var weighing : fields.weights() == null ? List.<PetStructs.Weighing>of() : fields.weights()) {
-            var date = weighing == null ? null : day(weighing.date(), PetStructs.Error.INVALID_WEIGHT);
-            var grams = weighing == null ? null : weighing.grams();
-            if (date == null || grams == null || grams < 1 || grams > MAX_GRAMS) {
-                throw new ApiException(PetStructs.Error.INVALID_WEIGHT);
-            }
-            weights.add(new PetWeight().withDate(date)
-                    .withGrams(grams));
-        }
-        weights.sort(Comparator.comparing(PetWeight::date));
-        var photoIds = fields.photoIds() == null ? List.<Long>of() : fields.photoIds();
-        if (!new HashSet<>(photos).containsAll(photoIds) || new HashSet<>(photoIds).size() != photoIds.size()) {
-            throw new ApiException(PetStructs.Error.PHOTO_NOT_OF_PET);
-        }
+        var birth = birthOf(fields);
+        var weights = weightsOf(fields);
+        var photoIds = photoIdsOf(fields, photos);
         var mainPhotoId = fields.mainPhotoId() != null && photoIds.contains(fields.mainPhotoId()) ? fields
                 .mainPhotoId() : null;
         var father = parent(fields.fatherId(), "father", PetSex.M, speciesId, into.id(), this.pets);
@@ -137,6 +98,88 @@ final class AuxPetFieldsReader {
                 .withMainPhoto(mainPhotoId == null ? null : new FileRecord().withId(mainPhotoId))
                 .withFather(father == null ? null : new Pet().withId(father))
                 .withMother(mother == null ? null : new Pet().withId(mother));
+    }
+
+    /** The owner: a customer there is. */
+    private static long customerIdOf(PetFields fields) {
+        var customerId = fields.customerId();
+        if (customerId == null || CustomerRepository.BEAN.get()
+                .count(new CustomerCriteria().withCustomerId(customerId)) == 0) {
+            throw new ApiException(PetStructs.Error.CUSTOMER_MISSING);
+        }
+        return customerId;
+    }
+
+    /** The species: one of the rows of the species. */
+    private static String speciesIdOf(PetFields fields) {
+        var speciesId = fields.speciesId();
+        if (speciesId == null || SpeciesRepository.BEAN.get()
+                .count(new SpeciesCriteria().withSpeciesId(speciesId)) == 0) {
+            throw new ApiException(PetStructs.Error.SPECIES_MISSING);
+        }
+        return speciesId;
+    }
+
+    /** The name, stripped: 1 to 40 letters. */
+    private static String nameOf(PetFields fields) {
+        var name = fields.name() == null ? ""
+                : fields.name()
+                        .strip();
+        if (name.isEmpty() || name.length() > 40) {
+            throw new ApiException(PetStructs.Error.INVALID_NAME);
+        }
+        return name;
+    }
+
+    /** The breed, of the species; {@code null} for none. */
+    private static Long breedIdOf(PetFields fields, String speciesId) {
+        var breedId = fields.breedId();
+        if (breedId == null) {
+            return null;
+        }
+        var pv = ProjectionValues.INSTANCE;
+        var breed = BreedRepository.BEAN.get()
+                .fetchById(breedId, new Breed().withId(pv.i64)
+                        .withSpecies(new Species().withId(pv.str)));
+        if (breed == null || breed.species() == null || !speciesId.equals(breed.species()
+                .id())) {
+            throw new ApiException(PetStructs.Error.BREED_NOT_OF_SPECIES);
+        }
+        return breedId;
+    }
+
+    /** The day of birth, not after today; {@code null} for none. */
+    private LocalDate birthOf(PetFields fields) {
+        var birth = day(fields.birth(), PetStructs.Error.INVALID_BIRTH);
+        if (birth != null && birth.isAfter(this.context.today())) {
+            throw new ApiException(PetStructs.Error.INVALID_BIRTH);
+        }
+        return birth;
+    }
+
+    /** The weighings, each with a day and 1 g to {@value #MAX_GRAMS} g, by day. */
+    private static List<PetWeight> weightsOf(PetFields fields) {
+        var weights = new ArrayList<PetWeight>();
+        for (var weighing : fields.weights() == null ? List.<PetStructs.Weighing>of() : fields.weights()) {
+            var date = weighing == null ? null : day(weighing.date(), PetStructs.Error.INVALID_WEIGHT);
+            var grams = weighing == null ? null : weighing.grams();
+            if (date == null || grams == null || grams < 1 || grams > MAX_GRAMS) {
+                throw new ApiException(PetStructs.Error.INVALID_WEIGHT);
+            }
+            weights.add(new PetWeight().withDate(date)
+                    .withGrams(grams));
+        }
+        weights.sort(Comparator.comparing(PetWeight::date));
+        return weights;
+    }
+
+    /** The photos kept: some of those the pet has, each once. */
+    private static List<Long> photoIdsOf(PetFields fields, List<Long> photos) {
+        var photoIds = fields.photoIds() == null ? List.<Long>of() : fields.photoIds();
+        if (!new HashSet<>(photos).containsAll(photoIds) || new HashSet<>(photoIds).size() != photoIds.size()) {
+            throw new ApiException(PetStructs.Error.PHOTO_NOT_OF_PET);
+        }
+        return photoIds;
     }
 
     /** A parent: a pet of the species and of {@code sex}, not the pet itself; {@code null} for none. */

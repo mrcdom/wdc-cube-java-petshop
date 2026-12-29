@@ -51,30 +51,8 @@ final class AuxCustomerFieldsReader {
         if (name.length() < 3 || name.length() > 80) {
             throw new ApiException(CustomerStructs.Error.INVALID_NAME);
         }
-        var cpf = BrDocuments.digits(fields.cpf());
-        if (!BrDocuments.validCpf(cpf)) {
-            throw new ApiException(CustomerStructs.Error.INVALID_CPF);
-        }
-        var others = new CustomerCriteria().withCpf(cpf);
-        if (into.id() != null) {
-            others.customerId()
-                    .ne(into.id());
-        }
-        if (this.customers.count(others) > 0) {
-            throw new ApiException(CustomerStructs.Error.CPF_TAKEN);
-        }
-        var phones = new ArrayList<CustomerPhone>();
-        for (var phone : fields.phones() == null ? List.<String>of() : fields.phones()) {
-            var number = BrDocuments.phoneOf(phone);
-            if (!BrDocuments.validPhone(number)) {
-                throw new ApiException(CustomerStructs.Error.INVALID_PHONE, Map.of("phone", phone == null ? ""
-                        : phone));
-            }
-            phones.add(new CustomerPhone().withPhone(number));
-        }
-        if (phones.isEmpty()) {
-            throw new ApiException(CustomerStructs.Error.PHONE_REQUIRED);
-        }
+        var cpf = cpfOf(fields, into);
+        var phones = phonesOf(fields);
         var email = trim(fields.email());
         if (!email.isEmpty() && (email.length() > 120 || !BrDocuments.validEmail(email))) {
             throw new ApiException(CustomerStructs.Error.INVALID_EMAIL);
@@ -87,18 +65,8 @@ final class AuxCustomerFieldsReader {
         if (address.length() > 200) {
             address = address.substring(0, 200);
         }
-        var referredBy = fields.referredBy();
-        if (referredBy != null && (Objects.equals(referredBy, into.id()) || this.customers.count(new CustomerCriteria()
-                .withCustomerId(referredBy)) == 0)) {
-            throw new ApiException(CustomerStructs.Error.REFERRER_MISSING);
-        }
-        // the unit asked for, else the customer's, else the caller's first
-        var unitId = Objects.requireNonNullElseGet(fields.unitId(), () -> currentUnit != null ? currentUnit
-                : firstUnitOf(this.context));
-        if (unitId == null || UnitRepository.BEAN.get()
-                .fetchById(unitId, null) == null) {
-            throw new ApiException(CustomerStructs.Error.UNIT_MISSING);
-        }
+        var referredBy = referredByOf(fields, into);
+        var unitId = unitIdOf(fields, currentUnit);
         return into.withName(name)
                 .withCpf(cpf)
                 .withPhones(List.copyOf(phones))
@@ -108,6 +76,61 @@ final class AuxCustomerFieldsReader {
                 .withReferredBy(referredBy == null ? null : new Customer().withId(referredBy))
                 .withMarketing(Boolean.TRUE.equals(fields.marketing()))
                 .withUnit(new Unit().withId(unitId));
+    }
+
+    /** The CPF, its digits: valid, and no other customer's. */
+    private String cpfOf(CustomerFields fields, Customer into) {
+        var cpf = BrDocuments.digits(fields.cpf());
+        if (!BrDocuments.validCpf(cpf)) {
+            throw new ApiException(CustomerStructs.Error.INVALID_CPF);
+        }
+        var others = new CustomerCriteria().withCpf(cpf);
+        if (into.id() != null) {
+            others.customerId()
+                    .ne(into.id());
+        }
+        if (this.customers.count(others) > 0) {
+            throw new ApiException(CustomerStructs.Error.CPF_TAKEN);
+        }
+        return cpf;
+    }
+
+    /** The phones, each valid; one at least. */
+    private static List<CustomerPhone> phonesOf(CustomerFields fields) {
+        var phones = new ArrayList<CustomerPhone>();
+        for (var phone : fields.phones() == null ? List.<String>of() : fields.phones()) {
+            var number = BrDocuments.phoneOf(phone);
+            if (!BrDocuments.validPhone(number)) {
+                throw new ApiException(CustomerStructs.Error.INVALID_PHONE, Map.of("phone", phone == null ? ""
+                        : phone));
+            }
+            phones.add(new CustomerPhone().withPhone(number));
+        }
+        if (phones.isEmpty()) {
+            throw new ApiException(CustomerStructs.Error.PHONE_REQUIRED);
+        }
+        return phones;
+    }
+
+    /** Who referred the customer: another customer there is; {@code null} for none. */
+    private Long referredByOf(CustomerFields fields, Customer into) {
+        var referredBy = fields.referredBy();
+        if (referredBy != null && (Objects.equals(referredBy, into.id()) || this.customers.count(new CustomerCriteria()
+                .withCustomerId(referredBy)) == 0)) {
+            throw new ApiException(CustomerStructs.Error.REFERRER_MISSING);
+        }
+        return referredBy;
+    }
+
+    /** The unit asked for, else the customer's, else the caller's first: a unit there is. */
+    private long unitIdOf(CustomerFields fields, Long currentUnit) {
+        var unitId = Objects.requireNonNullElseGet(fields.unitId(), () -> currentUnit != null ? currentUnit
+                : firstUnitOf(this.context));
+        if (unitId == null || UnitRepository.BEAN.get()
+                .fetchById(unitId, null) == null) {
+            throw new ApiException(CustomerStructs.Error.UNIT_MISSING);
+        }
+        return unitId;
     }
 
     /** The first unit the caller works at. */

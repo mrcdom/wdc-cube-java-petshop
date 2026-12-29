@@ -1,5 +1,6 @@
 package br.com.wdc.petshop.api.impl.report;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -28,6 +29,7 @@ import br.com.wdc.petshop.api.report.DashboardGet.TopProduct;
 import br.com.wdc.petshop.api.report.DashboardGet.VisitCounts;
 import br.com.wdc.petshop.api.report.ReportStructs;
 import br.com.wdc.petshop.api.visit.VisitStructs.VisitRow;
+import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.campaign.Campaign;
 import br.com.wdc.petshop.domain.campaign.CampaignCriteria;
 import br.com.wdc.petshop.domain.campaign.CampaignRepository;
@@ -106,39 +108,8 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
                         .withProjection(new Unit().withId(pv.i64)
                                 .withMonthlyGoal(pv.i64)),
                         0, Blocks.SIZE);
-        long capacity = 0;
-        for (var unitId : scope.units()) {
-            var hours = AuxSlotCheck.openHours(new AuxVisitLookup(ambient).unit(unitId), today);
-            if (hours == null) {
-                continue;
-            }
-            for (var user : UserRepository.BEAN.get()
-                    .fetch(new UserCriteria().withUnitId(unitId)
-                            .profile()
-                            .in(Profile.VETERINARIAN, Profile.GROOMER)
-                            .withProjection(new User().withId(pv.i64)
-                                    .withProfile(Profile.MANAGER)
-                                    .withUnits(pv.singletonList(new Unit().withId(pv.i64), new UnitCriteria()))),
-                            0,
-                            Blocks.SIZE)) {
-                if (AuxSlotCheck.workUnitOf(user, today) == unitId) {
-                    capacity += hours.closes() - hours.opens();
-                }
-            }
-        }
-        long booked = 0;
-        for (var visit : todays) {
-            var first = visit.services() == null || visit.services()
-                    .isEmpty() ? null
-                            : visit.services()
-                                    .get(0)
-                                    .service();
-            if (visit.status() != VisitStatus.CANCELLED && (first == null || first.category()
-                    .handledBy() != Profile.RECEPTIONIST)) {
-                // a visit's minutes as the schedule shows them, wall-clock: what a professional is booked for
-                booked += ChronoUnit.MINUTES.between(visit.start(), visit.end()); // NOSONAR java:S8700
-            }
-        }
+        var capacity = capacityOf(scope, ambient, today);
+        var booked = bookedOf(todays);
         var occupancy = capacity == 0 ? 0.0 : Math.min(1.0, booked / (double) capacity);
 
         // the paid sales per day, from the earlier of the period's and the month's start
@@ -181,66 +152,8 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
                 .mapToLong(unit -> unit.monthlyGoal() == null ? 0 : unit.monthlyGoal())
                 .sum();
 
-        // the best sellers by quantity
-        var byProduct = new LinkedHashMap<Long, long[]>();
-        for (var totals : sales.productTotals(scope.paidSales())) {
-            var sum = byProduct.computeIfAbsent(totals.productId(), _ -> new long[2]);
-            sum[0] += totals.quantity();
-            sum[1] += totals.revenue();
-        }
-        var best = byProduct.entrySet()
-                .stream()
-                .sorted(Comparator.comparing((Map.Entry<Long, long[]> each) -> each.getValue()[0])
-                        .reversed())
-                .limit(TOP)
-                .toList();
-        var named = new HashMap<Long, Product>();
-        if (!best.isEmpty()) {
-            ProductRepository.BEAN.get()
-                    .with(ambient)
-                    .fetch(new ProductCriteria().productId()
-                            .in(best.stream()
-                                    .map(Map.Entry::getKey)
-                                    .toList())
-                            .withProjection(new Product().withId(pv.i64)
-                                    .withName(pv.str)
-                                    .withLine(pv.str)),
-                            0, Blocks.SIZE)
-                    .forEach(product -> named.put(product.id(), product));
-        }
-        var top = best.stream()
-                .map(each -> {
-                    var product = named.get(each.getKey());
-                    var name = product == null ? "" : Objects.requireNonNullElse(product.name(), "");
-                    var line = product == null || product.line() == null || product.line()
-                            .isEmpty() ? name : product.line();
-                    return new TopProduct(each.getKey(), name, line, each.getValue()[0], each.getValue()[1]);
-                })
-                .toList();
-
-        // the campaigns on air with a banner
-        var campaigns = CampaignRepository.BEAN.get()
-                .fetch(new CampaignCriteria().status()
-                        .ne(CampaignStatus.DRAFT)
-                        .withProjection(new Campaign().withId(pv.i64)
-                                .withTitle(pv.str)
-                                .withBanner(new FileRecord().withId(pv.i64)
-                                        .withName(pv.str)
-                                        .withType(pv.str)
-                                        .withSize(pv.i32))),
-                        0, Blocks.SIZE)
-                .stream()
-                .filter(campaign -> campaign.banner() != null && campaign.banner()
-                        .id() != null)
-                .map(campaign -> new Banner(campaign.id(), campaign.title(), new FileSummary(campaign.banner()
-                        .id(),
-                        campaign.banner()
-                                .name(),
-                        campaign.banner()
-                                .type(),
-                        campaign.banner()
-                                .size())))
-                .toList();
+        var top = topProducts(sales, scope, ambient);
+        var campaigns = banners();
 
         // the next visits from now
         var now = LocalDateTime.now(context.clock());
@@ -282,6 +195,115 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
                         .map(each -> new DailyTotal(each.getKey(), each.getValue()[0], each.getValue()[1]))
                         .toList(),
                 top, campaigns, List.copyOf(next), alerts);
+    }
+
+    /** The minutes the units' veterinarians and groomers work today: the open hours of each who works there today. */
+    private static long capacityOf(AuxReportScope scope, PetshopAmbient ambient, LocalDate today) {
+        var pv = ProjectionValues.INSTANCE;
+        long capacity = 0;
+        for (var unitId : scope.units()) {
+            var hours = AuxSlotCheck.openHours(new AuxVisitLookup(ambient).unit(unitId), today);
+            if (hours != null) {
+                var working = UserRepository.BEAN.get()
+                        .fetch(new UserCriteria().withUnitId(unitId)
+                                .profile()
+                                .in(Profile.VETERINARIAN, Profile.GROOMER)
+                                .withProjection(new User().withId(pv.i64)
+                                        .withProfile(Profile.MANAGER)
+                                        .withUnits(pv.singletonList(new Unit().withId(pv.i64), new UnitCriteria()))),
+                                0, Blocks.SIZE)
+                        .stream()
+                        .filter(user -> AuxSlotCheck.workUnitOf(user, today) == unitId)
+                        .count();
+                capacity += working * (hours.closes() - hours.opens());
+            }
+        }
+        return capacity;
+    }
+
+    /** The minutes booked with a professional: the visits not cancelled, but those the front desk handles. */
+    private static long bookedOf(List<Visit> todays) {
+        long booked = 0;
+        for (var visit : todays) {
+            var first = visit.services() == null || visit.services()
+                    .isEmpty() ? null
+                            : visit.services()
+                                    .get(0)
+                                    .service();
+            if (visit.status() != VisitStatus.CANCELLED && (first == null || first.category()
+                    .handledBy() != Profile.RECEPTIONIST)) {
+                // a visit's minutes as the schedule shows them, wall-clock: what a professional is booked for
+                booked += ChronoUnit.MINUTES.between(visit.start(), visit.end()); // NOSONAR java:S8700
+            }
+        }
+        return booked;
+    }
+
+    /** The best sellers by quantity, with their names. */
+    private static List<TopProduct> topProducts(SaleRepository sales, AuxReportScope scope, PetshopAmbient ambient) {
+        var pv = ProjectionValues.INSTANCE;
+    var byProduct = new LinkedHashMap<Long, long[]>();
+    for (var totals : sales.productTotals(scope.paidSales())) {
+        var sum = byProduct.computeIfAbsent(totals.productId(), _ -> new long[2]);
+        sum[0] += totals.quantity();
+        sum[1] += totals.revenue();
+    }
+    var best = byProduct.entrySet()
+            .stream()
+            .sorted(Comparator.comparing((Map.Entry<Long, long[]> each) -> each.getValue()[0])
+                    .reversed())
+            .limit(TOP)
+            .toList();
+    var named = new HashMap<Long, Product>();
+    if (!best.isEmpty()) {
+        ProductRepository.BEAN.get()
+                .with(ambient)
+                .fetch(new ProductCriteria().productId()
+                        .in(best.stream()
+                                .map(Map.Entry::getKey)
+                                .toList())
+                        .withProjection(new Product().withId(pv.i64)
+                                .withName(pv.str)
+                                .withLine(pv.str)),
+                        0, Blocks.SIZE)
+                .forEach(product -> named.put(product.id(), product));
+    }
+    return best.stream()
+            .map(each -> {
+                var product = named.get(each.getKey());
+                var name = product == null ? "" : Objects.requireNonNullElse(product.name(), "");
+                var line = product == null || product.line() == null || product.line()
+                        .isEmpty() ? name : product.line();
+                return new TopProduct(each.getKey(), name, line, each.getValue()[0], each.getValue()[1]);
+            })
+            .toList();
+    }
+
+    /** The campaigns on air with a banner. */
+    private static List<Banner> banners() {
+        var pv = ProjectionValues.INSTANCE;
+    return CampaignRepository.BEAN.get()
+            .fetch(new CampaignCriteria().status()
+                    .ne(CampaignStatus.DRAFT)
+                    .withProjection(new Campaign().withId(pv.i64)
+                            .withTitle(pv.str)
+                            .withBanner(new FileRecord().withId(pv.i64)
+                                    .withName(pv.str)
+                                    .withType(pv.str)
+                                    .withSize(pv.i32))),
+                    0, Blocks.SIZE)
+            .stream()
+            .filter(campaign -> campaign.banner() != null && campaign.banner()
+                    .id() != null)
+            .map(campaign -> new Banner(campaign.id(), campaign.title(), new FileSummary(campaign.banner()
+                    .id(),
+                    campaign.banner()
+                            .name(),
+                    campaign.banner()
+                            .type(),
+                    campaign.banner()
+                            .size())))
+            .toList();
     }
 
     private static long count(List<Visit> visits, VisitStatus... statuses) {

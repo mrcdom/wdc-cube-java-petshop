@@ -2,13 +2,14 @@ package br.com.wdc.petshop.api.impl.pet;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.function.Function;
 
 import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.impl.file.AuxFileStorage;
+import br.com.wdc.petshop.api.pet.PetStructs;
 import br.com.wdc.petshop.api.pet.PetStructs.PetRow;
 import br.com.wdc.petshop.api.pet.PetStructs.Weighing;
-import br.com.wdc.petshop.api.pet.PetStructs;
 import br.com.wdc.petshop.domain.AnimalSize;
 import br.com.wdc.petshop.domain.breed.Breed;
 import br.com.wdc.petshop.domain.customer.Customer;
@@ -58,30 +59,13 @@ final class AuxPetRows {
     static PetRow rowOf(Pet pet) {
         var weights = pet.weights() == null ? List.<PetWeight>of() : pet.weights();
         var photos = pet.photos() == null ? List.<PetPhoto>of() : pet.photos();
-        return new PetRow(pet.id(), pet.customer() == null ? null
-                : pet.customer()
-                        .id(),
-                pet.customer() == null ? ""
-                        : text(pet.customer()
-                                .name()),
-                text(pet.name()), pet.species() == null ? null
-                        : pet.species()
-                                .id(),
-                pet.species() == null ? ""
-                        : text(pet.species()
-                                .name()),
-                pet.breed() == null ? null
-                        : pet.breed()
-                                .id(),
-                pet.breed() == null ? ""
-                        : text(pet.breed()
-                                .name()),
+        return new PetRow(pet.id(), fieldOf(pet.customer(), Customer::id), text(fieldOf(pet.customer(),
+                Customer::name)), text(pet.name()), fieldOf(pet.species(), Species::id), text(fieldOf(pet.species(),
+                        Species::name)), fieldOf(pet.breed(), Breed::id), text(fieldOf(pet.breed(), Breed::name)),
                 pet.size() == null ? PetStructs.AnimalSize.M : Codes.as(PetStructs.AnimalSize.class, pet.size()),
                 pet.sex() == null ? PetStructs.Sex.M : Codes.as(PetStructs.Sex.class, pet.sex()),
-                text(pet.coat()), pet.birth() == null ? null
-                        : pet.birth()
-                                .toString(),
-                Boolean.TRUE.equals(pet.neutered()), text(pet.allergies()), weights.stream()
+                text(pet.coat()), fieldOf(pet.birth(), LocalDate::toString), Boolean.TRUE.equals(pet.neutered()),
+                text(pet.allergies()), weights.stream()
                         .map(weight -> new Weighing(weight.date()
                                 .toString(), weight.grams()))
                         .toList(),
@@ -89,21 +73,13 @@ final class AuxPetRows {
                         .filter(photo -> photo.file() != null)
                         .map(photo -> AuxFileStorage.summaryOf(photo.file()))
                         .toList(),
-                pet.mainPhoto() == null ? null
-                        : pet.mainPhoto()
-                                .id(),
-                pet.father() == null ? null
-                        : pet.father()
-                                .id(),
-                pet.father() == null ? ""
-                        : text(pet.father()
-                                .name()),
-                pet.mother() == null ? null
-                        : pet.mother()
-                                .id(),
-                pet.mother() == null ? ""
-                        : text(pet.mother()
-                                .name()));
+                fieldOf(pet.mainPhoto(), FileRecord::id), fieldOf(pet.father(), Pet::id), text(fieldOf(pet.father(),
+                        Pet::name)), fieldOf(pet.mother(), Pet::id), text(fieldOf(pet.mother(), Pet::name)));
+    }
+
+    /** A field of {@code bean}; {@code null} when there is no bean. */
+    private static <T, V> V fieldOf(T bean, Function<T, V> field) {
+        return bean == null ? null : field.apply(bean);
     }
 
     private static String text(String value) {
