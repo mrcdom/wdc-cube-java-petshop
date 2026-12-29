@@ -308,8 +308,7 @@ public class CategoryRepositoryImpl extends AmbientRepositoryImpl implements Cat
     private static List<String> relationsOf(Category category) {
         return category.relations() == null ? null : category.relations()
                 .stream()
-                .map(r -> r.kind() + ":" + (r.target() == null ? null : r.target()
-                        .id()))
+                .map(r -> r.kind() + ":" + idOf(r.target()))
                 .toList();
     }
 
@@ -335,5 +334,9 @@ public class CategoryRepositoryImpl extends AmbientRepositoryImpl implements Cat
                     CriterionTranslator.translate(this.t.PARENT_ID, criteria.parentId()),
                     CriterionTranslator.anyOf(criteria.anyOf(), this::apply)));
         }
+    }
+
+    private static Long idOf(Category category) {
+        return category == null ? null : category.id();
     }
 }

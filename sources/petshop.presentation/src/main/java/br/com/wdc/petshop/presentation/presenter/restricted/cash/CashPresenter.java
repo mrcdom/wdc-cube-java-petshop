@@ -200,8 +200,7 @@ public class CashPresenter extends AbstractCubePresenter<PetshopApplication, Cas
         var s = this.scope;
         var register = loaded.day();
         s.loading.set(false);
-        s.status.set(register == null ? RegisterStatus.NO_REGISTER
-                : register.closing() == null ? RegisterStatus.OPEN : RegisterStatus.CLOSED);
+        s.status.set(statusOf(register));
         s.opening.set(register == null ? 0 : register.opening());
         s.cashSales.set(register == null ? 0 : register.cashSales());
         s.topUps.set(register == null ? 0 : totalOf(register, CashMovementKind.TOP_UP));
@@ -256,5 +255,12 @@ public class CashPresenter extends AbstractCubePresenter<PetshopApplication, Cas
                     .kind() == CashMovementKind.WITHDRAWAL ? -movement.amount() : movement.amount(), movement.note()));
         }
         return List.copyOf(lines);
+    }
+
+    private static RegisterStatus statusOf(CashSummary register) {
+        if (register == null) {
+            return RegisterStatus.NO_REGISTER;
+        }
+        return register.closing() == null ? RegisterStatus.OPEN : RegisterStatus.CLOSED;
     }
 }

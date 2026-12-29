@@ -92,10 +92,9 @@ final class AuxCustomerFieldsReader {
                 .withCustomerId(referredBy)) == 0)) {
             throw new ApiException(CustomerStructs.Error.REFERRER_MISSING);
         }
-        var unitId = fields.unitId() != null ? fields.unitId()
-                : currentUnit != null ? currentUnit
-                        : firstUnitOf(
-                                this.context);
+        // the unit asked for, else the customer's, else the caller's first
+        var unitId = Objects.requireNonNullElseGet(fields.unitId(), () -> currentUnit != null ? currentUnit
+                : firstUnitOf(this.context));
         if (unitId == null || UnitRepository.BEAN.get()
                 .fetchById(unitId, null) == null) {
             throw new ApiException(CustomerStructs.Error.UNIT_MISSING);

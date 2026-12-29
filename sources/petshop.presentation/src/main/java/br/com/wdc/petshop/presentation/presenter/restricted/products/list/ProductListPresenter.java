@@ -325,8 +325,9 @@ public class ProductListPresenter extends AbstractCubePresenter<PetshopApplicati
 
     private void show(ProductsWhere where) {
         var s = this.scope;
-        this.searchBox.show(where.search() != null ? where.search() : where.name() != null ? where.name() : where
-                .sku());
+        // the words searched, else the exact name or SKU chosen
+        this.searchBox.show(Objects.requireNonNullElse(where.search(), Objects.requireNonNullElse(where.name(),
+                Objects.requireNonNullElse(where.sku(), ""))));
         s.search.set(where.search());
         s.name.set(where.name());
         s.sku.set(where.sku());

@@ -284,9 +284,15 @@ final class SeedCatalog {
                 var minimum = (int) Math.max(2, Math.round(3 + popularity[(int) product.id()] * 25 + rng.integer(0,
                         4)));
                 var roll = rng.next();
-                var quantity = roll < 0.03 ? 0
-                        : roll < 0.11 ? rng.integer(1, minimum - 1)
-                                : (int) Math.round(minimum * (1.1 + rng.next() * 3.5));
+                // out of stock, low, or a healthy stock: the draws in the same order as before
+                int quantity;
+                if (roll < 0.03) {
+                    quantity = 0;
+                } else if (roll < 0.11) {
+                    quantity = rng.integer(1, minimum - 1);
+                } else {
+                    quantity = (int) Math.round(minimum * (1.1 + rng.next() * 3.5));
+                }
                 var batch = perishable ? (char) ('A' + rng.integer(0, 25)) + rng.digits(5) : "";
                 LocalDate expires = null;
                 if (perishable) {

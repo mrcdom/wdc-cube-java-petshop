@@ -3,6 +3,7 @@ package br.com.wdc.petshop.api.impl.supplier;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
@@ -46,7 +47,7 @@ final class AuxPurchaseOrderFieldsReader {
                         .name() == null ? "" : product.name()));
             }
             var quantity = item.quantity();
-            var cost = item.cost() != null ? item.cost() : product.cost() == null ? 0 : product.cost();
+            var cost = Objects.requireNonNullElse(item.cost(), Objects.requireNonNullElse(product.cost(), 0));
             if (quantity == null || quantity < 1 || quantity > MAX_QUANTITY || cost < 0) {
                 throw new ApiException(SupplierStructs.Error.INVALID_QUANTITY);
             }

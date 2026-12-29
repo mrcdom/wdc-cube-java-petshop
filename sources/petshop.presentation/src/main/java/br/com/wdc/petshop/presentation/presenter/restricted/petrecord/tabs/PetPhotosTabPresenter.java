@@ -104,8 +104,10 @@ public class PetPhotosTabPresenter extends ChildPresenter<PetshopApplication, Pe
         var left = photoIdsOf(shown).stream()
                 .filter(id -> !id.equals(fileId))
                 .toList();
-        var main = Objects.equals(shown.mainPhotoId(), fileId) ? left.isEmpty() ? null : left.get(0)
-                : shown.mainPhotoId();
+        var main = shown.mainPhotoId();
+        if (Objects.equals(main, fileId)) {
+            main = left.isEmpty() ? null : left.get(0);
+        }
         save(left, main);
     }
 

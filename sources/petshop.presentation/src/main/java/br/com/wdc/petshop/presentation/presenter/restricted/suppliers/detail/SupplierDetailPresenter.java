@@ -156,10 +156,7 @@ public class SupplierDetailPresenter extends AbstractCubePresenter<PetshopApplic
         }
         this.scope.contacts.set(this.scope.contacts.get()
                 .stream()
-                .map(contact -> Objects.equals(contact.key, key) ? new ContactLine(contact.key, field.equals("name")
-                        ? clean
-                        : contact.name, field.equals("phone") ? clean : contact.phone, field.equals("email") ? clean
-                                : contact.email) : contact)
+                .map(contact -> Objects.equals(contact.key, key) ? edited(contact, field, clean) : contact)
                 .toList());
         changed();
     }
@@ -427,5 +424,14 @@ public class SupplierDetailPresenter extends AbstractCubePresenter<PetshopApplic
 
     private static String markOf(Long supplierId) {
         return supplierId == null ? "new" : supplierId.toString();
+    }
+
+    /** The contact with {@code field} (name, phone or e-mail) now {@code value}. */
+    private static ContactLine edited(ContactLine contact, String field, String value) {
+        return switch (field) {
+        case "name" -> new ContactLine(contact.key, value, contact.phone, contact.email);
+        case "phone" -> new ContactLine(contact.key, contact.name, value, contact.email);
+        default -> new ContactLine(contact.key, contact.name, contact.phone, value);
+        };
     }
 }

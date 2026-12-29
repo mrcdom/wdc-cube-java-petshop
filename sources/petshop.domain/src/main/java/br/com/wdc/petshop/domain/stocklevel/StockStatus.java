@@ -8,6 +8,9 @@ public enum StockStatus {
 
     /** The status of {@code quantity} against {@code minimum}. */
     public static StockStatus of(int quantity, int minimum) {
-        return quantity <= 0 ? OUT_OF_STOCK : quantity < minimum ? LOW : OK;
+        if (quantity <= 0) {
+            return OUT_OF_STOCK;
+        }
+        return quantity < minimum ? LOW : OK;
     }
 }

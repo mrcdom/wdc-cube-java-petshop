@@ -11,6 +11,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import br.com.wdc.petshop.domain.customer.CepDirectory;
 import br.com.wdc.petshop.scripts.database.SeedData.Text;
@@ -156,16 +157,8 @@ final class SeedPeople {
         default -> 52000;
         };
         case "cat" -> "M".equals(size) ? 6500 : 4300;
-        case "bird" -> "Cacatua".equals(breed.name()
-                .pt()) ? 600
-                        : "Outras".equals(breed.group()
-                                .pt()) ? 400 : 90;
-        case "rodent" -> "Lagomorfos".equals(breed.group()
-                .pt()) ? 2000
-                        : "Chinchila".equals(breed.name()
-                                .pt()) ? 600
-                                        : "Furão".equals(breed.name()
-                                                .pt()) ? 1200 : 150;
+        case "bird" -> birdWeight(breed);
+        case "rodent" -> rodentWeight(breed);
         case "reptile" -> "M".equals(size) ? 4000 : 700;
         default -> 15;
         };
@@ -230,7 +223,7 @@ final class SeedPeople {
             }
             var name = rng.pick("M".equals(sex) ? names.petNamesM : names.petNamesF);
             var coat = rng.pick(species.coats());
-            var neutered = rng.chance("dog".equals(speciesId) ? 0.55 : "cat".equals(speciesId) ? 0.75 : 0.05);
+            var neutered = rng.chance(neuteredShare(speciesId));
             List<Text> drawn = rng.chance(0.08) ? rng.sample(ALLERGIES, rng.integer(1, 2)) : List.of();
             drafts.add(new Draft(order, owners.get(order), name, speciesId, breed, sex, coat, birth, neutered,
                     List.copyOf(weights), joined(drawn)));
@@ -399,5 +392,36 @@ final class SeedPeople {
     private static String pad(int value, int width) {
         var text = String.valueOf(value);
         return text.length() >= width ? text : "0".repeat(width - text.length()) + text;
+    }
+
+    private static double birdWeight(SeedTaxonomy.Breed breed) {
+        if ("Cacatua".equals(breed.name()
+                .pt())) {
+            return 600;
+        }
+        return "Outras".equals(breed.group()
+                .pt()) ? 400 : 90;
+    }
+
+    private static double rodentWeight(SeedTaxonomy.Breed breed) {
+        if ("Lagomorfos".equals(breed.group()
+                .pt())) {
+            return 2000;
+        }
+        return switch (Objects.requireNonNullElse(breed.name()
+                .pt(), "")) {
+        case "Chinchila" -> 600;
+        case "Furão" -> 1200;
+        default -> 150;
+        };
+    }
+
+    /** The share of the species' pets that are neutered. */
+    private static double neuteredShare(String speciesId) {
+        return switch (speciesId) {
+        case "dog" -> 0.55;
+        case "cat" -> 0.75;
+        default -> 0.05;
+        };
     }
 }

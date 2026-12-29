@@ -144,9 +144,8 @@ public final class ProductImportImpl implements ApiImpl<ProductImport, ImportRes
         return new Fields(name.isEmpty() ? base.name() : name, ean.isEmpty() ? base.ean() : ean,
                 category.isEmpty() ? base.categoryId() : key(category, CatalogStructs.Error.CATEGORY_MISSING), supplier
                         .isEmpty() ? base.supplierId() : key(supplier, CatalogStructs.Error.SUPPLIER_MISSING),
-                tags.isEmpty() ? base.tags() : List.of(tags.split("\\|")), cents, cost.isEmpty() ? current == null
-                        ? (int) Math.round(cents * 0.6)
-                        : base.cost() : money(cost, language),
+                tags.isEmpty() ? base.tags() : List.of(tags.split("\\|")), cents, costOf(cost, current, base, cents,
+                        language),
                 base.active());
     }
 
@@ -237,5 +236,13 @@ public final class ProductImportImpl implements ApiImpl<ProductImport, ImportRes
                         .interrupt();
             }
         }
+    }
+
+    /** The cost typed; when none, the current one, or 60% of the price for a new product. */
+    private static Integer costOf(String typed, Product current, Fields base, Integer cents, String language) {
+        if (!typed.isEmpty()) {
+            return money(typed, language);
+        }
+        return current == null ? (Integer) (int) Math.round(cents * 0.6) : base.cost();
     }
 }

@@ -25,6 +25,7 @@ import br.com.wdc.petshop.api.catalog.CategoryQuery;
 import br.com.wdc.petshop.api.catalog.CategoryUpdate;
 import br.com.wdc.petshop.api.catalog.CategoryUpdate.CategoryModel;
 import br.com.wdc.petshop.i18n.Collation;
+import br.com.wdc.petshop.i18n.Message;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
@@ -464,16 +465,14 @@ public class ProductCategoriesPresenter extends AbstractCubePresenter<PetshopApp
         s.focusCount.set(count);
         s.focusHasChildren.set(hasChildren);
         s.canDelete.set(category != null && count == 0 && !hasChildren);
-        s.deleteHint.set(category == null ? null
-                : count > 0 ? Messages.productsCategoriesHintProducts()
-                        : hasChildren ? Messages.productsCategoriesHintChildren() : null);
+        s.deleteHint.set(category == null ? null : deleteHintOf(count, hasChildren));
         s.relations.set(category == null ? List.of()
                 : category.relations()
                         .stream()
                         .map(relation -> {
                             var target = find(relation.targetId());
-                            return new RelationItem(relation.kind(), relation.targetId(), target == null ? "#"
-                                    + relation.targetId() : target.name());
+                            var name = target == null ? "#" + relation.targetId() : target.name();
+                            return new RelationItem(relation.kind(), relation.targetId(), name);
                         })
                         .toList());
         s.parentOptions.set(parentOptions(category));
@@ -635,5 +634,13 @@ public class ProductCategoriesPresenter extends AbstractCubePresenter<PetshopApp
         case IS_A -> LinkKind.IS_A;
         case COMPATIBLE_WITH -> LinkKind.COMPATIBLE_WITH;
         };
+    }
+
+    /** Why a category cannot go: its products, or its children; none when it may. */
+    private static Message deleteHintOf(long count, boolean hasChildren) {
+        if (count > 0) {
+            return Messages.productsCategoriesHintProducts();
+        }
+        return hasChildren ? Messages.productsCategoriesHintChildren() : null;
     }
 }

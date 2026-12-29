@@ -29,6 +29,7 @@ import br.com.wdc.framework.jooq.JsonQuery;
 import br.com.wdc.framework.jooq.JsonQueryBuilder;
 import br.com.wdc.petshop.domain.AnimalSize;
 import br.com.wdc.petshop.domain.PetshopAmbient;
+import br.com.wdc.petshop.domain.service.Service;
 import br.com.wdc.petshop.domain.visit.Visit;
 import br.com.wdc.petshop.domain.visit.VisitCriteria;
 import br.com.wdc.petshop.domain.visit.VisitDayCount;
@@ -384,8 +385,7 @@ public class VisitRepositoryImpl extends AmbientRepositoryImpl implements VisitR
     private static List<Long> serviceIdsOf(Visit visit) {
         return visit.services() == null ? null : visit.services()
                 .stream()
-                .map(s -> s.service() == null ? null : s.service()
-                        .id())
+                .map(s -> idOf(s.service()))
                 .toList();
     }
 
@@ -493,5 +493,9 @@ public class VisitRepositoryImpl extends AmbientRepositoryImpl implements VisitR
                     CriterionTranslator.translate(this.t.STARTS_AT, criteria.start()),
                     CriterionTranslator.anyOf(criteria.anyOf(), this::apply)));
         }
+    }
+
+    private static Long idOf(Service entity) {
+        return entity == null ? null : entity.id();
     }
 }

@@ -22,6 +22,7 @@ import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
 import br.com.wdc.framework.jooq.JsonQuery;
 import br.com.wdc.framework.jooq.JsonQueryBuilder;
 import br.com.wdc.petshop.domain.PetshopAmbient;
+import br.com.wdc.petshop.domain.product.Product;
 import br.com.wdc.petshop.domain.purchaseorder.PurchaseOrder;
 import br.com.wdc.petshop.domain.purchaseorder.PurchaseOrderCriteria;
 import br.com.wdc.petshop.domain.purchaseorder.PurchaseOrderItem;
@@ -218,8 +219,7 @@ public class PurchaseOrderRepositoryImpl extends AmbientRepositoryImpl implement
     private static List<String> itemsOf(PurchaseOrder order) {
         return order.items() == null ? null : order.items()
                 .stream()
-                .map(i -> (i.product() == null ? null : i.product()
-                        .id()) + ":" + i.quantity() + ":" + i.cost())
+                .map(i -> idOf(i.product()) + ":" + i.quantity() + ":" + i.cost())
                 .toList();
     }
 
@@ -253,5 +253,9 @@ public class PurchaseOrderRepositoryImpl extends AmbientRepositoryImpl implement
                     CriterionTranslator.translate(this.t.CREATED_AT, criteria.createdAt()),
                     CriterionTranslator.anyOf(criteria.anyOf(), this::apply)));
         }
+    }
+
+    private static Long idOf(Product product) {
+        return product == null ? null : product.id();
     }
 }

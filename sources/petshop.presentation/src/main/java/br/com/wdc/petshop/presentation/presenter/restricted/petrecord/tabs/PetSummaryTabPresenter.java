@@ -99,7 +99,11 @@ public class PetSummaryTabPresenter extends ChildPresenter<PetshopApplication, P
     private void show(List<VaccineRow> vaccines) {
         var next = nextDose(vaccines);
         var s = this.scope;
-        s.vaccines.set(next != null ? VaccineSummary.NEXT : vaccines.isEmpty() ? VaccineSummary.NONE : VaccineSummary.NO_PENDING);
+        if (next != null) {
+            s.vaccines.set(VaccineSummary.NEXT);
+        } else {
+            s.vaccines.set(vaccines.isEmpty() ? VaccineSummary.NONE : VaccineSummary.NO_PENDING);
+        }
         s.nextVaccine.set(next == null ? null : next.name());
         s.nextDate.set(next == null ? null : next.next());
         s.overdue.set(next != null && LocalDate.parse(next.next())

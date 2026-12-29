@@ -39,7 +39,7 @@ public final class UserUnits {
     /** The unit asked for, one of the caller's; their first when none is asked; {@code notYours} otherwise. */
     public static long chosen(Long asked, ApiContext context, ApiError notYours) {
         var units = of(context);
-        var unitId = asked != null ? asked : units.isEmpty() ? null : units.get(0);
+        var unitId = asked != null || units.isEmpty() ? asked : units.get(0);
         if (unitId == null || !units.contains(unitId)) {
             throw new ApiException(notYours);
         }

@@ -108,12 +108,8 @@ final class AuxVisitRows {
                         .stream()
                         .map(event -> new VisitEventRow(MINUTE.format(event.at()), Codes.as(
                                 VisitStructs.VisitStatus.class, event.status()),
-                                event.user() == null ? null
-                                        : event.user()
-                                                .id(),
-                                event.user() == null ? ""
-                                        : Objects.requireNonNullElse(event.user()
-                                                .name(), ""),
+                                event.user() == null ? null : event.user().id(),
+                                nameOf(event.user()),
                                 Objects.requireNonNullElse(event.note(), "")))
                         .toList();
         return new VisitRow(visit.id(), visit.unit() == null ? null
@@ -158,4 +154,7 @@ final class AuxVisitRows {
 
     // :: The rules of a time
 
+    private static String nameOf(User user) {
+        return user == null ? "" : Objects.requireNonNullElse(user.name(), "");
+    }
 }

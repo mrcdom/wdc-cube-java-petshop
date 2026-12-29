@@ -80,8 +80,11 @@ public class ScheduleVisitPresenter extends AbstractCubePresenter<PetshopApplica
             s.notesDraft.set("");
             s.notes.set("");
             s.failure.set(null);
-            var row = keys.row() != null && id.equals(keys.row()
-                    .id()) ? keys.row() : this.owner == null ? null : this.owner.visitInHand(id);
+            // the row the address brought, else the one the schedule has at hand
+            var row = keys.row();
+            if (row == null || !id.equals(row.id())) {
+                row = this.owner == null ? null : this.owner.visitInHand(id);
+            }
             if (row != null) {
                 show(row);
             } else {

@@ -138,9 +138,11 @@ public class ServiceRepositoryImpl extends AmbientRepositoryImpl implements Serv
                         .name())
                 .set(nameOf(EN_SERVICE).write(service.name(), true, ambient()))
                 .set(EN_SERVICE.MINUTES, service.minutes())
-                .set(EN_SERVICE.COLOR, service.color() != null ? service.color() : service.category() == null ? null
+                // its own color, else its category's
+                .set(EN_SERVICE.COLOR, Objects.requireNonNullElseGet(service.color(), () -> service.category() == null
+                        ? null
                         : service.category()
-                                .color())
+                                .color()))
                 .execute() > 0;
         if (inserted) {
             OWNED_PRICES.insert(dsl, service.id(), service.prices(), ServiceRepositoryImpl::priceRow);

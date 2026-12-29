@@ -29,6 +29,7 @@ import br.com.wdc.framework.jooq.JsonQueryBuilder;
 import br.com.wdc.framework.jooq.QueryContext;
 import br.com.wdc.petshop.domain.AnimalSize;
 import br.com.wdc.petshop.domain.PetshopAmbient;
+import br.com.wdc.petshop.domain.filerecord.FileRecord;
 import br.com.wdc.petshop.domain.pet.Pet;
 import br.com.wdc.petshop.domain.pet.PetCriteria;
 import br.com.wdc.petshop.domain.pet.PetPhoto;
@@ -156,8 +157,7 @@ public class PetRepositoryImpl extends AmbientRepositoryImpl implements PetRepos
     private static List<Long> photoIdsOf(Pet pet) {
         return pet.photos() == null ? null : pet.photos()
                 .stream()
-                .map(f -> f.file() == null ? null : f.file()
-                        .id())
+                .map(f -> idOf(f.file()))
                 .toList();
     }
 
@@ -498,5 +498,9 @@ public class PetRepositoryImpl extends AmbientRepositoryImpl implements PetRepos
                                         .read(this.ctx), word))));
             });
         }
+    }
+
+    private static Long idOf(FileRecord entity) {
+        return entity == null ? null : entity.id();
     }
 }

@@ -67,9 +67,13 @@ final class ScheduleBoard {
             var known = this.visits.stream()
                     .anyMatch(each -> each.id()
                             .equals(visit.id()));
-            var visits = known ? swap(this.visits, visit)
-                    : !day.isBefore(this.query.from()) && !day.isAfter(this.query.to()) ? append(this.visits, visit)
-                            : this.visits;
+            var asked = !day.isBefore(this.query.from()) && !day.isAfter(this.query.to());
+            List<VisitRow> visits;
+            if (known) {
+                visits = swap(this.visits, visit);
+            } else {
+                visits = asked ? append(this.visits, visit) : this.visits;
+            }
             return new Loaded(this.query, visits, swap(this.reminders, visit), this.hours);
         }
 

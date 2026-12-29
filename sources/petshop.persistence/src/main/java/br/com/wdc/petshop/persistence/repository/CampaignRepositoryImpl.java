@@ -27,6 +27,7 @@ import br.com.wdc.petshop.domain.campaign.CampaignCriteria;
 import br.com.wdc.petshop.domain.campaign.CampaignRecipient;
 import br.com.wdc.petshop.domain.campaign.CampaignRepository;
 import br.com.wdc.petshop.domain.campaign.CampaignStatus;
+import br.com.wdc.petshop.domain.customer.Customer;
 import br.com.wdc.petshop.domain.customer.CustomerSituation;
 import br.com.wdc.petshop.persistence.scheme.tables.EnCampaign;
 import br.com.wdc.petshop.persistence.scheme.tables.EnCampaignRecipient;
@@ -258,8 +259,7 @@ public class CampaignRepositoryImpl extends AmbientRepositoryImpl implements Cam
     private static List<Long> recipientIdsOf(Campaign campaign) {
         return campaign.recipients() == null ? null : campaign.recipients()
                 .stream()
-                .map(r -> r.customer() == null ? null : r.customer()
-                        .id())
+                .map(r -> idOf(r.customer()))
                 .toList();
     }
 
@@ -301,5 +301,9 @@ public class CampaignRepositoryImpl extends AmbientRepositoryImpl implements Cam
                     CriterionTranslator.translate(this.t.BANNER_ID, criteria.bannerId()),
                     CriterionTranslator.anyOf(criteria.anyOf(), this::apply)));
         }
+    }
+
+    private static Long idOf(Customer entity) {
+        return entity == null ? null : entity.id();
     }
 }

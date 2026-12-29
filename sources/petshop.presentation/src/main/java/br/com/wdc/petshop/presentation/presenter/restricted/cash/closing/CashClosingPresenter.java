@@ -18,6 +18,7 @@ import br.com.wdc.petshop.api.cash.CashStructs.CashSummary;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
+import br.com.wdc.petshop.presentation.TypedText;
 import br.com.wdc.petshop.presentation.presenter.restricted.cash.CashKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.cash.CashPresenter;
 import br.com.wdc.petshop.presentation.presenter.restricted.cash.TodaysRegister;
@@ -126,8 +127,8 @@ public class CashClosingPresenter extends AbstractCubePresenter<PetshopApplicati
             return;
         }
         var digits = typed == null ? "" : typed.replaceAll("\\D", "");
-        var count = digits.isEmpty() ? 0 : (int) Math.min(Long.parseLong(digits.length() > 6 ? digits.substring(0, 6)
-                : digits), MAX_COUNT);
+        // at most six digits, so the count never overflows
+        var count = digits.isEmpty() ? 0 : (int) Math.min(Long.parseLong(TypedText.cut(digits, 6)), MAX_COUNT);
         var counts = new ArrayList<>(this.scope.counts.get());
         if (counts.get(index) == count) {
             return;

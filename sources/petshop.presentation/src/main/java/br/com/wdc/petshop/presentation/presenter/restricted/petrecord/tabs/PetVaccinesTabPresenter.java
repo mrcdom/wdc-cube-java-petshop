@@ -119,9 +119,7 @@ public class PetVaccinesTabPresenter
         var name = trimmed(s.editName.get());
         var date = s.editDate.get();
         var next = s.editNext.get();
-        Message wrong = name.isEmpty() ? Messages.petsVaccinesNameRequired()
-                : date == null ? Messages.petsVaccinesDateRequired()
-                        : next != null && next.isBefore(date) ? Messages.petsVaccinesNextBefore() : null;
+        var wrong = rowError(name, date, next);
         if (wrong != null) {
             s.editError.set(wrong);
             return;
@@ -261,5 +259,16 @@ public class PetVaccinesTabPresenter
 
     private static String trimmed(String text) {
         return text == null ? "" : text.trim();
+    }
+
+    /** What is wrong with the row being applied: no name, no day, a next dose before it. */
+    private static Message rowError(String name, LocalDate date, LocalDate next) {
+        if (name.isEmpty()) {
+            return Messages.petsVaccinesNameRequired();
+        }
+        if (date == null) {
+            return Messages.petsVaccinesDateRequired();
+        }
+        return next != null && next.isBefore(date) ? Messages.petsVaccinesNextBefore() : null;
     }
 }

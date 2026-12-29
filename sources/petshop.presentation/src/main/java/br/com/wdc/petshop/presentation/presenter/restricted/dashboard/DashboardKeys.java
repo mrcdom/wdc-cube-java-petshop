@@ -71,10 +71,18 @@ public class DashboardKeys extends RestrictedKeys {
     }
 
     public DashboardKeys withCards(List<DashboardCardKind> cards) {
-        intent().setParameter(P.CARDS, cards == null || cards.equals(CARDS) ? null
-                : cards.isEmpty() ? NONE : String.join(",", cards.stream()
-                        .map(Coded::codeOf)
-                        .toList()));
+        intent().setParameter(P.CARDS, cardsText(cards));
         return this;
+    }
+
+    /** The cards as the address writes them: none for the usual ones, NONE for an empty board. */
+    private static String cardsText(List<DashboardCardKind> cards) {
+        if (cards == null || cards.equals(CARDS)) {
+            return null;
+        }
+        return cards.isEmpty() ? NONE
+                : String.join(",", cards.stream()
+                        .map(Coded::codeOf)
+                        .toList());
     }
 }

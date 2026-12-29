@@ -5,12 +5,13 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.EnumMap;
 import java.util.List;
+import java.util.Objects;
 
 import br.com.wdc.framework.domain.projection.ProjectionValues;
+import br.com.wdc.petshop.api.cash.CashStructs;
 import br.com.wdc.petshop.api.cash.CashStructs.CashSummary;
 import br.com.wdc.petshop.api.cash.CashStructs.MethodTotal;
 import br.com.wdc.petshop.api.cash.CashStructs.Movement;
-import br.com.wdc.petshop.api.cash.CashStructs;
 import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.sale.SaleStructs;
 import br.com.wdc.petshop.domain.cashregister.CashMovement;
@@ -68,9 +69,8 @@ final class AuxCashRows {
         return register.sales() == null ? 0
                 : register.sales()
                         .stream()
-                        .flatMap(sale -> sale.payments() == null ? java.util.stream.Stream.<SalePayment>empty()
-                                : sale.payments()
-                                        .stream())
+                        .flatMap(sale -> Objects.requireNonNullElse(sale.payments(), List.<SalePayment>of())
+                                .stream())
                         .filter(payment -> payment.method() == PaymentMethod.CASH)
                         .mapToInt(SalePayment::amount)
                         .sum();

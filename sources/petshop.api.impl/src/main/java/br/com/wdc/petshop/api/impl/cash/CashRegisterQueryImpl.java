@@ -23,7 +23,7 @@ public final class CashRegisterQueryImpl implements ApiImpl<CashRegisterQuery, L
     public List<CashSummary> run(CashRegisterQuery action, ApiContext context) {
         context.requireUser();
         var units = UserUnits.of(context);
-        var unitId = action.unitId() != null ? action.unitId() : units.isEmpty() ? null : units.get(0);
+        var unitId = action.unitId() != null || units.isEmpty() ? action.unitId() : units.get(0);
         if (unitId == null || !units.contains(unitId)) {
             throw new ApiException(CashStructs.Error.UNIT_NOT_YOURS);
         }

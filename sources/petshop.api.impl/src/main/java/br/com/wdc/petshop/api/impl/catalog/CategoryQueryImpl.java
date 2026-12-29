@@ -10,6 +10,7 @@ import br.com.wdc.petshop.api.catalog.CatalogStructs.Relation;
 import br.com.wdc.petshop.api.catalog.CategoryQuery;
 import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
+import br.com.wdc.petshop.domain.category.Category;
 import br.com.wdc.petshop.domain.category.CategoryAttribute;
 
 /** The categories of products, for any member of the staff, each with its products and its descendants'. */
@@ -34,11 +35,13 @@ public final class CategoryQueryImpl implements ApiImpl<CategoryQuery, List<Cate
                                         .stream()
                                         .map(relation -> new Relation(Codes.as(
                                                 CatalogStructs.CategoryRelationKind.class, relation.kind()),
-                                                relation.target() == null ? null
-                                                        : relation.target()
-                                                                .id()))
+                                                idOf(relation.target())))
                                         .toList(),
                         counts.getOrDefault(category.id(), 0)))
                 .toList();
+    }
+
+    private static Long idOf(Category category) {
+        return category == null ? null : category.id();
     }
 }

@@ -29,6 +29,7 @@ import br.com.wdc.petshop.api.visit.FreeSlotQuery.FreeSlot;
 import br.com.wdc.petshop.api.visit.VisitCreate;
 import br.com.wdc.petshop.api.visit.VisitStructs;
 import br.com.wdc.petshop.api.visit.VisitStructs.NewVisit;
+import br.com.wdc.petshop.i18n.Message;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.IsoTimes;
@@ -139,7 +140,7 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
         var chosen = slotOf(s.start.get(), s.professional.get());
         s.professionalName.set(chosen == null ? "" : chosen.professionalName());
         s.end.set(chosen == null ? null : chosen.end());
-        var date = start != null ? start.toLocalDate() : keys.slotDate() != null ? keys.slotDate() : defaultDate();
+        var date = start != null ? start.toLocalDate() : Objects.requireNonNullElseGet(keys.slotDate(), this::defaultDate);
         s.date.set(date.isBefore(today) ? today : date);
         writeServices();
         writeReach(keys.step());
@@ -458,8 +459,7 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
                 .map(group -> new SlotGroup(group.professionalId, group.professionalName, List.copyOf(group.starts)))
                 .toList());
         if (!Boolean.TRUE.equals(s.slotsLoading.get())) {
-            s.slotsNote.set(this.slots.isEmpty() ? Messages.scheduleNewNoSlots()
-                    : groups.isEmpty() ? Messages.scheduleNewNoSlotsFiltered() : null);
+            s.slotsNote.set(slotsNoteOf(this.slots.isEmpty(), groups.isEmpty()));
         }
     }
 
@@ -630,4 +630,11 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
                 .get();
     }
 
+    /** Under the times: none free, none with the filters, or nothing to say. */
+    private static Message slotsNoteOf(boolean noneFree, boolean noneShown) {
+        if (noneFree) {
+            return Messages.scheduleNewNoSlots();
+        }
+        return noneShown ? Messages.scheduleNewNoSlotsFiltered() : null;
+    }
 }

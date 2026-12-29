@@ -22,6 +22,7 @@ import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
 import br.com.wdc.framework.jooq.JsonQuery;
 import br.com.wdc.framework.jooq.JsonQueryBuilder;
 import br.com.wdc.petshop.domain.PetshopAmbient;
+import br.com.wdc.petshop.domain.filerecord.FileRecord;
 import br.com.wdc.petshop.domain.medicalnote.MedicalNote;
 import br.com.wdc.petshop.domain.medicalnote.MedicalNoteAttachment;
 import br.com.wdc.petshop.domain.medicalnote.MedicalNoteCriteria;
@@ -91,8 +92,7 @@ public class MedicalNoteRepositoryImpl extends AmbientRepositoryImpl implements 
     private static List<Long> attachmentIdsOf(MedicalNote note) {
         return note.attachments() == null ? null : note.attachments()
                 .stream()
-                .map(a -> a.file() == null ? null : a.file()
-                        .id())
+                .map(a -> idOf(a.file()))
                 .toList();
     }
 
@@ -252,5 +252,9 @@ public class MedicalNoteRepositoryImpl extends AmbientRepositoryImpl implements 
                     CriterionTranslator.translate(this.t.WRITTEN_AT, criteria.date()),
                     CriterionTranslator.anyOf(criteria.anyOf(), this::apply)));
         }
+    }
+
+    private static Long idOf(FileRecord entity) {
+        return entity == null ? null : entity.id();
     }
 }

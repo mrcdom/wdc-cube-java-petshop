@@ -57,7 +57,12 @@ final class SeedOrders {
             for (var i = 0; i < count; i++) {
                 var back = rng.integer(0, 180);
                 // the chance is drawn only for an order of today or yesterday
-                var status = back <= 1 && rng.chance(0.5) ? "draft" : back < supplier.leadDays() ? "sent" : "received";
+                String status;
+                if (back <= 1 && rng.chance(0.5)) {
+                    status = "draft";
+                } else {
+                    status = back < supplier.leadDays() ? "sent" : "received";
+                }
                 var unitId = rng.pick(UNITS);
                 var chosen = rng.sample(products, rng.integer(3, 10));
                 var items = new ArrayList<Item>();
