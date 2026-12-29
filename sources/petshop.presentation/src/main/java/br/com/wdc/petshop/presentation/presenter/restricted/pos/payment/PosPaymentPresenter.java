@@ -104,7 +104,7 @@ public class PosPaymentPresenter extends AbstractCubePresenter<PetshopApplicatio
 
     private void onMethod(PaymentMethod method) {
         if (method == null || method == this.scope.method.get()
-                || this.scope.authorizing.get()) {
+                || Boolean.TRUE.equals(this.scope.authorizing.get())) {
             return;
         }
         this.scope.method.set(method);
@@ -256,7 +256,7 @@ public class PosPaymentPresenter extends AbstractCubePresenter<PetshopApplicatio
         var method = s.method.get();
         var total = s.total.get();
         br.com.wdc.petshop.i18n.Message blocker = null;
-        if (!s.loading.get() && total > 0) {
+        if (!Boolean.TRUE.equals(s.loading.get()) && total > 0) {
             if (method == null) {
                 blocker = Messages.posPaymentChooseMethod();
             } else if (method == PaymentMethod.ON_ACCOUNT && s.customerName.get()

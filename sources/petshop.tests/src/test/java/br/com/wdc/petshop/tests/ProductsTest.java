@@ -39,7 +39,7 @@ import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
-/** The products' section: the list with its panel and search box, the record, and the import. */
+/** The products' section: the list with its panel and search box, the productRecord, and the import. */
 public class ProductsTest {
 
     private static TestServer server;
@@ -166,33 +166,33 @@ public class ProductsTest {
         list.onOpen.run(row.id);
         assertSame(ProductDetailKeys.PLACE, this.app.lastPlace());
         assertEquals("products-detail?pr-stock=ok&pd-product=" + row.id, address());
-        var record = record();
-        assertEquals(row.name, record.title.get());
-        assertEquals(row.name, record.name.get());
-        assertEquals(4, record.levels.get()
+        var productRecord = productRecord();
+        assertEquals(row.name, productRecord.title.get());
+        assertEquals(row.name, productRecord.name.get());
+        assertEquals(4, productRecord.levels.get()
                 .size());
-        assertFalse(record.categoryOptions.get()
+        assertFalse(productRecord.categoryOptions.get()
                 .isEmpty());
-        assertFalse(record.dirty.get());
-        assertNotNull(record.margin.get());
+        assertFalse(productRecord.dirty.get());
+        assertNotNull(productRecord.margin.get());
 
-        record.name.input(row.name + " X");
-        assertTrue(record.dirty.get());
-        record.ean.input("123");
-        assertNotNull(record.ean.error.get());
-        record.onDiscard.run();
-        assertEquals(row.name, record.name.get());
-        assertFalse(record.dirty.get());
+        productRecord.name.input(row.name + " X");
+        assertTrue(productRecord.dirty.get());
+        productRecord.ean.input("123");
+        assertNotNull(productRecord.ean.error.get());
+        productRecord.onDiscard.run();
+        assertEquals(row.name, productRecord.name.get());
+        assertFalse(productRecord.dirty.get());
 
-        record.onTab.run(ProductDetailTab.STOCK);
+        productRecord.onTab.run(ProductDetailTab.STOCK);
         assertEquals("products-detail?pr-stock=ok&pd-product=" + row.id + "&pd-tab=stock", address());
-        record.price.input("123.45");
-        record.onSave.run();
-        assertNotNull(record.notice.get());
-        assertEquals("123.45", record.price.get());
-        assertFalse(record.dirty.get());
+        productRecord.price.input("123.45");
+        productRecord.onSave.run();
+        assertNotNull(productRecord.notice.get());
+        assertEquals("123.45", productRecord.price.get());
+        assertFalse(productRecord.dirty.get());
 
-        record.onBack.run();
+        productRecord.onBack.run();
         assertSame(ProductListKeys.PLACE, this.app.lastPlace());
         assertEquals("the list as it was", "products-list?pr-stock=ok", address());
     }
@@ -203,33 +203,33 @@ public class ProductsTest {
         this.app.flip("products");
         list().onNew.run();
         assertEquals("products-detail", address());
-        var record = record();
-        assertNull(record.product.get());
-        record.onSave.run();
-        assertNotNull(record.name.error.get());
-        assertNotNull(record.price.error.get());
-        assertNotNull(record.categoryError.get());
-        assertNull(record.product.get());
+        var productRecord = productRecord();
+        assertNull(productRecord.product.get());
+        productRecord.onSave.run();
+        assertNotNull(productRecord.name.error.get());
+        assertNotNull(productRecord.price.error.get());
+        assertNotNull(productRecord.categoryError.get());
+        assertNull(productRecord.product.get());
 
-        record.name.input("Brinquedo de teste");
-        record.price.input("19,90");
-        record.cost.input("8,00");
-        record.tags.input("Caes, natural");
-        record.onCategory.run(record.categoryOptions.get()
+        productRecord.name.input("Brinquedo de teste");
+        productRecord.price.input("19,90");
+        productRecord.cost.input("8,00");
+        productRecord.tags.input("Caes, natural");
+        productRecord.onCategory.run(productRecord.categoryOptions.get()
                 .get(0).id);
-        record.onSupplier.run(record.supplierOptions.get()
+        productRecord.onSupplier.run(productRecord.supplierOptions.get()
                 .get(0).id);
-        assertEquals(5980, record.margin.get()
+        assertEquals(5980, productRecord.margin.get()
                 .intValue());
-        record.onSave.run();
-        var id = record.product.get();
+        productRecord.onSave.run();
+        var id = productRecord.product.get();
         assertNotNull(id);
-        assertTrue(record.sku.get(), record.sku.get()
+        assertTrue(productRecord.sku.get(), productRecord.sku.get()
                 .startsWith("PC-"));
-        assertEquals("caes, natural", record.tags.get());
+        assertEquals("caes, natural", productRecord.tags.get());
         assertEquals("products-detail?pd-product=" + id, address());
 
-        record.onDelete.run();
+        productRecord.onDelete.run();
         var question = (ConfirmScope<?>) this.app.getRootScope().dialog.get();
         question.onYes.run();
         assertSame(ProductListKeys.PLACE, this.app.lastPlace());
@@ -359,9 +359,9 @@ public class ProductsTest {
     private long record0Category() {
         var list = list();
         list.onNew.run();
-        var id = record().categoryOptions.get()
+        var id = productRecord().categoryOptions.get()
                 .get(0).id;
-        record().onBack.run();
+        productRecord().onBack.run();
         return id;
     }
 
@@ -390,7 +390,7 @@ public class ProductsTest {
         return (ProductListScope) shell().content.get();
     }
 
-    private ProductDetailScope record() {
+    private ProductDetailScope productRecord() {
         return (ProductDetailScope) shell().content.get();
     }
 

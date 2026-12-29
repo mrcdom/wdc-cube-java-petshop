@@ -375,7 +375,7 @@ public class PosPresenter extends AbstractCubePresenter<PetshopApplication, PosS
     private void onDiscard() {
         this.app.getDialogs()
                 .confirm(this, Messages.posDiscardText(), Messages.posDiscardTitle(), yes -> {
-                    if (yes) {
+                    if (Boolean.TRUE.equals(yes)) {
                         discard();
                     }
                 });

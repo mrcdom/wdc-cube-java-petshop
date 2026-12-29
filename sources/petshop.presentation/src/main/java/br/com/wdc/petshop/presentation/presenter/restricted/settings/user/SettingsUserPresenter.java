@@ -221,7 +221,7 @@ public class SettingsUserPresenter extends AbstractCubePresenter<PetshopApplicat
         }
         this.app.getDialogs()
                 .confirm(this, Messages.settingsUserConfirm(s.name.get()), Messages.settingsUserRemove(), yes -> {
-                    if (yes) {
+                    if (Boolean.TRUE.equals(yes)) {
                         delete(id);
                     }
                 });

@@ -50,14 +50,14 @@ public final class AuxFileStorage {
         var store = FileStore.BEAN.get();
         var stored = new ArrayList<FileRecord>();
         for (var file : files) {
-            var record = new FileRecord().withName(nameOf(file))
+            var saved = new FileRecord().withName(nameOf(file))
                     .withType(file.type())
                     .withSize(file.content().length)
                     .withCreatedAt(now)
                     .withUser(new User().withId(userId));
-            records.insert(record);
-            store.put(new StoredContent(record.id(), file.type(), file.content()));
-            stored.add(record);
+            records.insert(saved);
+            store.put(new StoredContent(saved.id(), file.type(), file.content()));
+            stored.add(saved);
         }
         return List.copyOf(stored);
     }

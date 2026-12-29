@@ -232,7 +232,7 @@ public class ProductDetailPresenter extends AbstractCubePresenter<PetshopApplica
         this.app.getDialogs()
                 .confirm(this, Messages.productsDetailConfirmText(this.scope.title.get()), Messages
                         .productsDetailConfirmTitle(), yes -> {
-                            if (yes) {
+                            if (Boolean.TRUE.equals(yes)) {
                                 delete(productId);
                             }
                         });

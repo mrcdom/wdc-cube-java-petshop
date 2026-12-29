@@ -52,8 +52,9 @@
         <!-- A rule that holds but in one kind of file (quality/sonar-rules.json has the rules the project changes):
              the repositories' mapping tables are columns of lambdas, some of which no method reference can be
              (t -> t.ID); the hand-written codecs name each JSON field in their write and their read; an action's
-             constructor (framework ADR 0119) and a scope's row take every field they carry, as a record does -->
-        <sonar.issue.ignore.multicriteria>repositoryLambdas,codecNames,actionFields,scopeRowFields</sonar.issue.ignore.multicriteria>
+             constructor (framework ADR 0119) and a scope's row take every field they carry, as a record does; a codec
+             reads each field of its JSON by one switch over the names, the same however few they are -->
+        <sonar.issue.ignore.multicriteria>repositoryLambdas,codecNames,actionFields,scopeRowFields,actionCodecFields,structCodecFields</sonar.issue.ignore.multicriteria>
         <sonar.issue.ignore.multicriteria.repositoryLambdas.ruleKey>java:S1612</sonar.issue.ignore.multicriteria.repositoryLambdas.ruleKey>
         <sonar.issue.ignore.multicriteria.repositoryLambdas.resourceKey>**/*RepositoryImpl.java</sonar.issue.ignore.multicriteria.repositoryLambdas.resourceKey>
         <sonar.issue.ignore.multicriteria.codecNames.ruleKey>java:S1192</sonar.issue.ignore.multicriteria.codecNames.ruleKey>
@@ -62,6 +63,10 @@
         <sonar.issue.ignore.multicriteria.actionFields.resourceKey>**/br/com/wdc/petshop/api/*/*.java</sonar.issue.ignore.multicriteria.actionFields.resourceKey>
         <sonar.issue.ignore.multicriteria.scopeRowFields.ruleKey>java:S107</sonar.issue.ignore.multicriteria.scopeRowFields.ruleKey>
         <sonar.issue.ignore.multicriteria.scopeRowFields.resourceKey>**/*Scope.java</sonar.issue.ignore.multicriteria.scopeRowFields.resourceKey>
+        <sonar.issue.ignore.multicriteria.actionCodecFields.ruleKey>java:S1301</sonar.issue.ignore.multicriteria.actionCodecFields.ruleKey>
+        <sonar.issue.ignore.multicriteria.actionCodecFields.resourceKey>**/br/com/wdc/petshop/api/*/*.java</sonar.issue.ignore.multicriteria.actionCodecFields.resourceKey>
+        <sonar.issue.ignore.multicriteria.structCodecFields.ruleKey>java:S1301</sonar.issue.ignore.multicriteria.structCodecFields.ruleKey>
+        <sonar.issue.ignore.multicriteria.structCodecFields.resourceKey>**/*Structs.java</sonar.issue.ignore.multicriteria.structCodecFields.resourceKey>
     </properties>
 
     <dependencyManagement>

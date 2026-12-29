@@ -208,14 +208,14 @@ public final class ProductImportImpl implements ApiImpl<ProductImport, ImportRes
                 .allowUnclosedQuote(true)
                 .ofCsvRecord(csv);
         var records = new ArrayList<Cells>();
-        for (var record : reader) {
-            var cells = record.getFields()
+        for (var read : reader) {
+            var cells = read.getFields()
                     .stream()
                     .map(String::strip)
                     .toList();
             if (cells.size() > 1 || !cells.get(0)
                     .isEmpty()) {
-                records.add(new Cells(cells, (int) record.getStartingLineNumber()));
+                records.add(new Cells(cells, (int) read.getStartingLineNumber()));
             }
         }
         return records;

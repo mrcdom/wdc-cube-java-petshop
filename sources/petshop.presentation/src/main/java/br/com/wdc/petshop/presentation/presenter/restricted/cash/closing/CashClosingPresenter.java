@@ -112,7 +112,7 @@ public class CashClosingPresenter extends AbstractCubePresenter<PetshopApplicati
         if (target == s.step.get()) {
             return;
         }
-        if (target > 3 && s.difference.get() != 0 && !s.acknowledged.get()) {
+        if (target > 3 && s.difference.get() != 0 && !Boolean.TRUE.equals(s.acknowledged.get())) {
             s.stepError.set(Messages.cashClosingAckFirst());
             s.step.set(3);
             return;

@@ -143,7 +143,7 @@ public class SupplierOrderPresenter extends AbstractCubePresenter<PetshopApplica
         var s = this.scope;
         var productId = s.pickedId.get();
         var quantity = quantity();
-        if (!s.editable.get() || productId == null || quantity == null) {
+        if (!Boolean.TRUE.equals(s.editable.get()) || productId == null || quantity == null) {
             return;
         }
         var items = new ArrayList<>(s.items.get());
@@ -168,7 +168,7 @@ public class SupplierOrderPresenter extends AbstractCubePresenter<PetshopApplica
     }
 
     private void onSetQuantity(Long productId, Integer quantity) {
-        if (!this.scope.editable.get() || productId == null || quantity == null) {
+        if (!Boolean.TRUE.equals(this.scope.editable.get()) || productId == null || quantity == null) {
             return;
         }
         if (quantity <= 0) {
@@ -186,7 +186,7 @@ public class SupplierOrderPresenter extends AbstractCubePresenter<PetshopApplica
     }
 
     private void onRemoveItem(Long productId) {
-        if (!this.scope.editable.get()) {
+        if (!Boolean.TRUE.equals(this.scope.editable.get())) {
             return;
         }
         this.scope.items.set(this.scope.items.get()
@@ -226,11 +226,11 @@ public class SupplierOrderPresenter extends AbstractCubePresenter<PetshopApplica
     private boolean save() {
         var s = this.scope;
         if (this.supplierId == null || this.unitId == null || s.items.get()
-                .isEmpty() || !s.editable.get()) {
+                .isEmpty() || !Boolean.TRUE.equals(s.editable.get())) {
             return false;
         }
         var orderId = s.order.get();
-        if (!s.dirty.get() && orderId != null) {
+        if (!Boolean.TRUE.equals(s.dirty.get()) && orderId != null) {
             return true;
         }
         var items = s.items.get()

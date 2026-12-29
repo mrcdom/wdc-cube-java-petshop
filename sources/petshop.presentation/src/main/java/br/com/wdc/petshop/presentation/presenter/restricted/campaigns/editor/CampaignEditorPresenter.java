@@ -315,7 +315,7 @@ public class CampaignEditorPresenter extends AbstractCubePresenter<PetshopApplic
         this.app.getDialogs()
                 .confirm(this, Messages.campaignsEditorDeleteQuestion(s.subject.get()), Messages
                         .campaignsEditorConfirmDelete(), yes -> {
-                            if (yes) {
+                            if (Boolean.TRUE.equals(yes)) {
                                 delete(id);
                             }
                         });
