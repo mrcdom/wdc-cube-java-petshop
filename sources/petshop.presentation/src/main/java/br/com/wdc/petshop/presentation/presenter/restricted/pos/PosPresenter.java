@@ -59,7 +59,6 @@ public class PosPresenter extends AbstractCubePresenter<PetshopApplication, PosS
     /** The largest quantity of an item. */
     public static final int MAX_QUANTITY = 999;
 
-    /** The sizes the services are priced at, from the smallest. */
     
     /** The services' category sold elsewhere (boarding has its own flow). */
     static final ServiceCategory NOT_AT_THE_COUNTER = ServiceCategory.BOARDING;
@@ -315,7 +314,7 @@ public class PosPresenter extends AbstractCubePresenter<PetshopApplication, PosS
         if (line == null) {
             return;
         }
-        var qty = Math.min(Math.max(1, quantity == null ? 1 : quantity), MAX_QUANTITY);
+        var qty = Math.clamp(quantity == null ? 1 : quantity, 1, MAX_QUANTITY);
         var off = Math.max(0, discount == null ? 0 : discount);
         if (off > line.price * qty) {
             this.scope.notice.set(Messages.posDiscountTooBig(line.name));

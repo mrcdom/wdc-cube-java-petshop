@@ -195,6 +195,6 @@ final class AuxPetPortraits {
 
     private static int channel(int v, double factor) {
         var shaded = factor > 1 ? v + (255 - v) * (factor - 1) : v * factor;
-        return (int) Math.max(0, Math.min(255, Math.round(shaded)));
+        return Math.clamp(Math.round(shaded), 0, 255);
     }
 }

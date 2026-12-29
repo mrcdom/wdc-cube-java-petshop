@@ -79,7 +79,7 @@ final class AuxUnitFieldsReader {
         for (var day : days == null ? List.<String>of() : days) {
             try {
                 holidays.add(LocalDate.parse(day == null ? "" : day.strip()));
-            } catch (DateTimeParseException e) {
+            } catch (DateTimeParseException _) {
                 throw new ApiException(UnitStructs.Error.INVALID_HOLIDAY);
             }
         }

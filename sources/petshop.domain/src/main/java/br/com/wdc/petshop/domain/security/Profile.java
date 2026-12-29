@@ -28,7 +28,7 @@ public enum Profile {
         try {
             return valueOf(role.trim()
                     .toUpperCase(Locale.ROOT));
-        } catch (IllegalArgumentException unknown) {
+        } catch (IllegalArgumentException _) {
             return null;
         }
     }

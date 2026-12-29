@@ -10,7 +10,6 @@ import br.com.wdc.framework.domain.criteria.Criteria;
 import br.com.wdc.framework.domain.criteria.Criterion;
 import br.com.wdc.framework.domain.criteria.TextCriterion;
 
-/** Search criteria for {@link Unit}. */
 /** The breeds' criteria. No ordering is provisioned: the breeds come by key. */
 public class BreedCriteria implements Criteria {
 

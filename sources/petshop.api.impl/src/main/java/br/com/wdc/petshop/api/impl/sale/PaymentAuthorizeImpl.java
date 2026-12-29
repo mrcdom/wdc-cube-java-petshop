@@ -185,7 +185,7 @@ public final class PaymentAuthorizeImpl implements ApiImpl<PaymentAuthorize, Sal
                 progress.report(new Authorizing((int) (100 * elapsed / duration)));
                 Thread.sleep(Math.min(STEP, duration - elapsed));
             }
-        } catch (InterruptedException interrupted) {
+        } catch (InterruptedException _) {
             Thread.currentThread()
                     .interrupt();
         }

@@ -26,8 +26,6 @@ final class AuxSaleFilters {
     private AuxSaleFilters() {
     }
 
-    /** The most terms an order takes. */
-
     /** The filters of a query, as its actions give them. */
     record Filters(Long unitId, SaleStructs.SalePeriod period, String from, String to, Long sellerId, SaleStructs.PaymentMethod method, SaleStructs.SaleStatus status,
             Long customerId, String search, List<SortTerm<SaleSort>> sort) {
@@ -113,7 +111,7 @@ final class AuxSaleFilters {
         }
         try {
             return LocalDate.parse(text);
-        } catch (DateTimeParseException wrong) {
+        } catch (DateTimeParseException _) {
             throw new InvalidRequestException(name + ": a day, YYYY-MM-DD");
         }
     }

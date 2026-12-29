@@ -40,7 +40,7 @@ final class AuxVisitFieldsReader {
         }
         try {
             return LocalDate.parse(text);
-        } catch (DateTimeParseException wrong) {
+        } catch (DateTimeParseException _) {
             throw new InvalidRequestException(name + ": a day, YYYY-MM-DD");
         }
     }
@@ -64,7 +64,7 @@ final class AuxVisitFieldsReader {
     static LocalDateTime start(String text) {
         try {
             return LocalDateTime.parse(Objects.requireNonNull(text), AuxVisitRows.MINUTE);
-        } catch (DateTimeParseException | NullPointerException wrong) {
+        } catch (DateTimeParseException | NullPointerException _) {
             throw new ApiException(VisitStructs.Error.INVALID_START);
         }
     }

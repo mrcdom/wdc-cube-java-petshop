@@ -61,6 +61,7 @@ public class PetPedigreeTabScope extends Scope {
         public List<PedigreeItem> parents;
 
         public PedigreeItem() {
+            // a row the presenter fills field by field
         }
 
         @Override
@@ -92,6 +93,7 @@ public class PetPedigreeTabScope extends Scope {
         public Download picture;
 
         public Relative() {
+            // a row the presenter fills field by field
         }
 
         @Override

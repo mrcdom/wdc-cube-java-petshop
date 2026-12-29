@@ -115,7 +115,7 @@ public class PosPaymentPresenter extends AbstractCubePresenter<PetshopApplicatio
 
     private void onInstallments(Integer installments) {
         var n = installments == null ? 1 : installments;
-        this.scope.installments.set(Math.min(Math.max(1, n), this.scope.maxInstallments.get()));
+        this.scope.installments.set(Math.clamp(n, 1, this.scope.maxInstallments.get()));
     }
 
     private void onReceived(String typed) {
@@ -237,7 +237,8 @@ public class PosPaymentPresenter extends AbstractCubePresenter<PetshopApplicatio
                 .mapToInt(item -> item.quantity())
                 .sum());
         s.customerName.set(sale.customerName());
-        s.maxInstallments.set(Math.max(1, Math.min(MAX_INSTALLMENTS, sale.total() / MIN_INSTALLMENT)));
+        // a sale below the least installment still has one: the lower bound wins, which Math.clamp refuses
+        s.maxInstallments.set(Math.max(1, Math.min(MAX_INSTALLMENTS, sale.total() / MIN_INSTALLMENT))); // NOSONAR java:S6885
         enable();
     }
 

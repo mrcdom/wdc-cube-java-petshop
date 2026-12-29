@@ -110,13 +110,13 @@ final class TestPostgres {
                             .execute("DROP DATABASE IF EXISTS " + this.template + " WITH (FORCE)");
                 }
             }
-        } catch (SQLException ignored) {
+        } catch (SQLException _) {
             // the run ends: an embedded server goes with its data, an external one keeps a template to drop by hand
         } finally {
             if (this.embedded != null) {
                 try {
                     this.embedded.close();
-                } catch (IOException ignored) {
+                } catch (IOException _) {
                     // its data directory is a temporary one
                 }
             }

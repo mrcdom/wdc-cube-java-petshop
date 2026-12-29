@@ -81,6 +81,7 @@ public class PetSummaryTabScope extends Scope {
         public Download picture;
 
         public Facts() {
+            // a row the presenter fills field by field
         }
 
         @Override

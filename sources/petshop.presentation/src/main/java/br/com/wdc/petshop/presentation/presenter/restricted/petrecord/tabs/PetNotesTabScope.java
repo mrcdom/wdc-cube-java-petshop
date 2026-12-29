@@ -71,6 +71,7 @@ public class PetNotesTabScope extends Scope {
         public List<FileItem> attachments;
 
         public NoteItem() {
+            // a row the presenter fills field by field
         }
 
         @Override

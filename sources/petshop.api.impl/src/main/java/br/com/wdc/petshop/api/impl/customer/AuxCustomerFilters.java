@@ -15,8 +15,6 @@ final class AuxCustomerFilters {
     private AuxCustomerFilters() {
     }
 
-    /** The most terms an order takes. */
-
     /** The situation of the request; {@code null} for none; an unknown one is an invalid input. */
     static CustomerSituation situationOf(CustomerStructs.CustomerSituation situation) {
         return Codes.as(CustomerSituation.class, situation);

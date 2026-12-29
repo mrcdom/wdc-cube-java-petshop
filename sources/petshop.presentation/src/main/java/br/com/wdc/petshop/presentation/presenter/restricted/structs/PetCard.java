@@ -40,6 +40,7 @@ public class PetCard {
     public Download picture;
 
     public PetCard() {
+        // a row the presenter fills field by field
     }
 
     /** The card of {@code row}, its picture from {@code pictures}. */

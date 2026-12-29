@@ -104,6 +104,7 @@ public class PetRecordScope extends Scope {
         public Download picture;
 
         public Header() {
+            // a row the presenter fills field by field
         }
 
         @Override

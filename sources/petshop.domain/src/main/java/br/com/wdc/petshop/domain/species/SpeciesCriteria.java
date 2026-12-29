@@ -10,7 +10,6 @@ import br.com.wdc.framework.domain.criteria.Criteria;
 import br.com.wdc.framework.domain.criteria.Criterion;
 import br.com.wdc.framework.domain.criteria.TextCriterion;
 
-/** Search criteria for {@link Unit}. */
 /** The species' criteria. No ordering is provisioned: the species come in the order they were made. */
 public class SpeciesCriteria implements Criteria {
 

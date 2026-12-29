@@ -15,8 +15,6 @@ final class AuxPetFilters {
     private AuxPetFilters() {
     }
 
-    /** The most terms an order takes. */
-
     /** A size of the request (S, M, L or XL); {@code null} for none; another, an invalid input. */
     static AnimalSize sizeOf(PetStructs.AnimalSize size) {
         return Codes.as(AnimalSize.class, size);

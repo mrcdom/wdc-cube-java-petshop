@@ -28,7 +28,7 @@ public class TourPresenter extends ChildPresenter<PetshopApplication, Restricted
     /** Shows {@code page} (brought into range) in {@code modalSlot}. */
     public void show(int page, ScopeSlot modalSlot) {
         this.modalSlot = modalSlot;
-        this.scope.page.set(Math.min(Math.max(page, 1), TourScope.PAGE_COUNT));
+        this.scope.page.set(Math.clamp(page, 1, TourScope.PAGE_COUNT));
         modalSlot.setScope(this.scope);
     }
 

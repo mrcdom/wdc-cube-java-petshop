@@ -140,7 +140,7 @@ public class SignInPresenter extends AbstractCubePresenter<PetshopApplication, S
             var seconds = refused.params()
                     .get("seconds");
             return seconds == null ? null : Long.valueOf(seconds);
-        } catch (NumberFormatException notANumber) {
+        } catch (NumberFormatException _) {
             return null;
         }
     }

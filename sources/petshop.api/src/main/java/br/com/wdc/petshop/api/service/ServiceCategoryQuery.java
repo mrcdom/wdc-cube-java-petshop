@@ -43,6 +43,7 @@ public final class ServiceCategoryQuery implements ApiAction<ServiceCategoryQuer
 
         @Override
         protected void write(ActionRequest request, ServiceCategoryQuery action) {
+            // the action has no parameters
         }
 
         @Override

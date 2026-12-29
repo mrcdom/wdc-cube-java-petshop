@@ -31,7 +31,7 @@ public final class IsoTimes {
         }
         try {
             return LocalDate.parse(text.strip());
-        } catch (DateTimeException wrong) {
+        } catch (DateTimeException _) {
             return null;
         }
     }
@@ -43,7 +43,7 @@ public final class IsoTimes {
         }
         try {
             return LocalDateTime.parse(text.strip());
-        } catch (DateTimeException wrong) {
+        } catch (DateTimeException _) {
             return null;
         }
     }
@@ -55,7 +55,7 @@ public final class IsoTimes {
         }
         try {
             return LocalTime.parse(text.strip());
-        } catch (DateTimeException wrong) {
+        } catch (DateTimeException _) {
             return null;
         }
     }

@@ -43,6 +43,7 @@ public final class CategoryQuery implements ApiAction<CategoryQuery.Outcome> {
 
         @Override
         protected void write(ActionRequest request, CategoryQuery action) {
+            // the action has no parameters
         }
 
         @Override

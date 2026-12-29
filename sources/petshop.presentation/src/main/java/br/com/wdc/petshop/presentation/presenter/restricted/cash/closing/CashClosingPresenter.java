@@ -108,7 +108,7 @@ public class CashClosingPresenter extends AbstractCubePresenter<PetshopApplicati
     /** Another step; past the discrepancy, once it is acknowledged (or there is none). */
     private void onGoStep(Integer step) {
         var s = this.scope;
-        var target = Math.min(Math.max(1, step == null ? 1 : step), CashClosingKeys.STEPS);
+        var target = Math.clamp(step == null ? 1 : step, 1, CashClosingKeys.STEPS);
         if (target == s.step.get()) {
             return;
         }
@@ -268,7 +268,7 @@ public class CashClosingPresenter extends AbstractCubePresenter<PetshopApplicati
             try {
                 var count = Integer.parseInt(parts[i].trim());
                 counts.set(i, count >= 0 ? Math.min(count, MAX_COUNT) : 0);
-            } catch (NumberFormatException wrong) {
+            } catch (NumberFormatException _) {
                 counts.set(i, 0);
             }
         }

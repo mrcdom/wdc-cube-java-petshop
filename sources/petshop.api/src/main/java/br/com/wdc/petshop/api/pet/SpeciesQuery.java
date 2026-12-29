@@ -106,6 +106,7 @@ public final class SpeciesQuery implements ApiAction<SpeciesQuery.Outcome> {
 
         @Override
         protected void write(ActionRequest request, SpeciesQuery action) {
+            // the action has no parameters
         }
 
         @Override

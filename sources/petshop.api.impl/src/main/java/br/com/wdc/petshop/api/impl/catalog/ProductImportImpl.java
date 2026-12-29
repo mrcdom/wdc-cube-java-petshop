@@ -175,7 +175,7 @@ public final class ProductImportImpl implements ApiImpl<ProductImport, ImportRes
     private static long key(String text, CatalogStructs.Error missing) {
         try {
             return Long.parseLong(text.strip());
-        } catch (NumberFormatException wrong) {
+        } catch (NumberFormatException _) {
             throw new ApiException(missing);
         }
     }
@@ -232,7 +232,7 @@ public final class ProductImportImpl implements ApiImpl<ProductImport, ImportRes
         if (millis > 0) {
             try {
                 Thread.sleep(millis);
-            } catch (InterruptedException interrupted) {
+            } catch (InterruptedException _) {
                 Thread.currentThread()
                         .interrupt();
             }

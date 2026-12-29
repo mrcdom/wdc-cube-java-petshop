@@ -170,7 +170,7 @@ final class AuxPetFieldsReader {
         }
         try {
             return LocalDate.parse(text);
-        } catch (DateTimeParseException wrong) {
+        } catch (DateTimeParseException _) {
             throw new ApiException(error);
         }
     }

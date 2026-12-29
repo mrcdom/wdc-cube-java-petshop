@@ -48,7 +48,6 @@ public class SupplierDetailPresenter extends AbstractCubePresenter<PetshopApplic
     /** The registration as shown or saved: what the record compares with, and gives back on Discard. */
     private Form loaded;
 
-    /** The user tried to save: the empty required fields are marked. */
     /** The fields' checks: a wrong value marked at once, a required one once the user tried to save. */
     private final FormChecks<Message> form;
 

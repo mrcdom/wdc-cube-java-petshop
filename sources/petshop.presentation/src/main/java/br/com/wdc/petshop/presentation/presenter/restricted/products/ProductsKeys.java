@@ -152,7 +152,7 @@ public class ProductsKeys extends RestrictedKeys {
         }
         try {
             return clamp(centsOf(parts[0]), centsOf(parts[1]));
-        } catch (NumberFormatException | ArithmeticException wrong) {
+        } catch (NumberFormatException | ArithmeticException _) {
             return null;
         }
     }

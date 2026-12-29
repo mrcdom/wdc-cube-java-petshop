@@ -13,7 +13,8 @@ public record Pages(int page, int size, int totalPages) {
     public static Pages of(Integer asked, Integer size, int defaultSize, int total) {
         var rows = size == null ? defaultSize : size;
         var totalPages = (total + rows - 1) / rows;
-        var page = Math.max(0, Math.min(asked == null ? 0 : asked, totalPages - 1));
+        // an empty list's page is the first: the lower bound wins, which Math.clamp refuses
+        var page = Math.max(0, Math.min(asked == null ? 0 : asked, totalPages - 1)); // NOSONAR java:S6885
         return new Pages(page, rows, totalPages);
     }
 

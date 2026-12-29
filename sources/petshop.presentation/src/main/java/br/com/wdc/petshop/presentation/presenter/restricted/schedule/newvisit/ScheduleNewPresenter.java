@@ -373,7 +373,8 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
             reachable = 5;
         }
         s.reachable.set(reachable);
-        s.step.set(Math.max(1, Math.min(step, Math.min(reachable, ScheduleNewKeys.STEPS))));
+        // with no step reachable yet, the first: the lower bound wins, which Math.clamp refuses
+        s.step.set(Math.max(1, Math.min(step, Math.min(reachable, ScheduleNewKeys.STEPS)))); // NOSONAR java:S6885
     }
 
     /** The services offered with their price for the pet's size; those chosen, known; their teams. */

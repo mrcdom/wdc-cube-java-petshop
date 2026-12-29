@@ -43,6 +43,7 @@ public final class TagQuery implements ApiAction<TagQuery.Outcome> {
 
         @Override
         protected void write(ActionRequest request, TagQuery action) {
+            // the action has no parameters
         }
 
         @Override

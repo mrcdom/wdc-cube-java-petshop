@@ -50,7 +50,7 @@ final class Health {
     private boolean databaseAnswers() {
         try (var connection = this.dataSource.getConnection()) {
             return connection.isValid(CHECK_SECONDS);
-        } catch (Exception unreachable) {
+        } catch (Exception _) {
             return false;
         }
     }

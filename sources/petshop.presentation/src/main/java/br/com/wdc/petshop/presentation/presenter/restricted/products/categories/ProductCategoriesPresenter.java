@@ -606,7 +606,7 @@ public class ProductCategoriesPresenter extends AbstractCubePresenter<PetshopApp
                 try {
                     this.places.put(parts[0], new double[] { Double.parseDouble(parts[1]), Double.parseDouble(
                             parts[2]) });
-                } catch (NumberFormatException wrong) {
+                } catch (NumberFormatException _) {
                     // a place that does not read is the layout's
                 }
             }

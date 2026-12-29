@@ -214,7 +214,7 @@ public final class BackendServer {
     private static int parsePort(String text, int fallback) {
         try {
             return Integer.parseInt(text.trim());
-        } catch (NumberFormatException e) {
+        } catch (NumberFormatException _) {
             log.warn("Not a port: {}; using {}", text, fallback);
             return fallback;
         }

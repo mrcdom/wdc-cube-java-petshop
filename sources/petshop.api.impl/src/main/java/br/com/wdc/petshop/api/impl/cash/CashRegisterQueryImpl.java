@@ -33,7 +33,7 @@ public final class CashRegisterQueryImpl implements ApiImpl<CashRegisterQuery, L
                 .isEmpty()) {
             try {
                 criteria.withDate(LocalDate.parse(action.date()));
-            } catch (DateTimeParseException wrong) {
+            } catch (DateTimeParseException _) {
                 throw new InvalidRequestException("date: a day, YYYY-MM-DD");
             }
         } else {

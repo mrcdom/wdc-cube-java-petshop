@@ -65,7 +65,6 @@ public class UserRepositoryImpl extends BaseRepositoryImpl implements UserReposi
             .build();
     // @formatter:on
 
-    /** The ordering asked for, the tie broken by the key; by key when none is asked for. */
     /** The conditions of a child collection of users, as another repository reads them (a note's author). */
     public static Condition applyConditions(JsonChildQueryBuilder<?, EnUser> cq) {
         if (cq.getCriteria() instanceof UserCriteria criteria) {

@@ -84,7 +84,7 @@ public class ScheduleNewKeys extends ScheduleKeys {
                     if (id > 0) {
                         ids.add(id);
                     }
-                } catch (NumberFormatException wrong) {
+                } catch (NumberFormatException _) {
                     // not an id: left out
                 }
             }

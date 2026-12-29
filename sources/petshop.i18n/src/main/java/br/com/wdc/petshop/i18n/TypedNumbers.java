@@ -113,7 +113,7 @@ public final class TypedNumbers {
             return value.movePointRight(2)
                     .setScale(0, RoundingMode.UNNECESSARY)
                     .longValueExact();
-        } catch (ArithmeticException tooLarge) {
+        } catch (ArithmeticException _) {
             return null;
         }
     }

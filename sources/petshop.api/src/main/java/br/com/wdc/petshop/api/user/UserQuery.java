@@ -113,6 +113,7 @@ public final class UserQuery implements ApiAction<UserQuery.Outcome> {
 
         @Override
         protected void write(ActionRequest request, UserQuery action) {
+            // the action has no parameters
         }
 
         @Override

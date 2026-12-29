@@ -55,7 +55,6 @@ public class PetDataTabPresenter extends ChildPresenter<PetshopApplication, PetR
     /** The customer of a new pet. */
     private Long customerId;
 
-    /** The owner tried to save: the empty required fields are marked. */
     /** The fields' checks: the birth's at once, the name's once the user tried to save. */
     private final FormChecks<Message> form;
 

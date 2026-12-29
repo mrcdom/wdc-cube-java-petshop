@@ -37,11 +37,11 @@ import br.com.wdc.petshop.presentation.presenter.restricted.schedule.ScheduleSco
 final class ScheduleBoard {
 
     /** The grid's step, in minutes: a drop snaps to it. */
+    static final int SLOT_MINUTES = VisitStructs.SLOT_MINUTES;
+
     /** The visits in the order they start. */
     private static final Comparator<VisitRow> BY_START = Comparator.comparing(visit -> IsoTimes.moment(visit
             .start()));
-
-    static final int SLOT_MINUTES = VisitStructs.SLOT_MINUTES;
 
     /** The profiles that are the schedule's columns. */
     static final List<Profile> STAFF = List.of(Profile.VETERINARIAN, Profile.GROOMER);
@@ -315,7 +315,8 @@ final class ScheduleBoard {
     static LocalDateTime droppedStart(VisitRow visit, LocalDate day, int minute, Long professionalId) {
         var duration = endMinuteOf(visit) - IsoTimes.minuteOf(visit.start());
         var snapped = Math.round(minute / (float) SLOT_MINUTES) * SLOT_MINUTES;
-        var startMinute = Math.max(0, Math.min(snapped, 24 * 60 - duration));
+        // a visit longer than the day starts at midnight: the lower bound wins, which Math.clamp refuses
+        var startMinute = Math.max(0, Math.min(snapped, 24 * 60 - duration)); // NOSONAR java:S6885
         var start = day.atStartOfDay()
                 .plusMinutes(startMinute);
         var target = professionalId != null ? professionalId : visit.professionalId();

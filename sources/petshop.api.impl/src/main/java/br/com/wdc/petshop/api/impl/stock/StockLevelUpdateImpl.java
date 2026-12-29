@@ -44,7 +44,7 @@ public final class StockLevelUpdateImpl implements ApiImpl<StockLevelUpdate, Lev
                 .isEmpty()) {
             try {
                 expires = LocalDate.parse(changes.expires());
-            } catch (DateTimeParseException wrong) {
+            } catch (DateTimeParseException _) {
                 throw new ApiException(StockStructs.Error.INVALID_LEVEL);
             }
         }

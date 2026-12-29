@@ -19,6 +19,7 @@ public class FileItem {
     public Download file;
 
     public FileItem() {
+        // a row the presenter fills field by field
     }
 
     public static FileItem of(FileSummary summary, Pictures pictures) {

@@ -79,7 +79,7 @@ public final class JwtSecretSupport {
             try {
                 try {
                     Files.setPosixFilePermissions(temp, PosixFilePermissions.fromString("rw-------"));
-                } catch (UnsupportedOperationException noPosix) {
+                } catch (UnsupportedOperationException _) {
                     // a file system without POSIX permissions keeps the folder's
                 }
                 try (var channel = FileChannel.open(temp, StandardOpenOption.WRITE,
@@ -90,7 +90,7 @@ public final class JwtSecretSupport {
                 try {
                     // a link fails when the name is taken, where a move would replace a file another start just wrote
                     Files.createLink(file, temp);
-                } catch (FileAlreadyExistsException another) {
+                } catch (FileAlreadyExistsException _) {
                     return read(file);
                 }
             } finally {
