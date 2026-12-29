@@ -199,7 +199,7 @@ public class PetsTest {
         assertEquals(AnimalSize.S, record.header.get().size);
 
         data.birth.input(LocalDate.parse("2999-01-01"));
-        assertNotNull(data.birthError.get());
+        assertNotNull(data.birth.error.get());
         data.onCancel.run();
         assertNull(data.birth.get());
     }
@@ -257,7 +257,7 @@ public class PetsTest {
         var before = weight.points.get()
                 .size();
         weight.newKg.input("abc");
-        assertNotNull(weight.kgError.get());
+        assertNotNull(weight.newKg.error.get());
         weight.newKg.input("12.5");
         weight.newDate.input(LocalDate.parse("2025-02-01"));
         weight.onAdd.run();

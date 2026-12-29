@@ -7,6 +7,7 @@ import br.com.wdc.framework.cube.ErrorProp;
 import br.com.wdc.framework.cube.Event;
 import br.com.wdc.framework.cube.FieldProp;
 import br.com.wdc.framework.cube.FormParam;
+import br.com.wdc.framework.cube.MarkedField;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
 import br.com.wdc.petshop.i18n.Message;
@@ -20,18 +21,18 @@ public class CustomerFormScope extends Scope {
 
     public static final String CLASS_ID = "f3a7e1c09d24";
 
-    public final FieldProp<String> name = liveField(1, FormParam.asString("name"), "");
+    public final MarkedField<String, Message> name = markedLiveField(1, FormParam.asString("name"), "");
 
     /** Digits only. */
-    public final FieldProp<String> cpf = liveField(2, FormParam.asString("cpf"), "");
+    public final MarkedField<String, Message> cpf = markedLiveField(2, FormParam.asString("cpf"), "");
 
     /** The main phone, digits only. */
-    public final FieldProp<String> phone = liveField(3, FormParam.asString("phone"), "");
+    public final MarkedField<String, Message> phone = markedLiveField(3, FormParam.asString("phone"), "");
 
     /** Another phone, digits only; empty when none. */
-    public final FieldProp<String> phone2 = liveField(4, FormParam.asString("phone2"), "");
+    public final MarkedField<String, Message> phone2 = markedLiveField(4, FormParam.asString("phone2"), "");
 
-    public final FieldProp<String> email = liveField(5, FormParam.asString("email"), "");
+    public final MarkedField<String, Message> email = markedLiveField(5, FormParam.asString("email"), "");
 
     public final FieldProp<Boolean> marketing = liveField(6, FormParam.of("marketing",
             value -> Boolean.TRUE.equals(value) || "true".equals(String.valueOf(value))), false);
@@ -57,16 +58,6 @@ public class CustomerFormScope extends Scope {
     /** Changed since it was shown or saved. */
     public final Prop<Boolean> dirty = prop(false);
 
-    /** What is wrong with each field; {@code null}: nothing. */
-    public final Prop<Message> nameError = prop();
-
-    public final Prop<Message> cpfError = prop();
-
-    public final Prop<Message> phoneError = prop();
-
-    public final Prop<Message> phone2Error = prop();
-
-    public final Prop<Message> emailError = prop();
 
     /** Why the last save was refused. */
     public final ErrorProp<Message> error = errorProp();

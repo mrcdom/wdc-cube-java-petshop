@@ -54,7 +54,7 @@ public class CustomerDataTabPresenter extends CustomerFormPresenter implements C
                     .run(new CustomerUpdate().withCustomerId(this.row.id())
                             .withFields(read()))
                     .customer();
-            this.scope.dirty.set(false);
+            saved();
             this.detail.showCustomer(saved);
         } catch (ApiException refused) {
             if (!refused(refused)) {

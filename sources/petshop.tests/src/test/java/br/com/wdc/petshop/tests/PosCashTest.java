@@ -236,7 +236,7 @@ public class PosCashTest {
         var movement = (CashWithdrawalScope) this.app.getRootScope().modal.get();
         assertEquals(expected, movement.drawer.get());
         movement.amount.input(String.valueOf(expected / 100 + 1) + ",00");
-        assertNotNull("more than the drawer", movement.amountError.get());
+        assertNotNull("more than the drawer", movement.amount.error.get());
         assertFalse(movement.canSave.get());
         movement.onKind.run(CashMovementKind.TOP_UP);
         movement.amount.input("50,00");

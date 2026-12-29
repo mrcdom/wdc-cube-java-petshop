@@ -16,11 +16,11 @@ export type StockMovementState = {
   kinds?: StockMovementKind[]
   kind?: StockMovementKind
   quantity?: string
-  after?: number
+  /** What is wrong with quantity, none when nothing is. */
   quantityError?: Message
+  after?: number
   recent?: Recent[]
   loading?: boolean
-  submitted?: boolean
   canSave?: boolean
   failure?: Message
 }

@@ -4,6 +4,7 @@ import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.cube.AbstractPresenter;
 import br.com.wdc.framework.cube.ChildPresenter;
 import br.com.wdc.framework.cube.Delivery;
+import br.com.wdc.framework.cube.FormChecks;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.petshop.api.BrDocuments;
 import br.com.wdc.petshop.api.customer.CepGet;
@@ -41,13 +42,13 @@ public class AddressFormPresenter
     private final Delivery<Looked> lookup = this.<Looked>delivery(this::looked, this::lookupFailed)
             .complementary();
 
-    /** The owner tried to save: the empty required fields are marked. */
-    private boolean submitted;
+    /** The address's checks: the CEP's at once, the required fields once the owner tried to save. */
+    private final FormChecks<Message> form;
 
-    /** The CEP the lookup could not find. */
     /** The CEP's digits the form holds: what the user typed is the field's before its reaction runs. */
     private String cep = "";
 
+    /** The CEP the lookup could not find. */
     private boolean cepUnknown;
 
     public AddressFormPresenter(AbstractPresenter<PetshopApplication, ?> owner) {
@@ -59,6 +60,7 @@ public class AddressFormPresenter
     public AddressFormPresenter(AbstractPresenter<PetshopApplication, ?> owner, Runnable onChange) {
         super(owner, new AddressFormScope());
         this.onChange = onChange;
+        this.form = checksOf(this.scope);
         this.scope.cep.onInput(this::onCep);
         this.scope.street.onInput(this::onStreet);
         this.scope.number.onInput(this::onNumber);
@@ -81,8 +83,7 @@ public class AddressFormPresenter
         this.scope.state.set("");
         this.scope.looking.set(false);
         this.cepUnknown = false;
-        this.submitted = false;
-        mark();
+        this.form.reset();
     }
 
     /** Fills in the city and state of the CEP shown, leaving what was typed as it is. */
@@ -102,20 +103,12 @@ public class AddressFormPresenter
 
     /** The owner tries to save: marks the empty required fields; answers whether the address may be saved. */
     public boolean submit() {
-        this.submitted = true;
-        mark();
-        return valid();
+        return this.form.submit();
     }
 
     /** Whether the address may be saved: an empty one may. */
     public boolean valid() {
-        var cep = this.scope.cep.get();
-        var street = this.scope.street.get()
-                .trim();
-        return cepError() == null && !(!cep.isEmpty() && street.isEmpty()) && !(!street.isEmpty() && this.scope.number
-                .get()
-                .trim()
-                .isEmpty());
+        return this.form.valid();
     }
 
     /** Shown, with no way to change it. */
@@ -133,7 +126,6 @@ public class AddressFormPresenter
         typed(this.scope.cep, cep);
         if (changed) {
             this.cepUnknown = false;
-            mark();
             if (BrDocuments.validCep(cep)) {
                 startLookup(true);
             }
@@ -164,14 +156,11 @@ public class AddressFormPresenter
 
     /**
      * The user changed {@code field}, kept as {@code kept} (it goes back only when it had to be cut): the address to
-     * save changed, which the owner is told.
+     * save changed, which the owner is told; the checks run after.
      */
     private void typed(Prop<String> field, String kept) {
         field.set(kept);
         this.onChange.run();
-        if (this.submitted) {
-            mark();
-        }
     }
 
     /** A write that tells the owner when the address to save changed. */
@@ -215,7 +204,7 @@ public class AddressFormPresenter
                 this.scope.district.set(found.district());
             });
         }
-        mark();
+        this.form.check();
     }
 
     private void lookupFailed(Exception caught) throws Exception {
@@ -225,25 +214,15 @@ public class AddressFormPresenter
 
     // :: What is wrong
 
-    private Message cepError() {
-        var cep = this.scope.cep.get();
-        if (this.cepUnknown) {
-            return Messages.componentsAddressCepNotFound();
-        }
-        return !cep.isEmpty() && !BrDocuments.validCep(cep) ? Messages.componentsAddressCepDigits() : null;
-    }
-
-    /** The marks of the fields: the CEP's at once, the required ones once the owner tried to save. */
-    private void mark() {
-        var street = this.scope.street.get()
-                .trim();
-        var streetMissing = !this.scope.cep.get()
-                .isEmpty() && street.isEmpty();
-        var numberMissing = !street.isEmpty() && this.scope.number.get()
-                .trim()
-                .isEmpty();
-        this.scope.cepError.set(cepError());
-        this.scope.streetError.set(this.submitted && streetMissing ? Messages.componentsAddressStreetRequired() : null);
-        this.scope.numberError.set(this.submitted && numberMissing ? Messages.componentsAddressNumberRequired() : null);
+    /** The checks of the CEP (at once), the street with a CEP and the number with a street (once submitted). */
+    private FormChecks<Message> checksOf(AddressFormScope s) {
+        return new FormChecks<Message>(s).atOnce(s.cep, _ -> this.cepUnknown ? Messages.componentsAddressCepNotFound()
+                : null)
+                .atOnce(s.cep, cep -> !cep.isEmpty() && !BrDocuments.validCep(cep) ? Messages.componentsAddressCepDigits()
+                        : null)
+                .onSubmit(s.street, street -> !s.cep.get()
+                        .isEmpty() && street.isBlank() ? Messages.componentsAddressStreetRequired() : null)
+                .onSubmit(s.number, number -> !s.street.get()
+                        .isBlank() && number.isBlank() ? Messages.componentsAddressNumberRequired() : null);
     }
 }

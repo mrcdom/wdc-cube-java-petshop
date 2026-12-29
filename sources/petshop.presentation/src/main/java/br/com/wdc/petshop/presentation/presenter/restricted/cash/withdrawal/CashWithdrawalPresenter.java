@@ -6,11 +6,13 @@ import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
+import br.com.wdc.framework.cube.FormChecks;
 import br.com.wdc.framework.cube.ScopeSlot;
 import br.com.wdc.petshop.api.cash.CashMovementCreate;
 import br.com.wdc.petshop.api.cash.CashMovementCreate.NewMovement;
 import br.com.wdc.petshop.api.cash.CashStructs.CashMovementKind;
 import br.com.wdc.petshop.api.cash.CashStructs.CashSummary;
+import br.com.wdc.petshop.i18n.Message;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.i18n.TypedNumbers;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
@@ -44,8 +46,12 @@ public class CashWithdrawalPresenter extends AbstractCubePresenter<PetshopApplic
     private final Delivery<java.util.Optional<CashSummary>> load = this.<java.util.Optional<CashSummary>>delivery(
             this::loaded, this::loadFailed);
 
+    /** The amount's check. */
+    private final FormChecks<Message> form;
+
     public CashWithdrawalPresenter(PetshopApplication app) {
         super(app, new CashWithdrawalScope());
+        this.form = checksOf(this.scope);
         var s = this.scope;
         s.onKind.bind(this::onKind);
         s.amount.onInput(this::onAmount);
@@ -145,13 +151,24 @@ public class CashWithdrawalPresenter extends AbstractCubePresenter<PetshopApplic
                 : PetshopApplication.unexpectedError(caught));
     }
 
+    /** The amount's check, at once: a withdrawal no larger than the drawer. */
+    private FormChecks<Message> checksOf(CashWithdrawalScope s) {
+        return new FormChecks<Message>(s).atOnce(s.amount, typed -> {
+            var amount = TypedNumbers.cents(typed, this.app.language());
+            var drawer = s.drawer.get();
+            return s.kind.get() == CashMovementKind.WITHDRAWAL && amount != null && drawer != null && amount > drawer
+                    ? Messages.cashWithdrawalTooBig()
+                    : null;
+        });
+    }
+
     private void enable() {
         var s = this.scope;
         var amount = TypedNumbers.cents(s.amount.get(), this.app.language());
         var drawer = s.drawer.get();
         var withdrawal = s.kind.get() == CashMovementKind.WITHDRAWAL;
-        var tooBig = withdrawal && amount != null && drawer != null && amount > drawer;
-        s.amountError.set(tooBig ? Messages.cashWithdrawalTooBig() : null);
+        this.form.check();
+        var tooBig = s.amount.error.get() != null;
         Integer after = null;
         if (drawer != null && amount != null && amount > 0) {
             var value = drawer + (withdrawal ? -amount : amount);

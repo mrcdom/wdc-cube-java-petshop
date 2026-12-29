@@ -72,7 +72,7 @@ public class CustomerNewPresenter extends AbstractCubePresenter<PetshopApplicati
             var created = this.app.actions()
                     .run(new CustomerCreate().withFields(this.form.read()))
                     .customer();
-            this.form.scope.dirty.set(false);
+            this.form.saved();
             new CustomerDetailKeys(this.app).withCustomer(created.id())
                     .withTab(CustomerDetailTab.PETS)
                     .withRow(created)

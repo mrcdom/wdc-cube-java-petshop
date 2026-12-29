@@ -8,6 +8,7 @@ import br.com.wdc.framework.cube.Event;
 import br.com.wdc.framework.cube.EventOf;
 import br.com.wdc.framework.cube.FieldProp;
 import br.com.wdc.framework.cube.FormParam;
+import br.com.wdc.framework.cube.MarkedField;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.StockStatus;
@@ -50,14 +51,14 @@ public class ProductDetailScope extends Scope {
 
     public final Prop<StockStatus> stockStatus = prop(StockStatus.OK);
 
-    public final FieldProp<String> name = liveField(1, FormParam.asString("name"), "");
+    public final MarkedField<String, Message> name = markedLiveField(1, FormParam.asString("name"), "");
 
-    public final FieldProp<String> ean = liveField(2, FormParam.asString("ean"), "");
+    public final MarkedField<String, Message> ean = markedLiveField(2, FormParam.asString("ean"), "");
 
     /** The price and the cost, in reais, as typed. */
-    public final FieldProp<String> price = liveField(3, FormParam.asString("price"), "");
+    public final MarkedField<String, Message> price = markedLiveField(3, FormParam.asString("price"), "");
 
-    public final FieldProp<String> cost = liveField(4, FormParam.asString("cost"), "");
+    public final MarkedField<String, Message> cost = markedLiveField(4, FormParam.asString("cost"), "");
 
     /** The tags, comma-separated, as typed. */
     public final FieldProp<String> tags = liveField(5, FormParam.asString("tags"), "");
@@ -74,17 +75,7 @@ public class ProductDetailScope extends Scope {
     /** Something changed since it came. */
     public final Prop<Boolean> dirty = prop(false);
 
-    /** A save was tried: the missing fields show. */
-    public final Prop<Boolean> submitted = prop(false);
-
-    public final Prop<Message> nameError = prop();
-
-    public final Prop<Message> eanError = prop();
-
-    public final Prop<Message> priceError = prop();
-
-    public final Prop<Message> costError = prop();
-
+    /** What is wrong with the category and the supplier, which are chosen, not typed (a field's mark goes beside it). */
     public final Prop<Message> categoryError = prop();
 
     public final Prop<Message> supplierError = prop();

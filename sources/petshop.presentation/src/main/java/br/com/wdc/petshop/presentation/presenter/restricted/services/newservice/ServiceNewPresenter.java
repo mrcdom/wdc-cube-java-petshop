@@ -7,6 +7,7 @@ import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
+import br.com.wdc.framework.cube.FormChecks;
 import br.com.wdc.framework.cube.ScopeSlot;
 import br.com.wdc.petshop.api.pet.PetStructs.AnimalSize;
 import br.com.wdc.petshop.api.service.ServiceCategoryQuery;
@@ -15,6 +16,7 @@ import br.com.wdc.petshop.api.service.ServiceStructs.CategoryRow;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServiceCategory;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServiceFields;
 import br.com.wdc.petshop.api.service.ServiceStructs.SizePrice;
+import br.com.wdc.petshop.i18n.Message;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.i18n.TypedNumbers;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
@@ -42,12 +44,15 @@ public class ServiceNewPresenter extends AbstractCubePresenter<PetshopApplicatio
     private final Delivery<List<CategoryRow>> categories = this.<List<CategoryRow>>delivery(this::categoriesLoaded,
             this::categoriesFailed);
 
+    /** The typed fields' checks; the category and the prices are marked by check(). */
+    private final FormChecks<Message> form;
+
     public ServiceNewPresenter(PetshopApplication app) {
         super(app, new ServiceNewScope());
+        this.form = checksOf(this.scope);
         var s = this.scope;
         s.name.onInput(this::onName);
         s.onCategory.bind(this::onCategory);
-        s.minutes.onInput(this::onMinutes);
         s.onSyncPrice.bind(this::onSyncPrice);
         s.onSave.bind(this::onSave);
         s.onClose.bind(this::onClose);
@@ -86,7 +91,6 @@ public class ServiceNewPresenter extends AbstractCubePresenter<PetshopApplicatio
         if (typed != null && !kept.equals(typed)) {
             this.scope.name.set(kept);
         }
-        check();
     }
 
     private void onCategory(ServiceCategory category) {
@@ -96,10 +100,6 @@ public class ServiceNewPresenter extends AbstractCubePresenter<PetshopApplicatio
                 .findFirst();
         this.scope.category.set(chosen.map(choice -> choice.id)
                 .orElse(null));
-        check();
-    }
-
-    private void onMinutes(String typed) {
         check();
     }
 
@@ -117,7 +117,7 @@ public class ServiceNewPresenter extends AbstractCubePresenter<PetshopApplicatio
     /** Saved: the table is told, and the dialog closes in place of itself. */
     private void onSave() {
         var s = this.scope;
-        s.submitted.set(true);
+        this.form.submit();
         if (!check()) {
             return;
         }
@@ -160,16 +160,23 @@ public class ServiceNewPresenter extends AbstractCubePresenter<PetshopApplicatio
                 : Messages.servicesFormCategoriesFailed());
     }
 
-    /** What is wrong, shown (the duration at once, the rest once a save was tried); whether nothing is. */
+    /** The fields' checks: the duration at once, the name once a save was tried. */
+    private static FormChecks<Message> checksOf(ServiceNewScope s) {
+        return new FormChecks<Message>(s).onSubmit(s.name, name -> name.isBlank() ? Messages.servicesFormNameRequired()
+                : null)
+                .atOnce(s.minutes, typed -> {
+                    var minutes = minutesOf(typed);
+                    return minutes == null || minutes < ServicesPresenter.MIN_MINUTES
+                            || minutes > ServicesPresenter.MAX_MINUTES ? Messages.servicesFormMinutesError() : null;
+                });
+    }
+
+    /** What is wrong, shown (the choices and the prices once a save was tried); whether nothing is. */
     private boolean check() {
         var s = this.scope;
-        var submitted = Boolean.TRUE.equals(s.submitted.get());
-        var nameMissing = s.name.get()
-                .isBlank();
+        var submitted = this.form.isSubmitted();
         var categoryMissing = s.category.get() == null;
-        var minutes = minutesOf(s.minutes.get());
-        var minutesWrong = minutes == null || minutes < ServicesPresenter.MIN_MINUTES
-                || minutes > ServicesPresenter.MAX_MINUTES;
+        this.form.check();
         var wrongPrices = new ArrayList<AnimalSize>();
         for (var i = 0; i < ServicesPresenter.SIZES.size(); i++) {
             var cents = TypedNumbers.cents(s.prices.get()
@@ -178,11 +185,9 @@ public class ServiceNewPresenter extends AbstractCubePresenter<PetshopApplicatio
                 wrongPrices.add(ServicesPresenter.SIZES.get(i));
             }
         }
-        s.nameError.set(submitted && nameMissing ? Messages.servicesFormNameRequired() : null);
         s.categoryError.set(submitted && categoryMissing ? Messages.servicesFormCategoryRequired() : null);
-        s.minutesError.set(minutesWrong ? Messages.servicesFormMinutesError() : null);
         s.priceErrors.set(submitted ? List.copyOf(wrongPrices) : List.of());
-        return !nameMissing && !categoryMissing && !minutesWrong && wrongPrices.isEmpty();
+        return this.form.valid() && !categoryMissing && wrongPrices.isEmpty();
     }
 
     /** The whole minutes typed; {@code null} when not a number. */

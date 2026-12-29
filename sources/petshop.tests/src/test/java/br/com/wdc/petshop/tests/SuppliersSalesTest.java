@@ -117,16 +117,16 @@ public class SuppliersSalesTest {
         assertTrue(detail.canSave.get());
 
         detail.onSave.run();
-        assertNotNull("the name is missing", detail.nameError.get());
+        assertNotNull("the name is missing", detail.name.error.get());
         assertNotNull(detail.notice.get());
         assertNull(detail.supplier.get());
 
         detail.name.input("Distribuidora Teste");
         detail.cnpj.input("11.222.333/0001-82");
-        assertNotNull("the check digits are wrong", detail.cnpjError.get());
+        assertNotNull("the check digits are wrong", detail.cnpj.error.get());
         detail.cnpj.input("11.222.333/0001-81");
         assertEquals("cleaned: digits only", "11222333000181", detail.cnpj.get());
-        assertNull(detail.cnpjError.get());
+        assertNull(detail.cnpj.error.get());
         detail.onAddContact.run();
         assertNotNull("a contact needs a name", detail.contactsError.get());
         var key = detail.contacts.get()

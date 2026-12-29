@@ -5,8 +5,14 @@ import type { Message } from "../../br/com/wdc/petshop/i18n/Message"
 /** What the address form draws (AddressFormPresenter): the CEP and the parts of the address, the city and state the CEP gives, and what is wrong with them. Each part is a form field (framework ADR 0126) that comes back as it is typed, the presenter keeping it within its length; the owner reads the address when it saves. */
 export type AddressFormState = {
   cep?: string
+  /** What is wrong with cep, none when nothing is. */
+  cepError?: Message
   street?: string
+  /** What is wrong with street, none when nothing is. */
+  streetError?: Message
   number?: string
+  /** What is wrong with number, none when nothing is. */
+  numberError?: Message
   complement?: string
   district?: string
   city?: string
@@ -14,9 +20,6 @@ export type AddressFormState = {
   looking?: boolean
   complementMax?: number
   readOnly?: boolean
-  cepError?: Message
-  streetError?: Message
-  numberError?: Message
 }
 
 /** Sends the events of AddressFormScope for the view it is bound to. */

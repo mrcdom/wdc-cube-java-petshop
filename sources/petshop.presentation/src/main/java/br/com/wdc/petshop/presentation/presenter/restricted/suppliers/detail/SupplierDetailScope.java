@@ -7,8 +7,8 @@ import br.com.wdc.framework.cube.ErrorProp;
 import br.com.wdc.framework.cube.Event;
 import br.com.wdc.framework.cube.EventOf;
 import br.com.wdc.framework.cube.EventOf3;
-import br.com.wdc.framework.cube.FieldProp;
 import br.com.wdc.framework.cube.FormParam;
+import br.com.wdc.framework.cube.MarkedField;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
 import br.com.wdc.petshop.api.supplier.SupplierStructs.PurchaseOrderStatus;
@@ -29,13 +29,13 @@ public class SupplierDetailScope extends Scope {
     /** The name the record is under: the one saved. */
     public final Prop<String> title = prop("");
 
-    public final FieldProp<String> name = liveField(1, FormParam.asString("name"), "");
+    public final MarkedField<String, Message> name = markedLiveField(1, FormParam.asString("name"), "");
 
     /** Digits only (the field has a mask). */
-    public final FieldProp<String> cnpj = liveField(2, FormParam.asString("cnpj"), "");
+    public final MarkedField<String, Message> cnpj = markedLiveField(2, FormParam.asString("cnpj"), "");
 
     /** The lead time, in days, as typed. */
-    public final FieldProp<String> leadDays = liveField(3, FormParam.asString("leadDays"), "");
+    public final MarkedField<String, Message> leadDays = markedLiveField(3, FormParam.asString("leadDays"), "");
 
     public final Prop<List<ContactLine>> contacts = prop(List.of());
 
@@ -60,13 +60,7 @@ public class SupplierDetailScope extends Scope {
     /** May be deleted: no products, no orders. */
     public final Prop<Boolean> canDelete = prop(false);
 
-    /** What is wrong with each field; {@code null}: nothing. */
-    public final Prop<Message> nameError = prop();
-
-    public final Prop<Message> cnpjError = prop();
-
-    public final Prop<Message> leadError = prop();
-
+    /** What is wrong with the contacts (a field's mark goes beside it); {@code null}: nothing. */
     public final Prop<Message> contactsError = prop();
 
     /** The result of the last save or deletion, or why it was refused; kept by a failed navigation. */

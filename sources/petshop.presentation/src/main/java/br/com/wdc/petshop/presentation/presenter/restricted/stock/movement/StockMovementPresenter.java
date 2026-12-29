@@ -7,6 +7,7 @@ import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
+import br.com.wdc.framework.cube.FormChecks;
 import br.com.wdc.framework.cube.ScopeSlot;
 import br.com.wdc.petshop.api.catalog.CatalogStructs;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductDetail;
@@ -16,6 +17,7 @@ import br.com.wdc.petshop.api.stock.StockMovementCreate.NewMovement;
 import br.com.wdc.petshop.api.stock.StockMovementQuery;
 import br.com.wdc.petshop.api.stock.StockStructs.MovementRow;
 import br.com.wdc.petshop.api.stock.StockStructs.StockMovementKind;
+import br.com.wdc.petshop.i18n.Message;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.i18n.TypedNumbers;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
@@ -60,8 +62,12 @@ public class StockMovementPresenter extends AbstractCubePresenter<PetshopApplica
 
     private final Delivery<Loaded> load = this.<Loaded>delivery(this::loaded, this::loadFailed);
 
+    /** The quantity's check: at once once typed, also when empty once a save was tried. */
+    private final FormChecks<Message> form;
+
     public StockMovementPresenter(PetshopApplication app) {
         super(app, new StockMovementScope());
+        this.form = checksOf(this.scope);
         this.picker = new ProductPickerPresenter(this, this::onPick, () -> new ProductPickerPresenter.Filter(null,
                 this.unitId, true));
         var s = this.scope;
@@ -141,7 +147,7 @@ public class StockMovementPresenter extends AbstractCubePresenter<PetshopApplica
     /** Saved: the stock is told, and the dialog closes in place of itself. */
     private void onSave() {
         var s = this.scope;
-        s.submitted.set(true);
+        this.form.submit();
         enable();
         var delta = delta();
         if (!Boolean.TRUE.equals(s.canSave.get()) || delta == null) {
@@ -255,21 +261,25 @@ public class StockMovementPresenter extends AbstractCubePresenter<PetshopApplica
         var s = this.scope;
         var delta = delta();
         var current = s.current.get();
-        var typed = !s.quantity.get()
-                .isBlank();
-        var shown = typed || Boolean.TRUE.equals(s.submitted.get());
         var short_ = delta != null && current + delta < 0;
-        if (!shown) {
-            s.quantityError.set(null);
-        } else if (delta == null) {
-            s.quantityError.set(s.kind.get() == StockMovementKind.ADJUSTMENT ? Messages.stockMovementDiffError()
-                    : Messages.stockMovementQuantityError());
-        } else if (short_) {
-            s.quantityError.set(Messages.stockMovementNoStock(String.valueOf(current)));
-        } else {
-            s.quantityError.set(null);
-        }
+        this.form.check();
         s.after.set(delta == null || short_ ? null : current + delta);
         s.canSave.set(s.product.get() != null && !Boolean.TRUE.equals(s.loading.get()) && delta != null && !short_);
+    }
+
+    private FormChecks<Message> checksOf(StockMovementScope s) {
+        return new FormChecks<Message>(s).atOnce(s.quantity, typed -> typed.isBlank() ? null : quantityError())
+                .onSubmit(s.quantity, _ -> quantityError());
+    }
+
+    /** What is wrong with the quantity typed: none valid for the kind, or more than the stock holds. */
+    private Message quantityError() {
+        var delta = delta();
+        if (delta == null) {
+            return this.scope.kind.get() == StockMovementKind.ADJUSTMENT ? Messages.stockMovementDiffError()
+                    : Messages.stockMovementQuantityError();
+        }
+        var current = this.scope.current.get();
+        return current + delta < 0 ? Messages.stockMovementNoStock(String.valueOf(current)) : null;
     }
 }

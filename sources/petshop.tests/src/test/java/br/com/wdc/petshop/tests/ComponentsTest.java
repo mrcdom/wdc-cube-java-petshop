@@ -309,7 +309,7 @@ public class ComponentsTest {
         var form = new AddressFormPresenter(this.owner, () -> changes.add("changed"));
         form.scope.cep.input("80010-");
         assertEquals("80010", form.scope.cep.get());
-        assertEquals(Messages.componentsAddressCepDigits(), form.scope.cepError.get());
+        assertEquals(Messages.componentsAddressCepDigits(), form.scope.cep.error.get());
 
         form.scope.cep.input("80010-000");
         var expected = CepDirectory.find("80010000");
@@ -319,7 +319,7 @@ public class ComponentsTest {
         assertEquals("Curitiba", form.scope.city.get());
         assertEquals("PR", form.scope.state.get());
         assertFalse(form.scope.looking.get());
-        assertNull(form.scope.cepError.get());
+        assertNull(form.scope.cep.error.get());
         assertTrue("the owner marks its draft", changes.size() >= 2);
     }
 
@@ -327,7 +327,7 @@ public class ComponentsTest {
     public void anUnknownCep_isMarked() {
         var form = new AddressFormPresenter(this.owner);
         form.scope.cep.input("99999999");
-        assertEquals(Messages.componentsAddressCepNotFound(), form.scope.cepError.get());
+        assertEquals(Messages.componentsAddressCepNotFound(), form.scope.cep.error.get());
         assertEquals("", form.scope.city.get());
         assertFalse(form.valid());
     }
@@ -337,13 +337,13 @@ public class ComponentsTest {
         var form = new AddressFormPresenter(this.owner);
         assertTrue("an empty address may be saved", form.submit());
         form.show(new AddressValue("01310100", ""));
-        assertNull(form.scope.streetError.get());
+        assertNull(form.scope.street.error.get());
         assertFalse(form.submit());
-        assertEquals(Messages.componentsAddressStreetRequired(), form.scope.streetError.get());
+        assertEquals(Messages.componentsAddressStreetRequired(), form.scope.street.error.get());
 
         form.scope.street.input("Rua Augusta");
-        assertNull(form.scope.streetError.get());
-        assertEquals(Messages.componentsAddressNumberRequired(), form.scope.numberError.get());
+        assertNull(form.scope.street.error.get());
+        assertEquals(Messages.componentsAddressNumberRequired(), form.scope.number.error.get());
         form.scope.number.input("s/n");
         assertTrue(form.submit());
     }

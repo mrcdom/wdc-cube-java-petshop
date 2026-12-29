@@ -234,7 +234,7 @@ public class CustomersTest {
         data.cpf.input("111.111.111-11");
         assertEquals("only the digits stay", "11111111111", data.cpf.get());
         data.onSave.run();
-        assertNotNull("the form marks it", data.cpfError.get());
+        assertNotNull("the form marks it", data.cpf.error.get());
         data.onCancel.run();
         assertEquals(customer.cpf(), data.cpf.get());
 
@@ -268,7 +268,7 @@ public class CustomersTest {
         dialog = (CustomerNewScope) this.app.getRootScope().modal.get();
         form = (CustomerFormScope) dialog.form.get();
         form.onSave.run();
-        assertNotNull("the empty name is marked", form.nameError.get());
+        assertNotNull("the empty name is marked", form.name.error.get());
         assertNotNull(this.app.getRootScope().modal.get());
 
         var taken = this.app.actions()

@@ -8,6 +8,7 @@ import br.com.wdc.framework.cube.ErrorProp;
 import br.com.wdc.framework.cube.Event;
 import br.com.wdc.framework.cube.FieldProp;
 import br.com.wdc.framework.cube.FormParam;
+import br.com.wdc.framework.cube.MarkedField;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
 import br.com.wdc.petshop.api.pet.PetStructs.AnimalSize;
@@ -29,7 +30,7 @@ public class PetDataTabScope extends Scope {
     /** Shown, with no way to change it (a profile that may not). */
     public final Prop<Boolean> readOnly = prop(false);
 
-    public final FieldProp<String> name = liveField(1, FormParam.asString("name"), "");
+    public final MarkedField<String, Message> name = markedLiveField(1, FormParam.asString("name"), "");
 
     /** One of {@link #speciesOptions}. */
     public final FieldProp<String> speciesId = liveField(2, FormParam.asString("speciesId"), null);
@@ -54,7 +55,7 @@ public class PetDataTabScope extends Scope {
     public final FieldProp<String> coat = liveField(6, FormParam.asString("coat"), "");
 
     /** {@code YYYY-MM-DD}; empty when unknown. */
-    public final FieldProp<LocalDate> birth = liveField(7, FormParam.asDate("birth"), null);
+    public final MarkedField<LocalDate, Message> birth = markedLiveField(7, FormParam.asDate("birth"), null);
 
     public final FieldProp<Boolean> neutered = liveField(8, FormParam.of("neutered",
             value -> Boolean.TRUE.equals(value) || "true".equals(String.valueOf(value))), false);
@@ -72,12 +73,7 @@ public class PetDataTabScope extends Scope {
     /** Changed since it was shown or saved. */
     public final Prop<Boolean> dirty = prop(false);
 
-    /** What is wrong with each field; {@code null}: nothing. */
-    public final Prop<Message> nameError = prop();
-
     public final Prop<Message> customerError = prop();
-
-    public final Prop<Message> birthError = prop();
 
     /** Why the last save was refused. */
     public final ErrorProp<Message> error = errorProp();

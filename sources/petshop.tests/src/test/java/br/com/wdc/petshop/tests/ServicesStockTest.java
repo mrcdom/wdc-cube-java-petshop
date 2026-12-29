@@ -157,15 +157,15 @@ public class ServicesStockTest {
                 .size());
 
         form.onSave.run();
-        assertNotNull(form.nameError.get());
+        assertNotNull(form.name.error.get());
         assertNotNull(form.categoryError.get());
         assertEquals(List.of(AnimalSize.S, AnimalSize.M, AnimalSize.L, AnimalSize.XL), form.priceErrors.get());
         form.name.input("Banho de ofurô");
         form.onCategory.run(ServiceCategory.BATH);
         form.minutes.input("4");
-        assertNotNull(form.minutesError.get());
+        assertNotNull(form.minutes.error.get());
         form.minutes.input("50");
-        assertNull(form.minutesError.get());
+        assertNull(form.minutes.error.get());
         for (var size : AnimalSize.values()) {
             form.onSyncPrice.run(size, "80,00");
         }
@@ -273,13 +273,13 @@ public class ServicesStockTest {
         assertFalse(dialog.canSave.get());
 
         dialog.quantity.input(String.valueOf(row.quantity + 1));
-        assertNotNull("not enough", dialog.quantityError.get());
+        assertNotNull("not enough", dialog.quantity.error.get());
         assertFalse(dialog.canSave.get());
         dialog.quantity.input("-1");
-        assertNotNull("an outflow is positive", dialog.quantityError.get());
+        assertNotNull("an outflow is positive", dialog.quantity.error.get());
         dialog.onKind.run(StockMovementKind.ADJUSTMENT);
         assertEquals("stock-movement?em-product=" + row.productId + "&em-kind=adjustment", address());
-        assertNull(dialog.quantityError.get());
+        assertNull(dialog.quantity.error.get());
         assertEquals(row.quantity - 1, dialog.after.get()
                 .intValue());
         dialog.onSave.run();

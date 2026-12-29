@@ -3,6 +3,7 @@ package br.com.wdc.petshop.presentation.component.address;
 import br.com.wdc.framework.cube.Event;
 import br.com.wdc.framework.cube.FieldProp;
 import br.com.wdc.framework.cube.FormParam;
+import br.com.wdc.framework.cube.MarkedField;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
 import br.com.wdc.petshop.i18n.Message;
@@ -20,11 +21,11 @@ public class AddressFormScope extends Scope {
     public static final int COMPLEMENT_MAX = 80;
 
     /** The CEP, digits only. */
-    public final FieldProp<String> cep = liveField(1, FormParam.asString("cep"), "");
+    public final MarkedField<String, Message> cep = markedLiveField(1, FormParam.asString("cep"), "");
 
-    public final FieldProp<String> street = liveField(2, FormParam.asString("street"), "");
+    public final MarkedField<String, Message> street = markedLiveField(2, FormParam.asString("street"), "");
 
-    public final FieldProp<String> number = liveField(3, FormParam.asString("number"), "");
+    public final MarkedField<String, Message> number = markedLiveField(3, FormParam.asString("number"), "");
 
     public final FieldProp<String> complement = liveField(4, FormParam.asString("complement"), "");
 
@@ -42,15 +43,6 @@ public class AddressFormScope extends Scope {
 
     /** Shown, with no way to change it. */
     public final Prop<Boolean> readOnly = prop(false);
-
-    /** What is wrong with the CEP; {@code null}: nothing. */
-    public final Prop<Message> cepError = prop();
-
-    /** What is wrong with the street (missing, with a CEP), once the owner tried to save. */
-    public final Prop<Message> streetError = prop();
-
-    /** What is wrong with the number (missing, with a street), once the owner tried to save. */
-    public final Prop<Message> numberError = prop();
 
     /** Looks the CEP's address up again (the user asked). */
     public final Event onLookup = event(6);

@@ -7,8 +7,8 @@ import java.util.Objects;
 import br.com.wdc.framework.cube.ErrorProp;
 import br.com.wdc.framework.cube.Event;
 import br.com.wdc.framework.cube.EventOf;
-import br.com.wdc.framework.cube.FieldProp;
 import br.com.wdc.framework.cube.FormParam;
+import br.com.wdc.framework.cube.MarkedField;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
 import br.com.wdc.petshop.i18n.Message;
@@ -24,14 +24,10 @@ public class PetWeightTabScope extends Scope {
     public final Prop<Boolean> readOnly = prop(false);
 
     /** The new weighing's day; none for a text that is no day. */
-    public final FieldProp<LocalDate> newDate = liveField(1, FormParam.asDate("newDate"), null);
+    public final MarkedField<LocalDate, Message> newDate = markedLiveField(1, FormParam.asDate("newDate"), null);
 
     /** The new weighing's kilos, as typed ("12,5"). */
-    public final FieldProp<String> newKg = liveField(2, FormParam.asString("newKg"), "");
-
-    public final Prop<Message> kgError = prop();
-
-    public final Prop<Message> dateError = prop();
+    public final MarkedField<String, Message> newKg = markedLiveField(2, FormParam.asString("newKg"), "");
 
     public final Prop<Boolean> saving = prop(false);
 

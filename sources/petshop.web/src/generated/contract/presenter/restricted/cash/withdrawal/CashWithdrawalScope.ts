@@ -7,10 +7,11 @@ import type { Message } from "../../../../br/com/wdc/petshop/i18n/Message"
 export type CashWithdrawalState = {
   kind?: CashMovementKind
   amount?: string
+  /** What is wrong with amount, none when nothing is. */
+  amountError?: Message
   note?: string
   drawer?: number
   after?: number
-  amountError?: Message
   canSave?: boolean
   error?: Message
 }

@@ -4,6 +4,7 @@ import br.com.wdc.framework.cube.Event;
 import br.com.wdc.framework.cube.EventOf;
 import br.com.wdc.framework.cube.FieldProp;
 import br.com.wdc.framework.cube.FormParam;
+import br.com.wdc.framework.cube.MarkedField;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
 import br.com.wdc.petshop.api.cash.CashStructs.CashMovementKind;
@@ -18,7 +19,7 @@ public class CashWithdrawalScope extends Scope {
     public final Prop<CashMovementKind> kind = prop(CashMovementKind.WITHDRAWAL);
 
     /** The amount, as typed. */
-    public final FieldProp<String> amount = liveField(2, FormParam.asString("amount"), "");
+    public final MarkedField<String, Message> amount = markedLiveField(2, FormParam.asString("amount"), "");
 
     /** The note, as typed, up to 200 letters. */
     public final FieldProp<String> note = liveField(3, FormParam.asString("note"), "");
@@ -28,9 +29,6 @@ public class CashWithdrawalScope extends Scope {
 
     /** What the drawer holds after it, in cents; {@code null}: no amount, or below zero. */
     public final Prop<Integer> after = prop();
-
-    /** What is wrong with the amount; {@code null}: nothing. */
-    public final Prop<Message> amountError = prop();
 
     public final Prop<Boolean> canSave = prop(false);
 

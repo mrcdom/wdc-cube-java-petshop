@@ -179,7 +179,7 @@ public class ProductsTest {
         record.name.input(row.name + " X");
         assertTrue(record.dirty.get());
         record.ean.input("123");
-        assertNotNull(record.eanError.get());
+        assertNotNull(record.ean.error.get());
         record.onDiscard.run();
         assertEquals(row.name, record.name.get());
         assertFalse(record.dirty.get());
@@ -206,8 +206,8 @@ public class ProductsTest {
         var record = record();
         assertNull(record.product.get());
         record.onSave.run();
-        assertNotNull(record.nameError.get());
-        assertNotNull(record.priceError.get());
+        assertNotNull(record.name.error.get());
+        assertNotNull(record.price.error.get());
         assertNotNull(record.categoryError.get());
         assertNull(record.product.get());
 

@@ -10,9 +10,11 @@ export type PetWeightTabState = {
   points?: WeightPoint[]
   readOnly?: boolean
   newDate?: IsoDate
+  /** What is wrong with newDate, none when nothing is. */
+  newDateError?: Message
   newKg?: string
-  kgError?: Message
-  dateError?: Message
+  /** What is wrong with newKg, none when nothing is. */
+  newKgError?: Message
   saving?: boolean
   error?: ScopeError
 }

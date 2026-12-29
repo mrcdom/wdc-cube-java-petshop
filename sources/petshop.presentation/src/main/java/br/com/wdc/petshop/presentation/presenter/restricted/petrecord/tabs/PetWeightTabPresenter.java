@@ -9,11 +9,13 @@ import java.util.List;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.cube.ChildPresenter;
+import br.com.wdc.framework.cube.FormChecks;
 import br.com.wdc.petshop.api.pet.PetStructs;
 import br.com.wdc.petshop.api.pet.PetStructs.PetFields;
 import br.com.wdc.petshop.api.pet.PetStructs.PetRow;
 import br.com.wdc.petshop.api.pet.PetStructs.Weighing;
 import br.com.wdc.petshop.api.pet.PetUpdate;
+import br.com.wdc.petshop.i18n.Message;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.i18n.TypedNumbers;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
@@ -32,14 +34,15 @@ public class PetWeightTabPresenter extends ChildPresenter<PetshopApplication, Pe
 
     private PetRow pet;
 
-    private boolean submitted;
+    /** The new weighing's checks. */
+    private final FormChecks<Message> form;
 
     public PetWeightTabPresenter(PetRecordPresenter owner) {
         super(owner, new PetWeightTabScope());
+        this.form = checksOf(this.scope);
         var s = this.scope;
         s.readOnly.set(!PetStructs.WRITERS.contains(owner.profile()));
         s.newDate.set(this.app.today());
-        s.newDate.onInput(this::onNewDate);
         s.newKg.onInput(this::onNewKg);
         s.onAdd.bind(this::onAdd);
         s.onRemove.bind(this::onRemove);
@@ -60,21 +63,15 @@ public class PetWeightTabPresenter extends ChildPresenter<PetshopApplication, Pe
                 .toList());
     }
 
-    private void onNewDate(LocalDate date) {
-        mark();
-    }
-
     private void onNewKg(String text) {
         if (text != null && text.length() > 8) {
             this.scope.newKg.set(text.substring(0, 8));
         }
-        mark();
     }
 
     private void onAdd() {
         var s = this.scope;
-        this.submitted = true;
-        mark();
+        this.form.submit();
         var grams = gramsOf(s.newKg.get());
         var date = s.newDate.get();
         if (this.pet == null || Boolean.TRUE.equals(s.readOnly.get()) || grams == null || date == null) {
@@ -89,8 +86,7 @@ public class PetWeightTabPresenter extends ChildPresenter<PetshopApplication, Pe
         weights.add(new Weighing(day, grams));
         if (save(weights)) {
             s.newKg.set("");
-            this.submitted = false;
-            mark();
+            this.form.reset();
         }
     }
 
@@ -130,13 +126,12 @@ public class PetWeightTabPresenter extends ChildPresenter<PetshopApplication, Pe
         }
     }
 
-    private void mark() {
-        var s = this.scope;
-        var kg = s.newKg.get()
-                .trim();
-        s.kgError.set(kg.isEmpty() ? (this.submitted ? Messages.petsWeightKgRequired() : null)
-                : gramsOf(kg) == null ? Messages.petsWeightKgInvalid() : null);
-        s.dateError.set(this.submitted && s.newDate.get() == null ? Messages.petsWeightDateRequired() : null);
+    /** The kilos' check (at once a wrong number, once submitted a missing one) and the day's (once submitted). */
+    private FormChecks<Message> checksOf(PetWeightTabScope s) {
+        return new FormChecks<Message>(s).onSubmit(s.newKg, kg -> kg.isBlank() ? Messages.petsWeightKgRequired() : null)
+                .atOnce(s.newKg, kg -> !kg.isBlank() && gramsOf(kg.strip()) == null ? Messages.petsWeightKgInvalid()
+                        : null)
+                .onSubmit(s.newDate, date -> date == null ? Messages.petsWeightDateRequired() : null);
     }
 
     /**

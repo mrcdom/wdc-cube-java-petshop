@@ -21,20 +21,23 @@ export type ProductDetailState = {
   stockTotal?: number
   stockStatus?: StockStatus
   name?: string
+  /** What is wrong with name, none when nothing is. */
+  nameError?: Message
   ean?: string
+  /** What is wrong with ean, none when nothing is. */
+  eanError?: Message
   price?: string
+  /** What is wrong with price, none when nothing is. */
+  priceError?: Message
   cost?: string
+  /** What is wrong with cost, none when nothing is. */
+  costError?: Message
   tags?: string
   active?: boolean
   categoryId?: number
   supplierId?: number
   margin?: number
   dirty?: boolean
-  submitted?: boolean
-  nameError?: Message
-  eanError?: Message
-  priceError?: Message
-  costError?: Message
   categoryError?: Message
   supplierError?: Message
   categoryOptions?: Choice[]

@@ -8,7 +8,7 @@ import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.cube.AbstractPresenter;
 import br.com.wdc.framework.cube.ChildPresenter;
 import br.com.wdc.framework.cube.Delivery;
-import br.com.wdc.framework.cube.Prop;
+import br.com.wdc.framework.cube.FormChecks;
 import br.com.wdc.petshop.api.BrDocuments;
 import br.com.wdc.petshop.api.customer.CustomerGet;
 import br.com.wdc.petshop.api.customer.CustomerStructs;
@@ -52,8 +52,8 @@ public class CustomerFormPresenter
 
     private Long referredBy;
 
-    /** The owner tried to save: the empty required fields are marked. */
-    private boolean submitted;
+    /** The form's checks: a wrong value marked at once, a required one left empty once the owner tried to save. */
+    private final FormChecks<Message> form;
 
     private final Delivery<CustomerRow> referrerLabel = this.<CustomerRow>delivery(this::referrerFound)
             .complementary();
@@ -61,7 +61,8 @@ public class CustomerFormPresenter
     public CustomerFormPresenter(AbstractPresenter<PetshopApplication, ?> owner) {
         super(owner, new CustomerFormScope());
         // the address is the draft's too: a change marks the form
-        this.address = new AddressFormPresenter(this, () -> this.scope.dirty.set(true));
+        this.form = checksOf(this.scope);
+        this.address = new AddressFormPresenter(this, this.form::markChanged);
         this.referrer = new CustomerPickerPresenter(this, new CustomerPickerPresenter.Handlers(this::pickReferrer,
                 () -> pickReferrer(null), () -> this.customerId));
         this.referrer.scope.caption.set(Messages.customersFormReferredBy());
@@ -73,7 +74,6 @@ public class CustomerFormPresenter
         this.scope.phone.onInput(this::onPhone);
         this.scope.phone2.onInput(this::onPhone2);
         this.scope.email.onInput(this::onEmail);
-        this.scope.marketing.onInput(this::onMarketing);
         this.scope.unitId.onInput(this::onUnitId);
     }
 
@@ -99,10 +99,8 @@ public class CustomerFormPresenter
         s.email.set(row == null ? "" : row.email());
         s.marketing.set(row != null && Boolean.TRUE.equals(row.marketing()));
         s.unitId.set(row != null ? row.unitId() : unitId);
-        s.dirty.set(false);
         s.error.clear();
-        this.submitted = false;
-        mark();
+        this.form.reset();
         this.address.show(new AddressValue(row == null ? "" : row.cep(), row == null ? "" : row.address()));
         this.referredBy = row == null ? null : row.referredBy();
         this.referrer.show(null);
@@ -125,10 +123,14 @@ public class CustomerFormPresenter
 
     /** The owner tries to save: marks what is wrong; answers whether it may. */
     public boolean submit() {
-        this.submitted = true;
-        mark();
+        var formOk = this.form.submit();
         var addressOk = this.address.submit();
-        return valid() && addressOk;
+        return formOk && addressOk;
+    }
+
+    /** Saved: what it shows is the record now, unchanged. */
+    public void saved() {
+        this.form.reset();
     }
 
     /** What to save. */
@@ -162,57 +164,40 @@ public class CustomerFormPresenter
 
     // :: What the user types
 
+    // each reaction keeps what the field takes; the form's checks run after it (framework ADR 0132)
+
     private void onName(String typed) {
-        typed(this.scope.name, TypedText.cut(typed, 80));
+        this.scope.name.set(TypedText.cut(typed, 80));
     }
 
     private void onCpf(String typed) {
-        typed(this.scope.cpf, BrDocuments.cpf(typed));
+        this.scope.cpf.set(BrDocuments.cpf(typed));
     }
 
     private void onPhone(String typed) {
-        typed(this.scope.phone, BrDocuments.phone(typed));
+        this.scope.phone.set(BrDocuments.phone(typed));
     }
 
     private void onPhone2(String typed) {
-        typed(this.scope.phone2, BrDocuments.phone(typed));
+        this.scope.phone2.set(BrDocuments.phone(typed));
     }
 
     private void onEmail(String typed) {
-        typed(this.scope.email, TypedText.cut(typed == null ? "" : typed.trim(), 120));
+        this.scope.email.set(TypedText.cut(typed == null ? "" : typed.trim(), 120));
     }
 
-    private void onMarketing(Boolean marketing) {
-        edited();
-    }
-
-    /** A unit not among the user's is ignored. */
+    /** A unit not among the user's is none, which the save refuses. */
     private void onUnitId(Long unitId) {
         if (this.scope.units.get()
                 .stream()
-                .anyMatch(unit -> Objects.equals(unit.id, unitId))) {
-            edited();
-        } else {
-            // a unit the form does not offer: none, which the save refuses
+                .noneMatch(unit -> Objects.equals(unit.id, unitId))) {
             this.scope.unitId.set(null);
         }
     }
 
-    /** The user changed {@code field}, kept as {@code kept}: it goes back only when it had to be cut or cleaned. */
-    private void typed(Prop<String> field, String kept) {
-        field.set(kept);
-        edited();
-    }
-
-    /** The user changed a field: the draft differs from what came (a reaction runs only on a change). */
-    private void edited() {
-        this.scope.dirty.set(true);
-        mark();
-    }
-
     private void pickReferrer(Long id) {
         this.referredBy = id;
-        this.scope.dirty.set(true);
+        this.form.markChanged();
     }
 
     private void referrerFound(CustomerRow row) {
@@ -228,45 +213,34 @@ public class CustomerFormPresenter
 
     /** The form, the address aside, may be saved. */
     public boolean valid() {
-        return errors(true).stream()
-                .allMatch(Objects::isNull);
+        return this.form.valid();
     }
 
-    /** The marks: what is wrong at once, the required fields missing once the owner tried to save. */
-    private void mark() {
-        var errors = errors(this.submitted);
-        this.scope.nameError.set(errors.get(0));
-        this.scope.cpfError.set(errors.get(1));
-        this.scope.phoneError.set(errors.get(2));
-        this.scope.phone2Error.set(errors.get(3));
-        this.scope.emailError.set(errors.get(4));
+    /** The checks of each field: the name's, the CPF's, the phones', the e-mail's (the server checks them again). */
+    private static FormChecks<Message> checksOf(CustomerFormScope s) {
+        return new FormChecks<Message>(s).onSubmit(s.name, name -> name.isBlank() ? Messages.customersFormNameRequired()
+                : null)
+                .atOnce(s.name, name -> !name.isBlank() && name.strip()
+                        .length() < 3 ? Messages.customersFormNameShort() : null)
+                .onSubmit(s.cpf, cpf -> cpf.isEmpty() ? Messages.customersFormCpfRequired() : null)
+                .onSubmit(s.cpf, cpf -> !cpf.isEmpty() && cpf.length() < BrDocuments.CPF_LENGTH ? Messages
+                        .customersFormCpfLength() : null)
+                .atOnce(s.cpf, cpf -> cpf.length() == BrDocuments.CPF_LENGTH && !BrDocuments.validCpf(cpf) ? Messages
+                        .customersFormCpfInvalid() : null)
+                .onSubmit(s.phone, phone -> phone.isEmpty() ? Messages.customersFormPhoneRequired() : null)
+                .onSubmit(s.phone, CustomerFormPresenter::phoneError)
+                .onSubmit(s.phone2, CustomerFormPresenter::phoneError)
+                .atOnce(s.email, email -> email.isBlank() || BrDocuments.validEmail(email.strip()) ? null : Messages
+                        .customersFormEmailInvalid())
+                .tracks(s.marketing, s.unitId)
+                .changedIn(s.dirty);
     }
 
-    /** Each field's mark: the name's, the CPF's, the phone's, the other phone's, the e-mail's. */
-    private List<Message> errors(boolean strict) {
-        var s = this.scope;
-        var name = s.name.get()
-                .trim();
-        var cpf = s.cpf.get();
-        var phone = s.phone.get();
-        var phone2 = s.phone2.get();
-        var email = s.email.get()
-                .trim();
-        var out = new ArrayList<Message>();
-        out.add(name.isEmpty() ? (strict ? Messages.customersFormNameRequired() : null)
-                : name.length() < 3 ? Messages.customersFormNameShort() : null);
-        out.add(cpf.isEmpty() ? (strict ? Messages.customersFormCpfRequired() : null)
-                : cpf.length() < 11 ? (strict ? Messages.customersFormCpfLength() : null)
-                        : BrDocuments.validCpf(cpf) ? null : Messages.customersFormCpfInvalid());
-        out.add(phone.isEmpty() ? (strict ? Messages.customersFormPhoneRequired() : null)
-                : BrDocuments.validPhone(phone) || !strict ? null : Messages.customersFormPhoneInvalid());
-        out.add(phone2.isEmpty() || BrDocuments.validPhone(phone2) || !strict ? null : Messages.customersFormPhoneInvalid());
-        out.add(email.isEmpty() || BrDocuments.validEmail(email) ? null
-                : Messages.customersFormEmailInvalid());
-        return out;
+    private static Message phoneError(String phone) {
+        return phone.isEmpty() || BrDocuments.validPhone(phone) ? null : Messages.customersFormPhoneInvalid();
     }
 
-    // :: The rules of a registration (the server checks them again)
+    // :: The units
 
     private static UnitChoice choiceOf(UnitSummary unit) {
         return new UnitChoice(unit.id(), unit.name(), unit.state());

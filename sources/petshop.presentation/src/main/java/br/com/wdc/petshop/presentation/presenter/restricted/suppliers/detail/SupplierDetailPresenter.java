@@ -9,6 +9,7 @@ import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
+import br.com.wdc.framework.cube.FormChecks;
 import br.com.wdc.petshop.api.BrDocuments;
 import br.com.wdc.petshop.api.supplier.PurchaseOrderQuery;
 import br.com.wdc.petshop.api.supplier.SupplierCreate;
@@ -48,7 +49,8 @@ public class SupplierDetailPresenter extends AbstractCubePresenter<PetshopApplic
     private Form loaded;
 
     /** The user tried to save: the empty required fields are marked. */
-    private boolean submitted;
+    /** The fields' checks: a wrong value marked at once, a required one once the user tried to save. */
+    private final FormChecks<Message> form;
 
     private int nextKey = 1;
 
@@ -76,6 +78,7 @@ public class SupplierDetailPresenter extends AbstractCubePresenter<PetshopApplic
 
     public SupplierDetailPresenter(PetshopApplication app) {
         super(app, new SupplierDetailScope());
+        this.form = checksOf(this.scope);
         var s = this.scope;
         s.name.onInput(this::onName);
         s.cnpj.onInput(this::onCnpj);
@@ -180,9 +183,8 @@ public class SupplierDetailPresenter extends AbstractCubePresenter<PetshopApplic
     /** The registration saved: a new supplier's record becomes the supplier's, in place of the empty one. */
     private void onSave() {
         var s = this.scope;
-        this.submitted = true;
-        mark();
-        if (!valid()) {
+        var fieldsOk = this.form.submit();
+        if (!fieldsOk || contactsError() != null) {
             s.notice.set(Messages.suppliersDetailCheckFields());
             return;
         }
@@ -227,8 +229,7 @@ public class SupplierDetailPresenter extends AbstractCubePresenter<PetshopApplic
         if (this.loaded != null) {
             showForm(this.loaded);
         }
-        this.submitted = false;
-        mark();
+        this.form.reset();
         this.scope.notice.set(null);
     }
 
@@ -279,7 +280,7 @@ public class SupplierDetailPresenter extends AbstractCubePresenter<PetshopApplic
     private void open(Long supplierId) {
         var s = this.scope;
         this.loadedFor = markOf(supplierId);
-        this.submitted = false;
+        this.form.reset();
         s.error.clear();
         s.notice.set(null);
         if (supplierId == null) {
@@ -359,7 +360,8 @@ public class SupplierDetailPresenter extends AbstractCubePresenter<PetshopApplic
         s.leadDays.set(form.leadDays());
         s.contacts.set(form.contacts());
         s.dirty.set(false);
-        mark();
+        this.form.check();
+        s.contactsError.set(contactsError());
         enable();
     }
 
@@ -376,9 +378,10 @@ public class SupplierDetailPresenter extends AbstractCubePresenter<PetshopApplic
         changed();
     }
 
+    /** Changed against what came (typing it back is no change); the contacts marked; the save enabled. */
     private void changed() {
         this.scope.dirty.set(!form().sameAs(this.loaded));
-        mark();
+        this.scope.contactsError.set(contactsError());
         enable();
     }
 
@@ -390,33 +393,22 @@ public class SupplierDetailPresenter extends AbstractCubePresenter<PetshopApplic
                 .isEmpty() && !s.ordersLoading.get());
     }
 
-    private boolean valid() {
-        return errors(true).stream()
-                .allMatch(Objects::isNull);
+    /** The checks of the name (once submitted), the CNPJ and the lead time (at once when whole, all once submitted). */
+    private static FormChecks<Message> checksOf(SupplierDetailScope s) {
+        return new FormChecks<Message>(s).onSubmit(s.name, name -> name.isBlank() ? Messages.suppliersDetailNameRequired()
+                : null)
+                .atOnce(s.cnpj, cnpj -> cnpj.length() == BrDocuments.CNPJ_LENGTH ? cnpjError(cnpj) : null)
+                .onSubmit(s.cnpj, SupplierDetailPresenter::cnpjError)
+                .atOnce(s.leadDays, lead -> lead.isBlank() ? null : leadError(lead))
+                .onSubmit(s.leadDays, SupplierDetailPresenter::leadError);
     }
 
-    private void mark() {
-        var errors = errors(this.submitted);
-        this.scope.nameError.set(errors.get(0));
-        this.scope.cnpjError.set(errors.get(1));
-        this.scope.leadError.set(errors.get(2));
-        this.scope.contactsError.set(errors.get(3));
+    private static Message cnpjError(String cnpj) {
+        return BrDocuments.validCnpj(cnpj) ? null : Messages.suppliersDetailCnpjInvalid();
     }
 
-    /** Each mark: the name's, the CNPJ's, the lead time's, the contacts'. */
-    private List<Message> errors(boolean strict) {
-        var s = this.scope;
-        var cnpj = s.cnpj.get();
-        var lead = s.leadDays.get()
-                .trim();
-        var out = new ArrayList<Message>();
-        out.add(strict && s.name.get()
-                .isBlank() ? Messages.suppliersDetailNameRequired() : null);
-        out.add(!strict && cnpj.length() < 14 || BrDocuments.validCnpj(cnpj) ? null : Messages.suppliersDetailCnpjInvalid());
-        out.add(!strict && lead.isEmpty() || TypedNumbers.whole(lead, 0, 120) != null ? null
-                : Messages.suppliersDetailLeadRange());
-        out.add(contactsError());
-        return out;
+    private static Message leadError(String lead) {
+        return TypedNumbers.whole(lead, 0, 120) != null ? null : Messages.suppliersDetailLeadRange();
     }
 
     /** A contact without a name, or with an e-mail out of its form. */

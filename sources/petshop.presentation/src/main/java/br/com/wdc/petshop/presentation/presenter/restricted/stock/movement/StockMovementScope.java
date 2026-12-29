@@ -5,8 +5,8 @@ import java.util.Objects;
 
 import br.com.wdc.framework.cube.Event;
 import br.com.wdc.framework.cube.EventOf;
-import br.com.wdc.framework.cube.FieldProp;
 import br.com.wdc.framework.cube.FormParam;
+import br.com.wdc.framework.cube.MarkedField;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
 import br.com.wdc.petshop.api.stock.StockStructs.StockMovementKind;
@@ -44,21 +44,15 @@ public class StockMovementScope extends Scope {
     public final Prop<StockMovementKind> kind = prop(StockMovementKind.IN);
 
     /** The quantity (an adjustment's difference), as typed. */
-    public final FieldProp<String> quantity = liveField(2, FormParam.asString("quantity"), "");
+    public final MarkedField<String, Message> quantity = markedLiveField(2, FormParam.asString("quantity"), "");
 
     /** What the stock becomes; {@code null}: no quantity yet. */
     public final Prop<Integer> after = prop();
-
-    /** What is wrong with the quantity; {@code null}: nothing (or nothing typed yet). */
-    public final Prop<Message> quantityError = prop();
 
     /** The product's last movements at the unit, the most recent first. */
     public final Prop<List<Recent>> recent = prop(List.of());
 
     public final Prop<Boolean> loading = prop(false);
-
-    /** A save was tried: a missing quantity shows. */
-    public final Prop<Boolean> submitted = prop(false);
 
     public final Prop<Boolean> canSave = prop(false);
 

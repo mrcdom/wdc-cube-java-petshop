@@ -116,7 +116,7 @@ export function SupplierDetailScreen(props: { scope: SupplierDetailState; send: 
                   label={t("suppliers.detail.leadDays")}
                   value={s.leadDays ?? ""}
                   onInput={(value) => send.leadDays(value)}
-                  error={s.leadError ? tm(s.leadError) : undefined}
+                  error={s.leadDaysError ? tm(s.leadDaysError) : undefined}
                 />
               </div>
             </Fieldset>

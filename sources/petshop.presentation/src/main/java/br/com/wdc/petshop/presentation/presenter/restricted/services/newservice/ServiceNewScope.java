@@ -6,8 +6,8 @@ import java.util.Objects;
 import br.com.wdc.framework.cube.Event;
 import br.com.wdc.framework.cube.EventOf;
 import br.com.wdc.framework.cube.EventOf2;
-import br.com.wdc.framework.cube.FieldProp;
 import br.com.wdc.framework.cube.FormParam;
+import br.com.wdc.framework.cube.MarkedField;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
 import br.com.wdc.petshop.api.pet.PetStructs.AnimalSize;
@@ -23,13 +23,13 @@ public class ServiceNewScope extends Scope {
 
     public static final String CLASS_ID = "6b5b509c226c";
 
-    public final FieldProp<String> name = liveField(1, FormParam.asString("name"), "");
+    public final MarkedField<String, Message> name = markedLiveField(1, FormParam.asString("name"), "");
 
     /** The category's code; {@code null}: none chosen. */
     public final Prop<ServiceCategory> category = prop();
 
     /** The duration, in minutes, as typed. */
-    public final FieldProp<String> minutes = liveField(3, FormParam.asString("minutes"), "60");
+    public final MarkedField<String, Message> minutes = markedLiveField(3, FormParam.asString("minutes"), "60");
 
     /** The sizes, from the smallest. */
     public final Prop<List<AnimalSize>> sizes = prop(ServicesPresenter.SIZES);
@@ -40,14 +40,8 @@ public class ServiceNewScope extends Scope {
     /** The categories, in their order. */
     public final Prop<List<CategoryChoice>> categories = prop(List.of());
 
-    /** A save was tried: the missing fields show. */
-    public final Prop<Boolean> submitted = prop(false);
-
-    public final Prop<Message> nameError = prop();
-
+    /** What is wrong with the category, which is chosen, not typed (a field's mark goes beside it). */
     public final Prop<Message> categoryError = prop();
-
-    public final Prop<Message> minutesError = prop();
 
     /** The sizes whose price is missing or wrong. */
     public final Prop<List<AnimalSize>> priceErrors = prop(List.of());

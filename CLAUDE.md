@@ -80,6 +80,17 @@ only what is the pet shop's own.
   a field back as the bridge does; a presenter test writes with `scope.xxx.input(value)`. A secret is never a field
   nor a prop: it goes ciphered as the value of the event that uses it (`FormParam.ciphered`). An event of several
   values (a row's) stays an event.
+- **A field's mark goes beside it** (framework ADR 0132): a field that shows what is wrong with it is a
+  `MarkedField<…, Message>` (`markedField`/`markedLiveField`), the view reading `s.cpfError`; a form's checks are one
+  `FormChecks<Message>` (`atOnce` for a wrong value, `onSubmit` for a required one, `tracks` the other fields,
+  `changedIn(scope.dirty)` where an input is a change), and the reactions only normalize. `submit()` on a save,
+  `reset()` on a record shown or saved, `check()` after the presenter set fields, `markChanged()` for a part outside the
+  fields. What is chosen and not typed (a category, the owner, a list of contacts) keeps a `xxxError` prop, set from
+  `isSubmitted()`. A component (the address) keeps its own `FormChecks`.
+- **Days are typed** (framework ADR 0131): a key reads `getParameterAsDate`/`AsDateTime`, a scope holds `LocalDate`, a
+  field or an event is `FormParam.asDate`, and the view writes an `IsoDate` (`isoOf(date)` of `dates.ts`, or
+  `IsoDate.of(text)`; `day("...")` in a test). The moments of the actions' contract (a free slot's) stay its text,
+  compared as moments (`IsoTimes`). A list's page is the framework's too (`getParameterAsPage`, `PageCount`, ADR 0130).
 - **The species are data** (D62): the rows of `EN_SPECIES`, with their translated names, the one source. The
   application reads them with the profile (`PetshopApplication.species()`); a screen offers them as `SpeciesOption`
   and checks a choice against them, and the views word one by its name. No list of species in the code, and no

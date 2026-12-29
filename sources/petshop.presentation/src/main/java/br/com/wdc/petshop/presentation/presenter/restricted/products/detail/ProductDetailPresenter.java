@@ -13,6 +13,7 @@ import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
+import br.com.wdc.framework.cube.FormChecks;
 import br.com.wdc.petshop.api.BrDocuments;
 import br.com.wdc.petshop.api.catalog.CatalogStructs;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.CategoryRow;
@@ -25,6 +26,7 @@ import br.com.wdc.petshop.api.catalog.ProductGet;
 import br.com.wdc.petshop.api.catalog.ProductUpdate;
 import br.com.wdc.petshop.api.stock.StockStructs.StockMovementKind;
 import br.com.wdc.petshop.i18n.Collation;
+import br.com.wdc.petshop.i18n.Message;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.i18n.TypedNumbers;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
@@ -61,8 +63,12 @@ public class ProductDetailPresenter extends AbstractCubePresenter<PetshopApplica
 
     private final Delivery<Loaded> load = this.<Loaded>delivery(this::loaded, this::loadFailed);
 
+    /** The typed fields' checks; the choices are marked by check(). */
+    private final FormChecks<Message> form;
+
     public ProductDetailPresenter(PetshopApplication app) {
         super(app, new ProductDetailScope());
+        this.form = checksOf(this.scope);
         var s = this.scope;
         s.name.onInput(this::onName);
         s.ean.onInput(this::onEan);
@@ -168,7 +174,7 @@ public class ProductDetailPresenter extends AbstractCubePresenter<PetshopApplica
         if (!Boolean.TRUE.equals(s.canWrite.get())) {
             return;
         }
-        s.submitted.set(true);
+        this.form.submit();
         var fields = check();
         if (fields == null) {
             s.notice.set(Messages.productsDetailCheckFields());
@@ -199,7 +205,7 @@ public class ProductDetailPresenter extends AbstractCubePresenter<PetshopApplica
         s.product.set(saved.id());
         this.loadedFor = saved.id();
         showProduct(product);
-        s.submitted.set(false);
+        this.form.reset();
         check();
         s.notice.set(wasNew ? Messages.productsDetailCreated(saved.sku()) : Messages.productsDetailSaved());
         if (wasNew) {
@@ -212,7 +218,7 @@ public class ProductDetailPresenter extends AbstractCubePresenter<PetshopApplica
         if (this.loaded != null) {
             showForm(this.loaded);
         }
-        this.scope.submitted.set(false);
+        this.form.reset();
         this.scope.notice.set(null);
         check();
     }
@@ -274,7 +280,7 @@ public class ProductDetailPresenter extends AbstractCubePresenter<PetshopApplica
         s.loading.set(true);
         s.error.clear();
         s.notice.set(null);
-        s.submitted.set(false);
+        this.form.reset();
         this.load.start(() -> new Loaded(productId, productId == null ? null
                 : this.app.actions()
                         .run(new ProductGet().withProductId(productId))
@@ -362,30 +368,43 @@ public class ProductDetailPresenter extends AbstractCubePresenter<PetshopApplica
                 s.categoryId.get(), s.supplierId.get());
     }
 
-    /** What is wrong shown (the EAN at once, the rest once a save was tried), the margin, the change; the fields. */
+    /**
+     * The fields' checks: the EAN at once, a price or cost typed wrong at once, what is missing once a save was tried.
+     */
+    private FormChecks<Message> checksOf(ProductDetailScope s) {
+        return new FormChecks<Message>(s).onSubmit(s.name, name -> name.isBlank() ? Messages.productsDetailNameRequired()
+                : null)
+                .atOnce(s.ean, ean -> !ean.isBlank() && !BrDocuments.validEan13(ean.strip()) ? Messages
+                        .productsDetailEanInvalid() : null)
+                .atOnce(s.price, price -> !price.isBlank() && centsOf(price) == null ? Messages
+                        .productsDetailPriceRequired() : null)
+                .onSubmit(s.price, price -> centsOf(price) == null ? Messages.productsDetailPriceRequired() : null)
+                .atOnce(s.cost, cost -> !cost.isBlank() && centsOf(cost) == null ? Messages.productsDetailCostRequired()
+                        : null)
+                .onSubmit(s.cost, cost -> centsOf(cost) == null ? Messages.productsDetailCostRequired() : null);
+    }
+
+    private Integer centsOf(String reais) {
+        return TypedNumbers.cents(reais, this.app.language());
+    }
+
+    /** The choices' marks (once a save was tried), the margin, the change; the fields, when nothing is wrong. */
     private ProductFields check() {
         var s = this.scope;
-        var submitted = Boolean.TRUE.equals(s.submitted.get());
+        var submitted = this.form.isSubmitted();
         var name = s.name.get()
                 .strip();
         var ean = s.ean.get()
                 .strip();
-        var price = TypedNumbers.cents(s.price.get(), this.app.language());
-        var cost = TypedNumbers.cents(s.cost.get(), this.app.language());
-        var eanWrong = !ean.isEmpty() && !BrDocuments.validEan13(ean);
-        s.nameError.set(submitted && name.isEmpty() ? Messages.productsDetailNameRequired() : null);
-        s.eanError.set(eanWrong ? Messages.productsDetailEanInvalid() : null);
-        s.priceError.set((submitted || !s.price.get()
-                .isBlank()) && price == null ? Messages.productsDetailPriceRequired() : null);
-        s.costError.set((submitted || !s.cost.get()
-                .isBlank()) && cost == null ? Messages.productsDetailCostRequired() : null);
+        var price = centsOf(s.price.get());
+        var cost = centsOf(s.cost.get());
+        this.form.check();
         s.categoryError.set(submitted && s.categoryId.get() == null ? Messages.productsDetailCategoryRequired() : null);
         s.supplierError.set(submitted && s.supplierId.get() == null ? Messages.productsDetailSupplierRequired() : null);
         s.margin.set(price != null && cost != null && price > 0 ? (int) Math.round(10_000.0 * (price - cost) / price)
                 : null);
         s.dirty.set(this.loaded != null && !this.loaded.equals(form()));
-        if (name.isEmpty() || eanWrong || price == null || cost == null || s.categoryId.get() == null || s.supplierId
-                .get() == null) {
+        if (!this.form.valid() || s.categoryId.get() == null || s.supplierId.get() == null) {
             return null;
         }
         return new ProductFields(name, ean, s.categoryId.get(), s.supplierId.get(), tagsOf(s.tags.get()), price, cost,

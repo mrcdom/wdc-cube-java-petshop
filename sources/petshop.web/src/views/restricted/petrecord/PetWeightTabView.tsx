@@ -101,14 +101,14 @@ export function PetWeightTabScreen(props: { scope: PetWeightTabState; send: PetW
               label={t("pets.weight.date")}
               value={s.newDate ?? ""}
               onChange={(date) => send.newDate(date ? isoOf(date) : null)}
-              error={s.dateError ? tm(s.dateError) : undefined}
+              error={s.newDateError ? tm(s.newDateError) : undefined}
             />
             <TextField
               label={t("pets.weight.kg")}
               placeholder={t("pets.weight.kgPlaceholder")}
               value={s.newKg ?? ""}
               onInput={send.newKg}
-              error={s.kgError ? tm(s.kgError) : undefined}
+              error={s.newKgError ? tm(s.newKgError) : undefined}
             />
             <Show when={s.error}>
               <span class={Sel.fieldError}>{tm(s.error?.message)}</span>

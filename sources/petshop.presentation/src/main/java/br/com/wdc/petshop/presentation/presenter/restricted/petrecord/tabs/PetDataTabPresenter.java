@@ -1,6 +1,5 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.petrecord.tabs;
 
-import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -8,6 +7,7 @@ import java.util.Objects;
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.cube.ChildPresenter;
 import br.com.wdc.framework.cube.Delivery;
+import br.com.wdc.framework.cube.FormChecks;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.petshop.api.customer.CustomerGet;
 import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerRow;
@@ -56,7 +56,8 @@ public class PetDataTabPresenter extends ChildPresenter<PetshopApplication, PetR
     private Long customerId;
 
     /** The owner tried to save: the empty required fields are marked. */
-    private boolean submitted;
+    /** The fields' checks: the birth's at once, the name's once the user tried to save. */
+    private final FormChecks<Message> form;
 
     private final Delivery<Breeds> breedsLoad = this.<Breeds>delivery(this::breedsLoaded)
             .complementary();
@@ -69,6 +70,7 @@ public class PetDataTabPresenter extends ChildPresenter<PetshopApplication, PetR
 
     public PetDataTabPresenter(PetRecordPresenter owner) {
         super(owner, new PetDataTabScope());
+        this.form = checksOf(this.scope);
         var s = this.scope;
         this.picker = new CustomerPickerPresenter(this, new CustomerPickerPresenter.Handlers(this::pickCustomer,
                 () -> pickCustomer(null), () -> null));
@@ -81,10 +83,7 @@ public class PetDataTabPresenter extends ChildPresenter<PetshopApplication, PetR
         s.name.onInput(this::onName);
         s.speciesId.onInput(this::onSpeciesId);
         s.breedId.onInput(this::onBreedId);
-        s.size.onInput(this::onSize);
-        s.sex.onInput(this::onSex);
         s.coat.onInput(this::onCoat);
-        s.birth.onInput(this::onBirth);
         s.neutered.onInput(this::onNeutered);
         s.allergies.onInput(this::onAllergies);
         s.onSave.bind(this::onSave);
@@ -134,10 +133,8 @@ public class PetDataTabPresenter extends ChildPresenter<PetshopApplication, PetR
         s.birth.set(IsoTimes.day(pet.birth()));
         s.neutered.set(Boolean.TRUE.equals(pet.neutered()));
         s.allergies.set(pet.allergies());
-        s.dirty.set(false);
         s.error.clear();
-        this.submitted = false;
-        mark();
+        reset();
         if (speciesChanged) {
             loadBreeds();
         }
@@ -154,7 +151,6 @@ public class PetDataTabPresenter extends ChildPresenter<PetshopApplication, PetR
         // another species: its breeds, and no breed chosen; one the pet shop does not have, none (the save refuses it)
         this.scope.breedId.set(null);
         this.scope.breeds.set(List.of());
-        edited();
         if (species != null && this.app.species(species) != null) {
             loadBreeds();
         }
@@ -169,28 +165,14 @@ public class PetDataTabPresenter extends ChildPresenter<PetshopApplication, PetR
                 .noneMatch(breed -> breed.id.equals(chosen))) {
             this.scope.breedId.set(null);
         }
-        edited();
-    }
-
-    private void onSize(AnimalSize size) {
-        edited();
-    }
-
-    private void onSex(Sex sex) {
-        edited();
     }
 
     private void onCoat(String typed) {
         typed(this.scope.coat, TypedText.cut(typed, MAX_COAT));
     }
 
-    private void onBirth(LocalDate birth) {
-        edited();
-    }
-
     private void onNeutered(Boolean neutered) {
         this.scope.neutered.set(Boolean.TRUE.equals(neutered));
-        edited();
     }
 
     private void onAllergies(String typed) {
@@ -199,8 +181,8 @@ public class PetDataTabPresenter extends ChildPresenter<PetshopApplication, PetR
 
     private void pickCustomer(Long id) {
         this.customerId = id;
-        this.scope.dirty.set(true);
-        mark();
+        this.form.markChanged();
+        markCustomer();
     }
 
     private void customerFound(CustomerRow row) {
@@ -212,22 +194,15 @@ public class PetDataTabPresenter extends ChildPresenter<PetshopApplication, PetR
     /** The user changed {@code field}, kept as {@code kept}: it goes back only when it had to be cut. */
     private void typed(Prop<String> field, String kept) {
         field.set(kept);
-        edited();
-    }
-
-    /** The user changed a field: the draft differs from what came (a reaction runs only on a change). */
-    private void edited() {
-        this.scope.dirty.set(true);
-        mark();
     }
 
     // :: Saving
 
     private void onSave() {
         var s = this.scope;
-        this.submitted = true;
-        mark();
-        if (Boolean.TRUE.equals(s.readOnly.get()) || !valid()) {
+        var fieldsOk = this.form.submit();
+        markCustomer();
+        if (Boolean.TRUE.equals(s.readOnly.get()) || !fieldsOk || this.customerId == null) {
             return;
         }
         s.error.clear();
@@ -236,7 +211,7 @@ public class PetDataTabPresenter extends ChildPresenter<PetshopApplication, PetR
                 var created = this.app.actions()
                         .run(new PetCreate().withFields(read(List.of(), List.of(), null, null, null)))
                         .pet();
-                s.dirty.set(false);
+                reset();
                 this.pet = created;
                 this.owner.petCreated(created);
             } else {
@@ -248,7 +223,7 @@ public class PetDataTabPresenter extends ChildPresenter<PetshopApplication, PetR
                                         .map(photo -> photo.id())
                                         .toList(), row.mainPhotoId(), row.fatherId(), row.motherId())))
                         .pet();
-                s.dirty.set(false);
+                reset();
                 this.pet = saved;
                 this.owner.petChanged(saved);
             }
@@ -262,7 +237,8 @@ public class PetDataTabPresenter extends ChildPresenter<PetshopApplication, PetR
 
     private void onCancel() {
         if (this.pet != null) {
-            this.scope.dirty.set(false);
+            // what was typed is given up: the record shows again
+            this.form.reset();
             showPet(this.pet);
         } else {
             this.owner.back();
@@ -285,24 +261,26 @@ public class PetDataTabPresenter extends ChildPresenter<PetshopApplication, PetR
 
     // :: What is wrong
 
-    private boolean valid() {
-        var s = this.scope;
-        return !s.name.get()
-                .isBlank() && this.customerId != null && birthError() == null;
+    /** A new draft: neither submitted nor changed. */
+    private void reset() {
+        this.form.reset();
+        markCustomer();
     }
 
-    private void mark() {
-        var s = this.scope;
-        s.nameError.set(this.submitted && s.name.get()
-                .isBlank() ? Messages.petsDataNameRequired() : null);
-        s.customerError.set(this.submitted && this.customerId == null ? Messages.petsDataOwnerRequired() : null);
-        s.birthError.set(birthError());
+    /** The owner, which is no field: required once the user tried to save. */
+    private void markCustomer() {
+        this.scope.customerError.set(this.form.isSubmitted() && this.customerId == null ? Messages.petsDataOwnerRequired()
+                : null);
     }
 
-    /** A birth in the future. */
-    private Message birthError() {
-        var birth = this.scope.birth.get();
-        return birth != null && birth.isAfter(this.app.today()) ? Messages.petsDataBirthFuture() : null;
+    /** The name's check (once submitted) and the birth's (at once: not in the future); the other fields tracked. */
+    private FormChecks<Message> checksOf(PetDataTabScope s) {
+        return new FormChecks<Message>(s).onSubmit(s.name, name -> name.isBlank() ? Messages.petsDataNameRequired()
+                : null)
+                .atOnce(s.birth, birth -> birth != null && birth.isAfter(this.app.today()) ? Messages.petsDataBirthFuture()
+                        : null)
+                .tracks(s.speciesId, s.breedId, s.size, s.sex, s.coat, s.neutered, s.allergies)
+                .changedIn(s.dirty);
     }
 
     // :: The breeds
@@ -338,9 +316,7 @@ public class PetDataTabPresenter extends ChildPresenter<PetshopApplication, PetR
         s.birth.set(null);
         s.neutered.set(false);
         s.allergies.set("");
-        s.dirty.set(false);
-        this.submitted = false;
-        mark();
+        reset();
         loadBreeds();
     }
 
