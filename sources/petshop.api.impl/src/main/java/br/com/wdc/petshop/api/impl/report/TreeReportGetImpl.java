@@ -14,7 +14,6 @@ import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
-import br.com.wdc.petshop.api.impl.Blocks;
 import br.com.wdc.petshop.api.impl.catalog.AuxCategoryTree;
 import br.com.wdc.petshop.api.report.ReportStructs;
 import br.com.wdc.petshop.api.report.ReportStructs.ReportNode;
@@ -24,7 +23,6 @@ import br.com.wdc.petshop.domain.AnimalSize;
 import br.com.wdc.petshop.domain.breed.Breed;
 import br.com.wdc.petshop.domain.breed.BreedCriteria;
 import br.com.wdc.petshop.domain.breed.BreedRepository;
-import br.com.wdc.petshop.domain.category.Category;
 import br.com.wdc.petshop.domain.category.CategoryRoots;
 import br.com.wdc.petshop.domain.product.Product;
 import br.com.wdc.petshop.domain.product.ProductCriteria;
@@ -77,29 +75,22 @@ public final class TreeReportGetImpl implements ApiImpl<TreeReportGet, ReportNod
 
     /** The paid revenue over the category tree, the first products of each leaf. */
     static ReportNode catalog(AuxReportScope scope) {
-        var revenue = new HashMap<Long, Long>();
-        SaleRepository.BEAN.get()
+        var categories = AuxCategoryTree.read(scope.ambient());
+        // each category its own "root": the first products of each leaf, summed in the database
+        var itself = new LinkedHashMap<Long, Long>();
+        categories.all()
+                .forEach(category -> itself.put(category.id(), category.id()));
+        var products = SaleRepository.BEAN.get()
                 .with(scope.ambient())
-                .productTotals(scope.paidSales())
-                .forEach(totals -> revenue.merge(totals.productId(), totals.revenue(), Long::sum));
-        var products = products(scope);
-        var byCategory = new HashMap<Long, List<Long>>();
-        for (var id : revenue.keySet()) {
-            var product = products.get(id);
-            if (product != null && product.category() != null) {
-                byCategory.computeIfAbsent(product.category()
-                        .id(), _ -> new ArrayList<>())
-                        .add(id);
-            }
-        }
-        return categoryTree(AuxCategoryTree.read(scope.ambient()), _ -> 0L, categoryId -> byCategory
-                .getOrDefault(categoryId, List.of())
-                .stream()
-                .sorted(Comparator.comparing(revenue::get)
-                        .reversed())
-                .limit(LEAF_PRODUCTS)
-                .map(id -> node("p" + id, ReportNodeKind.PRODUCT, Objects.requireNonNullElse(products.get(id)
-                        .name(), ""), revenue.get(id), List.of()))
+                .topProductsByCategory(scope.paidSales(), itself, LEAF_PRODUCTS);
+        var names = scope.productNames(products.stream()
+                .map(each -> each.productId())
+                .distinct()
+                .toList());
+        return categoryTree(categories, _ -> 0L, categoryId -> products.stream()
+                .filter(each -> each.categoryId() == categoryId)
+                .map(each -> node("p" + each.productId(), ReportNodeKind.PRODUCT, names.getOrDefault(each.productId(),
+                        ""), each.revenue(), List.of()))
                 .toList());
     }
 
@@ -139,18 +130,12 @@ public final class TreeReportGetImpl implements ApiImpl<TreeReportGet, ReportNod
 
     /** The stock's value (the positive quantities times the cost) over the category tree. */
     static ReportNode stockValue(AuxReportScope scope) {
-        var products = products(scope);
         var values = new HashMap<Long, Long>();
-        for (var totals : StockLevelRepository.BEAN.get()
+        StockLevelRepository.BEAN.get()
                 .with(scope.ambient())
-                .totalsByProduct(new StockLevelCriteria().unitId()
-                        .in(scope.units()))) {
-            var product = products.get(totals.productId());
-            if (product != null && product.category() != null && product.cost() != null) {
-                values.merge(product.category()
-                        .id(), totals.positive() * product.cost(), Long::sum);
-            }
-        }
+                .valueByCategory(new StockLevelCriteria().unitId()
+                        .in(scope.units()))
+                .forEach(each -> values.put(each.categoryId(), each.value()));
         return categoryTree(AuxCategoryTree.read(scope.ambient()), categoryId -> values.getOrDefault(categoryId, 0L),
                 null);
     }
@@ -227,20 +212,6 @@ public final class TreeReportGetImpl implements ApiImpl<TreeReportGet, ReportNod
                     .toList()));
         }
         return prune(node("root", ReportNodeKind.ROOT, "", 0, categories));
-    }
-
-    /** Every product's name, category and cost, by key. */
-    private static Map<Long, Product> products(AuxReportScope scope) {
-        var pv = ProjectionValues.INSTANCE;
-        var byId = new HashMap<Long, Product>();
-        Blocks.all((offset, limit) -> ProductRepository.BEAN.get()
-                .with(scope.ambient())
-                .fetch(new ProductCriteria().withProjection(new Product().withId(pv.i64)
-                        .withName(pv.str)
-                        .withCost(pv.i32)
-                        .withCategory(new Category().withId(pv.i64))), offset, limit))
-                .forEach(product -> byId.put(product.id(), product));
-        return byId;
     }
 
     /** The category tree: a leaf's value, or its children (its products). */

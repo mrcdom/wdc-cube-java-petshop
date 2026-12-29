@@ -25,6 +25,7 @@ import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.stocklevel.StockLevel;
 import br.com.wdc.petshop.domain.stocklevel.StockLevelCriteria;
 import br.com.wdc.petshop.domain.stocklevel.StockLevelRepository;
+import br.com.wdc.petshop.domain.stocklevel.StockCategoryValue;
 import br.com.wdc.petshop.domain.stocklevel.StockTotals;
 import br.com.wdc.petshop.persistence.scheme.tables.EnStockLevel;
 
@@ -195,6 +196,25 @@ public class StockLevelRepositoryImpl extends AmbientRepositoryImpl implements S
                             .longValue()));
         }
         return out;
+    }
+
+    @Override
+    public List<StockCategoryValue> valueByCategory(StockLevelCriteria criteria) {
+        var t = EN_STOCK_LEVEL.as("value_l");
+        var p = EN_PRODUCT.as("value_p");
+        // in cents, as a long: a quantity times a cost may pass an int
+        var value = DSL.sum(DSL.greatest(t.QUANTITY, DSL.inline(0))
+                .cast(Long.class)
+                .mul(p.COST));
+        return dsl().select(p.CATEGORY_ID, value)
+                .from(t)
+                .join(p)
+                .on(p.ID.eq(t.PRODUCT_ID))
+                .where(new ApplyConditions(t).apply(criteria), p.CATEGORY_ID.isNotNull(), p.COST.isNotNull())
+                .groupBy(p.CATEGORY_ID)
+                .orderBy(p.CATEGORY_ID.asc())
+                .fetch(row -> new StockCategoryValue(row.value1(), row.value2()
+                        .longValue()));
     }
 
     // :: The product's sums

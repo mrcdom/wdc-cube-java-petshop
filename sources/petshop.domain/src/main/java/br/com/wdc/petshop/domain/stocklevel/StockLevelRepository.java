@@ -50,4 +50,10 @@ public interface StockLevelRepository
      * report. Without the row cap (one entry per product); the projection and the order are ignored.
      */
     List<StockTotals> totalsByProduct(StockLevelCriteria criteria);
+
+    /**
+     * The value of the levels that match, by their product's category (a product with no cost or category left out), by
+     * category: the stock value report. Without the row cap (one entry per category).
+     */
+    List<StockCategoryValue> valueByCategory(StockLevelCriteria criteria);
 }
