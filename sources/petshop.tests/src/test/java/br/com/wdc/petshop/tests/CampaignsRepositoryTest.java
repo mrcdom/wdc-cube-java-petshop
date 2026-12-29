@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.function.Consumer;
 
 import br.com.wdc.framework.domain.projection.ProjectionValues;
-import br.com.wdc.petshop.api.impl.Blocks;
 import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.PetshopTransactions;
 import br.com.wdc.petshop.domain.campaign.Campaign;
@@ -88,7 +87,7 @@ public class CampaignsRepositoryTest {
                 .withMarketing(PV.bool)
                 .withSituation(CustomerSituation.ACTIVE)
                 .withPets(PV.singletonList(new Pet().withSpecies(new Species().withId(PV.str)), null));
-        var everyone = Blocks.all((offset, limit) -> customers.fetch(new CustomerCriteria().withProjection(projection), offset,
+        var everyone = TestRows.all((offset, limit) -> customers.fetch(new CustomerCriteria().withProjection(projection), offset,
                 limit));
         for (var audience : List.of(CampaignAudience.EVERYONE, new CampaignAudience("dog", null, true, null),
                 new CampaignAudience("cat", 3L, false, null), new CampaignAudience(null, 1L, true,
@@ -102,7 +101,7 @@ public class CampaignsRepositoryTest {
                                     .toList(), customer::situation))
                     .map(Customer::id)
                     .toList();
-            var reached = Blocks.all((offset, limit) -> customers.fetch(audience.customers()
+            var reached = TestRows.all((offset, limit) -> customers.fetch(audience.customers()
                     .withProjection(new Customer().withId(PV.i64)), offset, limit))
                     .stream()
                     .map(Customer::id)
@@ -222,6 +221,28 @@ public class CampaignsRepositoryTest {
                     .recipientCount()
                     .intValue());
         });
+    }
+
+    @Test
+    public void theNewestCampaignsWithABanner_comeFirst_withinTheLimitAsked() {
+        var repo = campaigns(Language.EN_US);
+        var withBanner = new CampaignCriteria().bannerId()
+                .isNotNull()
+                .withProjection(new Campaign().withId(PV.i64)
+                        .withBanner(new FileRecord().withId(PV.i64)));
+        var all = repo.fetch(withBanner);
+        assertTrue("the seed has campaigns with a banner", all.size() > 1);
+        assertTrue(all.stream()
+                .allMatch(campaign -> campaign.banner() != null && campaign.banner()
+                        .id() != null));
+        var newest = repo.fetch(withBanner.withOrderBy(CampaignCriteria.OrderBy.NEWEST_FIRST), 1);
+        assertEquals("the one of the largest key", all.stream()
+                .mapToLong(Campaign::id)
+                .max()
+                .orElseThrow(), newest.get(0)
+                        .id()
+                        .longValue());
+        assertEquals(1, newest.size());
     }
 
     // :: File records

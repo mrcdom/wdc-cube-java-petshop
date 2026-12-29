@@ -2,28 +2,21 @@ package br.com.wdc.petshop.api.impl;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.BiFunction;
 import java.util.function.Function;
 
-/** Reads everything a fetch answers, block by block of the repositories' row cap, until a block comes short. */
+import br.com.wdc.framework.domain.repository.RowCap;
+
+/**
+ * Reads the rows of a list of keys, a block of keys at a time, so a long list never makes one huge statement. There is
+ * no read of every row of a query: a set bounded by its nature is one fetch, the repositories' cap its guard; one that
+ * is not is summed or picked in the database.
+ */
 public final class Blocks {
 
-    /** The repositories' row cap: the most a fetch brings at once. */
-    public static final int SIZE = 1000;
+    /** The repositories' row cap (the framework's {@link RowCap}): the most keys a block asks. */
+    public static final int SIZE = RowCap.MAX_ROWS;
 
     private Blocks() {
-    }
-
-    /** Every row {@code fetch} answers, given the offset and the limit of each block. */
-    public static <E> List<E> all(BiFunction<Integer, Integer, List<E>> fetch) {
-        var rows = new ArrayList<E>();
-        for (var offset = 0;; offset += SIZE) {
-            var block = fetch.apply(offset, SIZE);
-            rows.addAll(block);
-            if (block.size() < SIZE) {
-                return rows;
-            }
-        }
     }
 
     /**

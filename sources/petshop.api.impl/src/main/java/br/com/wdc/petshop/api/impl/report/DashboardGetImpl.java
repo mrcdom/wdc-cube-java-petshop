@@ -69,6 +69,9 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
 
     static final int NEXT = 8;
 
+    /** How many campaigns on air the banners' card turns through: the newest. */
+    static final int BANNERS = 5;
+
     /** How far ahead an expiry is an alert. */
     static final int EXPIRING_DAYS = 30;
 
@@ -274,30 +277,31 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
             .toList();
     }
 
-    /** The campaigns on air with a banner. */
+    /** The newest campaigns on air with a banner, up to {@value #BANNERS}; those whose file is there. */
     private static List<Banner> banners() {
         var pv = ProjectionValues.INSTANCE;
-    return CampaignRepository.BEAN.get()
-            .fetch(new CampaignCriteria().status()
-                    .ne(CampaignStatus.DRAFT)
-                    .withProjection(new Campaign().withId(pv.i64)
-                            .withTitle(pv.str)
-                            .withBanner(new FileRecord().withId(pv.i64)
-                                    .withName(pv.str)
-                                    .withType(pv.str)
-                                    .withSize(pv.i32))))
-            .stream()
-            .filter(campaign -> campaign.banner() != null && campaign.banner()
-                    .id() != null)
-            .map(campaign -> new Banner(campaign.id(), campaign.title(), new FileSummary(campaign.banner()
-                    .id(),
-                    campaign.banner()
-                            .name(),
-                    campaign.banner()
-                            .type(),
-                    campaign.banner()
-                            .size())))
-            .toList();
+        var onAir = new CampaignCriteria().status()
+                .ne(CampaignStatus.DRAFT)
+                .bannerId()
+                .isNotNull()
+                .withOrderBy(CampaignCriteria.OrderBy.NEWEST_FIRST)
+                .withProjection(new Campaign().withId(pv.i64)
+                        .withTitle(pv.str)
+                        .withBanner(new FileRecord().withId(pv.i64)
+                                .withName(pv.str)
+                                .withType(pv.str)
+                                .withSize(pv.i32)));
+        return CampaignRepository.BEAN.get()
+                .fetch(onAir, BANNERS)
+                .stream()
+                // a banner whose file is gone (the key has no foreign key) is not drawn
+                .filter(campaign -> campaign.banner() != null)
+                .map(campaign -> new Banner(campaign.id(), campaign.title(), new FileSummary(campaign.banner()
+                        .id(), campaign.banner()
+                                .name(), campaign.banner()
+                                        .type(), campaign.banner()
+                                                .size())))
+                .toList();
     }
 
     private static long count(List<Visit> visits, VisitStatus... statuses) {

@@ -109,6 +109,10 @@ public class CampaignRepositoryImpl extends AmbientRepositoryImpl implements Cam
     }
 
     public static List<SortField<?>> orderingOf(EnCampaign t, Object criteria) {
+        if (criteria instanceof CampaignCriteria campaignCriteria
+                && campaignCriteria.orderBy() == CampaignCriteria.OrderBy.NEWEST_FIRST) {
+            return List.of(t.ID.desc());
+        }
         return List.of(t.ID.asc());
     }
 

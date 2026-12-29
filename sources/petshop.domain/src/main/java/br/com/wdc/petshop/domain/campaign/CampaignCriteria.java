@@ -100,4 +100,23 @@ public class CampaignCriteria implements Criteria {
     public CampaignCriteria withAnyOf(CampaignCriteria... groups) {
         return withAnyOf(Arrays.asList(groups));
     }
+
+    // :: Ordering
+
+    private OrderBy orderBy;
+
+    public OrderBy orderBy() {
+        return orderBy;
+    }
+
+    public CampaignCriteria withOrderBy(OrderBy orderBy) {
+        this.orderBy = orderBy;
+        return this;
+    }
+
+    /** Provisioned orderings: each one a complete ordering; by key when none. */
+    public enum OrderBy {
+        /** The newest first: by key, descending. */
+        NEWEST_FIRST,
+    }
 }

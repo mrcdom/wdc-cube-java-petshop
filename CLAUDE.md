@@ -55,6 +55,11 @@ only what is the pet shop's own.
   reaches such a field through a relation (an order's items reach the product's translated name). Its `BEAN` answers in the
   defaults, and `XxxRepository.BEAN.get().with(ambient)` is a copy bound to a request's. The impl extends
   `AmbientRepositoryImpl` and asks `QUERY.withAmbient(ambient())`.
+- **Reading many rows**: a set bounded by its nature (a customer's pets, the units, a week of a unit's visits) is one
+  `fetch(criteria)`, the repositories' cap (`RowCap`, 1000) its guard: past it the fetch refuses, it never cuts. A set
+  that is not bounded is not read whole: it is summed or picked in the database (a repository's totals, an
+  `INSERT … SELECT`), read by the keys at hand (`Blocks.ofKeys`), or paged in the contract (`Pages`, a `XxxPage`). A
+  limit is a choice of the screen ("the 5 newest"), never the cap.
 - **An update sets what changed** (framework ADR 0133): a repository's `update` lists its columns on one
   `ChangedColumns` (`set`, `setIf` for an extra condition, `setAll` for a translated text's columns), with no `if` per
   column, and `execute(where)`; an owned part is rewritten when `columns.changed(XxxRepositoryImpl::partOf)`, by
