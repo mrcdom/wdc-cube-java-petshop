@@ -202,7 +202,6 @@ public class UserRepositoryImpl extends BaseRepositoryImpl implements UserReposi
         insert.execute();
     }
 
-    /** A login the sign-in can find: not blank, and its key no longer than the column. */
     /** A login, checked, and its key. */
     private static Map<Field<?>, Object> loginColumns(String login) {
         requireLogin(login);
@@ -215,6 +214,7 @@ public class UserRepositoryImpl extends BaseRepositoryImpl implements UserReposi
         return verifier;
     }
 
+    /** A login the sign-in can find: not blank, and its key no longer than the column. */
     private static void requireLogin(String login) {
         if (login == null || login.isBlank()) {
             throw new InvalidRequestException("A user has a login");

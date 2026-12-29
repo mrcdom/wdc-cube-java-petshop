@@ -237,9 +237,9 @@ public class VisitRepositoryImpl extends AmbientRepositoryImpl implements VisitR
         }
         var dsl = dsl();
         var columns = ChangedColumns.of(dsl, EN_VISIT, newBean, oldBean, projection);
-        columns.set(v -> v.unit() == null ? null : v.unit().id(), EN_VISIT.UNIT_ID);
-        columns.set(v -> v.pet() == null ? null : v.pet().id(), EN_VISIT.PET_ID);
-        columns.set(v -> v.professional() == null ? null : v.professional().id(), EN_VISIT.PROFESSIONAL_ID);
+        columns.set(VisitRepositoryImpl::unitIdOf, EN_VISIT.UNIT_ID);
+        columns.set(VisitRepositoryImpl::petIdOf, EN_VISIT.PET_ID);
+        columns.set(VisitRepositoryImpl::professionalIdOf, EN_VISIT.PROFESSIONAL_ID);
         columns.set(Visit::start, EN_VISIT.STARTS_AT);
         columns.set(Visit::end, EN_VISIT.ENDS_AT);
         columns.set(Visit::status, EN_VISIT.STATUS, v -> v == null ? null : v.name());
@@ -330,6 +330,21 @@ public class VisitRepositoryImpl extends AmbientRepositoryImpl implements VisitR
     private static Map<Field<?>, Object> serviceRow(VisitService service, Integer position) {
         return Map.of(EN_VISIT_SERVICE.SERVICE_ID, service.service()
                 .id());
+    }
+
+    private static Long unitIdOf(Visit visit) {
+        return visit.unit() == null ? null : visit.unit()
+                .id();
+    }
+
+    private static Long petIdOf(Visit visit) {
+        return visit.pet() == null ? null : visit.pet()
+                .id();
+    }
+
+    private static Long professionalIdOf(Visit visit) {
+        return visit.professional() == null ? null : visit.professional()
+                .id();
     }
 
     private static List<Long> serviceIdsOf(Visit visit) {

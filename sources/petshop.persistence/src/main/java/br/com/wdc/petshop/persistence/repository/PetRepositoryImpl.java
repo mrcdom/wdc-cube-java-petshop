@@ -319,9 +319,8 @@ public class PetRepositoryImpl extends AmbientRepositoryImpl implements PetRepos
         var columns = ChangedColumns.of(dsl, EN_PET, newBean, oldBean, projection);
         columns.set(p -> keyOf(p.customer()), EN_PET.CUSTOMER_ID);
         columns.set(Pet::name, EN_PET.NAME);
-        columns.set(p -> p.species() == null ? null : p.species().id(), EN_PET.SPECIES_ID);
-        columns.set(p -> p.breed() == null ? null : p.breed()
-                .id(), EN_PET.BREED_ID);
+        columns.set(PetRepositoryImpl::speciesIdOf, EN_PET.SPECIES_ID);
+        columns.set(PetRepositoryImpl::breedIdOf, EN_PET.BREED_ID);
         columns.set(Pet::size, EN_PET.SIZE, v -> v == null ? null : v.name());
         columns.set(Pet::sex, EN_PET.SEX, v -> v == null ? null : v.name());
         columns.setAll(Pet::coat, v -> coatOf(EN_PET).write(v, false, ambient()));
@@ -329,7 +328,7 @@ public class PetRepositoryImpl extends AmbientRepositoryImpl implements PetRepos
         columns.set(Pet::neutered, EN_PET.NEUTERED, v -> Boolean.TRUE.equals(v));
         columns.set(p -> keyOf(p.father()), EN_PET.FATHER_ID);
         columns.set(p -> keyOf(p.mother()), EN_PET.MOTHER_ID);
-        columns.set(p -> p.mainPhoto() == null ? null : p.mainPhoto().id(), EN_PET.MAIN_PHOTO_ID);
+        columns.set(PetRepositoryImpl::mainPhotoIdOf, EN_PET.MAIN_PHOTO_ID);
         columns.setAll(Pet::allergies, v -> allergiesOf(EN_PET).write(v == null ? "" : v, false, ambient()));
         var updated = columns.execute(EN_PET.ID.eq(id));
         // the weighings: rewritten when projected and changed
@@ -384,6 +383,21 @@ public class PetRepositoryImpl extends AmbientRepositoryImpl implements PetRepos
             }
         }
         return true;
+    }
+
+    private static String speciesIdOf(Pet pet) {
+        return pet.species() == null ? null : pet.species()
+                .id();
+    }
+
+    private static Long breedIdOf(Pet pet) {
+        return pet.breed() == null ? null : pet.breed()
+                .id();
+    }
+
+    private static Long mainPhotoIdOf(Pet pet) {
+        return pet.mainPhoto() == null ? null : pet.mainPhoto()
+                .id();
     }
 
     private static Long keyOf(Pet pet) {
