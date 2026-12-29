@@ -51,12 +51,17 @@
         <sonar.exclusions>**/persistence/scheme/**,**/i18n/Messages.java,**/i18n/PetshopMessages.java,**/design/PetshopTokens.java</sonar.exclusions>
         <!-- A rule that holds but in one kind of file (quality/sonar-rules.json has the rules the project changes):
              the repositories' mapping tables are columns of lambdas, some of which no method reference can be
-             (t -> t.ID); the hand-written codecs name each JSON field in their write and their read -->
-        <sonar.issue.ignore.multicriteria>repositoryLambdas,codecNames</sonar.issue.ignore.multicriteria>
+             (t -> t.ID); the hand-written codecs name each JSON field in their write and their read; an action's
+             constructor (framework ADR 0119) and a scope's row take every field they carry, as a record does -->
+        <sonar.issue.ignore.multicriteria>repositoryLambdas,codecNames,actionFields,scopeRowFields</sonar.issue.ignore.multicriteria>
         <sonar.issue.ignore.multicriteria.repositoryLambdas.ruleKey>java:S1612</sonar.issue.ignore.multicriteria.repositoryLambdas.ruleKey>
         <sonar.issue.ignore.multicriteria.repositoryLambdas.resourceKey>**/*RepositoryImpl.java</sonar.issue.ignore.multicriteria.repositoryLambdas.resourceKey>
         <sonar.issue.ignore.multicriteria.codecNames.ruleKey>java:S1192</sonar.issue.ignore.multicriteria.codecNames.ruleKey>
         <sonar.issue.ignore.multicriteria.codecNames.resourceKey>**/*Structs.java</sonar.issue.ignore.multicriteria.codecNames.resourceKey>
+        <sonar.issue.ignore.multicriteria.actionFields.ruleKey>java:S107</sonar.issue.ignore.multicriteria.actionFields.ruleKey>
+        <sonar.issue.ignore.multicriteria.actionFields.resourceKey>**/br/com/wdc/petshop/api/*/*.java</sonar.issue.ignore.multicriteria.actionFields.resourceKey>
+        <sonar.issue.ignore.multicriteria.scopeRowFields.ruleKey>java:S107</sonar.issue.ignore.multicriteria.scopeRowFields.ruleKey>
+        <sonar.issue.ignore.multicriteria.scopeRowFields.resourceKey>**/*Scope.java</sonar.issue.ignore.multicriteria.scopeRowFields.resourceKey>
     </properties>
 
     <dependencyManagement>
