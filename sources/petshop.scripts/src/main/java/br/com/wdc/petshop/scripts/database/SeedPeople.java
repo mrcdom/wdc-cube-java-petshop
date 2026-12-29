@@ -295,26 +295,7 @@ final class SeedPeople {
         var rng = ctx.rng("vacinas");
         var vaccines = new ArrayList<Vaccine>();
         for (var pet : pets) {
-            var list = VACCINES.get(pet.speciesId());
-            if (list == null) {
-                continue;
-            }
-            var earliest = max(ctx.anchor()
-                    .minusDays(360),
-                    pet.birth()
-                            .plusDays(60));
-            if (!earliest.isBefore(ctx.anchor())) {
-                continue;
-            }
-            var span = (int) ChronoUnit.DAYS.between(earliest, ctx.anchor());
-            for (var entry : list) {
-                if (!rng.chance(entry.getValue())) {
-                    continue;
-                }
-                var date = earliest.plusDays(rng.integer(0, span));
-                vaccines.add(new Vaccine(vaccines.size() + 1L, pet.id(), entry.getKey(), date, "L" + rng.digits(6),
-                        date.plusDays(365)));
-            }
+            vaccinate(pet, ctx, rng, vaccines);
         }
         return vaccines;
     }
@@ -423,5 +404,28 @@ final class SeedPeople {
         case "cat" -> 0.75;
         default -> 0.05;
         };
+    }
+
+    /** The doses a pet took in the last year, from two months old on, in {@code vaccines}. */
+    private static void vaccinate(Pet pet, SeedContext ctx, SeedRng rng, List<Vaccine> vaccines) {
+        var list = VACCINES.get(pet.speciesId());
+        if (list == null) {
+            return;
+        }
+        var earliest = max(ctx.anchor()
+                .minusDays(360),
+                pet.birth()
+                        .plusDays(60));
+        if (!earliest.isBefore(ctx.anchor())) {
+            return;
+        }
+        var span = (int) ChronoUnit.DAYS.between(earliest, ctx.anchor());
+        for (var entry : list) {
+            if (rng.chance(entry.getValue())) {
+                var date = earliest.plusDays(rng.integer(0, span));
+                vaccines.add(new Vaccine(vaccines.size() + 1L, pet.id(), entry.getKey(), date, "L" + rng.digits(6),
+                        date.plusDays(365)));
+            }
+        }
     }
 }

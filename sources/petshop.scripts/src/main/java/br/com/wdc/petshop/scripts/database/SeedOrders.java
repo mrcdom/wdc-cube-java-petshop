@@ -81,22 +81,7 @@ final class SeedOrders {
             var order = new Order(orders.size() + 1L, draft.supplierId(), draft.unitId(), draft.status(), draft
                     .items(), draft.createdAt());
             orders.add(order);
-            if (!"received".equals(order.status())) {
-                continue;
-            }
-            var supplier = catalog.suppliers()
-                    .get((int) (order.supplierId() - 1));
-            var received = order.createdAt()
-                    .toLocalDate()
-                    .plusDays(supplier.leadDays());
-            if (received.isAfter(ctx.anchor())) {
-                continue;
-            }
-            var who = managerOf(users, order.unitId());
-            for (var item : order.items()) {
-                movements.add(new Movement(0, item.productId(), order.unitId(), "in", item.quantity(), at(received, rng
-                        .integer(9 * 60, 16 * 60)), who));
-            }
+            receive(order, ctx, rng, users, catalog, movements);
         }
         // sparse inventory adjustments
         for (var i = 0; i < ADJUSTMENTS; i++) {
@@ -162,5 +147,26 @@ final class SeedOrders {
                 .size(),
                 generated.movements()
                         .size() };
+    }
+
+    /** The stock's entries of an order received by the anchor day, one per item, in {@code movements}. */
+    private static void receive(Order order, SeedContext ctx, SeedRng rng, List<SeedSchedule.Staff> users,
+            SeedCatalog.Catalog catalog, List<Movement> movements) {
+        if (!"received".equals(order.status())) {
+            return;
+        }
+        var supplier = catalog.suppliers()
+                .get((int) (order.supplierId() - 1));
+        var received = order.createdAt()
+                .toLocalDate()
+                .plusDays(supplier.leadDays());
+        if (received.isAfter(ctx.anchor())) {
+            return;
+        }
+        var who = managerOf(users, order.unitId());
+        for (var item : order.items()) {
+            movements.add(new Movement(0, item.productId(), order.unitId(), "in", item.quantity(), at(received, rng
+                    .integer(9 * 60, 16 * 60)), who));
+        }
     }
 }

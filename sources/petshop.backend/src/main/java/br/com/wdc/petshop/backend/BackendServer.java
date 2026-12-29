@@ -1,6 +1,7 @@
 package br.com.wdc.petshop.backend;
 
 import java.nio.file.Path;
+import java.sql.SQLException;
 import java.time.Duration;
 import java.util.Arrays;
 
@@ -79,7 +80,7 @@ public final class BackendServer {
         }
     }
 
-    private void run(int port) throws Exception {
+    private void run(int port) throws SQLException {
         var config = PetshopConfig.getConfig();
         // SCRAM and the tokens run on the platform's cryptography
         CryptoProvider.BEAN.compareAndSet(null, new JceCryptoProvider());

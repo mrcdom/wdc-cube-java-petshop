@@ -9,6 +9,8 @@ import br.com.wdc.petshop.api.impl.HtmlText;
  * A pet's drawn portrait (pet shop D36), ported from the TypeScript pet shop's {@code images/svg.ts}: a 240 × 240
  * SVG by species, coat color and breed group; the same pet and variant, the same drawing.
  */
+// the drawing ported from svg.ts, its markup as written there: the attributes repeat as the SVG does
+@SuppressWarnings("java:S1192")
 final class AuxPetPortraits {
 
     /** The color of a coat not in the list: the spotted one's. */
@@ -42,8 +44,6 @@ final class AuxPetPortraits {
         return draw(id, name, speciesId, color, group == null ? "" : group, variant).getBytes(StandardCharsets.UTF_8);
     }
 
-    // the drawing ported from the TypeScript pet shop's svg.ts, its markup as written there
-    @SuppressWarnings("java:S1192")
     static String draw(long id, String name, String speciesId, String fur, String group, int variant) {
         var seed = hash(id + ":" + variant);
         var bg = hsl(seed % 360, 55, 88);

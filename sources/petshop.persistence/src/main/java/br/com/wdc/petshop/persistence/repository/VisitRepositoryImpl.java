@@ -342,26 +342,7 @@ public class VisitRepositoryImpl extends AmbientRepositoryImpl implements VisitR
         var was = before == null ? List.<VisitEvent>of() : before;
         var written = false;
         for (var i = 0; i < now.size(); i++) {
-            var event = now.get(i);
-            var position = i + 1;
-            if (i >= was.size()) {
-                insertEvent(dsl, visitId, position, event);
-                written = true;
-                continue;
-            }
-            var old = was.get(i);
-            if (Objects.equals(eventValue(event), eventValue(old))) {
-                continue;
-            }
-            var step = dsl.update(EN_VISIT_EVENT)
-                    .set(eventColumns(event));
-            if (!Objects.equals(event.note(), old.note())) {
-                step.set(eventNoteOf(EN_VISIT_EVENT).write(event.note() == null ? "" : event.note(), false,
-                        ambient()));
-            }
-            step.where(EN_VISIT_EVENT.VISIT_ID.eq(visitId), EN_VISIT_EVENT.POSITION.eq(position))
-                    .execute();
-            written = true;
+            written |= writeEvent(dsl, visitId, i + 1, now.get(i), i < was.size() ? was.get(i) : null);
         }
         if (was.size() > now.size()) {
             dsl.deleteFrom(EN_VISIT_EVENT)
@@ -497,5 +478,24 @@ public class VisitRepositoryImpl extends AmbientRepositoryImpl implements VisitR
 
     private static Long idOf(Service entity) {
         return entity == null ? null : entity.id();
+    }
+
+    /** Writes the event at {@code position} over the one it was ({@code null}: a new one); answers whether it wrote. */
+    private boolean writeEvent(DSLContext dsl, long visitId, int position, VisitEvent event, VisitEvent old) {
+        if (old == null) {
+            insertEvent(dsl, visitId, position, event);
+            return true;
+        }
+        if (Objects.equals(eventValue(event), eventValue(old))) {
+            return false;
+        }
+        var step = dsl.update(EN_VISIT_EVENT)
+                .set(eventColumns(event));
+        if (!Objects.equals(event.note(), old.note())) {
+            step.set(eventNoteOf(EN_VISIT_EVENT).write(event.note() == null ? "" : event.note(), false, ambient()));
+        }
+        step.where(EN_VISIT_EVENT.VISIT_ID.eq(visitId), EN_VISIT_EVENT.POSITION.eq(position))
+                .execute();
+        return true;
     }
 }

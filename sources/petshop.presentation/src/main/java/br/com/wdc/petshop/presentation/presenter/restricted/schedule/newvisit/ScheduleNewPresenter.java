@@ -444,11 +444,7 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
         var from = minutesOf(s.fromTime.get());
         var groups = new LinkedHashMap<Long, SlotGroup>();
         for (var slot : this.slots) {
-            if (who != null && !who.equals(slot.professionalId())) {
-                continue;
-            }
-            var minute = IsoTimes.minuteOf(slot.start());
-            if (from != null && minute < from) {
+            if (!shown(slot, who, from)) {
                 continue;
             }
             groups.computeIfAbsent(slot.professionalId(), id -> new SlotGroup(id, slot.professionalName(),
@@ -636,5 +632,13 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
             return Messages.scheduleNewNoSlots();
         }
         return noneShown ? Messages.scheduleNewNoSlotsFiltered() : null;
+    }
+
+    /** Whether the filters let a free time through: the professional chosen, from the time typed on. */
+    private static boolean shown(FreeSlot slot, Long who, Integer from) {
+        if (who != null && !who.equals(slot.professionalId())) {
+            return false;
+        }
+        return from == null || IsoTimes.minuteOf(slot.start()) >= from;
     }
 }

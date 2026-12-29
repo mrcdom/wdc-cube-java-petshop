@@ -28,7 +28,7 @@ public class ProductSearchBoxPresenter
     /** What the owner is told the box applies: the words, or the exact name or SKU, the others off. */
     @FunctionalInterface
     public interface OnApply {
-        void apply(String search, String name, String sku) throws Exception;
+        void apply(String search, String name, String sku);
     }
 
     /** The list's filters the suggestions are asked over. */

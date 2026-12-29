@@ -271,26 +271,7 @@ public class CashRegisterRepositoryImpl extends AmbientRepositoryImpl implements
         var was = before == null ? List.<CashMovement>of() : before;
         var written = false;
         for (var i = 0; i < now.size(); i++) {
-            var movement = now.get(i);
-            var position = i + 1;
-            if (i >= was.size()) {
-                insertMovement(dsl, registerId, position, movement);
-                written = true;
-                continue;
-            }
-            var old = was.get(i);
-            if (Objects.equals(valueOf(movement), valueOf(old))) {
-                continue;
-            }
-            var step = dsl.update(EN_CASH_MOVEMENT)
-                    .set(movementColumns(movement));
-            if (!Objects.equals(movement.note(), old.note())) {
-                step.set(noteOf(EN_CASH_MOVEMENT).write(movement.note() == null ? "" : movement.note(), false,
-                        ambient()));
-            }
-            step.where(EN_CASH_MOVEMENT.CASH_REGISTER_ID.eq(registerId), EN_CASH_MOVEMENT.POSITION.eq(position))
-                    .execute();
-            written = true;
+            written |= writeMovement(dsl, registerId, i + 1, now.get(i), i < was.size() ? was.get(i) : null);
         }
         if (was.size() > now.size()) {
             dsl.deleteFrom(EN_CASH_MOVEMENT)
@@ -325,5 +306,24 @@ public class CashRegisterRepositoryImpl extends AmbientRepositoryImpl implements
                             .open()) : DSL.noCondition(),
                     CriterionTranslator.anyOf(criteria.anyOf(), this::apply)));
         }
+    }
+
+    /** Writes the movement at {@code position} over the one it was ({@code null}: a new one); answers whether it wrote. */
+    private boolean writeMovement(DSLContext dsl, long registerId, int position, CashMovement movement, CashMovement old) {
+        if (old == null) {
+            insertMovement(dsl, registerId, position, movement);
+            return true;
+        }
+        if (Objects.equals(valueOf(movement), valueOf(old))) {
+            return false;
+        }
+        var step = dsl.update(EN_CASH_MOVEMENT)
+                .set(movementColumns(movement));
+        if (!Objects.equals(movement.note(), old.note())) {
+            step.set(noteOf(EN_CASH_MOVEMENT).write(movement.note() == null ? "" : movement.note(), false, ambient()));
+        }
+        step.where(EN_CASH_MOVEMENT.CASH_REGISTER_ID.eq(registerId), EN_CASH_MOVEMENT.POSITION.eq(position))
+                .execute();
+        return true;
     }
 }

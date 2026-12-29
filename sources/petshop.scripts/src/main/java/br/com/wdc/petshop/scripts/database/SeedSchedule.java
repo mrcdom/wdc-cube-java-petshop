@@ -235,6 +235,18 @@ final class SeedSchedule {
     /** The schedule's generation (the seed's {@code generateVisits}). */
     private static final class Generation {
 
+        /** A consultation's note, in a language: the complaint, the exam, the conduct. */
+        private static String html(String language, String complaint, double celsius, SeedPeople.Weight weight,
+                String conduct) {
+            return "<p><strong>" + label("complaint", language) + ":</strong> " + complaint + ".</p>"
+                    + "<p><strong>" + label("exam", language) + ":</strong> " + label("temperature", language) + " "
+                    + number(language, celsius) + " °C"
+                    + (weight != null ? ", " + label("weight", language) + " " + number(language, weight.grams() / 1000.0)
+                            + " kg" : "")
+                    + "; " + label("mucosa", language) + ".</p>"
+                    + "<p><strong>" + label("conduct", language) + ":</strong> " + conduct + "</p>";
+        }
+
         final SeedRng rng;
 
         final List<Staff> users;
@@ -370,10 +382,8 @@ final class SeedSchedule {
                 var close = hours.closes();
                 var base = day * 1440;
                 for (var user : users) {
-                    if (user.profile() != Profile.VETERINARIAN && user.profile() != Profile.GROOMER) {
-                        continue;
-                    }
-                    if (!user.unitIds()
+                    // a veterinarian or a groomer, at this unit that day
+                    if (user.profile() != Profile.VETERINARIAN && user.profile() != Profile.GROOMER || !user.unitIds()
                             .contains(unit.id()) || workUnitOf(user, date) != unit.id()) {
                         continue;
                     }
@@ -576,16 +586,5 @@ final class SeedSchedule {
         var text = new BigDecimal(value).setScale(1, RoundingMode.HALF_UP)
                 .toPlainString();
         return "en".equals(language) ? text : text.replace('.', ',');
-    }
-
-    private static String html(String language, String complaint, double celsius, SeedPeople.Weight weight,
-            String conduct) {
-        return "<p><strong>" + label("complaint", language) + ":</strong> " + complaint + ".</p>"
-                + "<p><strong>" + label("exam", language) + ":</strong> " + label("temperature", language) + " "
-                + number(language, celsius) + " °C"
-                + (weight != null ? ", " + label("weight", language) + " " + number(language, weight.grams() / 1000.0)
-                        + " kg" : "")
-                + "; " + label("mucosa", language) + ".</p>"
-                + "<p><strong>" + label("conduct", language) + ":</strong> " + conduct + "</p>";
     }
 }

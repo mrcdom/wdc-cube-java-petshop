@@ -74,27 +74,8 @@ public final class JwtSecretSupport {
                 return read(file);
             }
             var secret = newSecret();
-            // named after the file, so the ignore rule that keeps it out of version control keeps this one out too
-            var temp = Files.createTempFile(configDir, FILE_NAME + ".", ".tmp");
-            try {
-                try {
-                    Files.setPosixFilePermissions(temp, PosixFilePermissions.fromString("rw-------"));
-                } catch (UnsupportedOperationException _) {
-                    // a file system without POSIX permissions keeps the folder's
-                }
-                try (var channel = FileChannel.open(temp, StandardOpenOption.WRITE,
-                        StandardOpenOption.TRUNCATE_EXISTING)) {
-                    channel.write(ByteBuffer.wrap((secret + "\n").getBytes(StandardCharsets.UTF_8)));
-                    channel.force(true);
-                }
-                try {
-                    // a link fails when the name is taken, where a move would replace a file another start just wrote
-                    Files.createLink(file, temp);
-                } catch (FileAlreadyExistsException _) {
-                    return read(file);
-                }
-            } finally {
-                Files.deleteIfExists(temp);
+            if (!kept(configDir, file, secret)) {
+                return read(file);
             }
             LOG.warn("No security.jwt.secret was set: a new random one was generated and kept in {}. Instances that "
                     + "accept each other's tokens need the same one, configured", file);
@@ -102,6 +83,45 @@ public final class JwtSecretSupport {
         } catch (IOException e) {
             throw new UncheckedIOException("No security.jwt.secret was set, and the one of " + file
                     + " could not be kept", e);
+        }
+    }
+
+    /**
+     * Writes {@code secret} to a file beside {@code file}, readable by its owner only, and links it there; answers
+     * {@code false} when another start wrote one first.
+     */
+    private static boolean kept(Path configDir, Path file, String secret) throws IOException {
+        // named after the file, so the ignore rule that keeps it out of version control keeps this one out too
+        var temp = Files.createTempFile(configDir, FILE_NAME + ".", ".tmp");
+        try {
+            ownerOnly(temp);
+            try (var channel = FileChannel.open(temp, StandardOpenOption.WRITE, StandardOpenOption.TRUNCATE_EXISTING)) {
+                channel.write(ByteBuffer.wrap((secret + "\n").getBytes(StandardCharsets.UTF_8)));
+                channel.force(true);
+            }
+            return linked(file, temp);
+        } finally {
+            Files.deleteIfExists(temp);
+        }
+    }
+
+    /** Leaves {@code path} readable and writable by its owner only; a file system without POSIX permissions keeps the folder's. */
+    private static void ownerOnly(Path path) throws IOException {
+        try {
+            Files.setPosixFilePermissions(path, PosixFilePermissions.fromString("rw-------"));
+        } catch (UnsupportedOperationException _) {
+            // the folder's permissions, then
+        }
+    }
+
+    /** Links {@code temp} as {@code file}; {@code false} when the name is taken. */
+    private static boolean linked(Path file, Path temp) throws IOException {
+        try {
+            // a link fails when the name is taken, where a move would replace a file another start just wrote
+            Files.createLink(file, temp);
+            return true;
+        } catch (FileAlreadyExistsException _) {
+            return false;
         }
     }
 
