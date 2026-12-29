@@ -12,6 +12,7 @@ import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductRow;
 import br.com.wdc.petshop.api.catalog.ProductQuery;
 import br.com.wdc.petshop.api.catalog.ProductQuery.ProductPage;
 import br.com.wdc.petshop.presentation.PetshopApplication;
+import br.com.wdc.petshop.presentation.TypedText;
 import br.com.wdc.petshop.presentation.component.productpicker.ProductPickerScope.ProductOption;
 
 /**
@@ -99,10 +100,7 @@ public class ProductPickerPresenter
     }
 
     private void onSearch(String typed) {
-        var text = typed == null ? "" : typed.trim();
-        if (text.length() > MAX_TEXT) {
-            text = text.substring(0, MAX_TEXT);
-        }
+        var text = TypedText.cut(typed == null ? "" : typed.trim(), MAX_TEXT);
         var restrict = this.filter.get();
         var asked = text;
         this.scope.loading.set(true);

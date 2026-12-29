@@ -22,7 +22,6 @@ import br.com.wdc.petshop.api.user.UserQuery;
 import br.com.wdc.petshop.api.user.UserQuery.UserRow;
 import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import br.com.wdc.petshop.i18n.Messages;
-import br.com.wdc.petshop.i18n.PetshopMessages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.component.periodpicker.Period;
@@ -193,8 +192,7 @@ public class SalesPresenter extends AbstractCubePresenter<PetshopApplication, Sa
         }
         var where = where();
         var unitId = unitId();
-        var language = PetshopMessages.language(this.app.clientLocale()
-                .language());
+        var language = this.app.language();
         var name = Messages.salesCsvFile(where.period()
                 .code())
                 .in(language);

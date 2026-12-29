@@ -1,6 +1,5 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.stock;
 
-import java.text.Collator;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -17,6 +16,7 @@ import br.com.wdc.petshop.api.catalog.CatalogStructs.StockStatus;
 import br.com.wdc.petshop.api.stock.StockQuery;
 import br.com.wdc.petshop.api.stock.StockStructs.StockMovementKind;
 import br.com.wdc.petshop.api.stock.StockStructs.StockRow;
+import br.com.wdc.petshop.i18n.Collation;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.IsoTimes;
@@ -322,9 +322,7 @@ public class StockPresenter extends AbstractCubePresenter<PetshopApplication, St
 
     /** The group's first, then the terms asked, then the product's key. */
     private Comparator<StockRow> order(StockWhere where) {
-        var collator = Collator.getInstance(Locale.forLanguageTag(this.app.clientLocale()
-                .language()));
-        collator.setStrength(Collator.SECONDARY);
+        var collator = Collation.of(this.app.language());
         Comparator<StockRow> order = (_, _) -> 0;
         var groupOf = groupOf(where.group());
         if (groupOf != null) {
@@ -340,7 +338,7 @@ public class StockPresenter extends AbstractCubePresenter<PetshopApplication, St
 
     private static final List<StockStatus> SEVERITY = List.of(StockStatus.OK, StockStatus.LOW, StockStatus.OUT_OF_STOCK);
 
-    private static Comparator<StockRow> by(StockSort field, Collator collator) {
+    private static Comparator<StockRow> by(StockSort field, Comparator<String> collator) {
         return switch (field) {
         case SKU -> Comparator.comparing(row -> lower(row.sku()));
         case PRODUCT_NAME -> Comparator.comparing(row -> text(row.productName()), collator);

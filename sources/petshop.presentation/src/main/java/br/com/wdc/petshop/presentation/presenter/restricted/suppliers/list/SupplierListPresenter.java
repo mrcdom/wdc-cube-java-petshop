@@ -10,7 +10,7 @@ import br.com.wdc.petshop.api.supplier.SupplierQuery.SupplierPage;
 import br.com.wdc.petshop.api.supplier.SupplierStructs.SupplierRow;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
-import br.com.wdc.petshop.presentation.presenter.restricted.suppliers.SuppliersKeys;
+import br.com.wdc.petshop.presentation.TypedText;
 import br.com.wdc.petshop.presentation.presenter.restricted.suppliers.SuppliersPresenter;
 import br.com.wdc.petshop.presentation.presenter.restricted.suppliers.SuppliersWhere;
 import br.com.wdc.petshop.presentation.presenter.restricted.suppliers.detail.SupplierDetailKeys;
@@ -59,7 +59,7 @@ public class SupplierListPresenter extends AbstractCubePresenter<PetshopApplicat
     // :: Events
 
     private void onSearch(String text) {
-        var search = SuppliersKeys.searchOf(text);
+        var search = TypedText.search(text);
         if (!Objects.equals(search, where().search())) {
             moveTo(new SuppliersWhere(search, 1));
         }

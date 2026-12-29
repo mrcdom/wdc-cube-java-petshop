@@ -1,6 +1,5 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.products.detail;
 
-import java.text.Collator;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -25,6 +24,7 @@ import br.com.wdc.petshop.api.catalog.ProductDelete;
 import br.com.wdc.petshop.api.catalog.ProductGet;
 import br.com.wdc.petshop.api.catalog.ProductUpdate;
 import br.com.wdc.petshop.api.stock.StockStructs.StockMovementKind;
+import br.com.wdc.petshop.i18n.Collation;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.i18n.TypedNumbers;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
@@ -413,8 +413,7 @@ public class ProductDetailPresenter extends AbstractCubePresenter<PetshopApplica
                 parents.add(category.parentId());
             }
         }
-        var collator = Collator.getInstance(Locale.forLanguageTag(this.app.clientLocale()
-                .language()));
+        var collator = Collation.of(this.app.language());
         var choices = new ArrayList<Choice>();
         for (var category : categories) {
             if (parents.contains(category.id())) {

@@ -6,7 +6,6 @@ import br.com.wdc.framework.commons.function.ThrowingSupplier;
 import br.com.wdc.petshop.api.user.UserQuery;
 import br.com.wdc.petshop.api.user.UserQuery.UserRow;
 import br.com.wdc.petshop.i18n.Messages;
-import br.com.wdc.petshop.i18n.PetshopMessages;
 import br.com.wdc.petshop.presentation.presenter.restricted.settings.UsersSectionScope.UserItem;
 import br.com.wdc.petshop.presentation.presenter.restricted.settings.user.SettingsUserKeys;
 
@@ -71,7 +70,6 @@ final class UsersSectionPresenter extends SettingsSectionPresenter<UsersSectionS
                         .orElse(null);
         return name != null ? name
                 : Messages.settingsUnitFallback(String.valueOf(unitId))
-                        .in(PetshopMessages.language(this.app.clientLocale()
-                                .language()));
+                        .in(this.app.language());
     }
 }

@@ -1,10 +1,8 @@
 package br.com.wdc.petshop.api.impl.stock;
 
-import java.text.Collator;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
@@ -18,6 +16,7 @@ import br.com.wdc.petshop.api.stock.StockStructs.StockRow;
 import br.com.wdc.petshop.domain.stocklevel.StockLevel;
 import br.com.wdc.petshop.domain.stocklevel.StockLevelCriteria;
 import br.com.wdc.petshop.domain.stocklevel.StockLevelRepository;
+import br.com.wdc.petshop.i18n.Collation;
 
 /** A unit's stock, for any member of the staff: a row per product, by name; the alerts, or a category's, when asked. */
 public final class StockQueryImpl implements ApiImpl<StockQuery, List<StockRow>> {
@@ -38,8 +37,7 @@ public final class StockQueryImpl implements ApiImpl<StockQuery, List<StockRow>>
         var inCategory = action.categoryId() == null ? null
                 : AuxCategoryTree.read(ambient)
                         .withDescendants(action.categoryId());
-        var collator = Collator.getInstance(Locale.forLanguageTag(context.language()));
-        collator.setStrength(Collator.PRIMARY);
+        var collator = Collation.of(context.language());
         var repository = StockLevelRepository.BEAN.get()
                 .with(ambient);
         criteria.withProjection(AuxStockRows.rowProjection());

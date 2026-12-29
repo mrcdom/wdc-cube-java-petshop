@@ -1,8 +1,6 @@
 package br.com.wdc.petshop.api.impl.pet;
 
-import java.text.Collator;
 import java.util.Comparator;
-import java.util.Locale;
 
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
@@ -19,6 +17,7 @@ import br.com.wdc.petshop.domain.pet.PetRepository;
 import br.com.wdc.petshop.domain.species.Species;
 import br.com.wdc.petshop.domain.species.SpeciesCriteria;
 import br.com.wdc.petshop.domain.species.SpeciesRepository;
+import br.com.wdc.petshop.i18n.Collation;
 
 /**
  * The counts of the pet list's panel: the total under every filter, each species' under the others (every species, by
@@ -36,8 +35,7 @@ public final class PetFacetsGetImpl implements ApiImpl<PetFacetsGet, PetFacets> 
         var speciesId = action.speciesId();
         var total = pets.count(AuxPetFilters.filters(action.search(), speciesId, size, action.customerId()));
         var pv = ProjectionValues.INSTANCE;
-        var collator = Collator.getInstance(Locale.forLanguageTag(context.language()));
-        collator.setStrength(Collator.PRIMARY);
+        var collator = Collation.of(context.language());
         var species = SpeciesRepository.BEAN.get()
                 .with(ambient)
                 .fetch(new SpeciesCriteria().withProjection(new Species().withId(pv.str)

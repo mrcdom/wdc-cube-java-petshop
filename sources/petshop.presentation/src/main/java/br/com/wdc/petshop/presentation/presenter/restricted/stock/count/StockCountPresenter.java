@@ -1,11 +1,10 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.stock.count;
 
-import java.text.Collator;
+import java.util.Comparator;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
@@ -21,6 +20,7 @@ import br.com.wdc.petshop.api.stock.InventoryCreate.Count;
 import br.com.wdc.petshop.api.stock.InventoryCreate.Inventory;
 import br.com.wdc.petshop.api.stock.StockQuery;
 import br.com.wdc.petshop.api.stock.StockStructs.StockRow;
+import br.com.wdc.petshop.i18n.Collation;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.i18n.TypedNumbers;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
@@ -227,8 +227,7 @@ public class StockCountPresenter extends AbstractCubePresenter<PetshopApplicatio
     }
 
     private void categoriesLoaded(List<CategoryRow> rows) {
-        var collator = Collator.getInstance(Locale.forLanguageTag(this.app.clientLocale()
-                .language()));
+        var collator = Collation.of(this.app.language());
         var children = new LinkedHashMap<Long, List<CategoryRow>>();
         for (var row : rows) {
             children.computeIfAbsent(row.parentId(), _ -> new ArrayList<>())
@@ -240,7 +239,7 @@ public class StockCountPresenter extends AbstractCubePresenter<PetshopApplicatio
     }
 
     /** The tree from the parent down, each one's children by name; the categories with products are offered. */
-    private static void walk(Map<Long, List<CategoryRow>> children, Long parentId, String path, Collator collator,
+    private static void walk(Map<Long, List<CategoryRow>> children, Long parentId, String path, Comparator<String> collator,
             List<CategoryChoice> into, int depth) {
         if (depth > 10) {
             return;

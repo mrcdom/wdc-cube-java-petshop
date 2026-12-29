@@ -112,8 +112,7 @@ public class ProductImportPresenter extends AbstractCubePresenter<PetshopApplica
     private void onTemplate() {
         var bytes = ("\uFEFF" + TEMPLATE).getBytes(StandardCharsets.UTF_8);
         this.scope.template.set(Download.of(Messages.productsImportTemplateFile()
-                .in(br.com.wdc.petshop.i18n.PetshopMessages.language(this.app.clientLocale()
-                        .language())),
+                .in(this.app.language()),
                 "text/csv;charset=utf-8", bytes));
     }
 

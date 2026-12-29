@@ -11,6 +11,7 @@ import br.com.wdc.framework.cube.CubePlace;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductSort;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.StockFilter;
 import br.com.wdc.petshop.presentation.PetshopApplication;
+import br.com.wdc.petshop.presentation.TypedText;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 
 /**
@@ -30,8 +31,6 @@ public class ProductsKeys extends RestrictedKeys {
     /** The most terms an order takes. */
     public static final int MAX_SORT_TERMS = 2;
 
-    /** The longest search. */
-    public static final int MAX_SEARCH = 80;
 
     /** The longest exact name or SKU (a product's name holds 120). */
     public static final int MAX_EXACT = 120;
@@ -77,9 +76,9 @@ public class ProductsKeys extends RestrictedKeys {
     /** The section's state, as the address carries it. */
     public ProductsWhere where() {
         var price = priceOf(intent().getParameterAsString(P.PRICE, null));
-        return new ProductsWhere(textOf(intent().getParameterAsString(P.SEARCH, null), MAX_SEARCH), textOf(intent()
+        return new ProductsWhere(TypedText.search(intent().getParameterAsString(P.SEARCH, null)), TypedText.trimmed(intent()
                 .getParameterAsString(P.NAME, null), MAX_EXACT),
-                textOf(intent().getParameterAsString(P.SKU, null), MAX_EXACT), category(), tagsOf(intent()
+                TypedText.trimmed(intent().getParameterAsString(P.SKU, null), MAX_EXACT), category(), tagsOf(intent()
                         .getParameterAsString(P.TAGS, null)),
                 price == null ? null : price[0], price == null ? null : price[1], intent().getParameterAsEnum(P.STOCK, StockFilter.class, null),
                 page(), size(), sortOf(intent().getParameterAsSort(P.SORT, ProductSort.class, MAX_SORT_TERMS)));
@@ -123,15 +122,6 @@ public class ProductsKeys extends RestrictedKeys {
     public ProductsKeys withConcept(ProductsPresenter concept) {
         intent().setAttribute(A.CONCEPT, concept);
         return this;
-    }
-
-    /** A text trimmed and cut; {@code null} when blank. */
-    public static String textOf(String text, int longest) {
-        if (text == null || text.isBlank()) {
-            return null;
-        }
-        var trimmed = text.strip();
-        return trimmed.length() > longest ? trimmed.substring(0, longest) : trimmed;
     }
 
     /** The tags' codes, comma-separated, each once, at most {@link #MAX_TAGS}. */

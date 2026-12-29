@@ -2,7 +2,6 @@ package br.com.wdc.petshop.presentation.presenter.restricted.settings;
 
 import br.com.wdc.framework.commons.function.ThrowingSupplier;
 import br.com.wdc.petshop.i18n.Messages;
-import br.com.wdc.petshop.i18n.PetshopMessages;
 import br.com.wdc.petshop.i18n.PetshopMessages.Language;
 import br.com.wdc.petshop.presentation.Appearances;
 import br.com.wdc.petshop.presentation.Appearances.Density;
@@ -81,8 +80,7 @@ final class AppearanceSectionPresenter extends SettingsSectionPresenter<Appearan
         s.fontFamily.set(appearance.fontFamily);
         // who never chose sees the page's language
         s.language.set(appearance.language != null ? appearance.language
-                : PetshopMessages.language(this.app.clientLocale()
-                        .language()));
+                : this.app.language());
     }
 
     private Appearance applied() {
@@ -94,8 +92,7 @@ final class AppearanceSectionPresenter extends SettingsSectionPresenter<Appearan
     private Appearance chosen() {
         var s = this.scope;
         var current = applied();
-        var pageLanguage = PetshopMessages.language(this.app.clientLocale()
-                .language());
+        var pageLanguage = this.app.language();
         var language = current.language == null && s.language.get()
                 .equals(pageLanguage) ? null : s.language.get();
         return new Appearance(s.theme.get(), s.density.get(), s.fontSize.get(), s.fontFamily.get(), language);

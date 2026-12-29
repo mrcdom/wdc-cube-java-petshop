@@ -143,7 +143,7 @@ public final class AuxSlotCheck {
             throw new ApiException(VisitStructs.Error.NOT_PROVIDED, Map.of("professional", professional.name(),
                     "service", services.get(0)
                             .name()
-                            .toLowerCase()));
+                            .toLowerCase(java.util.Locale.ROOT)));
         }
         var date = start.toLocalDate();
         var units = unitsOf(professional);

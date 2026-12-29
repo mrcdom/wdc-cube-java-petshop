@@ -1,9 +1,7 @@
 package br.com.wdc.petshop.api.impl.pet;
 
-import java.text.Collator;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
@@ -17,6 +15,7 @@ import br.com.wdc.petshop.domain.breed.BreedCriteria;
 import br.com.wdc.petshop.domain.breed.BreedRepository;
 import br.com.wdc.petshop.domain.pet.PetCriteria;
 import br.com.wdc.petshop.domain.pet.PetRepository;
+import br.com.wdc.petshop.i18n.Collation;
 
 /** The breeds, of a species or all, by name in the request's language, with their pet counts. */
 public final class BreedQueryImpl implements ApiImpl<BreedQuery, List<BreedRow>> {
@@ -34,8 +33,7 @@ public final class BreedQueryImpl implements ApiImpl<BreedQuery, List<BreedRow>>
                 .with(ambient);
         var speciesId = action.speciesId() == null || action.speciesId()
                 .isEmpty() ? null : action.speciesId();
-        var collator = Collator.getInstance(Locale.forLanguageTag(context.language()));
-        collator.setStrength(Collator.PRIMARY);
+        var collator = Collation.of(context.language());
         return breeds.fetch(new BreedCriteria().withSpeciesId(speciesId)
                 .withProjection(breeds.newProjection()), 0, MOST)
                 .stream()

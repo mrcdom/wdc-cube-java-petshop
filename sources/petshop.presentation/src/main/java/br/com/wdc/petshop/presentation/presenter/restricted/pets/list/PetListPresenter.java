@@ -16,8 +16,8 @@ import br.com.wdc.petshop.api.pet.PetStructs.PetRow;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
+import br.com.wdc.petshop.presentation.TypedText;
 import br.com.wdc.petshop.presentation.presenter.restricted.pets.PetLayout;
-import br.com.wdc.petshop.presentation.presenter.restricted.pets.PetsKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.pets.PetsPresenter;
 import br.com.wdc.petshop.presentation.presenter.restricted.pets.PetsWhere;
 import br.com.wdc.petshop.presentation.presenter.restricted.pets.detail.PetDetailKeys;
@@ -85,7 +85,7 @@ public class PetListPresenter extends AbstractCubePresenter<PetshopApplication, 
     // :: Events
 
     private void onSearch(String text) {
-        var search = text == null || text.isBlank() ? null : cut(text.trim(), PetsKeys.MAX_SEARCH);
+        var search = TypedText.search(text);
         var where = where();
         if (!Objects.equals(search, where.search())) {
             moveTo(new PetsWhere(search, where.species(), where.size(), 1, where.view()));
@@ -266,9 +266,5 @@ public class PetListPresenter extends AbstractCubePresenter<PetshopApplication, 
         this.facetsFor = null;
         this.scope.speciesCounts.set(List.of());
         this.scope.sizeCounts.set(List.of());
-    }
-
-    private static String cut(String text, int max) {
-        return text.length() > max ? text.substring(0, max) : text;
     }
 }

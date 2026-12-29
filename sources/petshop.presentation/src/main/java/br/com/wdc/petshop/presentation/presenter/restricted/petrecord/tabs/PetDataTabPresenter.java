@@ -25,6 +25,7 @@ import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.IsoTimes;
 import br.com.wdc.petshop.presentation.PetshopApplication;
+import br.com.wdc.petshop.presentation.TypedText;
 import br.com.wdc.petshop.presentation.component.customerpicker.CustomerPickerPresenter;
 import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.PetRecordPresenter;
 import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.PetRecordTab;
@@ -144,7 +145,7 @@ public class PetDataTabPresenter extends ChildPresenter<PetshopApplication, PetR
     // :: What the user types
 
     private void onName(String typed) {
-        typed(this.scope.name, cut(typed, MAX_NAME));
+        typed(this.scope.name, TypedText.cut(typed, MAX_NAME));
     }
 
     /** Another species: its breeds, and no breed chosen. */
@@ -179,7 +180,7 @@ public class PetDataTabPresenter extends ChildPresenter<PetshopApplication, PetR
     }
 
     private void onCoat(String typed) {
-        typed(this.scope.coat, cut(typed, MAX_COAT));
+        typed(this.scope.coat, TypedText.cut(typed, MAX_COAT));
     }
 
     private void onBirth(String typed) {
@@ -193,7 +194,7 @@ public class PetDataTabPresenter extends ChildPresenter<PetshopApplication, PetR
     }
 
     private void onAllergies(String typed) {
-        typed(this.scope.allergies, cut(typed, MAX_ALLERGIES));
+        typed(this.scope.allergies, TypedText.cut(typed, MAX_ALLERGIES));
     }
 
     private void pickCustomer(Long id) {
@@ -347,11 +348,6 @@ public class PetDataTabPresenter extends ChildPresenter<PetshopApplication, PetR
         this.submitted = false;
         mark();
         loadBreeds();
-    }
-
-    private static String cut(String text, int max) {
-        var value = text == null ? "" : text;
-        return value.length() > max ? value.substring(0, max) : value;
     }
 
     /** A new pet's species: the one most of the pets are; none without species. */

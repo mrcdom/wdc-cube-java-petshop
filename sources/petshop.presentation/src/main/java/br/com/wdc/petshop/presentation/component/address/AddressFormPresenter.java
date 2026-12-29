@@ -12,6 +12,7 @@ import br.com.wdc.petshop.api.customer.CustomerStructs;
 import br.com.wdc.petshop.i18n.Message;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
+import br.com.wdc.petshop.presentation.TypedText;
 
 /**
  * The address form. The address is its owner's state: the owner shows it here ({@link #show}) and reads it when it
@@ -140,19 +141,19 @@ public class AddressFormPresenter
     }
 
     private void onStreet(String typed) {
-        typed(this.scope.street, cut(typed, 80));
+        typed(this.scope.street, TypedText.cut(typed, 80));
     }
 
     private void onNumber(String typed) {
-        typed(this.scope.number, cut(typed, 10));
+        typed(this.scope.number, TypedText.cut(typed, 10));
     }
 
     private void onComplement(String typed) {
-        typed(this.scope.complement, cut(typed, AddressFormScope.COMPLEMENT_MAX));
+        typed(this.scope.complement, TypedText.cut(typed, AddressFormScope.COMPLEMENT_MAX));
     }
 
     private void onDistrict(String typed) {
-        typed(this.scope.district, cut(typed, 60));
+        typed(this.scope.district, TypedText.cut(typed, 60));
     }
 
     private void onLookup() {
@@ -180,11 +181,6 @@ public class AddressFormPresenter
         if (!read().equals(before)) {
             this.onChange.run();
         }
-    }
-
-    private static String cut(String typed, int max) {
-        var text = typed == null ? "" : typed;
-        return text.length() > max ? text.substring(0, max) : text;
     }
 
     // :: The lookup

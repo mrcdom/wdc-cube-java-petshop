@@ -18,6 +18,7 @@ import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerSort;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
+import br.com.wdc.petshop.presentation.TypedText;
 import br.com.wdc.petshop.presentation.presenter.restricted.customers.CustomersKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.customers.CustomersPresenter;
 import br.com.wdc.petshop.presentation.presenter.restricted.customers.CustomersWhere;
@@ -90,7 +91,7 @@ public class CustomerListPresenter extends AbstractCubePresenter<PetshopApplicat
     // :: Events
 
     private void onSearch(String text) {
-        var search = text == null || text.isBlank() ? null : cut(text.trim(), CustomersKeys.MAX_SEARCH);
+        var search = TypedText.search(text);
         var where = where();
         if (!Objects.equals(search, where.search())) {
             moveTo(new CustomersWhere(search, where.situation(), where.unit(), 1, where.sort()));
@@ -274,9 +275,5 @@ public class CustomerListPresenter extends AbstractCubePresenter<PetshopApplicat
                         : row.phones()
                                 .get(0),
                 row.email(), row.unitName(), row.petCount(), row.situation(), row.balance(), row.createdAt());
-    }
-
-    private static String cut(String text, int max) {
-        return text.length() > max ? text.substring(0, max) : text;
     }
 }

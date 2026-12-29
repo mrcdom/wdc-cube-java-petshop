@@ -1,13 +1,11 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.products.categories;
 
-import java.text.Collator;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -25,10 +23,12 @@ import br.com.wdc.petshop.api.catalog.CatalogStructs.Relation;
 import br.com.wdc.petshop.api.catalog.CategoryQuery;
 import br.com.wdc.petshop.api.catalog.CategoryUpdate;
 import br.com.wdc.petshop.api.catalog.CategoryUpdate.CategoryModel;
+import br.com.wdc.petshop.i18n.Collation;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.StorageKeys;
+import br.com.wdc.petshop.presentation.TypedText;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.ProductsPresenter;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.categories.ProductCategoriesScope.Concept;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.categories.ProductCategoriesScope.Graph;
@@ -388,7 +388,7 @@ public class ProductCategoriesPresenter extends AbstractCubePresenter<PetshopApp
                 .orElse(0) + 1;
         var next = new ArrayList<>(this.model);
         next.add(new Category(id, parentId, Messages.productsCategoriesNewCategory()
-                .in(language()), List.of(), List.of()));
+                .in(this.app.language()), List.of(), List.of()));
         this.model = List.copyOf(next);
         var held = new HashMap<>(this.counts);
         held.put(id, 0);
@@ -399,10 +399,7 @@ public class ProductCategoriesPresenter extends AbstractCubePresenter<PetshopApp
 
     private void rename(Long id, String typed) {
         var category = find(id);
-        var name = typed == null ? "" : typed.strip();
-        if (name.length() > MAX_NAME) {
-            name = name.substring(0, MAX_NAME);
-        }
+        var name = TypedText.cut(typed == null ? "" : typed.strip(), MAX_NAME);
         if (category == null || name.isEmpty() || name.equals(category.name())) {
             return;
         }
@@ -478,8 +475,7 @@ public class ProductCategoriesPresenter extends AbstractCubePresenter<PetshopApp
     /** The top level, and every category the focus may go inside: neither itself nor one of its descendants. */
     private List<ParentOption> parentOptions(Category focus) {
         var blocked = focus == null ? Set.<Long>of() : descendantsOf(focus.id());
-        var collator = Collator.getInstance(Locale.forLanguageTag(this.app.clientLocale()
-                .language()));
+        var collator = Collation.of(this.app.language());
         var options = this.model.stream()
                 .filter(category -> focus == null || category.id() != focus.id() && !blocked.contains(category.id()))
                 .map(category -> new ParentOption(category.id(), pathOf(category.id())))
@@ -623,11 +619,6 @@ public class ProductCategoriesPresenter extends AbstractCubePresenter<PetshopApp
                     .append(Math.round(at[1]));
         });
         return out.toString();
-    }
-
-    private String language() {
-        return br.com.wdc.petshop.i18n.PetshopMessages.language(this.app.clientLocale()
-                .language());
     }
 
     /** How the graph draws a relation. */

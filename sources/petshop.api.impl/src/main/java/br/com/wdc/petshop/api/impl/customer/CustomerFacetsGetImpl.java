@@ -1,9 +1,7 @@
 package br.com.wdc.petshop.api.impl.customer;
 
-import java.text.Collator;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.Locale;
 
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
@@ -20,6 +18,7 @@ import br.com.wdc.petshop.domain.customer.CustomerSituation;
 import br.com.wdc.petshop.domain.unit.Unit;
 import br.com.wdc.petshop.domain.unit.UnitCriteria;
 import br.com.wdc.petshop.domain.unit.UnitRepository;
+import br.com.wdc.petshop.i18n.Collation;
 
 /**
  * The counts of the customer list's panel: the total under every filter; each situation's under the other filters;
@@ -41,7 +40,7 @@ public final class CustomerFacetsGetImpl implements ApiImpl<CustomerFacetsGet, C
                             action.unitId()))));
         }
         var pv = ProjectionValues.INSTANCE;
-        var collator = Collator.getInstance(Locale.forLanguageTag(context.language()));
+        var collator = Collation.of(context.language());
         var units = UnitRepository.BEAN.get()
                 .fetch(new UnitCriteria().withProjection(new Unit().withId(pv.i64)
                         .withName(pv.str)), 0, 1000)

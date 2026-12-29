@@ -19,6 +19,7 @@ import br.com.wdc.petshop.i18n.Message;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
+import br.com.wdc.petshop.presentation.TypedText;
 import br.com.wdc.petshop.presentation.component.address.AddressFormPresenter;
 import br.com.wdc.petshop.presentation.component.address.AddressFormPresenter.AddressValue;
 import br.com.wdc.petshop.presentation.component.customerpicker.CustomerPickerPresenter;
@@ -162,7 +163,7 @@ public class CustomerFormPresenter
     // :: What the user types
 
     private void onName(String typed) {
-        typed(this.scope.name, cut(typed, 80));
+        typed(this.scope.name, TypedText.cut(typed, 80));
     }
 
     private void onCpf(String typed) {
@@ -178,7 +179,7 @@ public class CustomerFormPresenter
     }
 
     private void onEmail(String typed) {
-        typed(this.scope.email, cut(typed == null ? "" : typed.trim(), 120));
+        typed(this.scope.email, TypedText.cut(typed == null ? "" : typed.trim(), 120));
     }
 
     private void onMarketing(Boolean marketing) {
@@ -266,11 +267,6 @@ public class CustomerFormPresenter
     }
 
     // :: The rules of a registration (the server checks them again)
-
-    private static String cut(String text, int max) {
-        var value = text == null ? "" : text;
-        return value.length() > max ? value.substring(0, max) : value;
-    }
 
     private static UnitChoice choiceOf(UnitSummary unit) {
         return new UnitChoice(unit.id(), unit.name(), unit.state());

@@ -399,7 +399,8 @@ public class SchedulePresenter extends AbstractCubePresenter<PetshopApplication,
         }
         var s = this.scope;
         var profile = this.app.getProfile();
-        var me = new Me(profile == null ? null : profile.id(), profile == null ? null : profile.profile());
+        var me = new Me(profile == null ? null : profile.id(), profile == null ? null : profile.profile(), this.app
+                .language());
         var canMove = Boolean.TRUE.equals(s.canCreate.get());
         var pictures = this.app.pictures();
         var board = ScheduleBoard.boardOf(data, s.view.get(), this.users, me, visit -> ScheduleBoard.cardOf(visit,
@@ -412,7 +413,7 @@ public class SchedulePresenter extends AbstractCubePresenter<PetshopApplication,
         s.lodging.set(board.lodging());
         s.reminders.set(board.reminders());
         s.professionals.set(ScheduleBoard.professionalsOf(this.users, data.query()
-                .unitId()));
+                .unitId(), this.app.language()));
         s.kinds.set(ScheduleBoard.kindsOf(this.categories));
     }
 }

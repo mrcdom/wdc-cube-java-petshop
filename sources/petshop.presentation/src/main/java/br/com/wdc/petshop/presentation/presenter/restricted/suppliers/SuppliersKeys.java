@@ -3,6 +3,7 @@ package br.com.wdc.petshop.presentation.presenter.restricted.suppliers;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.CubePlace;
 import br.com.wdc.petshop.presentation.PetshopApplication;
+import br.com.wdc.petshop.presentation.TypedText;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 
 /**
@@ -15,8 +16,6 @@ public class SuppliersKeys extends RestrictedKeys {
 
     public static final CubePlace PLACE = RestrictedKeys.PLACE.child("suppliers", SuppliersPresenter::new);
 
-    /** The longest search. */
-    public static final int MAX_SEARCH = 80;
 
     private static final class P {
         static final String SEARCH = PREFIX + "-q";
@@ -40,9 +39,9 @@ public class SuppliersKeys extends RestrictedKeys {
         super(app, intent, place);
     }
 
-    /** The search, trimmed, up to {@link #MAX_SEARCH} letters; {@code null} for none. */
+    /** The search, trimmed, up to {@link TypedText#MAX_SEARCH} letters; {@code null} for none. */
     public String search() {
-        return searchOf(intent().getParameterAsString(P.SEARCH, null));
+        return TypedText.search(intent().getParameterAsString(P.SEARCH, null));
     }
 
     public SuppliersKeys withSearch(String search) {
@@ -69,14 +68,5 @@ public class SuppliersKeys extends RestrictedKeys {
     public SuppliersKeys withConcept(SuppliersPresenter concept) {
         intent().setAttribute(A.CONCEPT, concept);
         return this;
-    }
-
-    /** A search as typed: trimmed, up to {@link #MAX_SEARCH} letters; {@code null} for none. */
-    public static String searchOf(String text) {
-        if (text == null || text.isBlank()) {
-            return null;
-        }
-        var trimmed = text.trim();
-        return trimmed.length() > MAX_SEARCH ? trimmed.substring(0, MAX_SEARCH) : trimmed;
     }
 }

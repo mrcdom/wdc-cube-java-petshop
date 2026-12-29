@@ -4,6 +4,7 @@ import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.CubePlace;
 import br.com.wdc.petshop.api.pet.PetStructs.AnimalSize;
 import br.com.wdc.petshop.presentation.PetshopApplication;
+import br.com.wdc.petshop.presentation.TypedText;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 
 /**
@@ -16,8 +17,6 @@ public class PetsKeys extends RestrictedKeys {
 
     public static final CubePlace PLACE = RestrictedKeys.PLACE.child("pets", PetsPresenter::new);
 
-    /** The longest search. */
-    public static final int MAX_SEARCH = 80;
 
     private static final class P {
         static final String SEARCH = PREFIX + "-q";
@@ -44,14 +43,9 @@ public class PetsKeys extends RestrictedKeys {
         super(app, intent, place);
     }
 
-    /** The search, trimmed, up to {@link #MAX_SEARCH} letters; {@code null} for none. */
+    /** The search, trimmed, up to {@link TypedText#MAX_SEARCH} letters; {@code null} for none. */
     public String search() {
-        var text = intent().getParameterAsString(P.SEARCH, null);
-        if (text == null || text.isBlank()) {
-            return null;
-        }
-        var trimmed = text.trim();
-        return trimmed.length() > MAX_SEARCH ? trimmed.substring(0, MAX_SEARCH) : trimmed;
+        return TypedText.search(intent().getParameterAsString(P.SEARCH, null));
     }
 
     public PetsKeys withSearch(String search) {

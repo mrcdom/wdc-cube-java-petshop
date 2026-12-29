@@ -19,6 +19,7 @@ import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.i18n.TypedNumbers;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
+import br.com.wdc.petshop.presentation.TypedText;
 import br.com.wdc.petshop.presentation.presenter.restricted.services.ServicesKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.services.ServicesPresenter;
 import br.com.wdc.petshop.presentation.presenter.restricted.services.newservice.ServiceNewScope.CategoryChoice;
@@ -81,8 +82,9 @@ public class ServiceNewPresenter extends AbstractCubePresenter<PetshopApplicatio
     }
 
     private void onName(String typed) {
-        if (typed != null && typed.length() > MAX_NAME) {
-            this.scope.name.set(typed.substring(0, MAX_NAME));
+        var kept = TypedText.cut(typed, MAX_NAME);
+        if (typed != null && !kept.equals(typed)) {
+            this.scope.name.set(kept);
         }
         check();
     }

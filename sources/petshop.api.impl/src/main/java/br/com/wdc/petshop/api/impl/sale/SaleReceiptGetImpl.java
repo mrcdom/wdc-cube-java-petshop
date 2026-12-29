@@ -9,11 +9,11 @@ import java.util.Locale;
 
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
+import br.com.wdc.framework.commons.lang.Coded;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.HtmlText;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
 import br.com.wdc.petshop.api.sale.SaleReceiptGet;
-import br.com.wdc.petshop.api.sale.SaleStructs;
 import br.com.wdc.petshop.domain.sale.Sale;
 import br.com.wdc.petshop.domain.sale.SaleRepository;
 import br.com.wdc.petshop.domain.sale.SaleStatus;
@@ -64,7 +64,8 @@ public final class SaleReceiptGetImpl implements ApiImpl<SaleReceiptGet, byte[]>
         var payments = new StringBuilder();
         for (var payment : summary.payments()) {
             payments.append("<li>")
-                    .append(text("receipt.methods." + methodSegment(payment.method()), language))
+                    .append(text("receipt.methods." + Coded.lowerCamel(payment.method()
+                            .name()), language))
                     .append(payment.installments() > 1 ? " (" + payment.installments() + "x)" : "")
                     .append(": ")
                     .append(money.format(payment.amount() / 100.0))
@@ -99,23 +100,6 @@ public final class SaleReceiptGetImpl implements ApiImpl<SaleReceiptGet, byte[]>
                 + "</div><ul>" + payments + "</ul>" + (sale.status() == SaleStatus.CANCELLED ? "<p><strong>" + text(
                         "receipt.cancelled", language) + "</strong></p>" : "")
                 + "<p class=\"muted\">" + text("receipt.noFiscal", language) + "</p></body></html>";
-    }
-
-    /** A payment method's segment of a catalog key ({@code ON_ACCOUNT} → {@code onAccount}). */
-    static String methodSegment(SaleStructs.PaymentMethod method) {
-        var lower = method.name()
-                .toLowerCase(Locale.ROOT);
-        var out = new StringBuilder();
-        var upper = false;
-        for (var c : lower.toCharArray()) {
-            if (c == '_') {
-                upper = true;
-            } else {
-                out.append(upper ? Character.toUpperCase(c) : c);
-                upper = false;
-            }
-        }
-        return out.toString();
     }
 
     private static String text(String key, String language) {

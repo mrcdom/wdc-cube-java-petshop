@@ -1,9 +1,7 @@
 package br.com.wdc.petshop.api.impl.pet;
 
-import java.text.Collator;
 import java.time.LocalDate;
 import java.util.Comparator;
-import java.util.Locale;
 
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
@@ -21,6 +19,7 @@ import br.com.wdc.petshop.domain.pet.Pet;
 import br.com.wdc.petshop.domain.pet.PetCriteria;
 import br.com.wdc.petshop.domain.pet.PetRepository;
 import br.com.wdc.petshop.domain.pet.PetSex;
+import br.com.wdc.petshop.i18n.Collation;
 
 /**
  * A pet's pedigree: the pet and three generations of ancestors in one read (a projection nested through the father
@@ -38,8 +37,7 @@ public final class PedigreeGetImpl implements ApiImpl<PedigreeGet, Pedigree> {
                 .with(PetshopAmbients.of(context));
         var petId = new AuxPetLookup(PetshopAmbients.of(context)).require(action.petId());
         var pet = pets.fetchById(petId, ancestry(GENERATIONS));
-        var collator = Collator.getInstance(Locale.forLanguageTag(context.language()));
-        collator.setStrength(Collator.PRIMARY);
+        var collator = Collation.of(context.language());
         var pv = ProjectionValues.INSTANCE;
         var children = pets.fetch(new PetCriteria().withAnyOf(new PetCriteria().withFatherId(petId),
                 new PetCriteria().withMotherId(petId))

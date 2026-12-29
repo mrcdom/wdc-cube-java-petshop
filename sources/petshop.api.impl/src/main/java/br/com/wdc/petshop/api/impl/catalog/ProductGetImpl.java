@@ -1,10 +1,8 @@
 package br.com.wdc.petshop.api.impl.catalog;
 
-import java.text.Collator;
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
@@ -24,6 +22,7 @@ import br.com.wdc.petshop.domain.stocklevel.StockLevel;
 import br.com.wdc.petshop.domain.stocklevel.StockStatus;
 import br.com.wdc.petshop.domain.supplier.Supplier;
 import br.com.wdc.petshop.domain.unit.Unit;
+import br.com.wdc.petshop.i18n.Collation;
 
 /** A product, for any member of the staff: its category and path, its supplier, its stock at each unit. */
 public final class ProductGetImpl implements ApiImpl<ProductGet, ProductDetail> {
@@ -60,7 +59,7 @@ public final class ProductGetImpl implements ApiImpl<ProductGet, ProductDetail> 
         if (product == null) {
             throw new ApiException(CatalogStructs.Error.PRODUCT_NOT_FOUND);
         }
-        var collator = Collator.getInstance(Locale.forLanguageTag(context.language()));
+        var collator = Collation.of(context.language());
         var categoryId = product.category() == null ? null
                 : product.category()
                         .id();

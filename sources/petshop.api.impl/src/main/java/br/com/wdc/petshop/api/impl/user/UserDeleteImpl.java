@@ -28,13 +28,13 @@ public final class UserDeleteImpl implements ApiImpl<UserDelete, Void> {
         var now = LocalDateTime.now(context.clock());
         var ahead = VisitRepository.BEAN.get()
                 .with(PetshopAmbients.of(context))
-                .fetch(new VisitCriteria().professionalId()
+                .count(new VisitCriteria().professionalId()
                         .eq(stored.id())
                         .start()
-                        .gt(now), 0, 1000)
-                .stream()
-                .anyMatch(visit -> visit.status() != VisitStatus.CANCELLED);
-        if (ahead) {
+                        .gt(now)
+                        .status()
+                        .ne(VisitStatus.CANCELLED));
+        if (ahead > 0) {
             throw new ApiException(UserStructs.Error.HAS_VISITS);
         }
         UserRepository.BEAN.get()

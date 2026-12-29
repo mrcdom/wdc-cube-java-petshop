@@ -2,7 +2,6 @@ package br.com.wdc.petshop.api.impl.visit;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
-import java.util.ArrayList;
 import java.util.List;
 
 import br.com.wdc.framework.api.ApiException;
@@ -59,15 +58,11 @@ public final class AuxVisitLookup {
 
     /** The rows of every visit that matches, in the criteria's order, block by block. */
     public List<VisitRow> rows(VisitCriteria criteria) {
-        var rows = new ArrayList<VisitRow>();
         criteria.withProjection(AuxVisitRows.rowProjection());
-        for (var offset = 0;; offset += Blocks.SIZE) {
-            var block = this.visits.fetch(criteria, offset, Blocks.SIZE);
-            block.forEach(visit -> rows.add(AuxVisitRows.rowOf(visit)));
-            if (block.size() < Blocks.SIZE) {
-                return rows;
-            }
-        }
+        return Blocks.all((offset, limit) -> this.visits.fetch(criteria, offset, limit))
+                .stream()
+                .map(AuxVisitRows::rowOf)
+                .toList();
     }
 
     /** The user, with their profile and units; {@code PROFESSIONAL_MISSING} when there is none. */

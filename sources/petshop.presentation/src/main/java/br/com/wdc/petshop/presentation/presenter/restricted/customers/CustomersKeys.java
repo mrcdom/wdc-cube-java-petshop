@@ -8,6 +8,7 @@ import br.com.wdc.framework.cube.CubePlace;
 import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerSituation;
 import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerSort;
 import br.com.wdc.petshop.presentation.PetshopApplication;
+import br.com.wdc.petshop.presentation.TypedText;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 
 /**
@@ -23,8 +24,6 @@ public class CustomersKeys extends RestrictedKeys {
     /** The most terms an order takes. */
     public static final int MAX_SORT_TERMS = 4;
 
-    /** The longest search. */
-    public static final int MAX_SEARCH = 80;
 
     private static final class P {
         static final String SEARCH = PREFIX + "-q";
@@ -51,14 +50,9 @@ public class CustomersKeys extends RestrictedKeys {
         super(app, intent, place);
     }
 
-    /** The search, trimmed, up to {@link #MAX_SEARCH} letters; {@code null} for none. */
+    /** The search, trimmed, up to {@link TypedText#MAX_SEARCH} letters; {@code null} for none. */
     public String search() {
-        var text = intent().getParameterAsString(P.SEARCH, null);
-        if (text == null || text.isBlank()) {
-            return null;
-        }
-        var trimmed = text.trim();
-        return trimmed.length() > MAX_SEARCH ? trimmed.substring(0, MAX_SEARCH) : trimmed;
+        return TypedText.search(intent().getParameterAsString(P.SEARCH, null));
     }
 
     public CustomersKeys withSearch(String search) {

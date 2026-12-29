@@ -6,6 +6,7 @@ import br.com.wdc.framework.commons.lang.SortTerm;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.CubePlace;
 import br.com.wdc.petshop.presentation.PetshopApplication;
+import br.com.wdc.petshop.presentation.TypedText;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 
 /**
@@ -23,9 +24,6 @@ public class StockKeys extends RestrictedKeys {
 
     /** The order when none is asked: by the product's name. */
     public static final List<SortTerm<StockSort>> DEFAULT_SORT = List.of(SortTerm.asc(StockSort.PRODUCT_NAME));
-
-    /** The longest search. */
-    public static final int MAX_SEARCH = 80;
 
     private static final class P {
         static final String GROUP = PREFIX + "-group";
@@ -114,9 +112,10 @@ public class StockKeys extends RestrictedKeys {
         return this;
     }
 
+    /** A search as typed or in the address ({@link TypedText#search}); empty for none. */
     public static String searchOf(String text) {
-        var search = text == null ? "" : text.strip();
-        return search.length() > MAX_SEARCH ? search.substring(0, MAX_SEARCH) : search;
+        var search = TypedText.search(text);
+        return search == null ? "" : search;
     }
 
     /** The terms of an order, a field once, at most {@link #MAX_SORT_TERMS}; the default order is empty (out of the address). */

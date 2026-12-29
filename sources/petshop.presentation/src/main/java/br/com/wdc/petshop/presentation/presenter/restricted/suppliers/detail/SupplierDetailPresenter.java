@@ -25,6 +25,7 @@ import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.i18n.TypedNumbers;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
+import br.com.wdc.petshop.presentation.TypedText;
 import br.com.wdc.petshop.presentation.presenter.restricted.suppliers.detail.SupplierDetailScope.ContactLine;
 import br.com.wdc.petshop.presentation.presenter.restricted.suppliers.detail.SupplierDetailScope.OrderLine;
 import br.com.wdc.petshop.presentation.presenter.restricted.suppliers.detail.order.SupplierOrderKeys;
@@ -128,7 +129,7 @@ public class SupplierDetailPresenter extends AbstractCubePresenter<PetshopApplic
     // :: What the user types
 
     private void onName(String typed) {
-        typed(this.scope.name, cut(typed, 80));
+        typed(this.scope.name, TypedText.cut(typed, 80));
     }
 
     private void onCnpj(String typed) {
@@ -136,15 +137,15 @@ public class SupplierDetailPresenter extends AbstractCubePresenter<PetshopApplic
     }
 
     private void onLeadDays(String typed) {
-        typed(this.scope.leadDays, cut(typed == null ? "" : typed.trim(), 3));
+        typed(this.scope.leadDays, TypedText.cut(typed == null ? "" : typed.trim(), 3));
     }
 
     /** A contact's field: the phone in digits, the others trimmed and cut. */
     private void onEditContact(String key, String field, String value) {
         var clean = switch (field == null ? "" : field) {
-        case "name" -> cut(value == null ? "" : value.trim(), 60);
+        case "name" -> TypedText.cut(value == null ? "" : value.trim(), 60);
         case "phone" -> BrDocuments.phone(value);
-        case "email" -> cut(value == null ? "" : value.trim(), 120);
+        case "email" -> TypedText.cut(value == null ? "" : value.trim(), 120);
         default -> null;
         };
         if (clean == null) {
@@ -433,10 +434,5 @@ public class SupplierDetailPresenter extends AbstractCubePresenter<PetshopApplic
 
     private static String markOf(Long supplierId) {
         return supplierId == null ? "new" : supplierId.toString();
-    }
-
-    private static String cut(String text, int max) {
-        var value = text == null ? "" : text;
-        return value.length() > max ? value.substring(0, max) : value;
     }
 }

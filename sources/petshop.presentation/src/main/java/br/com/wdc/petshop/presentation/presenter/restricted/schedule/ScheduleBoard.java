@@ -1,6 +1,5 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.schedule;
 
-import java.text.Collator;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -9,7 +8,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
@@ -24,6 +22,7 @@ import br.com.wdc.petshop.api.visit.OpeningHoursQuery.OpeningDay;
 import br.com.wdc.petshop.api.visit.VisitStructs;
 import br.com.wdc.petshop.api.visit.VisitStructs.VisitRow;
 import br.com.wdc.petshop.api.visit.VisitStructs.VisitStatus;
+import br.com.wdc.petshop.i18n.Collation;
 import br.com.wdc.petshop.presentation.IsoTimes;
 import br.com.wdc.petshop.presentation.presenter.restricted.schedule.ScheduleScope.Card;
 import br.com.wdc.petshop.presentation.presenter.restricted.schedule.ScheduleScope.Column;
@@ -251,14 +250,13 @@ final class ScheduleBoard {
         return List.copyOf(cards);
     }
 
-    /** Who is looking: a groomer sees their own column. */
-    record Me(Long id, Profile profile) {
+    /** Who is looking, and in which language: a groomer sees their own column. */
+    record Me(Long id, Profile profile, String language) {
     }
 
     /** Veterinarians, then groomers, ...; within a profile, by name. */
-    static Comparator<UserRow> byProfileAndName(Locale locale) {
-        var collator = Collator.getInstance(locale);
-        collator.setStrength(Collator.PRIMARY);
+    static Comparator<UserRow> byProfileAndName(String language) {
+        var collator = Collation.of(language);
         return Comparator.comparing((UserRow user) -> PROFILE_ORDER.getOrDefault(user.profile(), 9))
                 .thenComparing(UserRow::name, collator);
     }
@@ -280,16 +278,16 @@ final class ScheduleBoard {
                         : busy.contains(user.id()) || STAFF.contains(user.profile()) && user.unitIds()
                                 .size() == 1 && user.unitIds()
                                         .get(0) == query.unitId())
-                .sorted(byProfileAndName(Locale.forLanguageTag("pt-BR")))
+                .sorted(byProfileAndName(me.language()))
                 .toList();
     }
 
     /** The professional filter's options: who works at the unit. */
-    static List<ProfessionalOption> professionalsOf(List<UserRow> users, long unitId) {
+    static List<ProfessionalOption> professionalsOf(List<UserRow> users, long unitId, String language) {
         return users.stream()
                 .filter(user -> STAFF.contains(user.profile()) && user.unitIds()
                         .contains(unitId))
-                .sorted(byProfileAndName(Locale.forLanguageTag("pt-BR")))
+                .sorted(byProfileAndName(language))
                 .map(user -> new ProfessionalOption(user.id(), user.name(), user.profile()))
                 .toList();
     }

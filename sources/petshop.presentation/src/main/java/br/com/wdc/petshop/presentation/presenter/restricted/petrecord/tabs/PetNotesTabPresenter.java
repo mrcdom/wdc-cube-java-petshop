@@ -19,6 +19,7 @@ import br.com.wdc.petshop.api.pet.PetStructs.PetRow;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
+import br.com.wdc.petshop.presentation.TypedText;
 import br.com.wdc.petshop.presentation.component.picture.ChosenFiles;
 import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.PetRecordPresenter;
 import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.PetRecordTab;
@@ -193,10 +194,6 @@ public class PetNotesTabPresenter extends ChildPresenter<PetshopApplication, Pet
 
     /** The draft as it came with the save's event (a field read only then), at most {@link #MAX_DRAFT} letters. */
     private String draft() {
-        var text = this.scope.draft.get();
-        if (text == null) {
-            return "";
-        }
-        return text.length() > MAX_DRAFT ? text.substring(0, MAX_DRAFT) : text;
+        return TypedText.cut(this.scope.draft.get(), MAX_DRAFT);
     }
 }

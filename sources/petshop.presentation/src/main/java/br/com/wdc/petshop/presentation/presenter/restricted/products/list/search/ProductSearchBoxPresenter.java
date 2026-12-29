@@ -9,6 +9,7 @@ import br.com.wdc.petshop.api.catalog.CatalogStructs.StockFilter;
 import br.com.wdc.petshop.api.catalog.ProductSuggest;
 import br.com.wdc.petshop.api.catalog.ProductSuggest.SuggestionKind;
 import br.com.wdc.petshop.presentation.PetshopApplication;
+import br.com.wdc.petshop.presentation.TypedText;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.ProductsKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.list.search.ProductSearchBoxScope.Suggestion;
 
@@ -61,7 +62,7 @@ public class ProductSearchBoxPresenter
     }
 
     private void onSuggest(String typed) {
-        var text = ProductsKeys.textOf(typed, ProductsKeys.MAX_SEARCH);
+        var text = TypedText.search(typed);
         if (text == null || text.length() < MIN_LENGTH) {
             close();
             return;
@@ -85,7 +86,7 @@ public class ProductSearchBoxPresenter
     /** Enter, the button: the words typed (none: no search). */
     private void onSearch(String typed) throws Exception {
         close();
-        this.onApply.apply(ProductsKeys.textOf(typed, ProductsKeys.MAX_SEARCH), null, null);
+        this.onApply.apply(TypedText.search(typed), null, null);
     }
 
     private void onPick(String id) throws Exception {
@@ -98,7 +99,7 @@ public class ProductSearchBoxPresenter
         if (chosen == null) {
             return;
         }
-        var value = ProductsKeys.textOf(chosen.value, ProductsKeys.MAX_EXACT);
+        var value = TypedText.trimmed(chosen.value, ProductsKeys.MAX_EXACT);
         this.scope.search.set(value);
         if (chosen.kind == SuggestionKind.SKU) {
             this.onApply.apply(null, null, value);

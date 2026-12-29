@@ -1,10 +1,12 @@
 package br.com.wdc.petshop.persistence.repository;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiFunction;
 
 import org.jooq.DSLContext;
 import org.jooq.Field;
+import org.jooq.Query;
 import org.jooq.Record;
 import org.jooq.Select;
 import org.jooq.Table;
@@ -37,13 +39,14 @@ final class OwnedChildren<R extends Record> {
     }
 
     /**
-     * Inserts {@code items} of {@code parentId}, in their order: {@code row} gives each one's other columns. Nothing for
-     * none.
+     * Inserts {@code items} of {@code parentId}, in their order, in one batch: {@code row} gives each one's other
+     * columns. Nothing for none.
      */
     <T> void insert(DSLContext dsl, long parentId, List<T> items, BiFunction<T, Integer, java.util.Map<Field<?>, Object>> row) {
         if (items == null || items.isEmpty()) {
             return;
         }
+        var inserts = new ArrayList<Query>(items.size());
         var position = 0;
         for (var item : items) {
             position++;
@@ -52,9 +55,11 @@ final class OwnedChildren<R extends Record> {
             if (this.position != null) {
                 step = step.set(this.position, position);
             }
-            step.set(row.apply(item, position))
-                    .execute();
+            inserts.add(step.set(row.apply(item, position)));
         }
+        // one round trip for the list
+        dsl.batch(inserts)
+                .execute();
     }
 
     /** Replaces the list of {@code parentId} with {@code items}. */

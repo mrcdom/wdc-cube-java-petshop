@@ -1,6 +1,7 @@
 package br.com.wdc.petshop.api.impl.catalog;
 
 import br.com.wdc.framework.domain.projection.ProjectionValues;
+import br.com.wdc.petshop.api.impl.Blocks;
 import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.product.Product;
 import br.com.wdc.petshop.domain.product.ProductRepository;
@@ -40,8 +41,9 @@ final class AuxProductRegistration {
                         .withSku(""),
                 new Product().withId(ProjectionValues.INSTANCE.i64)
                         .withSku(ProjectionValues.INSTANCE.str));
-        for (var unit : UnitRepository.BEAN.get()
-                .fetch(new UnitCriteria().withProjection(new Unit().withId(ProjectionValues.INSTANCE.i64)), 0, 1000)) {
+        var units = new UnitCriteria().withProjection(new Unit().withId(ProjectionValues.INSTANCE.i64));
+        for (var unit : Blocks.all((offset, limit) -> UnitRepository.BEAN.get()
+                .fetch(units, offset, limit))) {
             this.levels.insert(new StockLevel().withProduct(new Product().withId(id))
                     .withUnit(new Unit().withId(unit.id()))
                     .withQuantity(0)

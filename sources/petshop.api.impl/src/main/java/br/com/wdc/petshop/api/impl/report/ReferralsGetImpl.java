@@ -46,15 +46,12 @@ public final class ReferralsGetImpl implements ApiImpl<ReferralsGet, ReferralGra
         });
         var named = new HashMap<Long, Customer>();
         var all = new ArrayList<>(ids);
-        for (var offset = 0; offset < all.size(); offset += Blocks.SIZE) {
-            customers.fetch(new CustomerCriteria().customerId()
-                    .in(all.subList(offset, Math.min(all.size(), offset + Blocks.SIZE)))
-                    .withProjection(new Customer().withId(pv.i64)
-                            .withName(pv.str)
-                            .withUnit(new Unit().withId(pv.i64))),
-                    0, Blocks.SIZE)
-                    .forEach(customer -> named.put(customer.id(), customer));
-        }
+        Blocks.ofKeys(all, block -> customers.fetch(new CustomerCriteria().customerId()
+                .in(block)
+                .withProjection(new Customer().withId(pv.i64)
+                        .withName(pv.str)
+                        .withUnit(new Unit().withId(pv.i64))), 0, Blocks.SIZE))
+                .forEach(customer -> named.put(customer.id(), customer));
         var referrals = new HashMap<Long, Long>();
         links.forEach(link -> referrals.merge(link.source(), 1L, Long::sum));
         List<ReferralNode> nodes = all.stream()

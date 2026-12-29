@@ -1,6 +1,7 @@
 package br.com.wdc.petshop.api.impl.pet;
 
 import br.com.wdc.framework.domain.projection.ProjectionValues;
+import br.com.wdc.petshop.api.impl.Blocks;
 import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.medicalnote.MedicalNoteCriteria;
 import br.com.wdc.petshop.domain.medicalnote.MedicalNoteRepository;
@@ -37,12 +38,12 @@ public final class AuxPetRemoval {
         var pv = ProjectionValues.INSTANCE;
         var parents = new Pet().withFather(new Pet().withId(pv.i64))
                 .withMother(new Pet().withId(pv.i64));
-        var children = this.pets.fetch(new PetCriteria().withAnyOf(new PetCriteria().withFatherId(petId),
-                new PetCriteria().withMotherId(petId))
+        var offspring = new PetCriteria().withAnyOf(new PetCriteria().withFatherId(petId), new PetCriteria()
+                .withMotherId(petId))
                 .withProjection(new Pet().withId(pv.i64)
                         .withFather(new Pet().withId(pv.i64))
-                        .withMother(new Pet().withId(pv.i64))),
-                0, 1000);
+                        .withMother(new Pet().withId(pv.i64)));
+        var children = Blocks.all((offset, limit) -> this.pets.fetch(offspring, offset, limit));
         for (var child : children) {
             var unlinked = new Pet().withId(child.id())
                     .withFather(isParent(child.father(), petId) ? null : child.father())

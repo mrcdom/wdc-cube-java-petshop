@@ -15,6 +15,7 @@ import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.i18n.TypedNumbers;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
+import br.com.wdc.petshop.presentation.TypedText;
 import br.com.wdc.petshop.presentation.presenter.restricted.cash.CashKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.cash.CashPresenter;
 import br.com.wdc.petshop.presentation.presenter.restricted.cash.TodaysRegister;
@@ -93,8 +94,9 @@ public class CashWithdrawalPresenter extends AbstractCubePresenter<PetshopApplic
     }
 
     private void onNote(String typed) {
-        if (typed != null && typed.length() > MAX_NOTE) {
-            this.scope.note.set(typed.substring(0, MAX_NOTE));
+        var kept = TypedText.cut(typed, MAX_NOTE);
+        if (typed != null && !kept.equals(typed)) {
+            this.scope.note.set(kept);
         }
     }
 

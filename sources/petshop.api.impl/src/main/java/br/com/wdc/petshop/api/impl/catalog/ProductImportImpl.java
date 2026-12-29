@@ -19,6 +19,7 @@ import br.com.wdc.petshop.api.catalog.ProductImport;
 import br.com.wdc.petshop.api.catalog.ProductImport.ImportError;
 import br.com.wdc.petshop.api.catalog.ProductImport.ImportProgress;
 import br.com.wdc.petshop.api.catalog.ProductImport.ImportResult;
+import br.com.wdc.petshop.api.impl.Blocks;
 import br.com.wdc.petshop.api.impl.Pace;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
 import br.com.wdc.petshop.api.impl.catalog.AuxProductFieldsReader.Fields;
@@ -76,11 +77,9 @@ public final class ProductImportImpl implements ApiImpl<ProductImport, ImportRes
         var products = ProductRepository.BEAN.get()
                 .with(ambient);
         var bySku = new HashMap<String, Product>();
-        var total = products.count(new ProductCriteria());
-        for (var offset = 0; offset < total; offset += 1000) {
-            products.fetch(new ProductCriteria().withProjection(AuxProductRows.recordProjection()), offset, 1000)
-                    .forEach(product -> bySku.put(product.sku(), product));
-        }
+        Blocks.all((offset, limit) -> products.fetch(new ProductCriteria().withProjection(AuxProductRows
+                .recordProjection()), offset, limit))
+                .forEach(product -> bySku.put(product.sku(), product));
         var language = PetshopMessages.language(context.language());
         var progress = context.progress(action);
         var rows = records.size() - 1;

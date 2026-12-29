@@ -128,8 +128,7 @@ public class CampaignEditorPresenter extends AbstractCubePresenter<PetshopApplic
         var s = this.scope;
         s.subject.set("");
         s.html.set(Messages.campaignsEditorNewHtml()
-                .in(br.com.wdc.petshop.i18n.PetshopMessages.language(this.app.clientLocale()
-                        .language())));
+                .in(this.app.language()));
         s.status.set(CampaignStatus.DRAFT);
         s.banner.set(null);
         this.bannerId = null;

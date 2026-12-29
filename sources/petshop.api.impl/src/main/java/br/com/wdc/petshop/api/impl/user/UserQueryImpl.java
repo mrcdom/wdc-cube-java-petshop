@@ -1,9 +1,7 @@
 package br.com.wdc.petshop.api.impl.user;
 
-import java.text.Collator;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
@@ -18,6 +16,7 @@ import br.com.wdc.petshop.domain.unit.UnitCriteria;
 import br.com.wdc.petshop.domain.user.User;
 import br.com.wdc.petshop.domain.user.UserCriteria;
 import br.com.wdc.petshop.domain.user.UserRepository;
+import br.com.wdc.petshop.i18n.Collation;
 
 /** The users of the staff, by name, for any member of it (the sellers of the sales' filter). */
 public final class UserQueryImpl implements ApiImpl<UserQuery, List<UserRow>> {
@@ -29,8 +28,7 @@ public final class UserQueryImpl implements ApiImpl<UserQuery, List<UserRow>> {
     public List<UserRow> run(UserQuery action, ApiContext context) {
         context.requireUser();
         var pv = ProjectionValues.INSTANCE;
-        var collator = Collator.getInstance(Locale.forLanguageTag(context.language()));
-        collator.setStrength(Collator.PRIMARY);
+        var collator = Collation.of(context.language());
         return UserRepository.BEAN.get()
                 .fetch(new UserCriteria().withProjection(new User().withId(pv.i64)
                         .withLogin(pv.str)

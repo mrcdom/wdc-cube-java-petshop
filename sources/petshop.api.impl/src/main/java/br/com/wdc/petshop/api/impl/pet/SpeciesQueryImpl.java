@@ -1,9 +1,7 @@
 package br.com.wdc.petshop.api.impl.pet;
 
-import java.text.Collator;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
@@ -18,6 +16,7 @@ import br.com.wdc.petshop.domain.pet.PetRepository;
 import br.com.wdc.petshop.domain.species.Species;
 import br.com.wdc.petshop.domain.species.SpeciesCriteria;
 import br.com.wdc.petshop.domain.species.SpeciesRepository;
+import br.com.wdc.petshop.i18n.Collation;
 
 /** The species, by name in the request's language, with their breed and pet counts. */
 public final class SpeciesQueryImpl implements ApiImpl<SpeciesQuery, List<SpeciesRow>> {
@@ -31,8 +30,7 @@ public final class SpeciesQueryImpl implements ApiImpl<SpeciesQuery, List<Specie
         var pets = PetRepository.BEAN.get()
                 .with(ambient);
         var pv = ProjectionValues.INSTANCE;
-        var collator = Collator.getInstance(Locale.forLanguageTag(context.language()));
-        collator.setStrength(Collator.PRIMARY);
+        var collator = Collation.of(context.language());
         return SpeciesRepository.BEAN.get()
                 .with(ambient)
                 .fetch(new SpeciesCriteria().withProjection(new Species().withId(pv.str)

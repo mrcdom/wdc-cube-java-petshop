@@ -53,7 +53,7 @@ final class AuxUserFieldsReader {
         var login = fields.login() == null ? ""
                 : fields.login()
                         .strip()
-                        .toLowerCase();
+                        .toLowerCase(java.util.Locale.ROOT);
         if (!LOGIN.matcher(login)
                 .matches()) {
             throw new ApiException(UserStructs.Error.INVALID_LOGIN);

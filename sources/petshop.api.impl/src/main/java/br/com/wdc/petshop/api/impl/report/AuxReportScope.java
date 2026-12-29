@@ -73,15 +73,11 @@ record AuxReportScope(List<Long> units, LocalDate from, LocalDate to, PetshopAmb
         var pv = ProjectionValues.INSTANCE;
         var products = ProductRepository.BEAN.get()
                 .with(this.ambient);
-        for (var offset = 0; offset < ids.size(); offset += Blocks.SIZE) {
-            var block = ids.subList(offset, Math.min(ids.size(), offset + Blocks.SIZE));
-            products.fetch(new ProductCriteria().productId()
-                    .in(block)
-                    .withProjection(new Product().withId(pv.i64)
-                            .withName(pv.str)),
-                    0, Blocks.SIZE)
-                    .forEach(product -> names.put(product.id(), product.name() == null ? "" : product.name()));
-        }
+        Blocks.ofKeys(ids, block -> products.fetch(new ProductCriteria().productId()
+                .in(block)
+                .withProjection(new Product().withId(pv.i64)
+                        .withName(pv.str)), 0, Blocks.SIZE))
+                .forEach(product -> names.put(product.id(), product.name() == null ? "" : product.name()));
         return names;
     }
 
