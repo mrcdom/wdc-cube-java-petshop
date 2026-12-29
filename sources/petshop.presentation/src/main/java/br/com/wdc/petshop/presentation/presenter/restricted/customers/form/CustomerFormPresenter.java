@@ -136,7 +136,7 @@ public class CustomerFormPresenter
     /** What to save. */
     public CustomerFields read() {
         var s = this.scope;
-        var address = this.address.read();
+        var typedAddress = this.address.read();
         var phones = new ArrayList<String>();
         for (var phone : List.of(s.phone.get(), s.phone2.get())) {
             if (!phone.isEmpty()) {
@@ -147,7 +147,7 @@ public class CustomerFormPresenter
                 .trim(), s.cpf.get(), List.copyOf(phones),
                 s.email.get()
                         .trim(),
-                address.cep(), address.address(), this.referredBy, s.marketing.get(), s.unitId.get());
+                typedAddress.cep(), typedAddress.address(), this.referredBy, s.marketing.get(), s.unitId.get());
     }
 
     /**

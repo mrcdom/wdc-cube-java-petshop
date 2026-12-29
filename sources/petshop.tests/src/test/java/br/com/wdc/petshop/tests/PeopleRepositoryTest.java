@@ -239,7 +239,9 @@ public class PeopleRepositoryTest {
             assertEquals(1, repo.delete(new CustomerCriteria().withCustomerId(customer.id())));
             assertNull(repo.fetchById(customer.id(), null));
         });
-        assertThrows(InvalidRequestException.class, () -> customers(Language.EN_US).delete(new CustomerCriteria()));
+        var customers = customers(Language.EN_US);
+        var everyone = new CustomerCriteria();
+        assertThrows(InvalidRequestException.class, () -> customers.delete(everyone));
     }
 
     @Test
@@ -249,7 +251,8 @@ public class PeopleRepositoryTest {
                         .withCustomer(new Customer().withId(PV.i64)
                                 .withPets(PV.singletonList(new Pet().withId(PV.i64), null))),
                         null));
-        assertThrows(InvalidRequestException.class, () -> customers(Language.EN_US).fetchById(1L, projection));
+        var inEnglish = customers(Language.EN_US);
+        assertThrows(InvalidRequestException.class, () -> inEnglish.fetchById(1L, projection));
     }
 
     // :: Pets

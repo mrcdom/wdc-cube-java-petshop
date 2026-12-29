@@ -275,8 +275,8 @@ public class PetActionsTest {
         for (var each : cases) {
             assertFails(each.error(), () -> actions.run(new PetCreate().withFields(each.fields())));
         }
-        var parent = assertThrows(ApiException.class, () -> actions.run(new PetCreate().withFields(with(base,
-                "motherId", cat.id()))));
+        var ofACat = new PetCreate().withFields(with(base, "motherId", cat.id()));
+        var parent = assertThrows(ApiException.class, () -> actions.run(ofACat));
         assertEquals("mother", parent.params()
                 .get("parent"));
         assertEquals("F", parent.params()
@@ -393,8 +393,9 @@ public class PetActionsTest {
                 .intValue());
         assertFails(FileStructs.Error.BAD_TYPE, () -> actions.run(new FileCreate().withFiles(List.of(new NewFile(
                 "virus.exe", "application/x-msdownload", PNG)))));
-        var big = assertThrows(ApiException.class, () -> actions.run(new FileCreate().withFiles(List.of(new NewFile(
-                "grande.pdf", "application/pdf", new byte[FileStructs.MAX_BYTES + 1])))));
+        var tooBig = new FileCreate().withFiles(List.of(new NewFile("grande.pdf", "application/pdf",
+                new byte[FileStructs.MAX_BYTES + 1])));
+        var big = assertThrows(ApiException.class, () -> actions.run(tooBig));
         assertEquals(FileStructs.Error.TOO_LARGE.code(), big.code());
         assertEquals("grande.pdf", big.params()
                 .get("name"));

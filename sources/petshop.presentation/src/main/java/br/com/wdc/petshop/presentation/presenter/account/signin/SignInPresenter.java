@@ -108,12 +108,12 @@ public class SignInPresenter extends AbstractCubePresenter<PetshopApplication, S
         try {
             // the fields wait (busy) until the first screen opened, or the sign-in was undone; the sign-in leaves no
             // entry in the history: Back from the store does not come back to it
-            var next = this.next;
-            if (next != null) {
+            var opened = this.next;
+            if (opened != null) {
                 this.app.replaceHistoryEntry();
             }
             // a walk a presenter redirected answers false too: only when it left the sign-in nowhere, the store
-            if (next == null || !this.app.flip(next) && !isReleased()) {
+            if (opened == null || !this.app.flip(opened) && !isReleased()) {
                 new RestrictedKeys(this.app).flipReplacing();
             }
         } catch (RuntimeException failed) {

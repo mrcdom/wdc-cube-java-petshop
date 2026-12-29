@@ -172,8 +172,9 @@ public class ScheduleRepositoryTest {
 
     @Test
     public void aServiceAVisitUses_isNotDeleted_andANewOneIs() {
-        assertThrows(InvalidRequestException.class, () -> services(Language.EN_US).delete(new ServiceCriteria()
-                .withServiceId(1L)));
+        var services = services(Language.EN_US);
+        var booked = new ServiceCriteria().withServiceId(1L);
+        assertThrows(InvalidRequestException.class, () -> services.delete(booked));
         rolledBack(_ -> {
             var service = new Service().withCategory(ServiceCategory.BEAUTY_CARE)
                     .withName("Perfume")

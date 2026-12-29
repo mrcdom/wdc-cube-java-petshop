@@ -410,16 +410,16 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
                 .size()) {
             s.services.set(chosen);
         }
-        var teams = new LinkedHashSet<Profile>();
+        var chosenTeams = new LinkedHashSet<Profile>();
         for (var id : chosen) {
             this.services.stream()
                     .filter(service -> service.id()
                             .equals(id))
                     .findFirst()
                     .map(service -> this.teams.get(service.category()))
-                    .ifPresent(teams::add);
+                    .ifPresent(chosenTeams::add);
         }
-        s.mixedTeams.set(teams.size() > 1 ? List.copyOf(teams) : List.of());
+        s.mixedTeams.set(chosenTeams.size() > 1 ? List.copyOf(chosenTeams) : List.of());
     }
 
     /** Who has free times, the filter kept while they still have. */
@@ -513,11 +513,11 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
                 s.slotsLoading.set(true);
                 s.slotsNote.set(null);
                 var date = s.date.get();
-                var services = s.services.get();
+                var chosenServices = s.services.get();
                 this.slotsLoad.start(() -> new Slots(signature, this.app.actions()
                         .run(new FreeSlotQuery().withUnitId(unitId)
                                 .withDate(date.toString())
-                                .withServiceIds(services))
+                                .withServiceIds(chosenServices))
                         .slots()));
             }
         }
@@ -525,10 +525,10 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
 
     private void catalogLoaded(Catalog catalog) {
         this.services = catalog.services();
-        var teams = new LinkedHashMap<ServiceCategory, Profile>();
+        var byCategory = new LinkedHashMap<ServiceCategory, Profile>();
         catalog.categories()
-                .forEach(category -> teams.put(category.id(), category.handledBy()));
-        this.teams = Map.copyOf(teams);
+                .forEach(category -> byCategory.put(category.id(), category.handledBy()));
+        this.teams = Map.copyOf(byCategory);
         writeServices();
         writeReach(this.scope.step.get());
         ensureLoaded();

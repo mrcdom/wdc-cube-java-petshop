@@ -84,12 +84,12 @@ final class SeedSales {
         Sampler(SeedRng rng, double[] weights) {
             this.rng = rng;
             this.cumulative = new double[weights.length];
-            var total = 0.0;
+            var sum = 0.0;
             for (var i = 0; i < weights.length; i++) {
-                total += weights[i];
-                this.cumulative[i] = total;
+                sum += weights[i];
+                this.cumulative[i] = sum;
             }
-            this.total = total;
+            this.total = sum;
         }
 
         int next() {

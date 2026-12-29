@@ -323,18 +323,18 @@ public class SchedulePresenter extends AbstractCubePresenter<PetshopApplication,
         }
         this.requested = query;
         this.scope.loading.set(true);
-        var users = this.users;
-        var categories = this.categories;
-        this.load.start(() -> fetch(query, users, categories));
+        var knownUsers = this.users;
+        var knownCategories = this.categories;
+        this.load.start(() -> fetch(query, knownUsers, knownCategories));
     }
 
     /** The visits, the reminders (still to confirm, today and tomorrow), the hours; the staff and kinds once. */
     private Fetched fetch(Query query, List<UserRow> knownUsers, List<CategoryRow> knownCategories) {
         var actions = this.app.actions();
-        var users = knownUsers != null ? knownUsers
+        var staff = knownUsers != null ? knownUsers
                 : actions.run(new UserQuery())
                         .users();
-        var categories = knownCategories != null ? knownCategories
+        var kinds = knownCategories != null ? knownCategories
                 : actions.run(new ServiceCategoryQuery())
                         .categories();
         var visits = actions.run(new VisitQuery().withUnitId(query.unitId())
@@ -359,7 +359,7 @@ public class SchedulePresenter extends AbstractCubePresenter<PetshopApplication,
                 .withTo(query.to()
                         .toString()))
                 .days();
-        return new Fetched(query, users, categories, visits, reminders, hours);
+        return new Fetched(query, staff, kinds, visits, reminders, hours);
     }
 
     private void loaded(Fetched fetched) {
@@ -388,8 +388,8 @@ public class SchedulePresenter extends AbstractCubePresenter<PetshopApplication,
 
     /** The grid with the data at hand. */
     private void show() {
-        var data = this.data;
-        if (data == null) {
+        var shown = this.data;
+        if (shown == null) {
             return;
         }
         var s = this.scope;
@@ -398,7 +398,7 @@ public class SchedulePresenter extends AbstractCubePresenter<PetshopApplication,
                 .language());
         var canMove = Boolean.TRUE.equals(s.canCreate.get());
         var pictures = this.app.pictures();
-        var board = ScheduleBoard.boardOf(data, s.view.get(), this.users, me, visit -> ScheduleBoard.cardOf(visit,
+        var board = ScheduleBoard.boardOf(shown, s.view.get(), this.users, me, visit -> ScheduleBoard.cardOf(visit,
                 pictures.pet(visit.petId(), null, null), canMove));
         s.dayStart.set(board.dayStart());
         s.dayEnd.set(board.dayEnd());
@@ -407,7 +407,7 @@ public class SchedulePresenter extends AbstractCubePresenter<PetshopApplication,
         s.columns.set(board.columns());
         s.lodging.set(board.lodging());
         s.reminders.set(board.reminders());
-        s.professionals.set(ScheduleBoard.professionalsOf(this.users, data.query()
+        s.professionals.set(ScheduleBoard.professionalsOf(this.users, shown.query()
                 .unitId(), this.app.language()));
         s.kinds.set(ScheduleBoard.kindsOf(this.categories));
     }

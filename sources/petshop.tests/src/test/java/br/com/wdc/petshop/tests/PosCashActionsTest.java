@@ -265,9 +265,9 @@ public class PosCashActionsTest {
 
         // a draft left on the day: the closing asks to be forced
         var left = draft(cashier, UNIT, null);
-        var failure = assertThrows(ApiException.class, () -> cashier.run(new CashRegisterClose().withRegisterId(
-                registerId)
-                .withClosing(new Closing(1_000, null))));
+        var close = new CashRegisterClose().withRegisterId(registerId)
+                .withClosing(new Closing(1_000, null));
+        var failure = assertThrows(ApiException.class, () -> cashier.run(close));
         assertEquals(CashStructs.Error.DRAFT_SALES.code(), failure.code());
         assertEquals("1", failure.params()
                 .get("count"));
@@ -392,8 +392,8 @@ public class PosCashActionsTest {
         // not enough stock
         if (stock < 999) {
             items(ana, saleId, new SaleItemInput(SaleItemKind.PRODUCT, product.id(), stock + 1, null, null));
-            var short_ = assertThrows(ApiException.class, () -> pay(ana, saleId, new Payment(PaymentMethod.PIX, (stock + 1)
-                    * product.price(), 1)));
+            var moreThanStock = new Payment(PaymentMethod.PIX, (stock + 1) * product.price(), 1);
+            var short_ = assertThrows(ApiException.class, () -> pay(ana, saleId, moreThanStock));
             assertEquals(SaleStructs.Error.STOCK_SHORT.code(), short_.code());
             assertEquals(String.valueOf(stock), short_.params()
                     .get("quantity"));

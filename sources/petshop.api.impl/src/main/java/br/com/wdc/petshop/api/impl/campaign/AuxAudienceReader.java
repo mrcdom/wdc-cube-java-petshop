@@ -26,15 +26,15 @@ final class AuxAudienceReader {
         if (sent == null) {
             return CampaignAudience.EVERYONE;
         }
-        var species = sent.speciesId();
-        if (species != null && this.species.fetchById(species, new Species().withId(ProjectionValues.INSTANCE.str)) == null) {
+        var speciesId = sent.speciesId();
+        if (speciesId != null && this.species.fetchById(speciesId, new Species().withId(ProjectionValues.INSTANCE.str)) == null) {
             throw new ApiException(CampaignStructs.Error.INVALID_AUDIENCE);
         }
         var unitId = sent.unitId();
         if (unitId != null && this.units.fetchById(unitId, new Unit().withId(ProjectionValues.INSTANCE.i64)) == null) {
             throw new ApiException(CampaignStructs.Error.INVALID_AUDIENCE);
         }
-        return new CampaignAudience(species, unitId, Boolean.TRUE.equals(sent.marketing()), Codes.as(
+        return new CampaignAudience(speciesId, unitId, Boolean.TRUE.equals(sent.marketing()), Codes.as(
                 CustomerSituation.class, sent.situation()));
     }
 }

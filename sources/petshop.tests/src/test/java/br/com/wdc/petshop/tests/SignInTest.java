@@ -80,8 +80,9 @@ public class SignInTest {
     @Test
     public void withoutASession_theProfileIsRefused() {
         var session = server.clientSession();
-        var refused = assertThrows(ApiException.class, () -> session.actions()
-                .run(new ProfileQuery()));
+        var actions = session.actions();
+        var profile = new ProfileQuery();
+        var refused = assertThrows(ApiException.class, () -> actions.run(profile));
         assertTrue(refused.is(Api.Error.SESSION_EXPIRED));
     }
 }

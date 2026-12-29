@@ -324,8 +324,9 @@ public class SalesRepositoryTest {
 
     @Test
     public void aRegistersMovements_growByPosition_andARegisterWithSales_isNotDeleted() {
-        assertThrows(InvalidRequestException.class, () -> registers(Language.EN_US).delete(new CashRegisterCriteria()
-                .withCashId(1L)));
+        var registers = registers(Language.EN_US);
+        var withSales = new CashRegisterCriteria().withCashId(1L);
+        assertThrows(InvalidRequestException.class, () -> registers.delete(withSales));
         rolledBack(_ -> {
             var repo = registers(Language.IT_IT);
             var register = new CashRegister().withUnit(new Unit().withId(1L))

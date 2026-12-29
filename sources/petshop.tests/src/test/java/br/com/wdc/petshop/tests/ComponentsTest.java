@@ -377,8 +377,9 @@ public class ComponentsTest {
 
     @Test
     public void aCepOutsideTheRanges_isNotFound() {
-        var failure = assertThrows(ApiException.class, () -> this.app.actions()
-                .run(new CepGet().withCep("99999999")));
+        var actions = this.app.actions();
+        var unknown = new CepGet().withCep("99999999");
+        var failure = assertThrows(ApiException.class, () -> actions.run(unknown));
         assertEquals(CustomerStructs.Error.CEP_NOT_FOUND.code(), failure.code());
         var found = this.app.actions()
                 .run(new CepGet().withCep("13010-000"))
@@ -410,7 +411,8 @@ public class ComponentsTest {
         assertTrue(ofUnit.items()
                 .stream()
                 .allMatch(row -> row.unitId() == 3L));
-        var tooMany = assertThrows(ApiException.class, () -> actions.run(new ProductQuery().withSize(500)));
+        var pastTheCap = new ProductQuery().withSize(500);
+        var tooMany = assertThrows(ApiException.class, () -> actions.run(pastTheCap));
         assertEquals(Api.Error.INVALID_INPUT.code(), tooMany.code());
     }
 

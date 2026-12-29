@@ -47,11 +47,11 @@ class BasketTabPresenter extends ReportTabPresenter<BasketReportScope, BasketGra
 
     @Override
     protected ThrowingSupplier<BasketGraph> fetch(TabContext context) {
-        var product = this.product;
+        var askedProduct = this.product;
         return () -> this.app.actions()
                 .run(new BasketGet().withUnitId(context.unitId())
                         .withPeriod(context.period().report())
-                        .withProductId(product))
+                        .withProductId(askedProduct))
                 .graph();
     }
 

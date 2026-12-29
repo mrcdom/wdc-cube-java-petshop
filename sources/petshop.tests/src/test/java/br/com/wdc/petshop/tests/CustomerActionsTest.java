@@ -254,10 +254,13 @@ public class CustomerActionsTest {
                 .of("11912345678"), "", "", "", 999_999L, false, null)));
         assertFails(CustomerStructs.Error.UNIT_MISSING, create.apply(new CustomerFields("Nova Tutora", cpf, List.of(
                 "11912345678"), "", "", "", null, false, 99L)));
-        var updateSelf = assertThrows(ApiException.class, () -> actions.run(new CustomerUpdate().withCustomerId(1L)
-                .withFields(new CustomerFields("Tutora", actions.run(new CustomerGet().withCustomerId(1L))
-                        .customer()
-                        .cpf(), List.of("11912345678"), "", "", "", 1L, false, null))));
+        // the customer's own CPF read first: only the update is expected to fail
+        var ownCpf = actions.run(new CustomerGet().withCustomerId(1L))
+                .customer()
+                .cpf();
+        var referredBySelf = new CustomerUpdate().withCustomerId(1L)
+                .withFields(new CustomerFields("Tutora", ownCpf, List.of("11912345678"), "", "", "", 1L, false, null));
+        var updateSelf = assertThrows(ApiException.class, () -> actions.run(referredBySelf));
         assertEquals("not their own referrer", CustomerStructs.Error.REFERRER_MISSING.code(), updateSelf.code());
     }
 

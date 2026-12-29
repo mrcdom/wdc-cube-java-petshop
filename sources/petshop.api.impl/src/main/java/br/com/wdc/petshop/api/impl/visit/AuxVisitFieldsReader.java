@@ -92,22 +92,22 @@ final class AuxVisitFieldsReader {
                 .in(new LinkedHashSet<>(ids))
                 .withProjection(this.services.newProjection()), 0, Blocks.SIZE)
                 .forEach(service -> byId.put(service.id(), service));
-        var services = new ArrayList<Service>();
+        var inOrder = new ArrayList<Service>();
         for (var id : ids) {
             var service = byId.get(id);
             if (service == null) {
                 throw new ApiException(VisitStructs.Error.SERVICE_MISSING);
             }
-            services.add(service);
+            inOrder.add(service);
         }
-        var team = services.get(0)
+        var team = inOrder.get(0)
                 .category()
                 .handledBy();
-        if (services.stream()
+        if (inOrder.stream()
                 .anyMatch(service -> service.category()
                         .handledBy() != team)) {
             throw new ApiException(VisitStructs.Error.MIXED_PROFESSIONALS);
         }
-        return services;
+        return inOrder;
     }
 }

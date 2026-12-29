@@ -47,15 +47,15 @@ final class OwnedChildren<R extends Record> {
             return;
         }
         var inserts = new ArrayList<Query>(items.size());
-        var position = 0;
+        var order = 0;
         for (var item : items) {
-            position++;
+            order++;
             var step = dsl.insertInto(this.table)
                     .set(this.parent, parentId);
             if (this.position != null) {
-                step = step.set(this.position, position);
+                step = step.set(this.position, order);
             }
-            inserts.add(step.set(row.apply(item, position)));
+            inserts.add(step.set(row.apply(item, order)));
         }
         // one round trip for the list
         dsl.batch(inserts)

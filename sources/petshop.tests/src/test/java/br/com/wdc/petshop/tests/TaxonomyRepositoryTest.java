@@ -198,8 +198,12 @@ public class TaxonomyRepositoryTest {
 
     @Test
     public void aDelete_namesItsRecordByKey() {
-        assertThrows(InvalidRequestException.class, () -> species(EN).delete(new SpeciesCriteria().withName("Dog")));
-        assertThrows(InvalidRequestException.class, () -> breeds(EN).delete(new BreedCriteria().withSpeciesId("dog")));
+        var species = species(EN);
+        var dogs = new SpeciesCriteria().withName("Dog");
+        assertThrows(InvalidRequestException.class, () -> species.delete(dogs));
+        var breeds = breeds(EN);
+        var ofDogs = new BreedCriteria().withSpeciesId("dog");
+        assertThrows(InvalidRequestException.class, () -> breeds.delete(ofDogs));
         rolledBack(_ -> {
             var unused = new Breed().withSpecies(new Species().withId("fish"))
                     .withGroup("Other")

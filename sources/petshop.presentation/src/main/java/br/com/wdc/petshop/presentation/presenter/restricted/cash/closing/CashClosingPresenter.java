@@ -206,15 +206,15 @@ public class CashClosingPresenter extends AbstractCubePresenter<PetshopApplicati
             enable();
             return;
         }
-        var register = this.register;
-        s.opening.set(register.opening());
-        s.cashSales.set(register.cashSales());
-        s.topUps.set(CashPresenter.totalOf(register, CashMovementKind.TOP_UP));
-        s.withdrawals.set(CashPresenter.totalOf(register, CashMovementKind.WITHDRAWAL));
-        s.expected.set(register.expected());
-        s.methods.set(CashPresenter.methodsOf(register));
+        var today = this.register;
+        s.opening.set(today.opening());
+        s.cashSales.set(today.cashSales());
+        s.topUps.set(CashPresenter.totalOf(today, CashMovementKind.TOP_UP));
+        s.withdrawals.set(CashPresenter.totalOf(today, CashMovementKind.WITHDRAWAL));
+        s.expected.set(today.expected());
+        s.methods.set(CashPresenter.methodsOf(today));
         showCounts(restored(this.app.clientSessionStore()
-                .get(keyOf(register.id()))));
+                .get(keyOf(today.id()))));
     }
 
     private void loadFailed(Exception caught) {

@@ -58,15 +58,15 @@ public class PetPhotosTabPresenter extends ChildPresenter<PetshopApplication, Pe
     }
 
     private void onUpload(List<ChosenFile> files) {
-        var pet = this.pet;
-        if (pet == null || !Boolean.TRUE.equals(this.scope.canUpload.get()) || files == null || files.isEmpty()) {
+        var shown = this.pet;
+        if (shown == null || !Boolean.TRUE.equals(this.scope.canUpload.get()) || files == null || files.isEmpty()) {
             return;
         }
         this.scope.error.clear();
         this.scope.uploading.set(true);
         var chosen = ChosenFiles.ask(this.app, files);
         var actions = this.app.actions();
-        var petId = pet.id();
+        var petId = shown.id();
         this.upload.start(() -> actions.run(new PetPhotoCreate().withPetId(petId)
                 .withFiles(chosen.read()))
                 .pet());
@@ -88,24 +88,24 @@ public class PetPhotosTabPresenter extends ChildPresenter<PetshopApplication, Pe
     }
 
     private void onMain(Long fileId) {
-        var pet = this.pet;
-        if (pet == null || fileId == null || Objects.equals(fileId, pet.mainPhotoId())) {
+        var shown = this.pet;
+        if (shown == null || fileId == null || Objects.equals(fileId, shown.mainPhotoId())) {
             return;
         }
-        save(photoIdsOf(pet), fileId);
+        save(photoIdsOf(shown), fileId);
     }
 
     /** The main one removed, the first left takes its place. */
     private void onRemove(Long fileId) {
-        var pet = this.pet;
-        if (pet == null || fileId == null) {
+        var shown = this.pet;
+        if (shown == null || fileId == null) {
             return;
         }
-        var left = photoIdsOf(pet).stream()
+        var left = photoIdsOf(shown).stream()
                 .filter(id -> !id.equals(fileId))
                 .toList();
-        var main = Objects.equals(pet.mainPhotoId(), fileId) ? left.isEmpty() ? null : left.get(0)
-                : pet.mainPhotoId();
+        var main = Objects.equals(shown.mainPhotoId(), fileId) ? left.isEmpty() ? null : left.get(0)
+                : shown.mainPhotoId();
         save(left, main);
     }
 

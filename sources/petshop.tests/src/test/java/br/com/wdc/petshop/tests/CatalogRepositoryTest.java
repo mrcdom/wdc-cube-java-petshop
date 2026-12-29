@@ -150,8 +150,9 @@ public class CatalogRepositoryTest {
 
     @Test
     public void aCategoryWithProducts_isNotDeleted() {
-        assertThrows(InvalidRequestException.class, () -> categories(Language.EN_US).delete(new CategoryCriteria()
-                .withCategoryId(3L)));
+        var categories = categories(Language.EN_US);
+        var withProducts = new CategoryCriteria().withCategoryId(3L);
+        assertThrows(InvalidRequestException.class, () -> categories.delete(withProducts));
     }
 
     // :: Suppliers
@@ -298,8 +299,9 @@ public class CatalogRepositoryTest {
 
     @Test
     public void aProductWithStock_isNotDeleted_andANewOneIs() {
-        assertThrows(InvalidRequestException.class, () -> products(in(Language.EN_US)).delete(new ProductCriteria()
-                .withProductId(1L)));
+        var products = products(in(Language.EN_US));
+        var sold = new ProductCriteria().withProductId(1L);
+        assertThrows(InvalidRequestException.class, () -> products.delete(sold));
         rolledBack(_ -> {
             var repo = products(in(Language.IT_IT));
             var product = new Product().withSku("PC-99999")
