@@ -14,7 +14,7 @@ public class ProductListKeys extends ProductsKeys {
 
     private static final class A {
         /** The list, which the import tells of a change. */
-        static final String LIST = PREFIX + "-list";
+        static final String OWNER = PREFIX + "-owner";
     }
 
     public ProductListKeys(PetshopApplication app) {
@@ -29,13 +29,13 @@ public class ProductListKeys extends ProductsKeys {
         super(app, intent, place);
     }
 
-    /** The list, while it is on the path. */
-    public ProductListPresenter list() {
-        return (ProductListPresenter) intent().getAttribute(A.LIST);
+    /** The list a dialog over it serves, while it is on the path: told when the products change. */
+    public ProductListPresenter owner() {
+        return (ProductListPresenter) intent().getAttribute(A.OWNER);
     }
 
-    public ProductListKeys withList(ProductListPresenter list) {
-        intent().setAttribute(A.LIST, list);
+    public ProductListKeys withOwner(ProductListPresenter owner) {
+        intent().setAttribute(A.OWNER, owner);
         return this;
     }
 }

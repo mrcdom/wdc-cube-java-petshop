@@ -121,7 +121,7 @@ public class ProductListPresenter extends AbstractCubePresenter<PetshopApplicati
         show(this.concept.where());
         keys.showInParent(this.scope);
         if (!deepest) {
-            keys.withList(this);
+            keys.withOwner(this);
         }
         if (initialization) {
             this.lookupsLoad.start(() -> this.concept.lookups());

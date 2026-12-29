@@ -61,7 +61,7 @@ public class ServiceNewPresenter extends AbstractCubePresenter<PetshopApplicatio
     @Override
     public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
         var keys = new ServiceNewKeys(this.app, intent);
-        this.owner = new ServicesKeys(this.app, intent).owner();
+        this.owner = keys.owner();
         if (initialization) {
             var known = this.owner == null ? List.<CategoryRow>of() : this.owner.categories();
             if (known.isEmpty()) {

@@ -41,7 +41,7 @@ public class ProductImportPresenter extends AbstractCubePresenter<PetshopApplica
     /** The modal layer, from the level above on each trip: the release takes the dialog away. */
     private ScopeSlot modalSlot;
 
-    private ProductListPresenter list;
+    private ProductListPresenter owner;
 
     private final Delivery.Reporting<ImportResult, ImportProgress> importing = this
             .<ImportResult>delivery(this::imported, this::importFailed)
@@ -60,7 +60,7 @@ public class ProductImportPresenter extends AbstractCubePresenter<PetshopApplica
     @Override
     public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
         var keys = new ProductImportKeys(this.app, intent);
-        this.list = new ProductListKeys(this.app, intent).list();
+        this.owner = keys.owner();
         this.modalSlot = keys.modalSlot();
         this.modalSlot.setScope(this.scope);
         return true;
@@ -167,8 +167,8 @@ public class ProductImportPresenter extends AbstractCubePresenter<PetshopApplica
         s.progress.set(100);
         s.phase.set(ImportPhase.DONE);
         // whoever changed the catalog tells the list
-        if (result.created() + result.updated() > 0 && this.list != null) {
-            this.list.refresh();
+        if (result.created() + result.updated() > 0 && this.owner != null) {
+            this.owner.refresh();
         }
     }
 
