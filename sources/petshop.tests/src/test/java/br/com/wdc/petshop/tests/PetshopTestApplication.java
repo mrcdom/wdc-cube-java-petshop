@@ -17,8 +17,8 @@ final class PetshopTestApplication extends PetshopApplication {
     PetshopTestApplication() {
         super(PetshopApiImpls::actionsThroughCodecs);
         this.useHost(this.host);
-        // the system's clock in the client's time zone, not the host's fixed one: the actions read the same, and the
-        // demonstration's data is anchored on the day the run made it, so "today" is one for the three
+        // the system's clock in the client's time zone, not the host's fixed one: the demonstration's data is anchored
+        // on the day the run made it (the actions run at this clock too, framework ADR 0128)
         this.setClock(null);
     }
 

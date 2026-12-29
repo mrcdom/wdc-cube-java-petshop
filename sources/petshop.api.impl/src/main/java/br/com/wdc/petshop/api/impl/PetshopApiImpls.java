@@ -1,5 +1,6 @@
 package br.com.wdc.petshop.api.impl;
 
+import java.time.Clock;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.IntSupplier;
@@ -93,24 +94,25 @@ public final class PetshopApiImpls {
 
     /**
      * The actions of a presentation in this process for the user of {@code session}: counted per
-     * {@code clientAddress} (the sign-in's limit) and read in {@code locale}, both asked at each call.
+     * {@code clientAddress} (the sign-in's limit), read in {@code locale} and run at the presentation's {@code clock}
+     * (framework ADR 0128), each asked at each call.
      */
     public static ActionRunner actions(ApiSession session, Supplier<String> clientAddress,
-            Supplier<ClientLocale> locale) {
-        return actions(session, clientAddress, locale, false);
+            Supplier<ClientLocale> locale, Supplier<Clock> clock) {
+        return actions(session, clientAddress, locale, clock, false);
     }
 
     /**
-     * As {@link #actions(ApiSession, Supplier, Supplier)}, the action and its answer going through the contract's
+     * As {@link #actions(ApiSession, Supplier, Supplier, Supplier)}, the action and its answer going through the contract's
      * codecs as over REST: a test runs in the process and still proves the contracts.
      */
     public static ActionRunner actionsThroughCodecs(ApiSession session, Supplier<String> clientAddress,
-            Supplier<ClientLocale> locale) {
-        return actions(session, clientAddress, locale, true);
+            Supplier<ClientLocale> locale, Supplier<Clock> clock) {
+        return actions(session, clientAddress, locale, clock, true);
     }
 
     private static ActionRunner actions(ApiSession session, Supplier<String> clientAddress,
-            Supplier<ClientLocale> locale, boolean throughCodecs) {
+            Supplier<ClientLocale> locale, Supplier<Clock> clock, boolean throughCodecs) {
         return new ActionRunner() {
             @Override
             public <O> O run(ApiAction<O> action) {
@@ -125,7 +127,8 @@ public final class PetshopApiImpls {
 
             private LocalActionRunner local() {
                 var registry = Objects.requireNonNull(REGISTRY.get(), "The pet shop's actions have not started");
-                return new LocalActionRunner(registry.invoker(), session, throughCodecs, clientAddress, locale);
+                return new LocalActionRunner(registry.invoker(), session, throughCodecs, clientAddress, locale,
+                        clock);
             }
         };
     }
