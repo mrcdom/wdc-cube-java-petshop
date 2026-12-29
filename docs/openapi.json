@@ -7730,7 +7730,7 @@
     "/stock" : {
       "get" : {
         "tags" : [ "stock" ],
-        "summary" : "A unit's stock",
+        "summary" : "A page of a unit's stock, with its sums",
         "operationId" : "StockQuery",
         "parameters" : [ {
           "name" : "unit",
@@ -7757,6 +7757,52 @@
             "type" : "integer",
             "format" : "int64"
           }
+        }, {
+          "name" : "q",
+          "in" : "query",
+          "description" : "The words to find, each starting a word of the SKU, the product's, category's or supplier's name, accents and case aside",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "group",
+          "in" : "query",
+          "description" : "The grouping, first in the order; none when absent",
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "CATEGORY", "SUPPLIER" ]
+          }
+        }, {
+          "name" : "sort",
+          "in" : "query",
+          "description" : "The order, after the group's; by the product's name when none",
+          "schema" : {
+            "maxItems" : 4,
+            "type" : "array",
+            "items" : {
+              "pattern" : "^(SKU|PRODUCT_NAME|CATEGORY_NAME|SUPPLIER_NAME|QUANTITY|MINIMUM|SHORTAGE|STATUS|COST|VALUE|BATCH|EXPIRES)(:(asc|desc))?$",
+              "type" : "string"
+            }
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "description" : "The page, from 0; past the last, the last; 0 when absent",
+          "schema" : {
+            "minimum" : 0,
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "description" : "How many rows a page has, 1 to 100; 50 when absent",
+          "schema" : {
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int32"
+          }
         } ],
         "responses" : {
           "200" : {
@@ -7772,10 +7818,7 @@
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "type" : "array",
-                  "items" : {
-                    "$ref" : "#/components/schemas/StockRow"
-                  }
+                  "$ref" : "#/components/schemas/StockPage"
                 }
               }
             }
@@ -13981,6 +14024,64 @@
         },
         "description" : "A stock filter's products"
       },
+      "StockGroup" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "description" : "The category's or supplier's name; empty for none"
+          },
+          "sums" : {
+            "description" : "The sums of the group's rows listed, on this page or not",
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/StockSums"
+            } ]
+          }
+        },
+        "description" : "A group of the page, with the sums of all its rows listed"
+      },
+      "StockPage" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "description" : "The rows of the page",
+            "items" : {
+              "$ref" : "#/components/schemas/StockRow"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "description" : "The page, from 0",
+            "format" : "int32"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "description" : "How many pages there are",
+            "format" : "int32"
+          },
+          "listed" : {
+            "description" : "The sums of the rows listed (their count, how many there are)",
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/StockSums"
+            } ]
+          },
+          "groups" : {
+            "type" : "array",
+            "description" : "The groups of the page's rows, in their order; empty when not grouped",
+            "items" : {
+              "$ref" : "#/components/schemas/StockGroup"
+            }
+          },
+          "unit" : {
+            "description" : "The sums of the unit's whole stock",
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/StockSums"
+            } ]
+          }
+        },
+        "description" : "A page of a unit's stock"
+      },
       "StockRow" : {
         "type" : "object",
         "properties" : {
@@ -14060,6 +14161,42 @@
           }
         },
         "description" : "A product's stock at a unit, with the product's data"
+      },
+      "StockSums" : {
+        "type" : "object",
+        "properties" : {
+          "count" : {
+            "type" : "integer",
+            "description" : "How many rows",
+            "format" : "int32"
+          },
+          "quantity" : {
+            "type" : "integer",
+            "description" : "The sum of their quantities",
+            "format" : "int64"
+          },
+          "shortage" : {
+            "type" : "integer",
+            "description" : "The sum of what each misses to its minimum",
+            "format" : "int64"
+          },
+          "value" : {
+            "type" : "integer",
+            "description" : "The value tied up, in cents",
+            "format" : "int64"
+          },
+          "alerts" : {
+            "type" : "integer",
+            "description" : "How many are out of stock or under the minimum",
+            "format" : "int32"
+          },
+          "outOfStock" : {
+            "type" : "integer",
+            "description" : "How many are out of stock",
+            "format" : "int32"
+          }
+        },
+        "description" : "The sums of some rows of the stock"
       },
       "Suggestion" : {
         "type" : "object",

@@ -10,6 +10,9 @@ export type StockCountState = {
   categories?: CategoryChoice[]
   category?: number
   rows?: CountRow[]
+  page?: number
+  pageSize?: number
+  total?: number
   countedCount?: number
   divergentCount?: number
   balance?: number
@@ -58,5 +61,11 @@ export class StockCountEmitter {
   readonly onClose = (): void => {
     const { vsid } = this.view
     bridge.submit(vsid, 6)
+  }
+
+  readonly onPage = (page: number): void => {
+    const { vsid } = this.view
+    bridge.setFormField(vsid, "p.page", page)
+    bridge.submit(vsid, 7)
   }
 }

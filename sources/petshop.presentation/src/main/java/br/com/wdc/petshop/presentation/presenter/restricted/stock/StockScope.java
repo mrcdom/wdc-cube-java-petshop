@@ -12,7 +12,9 @@ import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.StockStatus;
+import br.com.wdc.petshop.api.stock.StockStructs.StockGrouping;
 import br.com.wdc.petshop.api.stock.StockStructs.StockMovementKind;
+import br.com.wdc.petshop.api.stock.StockStructs.StockSort;
 import br.com.wdc.petshop.i18n.Message;
 
 /**
@@ -31,7 +33,7 @@ public class StockScope extends Scope {
     public final Prop<Integer> productCount = prop(0);
 
     /** The value of the unit's stock, in cents. */
-    public final Prop<Integer> totalValue = prop(0);
+    public final Prop<Long> totalValue = prop(0L);
 
     /** The unit's products out of stock or under their minimum. */
     public final Prop<Integer> alertCount = prop(0);
@@ -69,7 +71,7 @@ public class StockScope extends Scope {
 
     public final Prop<Integer> sumShortage = prop(0);
 
-    public final Prop<Integer> sumValue = prop(0);
+    public final Prop<Long> sumValue = prop(0L);
 
     public final Prop<Boolean> loading = prop(false);
 
@@ -188,12 +190,12 @@ public class StockScope extends Scope {
         public Integer shortage;
 
         /** In cents */
-        public Integer value;
+        public Long value;
 
         public Group() {
         }
 
-        public Group(String name, Integer count, Integer quantity, Integer shortage, Integer value) {
+        public Group(String name, Integer count, Integer quantity, Integer shortage, Long value) {
             this.name = name;
             this.count = count;
             this.quantity = quantity;

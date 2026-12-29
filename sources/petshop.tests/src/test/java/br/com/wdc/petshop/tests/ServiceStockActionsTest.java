@@ -14,6 +14,7 @@ import br.com.wdc.framework.api.ActionRunner;
 import br.com.wdc.framework.api.Api;
 import br.com.wdc.framework.api.ApiError;
 import br.com.wdc.framework.api.ApiException;
+import br.com.wdc.framework.commons.lang.SortTerm;
 import br.com.wdc.petshop.api.catalog.CatalogStructs;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductLevel;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.StockStatus;
@@ -41,6 +42,8 @@ import br.com.wdc.petshop.api.stock.StockMovementCreate;
 import br.com.wdc.petshop.api.stock.StockMovementCreate.NewMovement;
 import br.com.wdc.petshop.api.stock.StockMovementQuery;
 import br.com.wdc.petshop.api.stock.StockQuery;
+import br.com.wdc.petshop.api.stock.StockStructs.StockGrouping;
+import br.com.wdc.petshop.api.stock.StockStructs.StockSort;
 import br.com.wdc.petshop.api.stock.StockStructs;
 import br.com.wdc.petshop.api.stock.StockStructs.MovementRow;
 import br.com.wdc.petshop.api.stock.StockStructs.StockMovementKind;
@@ -211,21 +214,27 @@ public class ServiceStockActionsTest {
     @Test
     public void aUnitsStock_byName_itsAlertsAndCategories() {
         var actions = as("elisa");
-        var rows = actions.run(new StockQuery())
-                .rows();
-        assertFalse(rows.isEmpty());
+        var all = actions.run(new StockQuery())
+                .page();
+        var rows = all.items();
+        assertEquals(StockQuery.DEFAULT_SIZE, rows.size());
+        assertEquals(0, (int) all.page());
+        assertEquals("every row listed: the unit's", all.unit(), all.listed());
+        assertEquals((all.listed()
+                .count() + StockQuery.DEFAULT_SIZE - 1) / StockQuery.DEFAULT_SIZE, (int) all.totalPages());
         assertTrue("the user's first unit", rows.stream()
                 .allMatch(row -> row.unitId() == UNIT));
         assertTrue(rows.stream()
                 .allMatch(row -> row.value() == Math.max(0, row.quantity()) * row.cost()));
         var alerts = actions.run(new StockQuery().withAlert(true))
-                .rows();
-        assertTrue(alerts.stream()
-                .noneMatch(row -> row.status()
-                         == StockStatus.OK));
-        assertEquals(rows.stream()
-                .filter(row -> row.status() != StockStatus.OK)
-                .count(), alerts.size());
+                .page();
+        assertTrue(alerts.items()
+                .stream()
+                .noneMatch(row -> row.status() == StockStatus.OK));
+        assertEquals(all.unit()
+                .alerts(), alerts.listed()
+                        .count());
+        assertEquals(all.unit(), alerts.unit());
         assertFails(StockStructs.Error.UNIT_NOT_YOURS, () -> actions.run(new StockQuery().withUnitId(1L)));
 
         var categories = actions.run(new CategoryQuery())
@@ -235,9 +244,12 @@ public class ServiceStockActionsTest {
                 .findFirst()
                 .orElseThrow();
         var ofRoot = actions.run(new StockQuery().withCategoryId(root.id()))
-                .rows();
-        assertFalse(ofRoot.isEmpty());
-        assertTrue(ofRoot.size() < rows.size());
+                .page();
+        assertFalse(ofRoot.items()
+                .isEmpty());
+        assertTrue(ofRoot.listed()
+                .count() < all.listed()
+                        .count());
         var children = categories.stream()
                 .filter(category -> root.id()
                         .equals(category.parentId()))
@@ -247,10 +259,97 @@ public class ServiceStockActionsTest {
     }
 
     @Test
+    public void aUnitsStock_itsSumsGroupsSearchOrderAndPages() {
+        var actions = as("elisa");
+        var leaf = actions.run(new CategoryQuery())
+                .categories()
+                .stream()
+                .filter(category -> category.productCount() > 0 && category.productCount() <= StockQuery.MAX_SIZE)
+                .findFirst()
+                .orElseThrow();
+        // the sums are the rows' own
+        var ofLeaf = actions.run(new StockQuery().withCategoryId(leaf.id())
+                .withSize(StockQuery.MAX_SIZE))
+                .page();
+        var items = ofLeaf.items();
+        assertEquals((int) ofLeaf.listed()
+                .count(), items.size());
+        assertEquals(items.stream()
+                .mapToLong(StockRow::quantity)
+                .sum(), (long) ofLeaf.listed()
+                        .quantity());
+        assertEquals(items.stream()
+                .mapToLong(row -> Math.max(0, row.minimum() - row.quantity()))
+                .sum(), (long) ofLeaf.listed()
+                        .shortage());
+        assertEquals(items.stream()
+                .mapToLong(StockRow::value)
+                .sum(), (long) ofLeaf.listed()
+                        .value());
+        assertEquals(items.stream()
+                .filter(row -> row.status() != StockStatus.OK)
+                .count(), (long) ofLeaf.listed()
+                        .alerts());
+
+        // grouped: the groups first in the order, each with the sums of all its rows
+        var grouped = actions.run(new StockQuery().withGroup(StockGrouping.SUPPLIER))
+                .page();
+        var names = grouped.items()
+                .stream()
+                .map(StockRow::supplierName)
+                .distinct()
+                .toList();
+        assertEquals(names, grouped.groups()
+                .stream()
+                .map(StockQuery.StockGroup::name)
+                .toList());
+        var first = grouped.groups()
+                .get(0);
+        assertTrue("a group's sums go past the page", first.sums()
+                .count() >= grouped.items()
+                        .stream()
+                        .filter(row -> row.supplierName()
+                                .equals(first.name()))
+                        .count());
+        assertTrue(actions.run(new StockQuery())
+                .page()
+                .groups()
+                .isEmpty());
+
+        // the search: each word starts a word of the SKU or a name
+        var sample = items.get(0);
+        var found = actions.run(new StockQuery().withSearch(sample.sku()))
+                .page();
+        assertTrue(found.items()
+                .stream()
+                .anyMatch(row -> row.productId()
+                        .equals(sample.productId())));
+        assertTrue(found.listed()
+                .count() < grouped.listed()
+                        .count());
+
+        // the order asked, and a page past the last brought to the last
+        var byValue = actions.run(new StockQuery().withSort(List.of(SortTerm.desc(StockSort.VALUE))))
+                .page()
+                .items();
+        for (var i = 1; i < byValue.size(); i++) {
+            assertTrue(byValue.get(i - 1)
+                    .value() >= byValue.get(i)
+                            .value());
+        }
+        var last = actions.run(new StockQuery().withPage(999_999))
+                .page();
+        assertEquals(last.totalPages() - 1, (int) last.page());
+        assertFalse(last.items()
+                .isEmpty());
+    }
+
+    @Test
     public void aProduct_withItsStockAtEachUnit() {
         var actions = as("elisa");
         var row = actions.run(new StockQuery())
-                .rows()
+                .page()
+                .items()
                 .get(0);
         var product = actions.run(new ProductGet().withProductId(row.productId()))
                 .product();
@@ -275,7 +374,8 @@ public class ServiceStockActionsTest {
     public void theStock_movedCountedAndItsLevelChanged() {
         var cashier = as("elisa");
         StockRow row = cashier.run(new StockQuery())
-                .rows()
+                .page()
+                .items()
                 .stream()
                 .filter(each -> each.quantity() >= 2)
                 .findFirst()

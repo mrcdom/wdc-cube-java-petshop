@@ -1,16 +1,23 @@
 package br.com.wdc.petshop.persistence.repository;
 
+import static br.com.wdc.petshop.persistence.scheme.Tables.EN_CATEGORY;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_PRODUCT;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_STOCK_LEVEL;
+import static br.com.wdc.petshop.persistence.scheme.Tables.EN_SUPPLIER;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.List;
 
 import org.jooq.Condition;
 import org.jooq.DSLContext;
+import org.jooq.Field;
+import org.jooq.Record;
 import org.jooq.Record1;
 import org.jooq.Select;
+import org.jooq.SelectField;
 import org.jooq.SortField;
 import org.jooq.impl.DSL;
 
@@ -21,11 +28,14 @@ import br.com.wdc.framework.jooq.CriterionTranslator;
 import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
 import br.com.wdc.framework.jooq.JsonQuery;
 import br.com.wdc.framework.jooq.JsonQueryBuilder;
+import br.com.wdc.framework.jooq.QueryContext;
 import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.stocklevel.StockLevel;
 import br.com.wdc.petshop.domain.stocklevel.StockLevelCriteria;
 import br.com.wdc.petshop.domain.stocklevel.StockLevelRepository;
 import br.com.wdc.petshop.domain.stocklevel.StockCategoryValue;
+import br.com.wdc.petshop.domain.stocklevel.StockNamedSums;
+import br.com.wdc.petshop.domain.stocklevel.StockSums;
 import br.com.wdc.petshop.domain.stocklevel.StockTotals;
 import br.com.wdc.petshop.persistence.scheme.tables.EnStockLevel;
 
@@ -60,13 +70,39 @@ public class StockLevelRepositoryImpl extends AmbientRepositoryImpl implements S
             .build();
     // @formatter:on
 
-    public static List<SortField<?>> orderingOf(EnStockLevel t, Object criteria) {
-        return List.of(t.PRODUCT_ID.asc(), t.UNIT_ID.asc());
+    /** The terms asked for, the tie broken by product, then unit; by product, then unit when none is. */
+    public static List<SortField<?>> orderingOf(EnStockLevel t, Object criteria, QueryContext ctx) {
+        var fields = new ArrayList<SortField<?>>();
+        if (criteria instanceof StockLevelCriteria levelCriteria) {
+            var of = new LevelFields(t, ctx);
+            var ambient = ctx.ambient(PetshopAmbient.class);
+            for (var term : levelCriteria.orderBy()) {
+                var descending = term.descending();
+                fields.addAll(switch (term.field()) {
+                case SKU -> TextOrder.plain(DSL.lower(of.sku()), descending);
+                case PRODUCT_NAME -> TextOrder.of(of.productName(), ambient, descending);
+                case CATEGORY_NAME -> TextOrder.of(of.categoryName(), ambient, descending);
+                case SUPPLIER_NAME -> TextOrder.of(of.supplierName(), ambient, descending);
+                case QUANTITY -> TextOrder.plain(t.QUANTITY, descending);
+                case MINIMUM -> TextOrder.plain(t.MINIMUM, descending);
+                case SHORTAGE -> TextOrder.plain(of.shortage(), descending);
+                case STATUS -> TextOrder.plain(of.severity(), descending);
+                case COST -> TextOrder.plain(DSL.coalesce(of.cost(), DSL.inline(0)), descending);
+                case VALUE -> TextOrder.plain(of.value(of.cost()), descending);
+                case BATCH -> TextOrder.of(t.BATCH, ambient, descending);
+                // PostgreSQL's own: the nulls (never expiring) last going up, first going down
+                case EXPIRES -> TextOrder.plain(t.EXPIRES, descending);
+                });
+            }
+        }
+        fields.add(t.PRODUCT_ID.asc());
+        fields.add(t.UNIT_ID.asc());
+        return fields;
     }
 
     public static Condition applyConditions(JsonChildQueryBuilder<?, EnStockLevel> cq) {
         if (cq.getCriteria() instanceof StockLevelCriteria criteria) {
-            return new ApplyConditions(cq.getChildTable()).apply(criteria);
+            return new ApplyConditions(cq.getChildTable(), cq.getCtx()).apply(criteria);
         }
         return DSL.noCondition();
     }
@@ -86,8 +122,10 @@ public class StockLevelRepositoryImpl extends AmbientRepositoryImpl implements S
 
     @Override
     public List<Integer> countEach(List<StockLevelCriteria> criteria) {
-        return countEach(dsl(), EN_STOCK_LEVEL, criteria.stream()
-                .map(each -> new ApplyConditions(EN_STOCK_LEVEL).apply(each))
+        var dsl = dsl();
+        var context = queryContext(dsl);
+        return countEach(dsl, EN_STOCK_LEVEL, criteria.stream()
+                .map(each -> new ApplyConditions(EN_STOCK_LEVEL, context).apply(each))
                 .toList());
     }
 
@@ -95,9 +133,67 @@ public class StockLevelRepositoryImpl extends AmbientRepositoryImpl implements S
     public int count(StockLevelCriteria criteria) {
         return dsl().selectCount()
                 .from(EN_STOCK_LEVEL)
-                .where(new ApplyConditions(EN_STOCK_LEVEL).apply(criteria))
+                .where(new ApplyConditions(EN_STOCK_LEVEL, queryContext()).apply(criteria))
                 .fetchOne()
                 .value1();
+    }
+
+    @Override
+    public List<StockSums> sumsEach(List<StockLevelCriteria> criteria) {
+        if (criteria.isEmpty()) {
+            return List.of();
+        }
+        var dsl = dsl();
+        var context = queryContext(dsl);
+        var t = EN_STOCK_LEVEL.as("sums_l");
+        var p = EN_PRODUCT.as("sums_p");
+        var of = new LevelFields(t, context);
+        var conditions = criteria.stream()
+                .map(each -> new ApplyConditions(t, context).apply(each))
+                .toList();
+        var fields = new ArrayList<SelectField<?>>();
+        for (var condition : conditions) {
+            fields.addAll(of.sums(p.COST, condition));
+        }
+        var row = dsl.select(fields)
+                .from(t)
+                .join(p)
+                .on(p.ID.eq(t.PRODUCT_ID))
+                .where(DSL.or(conditions))
+                .fetchOne();
+        var out = new ArrayList<StockSums>(conditions.size());
+        for (var i = 0; i < conditions.size(); i++) {
+            out.add(row == null ? StockSums.NONE : LevelFields.sumsOf(row, i * LevelFields.SUMS));
+        }
+        return out;
+    }
+
+    @Override
+    public List<StockNamedSums> sumsByName(StockLevelCriteria criteria, StockLevelCriteria.Field field,
+            Collection<String> names) {
+        if (names.isEmpty()) {
+            return List.of();
+        }
+        var dsl = dsl();
+        var context = queryContext(dsl);
+        var t = EN_STOCK_LEVEL.as("named_l");
+        var p = EN_PRODUCT.as("named_p");
+        var of = new LevelFields(t, context);
+        var name = DSL.coalesce(switch (field) {
+        case CATEGORY_NAME -> of.categoryName();
+        case SUPPLIER_NAME -> of.supplierName();
+        default -> throw new InvalidRequestException("sums of StockLevel by " + field + ": no name");
+        }, DSL.inline(""));
+        var fields = new ArrayList<SelectField<?>>();
+        fields.addAll(of.sums(p.COST, DSL.noCondition()));
+        fields.add(name);
+        return dsl.select(fields)
+                .from(t)
+                .join(p)
+                .on(p.ID.eq(t.PRODUCT_ID))
+                .where(new ApplyConditions(t, context).apply(criteria), name.in(names))
+                .groupBy(name)
+                .fetch(row -> new StockNamedSums(row.get(name), LevelFields.sumsOf(row, 0)));
     }
 
     @Override
@@ -105,9 +201,9 @@ public class StockLevelRepositoryImpl extends AmbientRepositoryImpl implements S
         var queryLimit = RowCap.queryLimit(offset, limit);
         var projection = criteria != null && criteria.projection() != null ? criteria.projection() : newProjection();
         return RowCap.fetched(limit, QUERY.withAmbient(ambient())
-                .fetchToList(projection, (t, q, _) -> {
-                    var step = q.where(new ApplyConditions(t).apply(criteria));
-                    step.orderBy(orderingOf(t, criteria));
+                .fetchToList(projection, (t, q, ctx) -> {
+                    var step = q.where(new ApplyConditions(t, ctx).apply(criteria));
+                    step.orderBy(orderingOf(t, criteria, ctx));
                     step.limit(queryLimit);
                     if (offset > 0) {
                         step.offset(offset);
@@ -165,7 +261,7 @@ public class StockLevelRepositoryImpl extends AmbientRepositoryImpl implements S
     public int delete(StockLevelCriteria criteria) {
         requireFilter("StockLevel", criteria);
         var dsl = dsl();
-        var where = new ApplyConditions(EN_STOCK_LEVEL).apply(criteria);
+        var where = new ApplyConditions(EN_STOCK_LEVEL, queryContext(dsl)).apply(criteria);
         var products = dsl.selectDistinct(EN_STOCK_LEVEL.PRODUCT_ID)
                 .from(EN_STOCK_LEVEL)
                 .where(where)
@@ -189,7 +285,7 @@ public class StockLevelRepositoryImpl extends AmbientRepositoryImpl implements S
         var rows = dsl().select(t.PRODUCT_ID, DSL.sum(t.QUANTITY), DSL.sum(t.MINIMUM), DSL.sum(DSL.greatest(t.QUANTITY,
                 DSL.inline(0))))
                 .from(t)
-                .where(new ApplyConditions(t).apply(criteria))
+                .where(new ApplyConditions(t, queryContext()).apply(criteria))
                 .groupBy(t.PRODUCT_ID)
                 .orderBy(t.PRODUCT_ID.asc())
                 .fetch();
@@ -217,7 +313,7 @@ public class StockLevelRepositoryImpl extends AmbientRepositoryImpl implements S
                 .from(t)
                 .join(p)
                 .on(p.ID.eq(t.PRODUCT_ID))
-                .where(new ApplyConditions(t).apply(criteria), p.CATEGORY_ID.isNotNull(), p.COST.isNotNull())
+                .where(new ApplyConditions(t, queryContext()).apply(criteria), p.CATEGORY_ID.isNotNull(), p.COST.isNotNull())
                 .groupBy(p.CATEGORY_ID)
                 .orderBy(p.CATEGORY_ID.asc())
                 .fetch(row -> new StockCategoryValue(row.value1(), row.value2()
@@ -227,7 +323,7 @@ public class StockLevelRepositoryImpl extends AmbientRepositoryImpl implements S
     // :: The product's sums
 
     /** The sum of the levels' quantities (or minimums) of {@code EN_PRODUCT}'s row; 0 without levels. */
-    private static org.jooq.Field<Integer> totalOf(boolean minimum) {
+    private static Field<Integer> totalOf(boolean minimum) {
         var l = EN_STOCK_LEVEL.as("total_l");
         return DSL.field(DSL.select(DSL.coalesce(DSL.sum(minimum ? l.MINIMUM : l.QUANTITY), DSL.inline(
                 java.math.BigDecimal.ZERO))
@@ -245,12 +341,122 @@ public class StockLevelRepositoryImpl extends AmbientRepositoryImpl implements S
                 .execute();
     }
 
+    /** What a level reads of its product, and what derives from it, as fields of the query over {@code t}. */
+    private record LevelFields(EnStockLevel t, QueryContext ctx) {
+
+        /** How many fields {@link #sums} makes. */
+        static final int SUMS = 6;
+
+        Field<String> sku() {
+            var p = EN_PRODUCT.as("of_p");
+            return DSL.field(DSL.select(p.SKU)
+                    .from(p)
+                    .where(p.ID.eq(this.t.PRODUCT_ID)));
+        }
+
+        Field<String> productName() {
+            var p = EN_PRODUCT.as("of_p");
+            return DSL.field(DSL.select(ProductRepositoryImpl.nameOf(p)
+                    .read(this.ctx))
+                    .from(p)
+                    .where(p.ID.eq(this.t.PRODUCT_ID)));
+        }
+
+        Field<Long> categoryId() {
+            var p = EN_PRODUCT.as("of_p");
+            return DSL.field(DSL.select(p.CATEGORY_ID)
+                    .from(p)
+                    .where(p.ID.eq(this.t.PRODUCT_ID)));
+        }
+
+        Field<String> categoryName() {
+            var p = EN_PRODUCT.as("of_p");
+            var c = EN_CATEGORY.as("of_c");
+            return DSL.field(DSL.select(CategoryRepositoryImpl.nameOf(c)
+                    .read(this.ctx))
+                    .from(p)
+                    .join(c)
+                    .on(c.ID.eq(p.CATEGORY_ID))
+                    .where(p.ID.eq(this.t.PRODUCT_ID)));
+        }
+
+        Field<String> supplierName() {
+            var p = EN_PRODUCT.as("of_p");
+            var s = EN_SUPPLIER.as("of_s");
+            return DSL.field(DSL.select(s.NAME)
+                    .from(p)
+                    .join(s)
+                    .on(s.ID.eq(p.SUPPLIER_ID))
+                    .where(p.ID.eq(this.t.PRODUCT_ID)));
+        }
+
+        Field<Integer> cost() {
+            var p = EN_PRODUCT.as("of_p");
+            return DSL.field(DSL.select(p.COST)
+                    .from(p)
+                    .where(p.ID.eq(this.t.PRODUCT_ID)));
+        }
+
+        /** The words a search looks in: the SKU, the product's, category's and supplier's names. */
+        Field<String> searched() {
+            return DSL.concatWs(DSL.inline(" "), sku(), productName(), categoryName(), supplierName());
+        }
+
+        Field<Integer> shortage() {
+            return DSL.greatest(this.t.MINIMUM.minus(this.t.QUANTITY), DSL.inline(0));
+        }
+
+        /** Out of stock 2, below the minimum 1, otherwise 0 ({@code StockStatus.of}). */
+        Field<Integer> severity() {
+            return DSL.when(this.t.QUANTITY.le(0), DSL.inline(2))
+                    .when(this.t.QUANTITY.lt(this.t.MINIMUM), DSL.inline(1))
+                    .otherwise(DSL.inline(0));
+        }
+
+        /** The positive quantity times {@code cost} (none: 0), in cents, as a long: it may pass an int. */
+        Field<Long> value(Field<Integer> cost) {
+            return DSL.greatest(this.t.QUANTITY, DSL.inline(0))
+                    .cast(Long.class)
+                    .mul(DSL.coalesce(cost, DSL.inline(0)));
+        }
+
+        Condition alert() {
+            return this.t.QUANTITY.le(0)
+                    .or(this.t.QUANTITY.lt(this.t.MINIMUM));
+        }
+
+        /** The {@link #SUMS} fields of the levels {@code where} picks, {@code cost} the product's joined. */
+        List<SelectField<?>> sums(Field<Integer> cost, Condition where) {
+            return List.of(DSL.count()
+                    .filterWhere(where),
+                    DSL.coalesce(DSL.sum(this.t.QUANTITY)
+                            .filterWhere(where), DSL.inline(BigDecimal.ZERO)),
+                    DSL.coalesce(DSL.sum(shortage())
+                            .filterWhere(where), DSL.inline(BigDecimal.ZERO)),
+                    DSL.coalesce(DSL.sum(value(cost))
+                            .filterWhere(where), DSL.inline(BigDecimal.ZERO)),
+                    DSL.count()
+                            .filterWhere(where.and(alert())),
+                    DSL.count()
+                            .filterWhere(where.and(this.t.QUANTITY.le(0))));
+        }
+
+        /** The sums in {@code row}'s {@link #SUMS} fields from {@code at}. */
+        static StockSums sumsOf(Record row, int at) {
+            return new StockSums(row.get(at, Integer.class), row.get(at + 1, Long.class), row.get(at + 2, Long.class),
+                    row.get(at + 3, Long.class), row.get(at + 4, Integer.class), row.get(at + 5, Integer.class));
+        }
+    }
+
     static final class ApplyConditions {
 
         private final EnStockLevel t;
 
-        ApplyConditions(EnStockLevel t) {
+        private final QueryContext ctx;
+
+        ApplyConditions(EnStockLevel t, QueryContext ctx) {
             this.t = t;
+            this.ctx = ctx;
         }
 
         Condition apply(StockLevelCriteria criteria) {
@@ -265,6 +471,10 @@ public class StockLevelRepositoryImpl extends AmbientRepositoryImpl implements S
                     CriterionTranslator.translate(this.t.QUANTITY, criteria.quantity()),
                     CriterionTranslator.translate(this.t.EXPIRES, criteria.expires()),
                     criteria.hasAlert() ? CriterionTranslator.translate(alert, criteria.alert()) : DSL.noCondition(),
+                    criteria.hasCategoryId() ? CriterionTranslator.translate(new LevelFields(this.t, this.ctx)
+                            .categoryId(), criteria.categoryId()) : DSL.noCondition(),
+                    criteria.hasSearch() ? CriterionTranslator.translate(new LevelFields(this.t, this.ctx).searched(),
+                            criteria.search()) : DSL.noCondition(),
                     CriterionTranslator.anyOf(criteria.anyOf(), this::apply)));
         }
     }

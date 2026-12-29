@@ -14,7 +14,9 @@ import br.com.wdc.framework.commons.lang.Words;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.StockStatus;
 import br.com.wdc.petshop.api.pet.PetStructs.AnimalSize;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServiceCategory;
+import br.com.wdc.petshop.api.stock.StockStructs.StockGrouping;
 import br.com.wdc.petshop.api.stock.StockStructs.StockMovementKind;
+import br.com.wdc.petshop.api.stock.StockStructs.StockSort;
 import br.com.wdc.petshop.presentation.component.productpicker.ProductPickerScope;
 import br.com.wdc.petshop.presentation.presenter.account.signin.SignInScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedScope;
@@ -22,12 +24,11 @@ import br.com.wdc.petshop.presentation.presenter.restricted.services.ServicesKey
 import br.com.wdc.petshop.presentation.presenter.restricted.services.ServicesScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.services.newservice.ServiceNewKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.services.newservice.ServiceNewScope;
-import br.com.wdc.petshop.presentation.presenter.restricted.stock.StockGrouping;
 import br.com.wdc.petshop.presentation.presenter.restricted.stock.StockKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.stock.StockPresenter;
 import br.com.wdc.petshop.presentation.presenter.restricted.stock.StockScope;
-import br.com.wdc.petshop.presentation.presenter.restricted.stock.StockSort;
 import br.com.wdc.petshop.presentation.presenter.restricted.stock.count.StockCountKeys;
+import br.com.wdc.petshop.presentation.presenter.restricted.stock.count.StockCountPresenter;
 import br.com.wdc.petshop.presentation.presenter.restricted.stock.count.StockCountScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.stock.movement.StockMovementKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.stock.movement.StockMovementScope;
@@ -350,9 +351,31 @@ public class ServicesStockTest {
         count.onCount.run(second.productId, "");
         assertEquals(1, count.countedCount.get()
                 .intValue());
-        count.onFillExpected.run();
-        assertEquals(rows.size(), count.countedCount.get()
+
+        // a page at a time: what was counted stays across the pages
+        assertTrue(count.total.get() > StockCountPresenter.PAGE_SIZE);
+        assertEquals(StockCountPresenter.PAGE_SIZE, rows.size());
+        count.onPage.run(2);
+        assertEquals(2, count.page.get()
                 .intValue());
+        assertTrue(count.rows.get()
+                .stream()
+                .noneMatch(row -> row.productId.equals(first.productId)));
+        assertEquals(1, count.countedCount.get()
+                .intValue());
+        assertEquals(2, count.balance.get()
+                .intValue());
+        count.onPage.run(1);
+        assertEquals(first.expected + 2, count.rows.get()
+                .get(0).counted.intValue());
+
+        // the rest counted as their stock: on every page, none diverging
+        count.onFillExpected.run();
+        assertEquals(count.total.get(), count.countedCount.get());
+        assertEquals(1, count.divergentCount.get()
+                .intValue());
+        assertEquals(second.expected, count.rows.get()
+                .get(1).counted);
         assertEquals(1, count.divergentCount.get()
                 .intValue());
 

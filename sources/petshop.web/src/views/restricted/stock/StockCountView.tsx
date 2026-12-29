@@ -1,15 +1,16 @@
-// An inventory count of a category, in a dialog: the category, its products with their stock, the count typed in
-// each (Enter or leaving sends it), the discrepancies and their balance, and the adjustments applied.
+// An inventory count of a category, in a dialog: the category, its products with their stock a page at a time, the
+// count typed in each (Enter or leaving sends it), the discrepancies and their balance over every page, and the
+// adjustments applied.
 import { Show, type Element } from "solid-js"
 import bridge, { type ViewProps } from "@root/bridge"
 import { StockCountEmitter, type StockCountState } from "@root/generated/contract/presenter/restricted/stock/count/StockCountScope"
 import type { CountRow } from "@root/generated/contract/presenter/restricted/stock/count/CountRow"
-import { Button, DataGrid, DialogFrame, Select, type GridColumn } from "@root/components/ui"
+import { Button, DataGrid, DialogFrame, Pagination, Select, type GridColumn } from "@root/components/ui"
 import { t, tm } from "@root/i18n"
 import { quantity, signed } from "./labels"
 import Sel from "./stock-sel"
 
-export type StockCountEvents = Pick<StockCountEmitter, "onCategory" | "onCount" | "onFillExpected" | "onClear" | "onApply" | "onClose">
+export type StockCountEvents = Pick<StockCountEmitter, "onCategory" | "onCount" | "onFillExpected" | "onClear" | "onApply" | "onClose" | "onPage">
 
 /** A product's count: empty clears it; a whole number of 0 or more is sent, anything else gives back the last one. */
 export function CountInput(props: { row: CountRow; onCount: (value: string) => void }): Element {
@@ -73,7 +74,7 @@ export function StockCountScreen(props: { scope: StockCountState; send: StockCou
   const summary = () => {
     if (!rows().length) return s.category === undefined || s.category === null ? t("stock.counting.chooseCategory") : t("stock.counting.empty")
     const parts = [
-      t("stock.counting.counted", { counted: quantity(s.countedCount), total: quantity(rows().length) }),
+      t("stock.counting.counted", { counted: quantity(s.countedCount), total: quantity(s.total ?? rows().length) }),
       t("stock.counting.divergences", { count: String(s.divergentCount ?? 0) }),
     ]
     if (s.divergentCount) parts.push(t("stock.counting.balance", { value: signed(s.balance ?? 0) }))
@@ -109,6 +110,7 @@ export function StockCountScreen(props: { scope: StockCountState; send: StockCou
             rowKey={(r) => r.productId ?? 0}
             loading={s.loading}
             empty={t("stock.counting.empty")}
+            footer={<Pagination page={s.page ?? 1} pageSize={s.pageSize ?? 50} total={s.total ?? 0} onPage={(page) => send.onPage(page)} />}
           />
         </Show>
         <div class={Sel.formActions}>

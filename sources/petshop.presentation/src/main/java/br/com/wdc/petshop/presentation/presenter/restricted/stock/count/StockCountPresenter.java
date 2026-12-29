@@ -1,5 +1,6 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.stock.count;
 
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -9,6 +10,7 @@ import java.util.Map;
 import java.util.Objects;
 
 import br.com.wdc.framework.api.ApiException;
+import br.com.wdc.framework.commons.util.PageCount;
 import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
@@ -18,6 +20,7 @@ import br.com.wdc.petshop.api.catalog.CategoryQuery;
 import br.com.wdc.petshop.api.stock.InventoryCreate;
 import br.com.wdc.petshop.api.stock.InventoryCreate.Count;
 import br.com.wdc.petshop.api.stock.InventoryCreate.Inventory;
+import br.com.wdc.petshop.api.stock.StockQuery.StockPage;
 import br.com.wdc.petshop.api.stock.StockQuery;
 import br.com.wdc.petshop.api.stock.StockStructs.StockRow;
 import br.com.wdc.petshop.i18n.Collation;
@@ -32,14 +35,18 @@ import br.com.wdc.petshop.presentation.presenter.restricted.stock.count.StockCou
 
 /**
  * An inventory count of a category at the unit being worked in, in a dialog over the stock: the category in the
- * address, its products and its descendants' read with their stock, the counts typed kept here as a draft (another
- * category, another unit or the dialog closed forgets them). Applied, the products counted whose stock differs are
- * adjusted to the count, the stock is told, and the category is read again.
+ * address, its products and its descendants' read with their stock a page at a time (pet shop D75), the counts typed
+ * kept here as a draft across the pages (another category, another unit or the dialog closed forgets them), each with
+ * the stock it was counted against. Applied, the products counted whose stock differs are adjusted to the count, the
+ * stock is told, and the category is read again.
  */
 public class StockCountPresenter extends AbstractCubePresenter<PetshopApplication, StockCountScope> {
 
     /** The largest count of a product. */
     public static final int MAX_COUNT = 1_000_000;
+
+    /** Rows per page. */
+    public static final int PAGE_SIZE = 50;
 
     /** The modal layer, from the level above on each trip: the release takes the dialog away. */
     private ScopeSlot modalSlot;
@@ -54,13 +61,25 @@ public class StockCountPresenter extends AbstractCubePresenter<PetshopApplicatio
 
     private Mark loadedFor;
 
-    /** The category's products, once they come. */
+    /** The page's products, once they come. */
     private List<StockRow> levels = List.of();
 
     /** What was counted, by product. */
     private Map<Long, Integer> counts = new HashMap<>();
 
-    private record Loaded(Mark mark, List<StockRow> rows) {
+    /** The stock each product counted was counted against, by product: what the page showed then. */
+    private Map<Long, Integer> expected = new HashMap<>();
+
+    /**
+     * The products not counted count as their stock: none of them diverges, as the stock never goes below zero (an
+     * outflow past it is refused).
+     */
+    private boolean filled;
+
+    /** The page at hand (or on its way), from 1. */
+    private int page = 1;
+
+    private record Loaded(Mark mark, int page, StockPage rows) {
     }
 
     private final Delivery<Loaded> load = this.<Loaded>delivery(this::loaded, this::loadFailed);
@@ -78,6 +97,7 @@ public class StockCountPresenter extends AbstractCubePresenter<PetshopApplicatio
         s.onClear.bind(this::onClear);
         s.onApply.bind(this::onApply);
         s.onClose.bind(this::onClose);
+        s.onPage.bind(this::onPage);
     }
 
     @Override
@@ -141,23 +161,37 @@ public class StockCountPresenter extends AbstractCubePresenter<PetshopApplicatio
         var count = TypedNumbers.whole(typed, 0, MAX_COUNT);
         if (typed == null || typed.isBlank()) {
             this.counts.remove(productId);
+            this.expected.remove(productId);
         } else if (count != null) {
             this.counts.put(productId, count);
+            this.expected.put(productId, this.levels.stream()
+                    .filter(level -> level.productId()
+                            .equals(productId))
+                    .findFirst()
+                    .map(StockRow::quantity)
+                    .orElse(0));
         }
         showRows();
     }
 
     private void onFillExpected() {
-        for (var level : this.levels) {
-            this.counts.putIfAbsent(level.productId(), Math.max(0, level.quantity()));
-        }
+        this.filled = true;
         showRows();
     }
 
     private void onClear() {
         this.counts = new HashMap<>();
+        this.expected = new HashMap<>();
+        this.filled = false;
         this.scope.notice.set(null);
         showRows();
+    }
+
+    private void onPage(Integer asked) {
+        var to = new PageCount(this.scope.total.get(), PAGE_SIZE).clamp(asked == null ? 1 : asked);
+        if (to != this.page && this.loadedFor != null && this.loadedFor.categoryId() != null) {
+            loadPage(this.loadedFor, to);
+        }
     }
 
     /** The discrepancies adjusted: the stock is told, and the category read again. */
@@ -165,10 +199,12 @@ public class StockCountPresenter extends AbstractCubePresenter<PetshopApplicatio
         if (!Boolean.TRUE.equals(this.scope.canApply.get())) {
             return;
         }
-        var divergent = this.levels.stream()
-                .filter(level -> this.counts.containsKey(level.productId()) && !this.counts.get(level.productId())
-                        .equals(level.quantity()))
-                .map(level -> new Count(level.productId(), this.counts.get(level.productId())))
+        var divergent = this.counts.entrySet()
+                .stream()
+                .filter(count -> !count.getValue()
+                        .equals(this.expected.get(count.getKey())))
+                .map(count -> new Count(count.getKey(), count.getValue()))
+                .sorted(Comparator.comparing(Count::productId))
                 .toList();
         int adjusted;
         try {
@@ -200,21 +236,43 @@ public class StockCountPresenter extends AbstractCubePresenter<PetshopApplicatio
     private void open(Mark mark) {
         this.loadedFor = mark;
         this.counts = new HashMap<>();
+        this.expected = new HashMap<>();
+        this.filled = false;
         this.levels = List.of();
+        this.page = 1;
+        this.scope.page.set(1);
+        this.scope.total.set(0);
         showRows();
         if (mark.categoryId() == null) {
             this.scope.loading.set(false);
             return;
         }
+        loadPage(mark, 1);
+    }
+
+    /** The page {@code page} (from 1) of the category's products, by name. */
+    private void loadPage(Mark mark, int page) {
+        this.page = page;
         this.scope.loading.set(true);
-        this.load.start(() -> new Loaded(mark, this.app.actions()
+        this.load.start(() -> new Loaded(mark, page, this.app.actions()
                 .run(new StockQuery().withUnitId(mark.unitId())
-                        .withCategoryId(mark.categoryId()))
-                .rows()));
+                        .withCategoryId(mark.categoryId())
+                        .withPage(page - 1)
+                        .withSize(PAGE_SIZE))
+                .page()));
     }
 
     private void loaded(Loaded loaded) {
-        this.levels = loaded.rows();
+        if (!loaded.mark()
+                .equals(this.loadedFor) || loaded.page() != this.page) {
+            return;
+        }
+        var rows = loaded.rows();
+        this.levels = rows.items();
+        this.page = rows.page() + 1;
+        this.scope.page.set(this.page);
+        this.scope.total.set(rows.listed()
+                .count());
         this.scope.loading.set(false);
         showRows();
     }
@@ -261,24 +319,29 @@ public class StockCountPresenter extends AbstractCubePresenter<PetshopApplicatio
 
     // :: State
 
+    /** The page's rows, and the sums of what was counted on every page. */
     private void showRows() {
         var s = this.scope;
-        var rows = this.levels.stream()
+        s.rows.set(this.levels.stream()
                 .map(level -> {
                     var counted = this.counts.get(level.productId());
+                    var expectedNow = counted == null ? level.quantity() : this.expected.get(level.productId());
+                    if (counted == null && this.filled) {
+                        counted = level.quantity();
+                    }
                     return new CountRow(level.productId(), level.sku(), level.productName(), level.categoryName(),
-                            level.quantity(), counted, counted == null ? null : counted - level.quantity());
+                            expectedNow, counted, counted == null ? null : counted - expectedNow);
                 })
-                .toList();
-        s.rows.set(rows);
-        s.countedCount.set(this.counts.size());
-        var divergent = rows.stream()
-                .filter(row -> row.diff != null && row.diff != 0)
-                .toList();
-        s.divergentCount.set(divergent.size());
-        s.balance.set(divergent.stream()
-                .mapToInt(row -> row.diff)
+                .toList());
+        s.countedCount.set(this.filled ? s.total.get() : this.counts.size());
+        var diffs = this.counts.entrySet()
+                .stream()
+                .mapToInt(count -> count.getValue() - this.expected.getOrDefault(count.getKey(), 0))
+                .filter(diff -> diff != 0)
+                .toArray();
+        s.divergentCount.set(diffs.length);
+        s.balance.set(Arrays.stream(diffs)
                 .sum());
-        s.canApply.set(!divergent.isEmpty());
+        s.canApply.set(diffs.length > 0);
     }
 }

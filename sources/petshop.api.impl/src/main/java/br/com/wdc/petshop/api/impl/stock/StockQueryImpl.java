@@ -1,65 +1,109 @@
 package br.com.wdc.petshop.api.impl.stock;
 
 import java.util.ArrayList;
-import java.util.Comparator;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
-import br.com.wdc.framework.domain.repository.RowCap;
+import br.com.wdc.framework.commons.lang.SortTerm;
+import br.com.wdc.petshop.api.impl.Pages;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
 import br.com.wdc.petshop.api.impl.UserUnits;
 import br.com.wdc.petshop.api.impl.catalog.AuxCategoryTree;
 import br.com.wdc.petshop.api.stock.StockQuery;
+import br.com.wdc.petshop.api.stock.StockQuery.StockGroup;
+import br.com.wdc.petshop.api.stock.StockQuery.StockPage;
 import br.com.wdc.petshop.api.stock.StockStructs;
+import br.com.wdc.petshop.api.stock.StockStructs.StockGrouping;
 import br.com.wdc.petshop.api.stock.StockStructs.StockRow;
-import br.com.wdc.petshop.domain.stocklevel.StockLevel;
+import br.com.wdc.petshop.api.stock.StockStructs.StockSort;
 import br.com.wdc.petshop.domain.stocklevel.StockLevelCriteria;
+import br.com.wdc.petshop.domain.stocklevel.StockLevelCriteria.Field;
 import br.com.wdc.petshop.domain.stocklevel.StockLevelRepository;
-import br.com.wdc.petshop.i18n.Collation;
+import br.com.wdc.petshop.domain.stocklevel.StockNamedSums;
+import br.com.wdc.petshop.domain.stocklevel.StockSums;
 
-/** A unit's stock, for any member of the staff: a row per product, by name; the alerts, or a category's, when asked. */
-public final class StockQueryImpl implements ApiImpl<StockQuery, List<StockRow>> {
-
-    /** The most products a unit stocks. */
-    static final int MOST = 20_000;
-
-    /** The rows a query brings at a time: the repositories' cap. */
-    static final int BLOCK = RowCap.MAX_ROWS;
+/**
+ * A page of a unit's stock, for any member of the staff: the rows the filters pick, grouped and in the order asked,
+ * all in the query; the sums of the rows listed and of the unit in one query, the groups' of the page in another.
+ */
+public final class StockQueryImpl implements ApiImpl<StockQuery, StockPage> {
 
     @Override
-    public List<StockRow> run(StockQuery action, ApiContext context) {
+    public StockPage run(StockQuery action, ApiContext context) {
         context.requireUser();
         var unitId = UserUnits.chosen(action.unitId(), context, StockStructs.Error.UNIT_NOT_YOURS);
         var ambient = PetshopAmbients.of(context);
-        var criteria = new StockLevelCriteria().withUnitId(unitId)
-                .withAlert(Boolean.TRUE.equals(action.alert()) ? Boolean.TRUE : null);
-        var inCategory = action.categoryId() == null ? null
+        var levels = StockLevelRepository.BEAN.get()
+                .with(ambient);
+        Set<Long> inCategory = action.categoryId() == null ? null
                 : AuxCategoryTree.read(ambient)
                         .withDescendants(action.categoryId());
-        var collator = Collation.of(context.language());
-        var repository = StockLevelRepository.BEAN.get()
-                .with(ambient);
-        criteria.withProjection(AuxStockRows.rowProjection());
-        var levels = new ArrayList<StockLevel>();
-        for (var offset = 0; offset < MOST; offset += BLOCK) {
-            var block = repository.fetch(criteria, offset, BLOCK);
-            levels.addAll(block);
-            if (block.size() < BLOCK) {
-                break;
-            }
-        }
-        return levels.stream()
-                .filter(level -> level.product() != null && level.product()
-                        .sku() != null)
-                .filter(level -> inCategory == null || level.product()
-                        .category() != null && inCategory.contains(
-                                level.product()
-                                        .category()
-                                        .id()))
+        Supplier<StockLevelCriteria> listed = () -> {
+            var criteria = new StockLevelCriteria().withUnitId(unitId)
+                    .withAlert(Boolean.TRUE.equals(action.alert()) ? Boolean.TRUE : null)
+                    .withSearch(action.search());
+            return inCategory == null ? criteria : criteria.categoryId()
+                    .in(inCategory);
+        };
+        var sums = levels.sumsEach(List.of(listed.get(), new StockLevelCriteria().withUnitId(unitId)));
+        var pages = Pages.of(action.page(), action.size(), StockQuery.DEFAULT_SIZE, sums.get(0)
+                .count());
+        var groupBy = nameOf(action.group());
+        var rows = levels.fetch(listed.get()
+                .withOrderBy(orderOf(groupBy, action.sort()))
+                .withProjection(AuxStockRows.rowProjection()), pages.offset(), pages.size())
+                .stream()
                 .map(AuxStockRows::rowOf)
-                .sorted(Comparator.comparing(StockRow::productName, collator)
-                        .thenComparing(StockRow::productId))
                 .toList();
+        return new StockPage(rows, pages.page(), pages.totalPages(), sumsOf(sums.get(0)), groupsOf(levels, listed.get(),
+                groupBy, rows), sumsOf(sums.get(1)));
+    }
+
+    /** The name a grouping groups by; {@code null}: none. */
+    private static Field nameOf(StockGrouping group) {
+        if (group == null) {
+            return null;
+        }
+        return switch (group) {
+        case CATEGORY -> Field.CATEGORY_NAME;
+        case SUPPLIER -> Field.SUPPLIER_NAME;
+        };
+    }
+
+    /** The group's name first, then the order asked (the contract refused a term that does not read), by name when none. */
+    static List<SortTerm<Field>> orderOf(Field groupBy, List<SortTerm<StockSort>> sort) {
+        var order = new ArrayList<SortTerm<Field>>();
+        if (groupBy != null) {
+            order.add(SortTerm.asc(groupBy));
+        }
+        var asked = SortTerm.as(sort, Field.class);
+        order.addAll(asked.isEmpty() ? List.of(SortTerm.asc(Field.PRODUCT_NAME)) : asked);
+        return order;
+    }
+
+    /** The groups of the page's rows, in their order, each with the sums of all its rows listed. */
+    private static List<StockGroup> groupsOf(StockLevelRepository levels, StockLevelCriteria listed, Field groupBy,
+            List<StockRow> rows) {
+        if (groupBy == null || rows.isEmpty()) {
+            return List.of();
+        }
+        var names = new LinkedHashSet<String>();
+        rows.forEach(row -> names.add(groupBy == Field.CATEGORY_NAME ? row.categoryName() : row.supplierName()));
+        var sums = levels.sumsByName(listed, groupBy, names)
+                .stream()
+                .collect(Collectors.toMap(StockNamedSums::name, StockNamedSums::sums));
+        return names.stream()
+                .map(name -> new StockGroup(name, sumsOf(sums.getOrDefault(name, StockSums.NONE))))
+                .toList();
+    }
+
+    private static StockQuery.StockSums sumsOf(StockSums sums) {
+        return new StockQuery.StockSums(sums.count(), sums.quantity(), sums.shortage(), sums.value(), sums.alerts(), sums
+                .outOfStock());
     }
 }

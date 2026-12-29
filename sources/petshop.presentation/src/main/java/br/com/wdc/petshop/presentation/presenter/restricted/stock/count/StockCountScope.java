@@ -28,10 +28,19 @@ public class StockCountScope extends Scope {
     /** The category counted; {@code null}: none chosen. */
     public final Prop<Long> category = prop();
 
-    /** Its products, by name. */
+    /** The page's products, by name. */
     public final Prop<List<CountRow>> rows = prop(List.of());
 
-    /** The products counted. */
+    /** The page, from 1. */
+    public final Prop<Integer> page = prop(1);
+
+    /** Rows per page. */
+    public final Prop<Integer> pageSize = prop(StockCountPresenter.PAGE_SIZE);
+
+    /** The category's products, on every page. */
+    public final Prop<Integer> total = prop(0);
+
+    /** The products counted, on every page. */
     public final Prop<Integer> countedCount = prop(0);
 
     /** The products counted whose stock differs. */
@@ -65,6 +74,9 @@ public class StockCountScope extends Scope {
 
     /** Back to the stock, as it is. */
     public final Event onClose = event(6);
+
+    /** Another page of the category's products, from 1; what was counted stays. */
+    public final EventOf<Integer> onPage = eventOf(7, FormParam.asInt("p.page"));
 
     /** A category with products, to count */
     public static final class CategoryChoice {

@@ -12,8 +12,8 @@ import { t, tm } from "@root/i18n"
 import { groupingLabel, kindLabel, quantity, statusClass, statusLabel } from "./labels"
 import Sel from "./stock-sel"
 import { StockMovementKind } from "@root/generated/contract/br/com/wdc/petshop/api/stock/StockMovementKind"
-import { StockGrouping } from "@root/generated/contract/presenter/restricted/stock/StockGrouping"
-import { StockSort } from "@root/generated/contract/presenter/restricted/stock/StockSort"
+import { StockGrouping } from "@root/generated/contract/br/com/wdc/petshop/api/stock/StockGrouping"
+import { StockSort } from "@root/generated/contract/br/com/wdc/petshop/api/stock/StockSort"
 
 export type StockEvents = Pick<
   StockEmitter,

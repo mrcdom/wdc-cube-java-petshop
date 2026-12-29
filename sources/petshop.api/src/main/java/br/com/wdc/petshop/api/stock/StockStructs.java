@@ -45,6 +45,61 @@ public final class StockStructs {
         public static final ParamType<StockMovementKind> PARAM = ParamType.enumOf(values(), StockMovementKind::valueOf);
     }
 
+    /** The fields a unit's stock orders by: the criteria's fields of the same names. */
+    public enum StockSort {
+
+        /** The product's SKU. */
+        SKU,
+
+        /** The product's name. */
+        PRODUCT_NAME,
+
+        /** Its category's name. */
+        CATEGORY_NAME,
+
+        /** Its supplier's name. */
+        SUPPLIER_NAME,
+
+        /** The quantity in stock. */
+        QUANTITY,
+
+        /** The minimum to keep. */
+        MINIMUM,
+
+        /** What is missing to the minimum. */
+        SHORTAGE,
+
+        /** How the stock stands, the most severe last. */
+        STATUS,
+
+        /** The unit cost. */
+        COST,
+
+        /** The stock's value. */
+        VALUE,
+
+        /** The batch. */
+        BATCH,
+
+        /** When it expires, the never expiring last. */
+        EXPIRES
+    }
+
+    /** How a unit's stock is grouped: by the name of its products' category or supplier. */
+    @Schema(description = "How a unit's stock is grouped")
+    public enum StockGrouping {
+
+        /** By category. */
+        CATEGORY,
+
+        /** By supplier. */
+        SUPPLIER;
+
+        public static final JsonCodec<StockGrouping> CODEC = Codecs.enumOf(StockGrouping::valueOf);
+
+        public static final ParamType<StockGrouping> PARAM = ParamType.enumOf(values(), StockGrouping::valueOf);
+    }
+
     /** The failures of the subject {@code stock}. */
     public enum Error implements ApiError {
 

@@ -1,6 +1,7 @@
 package br.com.wdc.petshop.domain.stocklevel;
 
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -23,6 +24,15 @@ public interface StockLevelRepository
 
     /** How many each criteria picks, in their order, in one query. */
     List<Integer> countEach(List<StockLevelCriteria> criteria);
+
+    /** The sums of the levels each criteria picks, in their order, in one query; the projection and the order ignored. */
+    List<StockSums> sumsEach(List<StockLevelCriteria> criteria);
+
+    /**
+     * The sums of the levels the criteria picks, by the name {@code field} reads ({@code CATEGORY_NAME} or
+     * {@code SUPPLIER_NAME}; empty for none), only of the {@code names} asked: the groups of a page. In one query.
+     */
+    List<StockNamedSums> sumsByName(StockLevelCriteria criteria, StockLevelCriteria.Field field, Collection<String> names);
 
     @Override
     default StockLevel newProjection() {

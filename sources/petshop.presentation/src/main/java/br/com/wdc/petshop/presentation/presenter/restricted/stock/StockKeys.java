@@ -5,6 +5,8 @@ import java.util.List;
 import br.com.wdc.framework.commons.lang.SortTerm;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.CubePlace;
+import br.com.wdc.petshop.api.stock.StockStructs.StockGrouping;
+import br.com.wdc.petshop.api.stock.StockStructs.StockSort;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.TypedText;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;

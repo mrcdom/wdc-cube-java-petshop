@@ -16,8 +16,8 @@ import { t } from "@root/i18n"
 import { button, childViews, click, draw, field, recorder, scoped, type } from "./support"
 import GlobalSel from "@root/global-sel"
 import StockSel from "@root/views/restricted/stock/stock-sel"
-import { StockGrouping } from "@root/generated/contract/presenter/restricted/stock/StockGrouping"
-import { StockSort } from "@root/generated/contract/presenter/restricted/stock/StockSort"
+import { StockGrouping } from "@root/generated/contract/br/com/wdc/petshop/api/stock/StockGrouping"
+import { StockSort } from "@root/generated/contract/br/com/wdc/petshop/api/stock/StockSort"
 
 describe("the services' price table", () => {
   const TABLE: ServicesState = {
@@ -215,6 +215,9 @@ describe("the stock", () => {
         { productId: 1, sku: "A-1", productName: "Osso", categoryName: "Brinquedos", expected: 3, counted: 5, diff: 2 },
         { productId: 2, sku: "A-2", productName: "Bola", categoryName: "Brinquedos", expected: 4 },
       ],
+      page: 1,
+      pageSize: 2,
+      total: 3,
       countedCount: 1,
       divergentCount: 1,
       balance: 2,
@@ -223,15 +226,19 @@ describe("the stock", () => {
     draw(() => <StockCountScreen scope={state} send={send} />)
     const dialog = document.querySelector("[role=dialog]") as HTMLElement
     expect(dialog.textContent).toContain(t("stock.counting.balance", { value: "+2" }))
+    expect(dialog.textContent).toContain(t("stock.counting.counted", { counted: "1", total: "3" }))
     const input = dialog.querySelector(`[aria-label="${t("stock.counting.countedOf", { name: "Bola" })}"]`) as HTMLInputElement
     input.value = "4"
     input.dispatchEvent(new Event("change", { bubbles: true }))
     input.value = "x"
     input.dispatchEvent(new Event("change", { bubbles: true }))
     click(button(dialog, t("stock.counting.apply")))
+    expect(dialog.textContent).toContain(t("components.ui.pageOf", { page: "1", pages: "2" }))
+    click(dialog.querySelector(`button[aria-label="${t("components.ui.nextPage")}"]`))
     expect(sent).toEqual([
       { event: "onCount", args: [2, "4"] },
       { event: "onApply", args: [] },
+      { event: "onPage", args: [2] },
     ])
   })
 })

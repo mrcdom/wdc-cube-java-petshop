@@ -6,11 +6,13 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+import br.com.wdc.framework.commons.lang.SortTerm;
 import br.com.wdc.framework.domain.criteria.ComparableCriterion;
 import br.com.wdc.framework.domain.criteria.Criteria;
 import br.com.wdc.framework.domain.criteria.Criterion;
+import br.com.wdc.framework.domain.criteria.TextCriterion;
 
-/** The stock levels' criteria. Without ordering, by product, then unit. */
+/** The stock levels' criteria. Without ordering, by product, then unit; the order asked, its ties by product, then unit. */
 public class StockLevelCriteria implements Criteria {
 
     // :: Projection
@@ -105,9 +107,39 @@ public class StockLevelCriteria implements Criteria {
         return value == null ? this : alert().eq(value);
     }
 
+    /** The product's category: {@code in} its descendants' too, as the caller expands them. */
+    private final ComparableCriterion<StockLevelCriteria, Long> categoryId = new ComparableCriterion<>(this, "categoryId");
+
+    public ComparableCriterion<StockLevelCriteria, Long> categoryId() {
+        return categoryId;
+    }
+
+    public boolean hasCategoryId() {
+        return categoryId.isSet();
+    }
+
+    /**
+     * The words looked for ({@code matchingWords}): each starts some word of the product's SKU, its name and its
+     * category's (in the ambient's language), or its supplier's name, accents and case aside.
+     */
+    private final TextCriterion<StockLevelCriteria> search = new TextCriterion<>(this, "search");
+
+    public TextCriterion<StockLevelCriteria> search() {
+        return search;
+    }
+
+    public boolean hasSearch() {
+        return search.isSet();
+    }
+
+    /** Shortcut for {@code search().matchingWords(text)}; no word does not filter. */
+    public StockLevelCriteria withSearch(String text) {
+        return search().matchingWords(text);
+    }
+
     @Override
     public List<Criterion<?, ?>> criterions() {
-        return List.of(productId, unitId, quantity, expires, alert);
+        return List.of(productId, unitId, quantity, expires, alert, categoryId, search);
     }
 
     // :: Alternative groups
@@ -132,5 +164,51 @@ public class StockLevelCriteria implements Criteria {
     /** The alternative groups (see {@link Criteria#anyOf()}); replaces the previous ones. */
     public StockLevelCriteria withAnyOf(StockLevelCriteria... groups) {
         return withAnyOf(Arrays.asList(groups));
+    }
+
+    // :: Order By
+
+    /** The fields the levels sort by. */
+    public enum Field {
+        /** The product's SKU, case aside. */
+        SKU,
+        /** The product's name in the ambient's language, in its order; an empty one last. */
+        PRODUCT_NAME,
+        /** The category's name in the ambient's language, in its order; none last. */
+        CATEGORY_NAME,
+        /** The supplier's name, in the ambient's order; none last. */
+        SUPPLIER_NAME,
+        QUANTITY,
+        MINIMUM,
+        /** Derived: what is missing to the minimum, never below 0. */
+        SHORTAGE,
+        /** Derived: the status, the most severe last (OK, low, out of stock). */
+        STATUS,
+        /** The product's unit cost. */
+        COST,
+        /** Derived: the positive quantity times the cost. */
+        VALUE,
+        /** The batch, in the ambient's order; an empty one last. */
+        BATCH,
+        /** When it expires; the never expiring last going up, first going down. */
+        EXPIRES
+    }
+
+    private List<SortTerm<Field>> orderBy = List.of();
+
+    /** The terms the rows come in, the tie broken by product, then unit; none: by product, then unit. */
+    public List<SortTerm<Field>> orderBy() {
+        return orderBy;
+    }
+
+    @SafeVarargs
+    public final StockLevelCriteria withOrderBy(SortTerm<Field>... terms) {
+        this.orderBy = List.of(terms);
+        return this;
+    }
+
+    public StockLevelCriteria withOrderBy(List<SortTerm<Field>> terms) {
+        this.orderBy = terms == null ? List.of() : List.copyOf(terms);
+        return this;
     }
 }

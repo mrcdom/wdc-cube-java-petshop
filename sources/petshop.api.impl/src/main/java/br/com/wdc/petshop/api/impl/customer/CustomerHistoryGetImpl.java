@@ -2,10 +2,8 @@ package br.com.wdc.petshop.api.impl.customer;
 
 import java.time.LocalDateTime;
 import java.util.Comparator;
-import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 
 import br.com.wdc.framework.api.ApiException;
@@ -35,9 +33,7 @@ import br.com.wdc.petshop.domain.sale.SalePayment;
 import br.com.wdc.petshop.domain.sale.SaleRepository;
 import br.com.wdc.petshop.domain.sale.SaleStatus;
 import br.com.wdc.petshop.domain.service.Service;
-import br.com.wdc.petshop.domain.service.ServiceCriteria;
 import br.com.wdc.petshop.domain.service.ServicePrice;
-import br.com.wdc.petshop.domain.service.ServiceRepository;
 import br.com.wdc.petshop.domain.user.User;
 import br.com.wdc.petshop.domain.visit.Visit;
 import br.com.wdc.petshop.domain.visit.VisitCriteria;
@@ -143,13 +139,15 @@ public final class CustomerHistoryGetImpl implements ApiImpl<CustomerHistoryGet,
 
     /** A service's price for the pet's size; 0 when it has none. */
     private static int priceOf(Service service, AnimalSize size) {
-        return service.prices() == null ? 0
-                : service.prices()
-                        .stream()
-                        .filter(price -> price.size() == size)
-                        .mapToInt(price -> price.cents() == null ? 0 : price.cents())
-                        .findFirst()
-                        .orElse(0);
+        if (service.prices() == null) {
+            return 0;
+        }
+        return service.prices()
+                .stream()
+                .filter(price -> price.size() == size && price.cents() != null)
+                .mapToInt(ServicePrice::cents)
+                .findFirst()
+                .orElse(0);
     }
 
     private static List<HistorySale> salesOf(long customerId, PetshopAmbient ambient) {
