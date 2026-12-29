@@ -6,6 +6,7 @@ import java.util.Objects;
 import br.com.wdc.framework.cube.ErrorProp;
 import br.com.wdc.framework.cube.Event;
 import br.com.wdc.framework.cube.EventOf;
+import br.com.wdc.framework.cube.FieldProp;
 import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
@@ -41,15 +42,15 @@ public class PetVaccinesTabScope extends Scope {
     /** The row being edited: its key, {@code new} for one being added; {@code null} when none. */
     public final Prop<String> editing = prop();
 
-    public final Prop<String> editName = prop("");
+    public final FieldProp<String> editName = field(FormParam.asString("p.name"), "");
 
     /** {@code YYYY-MM-DD}. */
-    public final Prop<String> editDate = prop("");
+    public final FieldProp<String> editDate = field(FormParam.asString("p.date"), "");
 
-    public final Prop<String> editBatch = prop("");
+    public final FieldProp<String> editBatch = field(FormParam.asString("p.batch"), "");
 
     /** {@code YYYY-MM-DD}; empty for none. */
-    public final Prop<String> editNext = prop("");
+    public final FieldProp<String> editNext = field(FormParam.asString("p.next"), "");
 
     /** What is wrong with the row being edited. */
     public final Prop<Message> editError = prop();
@@ -59,14 +60,6 @@ public class PetVaccinesTabScope extends Scope {
 
     /** Edits a row, by its key. */
     public final EventOf<String> onEdit = eventOf(2, FormParam.asString("p.key"));
-
-    public final EventOf<String> onSyncEditName = silentEventOf(3, FormParam.asString("p.name"));
-
-    public final EventOf<String> onSyncEditDate = silentEventOf(4, FormParam.asString("p.date"));
-
-    public final EventOf<String> onSyncEditBatch = silentEventOf(5, FormParam.asString("p.batch"));
-
-    public final EventOf<String> onSyncEditNext = silentEventOf(6, FormParam.asString("p.next"));
 
     /** The row being edited goes into the card. */
     public final Event onApply = event(7);

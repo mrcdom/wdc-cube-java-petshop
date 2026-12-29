@@ -51,31 +51,31 @@ export class ProductDetailEmitter {
   /** @param view the view whose scope the events go to; its vsid is read at each send */
   constructor(private readonly view: { readonly vsid: string }) {}
 
-  readonly onSyncName = (name: string): void => {
+  readonly name = (name: string): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.name", name)
     bridge.submitSilent(vsid, 1)
   }
 
-  readonly onSyncEan = (ean: string): void => {
+  readonly ean = (ean: string): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.ean", ean)
     bridge.submitSilent(vsid, 2)
   }
 
-  readonly onSyncPrice = (price: string): void => {
+  readonly price = (price: string): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.price", price)
     bridge.submitSilent(vsid, 3)
   }
 
-  readonly onSyncCost = (cost: string): void => {
+  readonly cost = (cost: string): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.cost", cost)
     bridge.submitSilent(vsid, 4)
   }
 
-  readonly onSyncTags = (tags: string): void => {
+  readonly tags = (tags: string): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.tags", tags)
     bridge.submitSilent(vsid, 5)

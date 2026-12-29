@@ -26,8 +26,8 @@ export type CampaignEditorEvents = Pick<
   CampaignEditorEmitter,
   | "onClose"
   | "onSelectTab"
-  | "onSyncSubject"
-  | "onSyncHtml"
+  | "subject"
+  | "html"
   | "onSpecies"
   | "onUnit"
   | "onSituation"
@@ -123,7 +123,7 @@ export function CampaignEditorScreen(props: { scope: CampaignEditorState; send: 
               value={subject()}
               onInput={(value) => {
                 setSubject(value)
-                send.onSyncSubject(value)
+                send.subject(value)
               }}
               readOnly={readOnly()}
             />
@@ -131,7 +131,7 @@ export function CampaignEditorScreen(props: { scope: CampaignEditorState; send: 
               <span class={Sel.fieldLabel}>{t("campaigns.editor.email")}</span>
               <RichEditor
                 value={s.html ?? ""}
-                onChange={(html) => send.onSyncHtml(html)}
+                onChange={(html) => send.html(html)}
                 readOnly={readOnly()}
                 ariaLabel={t("campaigns.editor.body")}
                 placeholder={t("campaigns.editor.bodyPlaceholder")}

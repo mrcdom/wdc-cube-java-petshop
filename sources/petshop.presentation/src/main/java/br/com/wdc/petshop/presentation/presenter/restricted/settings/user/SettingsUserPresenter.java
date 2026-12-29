@@ -45,9 +45,6 @@ public class SettingsUserPresenter extends AbstractCubePresenter<PetshopApplicat
         super(app, new SettingsUserScope());
         var s = this.scope;
         s.onClose.bind(this::onClose);
-        s.onSyncName.bind(this::onSyncName);
-        s.onSyncLogin.bind(this::onSyncLogin);
-        s.onSyncPassword.bind(this::onSyncPassword);
         s.onProfile.bind(this::onProfile);
         s.onUnit.bind(this::onUnit);
         s.onSave.bind(this::onSave);
@@ -56,20 +53,6 @@ public class SettingsUserPresenter extends AbstractCubePresenter<PetshopApplicat
 
     private void onClose() {
         new SettingsKeys(this.app).flipReplacing();
-    }
-
-    private void onSyncName(String text) {
-        this.scope.name.setSilently(text == null ? "" : text);
-    }
-
-    private void onSyncLogin(String text) {
-        this.scope.login.setSilently(text == null ? ""
-                : text.strip()
-                .toLowerCase(java.util.Locale.ROOT));
-    }
-
-    private void onSyncPassword(String text) {
-        this.scope.password.setSilently(text == null ? "" : text);
     }
 
     private void onProfile(Profile profile) {
@@ -95,7 +78,7 @@ public class SettingsUserPresenter extends AbstractCubePresenter<PetshopApplicat
         if (!signature.equals(this.loadedFor)) {
             this.loadedFor = signature;
             s.message.set(null);
-            s.password.set("");
+            resetPassword();
             if (keys.user() == null) {
                 show(null);
             } else {
@@ -156,7 +139,7 @@ public class SettingsUserPresenter extends AbstractCubePresenter<PetshopApplicat
         this.scope.messageIsError.set(error);
     }
 
-    private void onSave() {
+    private void onSave(String typedPassword) {
         var s = this.scope;
         var isNew = s.userId.get() == null;
         var name = s.name.get()
@@ -166,11 +149,11 @@ public class SettingsUserPresenter extends AbstractCubePresenter<PetshopApplicat
                 .filter(unit -> Boolean.TRUE.equals(unit.checked))
                 .map(unit -> unit.id)
                 .toList();
-        var password = s.password.get();
+        var password = typedPassword == null ? "" : typedPassword;
         Message problem = null;
         if (name.length() < 3) {
             problem = Messages.settingsUserNameRequired();
-        } else if (isNew && !s.login.get()
+        } else if (isNew && !login()
                 .matches(LOGIN)) {
             problem = Messages.settingsUserLoginInvalid();
         } else if (s.profile.get() == null) {
@@ -184,7 +167,7 @@ public class SettingsUserPresenter extends AbstractCubePresenter<PetshopApplicat
             say(problem, true);
             return;
         }
-        var fields = new UserFields(name, isNew ? s.login.get() : null, s.profile.get(), unitIds, password.isEmpty()
+        var fields = new UserFields(name, isNew ? login() : null, s.profile.get(), unitIds, password.isEmpty()
                 ? null : password);
         UserRow saved;
         s.saving.set(true);
@@ -207,7 +190,7 @@ public class SettingsUserPresenter extends AbstractCubePresenter<PetshopApplicat
         }
         this.loadedFor = String.valueOf(saved.id());
         s.userId.set(saved.id());
-        s.password.set("");
+        resetPassword();
         say(Messages.settingsUserSaved(), false);
         if (Boolean.TRUE.equals(s.isSelf.get())) {
             // their name and stores are in the profile: read again, and the shell shows them
@@ -259,5 +242,17 @@ public class SettingsUserPresenter extends AbstractCubePresenter<PetshopApplicat
             this.owner.refreshUsers();
         }
         new SettingsKeys(this.app).flipReplacing();
+    }
+
+    /** The login as typed, which comes with the save: without spaces, in lower case. */
+    private String login() {
+        var typed = this.scope.login.get();
+        return typed == null ? "" : typed.strip()
+                .toLowerCase(java.util.Locale.ROOT);
+    }
+
+    /** The view clears the password it holds. */
+    private void resetPassword() {
+        this.scope.passwordResets.set(this.scope.passwordResets.get() + 1);
     }
 }

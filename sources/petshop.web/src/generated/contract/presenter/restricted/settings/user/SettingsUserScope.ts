@@ -13,7 +13,7 @@ export type SettingsUserState = {
   login?: string
   profile?: Profile
   units?: UnitCheck[]
-  password?: string
+  passwordResets?: number
   saving?: boolean
   message?: Message
   messageIsError?: boolean
@@ -33,24 +33,6 @@ export class SettingsUserEmitter {
     bridge.submit(vsid, 1)
   }
 
-  readonly onSyncName = (text: string): void => {
-    const { vsid } = this.view
-    bridge.setFormField(vsid, "p.text", text)
-    bridge.submit(vsid, 2)
-  }
-
-  readonly onSyncLogin = (text: string): void => {
-    const { vsid } = this.view
-    bridge.setFormField(vsid, "p.text", text)
-    bridge.submit(vsid, 3)
-  }
-
-  readonly onSyncPassword = (text: string): void => {
-    const { vsid } = this.view
-    bridge.setFormField(vsid, "p.text", text)
-    bridge.submit(vsid, 4)
-  }
-
   readonly onProfile = (profile: Profile | null): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.profile", profile)
@@ -64,13 +46,24 @@ export class SettingsUserEmitter {
     bridge.submit(vsid, 6)
   }
 
-  readonly onSave = (): void => {
+  readonly onSave = (password: string): void => {
     const { vsid } = this.view
+    bridge.setSecretFormField(vsid, "p.password", password)
     bridge.submit(vsid, 7)
   }
 
   readonly onDelete = (): void => {
     const { vsid } = this.view
     bridge.submit(vsid, 8)
+  }
+
+  readonly name = (text: string): void => {
+    const { vsid } = this.view
+    bridge.setFormField(vsid, "p.text", text)
+  }
+
+  readonly login = (text: string): void => {
+    const { vsid } = this.view
+    bridge.setFormField(vsid, "p.text", text)
   }
 }

@@ -6,6 +6,7 @@ import java.util.Objects;
 import br.com.wdc.framework.cube.Download;
 import br.com.wdc.framework.cube.Event;
 import br.com.wdc.framework.cube.EventOf;
+import br.com.wdc.framework.cube.FieldProp;
 import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
@@ -54,7 +55,7 @@ public class ScheduleVisitScope extends Scope {
     /** The notes saved, and the draft as typed. */
     public final Prop<String> notes = prop("");
 
-    public final Prop<String> notesDraft = prop("");
+    public final FieldProp<String> notesDraft = field(FormParam.asString("p.text"), "");
 
     public final Prop<List<TimelineItem>> timeline = prop(List.of());
 
@@ -71,9 +72,6 @@ public class ScheduleVisitScope extends Scope {
     public final EventOf<VisitStatus> onAdvance = eventOf(2, FormParam.asEnum("p.status", VisitStatus.class));
 
     public final Event onSaveNotes = event(3);
-
-    /** The notes as typed: silent. */
-    public final EventOf<String> onSyncNotes = eventOf(4, FormParam.asString("p.text"));
 
     public final Event onOpenPet = event(5);
 

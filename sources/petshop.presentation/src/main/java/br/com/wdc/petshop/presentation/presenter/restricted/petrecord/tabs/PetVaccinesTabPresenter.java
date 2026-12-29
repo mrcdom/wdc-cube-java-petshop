@@ -58,10 +58,6 @@ public class PetVaccinesTabPresenter
         s.readOnly.set(!PetStructs.WRITERS.contains(owner.profile()));
         s.onAdd.bind(this::onAdd);
         s.onEdit.bind(this::onEdit);
-        s.onSyncEditName.bind(this::onSyncEditName);
-        s.onSyncEditDate.bind(this::onSyncEditDate);
-        s.onSyncEditBatch.bind(this::onSyncEditBatch);
-        s.onSyncEditNext.bind(this::onSyncEditNext);
         s.onApply.bind(this::onApply);
         s.onCancelEdit.bind(this::onCancelEdit);
         s.onDelete.bind(this::onDelete);
@@ -113,22 +109,6 @@ public class PetVaccinesTabPresenter
         s.editError.set(null);
     }
 
-    private void onSyncEditName(String text) {
-        this.scope.editName.setSilently(text == null ? "" : text);
-    }
-
-    private void onSyncEditDate(String text) {
-        this.scope.editDate.setSilently(text == null ? "" : text.trim());
-    }
-
-    private void onSyncEditBatch(String text) {
-        this.scope.editBatch.setSilently(text == null ? "" : text);
-    }
-
-    private void onSyncEditNext(String text) {
-        this.scope.editNext.setSilently(text == null ? "" : text.trim());
-    }
-
     /** The row goes into the card when it is right; what is wrong shows in the editor. */
     private void onApply() {
         var s = this.scope;
@@ -136,23 +116,21 @@ public class PetVaccinesTabPresenter
         if (key == null) {
             return;
         }
-        var name = s.editName.get()
-                .trim();
-        var date = dayOf(s.editDate.get());
-        var next = s.editNext.get()
-                .isEmpty() ? null : dayOf(s.editNext.get());
+        // the row's fields come with this event, as typed
+        var name = trimmed(s.editName.get());
+        var date = dayOf(trimmed(s.editDate.get()));
+        var nextTyped = trimmed(s.editNext.get());
+        var next = nextTyped.isEmpty() ? null : dayOf(nextTyped);
         Message wrong = name.isEmpty() ? Messages.petsVaccinesNameRequired()
                 : date == null ? Messages.petsVaccinesDateRequired()
-                        : !s.editNext.get()
-                                .isEmpty() && (next == null || next.isBefore(date)) ? Messages.petsVaccinesNextBefore()
-                                        : null;
+                        : !nextTyped.isEmpty() && (next == null || next.isBefore(date)) ? Messages.petsVaccinesNextBefore()
+                                : null;
         if (wrong != null) {
             s.editError.set(wrong);
             return;
         }
         var rows = new ArrayList<>(s.rows.get());
-        var batch = s.editBatch.get()
-                .trim();
+        var batch = trimmed(s.editBatch.get());
         var nextText = next == null ? null : next.toString();
         if (NEW_ROW.equals(key)) {
             rows.add(line("n" + this.nextKey++, null, name, date.toString(), batch, nextText));
@@ -289,5 +267,9 @@ public class PetVaccinesTabPresenter
         } catch (DateTimeParseException wrong) {
             return null;
         }
+    }
+
+    private static String trimmed(String text) {
+        return text == null ? "" : text.trim();
     }
 }

@@ -176,9 +176,9 @@ public class ProductsTest {
         assertFalse(record.dirty.get());
         assertNotNull(record.margin.get());
 
-        record.onSyncName.run(row.name + " X");
+        record.name.input(row.name + " X");
         assertTrue(record.dirty.get());
-        record.onSyncEan.run("123");
+        record.ean.input("123");
         assertNotNull(record.eanError.get());
         record.onDiscard.run();
         assertEquals(row.name, record.name.get());
@@ -186,7 +186,7 @@ public class ProductsTest {
 
         record.onTab.run(ProductDetailTab.STOCK);
         assertEquals("products-detail?pr-stock=ok&pd-product=" + row.id + "&pd-tab=stock", address());
-        record.onSyncPrice.run("123.45");
+        record.price.input("123.45");
         record.onSave.run();
         assertNotNull(record.notice.get());
         assertEquals("123.45", record.price.get());
@@ -211,10 +211,10 @@ public class ProductsTest {
         assertNotNull(record.categoryError.get());
         assertNull(record.product.get());
 
-        record.onSyncName.run("Brinquedo de teste");
-        record.onSyncPrice.run("19,90");
-        record.onSyncCost.run("8,00");
-        record.onSyncTags.run("Caes, natural");
+        record.name.input("Brinquedo de teste");
+        record.price.input("19,90");
+        record.cost.input("8,00");
+        record.tags.input("Caes, natural");
         record.onCategory.run(record.categoryOptions.get()
                 .get(0).id);
         record.onSupplier.run(record.supplierOptions.get()
@@ -316,8 +316,8 @@ public class ProductsTest {
                 .size());
         assertTrue(editor.dirty.get());
         assertTrue(editor.canDelete.get());
-        editor.onSyncName.run("Categoria de teste");
-        editor.onSyncAttributes.run("Cor\nTamanho\n\nCor");
+        editor.name.input("Categoria de teste");
+        editor.attributes.input("Cor\nTamanho\n\nCor");
         assertEquals(List.of("Cor", "Tamanho"), editor.graph.get().concepts.stream()
                 .filter(concept -> concept.id.equals("c" + added))
                 .findFirst()

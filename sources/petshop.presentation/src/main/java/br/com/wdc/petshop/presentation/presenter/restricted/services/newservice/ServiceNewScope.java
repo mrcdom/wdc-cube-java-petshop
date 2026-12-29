@@ -6,6 +6,7 @@ import java.util.Objects;
 import br.com.wdc.framework.cube.Event;
 import br.com.wdc.framework.cube.EventOf;
 import br.com.wdc.framework.cube.EventOf2;
+import br.com.wdc.framework.cube.FieldProp;
 import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
@@ -22,13 +23,13 @@ public class ServiceNewScope extends Scope {
 
     public static final String CLASS_ID = "6b5b509c226c";
 
-    public final Prop<String> name = prop("");
+    public final FieldProp<String> name = liveField(1, FormParam.asString("p.name"), "");
 
     /** The category's code; {@code null}: none chosen. */
     public final Prop<ServiceCategory> category = prop();
 
     /** The duration, in minutes, as typed. */
-    public final Prop<String> minutes = prop("60");
+    public final FieldProp<String> minutes = liveField(3, FormParam.asString("p.minutes"), "60");
 
     /** The sizes, from the smallest. */
     public final Prop<List<AnimalSize>> sizes = prop(ServicesPresenter.SIZES);
@@ -54,11 +55,7 @@ public class ServiceNewScope extends Scope {
     /** Why the save was refused (kept: a failed navigation does not take it back). */
     public final Prop<Message> failure = keptProp(null);
 
-    public final EventOf<String> onSyncName = silentEventOf(1, FormParam.asString("p.name"));
-
     public final EventOf<ServiceCategory> onCategory = eventOf(2, FormParam.asEnum("p.category", ServiceCategory.class));
-
-    public final EventOf<String> onSyncMinutes = silentEventOf(3, FormParam.asString("p.minutes"));
 
     /** A size's price typed: the size and the text. */
     public final EventOf2<AnimalSize, String> onSyncPrice = silentEventOf2(4, FormParam.asEnum("p.size", AnimalSize.class), FormParam

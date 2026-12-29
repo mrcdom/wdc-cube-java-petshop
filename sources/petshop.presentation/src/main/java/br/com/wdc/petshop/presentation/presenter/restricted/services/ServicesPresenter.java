@@ -89,7 +89,6 @@ public class ServicesPresenter extends AbstractCubePresenter<PetshopApplication,
         var s = this.scope;
         s.onCategory.bind(this::onCategory);
         s.onEditCell.bind(this::onEditCell);
-        s.onSyncAdjust.bind(this::onSyncAdjust);
         s.onAdjust.bind(this::onAdjust);
         s.onSave.bind(this::onSave);
         s.onDiscard.bind(this::onDiscard);
@@ -182,10 +181,6 @@ public class ServicesPresenter extends AbstractCubePresenter<PetshopApplication,
         setEdit(service.id(), edit);
         this.scope.notice.set(null);
         showRows();
-    }
-
-    private void onSyncAdjust(String typed) {
-        this.scope.adjust.setSilently(typed == null ? "" : typed);
     }
 
     private void onAdjust() {

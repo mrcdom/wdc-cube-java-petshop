@@ -23,9 +23,9 @@ export type ScheduleNewEvents = Pick<
   | "onToggleService"
   | "onPickDate"
   | "onPickProfessional"
-  | "onSyncFromTime"
+  | "fromTime"
   | "onPickSlot"
-  | "onSyncNotes"
+  | "notes"
   | "onConfirm"
 >
 
@@ -193,7 +193,7 @@ export function ScheduleNewScreen(props: { scope: ScheduleNewState; send: Schedu
                 value={fromTime()}
                 onInput={(value) => {
                   setFromTime(value)
-                  send.onSyncFromTime(value)
+                  send.fromTime(value)
                 }}
               />
             </div>
@@ -246,7 +246,7 @@ export function ScheduleNewScreen(props: { scope: ScheduleNewState; send: Schedu
               value={notes()}
               onInput={(value) => {
                 setNotes(value)
-                send.onSyncNotes(value)
+                send.notes(value)
               }}
               description={`${notes().length}/${NOTES_MAX}`}
               error={tooLong() ? t("schedule.new.tooLong") : undefined}

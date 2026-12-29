@@ -30,7 +30,7 @@ export class ServiceNewEmitter {
   /** @param view the view whose scope the events go to; its vsid is read at each send */
   constructor(private readonly view: { readonly vsid: string }) {}
 
-  readonly onSyncName = (name: string): void => {
+  readonly name = (name: string): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.name", name)
     bridge.submitSilent(vsid, 1)
@@ -42,7 +42,7 @@ export class ServiceNewEmitter {
     bridge.submit(vsid, 2)
   }
 
-  readonly onSyncMinutes = (minutes: string): void => {
+  readonly minutes = (minutes: string): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.minutes", minutes)
     bridge.submitSilent(vsid, 3)

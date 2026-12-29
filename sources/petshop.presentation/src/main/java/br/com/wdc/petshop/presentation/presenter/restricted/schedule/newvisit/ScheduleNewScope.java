@@ -6,6 +6,7 @@ import java.util.Objects;
 import br.com.wdc.framework.cube.Event;
 import br.com.wdc.framework.cube.EventOf;
 import br.com.wdc.framework.cube.EventOf2;
+import br.com.wdc.framework.cube.FieldProp;
 import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
@@ -61,7 +62,7 @@ public class ScheduleNewScope extends Scope {
     public final Prop<Long> professionalFilter = prop();
 
     /** From when, as typed: HH:MM, or empty. */
-    public final Prop<String> fromTime = prop("");
+    public final FieldProp<String> fromTime = liveField(7, FormParam.asString("p.text"), "");
 
     public final Prop<List<SlotGroup>> slotGroups = prop(List.of());
 
@@ -80,7 +81,7 @@ public class ScheduleNewScope extends Scope {
     public final Prop<String> professionalName = prop("");
 
     /** The notes, as typed (a draft). */
-    public final Prop<String> notes = prop("");
+    public final FieldProp<String> notes = field(FormParam.asString("p.text"), "");
 
     public final Prop<Boolean> saving = prop(false);
 
@@ -103,14 +104,9 @@ public class ScheduleNewScope extends Scope {
     /** The professional the times are filtered by; none (or 0): every one. */
     public final EventOf<Long> onPickProfessional = eventOf(6, FormParam.asLong("p.professionalId"));
 
-    public final EventOf<String> onSyncFromTime = eventOf(7, FormParam.asString("p.text"));
-
     public final EventOf2<Long, String> onPickSlot = eventOf2(8, FormParam.asLong("p.professionalId"),
             FormParam.asString(
             "p.start"));
-
-    /** The notes as typed: silent. */
-    public final EventOf<String> onSyncNotes = eventOf(9, FormParam.asString("p.text"));
 
     public final Event onConfirm = event(10);
 

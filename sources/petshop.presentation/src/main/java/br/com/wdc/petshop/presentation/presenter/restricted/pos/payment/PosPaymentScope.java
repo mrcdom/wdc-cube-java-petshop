@@ -4,6 +4,7 @@ import java.util.List;
 
 import br.com.wdc.framework.cube.Event;
 import br.com.wdc.framework.cube.EventOf;
+import br.com.wdc.framework.cube.FieldProp;
 import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
@@ -47,7 +48,7 @@ public class PosPaymentScope extends Scope {
     public final Prop<Integer> maxInstallments = prop(1);
 
     /** The cash received, as typed. */
-    public final Prop<String> received = prop("");
+    public final FieldProp<String> received = liveField(3, FormParam.asString("p.received"), "");
 
     /** What still keeps it from being confirmed; {@code null}: nothing. */
     public final Prop<Message> blocker = prop();
@@ -65,9 +66,6 @@ public class PosPaymentScope extends Scope {
 
     /** Chooses the installments, 1 up to the most. */
     public final EventOf<Integer> onInstallments = eventOf(2, FormParam.asInt("p.installments"));
-
-    /** The cash received, as the user types it. */
-    public final EventOf<String> onSyncReceived = silentEventOf(3, FormParam.asString("p.received"));
 
     public final Event onConfirm = event(4);
 

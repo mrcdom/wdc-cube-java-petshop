@@ -5,7 +5,7 @@ import java.util.Objects;
 
 import br.com.wdc.framework.cube.ErrorProp;
 import br.com.wdc.framework.cube.Event;
-import br.com.wdc.framework.cube.EventOf;
+import br.com.wdc.framework.cube.FieldProp;
 import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
@@ -13,30 +13,31 @@ import br.com.wdc.petshop.i18n.Message;
 
 /**
  * What the customer form draws ({@link CustomerFormPresenter}): the same in the new registration's dialog and in the
- * record's Data tab. What the user types comes back as it is typed (silent events); the address and the referral are
+ * record's Data tab. Each field comes back as it is typed (a live form field, framework ADR 0126), which marks the form changed; the address and the referral are
  * components, drawn by their own views.
  */
 public class CustomerFormScope extends Scope {
 
     public static final String CLASS_ID = "f3a7e1c09d24";
 
-    public final Prop<String> name = prop("");
+    public final FieldProp<String> name = liveField(1, FormParam.asString("p.name"), "");
 
     /** Digits only. */
-    public final Prop<String> cpf = prop("");
+    public final FieldProp<String> cpf = liveField(2, FormParam.asString("p.cpf"), "");
 
     /** The main phone, digits only. */
-    public final Prop<String> phone = prop("");
+    public final FieldProp<String> phone = liveField(3, FormParam.asString("p.phone"), "");
 
     /** Another phone, digits only; empty when none. */
-    public final Prop<String> phone2 = prop("");
+    public final FieldProp<String> phone2 = liveField(4, FormParam.asString("p.phone2"), "");
 
-    public final Prop<String> email = prop("");
+    public final FieldProp<String> email = liveField(5, FormParam.asString("p.email"), "");
 
-    public final Prop<Boolean> marketing = prop(false);
+    public final FieldProp<Boolean> marketing = liveField(6, FormParam.of("p.marketing",
+            value -> Boolean.TRUE.equals(value) || "true".equals(String.valueOf(value))), false);
 
     /** The unit they register at: one of {@link #units}. */
-    public final Prop<Long> unitId = prop();
+    public final FieldProp<Long> unitId = liveField(7, FormParam.asLong("p.unitId"), null);
 
     /** The units to choose from: the user's. */
     public final Prop<List<UnitChoice>> units = prop(List.of());
@@ -69,23 +70,6 @@ public class CustomerFormScope extends Scope {
 
     /** Why the last save was refused. */
     public final ErrorProp<Message> error = errorProp();
-
-    /** What the user types in each field, as they type it. */
-    public final EventOf<String> onSyncName = silentEventOf(1, FormParam.asString("p.name"));
-
-    public final EventOf<String> onSyncCpf = silentEventOf(2, FormParam.asString("p.cpf"));
-
-    public final EventOf<String> onSyncPhone = silentEventOf(3, FormParam.asString("p.phone"));
-
-    public final EventOf<String> onSyncPhone2 = silentEventOf(4, FormParam.asString("p.phone2"));
-
-    public final EventOf<String> onSyncEmail = silentEventOf(5, FormParam.asString("p.email"));
-
-    public final EventOf<Boolean> onSyncMarketing = silentEventOf(6, FormParam.of("p.marketing",
-            value -> Boolean.TRUE.equals(value) || "true".equals(String.valueOf(value))));
-
-    /** The unit chosen, by its id. */
-    public final EventOf<Long> onSyncUnit = silentEventOf(7, FormParam.asLong("p.unitId"));
 
     /** Saves: the owner decides what comes next. */
     public final Event onSave = event(8);

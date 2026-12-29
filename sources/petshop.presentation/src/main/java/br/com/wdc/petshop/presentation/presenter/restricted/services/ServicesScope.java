@@ -7,6 +7,7 @@ import br.com.wdc.framework.cube.ErrorProp;
 import br.com.wdc.framework.cube.Event;
 import br.com.wdc.framework.cube.EventOf;
 import br.com.wdc.framework.cube.EventOf3;
+import br.com.wdc.framework.cube.FieldProp;
 import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
@@ -42,7 +43,7 @@ public class ServicesScope extends Scope {
     public final Prop<Integer> pendingServices = prop(0);
 
     /** The percentage of the adjustment, as typed. */
-    public final Prop<String> adjust = prop("5");
+    public final FieldProp<String> adjust = field(FormParam.asString("p.adjust"), "5");
 
     /** How the last edit, adjustment or save went (kept: a failed navigation does not take it back). */
     public final Prop<Message> notice = keptProp(null);
@@ -58,8 +59,6 @@ public class ServicesScope extends Scope {
     /** A cell edited: the service, the field ({@code minutes} or a size) and the value typed (minutes, or reais). */
     public final EventOf3<Long, String, String> onEditCell = eventOf3(2, FormParam.asLong("p.serviceId"),
             FormParam.asString("p.field"), FormParam.asString("p.value"));
-
-    public final EventOf<String> onSyncAdjust = silentEventOf(3, FormParam.asString("p.adjust"));
 
     /** Adjusts the prices of the tab on show by the percentage (pending until saved). */
     public final Event onAdjust = event(4);

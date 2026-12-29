@@ -82,10 +82,10 @@ export class ScheduleNewEmitter {
     bridge.submit(vsid, 6)
   }
 
-  readonly onSyncFromTime = (text: string): void => {
+  readonly fromTime = (text: string): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.text", text)
-    bridge.submit(vsid, 7)
+    bridge.submitSilent(vsid, 7)
   }
 
   readonly onPickSlot = (professionalId: number, start: string): void => {
@@ -95,14 +95,13 @@ export class ScheduleNewEmitter {
     bridge.submit(vsid, 8)
   }
 
-  readonly onSyncNotes = (text: string): void => {
-    const { vsid } = this.view
-    bridge.setFormField(vsid, "p.text", text)
-    bridge.submit(vsid, 9)
-  }
-
   readonly onConfirm = (): void => {
     const { vsid } = this.view
     bridge.submit(vsid, 10)
+  }
+
+  readonly notes = (text: string): void => {
+    const { vsid } = this.view
+    bridge.setFormField(vsid, "p.text", text)
   }
 }

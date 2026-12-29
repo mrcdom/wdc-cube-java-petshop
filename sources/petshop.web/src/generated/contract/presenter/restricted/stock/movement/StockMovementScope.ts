@@ -40,7 +40,7 @@ export class StockMovementEmitter {
     bridge.submit(vsid, 1)
   }
 
-  readonly onSyncQuantity = (quantity: string): void => {
+  readonly quantity = (quantity: string): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.quantity", quantity)
     bridge.submitSilent(vsid, 2)

@@ -74,9 +74,9 @@ public class SupplierDetailPresenter extends AbstractCubePresenter<PetshopApplic
     public SupplierDetailPresenter(PetshopApplication app) {
         super(app, new SupplierDetailScope());
         var s = this.scope;
-        s.onSyncName.bind(this::onSyncName);
-        s.onSyncCnpj.bind(this::onSyncCnpj);
-        s.onSyncLead.bind(this::onSyncLead);
+        s.name.onInput(this::onName);
+        s.cnpj.onInput(this::onCnpj);
+        s.leadDays.onInput(this::onLeadDays);
         s.onEditContact.bind(this::onEditContact);
         s.onAddContact.bind(this::onAddContact);
         s.onRemoveContact.bind(this::onRemoveContact);
@@ -125,16 +125,16 @@ public class SupplierDetailPresenter extends AbstractCubePresenter<PetshopApplic
 
     // :: What the user types
 
-    private void onSyncName(String typed) {
-        typed(this.scope.name, typed, cut(typed, 80));
+    private void onName(String typed) {
+        typed(this.scope.name, cut(typed, 80));
     }
 
-    private void onSyncCnpj(String typed) {
-        typed(this.scope.cnpj, typed, cut(digits(typed), 14));
+    private void onCnpj(String typed) {
+        typed(this.scope.cnpj, cut(digits(typed), 14));
     }
 
-    private void onSyncLead(String typed) {
-        typed(this.scope.leadDays, typed, cut(typed == null ? "" : typed.trim(), 3));
+    private void onLeadDays(String typed) {
+        typed(this.scope.leadDays, cut(typed == null ? "" : typed.trim(), 3));
     }
 
     /** A contact's field: the phone in digits, the others trimmed and cut. */
@@ -367,16 +367,9 @@ public class SupplierDetailPresenter extends AbstractCubePresenter<PetshopApplic
         return new Form(s.name.get(), s.cnpj.get(), s.leadDays.get(), s.contacts.get());
     }
 
-    /**
-     * What the user typed into {@code field}, kept as {@code kept}: silently when it is what the field shows (the
-     * view has it), drawn again when it had to be cut or cleaned.
-     */
-    private void typed(br.com.wdc.framework.cube.Prop<String> field, String typed, String kept) {
-        if (kept.equals(typed)) {
-            field.setSilently(kept);
-        } else {
-            field.set(kept);
-        }
+    /** The user changed {@code field}, kept as {@code kept}: it goes back only when it had to be cut or cleaned. */
+    private void typed(br.com.wdc.framework.cube.Prop<String> field, String kept) {
+        field.set(kept);
         changed();
     }
 

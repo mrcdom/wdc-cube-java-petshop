@@ -14,7 +14,7 @@ import Sel from "./cash-sel"
 
 export type CashEvents = Pick<
   CashEmitter,
-  "onSelectDate" | "onToday" | "onSyncOpening" | "onOpenRegister" | "onMovement" | "onCloseRegister" | "onRetry"
+  "onSelectDate" | "onToday" | "openingText" | "onOpenRegister" | "onMovement" | "onCloseRegister" | "onRetry"
 >
 
 const STEPS = ["open", "receive", "close"] as const
@@ -153,7 +153,7 @@ export function CashScreen(props: { scope: CashState; send: CashEvents }): Eleme
               <TextField
                 label={t("cash.openingValue")}
                 value={s.openingText ?? ""}
-                onInput={(value) => send.onSyncOpening(value)}
+                onInput={(value) => send.openingText(value)}
                 error={s.openError ? tm(s.openError) : undefined}
                 onEnter={() => send.onOpenRegister()}
               />

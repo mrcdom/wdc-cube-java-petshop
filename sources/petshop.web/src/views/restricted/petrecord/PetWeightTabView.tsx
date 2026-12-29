@@ -8,7 +8,7 @@ import { formatDate, formatKg } from "@root/format"
 import { LANGUAGE, t, tm } from "@root/i18n"
 import Sel from "./pet-record-sel"
 
-export type PetWeightTabEvents = Pick<PetWeightTabEmitter, "onSyncDate" | "onSyncKg" | "onAdd" | "onRemove">
+export type PetWeightTabEvents = Pick<PetWeightTabEmitter, "newDate" | "newKg" | "onAdd" | "onRemove">
 
 /** A weighing, with its change from the one before (grams), for the grid. */
 export type WeightRow = WeightPoint & { delta?: number }
@@ -109,7 +109,7 @@ export function PetWeightTabScreen(props: { scope: PetWeightTabState; send: PetW
             <DateField
               label={t("pets.weight.date")}
               value={s.newDate ?? ""}
-              onChange={(date) => send.onSyncDate(date ? isoOf(date) : "")}
+              onChange={(date) => send.newDate(date ? isoOf(date) : "")}
               error={s.dateError ? tm(s.dateError) : undefined}
             />
             <TextField
@@ -118,7 +118,7 @@ export function PetWeightTabScreen(props: { scope: PetWeightTabState; send: PetW
               value={kg()}
               onInput={(value) => {
                 setKg(value)
-                send.onSyncKg(value)
+                send.newKg(value)
               }}
               error={s.kgError ? tm(s.kgError) : undefined}
             />

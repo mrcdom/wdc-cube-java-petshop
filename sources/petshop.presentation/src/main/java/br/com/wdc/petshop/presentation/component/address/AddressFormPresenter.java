@@ -43,6 +43,9 @@ public class AddressFormPresenter
     private boolean submitted;
 
     /** The CEP the lookup could not find. */
+    /** The CEP's digits the form holds: what the user typed is the field's before its reaction runs. */
+    private String cep = "";
+
     private boolean cepUnknown;
 
     public AddressFormPresenter(AbstractPresenter<PetshopApplication, ?> owner) {
@@ -54,11 +57,11 @@ public class AddressFormPresenter
     public AddressFormPresenter(AbstractPresenter<PetshopApplication, ?> owner, Runnable onChange) {
         super(owner, new AddressFormScope());
         this.onChange = onChange;
-        this.scope.onSyncCep.bind(this::onSyncCep);
-        this.scope.onSyncStreet.bind(this::onSyncStreet);
-        this.scope.onSyncNumber.bind(this::onSyncNumber);
-        this.scope.onSyncComplement.bind(this::onSyncComplement);
-        this.scope.onSyncDistrict.bind(this::onSyncDistrict);
+        this.scope.cep.onInput(this::onCep);
+        this.scope.street.onInput(this::onStreet);
+        this.scope.number.onInput(this::onNumber);
+        this.scope.complement.onInput(this::onComplement);
+        this.scope.district.onInput(this::onDistrict);
         this.scope.onLookup.bind(this::onLookup);
     }
 
@@ -66,7 +69,8 @@ public class AddressFormPresenter
     public void show(AddressValue value) {
         this.lookup.cancel();
         var parts = AddressLine.parse(value == null ? "" : value.address());
-        this.scope.cep.set(value == null || value.cep() == null ? "" : value.cep());
+        this.cep = value == null || value.cep() == null ? "" : value.cep();
+        this.scope.cep.set(this.cep);
         this.scope.street.set(parts.street());
         this.scope.number.set(parts.number());
         this.scope.complement.set(parts.complement());
@@ -120,13 +124,15 @@ public class AddressFormPresenter
 
     // :: What the user types
 
-    private void onSyncCep(String typed) {
+    private void onCep(String typed) {
         var cep = (typed == null ? "" : typed).replaceAll("\\D", "");
         if (cep.length() > 8) {
             cep = cep.substring(0, 8);
         }
-        var changed = !cep.equals(this.scope.cep.get());
-        typed(this.scope.cep, typed, cep);
+        // what was typed is the field's already: the CEP changed when its digits did
+        var changed = !cep.equals(this.cep);
+        this.cep = cep;
+        typed(this.scope.cep, cep);
         if (changed) {
             this.cepUnknown = false;
             mark();
@@ -136,20 +142,20 @@ public class AddressFormPresenter
         }
     }
 
-    private void onSyncStreet(String typed) {
-        typed(this.scope.street, typed, cut(typed, 80));
+    private void onStreet(String typed) {
+        typed(this.scope.street, cut(typed, 80));
     }
 
-    private void onSyncNumber(String typed) {
-        typed(this.scope.number, typed, cut(typed, 10));
+    private void onNumber(String typed) {
+        typed(this.scope.number, cut(typed, 10));
     }
 
-    private void onSyncComplement(String typed) {
-        typed(this.scope.complement, typed, cut(typed, AddressFormScope.COMPLEMENT_MAX));
+    private void onComplement(String typed) {
+        typed(this.scope.complement, cut(typed, AddressFormScope.COMPLEMENT_MAX));
     }
 
-    private void onSyncDistrict(String typed) {
-        typed(this.scope.district, typed, cut(typed, 60));
+    private void onDistrict(String typed) {
+        typed(this.scope.district, cut(typed, 60));
     }
 
     private void onLookup() {
@@ -160,17 +166,12 @@ public class AddressFormPresenter
     }
 
     /**
-     * What the user typed into {@code field}, kept as {@code kept}: silently when it is what the field shows already
-     * (the view has it), drawn again when it had to be cut. Tells the owner when the address to save changed.
+     * The user changed {@code field}, kept as {@code kept} (it goes back only when it had to be cut): the address to
+     * save changed, which the owner is told.
      */
-    private void typed(Prop<String> field, String typed, String kept) {
-        changing(() -> {
-            if (kept.equals(typed)) {
-                field.setSilently(kept);
-            } else {
-                field.set(kept);
-            }
-        });
+    private void typed(Prop<String> field, String kept) {
+        field.set(kept);
+        this.onChange.run();
         if (this.submitted) {
             mark();
         }

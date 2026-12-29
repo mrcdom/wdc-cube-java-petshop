@@ -187,7 +187,7 @@ describe("the new booking", () => {
     type(field(host, t("schedule.new.from")), "1000")
     expect(sent).toEqual([
       { event: "onPickSlot", args: [14, "2027-01-11T09:15"] },
-      { event: "onSyncFromTime", args: ["1000"] },
+      { event: "fromTime", args: ["1000"] },
     ])
   })
 
@@ -201,7 +201,7 @@ describe("the new booking", () => {
     type(field(host, t("schedule.new.notes")), "Primeira vez")
     click(button(host, t("schedule.new.book")))
     expect(sent).toEqual([
-      { event: "onSyncNotes", args: ["Primeira vez"] },
+      { event: "notes", args: ["Primeira vez"] },
       { event: "onConfirm", args: [] },
     ])
   })
@@ -240,7 +240,7 @@ describe("the visit's dialog", () => {
     click(button(host, t("schedule.visit.petRecord")))
     expect(sent).toEqual([
       { event: "onAdvance", args: ["CONFIRMED"] },
-      { event: "onSyncNotes", args: ["Trazer a carteira"] },
+      { event: "notesDraft", args: ["Trazer a carteira"] },
       { event: "onSaveNotes", args: [] },
       { event: "onOpenPet", args: [] },
     ])

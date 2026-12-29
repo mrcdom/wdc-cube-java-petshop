@@ -13,7 +13,7 @@ import { methodLabel } from "../sales/labels"
 import { centsOf } from "./money"
 import Sel from "./pos-sel"
 
-export type PosPaymentEvents = Pick<PosPaymentEmitter, "onMethod" | "onInstallments" | "onSyncReceived" | "onConfirm" | "onClose">
+export type PosPaymentEvents = Pick<PosPaymentEmitter, "onMethod" | "onInstallments" | "received" | "onConfirm" | "onClose">
 
 /** What the issuer's window says at each stretch of the wait. */
 export function authStatus(progress: number): string {
@@ -110,7 +110,7 @@ export function PosPaymentScreen(props: { scope: PosPaymentState; send: PosPayme
               value={received()}
               onInput={(value) => {
                 setReceived(value)
-                send.onSyncReceived(value)
+                send.received(value)
               }}
               placeholder={t("pos.payment.receivedPlaceholder")}
               description={change()}

@@ -83,7 +83,7 @@ describe("the suppliers", () => {
     click(button(host, t("suppliers.detail.newOrder")))
     expect(sent).toEqual([
       { event: "onEditContact", args: ["c1", "phone", "11 3333-4444"] },
-      { event: "onSyncName", args: ["Sabiá"] },
+      { event: "name", args: ["Sabiá"] },
       { event: "onSave", args: [] },
       { event: "onNewOrder", args: [] },
     ])
@@ -127,7 +127,7 @@ describe("the suppliers", () => {
     quantity.dispatchEvent(new Event("change", { bubbles: true }))
     click(button(host, t("suppliers.order.send")))
     expect(sent).toEqual([
-      { event: "onSyncQuantity", args: ["3"] },
+      { event: "quantity", args: ["3"] },
       { event: "onAddItem", args: [] },
       { event: "onSetQuantity", args: [1, 0] },
       { event: "onSend", args: [] },

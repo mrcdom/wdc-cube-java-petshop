@@ -2,7 +2,7 @@
 import bridge from "@root/bridge"
 import type { Message } from "../../br/com/wdc/petshop/i18n/Message"
 
-/** What the address form draws (AddressFormPresenter): the CEP and the parts of the address, the city and state the CEP gives, and what is wrong with them. What the user types comes back as it is typed, field by field (silent events): the owner reads the address when it saves. */
+/** What the address form draws (AddressFormPresenter): the CEP and the parts of the address, the city and state the CEP gives, and what is wrong with them. Each part is a form field (framework ADR 0126) that comes back as it is typed, the presenter keeping it within its length; the owner reads the address when it saves. */
 export type AddressFormState = {
   cep?: string
   street?: string
@@ -28,31 +28,31 @@ export class AddressFormEmitter {
   /** @param view the view whose scope the events go to; its vsid is read at each send */
   constructor(private readonly view: { readonly vsid: string }) {}
 
-  readonly onSyncCep = (cep: string): void => {
+  readonly cep = (cep: string): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.cep", cep)
     bridge.submitSilent(vsid, 1)
   }
 
-  readonly onSyncStreet = (street: string): void => {
+  readonly street = (street: string): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.street", street)
     bridge.submitSilent(vsid, 2)
   }
 
-  readonly onSyncNumber = (number: string): void => {
+  readonly number = (number: string): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.number", number)
     bridge.submitSilent(vsid, 3)
   }
 
-  readonly onSyncComplement = (complement: string): void => {
+  readonly complement = (complement: string): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.complement", complement)
     bridge.submitSilent(vsid, 4)
   }
 
-  readonly onSyncDistrict = (district: string): void => {
+  readonly district = (district: string): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.district", district)
     bridge.submitSilent(vsid, 5)

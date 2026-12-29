@@ -10,7 +10,7 @@ import Sel from "./pet-record-sel"
 
 export type PetNotesTabEvents = Pick<
   PetNotesTabEmitter,
-  "onSyncDraft" | "onAttach" | "onRemoveAttachment" | "onSave" | "onDiscard" | "onRetry"
+  "draft" | "onAttach" | "onRemoveAttachment" | "onSave" | "onDiscard" | "onRetry"
 >
 
 /** The largest attachment, in bytes. */
@@ -43,7 +43,7 @@ export function PetNotesTabScreen(props: { scope: PetNotesTabState; send: PetNot
               value={draft()}
               onChange={(html) => {
                 setDraft(html)
-                send.onSyncDraft(html)
+                send.draft(html)
               }}
               placeholder={t("pets.notes.placeholder")}
               ariaLabel={t("pets.notes.aria")}

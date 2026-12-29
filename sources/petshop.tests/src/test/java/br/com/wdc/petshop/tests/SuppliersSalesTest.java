@@ -95,7 +95,7 @@ public class SuppliersSalesTest {
         assertFalse("it has products", detail.canDelete.get());
         assertFalse("nothing changed", detail.canSave.get());
 
-        detail.onSyncName.run(row.name + " X");
+        detail.name.input(row.name + " X");
         assertTrue(detail.dirty.get());
         detail.onDiscard.run();
         assertEquals(row.name, detail.name.get());
@@ -121,10 +121,10 @@ public class SuppliersSalesTest {
         assertNotNull(detail.notice.get());
         assertNull(detail.supplier.get());
 
-        detail.onSyncName.run("Distribuidora Teste");
-        detail.onSyncCnpj.run("11.222.333/0001-82");
+        detail.name.input("Distribuidora Teste");
+        detail.cnpj.input("11.222.333/0001-82");
         assertNotNull("the check digits are wrong", detail.cnpjError.get());
-        detail.onSyncCnpj.run("11.222.333/0001-81");
+        detail.cnpj.input("11.222.333/0001-81");
         assertEquals("cleaned: digits only", "11222333000181", detail.cnpj.get());
         assertNull(detail.cnpjError.get());
         detail.onAddContact.run();
@@ -182,7 +182,7 @@ public class SuppliersSalesTest {
                 .get(0);
         picker.onPick.run(product.id);
         assertEquals(product.id, dialog.pickedId.get());
-        dialog.onSyncQuantity.run("3");
+        dialog.quantity.input("3");
         assertTrue(dialog.canAdd.get());
         dialog.onAddItem.run();
         dialog.onAddItem.run(); // nothing chosen any more

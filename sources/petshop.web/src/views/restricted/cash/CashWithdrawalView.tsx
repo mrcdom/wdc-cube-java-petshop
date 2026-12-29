@@ -11,7 +11,7 @@ import { formatMoney } from "@root/format"
 import { t, tm } from "@root/i18n"
 import Sel from "./cash-sel"
 
-export type CashWithdrawalEvents = Pick<CashWithdrawalEmitter, "onKind" | "onSyncAmount" | "onSyncNote" | "onSave" | "onClose">
+export type CashWithdrawalEvents = Pick<CashWithdrawalEmitter, "onKind" | "amount" | "note" | "onSave" | "onClose">
 
 /** The longest note. */
 const MAX_NOTE = 200
@@ -54,7 +54,7 @@ export function CashWithdrawalScreen(props: { scope: CashWithdrawalState; send: 
           value={amount()}
           onInput={(value) => {
             setAmount(value)
-            send.onSyncAmount(value)
+            send.amount(value)
           }}
           placeholder={t("cash.withdrawal.amountPlaceholder")}
           error={s.amountError ? tm(s.amountError) : undefined}
@@ -67,7 +67,7 @@ export function CashWithdrawalScreen(props: { scope: CashWithdrawalState; send: 
           value={note()}
           onInput={(value) => {
             setNote(value)
-            send.onSyncNote(value)
+            send.note(value)
           }}
           description={`${note().length}/${MAX_NOTE}`}
         />

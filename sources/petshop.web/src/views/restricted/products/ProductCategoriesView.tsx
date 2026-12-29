@@ -19,8 +19,8 @@ import { GraphExtent } from "@root/generated/contract/presenter/restricted/produ
 export type ProductCategoriesEvents = Pick<
   ProductCategoriesEmitter,
   | "onSelect"
-  | "onSyncName"
-  | "onSyncAttributes"
+  | "name"
+  | "attributes"
   | "onParent"
   | "onAddChild"
   | "onAddRoot"
@@ -205,7 +205,7 @@ export function ProductCategoriesScreen(props: { scope: ProductCategoriesState; 
                 value={name()}
                 onInput={(value) => {
                   setName(value)
-                  send.onSyncName(value)
+                  send.name(value)
                 }}
               />
               <Select
@@ -220,7 +220,7 @@ export function ProductCategoriesScreen(props: { scope: ProductCategoriesState; 
                 value={attributes()}
                 onInput={(value) => {
                   setAttributes(value)
-                  send.onSyncAttributes(value)
+                  send.attributes(value)
                 }}
                 description={t("products.categories.attributesHint")}
               />

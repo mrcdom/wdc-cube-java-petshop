@@ -7,7 +7,7 @@ import type { Sex } from "../../../../br/com/wdc/petshop/api/pet/Sex"
 import type { Message } from "../../../../br/com/wdc/petshop/i18n/Message"
 import type { ScopeError } from "../../../../br/com/wdc/framework/cube/ScopeError"
 
-/** The pet record's Data tab: the registration of a new pet, or the pet's, changed in place. What the user types comes back as it is typed (silent events). */
+/** The pet record's Data tab: the registration of a new pet, or the pet's, changed in place. Each field comes back as it is typed (a live form field, framework ADR 0126), which marks the draft changed. */
 export type PetDataTabState = {
   isNew?: boolean
   readOnly?: boolean
@@ -42,55 +42,55 @@ export class PetDataTabEmitter {
   /** @param view the view whose scope the events go to; its vsid is read at each send */
   constructor(private readonly view: { readonly vsid: string }) {}
 
-  readonly onSyncName = (name: string): void => {
+  readonly name = (name: string): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.name", name)
     bridge.submitSilent(vsid, 1)
   }
 
-  readonly onSyncSpecies = (speciesId: string): void => {
+  readonly speciesId = (speciesId: string): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.speciesId", speciesId)
     bridge.submitSilent(vsid, 2)
   }
 
-  readonly onSyncBreed = (breedId: number): void => {
+  readonly breedId = (breedId: number): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.breedId", breedId)
     bridge.submitSilent(vsid, 3)
   }
 
-  readonly onSyncSize = (size: AnimalSize | null): void => {
+  readonly size = (size: AnimalSize | null): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.size", size)
     bridge.submitSilent(vsid, 4)
   }
 
-  readonly onSyncSex = (sex: Sex | null): void => {
+  readonly sex = (sex: Sex | null): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.sex", sex)
     bridge.submitSilent(vsid, 5)
   }
 
-  readonly onSyncCoat = (coat: string): void => {
+  readonly coat = (coat: string): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.coat", coat)
     bridge.submitSilent(vsid, 6)
   }
 
-  readonly onSyncBirth = (birth: string): void => {
+  readonly birth = (birth: string): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.birth", birth)
     bridge.submitSilent(vsid, 7)
   }
 
-  readonly onSyncNeutered = (neutered: boolean): void => {
+  readonly neutered = (neutered: boolean): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.neutered", neutered)
     bridge.submitSilent(vsid, 8)
   }
 
-  readonly onSyncAllergies = (allergies: string): void => {
+  readonly allergies = (allergies: string): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.allergies", allergies)
     bridge.submitSilent(vsid, 9)

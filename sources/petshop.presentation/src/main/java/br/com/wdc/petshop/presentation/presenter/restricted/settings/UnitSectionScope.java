@@ -2,7 +2,7 @@ package br.com.wdc.petshop.presentation.presenter.restricted.settings;
 
 import br.com.wdc.framework.cube.ErrorProp;
 import br.com.wdc.framework.cube.Event;
-import br.com.wdc.framework.cube.EventOf;
+import br.com.wdc.framework.cube.FieldProp;
 import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
@@ -29,19 +29,14 @@ public class UnitSectionScope extends Scope {
     public final Prop<Boolean> saving = prop(false);
 
     /** As typed. */
-    public final Prop<String> name = prop("");
+    public final FieldProp<String> name = field(FormParam.asString("p.text"), "");
 
     public final Prop<String> city = prop("");
 
     public final Prop<String> state = prop("");
 
     /** The monthly goal in reais, as typed ({@code 180000.00}). */
-    public final Prop<String> goal = prop("");
-
-    /** The name and the goal as typed: silent. */
-    public final EventOf<String> onSyncName = eventOf(2, FormParam.asString("p.text"));
-
-    public final EventOf<String> onSyncGoal = eventOf(3, FormParam.asString("p.text"));
+    public final FieldProp<String> goal = field(FormParam.asString("p.text"), "");
 
     public final Event onSave = event(4);
 }

@@ -50,7 +50,6 @@ public class PetNotesTabPresenter extends ChildPresenter<PetshopApplication, Pet
         super(owner, new PetNotesTabScope());
         var s = this.scope;
         s.canWrite.set(PetStructs.NOTE_WRITERS.contains(owner.profile()));
-        s.onSyncDraft.bind(this::onSyncDraft);
         s.onAttach.bind(this::onAttach);
         s.onRemoveAttachment.bind(this::onRemoveAttachment);
         s.onSave.bind(this::onSave);
@@ -69,11 +68,6 @@ public class PetNotesTabPresenter extends ChildPresenter<PetshopApplication, Pet
     @Override
     public void showPet(PetRow pet) {
         // the notes come in a load of their own
-    }
-
-    private void onSyncDraft(String html) {
-        var text = html == null ? "" : html;
-        this.scope.draft.setSilently(text.length() > MAX_DRAFT ? text.substring(0, MAX_DRAFT) : text);
     }
 
     /** Each file is read up to the largest one the server stores; the server judges its type. */
@@ -117,14 +111,14 @@ public class PetNotesTabPresenter extends ChildPresenter<PetshopApplication, Pet
     private void onSave() {
         var s = this.scope;
         var petId = this.loadedFor;
-        if (petId == null || !Boolean.TRUE.equals(s.canWrite.get()) || !hasText(s.draft.get())) {
+        if (petId == null || !Boolean.TRUE.equals(s.canWrite.get()) || !hasText(draft())) {
             return;
         }
         s.saveError.clear();
         try {
             this.app.actions()
                     .run(new MedicalNoteCreate().withPetId(petId)
-                            .withNote(new NewMedicalNote(s.draft.get(), s.draftAttachments.get()
+                            .withNote(new NewMedicalNote(draft(), s.draftAttachments.get()
                                     .stream()
                                     .map(item -> item.id)
                                     .toList())));
@@ -195,5 +189,14 @@ public class PetNotesTabPresenter extends ChildPresenter<PetshopApplication, Pet
         return !html.replaceAll("<[^>]*>", "")
                 .replace("&nbsp;", " ")
                 .isBlank();
+    }
+
+    /** The draft as it came with the save's event (a field read only then), at most {@link #MAX_DRAFT} letters. */
+    private String draft() {
+        var text = this.scope.draft.get();
+        if (text == null) {
+            return "";
+        }
+        return text.length() > MAX_DRAFT ? text.substring(0, MAX_DRAFT) : text;
     }
 }

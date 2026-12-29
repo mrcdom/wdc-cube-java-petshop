@@ -50,12 +50,6 @@ export class CashEmitter {
     bridge.submit(vsid, 2)
   }
 
-  readonly onSyncOpening = (opening: string): void => {
-    const { vsid } = this.view
-    bridge.setFormField(vsid, "p.opening", opening)
-    bridge.submitSilent(vsid, 3)
-  }
-
   readonly onOpenRegister = (): void => {
     const { vsid } = this.view
     bridge.submit(vsid, 4)
@@ -74,5 +68,10 @@ export class CashEmitter {
   readonly onRetry = (): void => {
     const { vsid } = this.view
     bridge.submit(vsid, 7)
+  }
+
+  readonly openingText = (opening: string): void => {
+    const { vsid } = this.view
+    bridge.setFormField(vsid, "p.opening", opening)
   }
 }

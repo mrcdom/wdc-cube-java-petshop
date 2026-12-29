@@ -16,7 +16,7 @@ import Sel from "./schedule-sel"
 
 export type ScheduleVisitEvents = Pick<
   ScheduleVisitEmitter,
-  "onClose" | "onAdvance" | "onSaveNotes" | "onSyncNotes" | "onOpenPet" | "onRetry"
+  "onClose" | "onAdvance" | "onSaveNotes" | "notesDraft" | "onOpenPet" | "onRetry"
 >
 
 /** Minutes from midnight of a `YYYY-MM-DDTHH:MM`. */
@@ -113,7 +113,7 @@ export function ScheduleVisitScreen(props: { scope: ScheduleVisitState; send: Sc
             value={notes()}
             onInput={(value) => {
               setNotes(value)
-              send.onSyncNotes(value)
+              send.notesDraft(value)
             }}
             description={`${notes().length}/${NOTES_MAX}`}
             error={tooLong() ? t("schedule.new.tooLong") : undefined}

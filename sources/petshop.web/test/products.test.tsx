@@ -197,7 +197,7 @@ describe("the product's record", () => {
     click(button(host, t("products.detail.delete")))
     click(button(host, t("products.detail.back")))
     expect(sent).toEqual([
-      { event: "onSyncName", args: ["Bola grande"] },
+      { event: "name", args: ["Bola grande"] },
       { event: "onSave", args: [] },
       { event: "onDelete", args: [] },
       { event: "onBack", args: [] },
@@ -239,7 +239,7 @@ describe("the category model's editor", () => {
     click(button(host, t("products.categories.save")))
     expect(sent).toEqual([
       { event: "onSelect", args: [1] },
-      { event: "onSyncName", args: ["Bolas"] },
+      { event: "name", args: ["Bolas"] },
       { event: "onRemoveRelation", args: ["COMPATIBLE_WITH", 1] },
       { event: "onAddChild", args: [] },
       { event: "onSave", args: [] },

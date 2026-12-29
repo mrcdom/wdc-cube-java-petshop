@@ -13,7 +13,7 @@ import { type Draw, drawView } from "../../draw"
 import { kindLabel, quantity, signed } from "./labels"
 import Sel from "./stock-sel"
 
-export type StockMovementEvents = Pick<StockMovementEmitter, "onKind" | "onSyncQuantity" | "onChangeProduct" | "onSave" | "onClose">
+export type StockMovementEvents = Pick<StockMovementEmitter, "onKind" | "quantity" | "onChangeProduct" | "onSave" | "onClose">
 
 export function StockMovementScreen(props: { scope: StockMovementState; send: StockMovementEvents; draw: Draw }): Element {
   const s = props.scope
@@ -63,7 +63,7 @@ export function StockMovementScreen(props: { scope: StockMovementState; send: St
           value={amount()}
           onInput={(value) => {
             setAmount(value)
-            send.onSyncQuantity(value)
+            send.quantity(value)
           }}
           error={s.quantityError ? tm(s.quantityError) : undefined}
           description={result()}

@@ -2,6 +2,7 @@ package br.com.wdc.petshop.presentation.presenter.restricted.cash.withdrawal;
 
 import br.com.wdc.framework.cube.Event;
 import br.com.wdc.framework.cube.EventOf;
+import br.com.wdc.framework.cube.FieldProp;
 import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
@@ -17,10 +18,10 @@ public class CashWithdrawalScope extends Scope {
     public final Prop<CashMovementKind> kind = prop(CashMovementKind.WITHDRAWAL);
 
     /** The amount, as typed. */
-    public final Prop<String> amount = prop("");
+    public final FieldProp<String> amount = liveField(2, FormParam.asString("p.amount"), "");
 
     /** The note, as typed, up to 200 letters. */
-    public final Prop<String> note = prop("");
+    public final FieldProp<String> note = liveField(3, FormParam.asString("p.note"), "");
 
     /** The cash the drawer holds now (a withdrawal's ceiling), in cents; {@code null}: no register open today. */
     public final Prop<Integer> drawer = prop();
@@ -37,10 +38,6 @@ public class CashWithdrawalScope extends Scope {
     public final Prop<Message> error = prop();
 
     public final EventOf<CashMovementKind> onKind = eventOf(1, FormParam.asEnum("p.kind", CashMovementKind.class));
-
-    public final EventOf<String> onSyncAmount = silentEventOf(2, FormParam.asString("p.amount"));
-
-    public final EventOf<String> onSyncNote = silentEventOf(3, FormParam.asString("p.note"));
 
     public final Event onSave = event(4);
 

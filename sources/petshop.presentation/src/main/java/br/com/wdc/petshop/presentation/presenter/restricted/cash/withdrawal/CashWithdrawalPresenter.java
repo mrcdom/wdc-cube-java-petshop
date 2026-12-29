@@ -47,8 +47,8 @@ public class CashWithdrawalPresenter extends AbstractCubePresenter<PetshopApplic
         super(app, new CashWithdrawalScope());
         var s = this.scope;
         s.onKind.bind(this::onKind);
-        s.onSyncAmount.bind(this::onSyncAmount);
-        s.onSyncNote.bind(this::onSyncNote);
+        s.amount.onInput(this::onAmount);
+        s.note.onInput(this::onNote);
         s.onSave.bind(this::onSave);
         s.onClose.bind(this::onClose);
     }
@@ -88,17 +88,13 @@ public class CashWithdrawalPresenter extends AbstractCubePresenter<PetshopApplic
         }
     }
 
-    private void onSyncAmount(String typed) {
-        this.scope.amount.setSilently(typed == null ? "" : typed);
+    private void onAmount(String typed) {
         enable();
     }
 
-    private void onSyncNote(String typed) {
-        var text = typed == null ? "" : typed;
-        if (text.length() > MAX_NOTE) {
-            this.scope.note.set(text.substring(0, MAX_NOTE));
-        } else {
-            this.scope.note.setSilently(text);
+    private void onNote(String typed) {
+        if (typed != null && typed.length() > MAX_NOTE) {
+            this.scope.note.set(typed.substring(0, MAX_NOTE));
         }
     }
 

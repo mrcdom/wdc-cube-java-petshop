@@ -35,7 +35,7 @@ export class SupplierOrderEmitter {
   /** @param view the view whose scope the events go to; its vsid is read at each send */
   constructor(private readonly view: { readonly vsid: string }) {}
 
-  readonly onSyncQuantity = (toAdd: string): void => {
+  readonly quantity = (toAdd: string): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.toAdd", toAdd)
     bridge.submitSilent(vsid, 1)

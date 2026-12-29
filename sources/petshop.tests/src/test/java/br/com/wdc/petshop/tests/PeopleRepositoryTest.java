@@ -405,6 +405,9 @@ public class PeopleRepositoryTest {
     @Test
     public void aMedicalNote_isWrittenInTheLanguage_byItsVet() {
         rolledBack(_ -> {
+            // the seed's notes depend on its day: the count is the one inserted more
+            var before = notes(Language.EN_US).count(new MedicalNoteCriteria().withPetId(1L)
+                    .withVetId(3L));
             var note = new MedicalNote().withPet(new Pet().withId(1L))
                     .withDate(today.atTime(14, 30))
                     .withVet(new User().withId(3L))
@@ -418,7 +421,7 @@ public class PeopleRepositoryTest {
             assertEquals("Carla Menezes", read.vet()
                     .name());
             assertEquals(today.atTime(14, 30), read.date());
-            assertEquals(1, notes(Language.EN_US).count(new MedicalNoteCriteria().withPetId(1L)
+            assertEquals(before + 1, notes(Language.EN_US).count(new MedicalNoteCriteria().withPetId(1L)
                     .withVetId(3L)));
         });
     }

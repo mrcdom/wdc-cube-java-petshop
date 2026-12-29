@@ -216,9 +216,9 @@ describe("the address form", () => {
     cep.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }))
     flush()
     expect(sent).toEqual([
-      { event: "onSyncNumber", args: ["1001"] },
-      { event: "onSyncDistrict", args: ["Centro"] },
-      { event: "onSyncCep", args: ["80010-000"] },
+      { event: "number", args: ["1001"] },
+      { event: "district", args: ["Centro"] },
+      { event: "cep", args: ["80010-000"] },
       { event: "onLookup", args: [] },
     ])
   })

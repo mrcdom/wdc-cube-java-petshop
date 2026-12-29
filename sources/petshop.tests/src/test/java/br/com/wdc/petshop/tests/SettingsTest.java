@@ -70,14 +70,14 @@ public class SettingsTest {
         assertFalse(unit.name.get()
                 .isEmpty());
 
-        unit.onSyncName.run("X");
+        unit.name.input("X");
         unit.onSave.run();
         assertTrue(unit.messageIsError.get());
-        unit.onSyncName.run("Patas Centro");
-        unit.onSyncGoal.run("abc");
+        unit.name.input("Patas Centro");
+        unit.goal.input("abc");
         unit.onSave.run();
         assertTrue(unit.messageIsError.get());
-        unit.onSyncGoal.run("200.000,50");
+        unit.goal.input("200.000,50");
         unit.onSave.run();
         assertFalse(String.valueOf(unit.message.get()), unit.messageIsError.get());
         assertEquals("20000050", String.valueOf(this.app.actions()
@@ -157,18 +157,18 @@ public class SettingsTest {
                 .stream()
                 .filter(unit -> unit.checked)
                 .count());
-        dialog.onSyncName.run("Gil Souza");
-        dialog.onSyncLogin.run("G S");
-        dialog.onSave.run();
+        dialog.name.input("Gil Souza");
+        dialog.login.input("G S");
+        dialog.onSave.run("");
         assertTrue(dialog.messageIsError.get());
-        dialog.onSyncLogin.run("gil.souza");
+        dialog.login.input("gil.souza");
         dialog.onProfile.run(Profile.GROOMER);
-        dialog.onSyncPassword.run("abc");
-        dialog.onSave.run();
+        var resets = dialog.passwordResets.get();
+        dialog.onSave.run("abc");
         assertTrue("a short password", dialog.messageIsError.get());
-        dialog.onSyncPassword.run("");
-        dialog.onSave.run();
+        dialog.onSave.run("");
         assertFalse(String.valueOf(dialog.message.get()), dialog.messageIsError.get());
+        assertTrue("the view clears the password it holds", dialog.passwordResets.get() > resets);
         var id = dialog.userId.get();
         assertNotNull(id);
         assertTrue(address(), address().contains("us-user=" + id));
@@ -178,9 +178,9 @@ public class SettingsTest {
         // the same login again
         users.onNewUser.run();
         dialog = dialog();
-        dialog.onSyncName.run("Outro Gil");
-        dialog.onSyncLogin.run("gil.souza");
-        dialog.onSave.run();
+        dialog.name.input("Outro Gil");
+        dialog.login.input("gil.souza");
+        dialog.onSave.run("");
         assertTrue(dialog.messageIsError.get());
         dialog.onClose.run();
         assertNull(this.app.getRootScope().modal.get());
@@ -192,7 +192,7 @@ public class SettingsTest {
         var second = dialog.units.get()
                 .get(1).id;
         dialog.onUnit.run(second, 1);
-        dialog.onSave.run();
+        dialog.onSave.run("");
         assertFalse(dialog.messageIsError.get());
         assertEquals(2, users.rows.get()
                 .stream()

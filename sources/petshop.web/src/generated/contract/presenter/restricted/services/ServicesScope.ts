@@ -44,12 +44,6 @@ export class ServicesEmitter {
     bridge.submit(vsid, 2)
   }
 
-  readonly onSyncAdjust = (adjust: string): void => {
-    const { vsid } = this.view
-    bridge.setFormField(vsid, "p.adjust", adjust)
-    bridge.submitSilent(vsid, 3)
-  }
-
   readonly onAdjust = (): void => {
     const { vsid } = this.view
     bridge.submit(vsid, 4)
@@ -73,5 +67,10 @@ export class ServicesEmitter {
   readonly onRetry = (): void => {
     const { vsid } = this.view
     bridge.submit(vsid, 8)
+  }
+
+  readonly adjust = (adjust: string): void => {
+    const { vsid } = this.view
+    bridge.setFormField(vsid, "p.adjust", adjust)
   }
 }

@@ -6,6 +6,7 @@ import java.util.Objects;
 import br.com.wdc.framework.cube.Event;
 import br.com.wdc.framework.cube.EventOf;
 import br.com.wdc.framework.cube.EventOf2;
+import br.com.wdc.framework.cube.FieldProp;
 import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
@@ -38,7 +39,7 @@ public class SupplierOrderScope extends Scope {
     public final Prop<List<ItemLine>> items = prop(List.of());
 
     /** The quantity of the item to add, as typed. */
-    public final Prop<String> quantity = prop("1");
+    public final FieldProp<String> quantity = liveField(1, FormParam.asString("p.toAdd"), "1");
 
     /** The product chosen to add; {@code null}: none. */
     public final Prop<Long> pickedId = prop();
@@ -66,9 +67,6 @@ public class SupplierOrderScope extends Scope {
 
     /** The result of the last step, or why it was refused; kept by a failed navigation. */
     public final Prop<Message> notice = keptProp(null);
-
-    /** The quantity of the item to add, as the user types it. */
-    public final EventOf<String> onSyncQuantity = silentEventOf(1, FormParam.asString("p.toAdd"));
 
     /** Adds the product chosen, in the quantity typed (to its item, when the order has it). */
     public final Event onAddItem = event(2);

@@ -4,7 +4,7 @@ import type { UnitChoice } from "./UnitChoice"
 import type { Message } from "../../../../br/com/wdc/petshop/i18n/Message"
 import type { ScopeError } from "../../../../br/com/wdc/framework/cube/ScopeError"
 
-/** What the customer form draws (CustomerFormPresenter): the same in the new registration's dialog and in the record's Data tab. What the user types comes back as it is typed (silent events); the address and the referral are components, drawn by their own views. */
+/** What the customer form draws (CustomerFormPresenter): the same in the new registration's dialog and in the record's Data tab. Each field comes back as it is typed (a live form field, framework ADR 0126), which marks the form changed; the address and the referral are components, drawn by their own views. */
 export type CustomerFormState = {
   name?: string
   cpf?: string
@@ -36,43 +36,43 @@ export class CustomerFormEmitter {
   /** @param view the view whose scope the events go to; its vsid is read at each send */
   constructor(private readonly view: { readonly vsid: string }) {}
 
-  readonly onSyncName = (name: string): void => {
+  readonly name = (name: string): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.name", name)
     bridge.submitSilent(vsid, 1)
   }
 
-  readonly onSyncCpf = (cpf: string): void => {
+  readonly cpf = (cpf: string): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.cpf", cpf)
     bridge.submitSilent(vsid, 2)
   }
 
-  readonly onSyncPhone = (phone: string): void => {
+  readonly phone = (phone: string): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.phone", phone)
     bridge.submitSilent(vsid, 3)
   }
 
-  readonly onSyncPhone2 = (phone2: string): void => {
+  readonly phone2 = (phone2: string): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.phone2", phone2)
     bridge.submitSilent(vsid, 4)
   }
 
-  readonly onSyncEmail = (email: string): void => {
+  readonly email = (email: string): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.email", email)
     bridge.submitSilent(vsid, 5)
   }
 
-  readonly onSyncMarketing = (marketing: boolean): void => {
+  readonly marketing = (marketing: boolean): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.marketing", marketing)
     bridge.submitSilent(vsid, 6)
   }
 
-  readonly onSyncUnit = (unitId: number): void => {
+  readonly unitId = (unitId: number): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.unitId", unitId)
     bridge.submitSilent(vsid, 7)

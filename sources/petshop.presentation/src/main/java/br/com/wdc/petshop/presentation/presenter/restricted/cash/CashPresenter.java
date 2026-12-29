@@ -51,7 +51,6 @@ public class CashPresenter extends AbstractCubePresenter<PetshopApplication, Cas
         var s = this.scope;
         s.onSelectDate.bind(this::onSelectDate);
         s.onToday.bind(this::onToday);
-        s.onSyncOpening.bind(this::onSyncOpening);
         s.onOpenRegister.bind(this::onOpenRegister);
         s.onMovement.bind(this::onMovement);
         s.onCloseRegister.bind(this::onCloseRegister);
@@ -122,10 +121,6 @@ public class CashPresenter extends AbstractCubePresenter<PetshopApplication, Cas
 
     private void onToday() {
         onSelectDate(this.scope.today.get());
-    }
-
-    private void onSyncOpening(String typed) {
-        this.scope.openingText.setSilently(typed == null ? "" : typed);
     }
 
     private void onOpenRegister() {

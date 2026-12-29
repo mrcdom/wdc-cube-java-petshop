@@ -6,6 +6,7 @@ import java.util.Objects;
 import br.com.wdc.framework.cube.ErrorProp;
 import br.com.wdc.framework.cube.Event;
 import br.com.wdc.framework.cube.EventOf;
+import br.com.wdc.framework.cube.FieldProp;
 import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
@@ -31,7 +32,6 @@ public class CashScope extends Scope {
         /** Closed with its count. */
         CLOSED;
     }
-
 
     public static final String CLASS_ID = "7095c21b3c6c";
 
@@ -81,7 +81,7 @@ public class CashScope extends Scope {
     public final Prop<Boolean> canOperate = prop(false);
 
     /** The opening amount, as typed. */
-    public final Prop<String> openingText = prop("200.00");
+    public final FieldProp<String> openingText = field(FormParam.asString("p.opening"), "200.00");
 
     /** Why the register did not open. */
     public final Prop<Message> openError = prop();
@@ -90,9 +90,6 @@ public class CashScope extends Scope {
     public final EventOf<String> onSelectDate = eventOf(1, FormParam.asString("p.date"));
 
     public final Event onToday = event(2);
-
-    /** The opening amount, as the user types it. */
-    public final EventOf<String> onSyncOpening = silentEventOf(3, FormParam.asString("p.opening"));
 
     public final Event onOpenRegister = event(4);
 

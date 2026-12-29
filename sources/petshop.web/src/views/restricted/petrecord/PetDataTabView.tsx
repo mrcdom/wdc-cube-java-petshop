@@ -11,15 +11,15 @@ import Sel from "./pet-record-sel"
 
 export type PetDataTabEvents = Pick<
   PetDataTabEmitter,
-  | "onSyncName"
-  | "onSyncSpecies"
-  | "onSyncBreed"
-  | "onSyncSize"
-  | "onSyncSex"
-  | "onSyncCoat"
-  | "onSyncBirth"
-  | "onSyncNeutered"
-  | "onSyncAllergies"
+  | "name"
+  | "speciesId"
+  | "breedId"
+  | "size"
+  | "sex"
+  | "coat"
+  | "birth"
+  | "neutered"
+  | "allergies"
   | "onSave"
   | "onCancel"
 >
@@ -82,7 +82,7 @@ export function PetDataTabScreen(props: { scope: PetDataTabState; send: PetDataT
             value={name()}
             onInput={(value) => {
               setName(value)
-              send.onSyncName(value)
+              send.name(value)
             }}
             readOnly={s.readOnly}
             error={error(s.nameError)}
@@ -92,7 +92,7 @@ export function PetDataTabScreen(props: { scope: PetDataTabState; send: PetDataT
             label={t("pets.data.species")}
             options={(s.speciesOptions ?? []).map((species) => ({ value: species.id ?? "", label: species.name ?? "" }))}
             value={s.speciesId}
-            onChange={(value) => send.onSyncSpecies(value)}
+            onChange={(value) => send.speciesId(value)}
             disabled={s.readOnly}
           />
           <Select
@@ -100,7 +100,7 @@ export function PetDataTabScreen(props: { scope: PetDataTabState; send: PetDataT
             label={s.loadingBreeds ? t("pets.data.breedLoading") : t("pets.data.breed")}
             options={breeds()}
             value={s.breedId === undefined || s.breedId === null ? NONE : String(s.breedId)}
-            onChange={(value) => send.onSyncBreed(Number(value))}
+            onChange={(value) => send.breedId(Number(value))}
             disabled={s.readOnly}
           />
           <Select
@@ -108,7 +108,7 @@ export function PetDataTabScreen(props: { scope: PetDataTabState; send: PetDataT
             label={t("pets.data.size")}
             options={SIZES.map((code) => ({ value: code, label: t("pets.data.sizeOption", { label: sizeLabel(code), code: sizeCodeLabel(code) }) }))}
             value={s.size}
-            onChange={(value) => send.onSyncSize(value)}
+            onChange={(value) => send.size(value)}
             disabled={s.readOnly}
           />
           <RadioGroup
@@ -119,14 +119,14 @@ export function PetDataTabScreen(props: { scope: PetDataTabState; send: PetDataT
               { value: "F", label: sexLabel("F") },
             ]}
             value={s.sex ?? "M"}
-            onChange={(value) => send.onSyncSex(value)}
+            onChange={(value) => send.sex(value)}
             disabled={s.readOnly}
           />
           <DateField
             class={Sel.formSpan4}
             label={t("pets.data.birth")}
             value={s.birth ?? ""}
-            onChange={(date) => send.onSyncBirth(date ? isoOf(date) : "")}
+            onChange={(date) => send.birth(date ? isoOf(date) : "")}
             error={error(s.birthError)}
             readOnly={s.readOnly}
           />
@@ -136,7 +136,7 @@ export function PetDataTabScreen(props: { scope: PetDataTabState; send: PetDataT
             value={coat()}
             onInput={(value) => {
               setCoat(value)
-              send.onSyncCoat(value)
+              send.coat(value)
             }}
             readOnly={s.readOnly}
           />
@@ -144,7 +144,7 @@ export function PetDataTabScreen(props: { scope: PetDataTabState; send: PetDataT
             class={[Sel.formSpan8, Sel.neutered]}
             label={t("pets.data.neutered")}
             checked={!!s.neutered}
-            onChange={(checked) => send.onSyncNeutered(checked)}
+            onChange={(checked) => send.neutered(checked)}
             disabled={s.readOnly}
           />
           <TextField
@@ -154,7 +154,7 @@ export function PetDataTabScreen(props: { scope: PetDataTabState; send: PetDataT
             value={allergies()}
             onInput={(value) => {
               setAllergies(value)
-              send.onSyncAllergies(value)
+              send.allergies(value)
             }}
             readOnly={s.readOnly}
           />

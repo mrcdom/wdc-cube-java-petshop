@@ -45,7 +45,7 @@ describe("the settings' sections", () => {
     type(field(host, t("settings.unit.name")), "Patas Centro")
     click(button(host, t("settings.save")))
     expect(sent).toEqual([
-      { event: "onSyncName", args: ["Patas Centro"] },
+      { event: "name", args: ["Patas Centro"] },
       { event: "onSave", args: [] },
     ])
   })
@@ -101,10 +101,11 @@ describe("a user's dialog", () => {
     expect(dialog.textContent).toContain(t("settings.user.titleNew"))
     expect(dialog.textContent).not.toContain(t("settings.user.remove"))
     type(field(dialog, t("settings.user.login")), "gil")
+    type(field(dialog, t("settings.user.password")), "segredo1")
     click(button(dialog, t("settings.save")))
     expect(sent).toEqual([
-      { event: "onSyncLogin", args: ["gil"] },
-      { event: "onSave", args: [] },
+      { event: "login", args: ["gil"] },
+      { event: "onSave", args: ["segredo1"] },
     ])
   })
 

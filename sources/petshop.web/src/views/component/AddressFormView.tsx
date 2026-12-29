@@ -11,7 +11,7 @@ import Sel from "./component-sel"
 
 export type AddressFormEvents = Pick<
   AddressFormEmitter,
-  "onSyncCep" | "onSyncStreet" | "onSyncNumber" | "onSyncComplement" | "onSyncDistrict" | "onLookup"
+  "cep" | "street" | "number" | "complement" | "district" | "onLookup"
 >
 
 /** A field the user types into: its text, from the scope's whenever the scope's changes. */
@@ -43,7 +43,7 @@ export function AddressFormScreen(props: { scope: AddressFormState; send: Addres
         value={cep()}
         onInput={(value) => {
           setCep(value)
-          send.onSyncCep(value)
+          send.cep(value)
         }}
         onEnter={() => send.onLookup()}
         readOnly={s.readOnly}
@@ -61,7 +61,7 @@ export function AddressFormScreen(props: { scope: AddressFormState; send: Addres
         value={street()}
         onInput={(value) => {
           setStreet(value)
-          send.onSyncStreet(value)
+          send.street(value)
         }}
         readOnly={s.readOnly}
         error={s.streetError ? tm(s.streetError) : undefined}
@@ -72,7 +72,7 @@ export function AddressFormScreen(props: { scope: AddressFormState; send: Addres
         value={number()}
         onInput={(value) => {
           setNumber(value)
-          send.onSyncNumber(value)
+          send.number(value)
         }}
         readOnly={s.readOnly}
         error={s.numberError ? tm(s.numberError) : undefined}
@@ -83,7 +83,7 @@ export function AddressFormScreen(props: { scope: AddressFormState; send: Addres
         value={district()}
         onInput={(value) => {
           setDistrict(value)
-          send.onSyncDistrict(value)
+          send.district(value)
         }}
         readOnly={s.readOnly}
       />
@@ -96,7 +96,7 @@ export function AddressFormScreen(props: { scope: AddressFormState; send: Addres
         value={complement()}
         onInput={(value) => {
           setComplement(value)
-          send.onSyncComplement(value)
+          send.complement(value)
         }}
         readOnly={s.readOnly}
         placeholder={t("components.address.complementHint")}

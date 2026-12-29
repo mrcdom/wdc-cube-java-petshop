@@ -210,8 +210,8 @@ describe("the customer form", () => {
     click(button(host, t("common.save")))
     click(button(host, t("common.cancel")))
     expect(sent).toEqual([
-      { event: "onSyncName", args: ["Ana Souza Lima"] },
-      { event: "onSyncPhone2", args: ["1133334444"] },
+      { event: "name", args: ["Ana Souza Lima"] },
+      { event: "phone2", args: ["1133334444"] },
       { event: "onSave", args: [] },
       { event: "onCancel", args: [] },
     ])

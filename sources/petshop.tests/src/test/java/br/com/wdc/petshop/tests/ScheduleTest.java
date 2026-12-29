@@ -226,12 +226,12 @@ public class ScheduleTest {
                 .isEmpty());
         var group = wizard.slotGroups.get()
                 .get(0);
-        wizard.onSyncFromTime.run("1000");
+        wizard.fromTime.input("1000");
         assertTrue(wizard.slotGroups.get()
                 .stream()
                 .flatMap(each -> each.starts.stream())
                 .allMatch(start -> start.substring(11).compareTo("10:00") >= 0));
-        wizard.onSyncFromTime.run("");
+        wizard.fromTime.input("");
         var start = group.starts.get(0);
         wizard.onPickSlot.run(group.professionalId, start);
         assertEquals(5, wizard.step.get()
@@ -239,7 +239,7 @@ public class ScheduleTest {
         assertTrue(address(), address().contains("an-start=" + start.replace(":", "%3A")));
         assertTrue(address().contains("an-services=" + consultation.id));
 
-        wizard.onSyncNotes.run("Primeira vez");
+        wizard.notes.input("Primeira vez");
         wizard.onConfirm.run();
         assertNull("booked: the dialog closes", this.app.getRootScope().modal.get());
         assertEquals("schedule?ag-date=" + start.substring(0, 10), address());
@@ -263,7 +263,7 @@ public class ScheduleTest {
         assertEquals(VisitStatus.CONFIRMED, dialog.status.get());
         assertEquals("the most recent first", VisitStatus.CONFIRMED, dialog.timeline.get()
                 .get(0).status);
-        dialog.onSyncNotes.run("Trazer a carteira");
+        dialog.notesDraft.input("Trazer a carteira");
         dialog.onSaveNotes.run();
         assertEquals("Trazer a carteira", dialog.notes.get());
         dialog.onClose.run();

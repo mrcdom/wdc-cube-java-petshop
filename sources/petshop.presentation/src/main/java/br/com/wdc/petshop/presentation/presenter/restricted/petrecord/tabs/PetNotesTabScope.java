@@ -7,6 +7,7 @@ import br.com.wdc.framework.cube.ChosenFile;
 import br.com.wdc.framework.cube.ErrorProp;
 import br.com.wdc.framework.cube.Event;
 import br.com.wdc.framework.cube.EventOf;
+import br.com.wdc.framework.cube.FieldProp;
 import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
@@ -31,7 +32,7 @@ public class PetNotesTabScope extends Scope {
     public final Prop<Boolean> canWrite = prop(false);
 
     /** The note being written: the editor's HTML. */
-    public final Prop<String> draft = prop("");
+    public final FieldProp<String> draft = field(FormParam.asString("p.html"), "");
 
     /** The attachments already stored for the note being written. */
     public final Prop<List<FileItem>> draftAttachments = prop(List.of());
@@ -41,9 +42,6 @@ public class PetNotesTabScope extends Scope {
 
     /** Why the last save, or attachment, was refused. */
     public final ErrorProp<Message> saveError = errorProp();
-
-    /** What the editor holds, as it is typed. */
-    public final EventOf<String> onSyncDraft = silentEventOf(1, FormParam.asString("p.html"));
 
     /** Attaches the files the user chose (a PDF, an image...). */
     public final EventOf<List<ChosenFile>> onAttach = eventOf(2, FormParam.files("p.files"));

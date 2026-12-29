@@ -53,7 +53,6 @@ public class ProductCategoriesPresenter extends AbstractCubePresenter<PetshopApp
 
     public static final int MAX_ATTRIBUTES = 20;
 
-
     /** A category of the working copy. */
     record Category(long id, Long parentId, String name, List<String> attributes, List<Relation> relations) {
     }
@@ -75,8 +74,8 @@ public class ProductCategoriesPresenter extends AbstractCubePresenter<PetshopApp
         super(app, new ProductCategoriesScope());
         var s = this.scope;
         s.onSelect.bind(this::onSelect);
-        s.onSyncName.bind(this::onSyncName);
-        s.onSyncAttributes.bind(this::onSyncAttributes);
+        s.name.onInput(this::onName);
+        s.attributes.onInput(this::onAttributes);
         s.onParent.bind(this::onParent);
         s.onAddChild.bind(this::onAddChild);
         s.onAddRoot.bind(this::onAddRoot);
@@ -127,13 +126,11 @@ public class ProductCategoriesPresenter extends AbstractCubePresenter<PetshopApp
         }
     }
 
-    private void onSyncName(String typed) {
-        this.scope.name.setSilently(typed == null ? "" : typed);
+    private void onName(String typed) {
         rename(this.scope.focus.get(), typed);
     }
 
-    private void onSyncAttributes(String typed) {
-        this.scope.attributes.setSilently(typed == null ? "" : typed);
+    private void onAttributes(String typed) {
         var category = find(this.scope.focus.get());
         if (category == null || this.model == null) {
             return;

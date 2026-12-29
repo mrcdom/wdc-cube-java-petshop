@@ -70,6 +70,13 @@ only what is the pet shop's own.
   a screen takes it with `FormParam.asSort`, and the grid's columns name their field (`sortBy`).
 - **The languages** are the catalog's enum, `PetshopMessages.Language` (framework ADR 0124): the ambient's language,
   and the switches over the translated columns and the collations.
+- **A form field is one declaration** (framework ADR 0126, D65): `FieldProp`, `field(param, initial)` when it matters
+  only to the next event (a save), `liveField(code, param, initial)` when the presenter follows the typing, with its
+  reaction `scope.xxx.onInput(this::onXxx)` (`EventBindingTest`). The value is the field's before the reaction runs:
+  the reaction writes back only a normalized value (it goes out only when it differs) and marks the form changed. A
+  view writes with the emitter's `send.xxx(value)`; a test with `scope.xxx.input(value)`. A secret is never a field
+  nor a prop: it goes ciphered as the value of the event that uses it (`FormParam.ciphered`). An event of several
+  values (a row's) stays an event.
 - **The species are data** (D62): the rows of `EN_SPECIES`, with their translated names, the one source. The
   application reads them with the profile (`PetshopApplication.species()`); a screen offers them as `SpeciesOption`
   and checks a choice against them, and the views word one by its name. No list of species in the code, and no

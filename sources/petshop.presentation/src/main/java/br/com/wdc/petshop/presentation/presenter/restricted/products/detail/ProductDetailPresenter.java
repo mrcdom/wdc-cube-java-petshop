@@ -65,11 +65,11 @@ public class ProductDetailPresenter extends AbstractCubePresenter<PetshopApplica
     public ProductDetailPresenter(PetshopApplication app) {
         super(app, new ProductDetailScope());
         var s = this.scope;
-        s.onSyncName.bind(this::onSyncName);
-        s.onSyncEan.bind(this::onSyncEan);
-        s.onSyncPrice.bind(this::onSyncPrice);
-        s.onSyncCost.bind(this::onSyncCost);
-        s.onSyncTags.bind(this::onSyncTags);
+        s.name.onInput(this::onName);
+        s.ean.onInput(this::onEan);
+        s.price.onInput(this::onPrice);
+        s.cost.onInput(this::onCost);
+        s.tags.onInput(this::onTags);
         s.onActive.bind(this::onActive);
         s.onCategory.bind(this::onCategory);
         s.onSupplier.bind(this::onSupplier);
@@ -113,28 +113,23 @@ public class ProductDetailPresenter extends AbstractCubePresenter<PetshopApplica
 
     // :: The form
 
-    private void onSyncName(String typed) {
-        this.scope.name.setSilently(typed == null ? "" : typed);
+    private void onName(String typed) {
         check();
     }
 
-    private void onSyncEan(String typed) {
-        this.scope.ean.setSilently(typed == null ? "" : typed);
+    private void onEan(String typed) {
         check();
     }
 
-    private void onSyncPrice(String typed) {
-        this.scope.price.setSilently(typed == null ? "" : typed);
+    private void onPrice(String typed) {
         check();
     }
 
-    private void onSyncCost(String typed) {
-        this.scope.cost.setSilently(typed == null ? "" : typed);
+    private void onCost(String typed) {
         check();
     }
 
-    private void onSyncTags(String typed) {
-        this.scope.tags.setSilently(typed == null ? "" : typed);
+    private void onTags(String typed) {
         check();
     }
 

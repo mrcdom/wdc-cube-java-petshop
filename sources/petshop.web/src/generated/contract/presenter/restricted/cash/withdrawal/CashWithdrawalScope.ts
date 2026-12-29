@@ -30,13 +30,13 @@ export class CashWithdrawalEmitter {
     bridge.submit(vsid, 1)
   }
 
-  readonly onSyncAmount = (amount: string): void => {
+  readonly amount = (amount: string): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.amount", amount)
     bridge.submitSilent(vsid, 2)
   }
 
-  readonly onSyncNote = (note: string): void => {
+  readonly note = (note: string): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.note", note)
     bridge.submitSilent(vsid, 3)

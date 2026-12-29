@@ -15,9 +15,9 @@ import Sel from "./suppliers-sel"
 
 export type SupplierDetailEvents = Pick<
   SupplierDetailEmitter,
-  | "onSyncName"
-  | "onSyncCnpj"
-  | "onSyncLead"
+  | "name"
+  | "cnpj"
+  | "leadDays"
   | "onEditContact"
   | "onAddContact"
   | "onRemoveContact"
@@ -101,21 +101,21 @@ export function SupplierDetailScreen(props: { scope: SupplierDetailState; send: 
                   class={Sel.formSpan12}
                   label={t("suppliers.detail.name")}
                   value={s.name ?? ""}
-                  onInput={(value) => send.onSyncName(value)}
+                  onInput={(value) => send.name(value)}
                   error={s.nameError ? tm(s.nameError) : undefined}
                 />
                 <TextField
                   class={Sel.formSpan8}
                   label={t("suppliers.detail.cnpj")}
                   value={formatCnpj(s.cnpj)}
-                  onInput={(value) => send.onSyncCnpj(value)}
+                  onInput={(value) => send.cnpj(value)}
                   error={s.cnpjError ? tm(s.cnpjError) : undefined}
                 />
                 <TextField
                   class={Sel.formSpan4}
                   label={t("suppliers.detail.leadDays")}
                   value={s.leadDays ?? ""}
-                  onInput={(value) => send.onSyncLead(value)}
+                  onInput={(value) => send.leadDays(value)}
                   error={s.leadError ? tm(s.leadError) : undefined}
                 />
               </div>

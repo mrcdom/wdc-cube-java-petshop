@@ -224,21 +224,21 @@ public class CustomersTest {
                 .flip();
         var detail = detail();
         var data = (CustomerFormScope) detail.tabBody.get();
-        data.onSyncName.run(customer.name() + " Jr.");
+        data.name.input(customer.name() + " Jr.");
         assertTrue(data.dirty.get());
         data.onSave.run();
         assertEquals(0, data.error.code());
         assertFalse(data.dirty.get());
         assertEquals(customer.name() + " Jr.", detail.card.get().name);
 
-        data.onSyncCpf.run("111.111.111-11");
+        data.cpf.input("111.111.111-11");
         assertEquals("only the digits stay", "11111111111", data.cpf.get());
         data.onSave.run();
         assertNotNull("the form marks it", data.cpfError.get());
         data.onCancel.run();
         assertEquals(customer.cpf(), data.cpf.get());
 
-        data.onSyncName.run(customer.name());
+        data.name.input(customer.name());
         data.onSave.run();
         assertEquals(customer.name(), detail.card.get().name);
     }
@@ -277,13 +277,13 @@ public class CustomersTest {
                 .items()
                 .get(0)
                 .cpf();
-        form.onSyncName.run("Registrada Agora");
-        form.onSyncCpf.run(taken);
-        form.onSyncPhone.run("(11) 98765-4321");
+        form.name.input("Registrada Agora");
+        form.cpf.input(taken);
+        form.phone.input("(11) 98765-4321");
         form.onSave.run();
         assertEquals("apiError.customer.cpfTaken", form.error.message().key());
 
-        form.onSyncCpf.run("529.982.247-25");
+        form.cpf.input("529.982.247-25");
         form.onSave.run();
         assertSame(CustomerDetailKeys.PLACE, this.app.lastPlace());
         assertNull(this.app.getRootScope().modal.get());

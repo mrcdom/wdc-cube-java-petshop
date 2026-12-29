@@ -62,7 +62,7 @@ public class PosPaymentPresenter extends AbstractCubePresenter<PetshopApplicatio
         s.methods.set(List.of(PaymentMethod.values()));
         s.onMethod.bind(this::onMethod);
         s.onInstallments.bind(this::onInstallments);
-        s.onSyncReceived.bind(this::onSyncReceived);
+        s.received.onInput(this::onReceived);
         s.onConfirm.bind(this::onConfirm);
         s.onClose.bind(this::onClose);
     }
@@ -118,8 +118,7 @@ public class PosPaymentPresenter extends AbstractCubePresenter<PetshopApplicatio
         this.scope.installments.set(Math.min(Math.max(1, n), this.scope.maxInstallments.get()));
     }
 
-    private void onSyncReceived(String typed) {
-        this.scope.received.setSilently(typed == null ? "" : typed);
+    private void onReceived(String typed) {
         enable();
     }
 

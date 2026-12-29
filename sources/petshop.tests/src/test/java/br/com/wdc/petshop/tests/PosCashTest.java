@@ -139,9 +139,9 @@ public class PosCashTest {
         assertNotNull("no method yet", payment.blocker.get());
         payment.onMethod.run(PaymentMethod.CASH);
         assertEquals("pos-payment?pv-sale=" + saleId + "&pg-method=cash", address());
-        payment.onSyncReceived.run("1,00");
+        payment.received.input("1,00");
         assertFalse("less than the total", payment.canConfirm.get());
-        payment.onSyncReceived.run("100000,00");
+        payment.received.input("100000,00");
         assertTrue(payment.canConfirm.get());
 
         this.app.host.hold();
@@ -225,7 +225,7 @@ public class PosCashTest {
         assertFalse(cash.history.get()
                 .isEmpty());
         if (cash.status.get() == RegisterStatus.NO_REGISTER) {
-            cash.onSyncOpening.run("150,00");
+            cash.openingText.input("150,00");
             cash.onOpenRegister.run();
         }
         assertEquals(RegisterStatus.OPEN, cash.status.get());
@@ -235,11 +235,11 @@ public class PosCashTest {
         cash.onMovement.run();
         var movement = (CashWithdrawalScope) this.app.getRootScope().modal.get();
         assertEquals(expected, movement.drawer.get());
-        movement.onSyncAmount.run(String.valueOf(expected / 100 + 1) + ",00");
+        movement.amount.input(String.valueOf(expected / 100 + 1) + ",00");
         assertNotNull("more than the drawer", movement.amountError.get());
         assertFalse(movement.canSave.get());
         movement.onKind.run(CashMovementKind.TOP_UP);
-        movement.onSyncAmount.run("50,00");
+        movement.amount.input("50,00");
         assertEquals(Integer.valueOf(expected + 5_000), movement.after.get());
         movement.onSave.run();
         assertSame(CashKeys.PLACE, this.app.lastPlace());

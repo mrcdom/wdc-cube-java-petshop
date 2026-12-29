@@ -101,9 +101,8 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
         s.onToggleService.bind(this::onToggleService);
         s.onPickDate.bind(this::onPickDate);
         s.onPickProfessional.bind(this::onPickProfessional);
-        s.onSyncFromTime.bind(this::onSyncFromTime);
+        s.fromTime.onInput(this::onFromTime);
         s.onPickSlot.bind(this::onPickSlot);
-        s.onSyncNotes.bind(this::onSyncNotes);
         s.onConfirm.bind(this::onConfirm);
     }
 
@@ -280,8 +279,8 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
         writeSlots();
     }
 
-    private void onSyncFromTime(String typed) {
-        this.scope.fromTime.setSilently(typed == null ? "" : typed);
+    /** Another time to look from: the free slots from it. */
+    private void onFromTime(String typed) {
         writeSlots();
     }
 
@@ -297,10 +296,6 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
         s.professionalName.set(slot.professionalName());
         s.error.set(null);
         writeReach(5);
-    }
-
-    private void onSyncNotes(String typed) {
-        this.scope.notes.setSilently(typed == null ? "" : typed);
     }
 
     /** Books; a time taken meanwhile goes back to the times, read again. */

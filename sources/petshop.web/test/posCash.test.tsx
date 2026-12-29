@@ -122,7 +122,7 @@ describe("the payment", () => {
     expect(dialog.textContent).toContain(t("pos.payment.change", { amount: formatMoney(2200) }))
     type(field(dialog, t("pos.payment.received")), "10")
     expect(dialog.textContent).toContain(t("pos.payment.missing", { amount: formatMoney(1800) }))
-    expect(sent.map((each) => each.event)).toEqual(["onSyncReceived", "onSyncReceived"])
+    expect(sent.map((each) => each.event)).toEqual(["received", "received"])
   })
 
   test("while the issuer authorizes, its wait and how far it got", () => {
@@ -204,7 +204,7 @@ describe("the cash register", () => {
     type(field(host, t("cash.openingValue")), "150,00")
     click(button(host, t("cash.openRegister")))
     expect(sent).toEqual([
-      { event: "onSyncOpening", args: ["150,00"] },
+      { event: "openingText", args: ["150,00"] },
       { event: "onOpenRegister", args: [] },
     ])
   })
@@ -219,7 +219,7 @@ describe("the cash register", () => {
     type(field(dialog, t("cash.withdrawal.amount")), "50,00")
     click(button(dialog, t("cash.withdrawal.save")))
     expect(sent).toEqual([
-      { event: "onSyncAmount", args: ["50,00"] },
+      { event: "amount", args: ["50,00"] },
       { event: "onSave", args: [] },
     ])
   })

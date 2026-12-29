@@ -78,8 +78,8 @@ describe("the services' price table", () => {
     click(button(host, t("services.adjustApply")))
     click(button(host, t("services.newService")))
     expect(sent).toEqual([
-      { event: "onSyncAdjust", args: ["200"] },
-      { event: "onSyncAdjust", args: ["10"] },
+      { event: "adjust", args: ["200"] },
+      { event: "adjust", args: ["10"] },
       { event: "onAdjust", args: [] },
       { event: "onNew", args: [] },
     ])
@@ -102,7 +102,7 @@ describe("the services' price table", () => {
     type(field(dialog, t("services.form.price", { size: t("services.sizes.s") })), "80,00")
     click(button(dialog, t("services.save")))
     expect(sent).toEqual([
-      { event: "onSyncName", args: ["Banho de ofurô"] },
+      { event: "name", args: ["Banho de ofurô"] },
       { event: "onSyncPrice", args: ["S", "80,00"] },
       { event: "onSave", args: [] },
     ])
@@ -201,7 +201,7 @@ describe("the stock", () => {
     type(field(dialog, t("stock.movement.quantityCaption")), "3")
     click(button(dialog, t("stock.movement.save")))
     expect(sent).toEqual([
-      { event: "onSyncQuantity", args: ["3"] },
+      { event: "quantity", args: ["3"] },
       { event: "onSave", args: [] },
     ])
   })

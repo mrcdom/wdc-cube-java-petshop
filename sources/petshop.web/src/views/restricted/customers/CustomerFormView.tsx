@@ -16,13 +16,13 @@ import Sel from "./customers-sel"
 
 export type CustomerFormEvents = Pick<
   CustomerFormEmitter,
-  | "onSyncName"
-  | "onSyncCpf"
-  | "onSyncPhone"
-  | "onSyncPhone2"
-  | "onSyncEmail"
-  | "onSyncMarketing"
-  | "onSyncUnit"
+  | "name"
+  | "cpf"
+  | "phone"
+  | "phone2"
+  | "email"
+  | "marketing"
+  | "unitId"
   | "onSave"
   | "onCancel"
 >
@@ -62,7 +62,7 @@ export function CustomerFormScreen(props: { scope: CustomerFormState; send: Cust
             value={name()}
             onInput={(value) => {
               setName(value)
-              send.onSyncName(value)
+              send.name(value)
             }}
             readOnly={s.readOnly}
             error={error(s.nameError)}
@@ -73,7 +73,7 @@ export function CustomerFormScreen(props: { scope: CustomerFormState; send: Cust
             value={cpf()}
             onInput={(value) => {
               setCpf(value)
-              send.onSyncCpf(value)
+              send.cpf(value)
             }}
             readOnly={s.readOnly}
             error={error(s.cpfError)}
@@ -85,7 +85,7 @@ export function CustomerFormScreen(props: { scope: CustomerFormState; send: Cust
             value={email()}
             onInput={(value) => {
               setEmail(value)
-              send.onSyncEmail(value)
+              send.email(value)
             }}
             readOnly={s.readOnly}
             error={error(s.emailError)}
@@ -97,7 +97,7 @@ export function CustomerFormScreen(props: { scope: CustomerFormState; send: Cust
             value={phone()}
             onInput={(value) => {
               setPhone(value)
-              send.onSyncPhone(value)
+              send.phone(value)
             }}
             readOnly={s.readOnly}
             error={error(s.phoneError)}
@@ -109,7 +109,7 @@ export function CustomerFormScreen(props: { scope: CustomerFormState; send: Cust
             value={phone2()}
             onInput={(value) => {
               setPhone2(value)
-              send.onSyncPhone2(value)
+              send.phone2(value)
             }}
             readOnly={s.readOnly}
             error={error(s.phone2Error)}
@@ -126,7 +126,7 @@ export function CustomerFormScreen(props: { scope: CustomerFormState; send: Cust
             label={t("customers.form.unit")}
             options={units()}
             value={s.unitId === undefined || s.unitId === null ? undefined : String(s.unitId)}
-            onChange={(value) => send.onSyncUnit(Number(value))}
+            onChange={(value) => send.unitId(Number(value))}
             disabled={s.readOnly}
           />
           <div class={Sel.formSpan8}>{props.draw(s.referrerViewId)}</div>
@@ -134,7 +134,7 @@ export function CustomerFormScreen(props: { scope: CustomerFormState; send: Cust
             class={Sel.formSpan12}
             label={t("customers.form.marketing")}
             checked={!!s.marketing}
-            onChange={(checked) => send.onSyncMarketing(checked)}
+            onChange={(checked) => send.marketing(checked)}
             disabled={s.readOnly}
           />
         </div>

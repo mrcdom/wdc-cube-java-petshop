@@ -42,7 +42,7 @@ public class HoursSectionScope extends Scope {
     public final EventOf2<Integer, Integer> onSyncOpen = eventOf2(2, FormParam.asInt("p.weekday"), FormParam.asInt(
             "p.on"));
 
-    /** A weekday's opening and closing as typed (HH:MM): silent. */
+    /** A weekday's opening and closing as typed (HH:MM): a row's, so an event of two values, not a field. */
     public final EventOf2<Integer, String> onSyncStart = eventOf2(3, FormParam.asInt("p.weekday"), FormParam.asString(
             "p.time"));
 

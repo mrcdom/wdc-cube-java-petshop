@@ -25,13 +25,13 @@ export class PetWeightTabEmitter {
   /** @param view the view whose scope the events go to; its vsid is read at each send */
   constructor(private readonly view: { readonly vsid: string }) {}
 
-  readonly onSyncDate = (date: string): void => {
+  readonly newDate = (date: string): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.date", date)
     bridge.submitSilent(vsid, 1)
   }
 
-  readonly onSyncKg = (kg: string): void => {
+  readonly newKg = (kg: string): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.kg", kg)
     bridge.submitSilent(vsid, 2)

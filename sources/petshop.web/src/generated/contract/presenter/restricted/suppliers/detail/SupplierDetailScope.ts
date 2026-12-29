@@ -5,7 +5,7 @@ import type { OrderLine } from "./OrderLine"
 import type { Message } from "../../../../br/com/wdc/petshop/i18n/Message"
 import type { ScopeError } from "../../../../br/com/wdc/framework/cube/ScopeError"
 
-/** A supplier's record (SupplierDetailPresenter): the registration (the name, the CNPJ, the lead time, the contacts) and the supplier's purchase orders. What the user types comes back as it is typed (silent events); a contact's field, when it is left. */
+/** A supplier's record (SupplierDetailPresenter): the registration (the name, the CNPJ, the lead time, the contacts) and the supplier's purchase orders. The registration's fields come back as they are typed (live form fields, framework ADR 0126); a contact's field, when it is left. */
 export type SupplierDetailState = {
   supplier?: number
   title?: string
@@ -38,19 +38,19 @@ export class SupplierDetailEmitter {
   /** @param view the view whose scope the events go to; its vsid is read at each send */
   constructor(private readonly view: { readonly vsid: string }) {}
 
-  readonly onSyncName = (name: string): void => {
+  readonly name = (name: string): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.name", name)
     bridge.submitSilent(vsid, 1)
   }
 
-  readonly onSyncCnpj = (cnpj: string): void => {
+  readonly cnpj = (cnpj: string): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.cnpj", cnpj)
     bridge.submitSilent(vsid, 2)
   }
 
-  readonly onSyncLead = (leadDays: string): void => {
+  readonly leadDays = (leadDays: string): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.leadDays", leadDays)
     bridge.submitSilent(vsid, 3)

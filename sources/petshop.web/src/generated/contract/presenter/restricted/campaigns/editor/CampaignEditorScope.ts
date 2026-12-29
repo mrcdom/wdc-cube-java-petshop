@@ -53,18 +53,6 @@ export class CampaignEditorEmitter {
     bridge.submit(vsid, 2)
   }
 
-  readonly onSyncSubject = (text: string): void => {
-    const { vsid } = this.view
-    bridge.setFormField(vsid, "p.text", text)
-    bridge.submit(vsid, 3)
-  }
-
-  readonly onSyncHtml = (html: string): void => {
-    const { vsid } = this.view
-    bridge.setFormField(vsid, "p.html", html)
-    bridge.submit(vsid, 4)
-  }
-
   readonly onSpecies = (species: string): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.species", species)
@@ -118,5 +106,15 @@ export class CampaignEditorEmitter {
   readonly onSendTest = (): void => {
     const { vsid } = this.view
     bridge.submit(vsid, 14)
+  }
+
+  readonly subject = (text: string): void => {
+    const { vsid } = this.view
+    bridge.setFormField(vsid, "p.text", text)
+  }
+
+  readonly html = (html: string): void => {
+    const { vsid } = this.view
+    bridge.setFormField(vsid, "p.html", html)
   }
 }

@@ -79,7 +79,7 @@ public class CampaignsTest {
         list.onOpen.run(sent.id);
         var editor = editor();
         assertEquals(sent.title, editor.subject.get());
-        editor.onSyncSubject.run("Outro título");
+        editor.subject.input("Outro título");
         editor.onSave.run();
         assertNull("read only: nothing saved", editor.message.get());
         editor.onClose.run();
@@ -90,10 +90,10 @@ public class CampaignsTest {
         editor = editor();
         assertNull(editor.campaignId.get());
         assertTrue(editor.marketing.get());
-        editor.onSyncSubject.run("Oi");
+        editor.subject.input("Oi");
         editor.onSave.run();
         assertTrue(editor.messageIsError.get());
-        editor.onSyncSubject.run("Tosa de inverno");
+        editor.subject.input("Tosa de inverno");
         editor.onSpecies.run("cat");
         editor.onSave.run();
         assertFalse(editor.messageIsError.get());

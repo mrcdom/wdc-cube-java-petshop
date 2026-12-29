@@ -66,7 +66,7 @@ public class StockMovementPresenter extends AbstractCubePresenter<PetshopApplica
         var s = this.scope;
         s.picker.set(this.picker.scope);
         s.onKind.bind(this::onKind);
-        s.onSyncQuantity.bind(this::onSyncQuantity);
+        s.quantity.onInput(this::onQuantity);
         s.onChangeProduct.bind(this::onChangeProduct);
         s.onSave.bind(this::onSave);
         s.onClose.bind(this::onClose);
@@ -126,8 +126,7 @@ public class StockMovementPresenter extends AbstractCubePresenter<PetshopApplica
         }
     }
 
-    private void onSyncQuantity(String typed) {
-        this.scope.quantity.setSilently(typed == null ? "" : typed);
+    private void onQuantity(String typed) {
         enable();
     }
 

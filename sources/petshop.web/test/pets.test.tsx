@@ -194,7 +194,7 @@ describe("the record's tabs", () => {
     type(field(host, t("pets.data.name")), "Bolinha")
     click(button(host, t("pets.data.register")))
     expect(sent).toEqual([
-      { event: "onSyncName", args: ["Bolinha"] },
+      { event: "name", args: ["Bolinha"] },
       { event: "onSave", args: [] },
     ])
   })
@@ -225,7 +225,7 @@ describe("the record's tabs", () => {
     click(host.querySelector(`[aria-label="${t("pets.vaccines.remove", { name: "Raiva" })}"]`))
     click(button(host, t("pets.vaccines.save")))
     expect(sent).toEqual([
-      { event: "onSyncEditBatch", args: ["L2"] },
+      { event: "editBatch", args: ["L2"] },
       { event: "onApply", args: [] },
       { event: "onDelete", args: ["n1"] },
       { event: "onSave", args: [] },
@@ -249,7 +249,7 @@ describe("the record's tabs", () => {
     click(button(host, t("pets.weight.register")))
     click(host.querySelector(`[aria-label="${t("pets.weight.remove", { date: formatDate("2025-01-01") })}"]`))
     expect(sent).toEqual([
-      { event: "onSyncKg", args: ["31.5"] },
+      { event: "newKg", args: ["31.5"] },
       { event: "onAdd", args: [] },
       { event: "onRemove", args: ["2025-01-01"] },
     ])

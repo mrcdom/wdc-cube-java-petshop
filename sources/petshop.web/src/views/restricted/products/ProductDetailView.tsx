@@ -13,11 +13,11 @@ import { ProductDetailTab } from "@root/generated/contract/presenter/restricted/
 
 export type ProductDetailEvents = Pick<
   ProductDetailEmitter,
-  | "onSyncName"
-  | "onSyncEan"
-  | "onSyncPrice"
-  | "onSyncCost"
-  | "onSyncTags"
+  | "name"
+  | "ean"
+  | "price"
+  | "cost"
+  | "tags"
   | "onActive"
   | "onCategory"
   | "onSupplier"
@@ -137,7 +137,7 @@ export function ProductDetailScreen(props: { scope: ProductDetailState; send: Pr
               value={name()}
               onInput={(value) => {
                 setName(value)
-                send.onSyncName(value)
+                send.name(value)
               }}
               error={s.nameError ? tm(s.nameError) : undefined}
             />
@@ -147,7 +147,7 @@ export function ProductDetailScreen(props: { scope: ProductDetailState; send: Pr
               value={ean()}
               onInput={(value) => {
                 setEan(value)
-                send.onSyncEan(value)
+                send.ean(value)
               }}
               error={s.eanError ? tm(s.eanError) : undefined}
               placeholder={t("products.detail.eanPlaceholder")}
@@ -176,7 +176,7 @@ export function ProductDetailScreen(props: { scope: ProductDetailState; send: Pr
               value={price()}
               onInput={(value) => {
                 setPrice(value)
-                send.onSyncPrice(value)
+                send.price(value)
               }}
               error={s.priceError ? tm(s.priceError) : undefined}
               placeholder={t("products.detail.moneyPlaceholder")}
@@ -187,7 +187,7 @@ export function ProductDetailScreen(props: { scope: ProductDetailState; send: Pr
               value={cost()}
               onInput={(value) => {
                 setCost(value)
-                send.onSyncCost(value)
+                send.cost(value)
               }}
               error={s.costError ? tm(s.costError) : undefined}
               placeholder={t("products.detail.moneyPlaceholder")}
@@ -205,7 +205,7 @@ export function ProductDetailScreen(props: { scope: ProductDetailState; send: Pr
               value={tags()}
               onInput={(value) => {
                 setTags(value)
-                send.onSyncTags(value)
+                send.tags(value)
               }}
               description={t("products.detail.tagsHint")}
             />

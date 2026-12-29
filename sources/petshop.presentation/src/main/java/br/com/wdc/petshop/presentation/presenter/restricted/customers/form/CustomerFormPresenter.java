@@ -3,7 +3,6 @@ package br.com.wdc.petshop.presentation.presenter.restricted.customers.form;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.function.Supplier;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.cube.AbstractPresenter;
@@ -67,13 +66,13 @@ public class CustomerFormPresenter
         this.referrer.scope.placeholder.set(Messages.customersFormReferrerEmpty());
         this.scope.address.set(this.address.scope);
         this.scope.referrer.set(this.referrer.scope);
-        this.scope.onSyncName.bind(this::onSyncName);
-        this.scope.onSyncCpf.bind(this::onSyncCpf);
-        this.scope.onSyncPhone.bind(this::onSyncPhone);
-        this.scope.onSyncPhone2.bind(this::onSyncPhone2);
-        this.scope.onSyncEmail.bind(this::onSyncEmail);
-        this.scope.onSyncMarketing.bind(this::onSyncMarketing);
-        this.scope.onSyncUnit.bind(this::onSyncUnit);
+        this.scope.name.onInput(this::onName);
+        this.scope.cpf.onInput(this::onCpf);
+        this.scope.phone.onInput(this::onPhone);
+        this.scope.phone2.onInput(this::onPhone2);
+        this.scope.email.onInput(this::onEmail);
+        this.scope.marketing.onInput(this::onMarketing);
+        this.scope.unitId.onInput(this::onUnitId);
     }
 
     /** Shows a customer, or the empty form at {@code unitId}; the units to choose are the user's. */
@@ -161,65 +160,52 @@ public class CustomerFormPresenter
 
     // :: What the user types
 
-    private void onSyncName(String typed) {
-        typed(this.scope.name, typed, cut(typed, 80));
+    private void onName(String typed) {
+        typed(this.scope.name, cut(typed, 80));
     }
 
-    private void onSyncCpf(String typed) {
-        typed(this.scope.cpf, typed, cut(digits(typed), 11));
+    private void onCpf(String typed) {
+        typed(this.scope.cpf, cut(digits(typed), 11));
     }
 
-    private void onSyncPhone(String typed) {
-        typed(this.scope.phone, typed, phoneDigits(typed));
+    private void onPhone(String typed) {
+        typed(this.scope.phone, phoneDigits(typed));
     }
 
-    private void onSyncPhone2(String typed) {
-        typed(this.scope.phone2, typed, phoneDigits(typed));
+    private void onPhone2(String typed) {
+        typed(this.scope.phone2, phoneDigits(typed));
     }
 
-    private void onSyncEmail(String typed) {
-        typed(this.scope.email, typed, cut(typed == null ? "" : typed.trim(), 120));
+    private void onEmail(String typed) {
+        typed(this.scope.email, cut(typed == null ? "" : typed.trim(), 120));
     }
 
-    private void onSyncMarketing(Boolean marketing) {
-        changing(() -> this.scope.marketing.set(Boolean.TRUE.equals(marketing)));
+    private void onMarketing(Boolean marketing) {
+        edited();
     }
 
     /** A unit not among the user's is ignored. */
-    private void onSyncUnit(Long unitId) {
+    private void onUnitId(Long unitId) {
         if (this.scope.units.get()
                 .stream()
                 .anyMatch(unit -> Objects.equals(unit.id, unitId))) {
-            changing(() -> this.scope.unitId.set(unitId));
+            edited();
+        } else {
+            // a unit the form does not offer: none, which the save refuses
+            this.scope.unitId.set(null);
         }
     }
 
-    /**
-     * What the user typed into {@code field}, kept as {@code kept}: silently when it is what the field shows (the
-     * view has it), drawn again when it had to be cut or cleaned.
-     */
-    private void typed(Prop<String> field, String typed, String kept) {
-        changing(() -> {
-            if (kept.equals(typed)) {
-                field.setSilently(kept);
-            } else {
-                field.set(kept);
-            }
-        });
+    /** The user changed {@code field}, kept as {@code kept}: it goes back only when it had to be cut or cleaned. */
+    private void typed(Prop<String> field, String kept) {
+        field.set(kept);
+        edited();
+    }
+
+    /** The user changed a field: the draft differs from what came (a reaction runs only on a change). */
+    private void edited() {
+        this.scope.dirty.set(true);
         mark();
-    }
-
-    /** A write that marks the draft when it changed something. */
-    private void changing(Runnable write) {
-        Supplier<String> snapshot = () -> String.join("|", this.scope.name.get(), this.scope.cpf.get(), this.scope.phone
-                .get(), this.scope.phone2.get(), this.scope.email.get(), String.valueOf(this.scope.marketing.get()),
-                String.valueOf(this.scope.unitId.get()));
-        var before = snapshot.get();
-        write.run();
-        if (!snapshot.get()
-                .equals(before)) {
-            this.scope.dirty.set(true);
-        }
     }
 
     private void pickReferrer(Long id) {

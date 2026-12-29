@@ -163,10 +163,12 @@ public class PetsTest {
             assertTrue(data.speciesOptions.get()
                     .stream()
                     .anyMatch(option -> "ferret".equals(option.id) && "Ferret".equals(option.name)));
-            data.onSyncSpecies.run("ferret");
+            data.speciesId.input("ferret");
             assertEquals("ferret", data.speciesId.get());
-            data.onSyncSpecies.run("unicorn");
-            assertEquals("one the pet shop does not have: no change", "ferret", data.speciesId.get());
+            data.speciesId.input("unicorn");
+            assertTrue("one the pet shop does not have: no breeds to choose (the save refuses it)", data.breeds.get()
+                    .isEmpty());
+            assertNull(data.breedId.get());
             this.app.flip("pets?pe-species=ferret");
             assertEquals("the address takes it", "pets-list?pe-species=ferret", address());
         } finally {
@@ -187,15 +189,15 @@ public class PetsTest {
         var data = (PetDataTabScope) record.tabBody.get();
         assertEquals("Pipoca", data.name.get());
         assertFalse(data.readOnly.get());
-        data.onSyncName.run("Pipoca Doce");
-        data.onSyncSize.run(AnimalSize.S);
+        data.name.input("Pipoca Doce");
+        data.size.input(AnimalSize.S);
         assertTrue(data.dirty.get());
         data.onSave.run();
         assertEquals(0, data.error.code());
         assertEquals("Pipoca Doce", record.header.get().name);
         assertEquals(AnimalSize.S, record.header.get().size);
 
-        data.onSyncBirth.run("2999-01-01");
+        data.birth.input("2999-01-01");
         assertNotNull(data.birthError.get());
         data.onCancel.run();
         assertEquals("", data.birth.get());
@@ -216,12 +218,12 @@ public class PetsTest {
         assertEquals("new", vaccines.editing.get());
         vaccines.onApply.run();
         assertNotNull("no name", vaccines.editError.get());
-        vaccines.onSyncEditName.run("V10");
-        vaccines.onSyncEditDate.run("2025-01-10");
-        vaccines.onSyncEditNext.run("2025-01-01");
+        vaccines.editName.input("V10");
+        vaccines.editDate.input("2025-01-10");
+        vaccines.editNext.input("2025-01-01");
         vaccines.onApply.run();
         assertNotNull("the next dose before", vaccines.editError.get());
-        vaccines.onSyncEditNext.run("2999-01-10");
+        vaccines.editNext.input("2999-01-10");
         vaccines.onApply.run();
         assertNull(vaccines.editing.get());
         assertEquals(1, vaccines.rows.get()
@@ -253,10 +255,10 @@ public class PetsTest {
         var weight = (PetWeightTabScope) record().tabBody.get();
         var before = weight.points.get()
                 .size();
-        weight.onSyncKg.run("abc");
+        weight.newKg.input("abc");
         assertNotNull(weight.kgError.get());
-        weight.onSyncKg.run("12.5");
-        weight.onSyncDate.run("2025-02-01");
+        weight.newKg.input("12.5");
+        weight.newDate.input("2025-02-01");
         weight.onAdd.run();
         assertEquals(0, weight.error.code());
         assertEquals(before + 1, weight.points.get()
@@ -299,7 +301,7 @@ public class PetsTest {
         offTurn(() -> notes.onAttach.run(List.of(chosen("exame.pdf", "application/pdf", "%PDF-1.4".getBytes()))));
         assertEquals(1, notes.draftAttachments.get()
                 .size());
-        notes.onSyncDraft.run("<p>Otite <b>leve</b></p>");
+        notes.draft.input("<p>Otite <b>leve</b></p>");
         offTurn(notes.onSave::run);
         assertEquals(0, notes.saveError.code());
         assertEquals("", notes.draft.get());
@@ -356,7 +358,7 @@ public class PetsTest {
         var data = (PetDataTabScope) record.tabBody.get();
         assertTrue(data.isNew.get());
         assertNotNull("the customer is chosen here", data.customerPicker.get());
-        data.onSyncName.run("Novato");
+        data.name.input("Novato");
         data.onSave.run();
         assertNotNull(data.customerError.get());
 
@@ -403,7 +405,7 @@ public class PetsTest {
         var data = (PetDataTabScope) record.tabBody.get();
         assertNull("the customer is the record's", data.customerPicker.get());
         assertEquals(detail.card.get().name, data.customerName.get());
-        data.onSyncName.run("Caçula");
+        data.name.input("Caçula");
         data.onSave.run();
         var petId = record.petId.get();
         assertNotNull(petId);

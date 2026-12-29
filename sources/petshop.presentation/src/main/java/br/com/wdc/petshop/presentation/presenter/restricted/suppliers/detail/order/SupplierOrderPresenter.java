@@ -65,7 +65,7 @@ public class SupplierOrderPresenter extends AbstractCubePresenter<PetshopApplica
         this.picker.scope.caption.set(Messages.suppliersOrderPickerCaption());
         var s = this.scope;
         s.picker.set(this.picker.scope);
-        s.onSyncQuantity.bind(this::onSyncQuantity);
+        s.quantity.onInput(this::onQuantity);
         s.onAddItem.bind(this::onAddItem);
         s.onSetQuantity.bind(this::onSetQuantity);
         s.onRemoveItem.bind(this::onRemoveItem);
@@ -127,16 +127,12 @@ public class SupplierOrderPresenter extends AbstractCubePresenter<PetshopApplica
         enable();
     }
 
-    private void onSyncQuantity(String typed) {
+    private void onQuantity(String typed) {
         var kept = typed == null ? "" : typed.replaceAll("\\D", "");
         if (kept.length() > 6) {
             kept = kept.substring(0, 6);
         }
-        if (kept.equals(typed)) {
-            this.scope.quantity.setSilently(kept);
-        } else {
-            this.scope.quantity.set(kept);
-        }
+        this.scope.quantity.set(kept);
         enable();
     }
 

@@ -5,7 +5,7 @@ import java.util.Objects;
 
 import br.com.wdc.framework.cube.ErrorProp;
 import br.com.wdc.framework.cube.Event;
-import br.com.wdc.framework.cube.EventOf;
+import br.com.wdc.framework.cube.FieldProp;
 import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
@@ -15,8 +15,8 @@ import br.com.wdc.petshop.i18n.Message;
 import br.com.wdc.petshop.presentation.presenter.restricted.structs.SpeciesOption;
 
 /**
- * The pet record's Data tab: the registration of a new pet, or the pet's, changed in place. What the user types comes
- * back as it is typed (silent events).
+ * The pet record's Data tab: the registration of a new pet, or the pet's, changed in place. Each field comes back as it
+ * is typed (a live form field, framework ADR 0126), which marks the draft changed.
  */
 public class PetDataTabScope extends Scope {
 
@@ -28,16 +28,16 @@ public class PetDataTabScope extends Scope {
     /** Shown, with no way to change it (a profile that may not). */
     public final Prop<Boolean> readOnly = prop(false);
 
-    public final Prop<String> name = prop("");
+    public final FieldProp<String> name = liveField(1, FormParam.asString("p.name"), "");
 
     /** One of {@link #speciesOptions}. */
-    public final Prop<String> speciesId = prop();
+    public final FieldProp<String> speciesId = liveField(2, FormParam.asString("p.speciesId"), null);
 
     /** The species the pet shop has. */
     public final Prop<List<SpeciesOption>> speciesOptions = prop(List.of());
 
     /** The breed, one of {@link #breeds}; {@code null}: mixed breed. */
-    public final Prop<Long> breedId = prop();
+    public final FieldProp<Long> breedId = liveField(3, FormParam.asLong("p.breedId"), null);
 
     /** The species' breeds, by name. */
     public final Prop<List<BreedChoice>> breeds = prop(List.of());
@@ -45,19 +45,20 @@ public class PetDataTabScope extends Scope {
     public final Prop<Boolean> loadingBreeds = prop(false);
 
     /** S, M, L or XL. */
-    public final Prop<AnimalSize> size = prop(AnimalSize.M);
+    public final FieldProp<AnimalSize> size = liveField(4, FormParam.asEnum("p.size", AnimalSize.class), AnimalSize.M);
 
     /** M or F. */
-    public final Prop<Sex> sex = prop(Sex.M);
+    public final FieldProp<Sex> sex = liveField(5, FormParam.asEnum("p.sex", Sex.class), Sex.M);
 
-    public final Prop<String> coat = prop("");
+    public final FieldProp<String> coat = liveField(6, FormParam.asString("p.coat"), "");
 
     /** {@code YYYY-MM-DD}; empty when unknown. */
-    public final Prop<String> birth = prop("");
+    public final FieldProp<String> birth = liveField(7, FormParam.asString("p.birth"), "");
 
-    public final Prop<Boolean> neutered = prop(false);
+    public final FieldProp<Boolean> neutered = liveField(8, FormParam.of("p.neutered",
+            value -> Boolean.TRUE.equals(value) || "true".equals(String.valueOf(value))), false);
 
-    public final Prop<String> allergies = prop("");
+    public final FieldProp<String> allergies = liveField(9, FormParam.asString("p.allergies"), "");
 
     /** The customer, when fixed (the customer record, or a pet that exists); empty while it is chosen. */
     public final Prop<String> customerName = prop("");
@@ -79,27 +80,6 @@ public class PetDataTabScope extends Scope {
 
     /** Why the last save was refused. */
     public final ErrorProp<Message> error = errorProp();
-
-    public final EventOf<String> onSyncName = silentEventOf(1, FormParam.asString("p.name"));
-
-    public final EventOf<String> onSyncSpecies = silentEventOf(2, FormParam.asString("p.speciesId"));
-
-    /** The breed by its id; 0 for a mixed breed. */
-    public final EventOf<Long> onSyncBreed = silentEventOf(3, FormParam.asLong("p.breedId"));
-
-    public final EventOf<AnimalSize> onSyncSize = silentEventOf(4, FormParam.asEnum("p.size", AnimalSize.class));
-
-    public final EventOf<Sex> onSyncSex = silentEventOf(5, FormParam.asEnum("p.sex", Sex.class));
-
-    public final EventOf<String> onSyncCoat = silentEventOf(6, FormParam.asString("p.coat"));
-
-    /** The birth day, {@code YYYY-MM-DD}; empty for none. */
-    public final EventOf<String> onSyncBirth = silentEventOf(7, FormParam.asString("p.birth"));
-
-    public final EventOf<Boolean> onSyncNeutered = silentEventOf(8, FormParam.of("p.neutered",
-            value -> Boolean.TRUE.equals(value) || "true".equals(String.valueOf(value))));
-
-    public final EventOf<String> onSyncAllergies = silentEventOf(9, FormParam.asString("p.allergies"));
 
     public final Event onSave = event(10);
 

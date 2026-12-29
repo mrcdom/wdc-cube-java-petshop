@@ -46,9 +46,9 @@ public class ServiceNewPresenter extends AbstractCubePresenter<PetshopApplicatio
     public ServiceNewPresenter(PetshopApplication app) {
         super(app, new ServiceNewScope());
         var s = this.scope;
-        s.onSyncName.bind(this::onSyncName);
+        s.name.onInput(this::onName);
         s.onCategory.bind(this::onCategory);
-        s.onSyncMinutes.bind(this::onSyncMinutes);
+        s.minutes.onInput(this::onMinutes);
         s.onSyncPrice.bind(this::onSyncPrice);
         s.onSave.bind(this::onSave);
         s.onClose.bind(this::onClose);
@@ -82,12 +82,9 @@ public class ServiceNewPresenter extends AbstractCubePresenter<PetshopApplicatio
         super.release();
     }
 
-    private void onSyncName(String typed) {
-        var text = typed == null ? "" : typed;
-        if (text.length() > MAX_NAME) {
-            this.scope.name.set(text.substring(0, MAX_NAME));
-        } else {
-            this.scope.name.setSilently(text);
+    private void onName(String typed) {
+        if (typed != null && typed.length() > MAX_NAME) {
+            this.scope.name.set(typed.substring(0, MAX_NAME));
         }
         check();
     }
@@ -102,8 +99,7 @@ public class ServiceNewPresenter extends AbstractCubePresenter<PetshopApplicatio
         check();
     }
 
-    private void onSyncMinutes(String typed) {
-        this.scope.minutes.setSilently(typed == null ? "" : typed);
+    private void onMinutes(String typed) {
         check();
     }
 

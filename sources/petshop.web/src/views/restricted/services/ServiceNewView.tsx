@@ -8,7 +8,7 @@ import { categoryLabel, sizeLabel } from "./labels"
 import Sel from "./services-sel"
 import { AnimalSize } from "@root/generated/contract/br/com/wdc/petshop/api/pet/AnimalSize"
 
-export type ServiceNewEvents = Pick<ServiceNewEmitter, "onSyncName" | "onCategory" | "onSyncMinutes" | "onSyncPrice" | "onSave" | "onClose">
+export type ServiceNewEvents = Pick<ServiceNewEmitter, "name" | "onCategory" | "minutes" | "onSyncPrice" | "onSave" | "onClose">
 
 /** The sizes, when the scope has not said them yet. */
 const SIZES = Object.values(AnimalSize)
@@ -36,7 +36,7 @@ export function ServiceNewScreen(props: { scope: ServiceNewState; send: ServiceN
             value={name()}
             onInput={(value) => {
               setName(value)
-              send.onSyncName(value)
+              send.name(value)
             }}
             error={s.nameError ? tm(s.nameError) : undefined}
             autofocus
@@ -58,7 +58,7 @@ export function ServiceNewScreen(props: { scope: ServiceNewState; send: ServiceN
             value={minutes()}
             onInput={(value) => {
               setMinutes(value)
-              send.onSyncMinutes(value)
+              send.minutes(value)
             }}
             error={s.minutesError ? tm(s.minutesError) : undefined}
           />

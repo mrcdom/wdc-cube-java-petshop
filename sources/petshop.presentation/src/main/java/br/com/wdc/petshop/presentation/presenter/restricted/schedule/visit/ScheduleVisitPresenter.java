@@ -54,7 +54,6 @@ public class ScheduleVisitPresenter extends AbstractCubePresenter<PetshopApplica
         s.onClose.bind(this::onClose);
         s.onAdvance.bind(this::onAdvance);
         s.onSaveNotes.bind(this::onSaveNotes);
-        s.onSyncNotes.bind(this::onSyncNotes);
         s.onOpenPet.bind(this::onOpenPet);
         s.onRetry.bind(this::onRetry);
     }
@@ -167,10 +166,6 @@ public class ScheduleVisitPresenter extends AbstractCubePresenter<PetshopApplica
             return;
         }
         tellTheSchedule();
-    }
-
-    private void onSyncNotes(String typed) {
-        this.scope.notesDraft.setSilently(typed == null ? "" : typed);
     }
 
     private void onOpenPet() {

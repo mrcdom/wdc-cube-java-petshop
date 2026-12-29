@@ -6,6 +6,7 @@ import java.util.Objects;
 import br.com.wdc.framework.cube.ErrorProp;
 import br.com.wdc.framework.cube.Event;
 import br.com.wdc.framework.cube.EventOf;
+import br.com.wdc.framework.cube.FieldProp;
 import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
@@ -49,17 +50,17 @@ public class ProductDetailScope extends Scope {
 
     public final Prop<StockStatus> stockStatus = prop(StockStatus.OK);
 
-    public final Prop<String> name = prop("");
+    public final FieldProp<String> name = liveField(1, FormParam.asString("p.name"), "");
 
-    public final Prop<String> ean = prop("");
+    public final FieldProp<String> ean = liveField(2, FormParam.asString("p.ean"), "");
 
     /** The price and the cost, in reais, as typed. */
-    public final Prop<String> price = prop("");
+    public final FieldProp<String> price = liveField(3, FormParam.asString("p.price"), "");
 
-    public final Prop<String> cost = prop("");
+    public final FieldProp<String> cost = liveField(4, FormParam.asString("p.cost"), "");
 
     /** The tags, comma-separated, as typed. */
-    public final Prop<String> tags = prop("");
+    public final FieldProp<String> tags = liveField(5, FormParam.asString("p.tags"), "");
 
     public final Prop<Boolean> active = prop(true);
 
@@ -96,16 +97,6 @@ public class ProductDetailScope extends Scope {
 
     /** The stock at each unit, by the unit's name. */
     public final Prop<List<Level>> levels = prop(List.of());
-
-    public final EventOf<String> onSyncName = silentEventOf(1, FormParam.asString("p.name"));
-
-    public final EventOf<String> onSyncEan = silentEventOf(2, FormParam.asString("p.ean"));
-
-    public final EventOf<String> onSyncPrice = silentEventOf(3, FormParam.asString("p.price"));
-
-    public final EventOf<String> onSyncCost = silentEventOf(4, FormParam.asString("p.cost"));
-
-    public final EventOf<String> onSyncTags = silentEventOf(5, FormParam.asString("p.tags"));
 
     /** 1: active; 0: not. */
     public final EventOf<Integer> onActive = eventOf(6, FormParam.asInt("p.active"));

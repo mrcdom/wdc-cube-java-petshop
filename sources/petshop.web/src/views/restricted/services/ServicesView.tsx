@@ -13,7 +13,7 @@ import { AnimalSize } from "@root/generated/contract/br/com/wdc/petshop/api/pet/
 
 export type ServicesEvents = Pick<
   ServicesEmitter,
-  "onCategory" | "onEditCell" | "onSyncAdjust" | "onAdjust" | "onSave" | "onDiscard" | "onNew" | "onRetry"
+  "onCategory" | "onEditCell" | "adjust" | "onAdjust" | "onSave" | "onDiscard" | "onNew" | "onRetry"
 >
 
 /** The tab of every category. */
@@ -124,7 +124,7 @@ export function ServicesScreen(props: { scope: ServicesState; send: ServicesEven
           value={adjust()}
           onInput={(value) => {
             setAdjust(value)
-            send.onSyncAdjust(value)
+            send.adjust(value)
           }}
           onEnter={() => adjustValid(adjust()) && send.onAdjust()}
         />

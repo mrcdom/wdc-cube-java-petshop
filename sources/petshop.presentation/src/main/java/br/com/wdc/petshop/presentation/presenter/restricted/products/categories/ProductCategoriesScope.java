@@ -8,6 +8,7 @@ import br.com.wdc.framework.cube.Event;
 import br.com.wdc.framework.cube.EventOf;
 import br.com.wdc.framework.cube.EventOf2;
 import br.com.wdc.framework.cube.EventOf3;
+import br.com.wdc.framework.cube.FieldProp;
 import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
@@ -50,7 +51,6 @@ public class ProductCategoriesScope extends Scope {
         DELETE;
     }
 
-
     public static final String CLASS_ID = "6a6f2479b8c5";
 
     public final Prop<Boolean> loading = prop(false);
@@ -79,9 +79,9 @@ public class ProductCategoriesScope extends Scope {
     public final Prop<Graph> graph = prop(new Graph(List.of(), List.of(), true));
 
     /** The focus's name and attributes (one per line), as typed. */
-    public final Prop<String> name = prop("");
+    public final FieldProp<String> name = liveField(2, FormParam.asString("p.name"), "");
 
-    public final Prop<String> attributes = prop("");
+    public final FieldProp<String> attributes = liveField(3, FormParam.asString("p.attributes"), "");
 
     /** The focus's parent; {@code null}: the top level. */
     public final Prop<Long> parentId = prop();
@@ -104,10 +104,6 @@ public class ProductCategoriesScope extends Scope {
 
     /** Focuses a category; none, or 0, for none. */
     public final EventOf<Long> onSelect = eventOf(1, FormParam.asLong("p.categoryId"));
-
-    public final EventOf<String> onSyncName = silentEventOf(2, FormParam.asString("p.name"));
-
-    public final EventOf<String> onSyncAttributes = silentEventOf(3, FormParam.asString("p.attributes"));
 
     /** The focus goes inside another category; 0 for the top level. */
     public final EventOf<Long> onParent = eventOf(4, FormParam.asLong("p.parentId"));

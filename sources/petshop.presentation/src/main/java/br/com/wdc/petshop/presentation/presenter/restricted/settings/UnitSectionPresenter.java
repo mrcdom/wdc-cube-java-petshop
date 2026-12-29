@@ -14,7 +14,6 @@ import br.com.wdc.petshop.i18n.Messages;
 /** The store's details: its name and monthly goal. A save writes every field, the hours and holidays as they stand. */
 final class UnitSectionPresenter extends SettingsSectionPresenter<UnitSectionScope, UnitDetail> {
 
-
     UnitSectionPresenter(SettingsPresenter owner) {
         this(owner, new UnitSectionScope());
     }
@@ -22,17 +21,7 @@ final class UnitSectionPresenter extends SettingsSectionPresenter<UnitSectionSco
     private UnitSectionPresenter(SettingsPresenter owner, UnitSectionScope s) {
         super(owner, s, new SectionState(s.loading, s.ready, s.error, s.onRetry, s.message, s.messageIsError,
                 s.saving));
-        s.onSyncName.bind(this::onSyncName);
-        s.onSyncGoal.bind(this::onSyncGoal);
         s.onSave.bind(this::onSave);
-    }
-
-    private void onSyncName(String text) {
-        this.scope.name.setSilently(text == null ? "" : text);
-    }
-
-    private void onSyncGoal(String text) {
-        this.scope.goal.setSilently(text == null ? "" : text);
     }
 
     @Override

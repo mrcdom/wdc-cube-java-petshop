@@ -307,11 +307,11 @@ public class ComponentsTest {
     public void aCompleteCep_looksTheAddressUp_andTellsTheOwner() {
         var changes = new ArrayList<String>();
         var form = new AddressFormPresenter(this.owner, () -> changes.add("changed"));
-        form.scope.onSyncCep.run("80010-");
+        form.scope.cep.input("80010-");
         assertEquals("80010", form.scope.cep.get());
         assertEquals(Messages.componentsAddressCepDigits(), form.scope.cepError.get());
 
-        form.scope.onSyncCep.run("80010-000");
+        form.scope.cep.input("80010-000");
         var expected = CepDirectory.find("80010000");
         assertEquals("80010000", form.scope.cep.get());
         assertEquals(expected.street(), form.scope.street.get());
@@ -326,7 +326,7 @@ public class ComponentsTest {
     @Test
     public void anUnknownCep_isMarked() {
         var form = new AddressFormPresenter(this.owner);
-        form.scope.onSyncCep.run("99999999");
+        form.scope.cep.input("99999999");
         assertEquals(Messages.componentsAddressCepNotFound(), form.scope.cepError.get());
         assertEquals("", form.scope.city.get());
         assertFalse(form.valid());
@@ -341,10 +341,10 @@ public class ComponentsTest {
         assertFalse(form.submit());
         assertEquals(Messages.componentsAddressStreetRequired(), form.scope.streetError.get());
 
-        form.scope.onSyncStreet.run("Rua Augusta");
+        form.scope.street.input("Rua Augusta");
         assertNull(form.scope.streetError.get());
         assertEquals(Messages.componentsAddressNumberRequired(), form.scope.numberError.get());
-        form.scope.onSyncNumber.run("s/n");
+        form.scope.number.input("s/n");
         assertTrue(form.submit());
     }
 
@@ -352,10 +352,10 @@ public class ComponentsTest {
     public void whatIsTyped_isKept_cutToTheFieldsLength() {
         var form = new AddressFormPresenter(this.owner);
         var long90 = "x".repeat(90);
-        form.scope.onSyncComplement.run(long90);
+        form.scope.complement.input(long90);
         assertEquals(80, form.scope.complement.get()
                 .length());
-        form.scope.onSyncDistrict.run("Centro");
+        form.scope.district.input("Centro");
         assertEquals("Centro", form.scope.district.get());
     }
 
@@ -363,7 +363,7 @@ public class ComponentsTest {
     public void showingAnotherAddress_dropsALookupOnItsWay() throws Exception {
         var form = new AddressFormPresenter(this.owner);
         this.app.host.hold();
-        form.scope.onSyncCep.run("80010000");
+        form.scope.cep.input("80010000");
         assertTrue(form.scope.looking.get());
         form.show(new AddressValue("", "Rua Nova, 1"));
         this.app.host.runAllHeld();

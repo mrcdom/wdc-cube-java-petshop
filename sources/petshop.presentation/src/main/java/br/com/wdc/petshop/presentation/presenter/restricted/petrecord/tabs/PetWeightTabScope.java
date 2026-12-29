@@ -6,6 +6,7 @@ import java.util.Objects;
 import br.com.wdc.framework.cube.ErrorProp;
 import br.com.wdc.framework.cube.Event;
 import br.com.wdc.framework.cube.EventOf;
+import br.com.wdc.framework.cube.FieldProp;
 import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
@@ -22,10 +23,10 @@ public class PetWeightTabScope extends Scope {
     public final Prop<Boolean> readOnly = prop(false);
 
     /** The new weighing's day, {@code YYYY-MM-DD}. */
-    public final Prop<String> newDate = prop("");
+    public final FieldProp<String> newDate = liveField(1, FormParam.asString("p.date"), "");
 
     /** The new weighing's kilos, as typed ("12,5"). */
-    public final Prop<String> newKg = prop("");
+    public final FieldProp<String> newKg = liveField(2, FormParam.asString("p.kg"), "");
 
     public final Prop<Message> kgError = prop();
 
@@ -35,10 +36,6 @@ public class PetWeightTabScope extends Scope {
 
     /** Why the last save was refused. */
     public final ErrorProp<Message> error = errorProp();
-
-    public final EventOf<String> onSyncDate = silentEventOf(1, FormParam.asString("p.date"));
-
-    public final EventOf<String> onSyncKg = silentEventOf(2, FormParam.asString("p.kg"));
 
     /** Records the new weighing (one per day: the day's is replaced). */
     public final Event onAdd = event(3);

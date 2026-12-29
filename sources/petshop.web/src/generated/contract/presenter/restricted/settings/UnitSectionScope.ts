@@ -31,20 +31,18 @@ export class UnitSectionEmitter {
     bridge.submit(vsid, 1)
   }
 
-  readonly onSyncName = (text: string): void => {
-    const { vsid } = this.view
-    bridge.setFormField(vsid, "p.text", text)
-    bridge.submit(vsid, 2)
-  }
-
-  readonly onSyncGoal = (text: string): void => {
-    const { vsid } = this.view
-    bridge.setFormField(vsid, "p.text", text)
-    bridge.submit(vsid, 3)
-  }
-
   readonly onSave = (): void => {
     const { vsid } = this.view
     bridge.submit(vsid, 4)
+  }
+
+  readonly name = (text: string): void => {
+    const { vsid } = this.view
+    bridge.setFormField(vsid, "p.text", text)
+  }
+
+  readonly goal = (text: string): void => {
+    const { vsid } = this.view
+    bridge.setFormField(vsid, "p.text", text)
   }
 }

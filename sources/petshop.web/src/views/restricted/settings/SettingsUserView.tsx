@@ -1,5 +1,5 @@
 // A user's dialog: their name, login (a new user's only), profile (not one's own), stores and a new password.
-import { For, Show, type Element } from "solid-js"
+import { createEffect, createSignal, For, Show, type Element } from "solid-js"
 import bridge, { type ViewProps } from "@root/bridge"
 import { SettingsUserEmitter, type SettingsUserState } from "@root/generated/contract/presenter/restricted/settings/user/SettingsUserScope"
 import { Button, Checkbox, DialogFrame, Select, TextField } from "@root/components/ui"
@@ -11,7 +11,7 @@ import { Profile } from "@root/generated/contract/br/com/wdc/petshop/api/user/Pr
 
 export type SettingsUserEvents = Pick<
   SettingsUserEmitter,
-  "onClose" | "onSyncName" | "onSyncLogin" | "onSyncPassword" | "onProfile" | "onUnit" | "onSave" | "onDelete"
+  "onClose" | "name" | "login" | "onProfile" | "onUnit" | "onSave" | "onDelete"
 >
 
 export const PROFILES = Object.values(Profile)
@@ -22,7 +22,14 @@ export function SettingsUserScreen(props: { scope: SettingsUserState; send: Sett
   const isNew = () => s.userId == null
   const [name, setName] = typed(() => s.name ?? "")
   const [login, setLogin] = typed(() => s.login ?? "")
-  const [password, setPassword] = typed(() => s.password ?? "")
+  // the password is the view's alone, sent with the save, ciphered; the scope says when to clear it
+  const [password, setPassword] = createSignal("")
+  createEffect(
+    () => s.passwordResets,
+    () => {
+      setPassword("")
+    },
+  )
   const title = () => (isNew() ? t("settings.user.titleNew") : t("settings.user.title", { name: s.name ?? "" }))
   return (
     <DialogFrame title={title()} onClose={() => send.onClose()}>
@@ -30,7 +37,7 @@ export function SettingsUserScreen(props: { scope: SettingsUserState; send: Sett
         class={[Sel.flexCol, Sel.gap12]}
         onSubmit={(event) => {
           event.preventDefault()
-          send.onSave()
+          send.onSave(password())
         }}
       >
         <Show when={s.message}>
@@ -46,7 +53,7 @@ export function SettingsUserScreen(props: { scope: SettingsUserState; send: Sett
               value={name()}
               onInput={(value) => {
                 setName(value)
-                send.onSyncName(value)
+                send.name(value)
               }}
             />
             <TextField
@@ -56,7 +63,7 @@ export function SettingsUserScreen(props: { scope: SettingsUserState; send: Sett
               readOnly={!isNew()}
               onInput={(value) => {
                 setLogin(value)
-                send.onSyncLogin(value)
+                send.login(value)
               }}
             />
             <Select
@@ -75,7 +82,6 @@ export function SettingsUserScreen(props: { scope: SettingsUserState; send: Sett
               description={isNew() ? t("settings.user.passwordNew") : t("settings.user.passwordKeep")}
               onInput={(value) => {
                 setPassword(value)
-                send.onSyncPassword(value)
               }}
             />
           </div>

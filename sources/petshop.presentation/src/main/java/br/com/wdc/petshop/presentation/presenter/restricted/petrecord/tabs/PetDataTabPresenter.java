@@ -5,7 +5,6 @@ import java.time.format.DateTimeParseException;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
-import java.util.function.Supplier;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.cube.ChildPresenter;
@@ -78,15 +77,15 @@ public class PetDataTabPresenter extends ChildPresenter<PetshopApplication, PetR
                 .stream()
                 .map(SpeciesOption::of)
                 .toList());
-        s.onSyncName.bind(this::onSyncName);
-        s.onSyncSpecies.bind(this::onSyncSpecies);
-        s.onSyncBreed.bind(this::onSyncBreed);
-        s.onSyncSize.bind(this::onSyncSize);
-        s.onSyncSex.bind(this::onSyncSex);
-        s.onSyncCoat.bind(this::onSyncCoat);
-        s.onSyncBirth.bind(this::onSyncBirth);
-        s.onSyncNeutered.bind(this::onSyncNeutered);
-        s.onSyncAllergies.bind(this::onSyncAllergies);
+        s.name.onInput(this::onName);
+        s.speciesId.onInput(this::onSpeciesId);
+        s.breedId.onInput(this::onBreedId);
+        s.size.onInput(this::onSize);
+        s.sex.onInput(this::onSex);
+        s.coat.onInput(this::onCoat);
+        s.birth.onInput(this::onBirth);
+        s.neutered.onInput(this::onNeutered);
+        s.allergies.onInput(this::onAllergies);
         s.onSave.bind(this::onSave);
         s.onCancel.bind(this::onCancel);
     }
@@ -145,61 +144,57 @@ public class PetDataTabPresenter extends ChildPresenter<PetshopApplication, PetR
 
     // :: What the user types
 
-    private void onSyncName(String typed) {
-        typed(this.scope.name, typed, cut(typed, MAX_NAME));
+    private void onName(String typed) {
+        typed(this.scope.name, cut(typed, MAX_NAME));
     }
 
     /** Another species: its breeds, and no breed chosen. */
-    private void onSyncSpecies(String species) {
-        if (species == null || this.app.species(species) == null || species.equals(this.scope.speciesId.get())) {
-            return;
+    private void onSpeciesId(String species) {
+        // another species: its breeds, and no breed chosen; one the pet shop does not have, none (the save refuses it)
+        this.scope.breedId.set(null);
+        this.scope.breeds.set(List.of());
+        edited();
+        if (species != null && this.app.species(species) != null) {
+            loadBreeds();
         }
-        changing(() -> {
-            this.scope.speciesId.set(species);
-            this.scope.breedId.set(null);
-            this.scope.breeds.set(List.of());
-        });
-        loadBreeds();
     }
 
     /** A breed not of the species is ignored. */
-    private void onSyncBreed(Long breedId) {
+    private void onBreedId(Long breedId) {
         var chosen = breedId == null || breedId <= 0 ? null : breedId;
+        // a breed not of the species is none: mixed breed
         if (chosen == null || this.scope.breeds.get()
                 .stream()
-                .anyMatch(breed -> breed.id.equals(chosen))) {
-            changing(() -> this.scope.breedId.set(chosen));
+                .noneMatch(breed -> breed.id.equals(chosen))) {
+            this.scope.breedId.set(null);
         }
+        edited();
     }
 
-    private void onSyncSize(AnimalSize size) {
-        if (size != null) {
-            changing(() -> this.scope.size.set(size));
-        }
+    private void onSize(AnimalSize size) {
+        edited();
     }
 
-    private void onSyncSex(Sex sex) {
-        if (sex != null) {
-            changing(() -> this.scope.sex.set(sex));
-        }
+    private void onSex(Sex sex) {
+        edited();
     }
 
-    private void onSyncCoat(String typed) {
-        typed(this.scope.coat, typed, cut(typed, MAX_COAT));
+    private void onCoat(String typed) {
+        typed(this.scope.coat, cut(typed, MAX_COAT));
     }
 
-    private void onSyncBirth(String typed) {
-        var day = typed == null ? "" : typed.trim();
-        changing(() -> this.scope.birth.set(day));
-        mark();
+    private void onBirth(String typed) {
+        this.scope.birth.set(typed == null ? "" : typed.trim());
+        edited();
     }
 
-    private void onSyncNeutered(Boolean neutered) {
-        changing(() -> this.scope.neutered.set(Boolean.TRUE.equals(neutered)));
+    private void onNeutered(Boolean neutered) {
+        this.scope.neutered.set(Boolean.TRUE.equals(neutered));
+        edited();
     }
 
-    private void onSyncAllergies(String typed) {
-        typed(this.scope.allergies, typed, cut(typed, MAX_ALLERGIES));
+    private void onAllergies(String typed) {
+        typed(this.scope.allergies, cut(typed, MAX_ALLERGIES));
     }
 
     private void pickCustomer(Long id) {
@@ -214,30 +209,16 @@ public class PetDataTabPresenter extends ChildPresenter<PetshopApplication, PetR
         }
     }
 
-    /** What the user typed into {@code field}, kept as {@code kept}: silently when it is what the field shows. */
-    private void typed(Prop<String> field, String typed, String kept) {
-        changing(() -> {
-            if (kept.equals(typed)) {
-                field.setSilently(kept);
-            } else {
-                field.set(kept);
-            }
-        });
-        mark();
+    /** The user changed {@code field}, kept as {@code kept}: it goes back only when it had to be cut. */
+    private void typed(Prop<String> field, String kept) {
+        field.set(kept);
+        edited();
     }
 
-    /** A write that marks the draft when it changed something. */
-    private void changing(Runnable write) {
-        var s = this.scope;
-        Supplier<String> snapshot = () -> String.join("|", s.name.get(), s.speciesId.get(), String.valueOf(s.breedId
-                .get()), String.valueOf(s.size.get()), String.valueOf(s.sex.get()), s.coat.get(), s.birth.get(), String.valueOf(s.neutered.get()),
-                s.allergies.get());
-        var before = snapshot.get();
-        write.run();
-        if (!snapshot.get()
-                .equals(before)) {
-            s.dirty.set(true);
-        }
+    /** The user changed a field: the draft differs from what came (a reaction runs only on a change). */
+    private void edited() {
+        this.scope.dirty.set(true);
+        mark();
     }
 
     // :: Saving

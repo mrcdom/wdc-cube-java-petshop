@@ -7,6 +7,7 @@ import br.com.wdc.framework.cube.ErrorProp;
 import br.com.wdc.framework.cube.Event;
 import br.com.wdc.framework.cube.EventOf;
 import br.com.wdc.framework.cube.EventOf3;
+import br.com.wdc.framework.cube.FieldProp;
 import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
@@ -15,8 +16,8 @@ import br.com.wdc.petshop.i18n.Message;
 
 /**
  * A supplier's record ({@link SupplierDetailPresenter}): the registration (the name, the CNPJ, the lead time, the
- * contacts) and the supplier's purchase orders. What the user types comes back as it is typed (silent events); a
- * contact's field, when it is left.
+ * contacts) and the supplier's purchase orders. The registration's fields come back as they are typed (live form fields,
+ * framework ADR 0126); a contact's field, when it is left.
  */
 public class SupplierDetailScope extends Scope {
 
@@ -28,13 +29,13 @@ public class SupplierDetailScope extends Scope {
     /** The name the record is under: the one saved. */
     public final Prop<String> title = prop("");
 
-    public final Prop<String> name = prop("");
+    public final FieldProp<String> name = liveField(1, FormParam.asString("p.name"), "");
 
     /** Digits only (the field has a mask). */
-    public final Prop<String> cnpj = prop("");
+    public final FieldProp<String> cnpj = liveField(2, FormParam.asString("p.cnpj"), "");
 
     /** The lead time, in days, as typed. */
-    public final Prop<String> leadDays = prop("");
+    public final FieldProp<String> leadDays = liveField(3, FormParam.asString("p.leadDays"), "");
 
     public final Prop<List<ContactLine>> contacts = prop(List.of());
 
@@ -73,13 +74,6 @@ public class SupplierDetailScope extends Scope {
 
     /** Why the supplier did not come; the view offers to try again. */
     public final ErrorProp<Message> error = errorProp();
-
-    /** What the user types in each field, as they type it. */
-    public final EventOf<String> onSyncName = silentEventOf(1, FormParam.asString("p.name"));
-
-    public final EventOf<String> onSyncCnpj = silentEventOf(2, FormParam.asString("p.cnpj"));
-
-    public final EventOf<String> onSyncLead = silentEventOf(3, FormParam.asString("p.leadDays"));
 
     /** A contact's field left: the contact's key, the field ({@code name}, {@code phone} or {@code email}), the text. */
     public final EventOf3<String, String, String> onEditContact = eventOf3(4, FormParam.asString("p.key"), FormParam

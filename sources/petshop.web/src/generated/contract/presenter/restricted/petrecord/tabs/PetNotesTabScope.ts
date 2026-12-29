@@ -25,12 +25,6 @@ export class PetNotesTabEmitter {
   /** @param view the view whose scope the events go to; its vsid is read at each send */
   constructor(private readonly view: { readonly vsid: string }) {}
 
-  readonly onSyncDraft = (html: string): void => {
-    const { vsid } = this.view
-    bridge.setFormField(vsid, "p.html", html)
-    bridge.submitSilent(vsid, 1)
-  }
-
   readonly onAttach = (files: ArrayLike<File> | Iterable<File>): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.files", bridge.chooseFiles(files))
@@ -56,5 +50,10 @@ export class PetNotesTabEmitter {
   readonly onRetry = (): void => {
     const { vsid } = this.view
     bridge.submit(vsid, 6)
+  }
+
+  readonly draft = (html: string): void => {
+    const { vsid } = this.view
+    bridge.setFormField(vsid, "p.html", html)
   }
 }

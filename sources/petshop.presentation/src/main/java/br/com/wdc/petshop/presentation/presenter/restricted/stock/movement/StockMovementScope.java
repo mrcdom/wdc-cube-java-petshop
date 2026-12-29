@@ -5,6 +5,7 @@ import java.util.Objects;
 
 import br.com.wdc.framework.cube.Event;
 import br.com.wdc.framework.cube.EventOf;
+import br.com.wdc.framework.cube.FieldProp;
 import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
@@ -43,7 +44,7 @@ public class StockMovementScope extends Scope {
     public final Prop<StockMovementKind> kind = prop(StockMovementKind.IN);
 
     /** The quantity (an adjustment's difference), as typed. */
-    public final Prop<String> quantity = prop("");
+    public final FieldProp<String> quantity = liveField(2, FormParam.asString("p.quantity"), "");
 
     /** What the stock becomes; {@code null}: no quantity yet. */
     public final Prop<Integer> after = prop();
@@ -65,8 +66,6 @@ public class StockMovementScope extends Scope {
     public final Prop<Message> failure = keptProp(null);
 
     public final EventOf<StockMovementKind> onKind = eventOf(1, FormParam.asEnum("p.kind", StockMovementKind.class));
-
-    public final EventOf<String> onSyncQuantity = silentEventOf(2, FormParam.asString("p.quantity"));
 
     /** Picks another product. */
     public final Event onChangeProduct = event(3);

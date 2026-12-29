@@ -8,7 +8,7 @@ import { typed } from "./labels"
 import { SectionFrame } from "./SectionFrame"
 import Sel from "./settings-sel"
 
-export type UnitSectionEvents = Pick<UnitSectionEmitter, "onRetry" | "onSyncName" | "onSyncGoal" | "onSave">
+export type UnitSectionEvents = Pick<UnitSectionEmitter, "onRetry" | "name" | "goal" | "onSave">
 
 export function UnitSectionScreen(props: { scope: UnitSectionState; send: UnitSectionEvents }): Element {
   const s = props.scope
@@ -32,7 +32,7 @@ export function UnitSectionScreen(props: { scope: UnitSectionState; send: UnitSe
               value={name()}
               onInput={(value) => {
                 setName(value)
-                send.onSyncName(value)
+                send.name(value)
               }}
             />
             <TextField class={Sel.formSpan4} label={t("settings.unit.city")} value={s.city ?? ""} readOnly />
@@ -43,7 +43,7 @@ export function UnitSectionScreen(props: { scope: UnitSectionState; send: UnitSe
               value={goal()}
               onInput={(value) => {
                 setGoal(value)
-                send.onSyncGoal(value)
+                send.goal(value)
               }}
             />
           </div>

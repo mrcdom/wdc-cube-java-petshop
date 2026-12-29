@@ -53,8 +53,6 @@ public class CampaignEditorPresenter extends AbstractCubePresenter<PetshopApplic
         var s = this.scope;
         s.onClose.bind(this::onClose);
         s.onSelectTab.bind(this::onSelectTab);
-        s.onSyncSubject.bind(this::onSyncSubject);
-        s.onSyncHtml.bind(this::onSyncHtml);
         s.onSpecies.bind(this::onSpecies);
         s.onUnit.bind(this::onUnit);
         s.onSituation.bind(this::onSituation);
@@ -189,14 +187,6 @@ public class CampaignEditorPresenter extends AbstractCubePresenter<PetshopApplic
 
     private void onClose() {
         new CampaignsKeys(this.app).flipReplacing();
-    }
-
-    private void onSyncSubject(String text) {
-        this.scope.subject.setSilently(text == null ? "" : text);
-    }
-
-    private void onSyncHtml(String html) {
-        this.scope.html.setSilently(html == null ? "" : html);
     }
 
     private void onSpecies(String species) {

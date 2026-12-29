@@ -54,7 +54,7 @@ describe("the campaign's editor", () => {
     type(field(dialog, t("campaigns.editor.subject")), "Tosa de inverno")
     click(button(dialog, t("campaigns.editor.saveDraft")))
     expect(sent).toEqual([
-      { event: "onSyncSubject", args: ["Tosa de inverno"] },
+      { event: "subject", args: ["Tosa de inverno"] },
       { event: "onSave", args: [] },
     ])
   })

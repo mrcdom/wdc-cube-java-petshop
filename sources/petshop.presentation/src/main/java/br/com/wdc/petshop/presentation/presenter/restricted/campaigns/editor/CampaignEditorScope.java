@@ -6,6 +6,7 @@ import java.util.Objects;
 import br.com.wdc.framework.cube.Download;
 import br.com.wdc.framework.cube.Event;
 import br.com.wdc.framework.cube.EventOf;
+import br.com.wdc.framework.cube.FieldProp;
 import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
@@ -32,9 +33,9 @@ public class CampaignEditorScope extends Scope {
     public final Prop<Boolean> loading = prop(false);
 
     /** The title and the e-mail, as typed. */
-    public final Prop<String> subject = prop("");
+    public final FieldProp<String> subject = field(FormParam.asString("p.text"), "");
 
-    public final Prop<String> html = prop("");
+    public final FieldProp<String> html = field(FormParam.asString("p.html"), "");
 
     /** DRAFT, SCHEDULED or SENT: a sent one is read only. */
     public final Prop<CampaignStatus> status = prop(CampaignStatus.DRAFT);
@@ -75,11 +76,6 @@ public class CampaignEditorScope extends Scope {
     public final Event onClose = event(1);
 
     public final EventOf<CampaignEditorTab> onSelectTab = eventOf(2, FormParam.asEnum("p.tab", CampaignEditorTab.class));
-
-    /** The title and the e-mail as typed: silent. */
-    public final EventOf<String> onSyncSubject = eventOf(3, FormParam.asString("p.text"));
-
-    public final EventOf<String> onSyncHtml = eventOf(4, FormParam.asString("p.html"));
 
     /** A species; empty: any. */
     public final EventOf<String> onSpecies = eventOf(5, FormParam.asString("p.species"));

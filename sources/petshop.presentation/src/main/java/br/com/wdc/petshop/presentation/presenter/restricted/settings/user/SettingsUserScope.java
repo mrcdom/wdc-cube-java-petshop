@@ -6,6 +6,7 @@ import java.util.Objects;
 import br.com.wdc.framework.cube.Event;
 import br.com.wdc.framework.cube.EventOf;
 import br.com.wdc.framework.cube.EventOf2;
+import br.com.wdc.framework.cube.FieldProp;
 import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
@@ -26,10 +27,10 @@ public class SettingsUserScope extends Scope {
     public final Prop<Boolean> loading = prop(false);
 
     /** As typed. */
-    public final Prop<String> name = prop("");
+    public final FieldProp<String> name = field(FormParam.asString("p.text"), "");
 
     /** A new user's only: the others' does not change. */
-    public final Prop<String> login = prop("");
+    public final FieldProp<String> login = field(FormParam.asString("p.text"), "");
 
     /** MANAGER, RECEPTIONIST, VETERINARIAN, GROOMER or CASHIER. */
     public final Prop<Profile> profile = prop(Profile.RECEPTIONIST);
@@ -37,8 +38,11 @@ public class SettingsUserScope extends Scope {
     /** The stores to check. */
     public final Prop<List<UnitCheck>> units = prop(List.of());
 
-    /** A new password as typed; empty keeps it. Never in the address. */
-    public final Prop<String> password = prop("");
+    /**
+     * Counts the times the view is to clear the password it holds: a save that went through, another user. The
+     * password is never the scope's, which goes back to the client whole (framework ADR 0126): it goes with the save.
+     */
+    public final Prop<Integer> passwordResets = prop(0);
 
     public final Prop<Boolean> saving = prop(false);
 
@@ -49,19 +53,14 @@ public class SettingsUserScope extends Scope {
 
     public final Event onClose = event(1);
 
-    /** The name, the login and the password as typed: silent. */
-    public final EventOf<String> onSyncName = eventOf(2, FormParam.asString("p.text"));
-
-    public final EventOf<String> onSyncLogin = eventOf(3, FormParam.asString("p.text"));
-
-    public final EventOf<String> onSyncPassword = eventOf(4, FormParam.asString("p.text"));
 
     public final EventOf<Profile> onProfile = eventOf(5, FormParam.asEnum("p.profile", Profile.class));
 
     /** A store checked (1) or not (0). */
     public final EventOf2<Long, Integer> onUnit = eventOf2(6, FormParam.asLong("p.unitId"), FormParam.asInt("p.on"));
 
-    public final Event onSave = event(7);
+    /** Saves, with the new password as typed (empty keeps it), ciphered over the connection. */
+    public final EventOf<String> onSave = eventOf(7, FormParam.ciphered("p.password"));
 
     /** Deletes once confirmed. */
     public final Event onDelete = event(8);

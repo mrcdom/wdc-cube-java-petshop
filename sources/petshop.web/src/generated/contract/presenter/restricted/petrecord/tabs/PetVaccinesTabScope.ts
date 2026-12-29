@@ -41,30 +41,6 @@ export class PetVaccinesTabEmitter {
     bridge.submit(vsid, 2)
   }
 
-  readonly onSyncEditName = (name: string): void => {
-    const { vsid } = this.view
-    bridge.setFormField(vsid, "p.name", name)
-    bridge.submitSilent(vsid, 3)
-  }
-
-  readonly onSyncEditDate = (date: string): void => {
-    const { vsid } = this.view
-    bridge.setFormField(vsid, "p.date", date)
-    bridge.submitSilent(vsid, 4)
-  }
-
-  readonly onSyncEditBatch = (batch: string): void => {
-    const { vsid } = this.view
-    bridge.setFormField(vsid, "p.batch", batch)
-    bridge.submitSilent(vsid, 5)
-  }
-
-  readonly onSyncEditNext = (next: string): void => {
-    const { vsid } = this.view
-    bridge.setFormField(vsid, "p.next", next)
-    bridge.submitSilent(vsid, 6)
-  }
-
   readonly onApply = (): void => {
     const { vsid } = this.view
     bridge.submit(vsid, 7)
@@ -94,5 +70,25 @@ export class PetVaccinesTabEmitter {
   readonly onRetry = (): void => {
     const { vsid } = this.view
     bridge.submit(vsid, 12)
+  }
+
+  readonly editName = (name: string): void => {
+    const { vsid } = this.view
+    bridge.setFormField(vsid, "p.name", name)
+  }
+
+  readonly editDate = (date: string): void => {
+    const { vsid } = this.view
+    bridge.setFormField(vsid, "p.date", date)
+  }
+
+  readonly editBatch = (batch: string): void => {
+    const { vsid } = this.view
+    bridge.setFormField(vsid, "p.batch", batch)
+  }
+
+  readonly editNext = (next: string): void => {
+    const { vsid } = this.view
+    bridge.setFormField(vsid, "p.next", next)
   }
 }

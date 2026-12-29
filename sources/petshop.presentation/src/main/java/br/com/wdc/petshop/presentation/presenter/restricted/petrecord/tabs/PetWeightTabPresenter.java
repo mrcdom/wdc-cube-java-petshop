@@ -37,8 +37,8 @@ public class PetWeightTabPresenter extends ChildPresenter<PetshopApplication, Pe
         s.readOnly.set(!PetStructs.WRITERS.contains(owner.profile()));
         s.newDate.set(LocalDate.now(this.app.clock())
                 .toString());
-        s.onSyncDate.bind(this::onSyncDate);
-        s.onSyncKg.bind(this::onSyncKg);
+        s.newDate.onInput(this::onNewDate);
+        s.newKg.onInput(this::onNewKg);
         s.onAdd.bind(this::onAdd);
         s.onRemove.bind(this::onRemove);
     }
@@ -58,14 +58,15 @@ public class PetWeightTabPresenter extends ChildPresenter<PetshopApplication, Pe
                 .toList());
     }
 
-    private void onSyncDate(String text) {
-        this.scope.newDate.setSilently(text == null ? "" : text.trim());
+    private void onNewDate(String text) {
+        this.scope.newDate.set(text == null ? "" : text.trim());
         mark();
     }
 
-    private void onSyncKg(String text) {
-        var typed = text == null ? "" : text;
-        this.scope.newKg.setSilently(typed.length() > 8 ? typed.substring(0, 8) : typed);
+    private void onNewKg(String text) {
+        if (text != null && text.length() > 8) {
+            this.scope.newKg.set(text.substring(0, 8));
+        }
         mark();
     }
 

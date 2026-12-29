@@ -54,12 +54,6 @@ export class ScheduleVisitEmitter {
     bridge.submit(vsid, 3)
   }
 
-  readonly onSyncNotes = (text: string): void => {
-    const { vsid } = this.view
-    bridge.setFormField(vsid, "p.text", text)
-    bridge.submit(vsid, 4)
-  }
-
   readonly onOpenPet = (): void => {
     const { vsid } = this.view
     bridge.submit(vsid, 5)
@@ -68,5 +62,10 @@ export class ScheduleVisitEmitter {
   readonly onRetry = (): void => {
     const { vsid } = this.view
     bridge.submit(vsid, 6)
+  }
+
+  readonly notesDraft = (text: string): void => {
+    const { vsid } = this.view
+    bridge.setFormField(vsid, "p.text", text)
   }
 }

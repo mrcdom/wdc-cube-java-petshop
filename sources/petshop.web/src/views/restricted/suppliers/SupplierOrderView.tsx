@@ -16,7 +16,7 @@ import Sel from "./suppliers-sel"
 
 export type SupplierOrderEvents = Pick<
   SupplierOrderEmitter,
-  "onSyncQuantity" | "onAddItem" | "onSetQuantity" | "onRemoveItem" | "onSave" | "onSend" | "onReceive" | "onClose"
+  "quantity" | "onAddItem" | "onSetQuantity" | "onRemoveItem" | "onSave" | "onSend" | "onReceive" | "onClose"
 >
 
 export function SupplierOrderScreen(props: { scope: SupplierOrderState; send: SupplierOrderEvents; draw: Draw }): Element {
@@ -97,7 +97,7 @@ export function SupplierOrderScreen(props: { scope: SupplierOrderState; send: Su
               value={quantity()}
               onInput={(value) => {
                 setQuantity(value)
-                send.onSyncQuantity(value)
+                send.quantity(value)
               }}
               onEnter={() => s.canAdd && send.onAddItem()}
             />
