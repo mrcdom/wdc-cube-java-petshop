@@ -1,0 +1,180 @@
+#!/bin/bash
+# The code's analysis: ./work/bin/sonar.sh [java|web]   (both by default)
+#
+# Starts the local SonarQube (compose profile `quality`, 127.0.0.1:9010), makes its credentials once (work/config/
+# sonar.admin and sonar.token, never committed), rebuilds the profiles "Patas & Cia" from quality/sonar-rules.json
+# (the Sonar way, with the project's changes), analyses the Java (Maven) and the web client (@sonar/scan), and
+# writes what it found to work/temp/sonar/ (issues.json, issues.md). It reports; it fails no build.
+#
+# Needs Docker, a Java 25 JDK (JAVA25_HOME, or JAVA_HOME), Node (npx), python3 and curl.
+set -euo pipefail
+
+SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
+WORK_DIR="$( cd "$SCRIPT_DIR/.." && pwd )"
+PROJECT_ROOT="$( cd "$WORK_DIR/.." && pwd )"
+PORT="${PETSHOP_SONAR_PORT:-9010}"
+URL="http://127.0.0.1:$PORT"
+ADMIN_FILE="$WORK_DIR/config/sonar.admin"
+TOKEN_FILE="$WORK_DIR/config/sonar.token"
+OUT_DIR="$WORK_DIR/temp/sonar"
+WHAT="${1:-all}"
+
+export JAVA_HOME="${JAVA25_HOME:-$JAVA_HOME}"
+
+# :: The server
+
+echo "SonarQube at $URL..."
+(cd "$PROJECT_ROOT" && docker compose --profile quality up -d sonarqube >/dev/null)
+for _ in $(seq 1 120); do
+    if curl -sf "$URL/api/system/status" | grep -q '"status":"UP"'; then
+        break
+    fi
+    sleep 2
+done
+curl -sf "$URL/api/system/status" | grep -q '"status":"UP"' || { echo "SonarQube did not come up" >&2; exit 1; }
+
+# the admin's password, once: the first start's admin/admin is changed to one of its own
+if [ ! -f "$ADMIN_FILE" ]; then
+    PASSWORD="Ps-$(openssl rand -hex 12)-9"
+    curl -sf -u admin:admin -X POST "$URL/api/users/change_password" \
+        --data-urlencode "login=admin" --data-urlencode "previousPassword=admin" \
+        --data-urlencode "password=$PASSWORD" >/dev/null
+    (umask 077 && printf '%s\n' "$PASSWORD" > "$ADMIN_FILE")
+fi
+ADMIN="admin:$(cat "$ADMIN_FILE")"
+
+# the analyses' token, once (again when the server's data was dropped)
+if [ ! -f "$TOKEN_FILE" ] || ! curl -sf -u "$(cat "$TOKEN_FILE"):" "$URL/api/authentication/validate" \
+        | grep -q '"valid":true'; then
+    TOKEN="$(curl -sf -u "$ADMIN" -X POST "$URL/api/user_tokens/generate" \
+        --data-urlencode "name=petshop-$(date +%Y%m%d%H%M%S)" | python3 -c 'import json,sys; print(json.load(sys.stdin)["token"])')"
+    (umask 077 && printf '%s\n' "$TOKEN" > "$TOKEN_FILE")
+fi
+TOKEN="$(cat "$TOKEN_FILE")"
+
+# :: The rules: each language's "Patas & Cia", the Sonar way with quality/sonar-rules.json's changes
+
+python3 - "$URL" "$ADMIN" "$PROJECT_ROOT/quality/sonar-rules.json" <<'EOF'
+import base64, json, sys, urllib.parse, urllib.request
+
+url, admin, rules_file = sys.argv[1], sys.argv[2], sys.argv[3]
+auth = "Basic " + base64.b64encode(admin.encode()).decode()
+NAME, BASE = "Patas & Cia", "Sonar way"
+
+def call(method, path, **params):
+    data = urllib.parse.urlencode(params).encode() if method == "POST" else None
+    query = "" if method == "POST" else "?" + urllib.parse.urlencode(params)
+    request = urllib.request.Request(url + path + query, data=data, method=method, headers={"Authorization": auth})
+    with urllib.request.urlopen(request) as answer:
+        body = answer.read()
+        return json.loads(body) if body else {}
+
+def profile(language, name):
+    found = call("GET", "/api/qualityprofiles/search", language=language, qualityProfile=name)["profiles"]
+    return found[0] if found else None
+
+for language, changes in json.load(open(rules_file))["profiles"].items():
+    base = profile(language, BASE)
+    if base is None:
+        print(f"  {language}: no {BASE} on the server, skipped")
+        continue
+    # rebuilt from the Sonar way on each run: the server holds what the repository says, nothing more
+    call("POST", "/api/qualityprofiles/set_default", language=language, qualityProfile=BASE)
+    old = profile(language, NAME)
+    if old is not None:
+        call("POST", "/api/qualityprofiles/delete", language=language, qualityProfile=NAME)
+    own = call("POST", "/api/qualityprofiles/copy", fromKey=base["key"], toName=NAME)["key"]
+    for rule in changes.get("deactivate", []):
+        call("POST", "/api/qualityprofiles/deactivate_rule", key=own, rule=rule["rule"])
+    for rule in changes.get("activate", []):
+        params = {"key": own, "rule": rule["rule"]}
+        if "severity" in rule:
+            params["severity"] = rule["severity"]
+        if "params" in rule:
+            params["params"] = ";".join(f"{k}={v}" for k, v in rule["params"].items())
+        call("POST", "/api/qualityprofiles/activate_rule", **params)
+    call("POST", "/api/qualityprofiles/set_default", language=language, qualityProfile=NAME)
+    print(f"  {language}: {NAME}, {len(changes.get('deactivate', []))} off, {len(changes.get('activate', []))} on or changed")
+EOF
+
+# :: The analyses
+
+mkdir -p "$OUT_DIR"
+TASKS=()
+
+if [ "$WHAT" = all ] || [ "$WHAT" = java ]; then
+    echo "Analysing the Java..."
+    (cd "$PROJECT_ROOT/sources" && mvn -q -DskipTests install \
+        org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
+        -Dsonar.host.url="$URL" -Dsonar.token="$TOKEN" -Dsonar.qualitygate.wait=false) \
+        > "$OUT_DIR/java.log" 2>&1 || { tail -30 "$OUT_DIR/java.log" >&2; exit 1; }
+    TASKS+=("$(sed -n 's/^ceTaskId=//p' "$PROJECT_ROOT/sources/target/sonar/report-task.txt")")
+fi
+
+if [ "$WHAT" = all ] || [ "$WHAT" = web ]; then
+    echo "Analysing the web client..."
+    # on the host: its Node, and the framework's clone the tsconfig reaches (the scanner's image has neither)
+    (cd "$PROJECT_ROOT/sources/petshop.web" && npx -y @sonar/scan@5.1.0 \
+        -Dsonar.host.url="$URL" -Dsonar.token="$TOKEN") \
+        > "$OUT_DIR/web.log" 2>&1 || { tail -30 "$OUT_DIR/web.log" >&2; exit 1; }
+    TASKS+=("$(sed -n 's/^ceTaskId=//p' "$PROJECT_ROOT/sources/petshop.web/.scannerwork/report-task.txt")")
+fi
+
+# the server processes each report on its own: its issues are there once the tasks end
+for task in "${TASKS[@]}"; do
+    for _ in $(seq 1 150); do
+        status="$(curl -sf -u "$TOKEN:" "$URL/api/ce/task?id=$task" | python3 -c 'import json,sys; print(json.load(sys.stdin)["task"]["status"])')"
+        case "$status" in SUCCESS) break ;; FAILED|CANCELED) echo "The analysis $task: $status" >&2; exit 1 ;; esac
+        sleep 2
+    done
+done
+
+# :: What it found
+
+python3 - "$URL" "$TOKEN" "$OUT_DIR" <<'EOF'
+import base64, collections, json, sys, urllib.parse, urllib.request
+
+url, token, out = sys.argv[1], sys.argv[2], sys.argv[3]
+auth = "Basic " + base64.b64encode((token + ":").encode()).decode()
+
+def get(path, **params):
+    request = urllib.request.Request(url + path + "?" + urllib.parse.urlencode(params), headers={"Authorization": auth})
+    with urllib.request.urlopen(request) as answer:
+        return json.load(answer)
+
+issues, rules = [], {}
+for project in ("petshop", "petshop-web"):
+    page = 1
+    while True:
+        found = get("/api/issues/search", componentKeys=project, resolved="false", ps=500, p=page,
+                    additionalFields="rules")
+        issues += found["issues"]
+        rules.update({rule["key"]: rule["name"] for rule in found.get("rules", [])})
+        if page * 500 >= min(found["paging"]["total"], 10000):
+            break
+        page += 1
+hotspots = []
+for project in ("petshop", "petshop-web"):
+    hotspots += get("/api/hotspots/search", project=project, ps=500, status="TO_REVIEW").get("hotspots", [])
+
+json.dump({"issues": issues, "rules": rules, "hotspots": hotspots}, open(f"{out}/issues.json", "w"), indent=2)
+
+by_rule = collections.defaultdict(list)
+for issue in issues:
+    by_rule[issue["rule"]].append(issue)
+lines = [f"# The code's analysis: {len(issues)} issues, {len(hotspots)} security hotspots to review", ""]
+for rule, found in sorted(by_rule.items(), key=lambda item: -len(item[1])):
+    severity = found[0].get("severity", "")
+    lines.append(f"## {rule} ({len(found)}, {severity}): {rules.get(rule, '')}")
+    for issue in found:
+        where = issue["component"].split(":", 1)[-1]
+        lines.append(f"- `{where}:{issue.get('line', '')}` {issue['message']}")
+    lines.append("")
+if hotspots:
+    lines.append("## Security hotspots")
+    for spot in hotspots:
+        lines.append(f"- `{spot['component'].split(':', 1)[-1]}:{spot.get('line', '')}` {spot['message']}")
+open(f"{out}/issues.md", "w").write("\n".join(lines) + "\n")
+print(f"{len(issues)} issues in {len(by_rule)} rules, {len(hotspots)} hotspots: {out}/issues.md")
+EOF
+echo "The dashboards: $URL (admin's password in work/config/sonar.admin)"

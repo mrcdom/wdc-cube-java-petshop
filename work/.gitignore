@@ -8,3 +8,7 @@ frontend/
 config/application.local.toml
 config/jwt.secret
 config/jwt.secret.*.tmp
+
+# The code analysis' credentials, made by work/bin/sonar.sh: never committed
+config/sonar.admin
+config/sonar.token

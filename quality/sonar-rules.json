@@ -1,0 +1,12 @@
+{
+  "_doc": [
+    "The pet shop's rules of the code's analysis: each language's profile \"Patas & Cia\" is the Sonar way with these",
+    "changes, applied by work/bin/sonar.sh. A rule the project disagrees with is changed here, with why; a single place",
+    "where it does not hold gets an exception there (@SuppressWarnings(\"java:Sxxx\") or // NOSONAR, with why)."
+  ],
+  "profiles": {
+    "java": { "deactivate": [], "activate": [] },
+    "ts": { "deactivate": [], "activate": [] },
+    "css": { "deactivate": [], "activate": [] }
+  }
+}

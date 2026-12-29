@@ -21,3 +21,6 @@ dist/
 
 # The browser checks of the AI sessions (screenshots)
 .playwright-mcp/
+
+# The code analysis' scanner
+.scannerwork/

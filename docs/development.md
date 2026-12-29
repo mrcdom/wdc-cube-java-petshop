@@ -74,3 +74,12 @@ environment that are not versioned. From then on, the files below are the source
 - the seed's golden record, `petshop.tests/src/test/resources/br/com/wdc/petshop/tests/seed-golden.json`. For a fixed
   anchor it holds each table the TypeScript seed generates: the count, a digest of the lines and the first lines.
   `SeedGoldenTest` checks that the Java seed generates the same.
+
+## The code's analysis
+
+`./work/bin/sonar.sh` runs SonarQube Community 26.12 in Docker (the compose profile `quality`, on `127.0.0.1:9010`; the
+port 9000 is often taken). On its first run it changes the server's `admin` password to one of its own and makes an
+analysis token, both in `work/config/` (`sonar.admin`, `sonar.token`, never committed). The Java is analysed by the
+Maven plugin, the web client by `@sonar/scan` on the host (the scanner's Docker image has no room for the TypeScript
+analysis beside the server in Docker's memory, and does not see the framework's clone). `docker compose --profile
+quality down -v` drops the server's data; the next run makes it again.

@@ -43,6 +43,12 @@
         <!-- A module that runs presenters away from the server, or holds what they call, sets it to false: its
              classpath then holds no server code (the enforcer rule below; framework ADR 0046) -->
         <petshop.serverCodeAllowed>true</petshop.serverCodeAllowed>
+
+        <!-- The code's analysis (../work/bin/sonar.sh): the Java of every module, the generated files out of it -->
+        <sonar-maven-plugin.version>5.9.0.7382</sonar-maven-plugin.version>
+        <sonar.projectKey>petshop</sonar.projectKey>
+        <sonar.projectName>Patas &amp; Cia (Java)</sonar.projectName>
+        <sonar.exclusions>**/persistence/scheme/**,**/i18n/Messages.java,**/i18n/PetshopMessages.java,**/design/PetshopTokens.java</sonar.exclusions>
     </properties>
 
     <dependencyManagement>
@@ -188,6 +194,11 @@
         </plugins>
         <pluginManagement>
             <plugins>
+                <plugin>
+                    <groupId>org.sonarsource.scanner.maven</groupId>
+                    <artifactId>sonar-maven-plugin</artifactId>
+                    <version>${sonar-maven-plugin.version}</version>
+                </plugin>
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-compiler-plugin</artifactId>

@@ -8,6 +8,11 @@
 # (deploy/docker/Dockerfile says how):
 #
 #   docker compose --profile server up -d --build
+#
+# With the profile `quality`, the code's analysis (SonarQube Community) on 127.0.0.1:9010 (PETSHOP_SONAR_PORT), which
+# ./work/bin/sonar.sh starts, configures and feeds:
+#
+#   docker compose --profile quality up -d sonarqube
 name: petshop-java
 
 services:
@@ -38,5 +43,21 @@ services:
     ports:
       - '127.0.0.1:${PETSHOP_PORT:-8080}:8080'
 
+  sonarqube:
+    profiles: [quality]
+    image: sonarqube:26.12.0.136340-community
+    environment:
+      # the embedded database: an analysis server for one developer, rebuilt from the repository's rules at will
+      SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: 'true'
+    volumes:
+      - sonar-data:/opt/sonarqube/data
+      - sonar-extensions:/opt/sonarqube/extensions
+      - sonar-logs:/opt/sonarqube/logs
+    ports:
+      - '127.0.0.1:${PETSHOP_SONAR_PORT:-9010}:9000'
+
 volumes:
   pgdata:
+  sonar-data:
+  sonar-extensions:
+  sonar-logs:

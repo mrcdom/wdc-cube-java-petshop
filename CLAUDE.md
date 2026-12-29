@@ -108,6 +108,8 @@ only what is the pet shop's own.
 - `work/`: the runtime folder. It holds `config/` (`application.toml`, `logback.xml`; `application.local.toml` and
   `jwt.secret` are never committed), `bin/start-server.sh`, and `data/`, `log/`, `temp/`, `frontend/`.
 - `compose.yaml`: the development database, PostgreSQL 19 on `127.0.0.1:5433`.
+- `quality/sonar-rules.json`: the project's changes to the Sonar way (each with why), which `work/bin/sonar.sh` applies
+  to the local SonarQube's profiles "Patas & Cia".
 - `docs/`: the pet shop's architecture notes and ADRs; `docs/development.md`, what the build expects besides the
   repository (the framework's jars and its clone).
 - `.opencode/`: the working environment of the AI sessions, **not versioned** (`.gitignore`); the project depends
@@ -151,6 +153,12 @@ curl localhost:8080/health/ready
   at `/remote.web/`); `pnpm typecheck`; `pnpm dev` (port 5183, proxying `/api` and `/dispatcher` to
   `PETSHOP_SERVER`, `http://127.0.0.1:8080` by default). The bridges need the vendor clone's install:
   `pnpm install --frozen-lockfile --filter "wdc-cube-java-remote-bridge-solid..."` in its `fontes/`.
+- **The code's analysis** (D71): `./work/bin/sonar.sh [java|web]` starts the local SonarQube (compose profile
+  `quality`, `127.0.0.1:9010`), rebuilds its profiles from `quality/sonar-rules.json`, analyses the Java and the web
+  client, and writes what it found to `work/temp/sonar/issues.md`. It reports, it fails no build. A rule the project
+  disagrees with is changed in `quality/sonar-rules.json`, with why; one place where a rule does not hold gets an
+  exception there, `@SuppressWarnings("java:Sxxx")` or `// NOSONAR`, with why. The IDE's SonarLint can bind to it
+  (connected mode, the projects `petshop` and `petshop-web`) to show the same rules.
 - **Generated files** are committed. `GeneratedFilesTest` fails while one is stale. To write them again:
   `cd sources && mvn -q install -DskipTests && mvn -q -pl petshop.scripts exec:java` (or `-Dexec.args="messages"`,
   `"tokens"`, `"openapi"`, `"contract"`). The jOOQ classes, after a schema change: `-Dexec.args="jooq"` (a scratch database on the
