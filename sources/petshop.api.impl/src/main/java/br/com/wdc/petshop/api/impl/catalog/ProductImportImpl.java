@@ -72,9 +72,11 @@ public final class ProductImportImpl implements ApiImpl<ProductImport, ImportRes
         var registration = new AuxProductRegistration(ambient);
         var products = ProductRepository.BEAN.get()
                 .with(ambient);
+        // the products of the SKUs the file names, not the catalog: what is read follows the file
         var bySku = new HashMap<String, Product>();
-        Blocks.all((offset, limit) -> products.fetch(new ProductCriteria().withProjection(AuxProductRows
-                .recordProjection()), offset, limit))
+        Blocks.ofKeys(skusOf(records, header), block -> products.fetch(new ProductCriteria().sku()
+                .in(block)
+                .withProjection(AuxProductRows.recordProjection())))
                 .forEach(product -> bySku.put(product.sku(), product));
         var language = PetshopMessages.language(context.language());
         var progress = context.progress(action);
@@ -105,6 +107,20 @@ public final class ProductImportImpl implements ApiImpl<ProductImport, ImportRes
             progress.report(new ImportProgress(index, rows));
         }
         return new ImportResult(created, updated, List.copyOf(errors));
+    }
+
+    /** The SKUs the file's lines name, each once; none when it has no SKU column. */
+    private static List<String> skusOf(List<Cells> records, List<String> header) {
+        var column = header.indexOf("sku");
+        if (column < 0) {
+            return List.of();
+        }
+        return records.stream()
+                .skip(1)
+                .map(cells -> cells.get(column))
+                .filter(sku -> !sku.isEmpty())
+                .distinct()
+                .toList();
     }
 
     /** The header has the columns a new product needs. */
