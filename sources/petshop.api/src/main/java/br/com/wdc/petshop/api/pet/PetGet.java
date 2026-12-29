@@ -69,8 +69,7 @@ public final class PetGet implements ApiAction<PetGet.Outcome> {
 
         @Override
         protected PetGet read(ActionRequest request) {
-            return new PetGet()
-                    .withPetId(request.get(this.petId));
+            return new PetGet().withPetId(request.get(this.petId));
         }
 
         @Override

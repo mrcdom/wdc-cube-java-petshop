@@ -24,7 +24,8 @@ public final class UserUnits {
                 .userId();
         var user = Repos.of(context)
                 .users()
-                .fetchById(userId, new User().withId(PV.i64)
+                .fetchById(userId, new User()
+                        .withId(PV.i64)
                         .withUnits(PV.singletonList(new Unit().withId(PV.i64), new UnitCriteria())));
         if (user == null) {
             throw new ApiException(Api.Error.SESSION_EXPIRED);

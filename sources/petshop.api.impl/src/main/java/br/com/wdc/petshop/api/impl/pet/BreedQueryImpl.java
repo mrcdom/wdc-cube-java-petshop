@@ -31,7 +31,8 @@ public final class BreedQueryImpl implements ApiImpl<BreedQuery, List<BreedRow>>
                 .isEmpty() ? null : action.speciesId();
         var collator = Collation.of(context.language());
         // each breed's pets counted in the same query (a derived count of the projection)
-        return breeds.fetch(new BreedCriteria().withSpeciesId(speciesId)
+        return breeds.fetch(new BreedCriteria()
+                .withSpeciesId(speciesId)
                 .withProjection(breeds.newProjection()
                         .withPetCount(PV.i32)), 0, MOST)
                 .stream()

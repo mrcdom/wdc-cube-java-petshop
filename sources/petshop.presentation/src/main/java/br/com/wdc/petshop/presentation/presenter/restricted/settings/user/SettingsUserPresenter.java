@@ -164,7 +164,8 @@ public class SettingsUserPresenter extends AbstractCubePresenter<PetshopApplicat
                     .run(new UserCreate().withFields(fields))
                     .user()
                     : this.app.actions()
-                            .run(new UserUpdate().withUserId(s.userId.get())
+                            .run(new UserUpdate()
+                                    .withUserId(s.userId.get())
                                     .withFields(fields))
                             .user();
         } catch (ApiException refused) {

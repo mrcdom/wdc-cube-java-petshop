@@ -126,7 +126,8 @@ public class PetNotesTabPresenter extends ChildPresenter<PetshopApplication, Pet
         s.saveError.clear();
         try {
             this.app.actions()
-                    .run(new MedicalNoteCreate().withPetId(petId)
+                    .run(new MedicalNoteCreate()
+                            .withPetId(petId)
                             .withNote(new NewMedicalNote(draft(), s.draftAttachments.get()
                                     .stream()
                                     .map(item -> item.id)

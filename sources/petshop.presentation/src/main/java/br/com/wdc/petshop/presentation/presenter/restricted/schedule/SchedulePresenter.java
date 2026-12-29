@@ -243,7 +243,8 @@ public class SchedulePresenter extends AbstractCubePresenter<PetshopApplication,
         }
         try {
             replace(this.app.actions()
-                    .run(new VisitEventCreate().withVisitId(visitId)
+                    .run(new VisitEventCreate()
+                            .withVisitId(visitId)
                             .withEvent(new VisitEventFields(status, "")))
                     .visit());
         } catch (ApiException refused) {
@@ -285,7 +286,8 @@ public class SchedulePresenter extends AbstractCubePresenter<PetshopApplication,
         }
         try {
             replace(this.app.actions()
-                    .run(new VisitUpdate().withVisitId(visitId)
+                    .run(new VisitUpdate()
+                            .withVisitId(visitId)
                             .withChanges(new VisitChanges(start.toString(), column.professionalId, List.of(), null)))
                     .visit());
         } catch (ApiException refused) {
@@ -359,7 +361,8 @@ public class SchedulePresenter extends AbstractCubePresenter<PetshopApplication,
 
     /** The reminders asked apart. */
     private static List<VisitRow> remindersApart(Query query, ActionRunner actions) {
-        return actions.run(new VisitQuery().withUnitId(query.unitId())
+        return actions.run(new VisitQuery()
+                .withUnitId(query.unitId())
                 .withFrom(query.today()
                         .toString())
                 .withTo(query.today()
@@ -386,7 +389,8 @@ public class SchedulePresenter extends AbstractCubePresenter<PetshopApplication,
         // with the reminders in reach (no filter, today shown), one query to tomorrow brings both: the days shown and
         // the visits still to confirm; otherwise the reminders are asked apart
         var reach = reminderReach(query);
-        var read = actions.run(new VisitQuery().withUnitId(query.unitId())
+        var read = actions.run(new VisitQuery()
+                .withUnitId(query.unitId())
                 .withFrom(query.from()
                         .toString())
                 .withTo((reach == null ? query.to() : reach).toString())
@@ -398,7 +402,8 @@ public class SchedulePresenter extends AbstractCubePresenter<PetshopApplication,
                         .filter(visit -> !dayOf(visit).isAfter(query.to()))
                         .toList();
         var reminders = reach == null ? remindersApart(query, actions) : remindersIn(query, read);
-        var hours = actions.run(new OpeningHoursQuery().withUnitId(query.unitId())
+        var hours = actions.run(new OpeningHoursQuery()
+                .withUnitId(query.unitId())
                 .withFrom(query.from()
                         .toString())
                 .withTo(query.to()

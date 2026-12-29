@@ -97,7 +97,8 @@ public class SettingsActionsTest {
         var hours = new ArrayList<>(unit.hours());
         hours.set(0, new DayHours(0, null, null));
         hours.set(6, new DayHours(6, "09:00", "13:00"));
-        var saved = manager.run(new UnitUpdate().withUnitId(unitId)
+        var saved = manager.run(new UnitUpdate()
+                .withUnitId(unitId)
                 .withFields(new UnitFields("Loja Centro", 9_000_000L, hours, List.of("2027-01-01", "2026-12-25",
                         "2027-01-01"))))
                 .unit();
@@ -113,15 +114,20 @@ public class SettingsActionsTest {
 
         var badDay = new ArrayList<>(hours);
         badDay.set(1, new DayHours(1, "18:00", "08:00"));
-        assertFails(UnitStructs.Error.INVALID_HOURS, () -> manager.run(new UnitUpdate().withUnitId(unitId)
+        assertFails(UnitStructs.Error.INVALID_HOURS, () -> manager.run(new UnitUpdate()
+                .withUnitId(unitId)
                 .withFields(new UnitFields("Loja Centro", 0L, badDay, List.of()))));
-        assertFails(UnitStructs.Error.INVALID_HOURS, () -> manager.run(new UnitUpdate().withUnitId(unitId)
+        assertFails(UnitStructs.Error.INVALID_HOURS, () -> manager.run(new UnitUpdate()
+                .withUnitId(unitId)
                 .withFields(new UnitFields("Loja Centro", 0L, hours.subList(0, 6), List.of()))));
-        assertFails(UnitStructs.Error.INVALID_NAME, () -> manager.run(new UnitUpdate().withUnitId(unitId)
+        assertFails(UnitStructs.Error.INVALID_NAME, () -> manager.run(new UnitUpdate()
+                .withUnitId(unitId)
                 .withFields(new UnitFields("L", 0L, hours, List.of()))));
-        assertFails(UnitStructs.Error.INVALID_GOAL, () -> manager.run(new UnitUpdate().withUnitId(unitId)
+        assertFails(UnitStructs.Error.INVALID_GOAL, () -> manager.run(new UnitUpdate()
+                .withUnitId(unitId)
                 .withFields(new UnitFields("Loja Centro", -1L, hours, List.of()))));
-        assertFails(UnitStructs.Error.INVALID_HOLIDAY, () -> manager.run(new UnitUpdate().withUnitId(unitId)
+        assertFails(UnitStructs.Error.INVALID_HOLIDAY, () -> manager.run(new UnitUpdate()
+                .withUnitId(unitId)
                 .withFields(new UnitFields("Loja Centro", 0L, hours, List.of("25/12")))));
         assertFails(UnitStructs.Error.UNIT_NOT_FOUND, () -> manager.run(new UnitGet().withUnitId(999_999L)));
 
@@ -130,7 +136,8 @@ public class SettingsActionsTest {
         var brunoUnit = user(frontDesk, "bruno").unitIds()
                 .get(0);
         frontDesk.run(new UnitGet().withUnitId(brunoUnit));
-        assertFails(Api.Error.FORBIDDEN, () -> frontDesk.run(new UnitUpdate().withUnitId(brunoUnit)
+        assertFails(Api.Error.FORBIDDEN, () -> frontDesk.run(new UnitUpdate()
+                .withUnitId(brunoUnit)
                 .withFields(new UnitFields("Loja", 0L, hours, List.of()))));
     }
 
@@ -155,25 +162,29 @@ public class SettingsActionsTest {
                 new UserFields("Outro Nome", "outro", Profile.GROOMER, List.of(units.get(0)), "123"))));
 
         // the manager changes anyone; nobody their own profile
-        var changed = manager.run(new UserUpdate().withUserId(created.id())
+        var changed = manager.run(new UserUpdate()
+                .withUserId(created.id())
                 .withFields(new UserFields("Fábio Nunes Lima", null, Profile.CASHIER, units, "segredo1")))
                 .user();
         assertEquals(Profile.CASHIER, changed.profile());
         assertEquals(units, changed.unitIds());
         var ana = user(manager, "ana");
-        assertFails(UserStructs.Error.OWN_PROFILE, () -> manager.run(new UserUpdate().withUserId(ana.id())
+        assertFails(UserStructs.Error.OWN_PROFILE, () -> manager.run(new UserUpdate()
+                .withUserId(ana.id())
                 .withFields(new UserFields(ana.name(), null, Profile.CASHIER, ana.unitIds(), null))));
         assertFails(UserStructs.Error.DELETE_SELF, () -> manager.run(new UserDelete().withUserId(ana.id())));
 
         // the user, signed in with the new password: their own name; not another's, nor their profile
         var fabio = as("fabio.n", "segredo1");
-        var self = fabio.run(new UserUpdate().withUserId(created.id())
+        var self = fabio.run(new UserUpdate()
+                .withUserId(created.id())
                 .withFields(new UserFields("Fábio N. Lima", null, Profile.MANAGER, List.of(), null)))
                 .user();
         assertEquals("Fábio N. Lima", self.name());
         assertEquals("a cashier's profile and units stay", Profile.CASHIER, self.profile());
         assertEquals(units, self.unitIds());
-        assertFails(UserStructs.Error.NOT_YOURSELF, () -> fabio.run(new UserUpdate().withUserId(ana.id())
+        assertFails(UserStructs.Error.NOT_YOURSELF, () -> fabio.run(new UserUpdate()
+                .withUserId(ana.id())
                 .withFields(new UserFields("Ana", null, Profile.MANAGER, ana.unitIds(), null))));
         assertFails(Api.Error.FORBIDDEN, () -> fabio.run(new UserDelete().withUserId(ana.id())));
 

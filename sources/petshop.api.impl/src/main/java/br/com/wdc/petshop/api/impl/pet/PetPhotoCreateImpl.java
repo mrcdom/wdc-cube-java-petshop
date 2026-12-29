@@ -24,7 +24,8 @@ public final class PetPhotoCreateImpl implements ApiImpl<PetPhotoCreate, PetRow>
         context.requireRole(PetPhotoCreate.ROLES);
         var pets = repos.pets();
         var petId = new AuxPetLookup(repos).require(action.petId());
-        var projection = new Pet().withId(PV.i64)
+        var projection = new Pet()
+                .withId(PV.i64)
                 .withPhotos(PV.singletonList(new PetPhoto().withFile(new FileRecord().withId(PV.i64)), null))
                 .withMainPhoto(new FileRecord().withId(PV.i64));
         var current = pets.fetchById(petId, projection);
@@ -36,7 +37,8 @@ public final class PetPhotoCreateImpl implements ApiImpl<PetPhotoCreate, PetRow>
         var main = current.mainPhoto() != null ? current.mainPhoto()
                 : new FileRecord().withId(stored.get(0)
                         .id());
-        pets.update(new Pet().withId(petId)
+        pets.update(new Pet()
+                .withId(petId)
                 .withPhotos(java.util.List.copyOf(photos))
                 .withMainPhoto(main), current, projection);
         return new AuxPetLookup(repos).row(petId);

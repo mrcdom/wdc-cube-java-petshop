@@ -187,7 +187,8 @@ public class ProductDetailPresenter extends AbstractCubePresenter<PetshopApplica
                     .run(new ProductCreate().withFields(fields))
                     .product()
                     : this.app.actions()
-                            .run(new ProductUpdate().withProductId(s.product.get())
+                            .run(new ProductUpdate()
+                                    .withProductId(s.product.get())
                                     .withFields(fields))
                             .product();
         } catch (ApiException refused) {

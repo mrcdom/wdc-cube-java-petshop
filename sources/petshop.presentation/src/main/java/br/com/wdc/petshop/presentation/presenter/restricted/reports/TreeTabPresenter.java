@@ -27,7 +27,8 @@ class TreeTabPresenter extends ReportTabPresenter<TreeReportScope, ReportNode> {
     protected ThrowingSupplier<ReportNode> fetch(TabContext context) {
         var name = treeOf(this.kind);
         return () -> this.app.actions()
-                .run(new TreeReportGet().withName(name)
+                .run(new TreeReportGet()
+                        .withName(name)
                         .withUnitId(context.unitId())
                         .withPeriod(context.period().report()))
                 .tree();

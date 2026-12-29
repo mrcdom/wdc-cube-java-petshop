@@ -68,8 +68,7 @@ public final class FileGet implements ApiAction<FileGet.Outcome> {
 
         @Override
         protected FileGet read(ActionRequest request) {
-            return new FileGet()
-                    .withFileId(request.get(this.fileId));
+            return new FileGet().withFileId(request.get(this.fileId));
         }
 
         @Override

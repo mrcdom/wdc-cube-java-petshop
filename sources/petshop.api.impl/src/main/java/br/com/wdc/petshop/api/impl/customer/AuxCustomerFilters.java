@@ -22,7 +22,8 @@ final class AuxCustomerFilters {
 
     /** The list's filters: the words, the situation today, the unit. */
     static CustomerCriteria filters(String search, CustomerSituation situation, Long unitId) {
-        return new CustomerCriteria().withSearch(search)
+        return new CustomerCriteria()
+                .withSearch(search)
                 .withSituation(situation)
                 .withUnitId(unitId);
     }

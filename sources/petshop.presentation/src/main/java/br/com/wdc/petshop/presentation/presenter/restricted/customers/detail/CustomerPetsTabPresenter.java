@@ -61,7 +61,8 @@ public class CustomerPetsTabPresenter
         }
         this.scope.loading.set(true);
         this.load.start(() -> this.app.actions()
-                .run(new PetQuery().withCustomerId(customerId)
+                .run(new PetQuery()
+                        .withCustomerId(customerId)
                         .withSize(MOST))
                 .page()
                 .items());

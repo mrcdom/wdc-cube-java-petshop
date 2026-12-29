@@ -196,7 +196,8 @@ public class CustomerListPresenter extends AbstractCubePresenter<PetshopApplicat
         this.loadedFor = where;
         this.scope.loading.set(true);
         this.load.start(() -> new Loaded(where, this.app.actions()
-                .run(new CustomerQuery().withSearch(where.search())
+                .run(new CustomerQuery()
+                        .withSearch(where.search())
                         .withSituation(where.situation())
                         .withUnitId(where.unit())
                         .withSort(where.sort())
@@ -213,7 +214,8 @@ public class CustomerListPresenter extends AbstractCubePresenter<PetshopApplicat
         }
         this.facetsFor = filters;
         this.facets.start(() -> this.app.actions()
-                .run(new CustomerFacetsGet().withSearch(where.search())
+                .run(new CustomerFacetsGet()
+                        .withSearch(where.search())
                         .withSituation(where.situation())
                         .withUnitId(where.unit()))
                 .facets());

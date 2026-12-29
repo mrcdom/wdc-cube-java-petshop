@@ -51,7 +51,8 @@ public final class CustomerDeleteImpl implements ApiImpl<CustomerDelete, Void> {
     }
 
     private static List<Long> petIdsOf(PetRepository pets, long customerId) {
-        var criteria = new PetCriteria().withCustomerId(customerId)
+        var criteria = new PetCriteria()
+                .withCustomerId(customerId)
                 .withProjection(new Pet().withId(PV.i64));
         // a customer's pets are few: past the repositories' cap, the fetch refuses rather than cut
         return pets.fetch(criteria)

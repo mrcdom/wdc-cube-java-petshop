@@ -21,7 +21,8 @@ public final class ProductDeleteImpl implements ApiImpl<ProductDelete, Deleted> 
         var product = new AuxProductLookup(repos).find(action.productId());
         if (repos.sales()
                 .count(new SaleCriteria().withProductId(product.id())) > 0) {
-            products.update(new Product().withId(product.id())
+            products.update(new Product()
+                    .withId(product.id())
                     .withActive(false), product, AuxProductRows.recordProjection());
             return new Deleted(true);
         }

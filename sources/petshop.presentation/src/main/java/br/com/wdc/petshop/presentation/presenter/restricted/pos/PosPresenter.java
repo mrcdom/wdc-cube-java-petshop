@@ -229,7 +229,8 @@ public class PosPresenter extends AbstractCubePresenter<PetshopApplication, PosS
 
     private List<ProductRow> products(Long unitId, String text) {
         return this.app.actions()
-                .run(new ProductQuery().withUnitId(unitId)
+                .run(new ProductQuery()
+                        .withUnitId(unitId)
                         .withSearch(text)
                         .withActive(true)
                         .withSize(SEARCH_SIZE))
@@ -354,7 +355,8 @@ public class PosPresenter extends AbstractCubePresenter<PetshopApplication, PosS
             return;
         }
         change(() -> this.app.actions()
-                .run(new SaleUpdate().withSaleId(saleId)
+                .run(new SaleUpdate()
+                        .withSaleId(saleId)
                         .withChanges(new SaleChanges(null, null, new CustomerChoice(customerId))))
                 .sale());
     }
@@ -364,7 +366,8 @@ public class PosPresenter extends AbstractCubePresenter<PetshopApplication, PosS
         var saleId = this.scope.sale.get();
         if (saleId != null) {
             change(() -> this.app.actions()
-                    .run(new SaleUpdate().withSaleId(saleId)
+                    .run(new SaleUpdate()
+                            .withSaleId(saleId)
                             .withChanges(new SaleChanges(null, null, new CustomerChoice(null))))
                     .sale());
         }
@@ -385,7 +388,8 @@ public class PosPresenter extends AbstractCubePresenter<PetshopApplication, PosS
         if (saleId != null) {
             try {
                 this.app.actions()
-                        .run(new SaleUpdate().withSaleId(saleId)
+                        .run(new SaleUpdate()
+                                .withSaleId(saleId)
                                 .withChanges(new SaleChanges(SaleStatus.CANCELLED, null, null)));
             } catch (ApiException refused) {
                 if (!ApiErrorMessages.isTheRequests(refused)) {
@@ -430,7 +434,8 @@ public class PosPresenter extends AbstractCubePresenter<PetshopApplication, PosS
                 this.loadedSale = saleId;
             }
             return this.app.actions()
-                    .run(new SaleUpdate().withSaleId(saleId)
+                    .run(new SaleUpdate()
+                            .withSaleId(saleId)
                             .withChanges(new SaleChanges(null, List.copyOf(items), null)))
                     .sale();
         });

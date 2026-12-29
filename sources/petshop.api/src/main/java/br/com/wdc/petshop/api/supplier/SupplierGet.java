@@ -69,8 +69,7 @@ public final class SupplierGet implements ApiAction<SupplierGet.Outcome> {
 
         @Override
         protected SupplierGet read(ActionRequest request) {
-            return new SupplierGet()
-                    .withSupplierId(request.get(this.supplierId));
+            return new SupplierGet().withSupplierId(request.get(this.supplierId));
         }
 
         @Override

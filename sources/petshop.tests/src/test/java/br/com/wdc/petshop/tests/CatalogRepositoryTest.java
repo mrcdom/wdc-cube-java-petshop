@@ -83,12 +83,16 @@ public class CatalogRepositoryTest {
     private static Category treeProjection() {
         return categories(Language.EN_US).newProjection()
                 .withProductCount(PV.i32)
-                .withAttributes(PV.singletonList(new CategoryAttribute().withPosition(PV.i32)
+                .withAttributes(PV.singletonList(new CategoryAttribute()
+                        .withPosition(PV.i32)
                         .withName(PV.str), null))
-                .withRelations(PV.singletonList(new CategoryRelation().withKind(CategoryRelationKind.IS_A)
-                        .withTarget(new Category().withId(PV.i64)
+                .withRelations(PV.singletonList(new CategoryRelation()
+                        .withKind(CategoryRelationKind.IS_A)
+                        .withTarget(new Category()
+                                .withId(PV.i64)
                                 .withName(PV.str)), null))
-                .withChildren(PV.singletonList(new Category().withId(PV.i64)
+                .withChildren(PV.singletonList(new Category()
+                        .withId(PV.i64)
                         .withName(PV.str), null));
     }
 
@@ -160,7 +164,8 @@ public class CatalogRepositoryTest {
         var projection = SupplierRepository.BEAN.get()
                 .newProjection()
                 .withProductCount(PV.i32)
-                .withContacts(PV.singletonList(new SupplierContact().withPosition(PV.i32)
+                .withContacts(PV.singletonList(new SupplierContact()
+                        .withPosition(PV.i32)
                         .withName(PV.str)
                         .withPhone(PV.str)
                         .withEmail(PV.str), null));
@@ -172,7 +177,8 @@ public class CatalogRepositoryTest {
         var surname = contact.name()
                 .split(" ")[1];
         var found = SupplierRepository.BEAN.get()
-                .fetch(new SupplierCriteria().withSearch(surname.toUpperCase())
+                .fetch(new SupplierCriteria()
+                        .withSearch(surname.toUpperCase())
                         .withProjection(projection), 0, 100);
         assertTrue(found.stream()
                 .anyMatch(s -> s.id() == 1L));
@@ -185,15 +191,18 @@ public class CatalogRepositoryTest {
     public void aSuppliersContacts_areRewrittenWhenTheyChange() {
         rolledBack(_ -> {
             var repo = SupplierRepository.BEAN.get();
-            var supplier = new Supplier().withName("Rações do Vale Ltda")
+            var supplier = new Supplier()
+                    .withName("Rações do Vale Ltda")
                     .withCnpj("11222333000181")
                     .withLeadDays(3)
-                    .withContacts(List.of(new SupplierContact().withName("Ana Souza")
+                    .withContacts(List.of(new SupplierContact()
+                            .withName("Ana Souza")
                             .withPhone("1130000000")
                             .withEmail("ana@vale.example")));
             assertTrue(repo.insert(supplier));
             var projection = repo.newProjection()
-                    .withContacts(PV.singletonList(new SupplierContact().withName(PV.str)
+                    .withContacts(PV.singletonList(new SupplierContact()
+                            .withName(PV.str)
                             .withPhone(PV.str)
                             .withEmail(PV.str), null));
             var read = repo.fetchById(supplier.id(), projection);
@@ -245,9 +254,11 @@ public class CatalogRepositoryTest {
     public void theSearch_findsEveryWord_inTheNameOrTheCategory_accentsAside() {
         var repo = products(in(Language.PT_BR));
         var projection = repo.newProjection()
-                .withCategory(new Category().withId(PV.i64)
+                .withCategory(new Category()
+                        .withId(PV.i64)
                         .withName(PV.str));
-        var found = repo.fetch(new ProductCriteria().withSearch("RACAO filhotes")
+        var found = repo.fetch(new ProductCriteria()
+                .withSearch("RACAO filhotes")
                 .withProjection(projection), 0, 1000);
         assertFalse(found.isEmpty());
         for (var product : found) {
@@ -280,13 +291,15 @@ public class CatalogRepositoryTest {
                 .quantity()
                 .le(0)), out);
         var alerts = repo.count(new ProductCriteria().withAlert(true));
-        assertEquals(levels.count(new StockLevelCriteria().withUnitId(3L)
+        assertEquals(levels.count(new StockLevelCriteria()
+                .withUnitId(3L)
                 .withAlert(true)), alerts);
         assertEquals(alerts, out + repo.count(new ProductCriteria().withStockStatus(StockStatus.LOW)));
 
         var projection = repo.newProjection()
                 .withStock(PV.i32);
-        var top = repo.fetch(new ProductCriteria().withOrderBy(SortTerm.desc(ProductCriteria.Field.STOCK))
+        var top = repo.fetch(new ProductCriteria()
+                .withOrderBy(SortTerm.desc(ProductCriteria.Field.STOCK))
                 .withProjection(projection), 0, 20);
         for (var i = 1; i < top.size(); i++) {
             assertTrue(top.get(i - 1)
@@ -302,7 +315,8 @@ public class CatalogRepositoryTest {
         assertThrows(InvalidRequestException.class, () -> products.delete(sold));
         rolledBack(_ -> {
             var repo = products(in(Language.IT_IT));
-            var product = new Product().withSku("PC-99999")
+            var product = new Product()
+                    .withSku("PC-99999")
                     .withEan("7890000000002")
                     .withName("Collare luminoso")
                     .withCategory(new Category().withId(3L))
@@ -341,12 +355,14 @@ public class CatalogRepositoryTest {
             assertEquals(sumBefore + 7, products(in(Language.EN_US)).fetchById(2L, projection)
                     .stock()
                     .intValue());
-            assertEquals(1, levels.delete(new StockLevelCriteria().withProductId(2L)
+            assertEquals(1, levels.delete(new StockLevelCriteria()
+                    .withProductId(2L)
                     .withUnitId(1L)));
             assertEquals(sumBefore - before.quantity(), products(in(Language.EN_US)).fetchById(2L, projection)
                     .stock()
                     .intValue());
-            assertTrue(levels.insert(new StockLevel().withProduct(new Product().withId(2L))
+            assertTrue(levels.insert(new StockLevel()
+                    .withProduct(new Product().withId(2L))
                     .withUnit(new Unit().withId(1L))
                     .withQuantity(1)));
             var after = levels.fetchById(key, null);

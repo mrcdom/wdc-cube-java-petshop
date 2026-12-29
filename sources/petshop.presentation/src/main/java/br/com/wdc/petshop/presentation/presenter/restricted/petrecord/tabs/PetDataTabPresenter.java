@@ -217,7 +217,8 @@ public class PetDataTabPresenter extends ChildPresenter<PetshopApplication, PetR
             } else {
                 var row = this.pet;
                 var saved = this.app.actions()
-                        .run(new PetUpdate().withPetId(row.id())
+                        .run(new PetUpdate()
+                                .withPetId(row.id())
                                 .withFields(read(row.weights(), row.photos()
                                         .stream()
                                         .map(FileSummary::id)

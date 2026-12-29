@@ -83,7 +83,8 @@ public final class VaccineReplaceImpl implements ApiImpl<VaccineReplace, List<Va
         if (next != null && next.isBefore(date)) {
             throw new ApiException(PetStructs.Error.VACCINE_NEXT_BEFORE);
         }
-        return new Vaccine().withId(fields.id())
+        return new Vaccine()
+                .withId(fields.id())
                 .withPet(new Pet().withId(petId))
                 .withName(name)
                 .withDate(date)

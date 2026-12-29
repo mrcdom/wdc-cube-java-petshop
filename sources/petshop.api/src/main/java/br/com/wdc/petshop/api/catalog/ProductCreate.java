@@ -85,8 +85,7 @@ public final class ProductCreate implements ApiAction<ProductCreate.Outcome> {
 
         @Override
         protected ProductCreate read(ActionRequest request) {
-            return new ProductCreate()
-                    .withFields(request.body(this.fields));
+            return new ProductCreate().withFields(request.body(this.fields));
         }
 
         @Override

@@ -139,7 +139,8 @@ final class AuxCustomerFieldsReader {
         var userId = context.requireUser()
                 .userId();
         var user = repos.users()
-                .fetchById(userId, new User().withId(PV.i64)
+                .fetchById(userId, new User()
+                        .withId(PV.i64)
                         .withUnits(PV.singletonList(new Unit().withId(PV.i64), new UnitCriteria())));
         return user == null || user.units() == null || user.units()
                 .isEmpty() ? null

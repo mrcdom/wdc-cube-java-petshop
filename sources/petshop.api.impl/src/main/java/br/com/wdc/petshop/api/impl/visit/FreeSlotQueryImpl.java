@@ -49,9 +49,11 @@ public final class FreeSlotQueryImpl implements ApiImpl<FreeSlotQuery, List<Free
             return List.of();
         }
         var now = LocalDateTime.now(context.clock());
-        var criteria = new UserCriteria().withProfile(team)
+        var criteria = new UserCriteria()
+                .withProfile(team)
                 .withUnitId(unitId)
-                .withProjection(new User().withId(PV.i64)
+                .withProjection(new User()
+                        .withId(PV.i64)
                         .withName(PV.str)
                         .withProfile(Profile.MANAGER)
                         .withUnits(PV.singletonList(new Unit().withId(PV.i64), new UnitCriteria())));

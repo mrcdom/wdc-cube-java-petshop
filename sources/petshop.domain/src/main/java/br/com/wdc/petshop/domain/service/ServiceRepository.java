@@ -23,7 +23,8 @@ public interface ServiceRepository
                 .withCategory(ServiceCategory.BATH)
                 .withName(PV.str)
                 .withMinutes(PV.i32)
-                .withPrices(PV.singletonList(new ServicePrice().withSize(br.com.wdc.petshop.domain.AnimalSize.M)
+                .withPrices(PV.singletonList(new ServicePrice()
+                        .withSize(br.com.wdc.petshop.domain.AnimalSize.M)
                         .withCents(PV.i32), null))
                 .withColor(PV.str);
     }

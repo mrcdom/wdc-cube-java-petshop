@@ -41,7 +41,8 @@ final class AuxUnitFieldsReader {
         if (fields.monthlyGoal() == null || fields.monthlyGoal() < 0) {
             throw new ApiException(UnitStructs.Error.INVALID_GOAL);
         }
-        return new Unit().withId(unitId)
+        return new Unit()
+                .withId(unitId)
                 .withName(name)
                 .withMonthlyGoal(fields.monthlyGoal())
                 .withHours(hoursOf(fields.hours()))
@@ -67,7 +68,8 @@ final class AuxUnitFieldsReader {
             if (opens == null || closes == null || !opens.isBefore(closes)) {
                 throw new ApiException(UnitStructs.Error.INVALID_HOURS, Map.of("day", String.valueOf(weekday)));
             }
-            hours.add(new UnitHours().withWeekday(weekday)
+            hours.add(new UnitHours()
+                    .withWeekday(weekday)
                     .withOpensAt(opens)
                     .withClosesAt(closes));
         }

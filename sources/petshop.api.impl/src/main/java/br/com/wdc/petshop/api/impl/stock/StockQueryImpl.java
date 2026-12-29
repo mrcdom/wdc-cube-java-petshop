@@ -43,7 +43,8 @@ public final class StockQueryImpl implements ApiImpl<StockQuery, StockPage> {
                 : AuxCategoryTree.read(repos)
                         .withDescendants(action.categoryId());
         Supplier<StockLevelCriteria> listed = () -> {
-            var criteria = new StockLevelCriteria().withUnitId(unitId)
+            var criteria = new StockLevelCriteria()
+                    .withUnitId(unitId)
                     .withAlert(Boolean.TRUE.equals(action.alert()) ? Boolean.TRUE : null)
                     .withSearch(action.search());
             return inCategory == null ? criteria : criteria.categoryId()

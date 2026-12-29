@@ -57,9 +57,11 @@ public final class SaleUpdateImpl implements ApiImpl<SaleUpdate, SaleDetail> {
                     .id());
             customer = customerId == null ? null : new Customer().withId(customerId);
         }
-        sales.update(new Sale().withId(sale.id())
+        sales.update(new Sale()
+                .withId(sale.id())
                 .withItems(items.stream()
-                        .map(item -> new SaleItem().withKind(item.kind())
+                        .map(item -> new SaleItem()
+                                .withKind(item.kind())
                                 .withRefId(item.refId())
                                 .withQuantity(item.quantity())
                                 .withPrice(item.price())
@@ -73,12 +75,13 @@ public final class SaleUpdateImpl implements ApiImpl<SaleUpdate, SaleDetail> {
 
     /** What a sale's change writes: its items, its customer and its total. */
     private static Sale changeProjection() {
-        return new Sale().withItems(PV.singletonList(new SaleItem()
-                .withKind(SaleItemKind.PRODUCT)
-                .withRefId(PV.i64)
-                .withQuantity(PV.i32)
-                .withPrice(PV.i32)
-                .withDiscount(PV.i32), null))
+        return new Sale()
+                .withItems(PV.singletonList(new SaleItem()
+                        .withKind(SaleItemKind.PRODUCT)
+                        .withRefId(PV.i64)
+                        .withQuantity(PV.i32)
+                        .withPrice(PV.i32)
+                        .withDiscount(PV.i32), null))
                 .withCustomer(new Customer().withId(PV.i64))
                 .withTotal(PV.i32);
     }
@@ -107,17 +110,20 @@ public final class SaleUpdateImpl implements ApiImpl<SaleUpdate, SaleDetail> {
             if (onAccount > 0 && sale.customer() != null && sale.customer()
                     .id() != null) {
                 var customers = repos.customers();
-                var balance = new Customer().withId(PV.i64)
+                var balance = new Customer()
+                        .withId(PV.i64)
                         .withBalance(PV.i32);
                 var customer = customers.fetchById(sale.customer()
                         .id(), balance);
                 if (customer != null) {
-                    customers.update(new Customer().withId(customer.id())
+                    customers.update(new Customer()
+                            .withId(customer.id())
                             .withBalance(customer.balance() + onAccount), customer, balance);
                 }
             }
         }
-        sales.update(new Sale().withId(sale.id())
+        sales.update(new Sale()
+                .withId(sale.id())
                 .withStatus(SaleStatus.CANCELLED), sale, new Sale().withStatus(SaleStatus.DRAFT));
         return AuxSaleRows.detailOf(sales.fetchById(sale.id(), AuxSaleRows.detailProjection(sales)));
     }

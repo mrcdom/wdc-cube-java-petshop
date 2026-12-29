@@ -22,7 +22,8 @@ public final class StockMovementQueryImpl implements ApiImpl<StockMovementQuery,
         context.requireUser();
         var unitId = UserUnits.chosen(action.unitId(), context, StockStructs.Error.UNIT_NOT_YOURS);
         var movements = Repos.of(context).stockMovements();
-        return movements.fetch(new StockMovementCriteria().withUnitId(unitId)
+        return movements.fetch(new StockMovementCriteria()
+                .withUnitId(unitId)
                 .withProductId(action.productId())
                 .withOrderBy(StockMovementCriteria.OrderBy.MOST_RECENT_FIRST)
                 .withProjection(movements.newProjection()), 0, MOST)

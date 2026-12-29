@@ -29,13 +29,16 @@ final class AuxPurchaseOrderRows {
     }
 
     static PurchaseOrder projection() {
-        return new PurchaseOrder().withId(PV.i64)
+        return new PurchaseOrder()
+                .withId(PV.i64)
                 .withSupplier(new Supplier().withId(PV.i64))
                 .withUnit(new Unit().withId(PV.i64))
                 .withStatus(PurchaseOrderStatus.DRAFT)
-                .withItems(PV.singletonList(new PurchaseOrderItem().withProduct(new Product().withId(PV.i64)
-                        .withName(PV.str)
-                        .withSku(PV.str))
+                .withItems(PV.singletonList(new PurchaseOrderItem()
+                        .withProduct(new Product()
+                                .withId(PV.i64)
+                                .withName(PV.str)
+                                .withSku(PV.str))
                         .withQuantity(PV.i32)
                         .withCost(PV.i32), null))
                 .withCreatedAt(LocalDateTime.MIN);

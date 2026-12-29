@@ -241,7 +241,8 @@ public class SupplierOrderPresenter extends AbstractCubePresenter<PetshopApplica
         try {
             if (orderId == null) {
                 saved = this.app.actions()
-                        .run(new PurchaseOrderCreate().withSupplierId(this.supplierId)
+                        .run(new PurchaseOrderCreate()
+                                .withSupplierId(this.supplierId)
                                 .withOrder(new NewOrder(this.unitId, items)))
                         .order();
                 // the order now has a number: written over the entry, so Back skips the empty order
@@ -250,7 +251,8 @@ public class SupplierOrderPresenter extends AbstractCubePresenter<PetshopApplica
                 this.loadedFor = markOf(this.supplierId, saved.id());
             } else {
                 saved = this.app.actions()
-                        .run(new PurchaseOrderUpdate().withSupplierId(this.supplierId)
+                        .run(new PurchaseOrderUpdate()
+                                .withSupplierId(this.supplierId)
                                 .withOrderId(orderId)
                                 .withChanges(new OrderChanges(null, items)))
                         .order();
@@ -275,7 +277,8 @@ public class SupplierOrderPresenter extends AbstractCubePresenter<PetshopApplica
         OrderRow moved;
         try {
             moved = this.app.actions()
-                    .run(new PurchaseOrderUpdate().withSupplierId(this.supplierId)
+                    .run(new PurchaseOrderUpdate()
+                            .withSupplierId(this.supplierId)
                             .withOrderId(orderId)
                             .withChanges(new OrderChanges(status, null)))
                     .order();

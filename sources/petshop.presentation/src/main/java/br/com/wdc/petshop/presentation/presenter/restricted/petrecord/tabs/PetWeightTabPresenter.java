@@ -107,7 +107,8 @@ public class PetWeightTabPresenter extends ChildPresenter<PetshopApplication, Pe
         s.error.clear();
         try {
             var saved = this.app.actions()
-                    .run(new PetUpdate().withPetId(row.id())
+                    .run(new PetUpdate()
+                            .withPetId(row.id())
                             .withFields(new PetFields(row.customerId(), row.name(), row.speciesId(), row.breedId(), row
                                     .size(), row.sex(), row.coat(), row.birth(), row.neutered(), row.allergies(),
                                     weights, row.photos()

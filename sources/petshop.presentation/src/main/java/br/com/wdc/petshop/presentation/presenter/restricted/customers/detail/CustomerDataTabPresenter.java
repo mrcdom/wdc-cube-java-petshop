@@ -51,7 +51,8 @@ public class CustomerDataTabPresenter extends CustomerFormPresenter implements C
         this.scope.error.clear();
         try {
             var saved = this.app.actions()
-                    .run(new CustomerUpdate().withCustomerId(this.row.id())
+                    .run(new CustomerUpdate()
+                            .withCustomerId(this.row.id())
                             .withFields(read()))
                     .customer();
             saved();

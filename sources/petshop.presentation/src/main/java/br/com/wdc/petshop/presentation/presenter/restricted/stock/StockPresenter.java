@@ -209,7 +209,8 @@ public class StockPresenter extends AbstractCubePresenter<PetshopApplication, St
         this.loadedFor = signature;
         this.scope.loading.set(true);
         this.load.start(() -> new Loaded(signature, this.app.actions()
-                .run(new StockQuery().withUnitId(unitId)
+                .run(new StockQuery()
+                        .withUnitId(unitId)
                         .withAlert(where.alerts() ? Boolean.TRUE : null)
                         .withSearch(where.search()
                                 .isEmpty() ? null : where.search())

@@ -28,7 +28,8 @@ public final class SaleReceiptGetImpl implements ApiImpl<SaleReceiptGet, byte[]>
         context.requireUser();
         var sales = Repos.of(context).sales();
         var projection = AuxSaleRows.detailProjection(sales)
-                .withUnit(new Unit().withId(PV.i64)
+                .withUnit(new Unit()
+                        .withId(PV.i64)
                         .withName(PV.str)
                         .withCity(PV.str)
                         .withState(PV.str));

@@ -170,7 +170,8 @@ public class PetVaccinesTabPresenter
         s.saveError.clear();
         try {
             var vaccines = this.app.actions()
-                    .run(new VaccineReplace().withPetId(petId)
+                    .run(new VaccineReplace()
+                            .withPetId(petId)
                             .withVaccines(s.rows.get()
                                     .stream()
                                     .map(row -> new VaccineFields(row.id, row.name, row.date, row.batch, row.next))

@@ -58,7 +58,8 @@ public final class CustomerHistoryGetImpl implements ApiImpl<CustomerHistoryGet,
             throw new ApiException(CustomerStructs.Error.CUSTOMER_NOT_FOUND);
         }
         var pets = repos.pets()
-                .fetch(new PetCriteria().withCustomerId(customerId)
+                .fetch(new PetCriteria()
+                        .withCustomerId(customerId)
                         .withProjection(new Pet().withId(PV.i64)), 0, MOST_VISITS)
                 .stream()
                 .map(Pet::id)
@@ -115,18 +116,23 @@ public final class CustomerHistoryGetImpl implements ApiImpl<CustomerHistoryGet,
 
     /** A visit of the history: when, how it stands, the pet, the professional, and each service's name and prices. */
     private static Visit visitProjection() {
-        return new Visit().withId(PV.i64)
+        return new Visit()
+                .withId(PV.i64)
                 .withStart(LocalDateTime.MIN)
                 .withStatus(VisitStatus.SCHEDULED)
-                .withPet(new Pet().withId(PV.i64)
+                .withPet(new Pet()
+                        .withId(PV.i64)
                         .withName(PV.str)
                         .withSize(AnimalSize.M))
-                .withProfessional(new User().withId(PV.i64)
+                .withProfessional(new User()
+                        .withId(PV.i64)
                         .withName(PV.str))
                 // each service's name and prices, in the same query
-                .withServices(PV.singletonList(new VisitService().withService(new Service().withId(PV.i64)
+                .withServices(PV.singletonList(new VisitService().withService(new Service()
+                        .withId(PV.i64)
                         .withName(PV.str)
-                        .withPrices(PV.singletonList(new ServicePrice().withSize(AnimalSize.M)
+                        .withPrices(PV.singletonList(new ServicePrice()
+                                .withSize(AnimalSize.M)
                                 .withCents(PV.i32), null))),
                         null));
     }
@@ -146,7 +152,8 @@ public final class CustomerHistoryGetImpl implements ApiImpl<CustomerHistoryGet,
 
     private static List<HistorySale> salesOf(long customerId, Repos repos) {
         return repos.sales()
-                .fetch(new SaleCriteria().withCustomerId(customerId)
+                .fetch(new SaleCriteria()
+                        .withCustomerId(customerId)
                         .withOrderBy(SaleCriteria.OrderBy.MOST_RECENT_FIRST)
                         .withProjection(saleProjection()),
                         0, LIMIT)
@@ -163,7 +170,8 @@ public final class CustomerHistoryGetImpl implements ApiImpl<CustomerHistoryGet,
 
     /** A sale of the history: when, how it stands, its total, how many items and how it was paid. */
     private static Sale saleProjection() {
-        return new Sale().withId(PV.i64)
+        return new Sale()
+                .withId(PV.i64)
                 .withAt(LocalDateTime.MIN)
                 .withStatus(SaleStatus.DRAFT)
                 .withTotal(PV.i32)

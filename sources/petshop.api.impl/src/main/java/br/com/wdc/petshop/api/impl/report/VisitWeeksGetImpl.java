@@ -30,7 +30,8 @@ public final class VisitWeeksGetImpl implements ApiImpl<VisitWeeksGet, List<Visi
         var scope = AuxReportScope.of(action.unitId(), action.period(), ReportPeriod.DAYS90, context);
         var categories = new HashMap<Long, ServiceCategory>();
         scope.repos().services()
-                .fetch(new ServiceCriteria().withProjection(new Service().withId(PV.i64)
+                .fetch(new ServiceCriteria().withProjection(new Service()
+                        .withId(PV.i64)
                         .withCategory(ServiceCategory.BATH)))
                 .forEach(service -> categories.put(service.id(), service.category()));
         var weeks = new TreeMap<String, long[]>();

@@ -69,8 +69,7 @@ public final class UserGet implements ApiAction<UserGet.Outcome> {
 
         @Override
         protected UserGet read(ActionRequest request) {
-            return new UserGet()
-                    .withUserId(request.get(this.userId));
+            return new UserGet().withUserId(request.get(this.userId));
         }
 
         @Override

@@ -22,7 +22,8 @@ public final class UserCreateImpl implements ApiImpl<UserCreate, UserRow> {
         var profile = AuxUserFieldsReader.profile(fields);
         var units = new AuxUserFieldsReader(repos).units(fields);
         var password = AuxUserFieldsReader.password(fields);
-        var user = new User().withName(name)
+        var user = new User()
+                .withName(name)
                 .withLogin(login)
                 .withProfile(profile)
                 .withUnits(units)

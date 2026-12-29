@@ -18,7 +18,8 @@ public final class PurchaseOrderQueryImpl implements ApiImpl<PurchaseOrderQuery,
         var repos = Repos.of(context);
         var supplierId = new AuxSupplierLookup(repos).require(action.supplierId());
         return repos.purchaseOrders()
-                .fetch(new PurchaseOrderCriteria().withSupplierId(supplierId)
+                .fetch(new PurchaseOrderCriteria()
+                        .withSupplierId(supplierId)
                         .withOrderBy(PurchaseOrderCriteria.OrderBy.MOST_RECENT_FIRST)
                         .withProjection(AuxPurchaseOrderRows.projection()), 0, AuxPurchaseOrderRows.MOST)
                 .stream()

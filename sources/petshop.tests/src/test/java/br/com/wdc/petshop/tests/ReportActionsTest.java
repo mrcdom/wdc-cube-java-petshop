@@ -289,7 +289,8 @@ public class ReportActionsTest {
                 .stream()
                 .allMatch(visit -> List.of(VisitStatus.SCHEDULED, VisitStatus.CONFIRMED)
                         .contains(visit.status())));
-        var one = manager.run(new DashboardGet().withUnitId(1L)
+        var one = manager.run(new DashboardGet()
+                .withUnitId(1L)
                 .withPeriod(ReportPeriod.DAYS7))
                 .dashboard();
         assertEquals(7, one.daily()

@@ -38,8 +38,9 @@ public final class VisitEventCreateImpl implements ApiImpl<VisitEventCreate, Vis
         var note = AuxVisitFieldsReader.notes(fields.note(), VisitStructs.NOTE_MAX);
         var status = Codes.as(VisitStatus.class, asked);
         var events = new ArrayList<>(stored.events());
-        events.add(new VisitEvent().withAt(LocalDateTime.now(context.clock())
-                .truncatedTo(ChronoUnit.MINUTES))
+        events.add(new VisitEvent()
+                .withAt(LocalDateTime.now(context.clock())
+                        .truncatedTo(ChronoUnit.MINUTES))
                 .withStatus(status)
                 .withUser(new User().withId(user.userId()))
                 .withNote(note));

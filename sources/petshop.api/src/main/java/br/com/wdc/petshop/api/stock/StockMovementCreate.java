@@ -108,8 +108,7 @@ public final class StockMovementCreate implements ApiAction<StockMovementCreate.
 
         @Override
         protected StockMovementCreate read(ActionRequest request) {
-            return new StockMovementCreate()
-                    .withMovement(request.body(this.movement));
+            return new StockMovementCreate().withMovement(request.body(this.movement));
         }
 
         @Override

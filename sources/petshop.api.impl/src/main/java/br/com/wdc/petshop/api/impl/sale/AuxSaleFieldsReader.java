@@ -92,7 +92,8 @@ final class AuxSaleFieldsReader {
         var found = new HashMap<Long, Product>();
         Blocks.ofKeys(ids, block -> this.products.fetch(new ProductCriteria().productId()
                 .in(block)
-                .withProjection(new Product().withId(PV.i64)
+                .withProjection(new Product()
+                        .withId(PV.i64)
                         .withPrice(PV.i32)
                         .withActive(PV.bool))))
                 .forEach(product -> found.put(product.id(), product));
@@ -103,8 +104,10 @@ final class AuxSaleFieldsReader {
         var found = new HashMap<Long, Service>();
         Blocks.ofKeys(ids, block -> this.services.fetch(new ServiceCriteria().serviceId()
                 .in(block)
-                .withProjection(new Service().withId(PV.i64)
-                        .withPrices(PV.singletonList(new ServicePrice().withSize(AnimalSize.M)
+                .withProjection(new Service()
+                        .withId(PV.i64)
+                        .withPrices(PV.singletonList(new ServicePrice()
+                                .withSize(AnimalSize.M)
                                 .withCents(PV.i32), null)))))
                 .forEach(service -> found.put(service.id(), service));
         return found;
@@ -133,7 +136,8 @@ final class AuxSaleFieldsReader {
         if (discount > price * quantity) {
             throw new ApiException(SaleStructs.Error.DISCOUNT_TOO_HIGH);
         }
-        return new SaleItem().withKind(kind)
+        return new SaleItem()
+                .withKind(kind)
                 .withRefId(item.refId())
                 .withQuantity(quantity)
                 .withPrice(price)

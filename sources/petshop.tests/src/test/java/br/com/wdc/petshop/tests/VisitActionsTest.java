@@ -92,7 +92,8 @@ public class VisitActionsTest {
     private static LocalDate openDay(ActionRunner actions) {
         var from = LocalDate.now()
                 .plusDays(14);
-        var days = actions.run(new OpeningHoursQuery().withUnitId(UNIT)
+        var days = actions.run(new OpeningHoursQuery()
+                .withUnitId(UNIT)
                 .withFrom(from.toString())
                 .withTo(from.plusDays(13)
                         .toString()))
@@ -120,7 +121,8 @@ public class VisitActionsTest {
     }
 
     private static FreeSlot slotOf(ActionRunner actions, LocalDate day, long serviceId, long professionalId) {
-        return actions.run(new FreeSlotQuery().withUnitId(UNIT)
+        return actions.run(new FreeSlotQuery()
+                .withUnitId(UNIT)
                 .withDate(day.toString())
                 .withServiceIds(List.of(serviceId))
                 .withProfessionalId(professionalId))
@@ -141,7 +143,8 @@ public class VisitActionsTest {
     @Test
     public void theHours_byWeekday_closedOnSundaysAndHolidays() {
         var desk = as("bruno");
-        var days = desk.run(new OpeningHoursQuery().withUnitId(UNIT)
+        var days = desk.run(new OpeningHoursQuery()
+                .withUnitId(UNIT)
                 .withFrom("2026-12-20")
                 .withTo("2026-12-26"))
                 .days();
@@ -156,16 +159,20 @@ public class VisitActionsTest {
                 .opensAt()); // Christmas
         assertEquals("14:00", days.get(6)
                 .closesAt()); // a Saturday
-        assertFails(VisitStructs.Error.RANGE_ORDER, () -> desk.run(new OpeningHoursQuery().withFrom("2026-12-20")
+        assertFails(VisitStructs.Error.RANGE_ORDER, () -> desk.run(new OpeningHoursQuery()
+                .withFrom("2026-12-20")
                 .withTo("2026-12-19")));
-        assertFails(VisitStructs.Error.RANGE_MAX, () -> desk.run(new OpeningHoursQuery().withFrom("2026-01-01")
+        assertFails(VisitStructs.Error.RANGE_MAX, () -> desk.run(new OpeningHoursQuery()
+                .withFrom("2026-01-01")
                 .withTo("2026-03-31")));
         // the visits: a week at most, the schedule's
-        assertNotNull(desk.run(new VisitQuery().withUnitId(UNIT)
+        assertNotNull(desk.run(new VisitQuery()
+                .withUnitId(UNIT)
                 .withFrom("2026-12-20")
                 .withTo("2026-12-26"))
                 .visits());
-        assertFails(VisitStructs.Error.RANGE_MAX, () -> desk.run(new VisitQuery().withUnitId(UNIT)
+        assertFails(VisitStructs.Error.RANGE_MAX, () -> desk.run(new VisitQuery()
+                .withUnitId(UNIT)
                 .withFrom("2026-12-20")
                 .withTo("2026-12-27")));
         assertFails(VisitStructs.Error.UNIT_NOT_YOURS, () -> desk.run(new OpeningHoursQuery().withUnitId(2L)));
@@ -199,7 +206,8 @@ public class VisitActionsTest {
                 .get(0)
                 .userName());
         assertTrue(visit.price() > 0);
-        assertFalse(desk.run(new FreeSlotQuery().withUnitId(UNIT)
+        assertFalse(desk.run(new FreeSlotQuery()
+                .withUnitId(UNIT)
                 .withDate(day.toString())
                 .withServiceIds(List.of(consultation.id()))
                 .withProfessionalId(natalia))
@@ -228,14 +236,16 @@ public class VisitActionsTest {
                 pet, List.of(consultation.id()), natalia, slot.start(), ""))));
 
         // the schedule shows it; the groomer sees their own
-        var shown = desk.run(new VisitQuery().withUnitId(UNIT)
+        var shown = desk.run(new VisitQuery()
+                .withUnitId(UNIT)
                 .withFrom(day.toString())
                 .withStatuses(List.of(VisitStatus.SCHEDULED)))
                 .visits();
         assertTrue(shown.stream()
                 .anyMatch(row -> row.id()
                         .equals(visit.id())));
-        assertTrue(desk.run(new VisitQuery().withUnitId(UNIT)
+        assertTrue(desk.run(new VisitQuery()
+                .withUnitId(UNIT)
                 .withFrom(day.toString())
                 .withCategory(ServiceCategory.BATH))
                 .visits()
@@ -255,7 +265,8 @@ public class VisitActionsTest {
     public void aVisit_rescheduledAndMovedThroughItsStatuses() {
         var desk = as("bruno");
         var day = openDay(desk).plusDays(1);
-        while (desk.run(new OpeningHoursQuery().withUnitId(UNIT)
+        while (desk.run(new OpeningHoursQuery()
+                .withUnitId(UNIT)
                 .withFrom(day.toString()))
                 .days()
                 .get(0)
@@ -272,7 +283,8 @@ public class VisitActionsTest {
 
         // rescheduled: the new start goes into the timeline
         var other = slotOf(desk, day, consultation.id(), natalia);
-        var moved = desk.run(new VisitUpdate().withVisitId(id)
+        var moved = desk.run(new VisitUpdate()
+                .withVisitId(id)
                 .withChanges(new VisitChanges(other.start(), null, List.of(), null)))
                 .visit();
         assertEquals(other.start(), moved.start());
@@ -285,30 +297,37 @@ public class VisitActionsTest {
                         .replace('T', ' ')));
 
         // the notes alone
-        VisitRow noted = desk.run(new VisitUpdate().withVisitId(id)
+        VisitRow noted = desk.run(new VisitUpdate()
+                .withVisitId(id)
                 .withChanges(new VisitChanges(null, null, List.of(), "  Trazer a carteira  ")))
                 .visit();
         assertEquals("Trazer a carteira", noted.notes());
         assertEquals(2, noted.events()
                 .size());
-        assertFails(VisitStructs.Error.INVALID_NOTES, () -> desk.run(new VisitUpdate().withVisitId(id)
+        assertFails(VisitStructs.Error.INVALID_NOTES, () -> desk.run(new VisitUpdate()
+                .withVisitId(id)
                 .withChanges(new VisitChanges(null, null, List.of(), "x".repeat(501)))));
 
         // the status machine
-        assertFails(VisitStructs.Error.TRANSITION, () -> desk.run(new VisitEventCreate().withVisitId(id)
+        assertFails(VisitStructs.Error.TRANSITION, () -> desk.run(new VisitEventCreate()
+                .withVisitId(id)
                 .withEvent(new VisitEventFields(VisitStatus.READY, ""))));
-        assertFails(VisitStructs.Error.INVALID_STATUS, () -> desk.run(new VisitEventCreate().withVisitId(id)
+        assertFails(VisitStructs.Error.INVALID_STATUS, () -> desk.run(new VisitEventCreate()
+                .withVisitId(id)
                 .withEvent(new VisitEventFields(null, ""))));
-        var confirmed = desk.run(new VisitEventCreate().withVisitId(id)
+        var confirmed = desk.run(new VisitEventCreate()
+                .withVisitId(id)
                 .withEvent(new VisitEventFields(VisitStatus.CONFIRMED, "Por telefone")))
                 .visit();
         assertEquals(VisitStatus.CONFIRMED, confirmed.status());
         assertEquals("Por telefone", confirmed.events()
                 .get(2)
                 .note());
-        desk.run(new VisitEventCreate().withVisitId(id)
+        desk.run(new VisitEventCreate()
+                .withVisitId(id)
                 .withEvent(new VisitEventFields(VisitStatus.IN_PROGRESS, "")));
-        assertFails(VisitStructs.Error.MOVE_STATUS, () -> desk.run(new VisitUpdate().withVisitId(id)
+        assertFails(VisitStructs.Error.MOVE_STATUS, () -> desk.run(new VisitUpdate()
+                .withVisitId(id)
                 .withChanges(new VisitChanges(first.start(), null, List.of(), null))));
         var row = desk.run(new VisitGet().withVisitId(id))
                 .visit();

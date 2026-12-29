@@ -51,7 +51,8 @@ public final class AuxFileStorage {
         var store = FileStore.BEAN.get();
         var stored = new ArrayList<FileRecord>();
         for (var file : files) {
-            var saved = new FileRecord().withName(nameOf(file))
+            var saved = new FileRecord()
+                    .withName(nameOf(file))
                     .withType(file.type())
                     .withSize(file.content().length)
                     .withCreatedAt(now)

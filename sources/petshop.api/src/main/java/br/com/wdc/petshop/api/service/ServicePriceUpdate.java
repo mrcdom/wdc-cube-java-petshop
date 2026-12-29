@@ -99,8 +99,7 @@ public final class ServicePriceUpdate implements ApiAction<ServicePriceUpdate.Ou
 
         @Override
         protected ServicePriceUpdate read(ActionRequest request) {
-            return new ServicePriceUpdate()
-                    .withTable(request.body(this.table));
+            return new ServicePriceUpdate().withTable(request.body(this.table));
         }
 
         @Override

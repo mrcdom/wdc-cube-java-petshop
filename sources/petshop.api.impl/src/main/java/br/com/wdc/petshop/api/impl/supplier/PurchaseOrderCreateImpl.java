@@ -31,7 +31,8 @@ public final class PurchaseOrderCreateImpl implements ApiImpl<PurchaseOrderCreat
             throw new ApiException(SupplierStructs.Error.UNIT_MISSING);
         }
         var orders = repos.purchaseOrders();
-        var made = new PurchaseOrder().withSupplier(new Supplier().withId(supplierId))
+        var made = new PurchaseOrder()
+                .withSupplier(new Supplier().withId(supplierId))
                 .withUnit(new Unit().withId(unitId))
                 .withStatus(PurchaseOrderStatus.DRAFT)
                 .withItems(new AuxPurchaseOrderFieldsReader(repos).itemsOf(order.items(), supplierId))

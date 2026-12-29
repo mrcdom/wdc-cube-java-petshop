@@ -393,11 +393,13 @@ public class ComponentsTest {
     @Test
     public void aPagePastTheLast_isTheLast_andThePageHasAMostSize() {
         var actions = this.app.actions();
-        var first = actions.run(new CustomerQuery().withSearch("silva")
+        var first = actions.run(new CustomerQuery()
+                .withSearch("silva")
                 .withSize(10))
                 .page();
         assertTrue(first.totalPages() > 1);
-        var past = actions.run(new CustomerQuery().withSearch("silva")
+        var past = actions.run(new CustomerQuery()
+                .withSearch("silva")
                 .withSize(10)
                 .withPage(10_000))
                 .page();
@@ -405,7 +407,8 @@ public class ComponentsTest {
                 .intValue());
         assertFalse(past.items()
                 .isEmpty());
-        var ofUnit = actions.run(new CustomerQuery().withUnitId(3L)
+        var ofUnit = actions.run(new CustomerQuery()
+                .withUnitId(3L)
                 .withSize(100))
                 .page();
         assertTrue(ofUnit.items()
@@ -420,7 +423,8 @@ public class ComponentsTest {
     public void theProducts_comeByNameInTheUsersLanguage() {
         this.app.setClientLocale(new ClientLocale("pt-BR", "America/Sao_Paulo"));
         var rows = this.app.actions()
-                .run(new ProductQuery().withSearch("racao filhotes")
+                .run(new ProductQuery()
+                        .withSearch("racao filhotes")
                         .withSize(50))
                 .page()
                 .items();

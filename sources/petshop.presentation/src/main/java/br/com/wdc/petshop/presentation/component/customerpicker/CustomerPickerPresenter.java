@@ -103,7 +103,8 @@ public class CustomerPickerPresenter
         }
         this.scope.loading.set(true);
         this.search.start(() -> new Found(text, this.app.actions()
-                .run(new CustomerQuery().withSearch(text)
+                .run(new CustomerQuery()
+                        .withSearch(text)
                         .withSize(PAGE_SIZE))
                 .page()));
     }

@@ -179,7 +179,8 @@ public class PosCashTest {
                 .sale()
                 .id();
         var discount = (product.price() % 100 - 13 + 100) % 100;
-        actions.run(new SaleUpdate().withSaleId(saleId)
+        actions.run(new SaleUpdate()
+                .withSaleId(saleId)
                 .withChanges(new SaleChanges(null, List.of(new SaleItemInput(SaleItemKind.PRODUCT, product.id(), 1, discount,
                         null)), null)));
         this.app.flip("pos?pv-sale=" + saleId);
@@ -294,7 +295,8 @@ public class PosCashTest {
 
     private void ensureRegister(long unitId) {
         var actions = this.app.actions();
-        if (actions.run(new CashRegisterQuery().withUnitId(unitId)
+        if (actions.run(new CashRegisterQuery()
+                .withUnitId(unitId)
                 .withDate(LocalDate.now()
                         .toString()))
                 .registers()
@@ -306,7 +308,8 @@ public class PosCashTest {
 
     private ProductRow product(long unitId) {
         return this.app.actions()
-                .run(new ProductQuery().withUnitId(unitId)
+                .run(new ProductQuery()
+                        .withUnitId(unitId)
                         .withActive(true)
                         .withSize(100))
                 .page()

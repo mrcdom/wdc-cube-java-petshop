@@ -125,7 +125,8 @@ public class PetActionsTest {
     @Test
     public void theList_filtersBySpeciesSizeAndCustomer_searches_andSorts() {
         var actions = as("bruno");
-        var cats = actions.run(new PetQuery().withSpeciesId("cat")
+        var cats = actions.run(new PetQuery()
+                .withSpeciesId("cat")
                 .withAnimalSize(AnimalSize.S)
                 .withSize(100))
                 .page();
@@ -135,13 +136,15 @@ public class PetActionsTest {
                 .stream()
                 .allMatch(pet -> "cat".equals(pet.speciesId()) && pet.size() == AnimalSize.S));
 
-        var bySize = actions.run(new PetQuery().withSort(List.of(SortTerm.desc(PetSort.SIZE), SortTerm.asc(PetSort.NAME)))
+        var bySize = actions.run(new PetQuery()
+                .withSort(List.of(SortTerm.desc(PetSort.SIZE), SortTerm.asc(PetSort.NAME)))
                 .withSize(5))
                 .page()
                 .items();
         assertEquals("the largest first", AnimalSize.XL, bySize.get(0)
                 .size());
-        var byBirth = actions.run(new PetQuery().withSort(List.of(SortTerm.asc(PetSort.BIRTH)))
+        var byBirth = actions.run(new PetQuery()
+                .withSort(List.of(SortTerm.asc(PetSort.BIRTH)))
                 .withSize(30))
                 .page()
                 .items();
@@ -173,10 +176,12 @@ public class PetActionsTest {
     @Test
     public void theFacets_countEachValue_withoutItsOwnFilter() {
         var actions = as("davi");
-        var facets = actions.run(new PetFacetsGet().withSpeciesId("dog")
+        var facets = actions.run(new PetFacetsGet()
+                .withSpeciesId("dog")
                 .withAnimalSize(AnimalSize.L))
                 .facets();
-        assertEquals(actions.run(new PetQuery().withSpeciesId("dog")
+        assertEquals(actions.run(new PetQuery()
+                .withSpeciesId("dog")
                 .withAnimalSize(AnimalSize.L)
                 .withSize(1))
                 .page()
@@ -185,7 +190,8 @@ public class PetActionsTest {
                 .stream()
                 .map(SizeCount::size)
                 .toList());
-        assertEquals("the sizes under the species alone", actions.run(new PetQuery().withSpeciesId("dog")
+        assertEquals("the sizes under the species alone", actions.run(new PetQuery()
+                .withSpeciesId("dog")
                 .withSize(1))
                 .page()
                 .totalItems()
@@ -195,7 +201,8 @@ public class PetActionsTest {
                         .sum());
         assertEquals(6, facets.species()
                 .size());
-        assertEquals("the species under the size alone", actions.run(new PetQuery().withAnimalSize(AnimalSize.L)
+        assertEquals("the species under the size alone", actions.run(new PetQuery()
+                .withAnimalSize(AnimalSize.L)
                 .withSize(1))
                 .page()
                 .totalItems()
@@ -228,7 +235,8 @@ public class PetActionsTest {
                 .breeds()
                 .get(0);
         var fields = fieldsOf(pet);
-        var changed = vet.run(new PetUpdate().withPetId(pet.id())
+        var changed = vet.run(new PetUpdate()
+                .withPetId(pet.id())
                 .withFields(new PetFields(fields.customerId(), "Pipoca Doce", fields.speciesId(), breed.id(), AnimalSize.S,
                         fields.sex(), fields.coat(), fields.birth(), true, "Frango", List.of(), List.of(), null, null,
                         null)))
@@ -249,7 +257,8 @@ public class PetActionsTest {
     public void aRegistration_isChecked_fieldByField() {
         var actions = as("ana");
         var base = newPet(1L, "Rex");
-        var cat = actions.run(new PetQuery().withSpeciesId("cat")
+        var cat = actions.run(new PetQuery()
+                .withSpeciesId("cat")
                 .withSize(1))
                 .page()
                 .items()
@@ -348,11 +357,14 @@ public class PetActionsTest {
         var groomer = as("davi");
         var pet = groomer.run(new PetGet().withPetId(5L))
                 .pet();
-        assertFails(FileStructs.Error.BAD_TYPE, () -> groomer.run(new PetPhotoCreate().withPetId(pet.id())
+        assertFails(FileStructs.Error.BAD_TYPE, () -> groomer.run(new PetPhotoCreate()
+                .withPetId(pet.id())
                 .withFiles(List.of(new NewFile("nota.pdf", "application/pdf", PNG)))));
-        assertFails(FileStructs.Error.NO_FILE, () -> groomer.run(new PetPhotoCreate().withPetId(pet.id())
+        assertFails(FileStructs.Error.NO_FILE, () -> groomer.run(new PetPhotoCreate()
+                .withPetId(pet.id())
                 .withFiles(List.of())));
-        var withPhotos = groomer.run(new PetPhotoCreate().withPetId(pet.id())
+        var withPhotos = groomer.run(new PetPhotoCreate()
+                .withPetId(pet.id())
                 .withFiles(List.of(new NewFile("a.png", "image/png", PNG), new NewFile("b.png", "image/png", PNG))))
                 .pet();
         assertEquals(2, withPhotos.photos()
@@ -368,7 +380,8 @@ public class PetActionsTest {
         var second = withPhotos.photos()
                 .get(1)
                 .id();
-        var kept = vet.run(new PetUpdate().withPetId(pet.id())
+        var kept = vet.run(new PetUpdate()
+                .withPetId(pet.id())
                 .withFields(new PetFields(fields.customerId(), fields.name(), fields.speciesId(), fields.breedId(),
                         fields.size(), fields.sex(), fields.coat(), fields.birth(), fields.neutered(), fields
                                 .allergies(),
@@ -409,7 +422,8 @@ public class PetActionsTest {
         var receptionist = as("bruno");
         var pet = receptionist.run(new PetCreate().withFields(newPet(1L, "Vacinado")))
                 .pet();
-        var first = receptionist.run(new VaccineReplace().withPetId(pet.id())
+        var first = receptionist.run(new VaccineReplace()
+                .withPetId(pet.id())
                 .withVaccines(List.of(new VaccineFields(null, "V10", "2025-01-10", "L123", "2026-01-10"),
                         new VaccineFields(null, "Raiva", "2025-03-01", "", null))))
                 .vaccines();
@@ -417,7 +431,8 @@ public class PetActionsTest {
                 .map(VaccineRow::name)
                 .toList());
         var v10 = first.get(1);
-        var second = receptionist.run(new VaccineReplace().withPetId(pet.id())
+        var second = receptionist.run(new VaccineReplace()
+                .withPetId(pet.id())
                 .withVaccines(List.of(new VaccineFields(v10.id(), "V10", "2025-01-10", "L124", null))))
                 .vaccines();
         assertEquals(1, second.size());
@@ -425,13 +440,16 @@ public class PetActionsTest {
                 .id());
         assertEquals("L124", second.get(0)
                 .batch());
-        assertFails(PetStructs.Error.VACCINE_NEXT_BEFORE, () -> receptionist.run(new VaccineReplace().withPetId(pet
-                .id())
+        assertFails(PetStructs.Error.VACCINE_NEXT_BEFORE, () -> receptionist.run(new VaccineReplace()
+                .withPetId(pet
+                        .id())
                 .withVaccines(List.of(new VaccineFields(null, "V8", "2025-02-01", "", "2025-01-01")))));
-        assertFails(PetStructs.Error.VACCINE_NOT_OF_PET, () -> receptionist.run(new VaccineReplace().withPetId(pet
-                .id())
+        assertFails(PetStructs.Error.VACCINE_NOT_OF_PET, () -> receptionist.run(new VaccineReplace()
+                .withPetId(pet
+                        .id())
                 .withVaccines(List.of(new VaccineFields(1L, "V8", "2025-02-01", "", null)))));
-        assertFails(PetStructs.Error.INVALID_VACCINE, () -> receptionist.run(new VaccineReplace().withPetId(pet.id())
+        assertFails(PetStructs.Error.INVALID_VACCINE, () -> receptionist.run(new VaccineReplace()
+                .withPetId(pet.id())
                 .withVaccines(List.of(new VaccineFields(null, "", "2025-02-01", "", null)))));
         assertEquals(1, receptionist.run(new VaccineQuery().withPetId(pet.id()))
                 .vaccines()
@@ -442,14 +460,16 @@ public class PetActionsTest {
     @Test
     public void theMedicalRecord_isWrittenByAVet_sanitized_withItsAttachments() {
         var receptionist = as("bruno");
-        assertFails(PetStructs.Error.VET_ONLY, () -> receptionist.run(new MedicalNoteCreate().withPetId(2L)
+        assertFails(PetStructs.Error.VET_ONLY, () -> receptionist.run(new MedicalNoteCreate()
+                .withPetId(2L)
                 .withNote(new NewMedicalNote("<p>Oi</p>", List.of()))));
 
         var vet = as("carla");
         var file = vet.run(new FileCreate().withFiles(List.of(new NewFile("raio-x.png", "image/png", PNG))))
                 .files()
                 .get(0);
-        var note = vet.run(new MedicalNoteCreate().withPetId(2L)
+        var note = vet.run(new MedicalNoteCreate()
+                .withPetId(2L)
                 .withNote(new NewMedicalNote("<p onclick=\"x()\">Otite <b>leve</b></p><script>alert(1)</script>"
                         + "<a href=\"javascript:alert(1)\">x</a>", List.of(file.id()))))
                 .note();
@@ -463,9 +483,11 @@ public class PetActionsTest {
                 .notes();
         assertEquals("the most recent first", note.id(), notes.get(0)
                 .id());
-        assertFails(PetStructs.Error.INVALID_NOTE, () -> vet.run(new MedicalNoteCreate().withPetId(2L)
+        assertFails(PetStructs.Error.INVALID_NOTE, () -> vet.run(new MedicalNoteCreate()
+                .withPetId(2L)
                 .withNote(new NewMedicalNote("<script>x</script>", List.of()))));
-        assertFails(PetStructs.Error.ATTACHMENT_MISSING, () -> vet.run(new MedicalNoteCreate().withPetId(2L)
+        assertFails(PetStructs.Error.ATTACHMENT_MISSING, () -> vet.run(new MedicalNoteCreate()
+                .withPetId(2L)
                 .withNote(new NewMedicalNote("<p>x</p>", List.of(999_999L)))));
     }
 
@@ -518,7 +540,8 @@ public class PetActionsTest {
         assertTrue(one.startsWith("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 240 240\""));
         assertEquals(one, new String(actions.run(new PetImageGet().withPetId(1L))
                 .image(), StandardCharsets.UTF_8));
-        assertNotEquals(one, new String(actions.run(new PetImageGet().withPetId(1L)
+        assertNotEquals(one, new String(actions.run(new PetImageGet()
+                .withPetId(1L)
                 .withVariant(1))
                 .image(), StandardCharsets.UTF_8));
         assertFails(PetStructs.Error.PET_NOT_FOUND, () -> actions.run(new PetImageGet().withPetId(999_999L)));

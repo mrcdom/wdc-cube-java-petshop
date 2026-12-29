@@ -42,7 +42,8 @@ final class AuxPurchaseOrderFieldsReader {
                 .distinct()
                 .toList(), block -> this.products.fetch(new ProductCriteria().productId()
                         .in(block)
-                        .withProjection(new Product().withId(PV.i64)
+                        .withProjection(new Product()
+                                .withId(PV.i64)
                                 .withName(PV.str)
                                 .withCost(PV.i32)
                                 .withSupplier(new Supplier().withId(PV.i64)))))
@@ -70,7 +71,8 @@ final class AuxPurchaseOrderFieldsReader {
         if (quantity == null || quantity < 1 || quantity > MAX_QUANTITY || cost < 0) {
             throw new ApiException(SupplierStructs.Error.INVALID_QUANTITY);
         }
-        return new PurchaseOrderItem().withProduct(new Product().withId(product.id()))
+        return new PurchaseOrderItem()
+                .withProduct(new Product().withId(product.id()))
                 .withQuantity(quantity)
                 .withCost(cost);
     }

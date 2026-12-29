@@ -195,7 +195,8 @@ public class CashPresenter extends AbstractCubePresenter<PetshopApplication, Cas
                         .findFirst()
                         .orElse(null), history);
             }
-            var ofDay = actions.run(new CashRegisterQuery().withUnitId(unitId)
+            var ofDay = actions.run(new CashRegisterQuery()
+                    .withUnitId(unitId)
                     .withDate(day.toString()))
                     .registers();
             return new Loaded(signature, ofDay.isEmpty() ? null : ofDay.get(0), history);

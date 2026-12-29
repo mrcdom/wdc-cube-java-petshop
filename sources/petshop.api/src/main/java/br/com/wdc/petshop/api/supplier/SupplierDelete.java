@@ -76,8 +76,7 @@ public final class SupplierDelete implements ApiAction<SupplierDelete.Outcome> {
 
         @Override
         protected SupplierDelete read(ActionRequest request) {
-            return new SupplierDelete()
-                    .withSupplierId(request.get(this.supplierId));
+            return new SupplierDelete().withSupplierId(request.get(this.supplierId));
         }
 
         @Override

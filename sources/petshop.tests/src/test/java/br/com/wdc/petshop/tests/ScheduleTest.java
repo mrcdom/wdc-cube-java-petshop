@@ -129,7 +129,8 @@ public class ScheduleTest {
                 .services()
                 .get(0);
         var slots = this.app.actions()
-                .run(new FreeSlotQuery().withUnitId(UNIT)
+                .run(new FreeSlotQuery()
+                        .withUnitId(UNIT)
                         .withDate(day.toString())
                         .withServiceIds(List.of(consultation.id()))
                         .withProfessionalId(natalia))
@@ -326,7 +327,8 @@ public class ScheduleTest {
         var from = LocalDate.now()
                 .plusDays(14);
         return this.app.actions()
-                .run(new OpeningHoursQuery().withUnitId(UNIT)
+                .run(new OpeningHoursQuery()
+                        .withUnitId(UNIT)
                         .withFrom(from.toString())
                         .withTo(from.plusDays(13)
                                 .toString()))

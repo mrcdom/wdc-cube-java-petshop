@@ -200,7 +200,8 @@ public class SalesPresenter extends AbstractCubePresenter<PetshopApplication, Sa
         this.scope.exportNote.set(null);
         this.exporting.start(() -> {
             var rows = this.app.actions()
-                    .run(new SaleExport().withUnitId(unitId)
+                    .run(new SaleExport()
+                            .withUnitId(unitId)
                             .withPeriod(where.period().sale())
                             .withSellerId(where.seller())
                             .withMethod(where.method())
@@ -256,7 +257,8 @@ public class SalesPresenter extends AbstractCubePresenter<PetshopApplication, Sa
         this.scope.loading.set(true);
         var where = signature.where();
         this.load.start(() -> new Loaded(signature, this.app.actions()
-                .run(new SaleQuery().withUnitId(signature.unitId())
+                .run(new SaleQuery()
+                        .withUnitId(signature.unitId())
                         .withPeriod(where.period().sale())
                         .withSellerId(where.seller())
                         .withMethod(where.method())

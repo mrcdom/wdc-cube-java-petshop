@@ -105,7 +105,8 @@ public class ProductPickerPresenter
         var asked = text;
         this.scope.loading.set(true);
         this.search.start(() -> new Found(asked, this.app.actions()
-                .run(new ProductQuery().withSearch(asked.isEmpty() ? null : asked)
+                .run(new ProductQuery()
+                        .withSearch(asked.isEmpty() ? null : asked)
                         .withActive(restrict.includeInactive() ? null : Boolean.TRUE)
                         .withSupplierId(restrict.supplierId())
                         .withUnitId(restrict.unitId())

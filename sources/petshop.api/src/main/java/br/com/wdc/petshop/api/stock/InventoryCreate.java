@@ -127,8 +127,7 @@ public final class InventoryCreate implements ApiAction<InventoryCreate.Outcome>
 
         @Override
         protected InventoryCreate read(ActionRequest request) {
-            return new InventoryCreate()
-                    .withInventory(request.body(this.inventory));
+            return new InventoryCreate().withInventory(request.body(this.inventory));
         }
 
         @Override

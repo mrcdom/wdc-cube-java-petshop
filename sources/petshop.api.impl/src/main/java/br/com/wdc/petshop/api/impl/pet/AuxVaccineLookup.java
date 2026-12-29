@@ -18,7 +18,8 @@ final class AuxVaccineLookup {
 
     /** The pet's vaccines, the most recent first. */
     List<VaccineRow> rowsOf(long petId) {
-        return this.vaccines.fetch(new VaccineCriteria().withPetId(petId)
+        return this.vaccines.fetch(new VaccineCriteria()
+                .withPetId(petId)
                 .withOrderBy(VaccineCriteria.OrderBy.MOST_RECENT_FIRST), 0, AuxVaccineRows.MOST)
                 .stream()
                 .map(AuxVaccineRows::rowOf)

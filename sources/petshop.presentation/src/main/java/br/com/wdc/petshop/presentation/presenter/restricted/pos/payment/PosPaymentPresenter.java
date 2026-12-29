@@ -140,7 +140,8 @@ public class PosPaymentPresenter extends AbstractCubePresenter<PetshopApplicatio
             try {
                 // the issuer's wait is the action's: its reports come as the delivery's own
                 return new Outcome(this.app.actions()
-                        .run(new PaymentAuthorize().withSaleId(saleId)
+                        .run(new PaymentAuthorize()
+                                .withSaleId(saleId)
                                 .withPayments(new Payments(List.of(new Payment(method, amount, installments)))),
                                 progress.from(PosPaymentPresenter::fractionOf))
                         .sale(), null);

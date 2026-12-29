@@ -155,7 +155,8 @@ public class PetsTest {
     public void aSpeciesOfTheDatabase_isOffered_andTaken_withNoCodeOfItsOwn() {
         PetshopTransactions.BEAN.get()
                 .required(_ -> assertTrue(SpeciesRepository.BEAN.get()
-                        .insert(new Species().withId("ferret")
+                        .insert(new Species()
+                                .withId("ferret")
                                 .withName("Ferret"))));
         try {
             signIn("carla");
@@ -443,7 +444,8 @@ public class PetsTest {
 
     private long newPetOf(long customerId, String name) {
         var row = this.app.actions()
-                .run(new PetQuery().withCustomerId(customerId)
+                .run(new PetQuery()
+                        .withCustomerId(customerId)
                         .withSize(1))
                 .page()
                 .items()

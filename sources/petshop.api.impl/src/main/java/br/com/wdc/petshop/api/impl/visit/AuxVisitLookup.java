@@ -77,7 +77,8 @@ public final class AuxVisitLookup {
     User professional(Long userId) {
         var user = userId == null ? null
                 : this.repos.users()
-                        .fetchById(userId, new User().withId(PV.i64)
+                        .fetchById(userId, new User()
+                                .withId(PV.i64)
                                 .withName(PV.str)
                                 .withProfile(Profile.MANAGER)
                                 .withUnits(PV.singletonList(new Unit().withId(PV.i64), new UnitCriteria())));
@@ -90,8 +91,10 @@ public final class AuxVisitLookup {
     /** The unit with its hours and holidays. */
     public Unit unit(long unitId) {
         return this.repos.units()
-                .fetchById(unitId, new Unit().withId(PV.i64)
-                        .withHours(PV.singletonList(new UnitHours().withWeekday(PV.i32)
+                .fetchById(unitId, new Unit()
+                        .withId(PV.i64)
+                        .withHours(PV.singletonList(new UnitHours()
+                                .withWeekday(PV.i32)
                                 .withOpensAt(LocalTime.MIN)
                                 .withClosesAt(LocalTime.MIN), null))
                         .withHolidays(PV.singletonList(new UnitHoliday().withDay(LocalDate.MIN), null)));

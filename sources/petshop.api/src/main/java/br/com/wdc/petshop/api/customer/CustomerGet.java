@@ -69,8 +69,7 @@ public final class CustomerGet implements ApiAction<CustomerGet.Outcome> {
 
         @Override
         protected CustomerGet read(ActionRequest request) {
-            return new CustomerGet()
-                    .withCustomerId(request.get(this.customerId));
+            return new CustomerGet().withCustomerId(request.get(this.customerId));
         }
 
         @Override

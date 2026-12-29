@@ -82,8 +82,7 @@ public final class CampaignCreate implements ApiAction<CampaignCreate.Outcome> {
 
         @Override
         protected CampaignCreate read(ActionRequest request) {
-            return new CampaignCreate()
-                    .withFields(request.body(this.fields));
+            return new CampaignCreate().withFields(request.body(this.fields));
         }
 
         @Override

@@ -147,7 +147,8 @@ public final class PetshopCodegen {
                 .withInputSchema("public")
                 .withExcludes("en_migration_log|sq_migration_log|en_user_session|en_auth_nonce|en_login_failure"
                         + "|en_persistent_login|sq_.*session.*|sq_auth.*|sq_login.*|sq_persistent.*")
-                .withPrepare(connection -> new DBCreate().withConnection(connection)
+                .withPrepare(connection -> new DBCreate()
+                        .withConnection(connection)
                         .withoutSeed()
                         .run())
                 .withTarget(Path.of("petshop.persistence/src/main/java"), SCHEME);

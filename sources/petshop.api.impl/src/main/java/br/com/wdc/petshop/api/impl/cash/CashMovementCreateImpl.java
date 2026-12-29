@@ -52,17 +52,20 @@ public final class CashMovementCreateImpl implements ApiImpl<CashMovementCreate,
         }
         var movements = new ArrayList<CashMovement>();
         for (var movement : register.movements()) {
-            movements.add(new CashMovement().withKind(movement.kind())
+            movements.add(new CashMovement()
+                    .withKind(movement.kind())
                     .withAmount(movement.amount())
                     .withAt(movement.at())
                     .withNote(movement.note()));
         }
-        movements.add(new CashMovement().withKind(kind)
+        movements.add(new CashMovement()
+                .withKind(kind)
                 .withAmount(amount)
                 .withAt(LocalDateTime.now(context.clock())
                         .truncatedTo(ChronoUnit.SECONDS))
                 .withNote(note));
-        registers.update(new CashRegister().withId(register.id())
+        registers.update(new CashRegister()
+                .withId(register.id())
                 .withMovements(java.util.List.copyOf(movements)), register,
                 new CashRegister().withMovements(AuxCashRows
                         .movementsProjection()));

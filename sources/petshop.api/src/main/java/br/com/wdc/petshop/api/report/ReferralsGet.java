@@ -139,8 +139,7 @@ public final class ReferralsGet implements ApiAction<ReferralsGet.Outcome> {
 
         @Override
         protected ReferralsGet read(ActionRequest request) {
-            return new ReferralsGet()
-                    .withUnitId(request.get(this.unitId));
+            return new ReferralsGet().withUnitId(request.get(this.unitId));
         }
 
         @Override

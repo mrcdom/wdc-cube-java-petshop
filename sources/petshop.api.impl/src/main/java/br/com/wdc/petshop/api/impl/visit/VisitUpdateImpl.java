@@ -55,8 +55,9 @@ public final class VisitUpdateImpl implements ApiImpl<VisitUpdate, VisitRow> {
                 : stored.notes();
         var events = new ArrayList<>(stored.events());
         if (!Objects.equals(start, stored.start())) {
-            events.add(new VisitEvent().withAt(LocalDateTime.now(context.clock())
-                    .truncatedTo(ChronoUnit.MINUTES))
+            events.add(new VisitEvent()
+                    .withAt(LocalDateTime.now(context.clock())
+                            .truncatedTo(ChronoUnit.MINUTES))
                     .withStatus(stored.status())
                     .withUser(new User().withId(user.userId()))
                     .withNoteTexts(movedNote(stored.start(), start)));

@@ -71,8 +71,7 @@ public final class VaccineQuery implements ApiAction<VaccineQuery.Outcome> {
 
         @Override
         protected VaccineQuery read(ActionRequest request) {
-            return new VaccineQuery()
-                    .withPetId(request.get(this.petId));
+            return new VaccineQuery().withPetId(request.get(this.petId));
         }
 
         @Override

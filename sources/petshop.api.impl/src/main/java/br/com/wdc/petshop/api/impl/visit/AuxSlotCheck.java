@@ -119,10 +119,12 @@ public final class AuxSlotCheck {
 
     /** A visit that takes the professional's time: when, and its services' kinds. */
     private static Visit busyProjection() {
-        return new Visit().withId(PV.i64)
+        return new Visit()
+                .withId(PV.i64)
                 .withStart(LocalDateTime.MIN)
                 .withEnd(LocalDateTime.MIN)
-                .withServices(PV.singletonList(new VisitService().withService(new Service().withId(PV.i64)
+                .withServices(PV.singletonList(new VisitService().withService(new Service()
+                        .withId(PV.i64)
                         .withCategory(ServiceCategory.BATH)), null));
     }
 

@@ -73,8 +73,7 @@ public final class ServiceQuery implements ApiAction<ServiceQuery.Outcome> {
 
         @Override
         protected ServiceQuery read(ActionRequest request) {
-            return new ServiceQuery()
-                    .withCategory(request.get(this.category));
+            return new ServiceQuery().withCategory(request.get(this.category));
         }
 
         @Override

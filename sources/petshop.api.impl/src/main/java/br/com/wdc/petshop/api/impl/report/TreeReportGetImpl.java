@@ -138,12 +138,14 @@ public final class TreeReportGetImpl implements ApiImpl<TreeReportGet, ReportNod
                         .ne(VisitStatus.CANCELLED))
                 .forEach(each -> counts.put(each.breedId(), each.pets()));
         var breeds = scope.repos().breeds()
-                .fetch(new BreedCriteria().withProjection(new Breed().withId(PV.i64)
+                .fetch(new BreedCriteria().withProjection(new Breed()
+                        .withId(PV.i64)
                         .withSpecies(new Species().withId(PV.str))
                         .withName(PV.str)));
         var children = new ArrayList<ReportNode>();
         for (var species : scope.repos().species()
-                .fetch(new SpeciesCriteria().withProjection(new Species().withId(PV.str)
+                .fetch(new SpeciesCriteria().withProjection(new Species()
+                        .withId(PV.str)
                         .withName(PV.str)))) {
             children.add(node(species.id(), ReportNodeKind.SPECIES, species.name(), 0, breeds.stream()
                     .filter(breed -> breed.species() != null && species.id()

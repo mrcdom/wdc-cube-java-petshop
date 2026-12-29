@@ -316,7 +316,8 @@ public class CustomersTest {
     public void aCustomerWithVisits_isNotDeleted_andTheDialogSaysWhy() {
         signIn("ana");
         var withPets = this.app.actions()
-                .run(new CustomerQuery().withSort(List.of(SortTerm.desc(CustomerSort.PET_COUNT)))
+                .run(new CustomerQuery()
+                        .withSort(List.of(SortTerm.desc(CustomerSort.PET_COUNT)))
                         .withSize(1))
                 .page()
                 .items()

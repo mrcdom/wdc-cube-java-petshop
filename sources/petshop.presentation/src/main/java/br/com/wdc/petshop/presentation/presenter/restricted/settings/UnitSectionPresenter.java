@@ -62,7 +62,8 @@ final class UnitSectionPresenter extends SettingsSectionPresenter<UnitSectionSco
         saving(true);
         try {
             saved = this.app.actions()
-                    .run(new UnitUpdate().withUnitId(unit.id())
+                    .run(new UnitUpdate()
+                            .withUnitId(unit.id())
                             .withFields(new UnitFields(name, goal, unit.hours(), unit.holidays())))
                     .unit();
         } catch (ApiException refused) {

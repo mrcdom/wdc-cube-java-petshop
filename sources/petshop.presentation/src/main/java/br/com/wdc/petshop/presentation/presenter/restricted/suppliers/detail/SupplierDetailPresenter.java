@@ -202,7 +202,8 @@ public class SupplierDetailPresenter extends AbstractCubePresenter<PetshopApplic
                     .run(new SupplierCreate().withFields(fields))
                     .supplier()
                     : this.app.actions()
-                            .run(new SupplierUpdate().withSupplierId(supplierId)
+                            .run(new SupplierUpdate()
+                                    .withSupplierId(supplierId)
                                     .withFields(fields))
                             .supplier();
         } catch (ApiException refused) {

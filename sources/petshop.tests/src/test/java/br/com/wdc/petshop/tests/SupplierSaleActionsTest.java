@@ -128,7 +128,8 @@ public class SupplierSaleActionsTest {
                     .get(i)) <= 0);
         }
 
-        var byProducts = actions.run(new SupplierQuery().withSort(List.of(SortTerm.desc(SupplierSort.PRODUCT_COUNT)))
+        var byProducts = actions.run(new SupplierQuery()
+                .withSort(List.of(SortTerm.desc(SupplierSort.PRODUCT_COUNT)))
                 .withSize(100))
                 .page()
                 .items();
@@ -177,7 +178,8 @@ public class SupplierSaleActionsTest {
                 .intValue());
         assertFails(SupplierStructs.Error.CNPJ_TAKEN, () -> actions.run(new SupplierCreate().withFields(fields)));
 
-        var changed = actions.run(new SupplierUpdate().withSupplierId(made.id())
+        var changed = actions.run(new SupplierUpdate()
+                .withSupplierId(made.id())
                 .withFields(new SupplierFields("Distribuidora Nova", CNPJ, List.of(), 12)))
                 .supplier();
         assertEquals("Distribuidora Nova", changed.name());
@@ -222,7 +224,8 @@ public class SupplierSaleActionsTest {
                 .withSupplierId(1L)
                 .withOrder(new NewOrder(99L, List.of(new OrderItemFields(1L, 1, null))))));
 
-        var draft = actions.run(new PurchaseOrderCreate().withSupplierId(1L)
+        var draft = actions.run(new PurchaseOrderCreate()
+                .withSupplierId(1L)
                 .withOrder(new NewOrder(3L, List.of(new OrderItemFields(1L, 5, null)))))
                 .order();
         assertEquals(PurchaseOrderStatus.DRAFT, draft.status());
@@ -233,7 +236,8 @@ public class SupplierSaleActionsTest {
         assertEquals(1600, draft.total()
                 .intValue());
 
-        var edited = actions.run(new PurchaseOrderUpdate().withSupplierId(1L)
+        var edited = actions.run(new PurchaseOrderUpdate()
+                .withSupplierId(1L)
                 .withOrderId(draft.id())
                 .withChanges(new OrderChanges(null, List.of(new OrderItemFields(1L, 4, 300), new OrderItemFields(10L,
                         2, null)))))
@@ -245,15 +249,18 @@ public class SupplierSaleActionsTest {
         assertEquals(4 * 300 + 2 * 7250, edited.total()
                 .intValue());
 
-        var sent = actions.run(new PurchaseOrderUpdate().withSupplierId(1L)
+        var sent = actions.run(new PurchaseOrderUpdate()
+                .withSupplierId(1L)
                 .withOrderId(draft.id())
                 .withChanges(new OrderChanges(PurchaseOrderStatus.SENT, null)))
                 .order();
         assertEquals(PurchaseOrderStatus.SENT, sent.status());
-        assertFails(SupplierStructs.Error.ORDER_ITEMS, () -> actions.run(new PurchaseOrderUpdate().withSupplierId(1L)
+        assertFails(SupplierStructs.Error.ORDER_ITEMS, () -> actions.run(new PurchaseOrderUpdate()
+                .withSupplierId(1L)
                 .withOrderId(draft.id())
                 .withChanges(new OrderChanges(null, List.of(new OrderItemFields(1L, 1, null))))));
-        assertFails(SupplierStructs.Error.ORDER_BACK, () -> actions.run(new PurchaseOrderUpdate().withSupplierId(1L)
+        assertFails(SupplierStructs.Error.ORDER_BACK, () -> actions.run(new PurchaseOrderUpdate()
+                .withSupplierId(1L)
                 .withOrderId(draft.id())
                 .withChanges(new OrderChanges(PurchaseOrderStatus.DRAFT, null))));
         assertFails(SupplierStructs.Error.ORDER_NOT_FOUND, () -> actions.run(new PurchaseOrderUpdate()
@@ -263,7 +270,8 @@ public class SupplierSaleActionsTest {
 
         var before1 = stockOf(1L, 3L);
         var before10 = stockOf(10L, 3L);
-        var received = actions.run(new PurchaseOrderUpdate().withSupplierId(1L)
+        var received = actions.run(new PurchaseOrderUpdate()
+                .withSupplierId(1L)
                 .withOrderId(draft.id())
                 .withChanges(new OrderChanges(PurchaseOrderStatus.RECEIVED, null)))
                 .order();
@@ -272,7 +280,8 @@ public class SupplierSaleActionsTest {
         assertEquals(before10 + 2, stockOf(10L, 3L));
 
         // receiving again moves nothing
-        actions.run(new PurchaseOrderUpdate().withSupplierId(1L)
+        actions.run(new PurchaseOrderUpdate()
+                .withSupplierId(1L)
                 .withOrderId(draft.id())
                 .withChanges(new OrderChanges(PurchaseOrderStatus.RECEIVED, null)));
         assertEquals(before1 + 4, stockOf(1L, 3L));
@@ -284,7 +293,8 @@ public class SupplierSaleActionsTest {
     public void theSales_filterByUnitPeriodAndStatus_sortAndSumThePaidOnes() {
         var actions = as("ana");
         var today = LocalDate.now();
-        var month = actions.run(new SaleQuery().withPeriod(SalePeriod.DAYS30)
+        var month = actions.run(new SaleQuery()
+                .withPeriod(SalePeriod.DAYS30)
                 .withUnitId(2L)
                 .withSort(List.of(SortTerm.desc(SaleSort.TOTAL)))
                 .withSize(100))
@@ -308,7 +318,8 @@ public class SupplierSaleActionsTest {
             }
         }
 
-        var cancelled = actions.run(new SaleQuery().withPeriod(SalePeriod.MONTHS6)
+        var cancelled = actions.run(new SaleQuery()
+                .withPeriod(SalePeriod.MONTHS6)
                 .withStatus(SaleStatus.CANCELLED)
                 .withSize(10))
                 .page();
@@ -319,7 +330,8 @@ public class SupplierSaleActionsTest {
         assertEquals("no paid ones' sum", 0, cancelled.sum()
                 .intValue());
 
-        var pix = actions.run(new SaleQuery().withPeriod(SalePeriod.DAYS7)
+        var pix = actions.run(new SaleQuery()
+                .withPeriod(SalePeriod.DAYS7)
                 .withMethod(PaymentMethod.PIX)
                 .withSize(100))
                 .page();
@@ -328,7 +340,8 @@ public class SupplierSaleActionsTest {
                 .allMatch(sale -> sale.methods()
                         .contains(PaymentMethod.PIX)));
 
-        var export = actions.run(new SaleExport().withPeriod(SalePeriod.DAYS30)
+        var export = actions.run(new SaleExport()
+                .withPeriod(SalePeriod.DAYS30)
                 .withUnitId(2L)
                 .withSort(List.of(SortTerm.desc(SaleSort.TOTAL))))
                 .rows();
@@ -342,7 +355,8 @@ public class SupplierSaleActionsTest {
 
         var bruno = as("bruno");
         assertFails(SaleStructs.Error.UNIT_NOT_YOURS, () -> bruno.run(new SaleQuery().withUnitId(2L)));
-        var brunos = bruno.run(new SaleQuery().withPeriod(SalePeriod.DAYS7)
+        var brunos = bruno.run(new SaleQuery()
+                .withPeriod(SalePeriod.DAYS7)
                 .withSize(100))
                 .page();
         assertTrue(brunos.items()
@@ -353,7 +367,8 @@ public class SupplierSaleActionsTest {
     @Test
     public void aSale_showsItsItems_andAPaidOne_isRefundedByAManagerAlone() {
         var actions = as("ana");
-        var onAccount = actions.run(new SaleQuery().withUnitId(3L)
+        var onAccount = actions.run(new SaleQuery()
+                .withUnitId(3L)
                 .withPeriod(SalePeriod.MONTHS6)
                 .withMethod(PaymentMethod.ON_ACCOUNT)
                 .withStatus(SaleStatus.PAID)
@@ -385,8 +400,9 @@ public class SupplierSaleActionsTest {
         assertTrue(receipt.contains("Patas &amp; Cia"));
         assertTrue(receipt.contains(onAccount.sellerName()));
 
-        assertFails(SaleStructs.Error.CANCEL_MANAGER_ONLY, () -> as("elisa").run(new SaleUpdate().withSaleId(onAccount
-                .id())
+        assertFails(SaleStructs.Error.CANCEL_MANAGER_ONLY, () -> as("elisa").run(new SaleUpdate()
+                .withSaleId(onAccount
+                        .id())
                 .withChanges(new SaleChanges(SaleStatus.CANCELLED, null, null))));
 
         Map<Long, Integer> before = new HashMap<>();
@@ -406,7 +422,8 @@ public class SupplierSaleActionsTest {
         var balance = customers.fetchById(onAccount.customerId(), null)
                 .balance();
 
-        var refunded = as("ana").run(new SaleUpdate().withSaleId(onAccount.id())
+        var refunded = as("ana").run(new SaleUpdate()
+                .withSaleId(onAccount.id())
                 .withChanges(new SaleChanges(SaleStatus.CANCELLED, null, null)))
                 .sale();
         assertEquals(SaleStatus.CANCELLED, refunded.sale()
@@ -418,9 +435,11 @@ public class SupplierSaleActionsTest {
                 .balance()
                 .intValue());
         assertFails(SaleStructs.Error.ALREADY_CANCELLED, () -> this.app.actions()
-                .run(new SaleUpdate().withSaleId(onAccount.id())
+                .run(new SaleUpdate()
+                        .withSaleId(onAccount.id())
                         .withChanges(new SaleChanges(SaleStatus.CANCELLED, null, null))));
-        assertFails(Api.Error.FORBIDDEN, () -> as("carla").run(new SaleUpdate().withSaleId(onAccount.id())
+        assertFails(Api.Error.FORBIDDEN, () -> as("carla").run(new SaleUpdate()
+                .withSaleId(onAccount.id())
                 .withChanges(new SaleChanges(SaleStatus.CANCELLED, null, null))));
     }
 

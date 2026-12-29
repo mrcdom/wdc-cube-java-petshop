@@ -32,11 +32,14 @@ public final class ServicePriceUpdateImpl implements ApiImpl<ServicePriceUpdate,
                 .services() == null ? List.<ServiceStructs.ServicePrices>of()
                         : action.table()
                                 .services();
-        var projection = new Service().withId(PV.i64)
-                .withPrices(PV.singletonList(new ServicePrice().withSize(AnimalSize.M)
+        var projection = new Service()
+                .withId(PV.i64)
+                .withPrices(PV.singletonList(new ServicePrice()
+                        .withSize(AnimalSize.M)
                         .withCents(PV.i32), null));
         // the minutes are written only for a line that gives them
-        var withMinutes = new Service().withId(PV.i64)
+        var withMinutes = new Service()
+                .withId(PV.i64)
                 .withPrices(projection.prices())
                 .withMinutes(PV.i32);
         record Change(Service before, Service after, Service projection) {
@@ -52,7 +55,8 @@ public final class ServicePriceUpdateImpl implements ApiImpl<ServicePriceUpdate,
             if (was == null) {
                 throw new ApiException(ServiceStructs.Error.SERVICE_NOT_FOUND);
             }
-            var after = new Service().withId(was.id())
+            var after = new Service()
+                    .withId(was.id())
                     .withPrices(AuxServiceFieldsReader.pricesOf(entry.prices()));
             if (entry.minutes() != null) {
                 after.withMinutes(AuxServiceFieldsReader.minutesOf(entry.minutes()));

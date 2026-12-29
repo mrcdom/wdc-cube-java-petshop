@@ -21,7 +21,8 @@ public final class SupplierQueryImpl implements ApiImpl<SupplierQuery, SupplierP
     public SupplierPage run(SupplierQuery action, ApiContext context) {
         context.requireUser();
         var suppliers = Repos.of(context).suppliers();
-        var criteria = new SupplierCriteria().withSearch(action.search())
+        var criteria = new SupplierCriteria()
+                .withSearch(action.search())
                 .withOrderBy(orderOf(action.sort()));
         // past the last page, the last
         var asked = Objects.requireNonNullElse(action.page(), 0);

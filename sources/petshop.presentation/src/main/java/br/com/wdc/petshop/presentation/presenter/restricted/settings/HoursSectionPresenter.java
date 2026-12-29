@@ -129,7 +129,8 @@ final class HoursSectionPresenter extends SettingsSectionPresenter<HoursSectionS
         saving(true);
         try {
             saved = this.app.actions()
-                    .run(new UnitUpdate().withUnitId(unit.id())
+                    .run(new UnitUpdate()
+                            .withUnitId(unit.id())
                             .withFields(new UnitFields(unit.name(), unit.monthlyGoal(), hours, this.scope.holidays
                                     .get())))
                     .unit();

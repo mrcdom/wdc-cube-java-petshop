@@ -82,8 +82,7 @@ public final class UserCreate implements ApiAction<UserCreate.Outcome> {
 
         @Override
         protected UserCreate read(ActionRequest request) {
-            return new UserCreate()
-                    .withFields(request.body(this.fields));
+            return new UserCreate().withFields(request.body(this.fields));
         }
 
         @Override

@@ -31,7 +31,8 @@ public final class CashRegisterCreateImpl implements ApiImpl<CashRegisterCreate,
         }
         var registers = Repos.of(context).cashRegisters();
         var today = context.today();
-        if (registers.count(new CashRegisterCriteria().withUnitId(unitId)
+        if (registers.count(new CashRegisterCriteria()
+                .withUnitId(unitId)
                 .withDate(today)) > 0) {
             throw new ApiException(CashStructs.Error.ALREADY_OPEN);
         }
@@ -39,7 +40,8 @@ public final class CashRegisterCreateImpl implements ApiImpl<CashRegisterCreate,
         if (opening == null || opening < 0 || opening > MAX_AMOUNT) {
             throw new ApiException(CashStructs.Error.INVALID_AMOUNT);
         }
-        var register = new CashRegister().withUnit(new Unit().withId(unitId))
+        var register = new CashRegister()
+                .withUnit(new Unit().withId(unitId))
                 .withDate(today)
                 .withOpening(opening)
                 .withMovements(List.of());

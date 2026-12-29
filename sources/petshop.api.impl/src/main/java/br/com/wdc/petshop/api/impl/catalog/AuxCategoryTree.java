@@ -38,11 +38,13 @@ public final class AuxCategoryTree {
     /** Every category, with its attributes, relations and own products. */
     public static AuxCategoryTree read(Repos repos) {
         return new AuxCategoryTree(repos.categories()
-                .fetch(new CategoryCriteria().withProjection(new Category().withId(PV.i64)
+                .fetch(new CategoryCriteria().withProjection(new Category()
+                        .withId(PV.i64)
                         .withParent(new Category().withId(PV.i64))
                         .withName(PV.str)
                         .withAttributes(PV.singletonList(new CategoryAttribute().withName(PV.str), null))
-                        .withRelations(PV.singletonList(new CategoryRelation().withKind(CategoryRelationKind.IS_A)
+                        .withRelations(PV.singletonList(new CategoryRelation()
+                                .withKind(CategoryRelationKind.IS_A)
                                 .withTarget(new Category().withId(PV.i64)), null))
                         .withProductCount(PV.i32)), 0, 0));
     }

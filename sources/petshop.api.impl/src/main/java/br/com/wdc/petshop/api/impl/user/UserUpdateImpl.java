@@ -38,7 +38,8 @@ public final class UserUpdateImpl implements ApiImpl<UserUpdate, UserRow> {
         var password = AuxUserFieldsReader.password(fields);
         var projection = AuxUserRows.projection()
                 .withPassword(PV.str);
-        var changed = new User().withId(stored.id())
+        var changed = new User()
+                .withId(stored.id())
                 .withLogin(stored.login())
                 .withName(name)
                 .withProfile(profile)

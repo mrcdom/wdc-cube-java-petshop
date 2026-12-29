@@ -255,7 +255,8 @@ public class StockCountPresenter extends AbstractCubePresenter<PetshopApplicatio
         this.page = page;
         this.scope.loading.set(true);
         this.load.start(() -> new Loaded(mark, page, this.app.actions()
-                .run(new StockQuery().withUnitId(mark.unitId())
+                .run(new StockQuery()
+                        .withUnitId(mark.unitId())
                         .withCategoryId(mark.categoryId())
                         .withPage(page - 1)
                         .withSize(PAGE_SIZE))

@@ -79,8 +79,7 @@ public final class PetDelete implements ApiAction<PetDelete.Outcome> {
 
         @Override
         protected PetDelete read(ActionRequest request) {
-            return new PetDelete()
-                    .withPetId(request.get(this.petId));
+            return new PetDelete().withPetId(request.get(this.petId));
         }
 
         @Override

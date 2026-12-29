@@ -69,8 +69,7 @@ public final class ProductGet implements ApiAction<ProductGet.Outcome> {
 
         @Override
         protected ProductGet read(ActionRequest request) {
-            return new ProductGet()
-                    .withProductId(request.get(this.productId));
+            return new ProductGet().withProductId(request.get(this.productId));
         }
 
         @Override

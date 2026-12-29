@@ -169,7 +169,8 @@ public class CashClosingPresenter extends AbstractCubePresenter<PetshopApplicati
         s.error.set(null);
         try {
             this.app.actions()
-                    .run(new CashRegisterClose().withRegisterId(this.register.id())
+                    .run(new CashRegisterClose()
+                            .withRegisterId(this.register.id())
                             .withClosing(new Closing(s.counted.get(), s.force.get())));
         } catch (ApiException refused) {
             if (!ApiErrorMessages.isTheRequests(refused)) {

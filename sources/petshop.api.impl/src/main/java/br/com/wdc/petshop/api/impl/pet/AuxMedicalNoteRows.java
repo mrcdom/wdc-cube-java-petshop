@@ -24,13 +24,16 @@ final class AuxMedicalNoteRows {
 
     /** What a note's row reads: the note, its author's name, its attachments' records. */
     static MedicalNote projection() {
-        return new MedicalNote().withId(PV.i64)
+        return new MedicalNote()
+                .withId(PV.i64)
                 .withPet(new Pet().withId(PV.i64))
                 .withDate(LocalDateTime.MIN)
-                .withVet(new User().withId(PV.i64)
+                .withVet(new User()
+                        .withId(PV.i64)
                         .withName(PV.str))
                 .withHtml(PV.str)
-                .withAttachments(PV.singletonList(new MedicalNoteAttachment().withFile(new FileRecord().withId(PV.i64)
+                .withAttachments(PV.singletonList(new MedicalNoteAttachment().withFile(new FileRecord()
+                        .withId(PV.i64)
                         .withName(PV.str)
                         .withType(PV.str)
                         .withSize(PV.i32)), null));

@@ -116,7 +116,8 @@ public class CashWithdrawalPresenter extends AbstractCubePresenter<PetshopApplic
         s.error.set(null);
         try {
             this.app.actions()
-                    .run(new CashMovementCreate().withRegisterId(this.register.id())
+                    .run(new CashMovementCreate()
+                            .withRegisterId(this.register.id())
                             .withMovement(new NewMovement(s.kind.get(), amount, s.note.get()
                                     .trim())));
         } catch (ApiException refused) {

@@ -138,7 +138,8 @@ final class AuxPetFieldsReader {
             return null;
         }
         var breed = this.repos.breeds()
-                .fetchById(breedId, new Breed().withId(PV.i64)
+                .fetchById(breedId, new Breed()
+                        .withId(PV.i64)
                         .withSpecies(new Species().withId(PV.str)));
         if (breed == null || breed.species() == null || !speciesId.equals(breed.species()
                 .id())) {
@@ -165,7 +166,8 @@ final class AuxPetFieldsReader {
             if (date == null || grams == null || grams < 1 || grams > MAX_GRAMS) {
                 throw new ApiException(PetStructs.Error.INVALID_WEIGHT);
             }
-            weights.add(new PetWeight().withDate(date)
+            weights.add(new PetWeight()
+                    .withDate(date)
                     .withGrams(grams));
         }
         weights.sort(Comparator.comparing(PetWeight::date));
@@ -186,7 +188,8 @@ final class AuxPetFieldsReader {
         if (id == null) {
             return null;
         }
-        var parent = pets.fetchById(id, new Pet().withId(PV.i64)
+        var parent = pets.fetchById(id, new Pet()
+                .withId(PV.i64)
                 .withSpecies(new Species().withId(PV.str))
                 .withSex(PetSex.M));
         if (parent == null || id.equals(self) || parent.species() == null || !speciesId.equals(parent.species()

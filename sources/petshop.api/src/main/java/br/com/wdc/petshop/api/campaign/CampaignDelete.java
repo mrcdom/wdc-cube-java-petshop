@@ -76,8 +76,7 @@ public final class CampaignDelete implements ApiAction<CampaignDelete.Outcome> {
 
         @Override
         protected CampaignDelete read(ActionRequest request) {
-            return new CampaignDelete()
-                    .withCampaignId(request.get(this.campaignId));
+            return new CampaignDelete().withCampaignId(request.get(this.campaignId));
         }
 
         @Override

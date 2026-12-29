@@ -68,8 +68,7 @@ public final class SaleReceiptGet implements ApiAction<SaleReceiptGet.Outcome> {
 
         @Override
         protected SaleReceiptGet read(ActionRequest request) {
-            return new SaleReceiptGet()
-                    .withSaleId(request.get(this.saleId));
+            return new SaleReceiptGet().withSaleId(request.get(this.saleId));
         }
 
         @Override

@@ -24,7 +24,8 @@ public final class SpeciesQueryImpl implements ApiImpl<SpeciesQuery, List<Specie
         var collator = Collation.of(context.language());
         return repos.species()
                 // each species' breeds and pets counted in the same query
-                .fetch(new SpeciesCriteria().withProjection(new Species().withId(PV.str)
+                .fetch(new SpeciesCriteria().withProjection(new Species()
+                        .withId(PV.str)
                         .withName(PV.str)
                         .withBreedCount(PV.i32)
                         .withPetCount(PV.i32)), 0, 100)

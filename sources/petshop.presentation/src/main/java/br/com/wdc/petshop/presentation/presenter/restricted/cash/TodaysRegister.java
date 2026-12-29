@@ -14,7 +14,8 @@ public final class TodaysRegister {
     /** The unit's open register of today; {@code null} for none. Off the turn. */
     public static CashSummary of(PetshopApplication app, Long unitId) {
         return app.actions()
-                .run(new CashRegisterQuery().withUnitId(unitId)
+                .run(new CashRegisterQuery()
+                        .withUnitId(unitId)
                         .withDate(app.today()
                                 .toString()))
                 .registers()

@@ -82,8 +82,7 @@ public final class ServiceCreate implements ApiAction<ServiceCreate.Outcome> {
 
         @Override
         protected ServiceCreate read(ActionRequest request) {
-            return new ServiceCreate()
-                    .withFields(request.body(this.fields));
+            return new ServiceCreate().withFields(request.body(this.fields));
         }
 
         @Override

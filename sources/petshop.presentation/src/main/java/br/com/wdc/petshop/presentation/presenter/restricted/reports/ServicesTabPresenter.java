@@ -32,10 +32,12 @@ class ServicesTabPresenter extends ReportTabPresenter<ServicesReportScope, Servi
             var actions = this.app.actions();
             var period = context.period()
                     .report();
-            return new Loaded(actions.run(new TreeReportGet().withName(ReportTree.SERVICE_REVENUE)
+            return new Loaded(actions.run(new TreeReportGet()
+                    .withName(ReportTree.SERVICE_REVENUE)
                     .withUnitId(context.unitId())
                     .withPeriod(period))
-                    .tree(), actions.run(new VisitWeeksGet().withUnitId(context.unitId())
+                    .tree(), actions.run(new VisitWeeksGet()
+                            .withUnitId(context.unitId())
                             .withPeriod(period))
                             .weeks());
         };

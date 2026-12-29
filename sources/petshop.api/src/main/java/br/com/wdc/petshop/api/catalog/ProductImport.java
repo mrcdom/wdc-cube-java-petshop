@@ -146,8 +146,7 @@ public final class ProductImport
 
         @Override
         protected ProductImport read(ActionRequest request) {
-            return new ProductImport()
-                    .withFile(request.body(this.file));
+            return new ProductImport().withFile(request.body(this.file));
         }
 
         @Override

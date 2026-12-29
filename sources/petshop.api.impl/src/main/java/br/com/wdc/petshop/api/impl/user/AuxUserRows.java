@@ -20,7 +20,8 @@ final class AuxUserRows {
 
     /** A user with their units. */
     static User projection() {
-        return new User().withId(PV.i64)
+        return new User()
+                .withId(PV.i64)
                 .withLogin(PV.str)
                 .withName(PV.str)
                 .withProfile(Profile.MANAGER)

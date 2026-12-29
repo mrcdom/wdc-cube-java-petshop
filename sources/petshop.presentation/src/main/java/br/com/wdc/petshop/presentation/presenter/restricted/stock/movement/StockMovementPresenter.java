@@ -197,7 +197,8 @@ public class StockMovementPresenter extends AbstractCubePresenter<PetshopApplica
                 .run(new ProductGet().withProductId(mark.productId()))
                 .product(),
                 this.app.actions()
-                        .run(new StockMovementQuery().withUnitId(mark.unitId())
+                        .run(new StockMovementQuery()
+                                .withUnitId(mark.unitId())
                                 .withProductId(mark.productId()))
                         .movements()));
     }

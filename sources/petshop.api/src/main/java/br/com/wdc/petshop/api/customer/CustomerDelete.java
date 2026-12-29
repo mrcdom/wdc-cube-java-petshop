@@ -79,8 +79,7 @@ public final class CustomerDelete implements ApiAction<CustomerDelete.Outcome> {
 
         @Override
         protected CustomerDelete read(ActionRequest request) {
-            return new CustomerDelete()
-                    .withCustomerId(request.get(this.customerId));
+            return new CustomerDelete().withCustomerId(request.get(this.customerId));
         }
 
         @Override

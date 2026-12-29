@@ -130,7 +130,8 @@ public class ScheduleVisitPresenter extends AbstractCubePresenter<PetshopApplica
         }
         try {
             show(this.app.actions()
-                    .run(new VisitEventCreate().withVisitId(id)
+                    .run(new VisitEventCreate()
+                            .withVisitId(id)
                             .withEvent(new VisitEventFields(status, "")))
                     .visit());
             s.failure.set(null);
@@ -155,7 +156,8 @@ public class ScheduleVisitPresenter extends AbstractCubePresenter<PetshopApplica
         }
         try {
             var row = this.app.actions()
-                    .run(new VisitUpdate().withVisitId(id)
+                    .run(new VisitUpdate()
+                            .withVisitId(id)
                             .withChanges(new VisitChanges(null, null, List.of(), draft)))
                     .visit();
             s.notesDraft.set(row.notes());

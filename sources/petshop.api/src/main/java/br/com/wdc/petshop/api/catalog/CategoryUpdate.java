@@ -102,8 +102,7 @@ public final class CategoryUpdate implements ApiAction<CategoryUpdate.Outcome> {
 
         @Override
         protected CategoryUpdate read(ActionRequest request) {
-            return new CategoryUpdate()
-                    .withModel(request.body(this.model));
+            return new CategoryUpdate().withModel(request.body(this.model));
         }
 
         @Override

@@ -32,16 +32,19 @@ public final class AuxPetRemoval {
     public void remove(long petId) {
         this.vaccines.delete(new VaccineCriteria().withPetId(petId));
         this.notes.delete(new MedicalNoteCriteria().withPetId(petId));
-        var parents = new Pet().withFather(new Pet().withId(PV.i64))
+        var parents = new Pet()
+                .withFather(new Pet().withId(PV.i64))
                 .withMother(new Pet().withId(PV.i64));
-        var offspring = new PetCriteria().withAnyOf(new PetCriteria().withFatherId(petId), new PetCriteria()
-                .withMotherId(petId))
-                .withProjection(new Pet().withId(PV.i64)
+        var offspring = new PetCriteria()
+                .withAnyOf(new PetCriteria().withFatherId(petId), new PetCriteria().withMotherId(petId))
+                .withProjection(new Pet()
+                        .withId(PV.i64)
                         .withFather(new Pet().withId(PV.i64))
                         .withMother(new Pet().withId(PV.i64)));
         var children = this.pets.fetch(offspring);
         for (var child : children) {
-            var unlinked = new Pet().withId(child.id())
+            var unlinked = new Pet()
+                    .withId(child.id())
                     .withFather(isParent(child.father(), petId) ? null : child.father())
                     .withMother(isParent(child.mother(), petId) ? null : child.mother());
             this.pets.update(unlinked, child, parents);

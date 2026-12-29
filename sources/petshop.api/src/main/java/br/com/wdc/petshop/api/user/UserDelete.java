@@ -77,8 +77,7 @@ public final class UserDelete implements ApiAction<UserDelete.Outcome> {
 
         @Override
         protected UserDelete read(ActionRequest request) {
-            return new UserDelete()
-                    .withUserId(request.get(this.userId));
+            return new UserDelete().withUserId(request.get(this.userId));
         }
 
         @Override

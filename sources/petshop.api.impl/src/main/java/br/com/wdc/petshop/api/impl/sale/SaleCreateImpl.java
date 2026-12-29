@@ -33,7 +33,8 @@ public final class SaleCreateImpl implements ApiImpl<SaleCreate, SaleDetail> {
         }
         var customerId = new AuxSaleFieldsReader(repos).customerOf(fields.customerId());
         var sales = repos.sales();
-        var sale = new Sale().withUnit(new Unit().withId(unitId))
+        var sale = new Sale()
+                .withUnit(new Unit().withId(unitId))
                 .withSeller(new User().withId(user.userId()))
                 .withCustomer(customerId == null ? null : new Customer().withId(customerId))
                 .withStatus(SaleStatus.DRAFT)

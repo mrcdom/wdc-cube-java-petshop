@@ -184,7 +184,8 @@ public class DashboardPresenter extends AbstractCubePresenter<PetshopApplication
         var askedUnit = this.unitId;
         var askedPeriod = this.period;
         this.load.start(() -> new Loaded(signature, this.app.actions()
-                .run(new DashboardGet().withUnitId(askedUnit)
+                .run(new DashboardGet()
+                        .withUnitId(askedUnit)
                         .withPeriod(askedPeriod.report()))
                 .dashboard()));
     }

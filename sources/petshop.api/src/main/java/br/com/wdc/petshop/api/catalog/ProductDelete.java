@@ -92,8 +92,7 @@ public final class ProductDelete implements ApiAction<ProductDelete.Outcome> {
 
         @Override
         protected ProductDelete read(ActionRequest request) {
-            return new ProductDelete()
-                    .withProductId(request.get(this.productId));
+            return new ProductDelete().withProductId(request.get(this.productId));
         }
 
         @Override

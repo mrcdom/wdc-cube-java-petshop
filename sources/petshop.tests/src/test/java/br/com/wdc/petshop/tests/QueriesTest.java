@@ -118,7 +118,8 @@ public class QueriesTest {
     @Test
     public void theWritesOfManyLines() {
         var ana = as("ana");
-        var stocked = ana.run(new ProductQuery().withUnitId(UNIT)
+        var stocked = ana.run(new ProductQuery()
+                .withUnitId(UNIT)
                 .withActive(true)
                 .withSize(30))
                 .page()
@@ -141,25 +142,29 @@ public class QueriesTest {
                 .stream()
                 .map(row -> new SaleItemInput(SaleItemKind.PRODUCT, row.id(), 1, null, null))
                 .toList();
-        var total = atMost("sale of 5 items", 7, () -> ana.run(new SaleUpdate().withSaleId(sale.id())
+        var total = atMost("sale of 5 items", 7, () -> ana.run(new SaleUpdate()
+                .withSaleId(sale.id())
                 .withChanges(new SaleChanges(null, items, null)))
                 .sale())
                 .sale()
                 .total();
-        if (ana.run(new CashRegisterQuery().withUnitId(UNIT)
+        if (ana.run(new CashRegisterQuery()
+                .withUnitId(UNIT)
                 .withDate(java.time.LocalDate.now()
                         .toString()))
                 .registers()
                 .isEmpty()) {
             ana.run(new CashRegisterCreate().withRegister(new NewRegister(UNIT, 10_000)));
         }
-        atMost("payment of 5 items", 33, () -> ana.run(new PaymentAuthorize().withSaleId(sale.id())
+        atMost("payment of 5 items", 33, () -> ana.run(new PaymentAuthorize()
+                .withSaleId(sale.id())
                 .withPayments(new Payments(List.of(new Payment(PaymentMethod.PIX, total, 1)))))
                 .sale());
 
         var supplierId = stocked.get(0)
                 .supplierId();
-        var ofSupplier = ana.run(new ProductQuery().withSupplierId(supplierId)
+        var ofSupplier = ana.run(new ProductQuery()
+                .withSupplierId(supplierId)
                 .withActive(true)
                 .withSize(5))
                 .page()

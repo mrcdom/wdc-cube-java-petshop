@@ -96,8 +96,7 @@ public final class CashRegisterCreate implements ApiAction<CashRegisterCreate.Ou
 
         @Override
         protected CashRegisterCreate read(ActionRequest request) {
-            return new CashRegisterCreate()
-                    .withRegister(request.body(this.register));
+            return new CashRegisterCreate().withRegister(request.body(this.register));
         }
 
         @Override

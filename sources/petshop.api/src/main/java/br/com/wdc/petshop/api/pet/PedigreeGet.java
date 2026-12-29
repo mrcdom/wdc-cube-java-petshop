@@ -137,8 +137,7 @@ public final class PedigreeGet implements ApiAction<PedigreeGet.Outcome> {
 
         @Override
         protected PedigreeGet read(ActionRequest request) {
-            return new PedigreeGet()
-                    .withPetId(request.get(this.petId));
+            return new PedigreeGet().withPetId(request.get(this.petId));
         }
 
         @Override

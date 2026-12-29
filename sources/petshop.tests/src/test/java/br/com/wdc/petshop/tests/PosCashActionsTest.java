@@ -116,7 +116,8 @@ public class PosCashActionsTest {
 
     /** An active product the unit has at least {@code least} of, priced with cents to spare for a discount. */
     private static ProductRow productWithStock(ActionRunner actions, long unitId, int least) {
-        return actions.run(new ProductQuery().withUnitId(unitId)
+        return actions.run(new ProductQuery()
+                .withUnitId(unitId)
                 .withActive(true)
                 .withSize(100))
                 .page()
@@ -133,13 +134,15 @@ public class PosCashActionsTest {
     }
 
     private static SaleDetail items(ActionRunner actions, long saleId, SaleItemInput... items) {
-        return actions.run(new SaleUpdate().withSaleId(saleId)
+        return actions.run(new SaleUpdate()
+                .withSaleId(saleId)
                 .withChanges(new SaleChanges(null, List.of(items), null)))
                 .sale();
     }
 
     private static SaleDetail pay(ActionRunner actions, long saleId, Payment... payments) {
-        return actions.run(new PaymentAuthorize().withSaleId(saleId)
+        return actions.run(new PaymentAuthorize()
+                .withSaleId(saleId)
                 .withPayments(new Payments(List.of(payments))))
                 .sale();
     }
@@ -198,7 +201,8 @@ public class PosCashActionsTest {
                 .intValue());
 
         // the seed opens today's register when the unit opened already: a sale needs it open
-        var today = actions.run(new CashRegisterQuery().withUnitId(UNIT)
+        var today = actions.run(new CashRegisterQuery()
+                .withUnitId(UNIT)
                 .withDate(java.time.LocalDate.now()
                         .toString()))
                 .registers();
@@ -244,12 +248,15 @@ public class PosCashActionsTest {
         var movements = register.movements()
                 .size();
 
-        assertFails(CashStructs.Error.WITHDRAWAL_TOO_HIGH, () -> cashier.run(new CashMovementCreate().withRegisterId(
-                registerId)
+        assertFails(CashStructs.Error.WITHDRAWAL_TOO_HIGH, () -> cashier.run(new CashMovementCreate()
+                .withRegisterId(
+                        registerId)
                 .withMovement(new NewMovement(CashMovementKind.WITHDRAWAL, expected + 1, null))));
-        cashier.run(new CashMovementCreate().withRegisterId(registerId)
+        cashier.run(new CashMovementCreate()
+                .withRegisterId(registerId)
                 .withMovement(new NewMovement(CashMovementKind.TOP_UP, 5_000, "  troco extra ")));
-        register = cashier.run(new CashMovementCreate().withRegisterId(registerId)
+        register = cashier.run(new CashMovementCreate()
+                .withRegisterId(registerId)
                 .withMovement(new NewMovement(CashMovementKind.WITHDRAWAL, 3_000, null)))
                 .register();
         assertEquals(expected + 5_000 - 3_000, register.expected()
@@ -265,25 +272,29 @@ public class PosCashActionsTest {
 
         // a draft left on the day: the closing asks to be forced
         var left = draft(cashier, UNIT, null);
-        var close = new CashRegisterClose().withRegisterId(registerId)
+        var close = new CashRegisterClose()
+                .withRegisterId(registerId)
                 .withClosing(new Closing(1_000, null));
         var failure = assertThrows(ApiException.class, () -> cashier.run(close));
         assertEquals(CashStructs.Error.DRAFT_SALES.code(), failure.code());
         assertEquals("1", failure.params()
                 .get("count"));
         var counted = expected + 5_000 - 3_000 - 250;
-        var closed = cashier.run(new CashRegisterClose().withRegisterId(registerId)
+        var closed = cashier.run(new CashRegisterClose()
+                .withRegisterId(registerId)
                 .withClosing(new Closing(counted, true)))
                 .register();
         assertEquals(counted, closed.closing()
                 .intValue());
         assertEquals(-250, closed.difference()
                 .intValue());
-        assertFails(CashStructs.Error.ALREADY_CLOSED, () -> cashier.run(new CashMovementCreate().withRegisterId(
-                registerId)
+        assertFails(CashStructs.Error.ALREADY_CLOSED, () -> cashier.run(new CashMovementCreate()
+                .withRegisterId(
+                        registerId)
                 .withMovement(new NewMovement(CashMovementKind.TOP_UP, 100, null))));
-        cashier.run(new SaleUpdate().withSaleId(left.sale()
-                .id())
+        cashier.run(new SaleUpdate()
+                .withSaleId(left.sale()
+                        .id())
                 .withChanges(new SaleChanges(SaleStatus.CANCELLED, null, null)));
     }
 
@@ -350,19 +361,22 @@ public class PosCashActionsTest {
                 .get(0)
                 .price()
                 .intValue());
-        sale = ana.run(new SaleUpdate().withSaleId(saleId)
+        sale = ana.run(new SaleUpdate()
+                .withSaleId(saleId)
                 .withChanges(new SaleChanges(null, null, new CustomerChoice(customerId))))
                 .sale();
         assertEquals(customerId, sale.sale()
                 .customerId());
-        sale = ana.run(new SaleUpdate().withSaleId(saleId)
+        sale = ana.run(new SaleUpdate()
+                .withSaleId(saleId)
                 .withChanges(new SaleChanges(null, null, new CustomerChoice(null))))
                 .sale();
         assertNull(sale.sale()
                 .customerId());
 
         // the register, for the payments
-        if (ana.run(new CashRegisterQuery().withUnitId(OTHER)
+        if (ana.run(new CashRegisterQuery()
+                .withUnitId(OTHER)
                 .withDate(java.time.LocalDate.now()
                         .toString()))
                 .registers()
@@ -401,7 +415,8 @@ public class PosCashActionsTest {
 
         // store credit: the customer's balance owes it
         items(ana, saleId, new SaleItemInput(SaleItemKind.PRODUCT, product.id(), 1, null, null));
-        ana.run(new SaleUpdate().withSaleId(saleId)
+        ana.run(new SaleUpdate()
+                .withSaleId(saleId)
                 .withChanges(new SaleChanges(null, null, new CustomerChoice(customerId))));
         var balance = CustomerRepository.BEAN.get()
                 .fetchById(customerId, null)
@@ -422,7 +437,8 @@ public class PosCashActionsTest {
     @Test
     public void aCardPayment_reportsTheIssuersWait_inTheProcess_andOverRest() {
         var ana = as("ana");
-        if (ana.run(new CashRegisterQuery().withUnitId(OTHER)
+        if (ana.run(new CashRegisterQuery()
+                .withUnitId(OTHER)
                 .withDate(java.time.LocalDate.now()
                         .toString()))
                 .registers()
@@ -439,8 +455,9 @@ public class PosCashActionsTest {
                     .id(), new SaleItemInput(SaleItemKind.PRODUCT, product.id(), 1, discount, null)).sale()
                             .total();
             var reports = new ArrayList<Integer>();
-            var paid = ana.run(new PaymentAuthorize().withSaleId(local.sale()
-                    .id())
+            var paid = ana.run(new PaymentAuthorize()
+                    .withSaleId(local.sale()
+                            .id())
                     .withPayments(new Payments(List.of(new Payment(PaymentMethod.DEBIT, total, 1)))), report -> reports.add(report
                             .percent()));
             assertEquals(SaleStatus.PAID, paid.sale()
@@ -463,8 +480,9 @@ public class PosCashActionsTest {
                                 .total();
                 var followed = new ArrayList<Integer>();
                 var overRest = rest.actions()
-                        .run(new PaymentAuthorize().withSaleId(sale.sale()
-                                .id())
+                        .run(new PaymentAuthorize()
+                                .withSaleId(sale.sale()
+                                        .id())
                                 .withPayments(new Payments(List.of(new Payment(PaymentMethod.CREDIT, total, 2)))),
                                 report -> followed.add(report.percent()));
                 assertEquals(SaleStatus.PAID, overRest.sale()

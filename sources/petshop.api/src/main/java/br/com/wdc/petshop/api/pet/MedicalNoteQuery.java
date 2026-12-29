@@ -99,8 +99,7 @@ public final class MedicalNoteQuery implements ApiAction<MedicalNoteQuery.Outcom
 
         @Override
         protected MedicalNoteQuery read(ActionRequest request) {
-            return new MedicalNoteQuery()
-                    .withPetId(request.get(this.petId));
+            return new MedicalNoteQuery().withPetId(request.get(this.petId));
         }
 
         @Override

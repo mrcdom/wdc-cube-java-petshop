@@ -36,15 +36,19 @@ final class AuxProductRegistration {
     long insert(Product product) {
         this.products.insert(product.withSku(""));
         var id = product.id();
-        this.products.update(new Product().withId(id)
+        this.products.update(new Product()
+                .withId(id)
                 .withSku("PC-%05d".formatted(id)),
-                new Product().withId(id)
+                new Product()
+                        .withId(id)
                         .withSku(""),
-                new Product().withId(PV.i64)
+                new Product()
+                        .withId(PV.i64)
                         .withSku(PV.str));
         var everyUnit = new UnitCriteria().withProjection(new Unit().withId(PV.i64));
         for (var unit : this.units.fetch(everyUnit)) {
-            this.levels.insert(new StockLevel().withProduct(new Product().withId(id))
+            this.levels.insert(new StockLevel()
+                    .withProduct(new Product().withId(id))
                     .withUnit(new Unit().withId(unit.id()))
                     .withQuantity(0)
                     .withMinimum(NEW_MINIMUM)

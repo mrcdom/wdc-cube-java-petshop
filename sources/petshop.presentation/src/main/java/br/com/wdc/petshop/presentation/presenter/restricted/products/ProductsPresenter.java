@@ -86,7 +86,8 @@ public class ProductsPresenter extends AbstractCubePresenter<PetshopApplication,
                 .categories(),
                 actions.run(new TagQuery())
                         .tags(),
-                actions.run(new SupplierQuery().withSort(List.of(SortTerm.asc(SupplierSort.NAME)))
+                actions.run(new SupplierQuery()
+                        .withSort(List.of(SortTerm.asc(SupplierSort.NAME)))
                         .withSize(MAX_SUPPLIERS))
                         .page()
                         .items()

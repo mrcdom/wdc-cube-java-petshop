@@ -78,7 +78,8 @@ public final class PaymentAuthorizeImpl implements ApiImpl<PaymentAuthorize, Sal
                     sale.total(), context)));
         }
         var customers = repos.customers();
-        var balance = new Customer().withId(PV.i64)
+        var balance = new Customer()
+                .withId(PV.i64)
                 .withBalance(PV.i32);
         var customer = sale.customer() == null || sale.customer()
                 .id() == null ? null
@@ -120,10 +121,12 @@ public final class PaymentAuthorizeImpl implements ApiImpl<PaymentAuthorize, Sal
             }
         }
         if (onAccount > 0) {
-            customers.update(new Customer().withId(customer.id())
+            customers.update(new Customer()
+                    .withId(customer.id())
                     .withBalance(customer.balance() - onAccount), customer, balance);
         }
-        sales.update(new Sale().withId(sale.id())
+        sales.update(new Sale()
+                .withId(sale.id())
                 .withStatus(SaleStatus.PAID)
                 .withPayments(java.util.List.copyOf(payments))
                 .withCashRegister(new CashRegister().withId(registerId))
@@ -135,8 +138,10 @@ public final class PaymentAuthorizeImpl implements ApiImpl<PaymentAuthorize, Sal
 
     /** What a payment writes on the sale: its status, its payments, the register and the moment. */
     private static Sale paymentProjection() {
-        return new Sale().withStatus(SaleStatus.DRAFT)
-                .withPayments(PV.singletonList(new SalePayment().withMethod(PaymentMethod.CASH)
+        return new Sale()
+                .withStatus(SaleStatus.DRAFT)
+                .withPayments(PV.singletonList(new SalePayment()
+                        .withMethod(PaymentMethod.CASH)
                         .withAmount(PV.i32)
                         .withInstallments(PV.i32), null))
                 .withCashRegister(new CashRegister().withId(PV.i64))
@@ -176,7 +181,8 @@ public final class PaymentAuthorizeImpl implements ApiImpl<PaymentAuthorize, Sal
         if (installments > 1 && method != PaymentMethod.CREDIT) {
             throw new ApiException(SaleStructs.Error.INSTALLMENTS_CREDIT);
         }
-        return new SalePayment().withMethod(method)
+        return new SalePayment()
+                .withMethod(method)
                 .withAmount(amount)
                 .withInstallments(installments);
     }

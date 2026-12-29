@@ -92,7 +92,8 @@ public class TaxonomyRepositoryTest {
                 .name());
 
         // the dogs' mixed breeds: a group, and each breed of it, translated
-        var mixed = breeds(PT).fetch(new BreedCriteria().withSpeciesId("dog")
+        var mixed = breeds(PT).fetch(new BreedCriteria()
+                .withSpeciesId("dog")
                 .withGroup("Sem raça definida"));
         assertEquals(List.of("SRD pequeno", "SRD médio", "SRD grande"), mixed.stream()
                 .map(Breed::name)
@@ -120,8 +121,10 @@ public class TaxonomyRepositoryTest {
         assertNull("the species' name is not asked for by default", first.species()
                 .name());
 
-        var withSpecies = breeds(PT).fetchById(1L, new Breed().withId(PV.i64)
-                .withSpecies(new Species().withId(PV.str)
+        var withSpecies = breeds(PT).fetchById(1L, new Breed()
+                .withId(PV.i64)
+                .withSpecies(new Species()
+                        .withId(PV.str)
                         .withName(PV.str)));
         assertEquals("the child reads in the parent's language", "Cão", withSpecies.species()
                 .name());
@@ -129,8 +132,10 @@ public class TaxonomyRepositoryTest {
 
     @Test
     public void aSpecies_bringsItsBreedsByKey_whenAskedFor() {
-        var fish = species(IT).fetchById("fish", new Species().withId(PV.str)
-                .withBreeds(PV.singletonList(new Breed().withId(PV.i64)
+        var fish = species(IT).fetchById("fish", new Species()
+                .withId(PV.str)
+                .withBreeds(PV.singletonList(new Breed()
+                        .withId(PV.i64)
                         .withName(PV.str), new BreedCriteria())));
         assertFalse(fish.breeds()
                 .isEmpty());
@@ -148,7 +153,8 @@ public class TaxonomyRepositoryTest {
     @Test
     public void aNewRecord_writesTheLanguagesColumn_andTheDefault() {
         rolledBack(_ -> {
-            assertTrue(species(PT).insert(new Species().withId("ferret")
+            assertTrue(species(PT).insert(new Species()
+                    .withId("ferret")
                     .withName("Furão")));
             assertEquals("Furão", species(PT).fetchById("ferret", null)
                     .name());
@@ -164,7 +170,8 @@ public class TaxonomyRepositoryTest {
     public void anUpdate_writesTheLanguagesColumnOnly() {
         rolledBack(_ -> {
             var dog = species(IT).fetchById("dog", null);
-            assertTrue(species(IT).update(new Species().withId("dog")
+            assertTrue(species(IT).update(new Species()
+                    .withId("dog")
                     .withName("Cagnolino"), dog));
             assertEquals("Cagnolino", species(IT).fetchById("dog", null)
                     .name());
@@ -172,8 +179,10 @@ public class TaxonomyRepositoryTest {
                     .name());
             assertEquals("Cão", species(PT).fetchById("dog", null)
                     .name());
-            assertFalse("the same name again is no change", species(IT).update(new Species().withId("dog")
-                    .withName("Cagnolino"), new Species().withId("dog")
+            assertFalse("the same name again is no change", species(IT).update(new Species()
+                    .withId("dog")
+                    .withName("Cagnolino"), new Species()
+                            .withId("dog")
                             .withName("Cagnolino")));
         });
     }
@@ -181,7 +190,8 @@ public class TaxonomyRepositoryTest {
     @Test
     public void aNewBreed_takesTheNextKey() {
         rolledBack(_ -> {
-            var breed = new Breed().withSpecies(new Species().withId("cat"))
+            var breed = new Breed()
+                    .withSpecies(new Species().withId("cat"))
                     .withGroup("Doméstico")
                     .withName("Gato do mato")
                     .withSize(AnimalSize.M);
@@ -203,7 +213,8 @@ public class TaxonomyRepositoryTest {
         var ofDogs = new BreedCriteria().withSpeciesId("dog");
         assertThrows(InvalidRequestException.class, () -> breeds.delete(ofDogs));
         rolledBack(_ -> {
-            var unused = new Breed().withSpecies(new Species().withId("fish"))
+            var unused = new Breed()
+                    .withSpecies(new Species().withId("fish"))
                     .withGroup("Other")
                     .withName("Betta")
                     .withSize(AnimalSize.S);

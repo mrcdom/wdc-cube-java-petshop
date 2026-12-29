@@ -60,7 +60,8 @@ public final class MedicalNoteCreateImpl implements ApiImpl<MedicalNoteCreate, M
                     files))));
         }
         var notes = repos.medicalNotes();
-        var written = new MedicalNote().withPet(new Pet().withId(petId))
+        var written = new MedicalNote()
+                .withPet(new Pet().withId(petId))
                 .withDate(LocalDateTime.now(context.clock())
                         .truncatedTo(ChronoUnit.SECONDS))
                 .withVet(new User().withId(user.userId()))

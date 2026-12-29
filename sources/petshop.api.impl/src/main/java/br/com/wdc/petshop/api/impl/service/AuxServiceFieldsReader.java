@@ -70,7 +70,8 @@ final class AuxServiceFieldsReader {
             if (price == null || price.cents() == null || price.cents() < 0 || price.cents() > MAX_PRICE) {
                 throw new ApiException(ServiceStructs.Error.INVALID_PRICES);
             }
-            out.add(new ServicePrice().withSize(size)
+            out.add(new ServicePrice()
+                    .withSize(size)
                     .withCents(price.cents()));
         }
         return List.copyOf(out);

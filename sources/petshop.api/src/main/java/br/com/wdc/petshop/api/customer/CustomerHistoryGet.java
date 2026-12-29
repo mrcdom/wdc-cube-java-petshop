@@ -143,8 +143,7 @@ public final class CustomerHistoryGet implements ApiAction<CustomerHistoryGet.Ou
 
         @Override
         protected CustomerHistoryGet read(ActionRequest request) {
-            return new CustomerHistoryGet()
-                    .withCustomerId(request.get(this.customerId));
+            return new CustomerHistoryGet().withCustomerId(request.get(this.customerId));
         }
 
         @Override

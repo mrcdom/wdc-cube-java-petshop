@@ -48,7 +48,8 @@ final class AuxProductFilters {
             throw new ApiException(CatalogStructs.Error.PRICE_RANGE);
         }
         var stock = filters.stock();
-        var criteria = new ProductCriteria().withSearch(blankless(filters.search()))
+        var criteria = new ProductCriteria()
+                .withSearch(blankless(filters.search()))
                 .withSupplierId(filters.supplierId())
                 .withActive(filters.active())
                 .withName(blankless(filters.name()))

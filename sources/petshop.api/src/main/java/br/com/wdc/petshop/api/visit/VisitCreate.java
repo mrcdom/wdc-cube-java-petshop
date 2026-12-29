@@ -93,8 +93,7 @@ public final class VisitCreate implements ApiAction<VisitCreate.Outcome> {
 
         @Override
         protected VisitCreate read(ActionRequest request) {
-            return new VisitCreate()
-                    .withVisit(request.body(this.visit));
+            return new VisitCreate().withVisit(request.body(this.visit));
         }
 
         @Override

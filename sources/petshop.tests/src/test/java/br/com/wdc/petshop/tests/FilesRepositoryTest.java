@@ -61,7 +61,8 @@ public class FilesRepositoryTest {
 
     /** A file record and its content, as an upload stores them. */
     private static FileRecord stored(String name, byte[] data) {
-        var file = new FileRecord().withName(name)
+        var file = new FileRecord()
+                .withName(name)
                 .withType("image/png")
                 .withSize(data.length)
                 .withCreatedAt(LocalDateTime.of(2026, 1, 2, 10, 0))
@@ -96,10 +97,13 @@ public class FilesRepositoryTest {
             var pets = PetRepository.BEAN.get()
                     .with(en());
             var projection = pets.newProjection()
-                    .withMainPhoto(new FileRecord().withId(PV.i64)
+                    .withMainPhoto(new FileRecord()
+                            .withId(PV.i64)
                             .withName(PV.str))
-                    .withPhotos(PV.singletonList(new PetPhoto().withPosition(PV.i32)
-                            .withFile(new FileRecord().withId(PV.i64)
+                    .withPhotos(PV.singletonList(new PetPhoto()
+                            .withPosition(PV.i32)
+                            .withFile(new FileRecord()
+                                    .withId(PV.i64)
                                     .withName(PV.str)), null));
             var before = pets.fetchById(1L, projection);
             assertNull("the seed stores none", before.mainPhoto());
@@ -167,15 +171,18 @@ public class FilesRepositoryTest {
             var notes = MedicalNoteRepository.BEAN.get()
                     .with(en());
             var exam = stored("exam.pdf", new byte[] { 4, 5 });
-            var note = new MedicalNote().withPet(new Pet().withId(1L))
+            var note = new MedicalNote()
+                    .withPet(new Pet().withId(1L))
                     .withDate(LocalDateTime.of(2026, 1, 2, 11, 0))
                     .withVet(new User().withId(4L))
                     .withHtml("<p>Exam</p>")
                     .withAttachments(List.of(new MedicalNoteAttachment().withFile(exam)));
             assertTrue(notes.insert(note));
             var projection = notes.newProjection()
-                    .withAttachments(PV.singletonList(new MedicalNoteAttachment().withPosition(PV.i32)
-                            .withFile(new FileRecord().withId(PV.i64)
+                    .withAttachments(PV.singletonList(new MedicalNoteAttachment()
+                            .withPosition(PV.i32)
+                            .withFile(new FileRecord()
+                                    .withId(PV.i64)
                                     .withName(PV.str)), null));
             var read = notes.fetchById(note.id(), projection);
             assertEquals("exam.pdf", read.attachments()

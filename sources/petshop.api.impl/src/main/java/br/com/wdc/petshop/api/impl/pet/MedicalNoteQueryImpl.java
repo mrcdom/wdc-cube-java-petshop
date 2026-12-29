@@ -21,7 +21,8 @@ public final class MedicalNoteQueryImpl implements ApiImpl<MedicalNoteQuery, Lis
         var repos = Repos.of(context);
         var petId = new AuxPetLookup(repos).require(action.petId());
         return repos.medicalNotes()
-                .fetch(new MedicalNoteCriteria().withPetId(petId)
+                .fetch(new MedicalNoteCriteria()
+                        .withPetId(petId)
                         .withOrderBy(MedicalNoteCriteria.OrderBy.MOST_RECENT_FIRST)
                         .withProjection(AuxMedicalNoteRows.projection()), 0, MOST)
                 .stream()

@@ -52,7 +52,8 @@ class SalesTabPresenter extends ReportTabPresenter<SalesReportScope, SalesReport
     @Override
     protected ThrowingSupplier<SalesReport> fetch(TabContext context) {
         return () -> this.app.actions()
-                .run(new SalesReportGet().withUnitId(context.unitId())
+                .run(new SalesReportGet()
+                        .withUnitId(context.unitId())
                         .withPeriod(context.period().report()))
                 .report();
     }

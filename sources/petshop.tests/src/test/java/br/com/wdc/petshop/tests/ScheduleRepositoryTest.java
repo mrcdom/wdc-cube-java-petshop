@@ -93,7 +93,8 @@ public class ScheduleRepositoryTest {
     private static Unit hoursProjection() {
         return UnitRepository.BEAN.get()
                 .newProjection()
-                .withHours(PV.singletonList(new UnitHours().withWeekday(PV.i32)
+                .withHours(PV.singletonList(new UnitHours()
+                        .withWeekday(PV.i32)
                         .withOpensAt(LocalTime.MIN)
                         .withClosesAt(LocalTime.MIN), null))
                 .withHolidays(PV.singletonList(new UnitHoliday().withDay(LocalDate.MIN), null));
@@ -132,7 +133,8 @@ public class ScheduleRepositoryTest {
             var repo = UnitRepository.BEAN.get();
             var before = repo.fetchById(2L, hoursProjection());
             var shorter = repo.fetchById(2L, hoursProjection())
-                    .withHours(List.of(new UnitHours().withWeekday(1)
+                    .withHours(List.of(new UnitHours()
+                            .withWeekday(1)
                             .withOpensAt(LocalTime.of(9, 0))
                             .withClosesAt(LocalTime.of(17, 30))));
             assertTrue(repo.update(shorter, before, hoursProjection()));
@@ -174,10 +176,12 @@ public class ScheduleRepositoryTest {
         var booked = new ServiceCriteria().withServiceId(1L);
         assertThrows(InvalidRequestException.class, () -> services.delete(booked));
         rolledBack(_ -> {
-            var service = new Service().withCategory(ServiceCategory.BEAUTY_CARE)
+            var service = new Service()
+                    .withCategory(ServiceCategory.BEAUTY_CARE)
                     .withName("Perfume")
                     .withMinutes(10)
-                    .withPrices(List.of(new ServicePrice().withSize(AnimalSize.S)
+                    .withPrices(List.of(new ServicePrice()
+                            .withSize(AnimalSize.S)
                             .withCents(1000)));
             assertTrue(services(Language.PT_BR).insert(service));
             assertEquals("the category's color", ServiceCategory.BEAUTY_CARE.color(), services(Language.EN_US).fetchById(
@@ -193,15 +197,19 @@ public class ScheduleRepositoryTest {
     @Test
     public void aVisit_bringsItsServices_andItsTimeline_inTheLanguage() {
         var projection = visits(Language.PT_BR).newProjection()
-                .withServices(PV.singletonList(new VisitService().withPosition(PV.i32)
-                        .withService(new Service().withId(PV.i64)
+                .withServices(PV.singletonList(new VisitService()
+                        .withPosition(PV.i32)
+                        .withService(new Service()
+                                .withId(PV.i64)
                                 .withName(PV.str)), null))
-                .withEvents(PV.singletonList(new VisitEvent().withPosition(PV.i32)
+                .withEvents(PV.singletonList(new VisitEvent()
+                        .withPosition(PV.i32)
                         .withAt(LocalDateTime.MIN)
                         .withStatus(VisitStatus.SCHEDULED)
                         .withUser(new User().withId(PV.i64))
                         .withNote(PV.str), null));
-        var cancelled = visits(Language.PT_BR).fetch(new VisitCriteria().withStatus(VisitStatus.CANCELLED)
+        var cancelled = visits(Language.PT_BR).fetch(new VisitCriteria()
+                .withStatus(VisitStatus.CANCELLED)
                 .withProjection(projection), 0, 1)
                 .get(0);
         assertFalse(cancelled.services()
@@ -213,7 +221,8 @@ public class ScheduleRepositoryTest {
         assertEquals("Cancelado pelo tutor.", cancelled.events()
                 .get(1)
                 .note());
-        assertEquals("Cancelled by the owner.", visits(Language.EN_US).fetch(new VisitCriteria().withVisitId(cancelled.id())
+        assertEquals("Cancelled by the owner.", visits(Language.EN_US).fetch(new VisitCriteria()
+                .withVisitId(cancelled.id())
                 .withProjection(projection))
                 .get(0)
                 .events()
@@ -247,7 +256,8 @@ public class ScheduleRepositoryTest {
     public void aVisitsTimeline_growsByPosition() {
         rolledBack(_ -> {
             var repo = visits(Language.IT_IT);
-            var visit = new Visit().withUnit(new Unit().withId(1L))
+            var visit = new Visit()
+                    .withUnit(new Unit().withId(1L))
                     .withPet(new Pet().withId(1L))
                     .withProfessional(new User().withId(14L))
                     .withStart(today.atTime(10, 0))
@@ -255,14 +265,16 @@ public class ScheduleRepositoryTest {
                     .withStatus(VisitStatus.SCHEDULED)
                     .withNotes("")
                     .withServices(List.of(new VisitService().withService(new Service().withId(26L))))
-                    .withEvents(List.of(new VisitEvent().withAt(today.atTime(8, 0))
+                    .withEvents(List.of(new VisitEvent()
+                            .withAt(today.atTime(8, 0))
                             .withStatus(VisitStatus.SCHEDULED)
                             .withUser(new User().withId(2L))
                             .withNoteTexts(new TranslatedText("Moved by the clinic.", "Remarcada pela clínica.",
                                     "Spostata dalla clinica."))));
             assertTrue(repo.insert(visit));
             var projection = repo.newProjection()
-                    .withEvents(PV.singletonList(new VisitEvent().withAt(LocalDateTime.MIN)
+                    .withEvents(PV.singletonList(new VisitEvent()
+                            .withAt(LocalDateTime.MIN)
                             .withStatus(VisitStatus.SCHEDULED)
                             .withUser(new User().withId(PV.i64))
                             .withNote(PV.str), null));
@@ -280,7 +292,8 @@ public class ScheduleRepositoryTest {
                     .withStatus(VisitStatus.CONFIRMED)
                     .withEvents(List.of(read.events()
                             .get(0),
-                            new VisitEvent().withAt(today.atTime(9, 0))
+                            new VisitEvent()
+                                    .withAt(today.atTime(9, 0))
                                     .withStatus(VisitStatus.CONFIRMED)
                                     .withUser(new User().withId(2L))
                                     .withNote("Confermata")));
@@ -367,7 +380,8 @@ public class ScheduleRepositoryTest {
         rolledBack(_ -> {
             var customers = CustomerRepository.BEAN.get()
                     .with(in(Language.EN_US));
-            var customer = new Customer().withName("Antigo")
+            var customer = new Customer()
+                    .withName("Antigo")
                     .withCpf("52998224725")
                     .withEmail("antigo@petmail.example")
                     .withCep("01310100")
@@ -393,7 +407,8 @@ public class ScheduleRepositoryTest {
             PetRepository.BEAN.get()
                     .with(in(Language.EN_US))
                     .insert(pet);
-            visits(Language.EN_US).insert(new Visit().withUnit(new Unit().withId(1L))
+            visits(Language.EN_US).insert(new Visit()
+                    .withUnit(new Unit().withId(1L))
                     .withPet(pet)
                     .withProfessional(new User().withId(14L))
                     .withStart(today.minusDays(10)

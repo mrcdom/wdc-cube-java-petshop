@@ -82,8 +82,7 @@ public final class SupplierCreate implements ApiAction<SupplierCreate.Outcome> {
 
         @Override
         protected SupplierCreate read(ActionRequest request) {
-            return new SupplierCreate()
-                    .withFields(request.body(this.fields));
+            return new SupplierCreate().withFields(request.body(this.fields));
         }
 
         @Override

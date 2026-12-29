@@ -71,8 +71,7 @@ public final class PurchaseOrderQuery implements ApiAction<PurchaseOrderQuery.Ou
 
         @Override
         protected PurchaseOrderQuery read(ActionRequest request) {
-            return new PurchaseOrderQuery()
-                    .withSupplierId(request.get(this.supplierId));
+            return new PurchaseOrderQuery().withSupplierId(request.get(this.supplierId));
         }
 
         @Override

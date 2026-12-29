@@ -124,7 +124,8 @@ public class SupplierListPresenter extends AbstractCubePresenter<PetshopApplicat
         this.loadedFor = where;
         this.scope.loading.set(true);
         this.load.start(() -> new Loaded(where, this.app.actions()
-                .run(new SupplierQuery().withSearch(where.search())
+                .run(new SupplierQuery()
+                        .withSearch(where.search())
                         .withPage(where.page() - 1)
                         .withSize(PAGE_SIZE))
                 .page()));

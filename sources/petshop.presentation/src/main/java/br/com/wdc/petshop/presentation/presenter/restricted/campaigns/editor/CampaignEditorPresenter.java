@@ -280,7 +280,8 @@ public class CampaignEditorPresenter extends AbstractCubePresenter<PetshopApplic
                     .run(new CampaignCreate().withFields(fields))
                     .campaign()
                     : this.app.actions()
-                            .run(new CampaignUpdate().withCampaignId(id)
+                            .run(new CampaignUpdate()
+                                    .withCampaignId(id)
                                     .withFields(fields))
                             .campaign();
         } catch (ApiException refused) {

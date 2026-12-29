@@ -62,11 +62,13 @@ public final class PurchaseOrderUpdateImpl implements ApiImpl<PurchaseOrderUpdat
                         StockMovementKind.IN, item.quantity());
             }
         }
-        var saved = new PurchaseOrder().withId(current.id())
+        var saved = new PurchaseOrder()
+                .withId(current.id())
                 .withStatus(status)
                 .withItems(items.stream()
-                        .map(item -> new PurchaseOrderItem().withProduct(new Product().withId(item.product()
-                                .id()))
+                        .map(item -> new PurchaseOrderItem()
+                                .withProduct(new Product().withId(item.product()
+                                        .id()))
                                 .withQuantity(item.quantity())
                                 .withCost(item.cost()))
                         .toList());
@@ -76,9 +78,11 @@ public final class PurchaseOrderUpdateImpl implements ApiImpl<PurchaseOrderUpdat
 
     /** What an order's change writes: its status and its items. */
     private static PurchaseOrder changeProjection() {
-        return new PurchaseOrder().withId(PV.i64)
+        return new PurchaseOrder()
+                .withId(PV.i64)
                 .withStatus(PurchaseOrderStatus.DRAFT)
-                .withItems(PV.singletonList(new PurchaseOrderItem().withProduct(new Product().withId(PV.i64))
+                .withItems(PV.singletonList(new PurchaseOrderItem()
+                        .withProduct(new Product().withId(PV.i64))
                         .withQuantity(PV.i32)
                         .withCost(PV.i32), null));
     }

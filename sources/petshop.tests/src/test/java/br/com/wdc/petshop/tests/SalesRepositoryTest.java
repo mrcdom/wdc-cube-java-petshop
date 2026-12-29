@@ -92,17 +92,21 @@ public class SalesRepositoryTest {
     private static Sale withLines() {
         return sales(Language.PT_BR).newProjection()
                 .withItemCount(PV.i32)
-                .withItems(PV.singletonList(new SaleItem().withPosition(PV.i32)
+                .withItems(PV.singletonList(new SaleItem()
+                        .withPosition(PV.i32)
                         .withKind(SaleItemKind.PRODUCT)
                         .withRefId(PV.i64)
-                        .withProduct(new Product().withId(PV.i64)
+                        .withProduct(new Product()
+                                .withId(PV.i64)
                                 .withName(PV.str))
-                        .withService(new Service().withId(PV.i64)
+                        .withService(new Service()
+                                .withId(PV.i64)
                                 .withName(PV.str))
                         .withQuantity(PV.i32)
                         .withPrice(PV.i32)
                         .withDiscount(PV.i32), null))
-                .withPayments(PV.singletonList(new SalePayment().withMethod(PaymentMethod.CASH)
+                .withPayments(PV.singletonList(new SalePayment()
+                        .withMethod(PaymentMethod.CASH)
                         .withAmount(PV.i32)
                         .withInstallments(PV.i32), null));
     }
@@ -160,7 +164,8 @@ public class SalesRepositoryTest {
     @Test
     public void theCriteria_reachTheItemsThePaymentsAndTheNames() {
         var repo = sales(Language.EN_US);
-        var withProduct = repo.fetch(new SaleCriteria().withProductId(1L)
+        var withProduct = repo.fetch(new SaleCriteria()
+                .withProductId(1L)
                 .withProjection(withLines()), 0, 1000);
         assertFalse(withProduct.isEmpty());
         assertTrue(withProduct.stream()
@@ -177,7 +182,8 @@ public class SalesRepositoryTest {
         var surname = sale.customer()
                 .name()
                 .split(" ")[1];
-        assertTrue(repo.fetch(new SaleCriteria().withSearch(surname.toLowerCase())
+        assertTrue(repo.fetch(new SaleCriteria()
+                .withSearch(surname.toLowerCase())
                 .withProjection(repo.newProjection()), 0, 1000)
                 .stream()
                 .anyMatch(s -> s.id()
@@ -186,7 +192,8 @@ public class SalesRepositoryTest {
 
     @Test
     public void aCustomersHistory_comesTheMostRecentFirst() {
-        var history = sales(Language.EN_US).fetch(new SaleCriteria().withCustomerId(1L)
+        var history = sales(Language.EN_US).fetch(new SaleCriteria()
+                .withCustomerId(1L)
                 .withOrderBy(SaleCriteria.OrderBy.MOST_RECENT_FIRST), 0, 100);
         for (var i = 1; i < history.size(); i++) {
             assertFalse(history.get(i)
@@ -200,12 +207,14 @@ public class SalesRepositoryTest {
     public void aSalesLists_areRewrittenWhenTheyChange_andGoWithIt() {
         rolledBack(_ -> {
             var repo = sales(Language.EN_US);
-            var items = List.of(new SaleItem().withKind(SaleItemKind.PRODUCT)
+            var items = List.of(new SaleItem()
+                    .withKind(SaleItemKind.PRODUCT)
                     .withRefId(1L)
                     .withQuantity(2)
                     .withPrice(1000)
                     .withDiscount(0));
-            var sale = new Sale().withUnit(new Unit().withId(1L))
+            var sale = new Sale()
+                    .withUnit(new Unit().withId(1L))
                     .withSeller(new User().withId(3L))
                     .withStatus(SaleStatus.DRAFT)
                     .withItems(items)
@@ -219,7 +228,8 @@ public class SalesRepositoryTest {
             assertNull("an anonymous sale", read.customer());
             var paid = repo.fetchById(sale.id(), withLines())
                     .withStatus(SaleStatus.PAID)
-                    .withPayments(List.of(new SalePayment().withMethod(PaymentMethod.PIX)
+                    .withPayments(List.of(new SalePayment()
+                            .withMethod(PaymentMethod.PIX)
                             .withAmount(2000)
                             .withInstallments(1)));
             assertTrue(repo.update(paid, read, withLines()));
@@ -236,7 +246,8 @@ public class SalesRepositoryTest {
 
     @Test
     public void theTotalsByDay_addUpToTheSales() {
-        var week = new SaleCriteria().withUnitId(1L)
+        var week = new SaleCriteria()
+                .withUnitId(1L)
                 .withStatus(SaleStatus.PAID)
                 .at()
                 .between(today.minusDays(7)
@@ -299,12 +310,14 @@ public class SalesRepositoryTest {
     @Test
     public void aClosedRegister_balances_withItsSalesAndMovements() {
         var projection = registers(Language.PT_BR).newProjection()
-                .withMovements(PV.singletonList(new CashMovement().withKind(CashMovementKind.TOP_UP)
+                .withMovements(PV.singletonList(new CashMovement()
+                        .withKind(CashMovementKind.TOP_UP)
                         .withAmount(PV.i32)
                         .withAt(LocalDateTime.MIN)
                         .withNote(PV.str), null));
         var register = registers(Language.PT_BR).fetchById(1L, projection);
-        var cashIn = sales(Language.EN_US).fetch(new SaleCriteria().withCashId(1L)
+        var cashIn = sales(Language.EN_US).fetch(new SaleCriteria()
+                .withCashId(1L)
                 .withProjection(withLines()), 0, 1000)
                 .stream()
                 .mapToInt(SaleTotals::cashOf)
@@ -327,17 +340,20 @@ public class SalesRepositoryTest {
         assertThrows(InvalidRequestException.class, () -> registers.delete(withSales));
         rolledBack(_ -> {
             var repo = registers(Language.IT_IT);
-            var register = new CashRegister().withUnit(new Unit().withId(1L))
+            var register = new CashRegister()
+                    .withUnit(new Unit().withId(1L))
                     .withDate(today.plusDays(1))
                     .withOpening(20_000)
-                    .withMovements(List.of(new CashMovement().withKind(CashMovementKind.TOP_UP)
+                    .withMovements(List.of(new CashMovement()
+                            .withKind(CashMovementKind.TOP_UP)
                             .withAmount(5000)
                             .withAt(today.plusDays(1)
                                     .atTime(8, 30))
                             .withNoteTexts(new TranslatedText("Change fund", "Troco", "Fondo cassa"))));
             assertTrue(repo.insert(register));
             var projection = repo.newProjection()
-                    .withMovements(PV.singletonList(new CashMovement().withKind(CashMovementKind.TOP_UP)
+                    .withMovements(PV.singletonList(new CashMovement()
+                            .withKind(CashMovementKind.TOP_UP)
                             .withAmount(PV.i32)
                             .withAt(LocalDateTime.MIN)
                             .withNote(PV.str), null));
@@ -348,7 +364,8 @@ public class SalesRepositoryTest {
             var withdrawn = repo.fetchById(register.id(), projection)
                     .withMovements(List.of(read.movements()
                             .get(0),
-                            new CashMovement().withKind(CashMovementKind.WITHDRAWAL)
+                            new CashMovement()
+                                    .withKind(CashMovementKind.WITHDRAWAL)
                                     .withAmount(10_000)
                                     .withAt(today.plusDays(1)
                                             .atTime(12, 0))
@@ -370,7 +387,8 @@ public class SalesRepositoryTest {
         rolledBack(_ -> {
             var customers = CustomerRepository.BEAN.get()
                     .with(in(Language.EN_US));
-            var customer = new Customer().withName("Comprador")
+            var customer = new Customer()
+                    .withName("Comprador")
                     .withCpf("52998224725")
                     .withEmail("comprador@petmail.example")
                     .withCep("01310100")
@@ -386,7 +404,8 @@ public class SalesRepositoryTest {
                     .withSituation(CustomerSituation.ACTIVE);
             assertEquals(CustomerSituation.INACTIVE, customers.fetchById(customer.id(), projection)
                     .situation());
-            var sale = new Sale().withUnit(new Unit().withId(1L))
+            var sale = new Sale()
+                    .withUnit(new Unit().withId(1L))
                     .withSeller(new User().withId(3L))
                     .withCustomer(customer)
                     .withStatus(SaleStatus.CANCELLED)
@@ -399,8 +418,10 @@ public class SalesRepositoryTest {
             assertEquals("a cancelled one does not count", CustomerSituation.INACTIVE, customers.fetchById(customer
                     .id(), projection)
                     .situation());
-            sales(Language.EN_US).update(new Sale().withId(sale.id())
-                    .withStatus(SaleStatus.PAID), new Sale().withId(sale.id())
+            sales(Language.EN_US).update(new Sale()
+                    .withId(sale.id())
+                    .withStatus(SaleStatus.PAID), new Sale()
+                            .withId(sale.id())
                             .withStatus(SaleStatus.CANCELLED),
                     new Sale().withStatus(SaleStatus.DRAFT));
             assertEquals(CustomerSituation.ACTIVE, customers.fetchById(customer.id(), projection)

@@ -89,8 +89,7 @@ public final class CustomerCreate implements ApiAction<CustomerCreate.Outcome> {
 
         @Override
         protected CustomerCreate read(ActionRequest request) {
-            return new CustomerCreate()
-                    .withFields(request.body(this.fields));
+            return new CustomerCreate().withFields(request.body(this.fields));
         }
 
         @Override

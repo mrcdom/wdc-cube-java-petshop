@@ -69,7 +69,8 @@ public class CampaignsRepositoryTest {
     private static Campaign withRecipients() {
         return campaigns(Language.EN_US).newProjection()
                 .withRecipientCount(PV.i32)
-                .withRecipients(PV.singletonList(new CampaignRecipient().withPosition(PV.i32)
+                .withRecipients(PV.singletonList(new CampaignRecipient()
+                        .withPosition(PV.i32)
                         .withCustomer(new Customer().withId(PV.i64)), null));
     }
 
@@ -80,7 +81,8 @@ public class CampaignsRepositoryTest {
         var ambient = PetshopAmbient.of(Language.EN_US, today);
         var customers = CustomerRepository.BEAN.get()
                 .with(ambient);
-        var projection = new Customer().withId(PV.i64)
+        var projection = new Customer()
+                .withId(PV.i64)
                 .withUnit(new Unit().withId(PV.i64))
                 .withMarketing(PV.bool)
                 .withSituation(CustomerSituation.ACTIVE)
@@ -138,7 +140,8 @@ public class CampaignsRepositoryTest {
                 .fetchById(recipient, null);
         assertTrue("the audience opted in", customer.marketing());
 
-        for (var draft : campaigns(Language.EN_US).fetch(new CampaignCriteria().withStatus(CampaignStatus.DRAFT)
+        for (var draft : campaigns(Language.EN_US).fetch(new CampaignCriteria()
+                .withStatus(CampaignStatus.DRAFT)
                 .withProjection(withRecipients()), 0, 100)) {
             assertEquals(0, draft.recipientCount()
                     .intValue());
@@ -226,7 +229,8 @@ public class CampaignsRepositoryTest {
         var repo = campaigns(Language.EN_US);
         var withBanner = new CampaignCriteria().bannerId()
                 .isNotNull()
-                .withProjection(new Campaign().withId(PV.i64)
+                .withProjection(new Campaign()
+                        .withId(PV.i64)
                         .withBanner(new FileRecord().withId(PV.i64)));
         var all = repo.fetch(withBanner);
         assertTrue("the seed has campaigns with a banner", all.size() > 1);
@@ -250,7 +254,8 @@ public class CampaignsRepositoryTest {
         rolledBack(_ -> {
             var files = FileRecordRepository.BEAN.get();
             assertEquals("the seed stores none", 0, files.count(new FileRecordCriteria()));
-            var file = new FileRecord().withName("rex.png")
+            var file = new FileRecord()
+                    .withName("rex.png")
                     .withType("image/png")
                     .withSize(2048)
                     .withCreatedAt(LocalDateTime.of(2026, 1, 2, 10, 0))

@@ -69,8 +69,7 @@ public final class CashRegisterGet implements ApiAction<CashRegisterGet.Outcome>
 
         @Override
         protected CashRegisterGet read(ActionRequest request) {
-            return new CashRegisterGet()
-                    .withRegisterId(request.get(this.registerId));
+            return new CashRegisterGet().withRegisterId(request.get(this.registerId));
         }
 
         @Override

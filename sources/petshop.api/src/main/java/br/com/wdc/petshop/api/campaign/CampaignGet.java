@@ -69,8 +69,7 @@ public final class CampaignGet implements ApiAction<CampaignGet.Outcome> {
 
         @Override
         protected CampaignGet read(ActionRequest request) {
-            return new CampaignGet()
-                    .withCampaignId(request.get(this.campaignId));
+            return new CampaignGet().withCampaignId(request.get(this.campaignId));
         }
 
         @Override

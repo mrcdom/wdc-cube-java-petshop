@@ -56,8 +56,10 @@ public class OrdersRepositoryTest {
     private static PurchaseOrder withItems() {
         return PurchaseOrderRepository.BEAN.get()
                 .newProjection()
-                .withItems(PV.singletonList(new PurchaseOrderItem().withPosition(PV.i32)
-                        .withProduct(new Product().withId(PV.i64)
+                .withItems(PV.singletonList(new PurchaseOrderItem()
+                        .withPosition(PV.i32)
+                        .withProduct(new Product()
+                                .withId(PV.i64)
                                 .withName(PV.str))
                         .withQuantity(PV.i32)
                         .withCost(PV.i32), null));
@@ -68,7 +70,8 @@ public class OrdersRepositoryTest {
     @Test
     public void anOrder_bringsItsItems_inOrder() {
         var orders = PurchaseOrderRepository.BEAN.get();
-        var order = orders.fetch(new PurchaseOrderCriteria().withStatus(PurchaseOrderStatus.RECEIVED)
+        var order = orders.fetch(new PurchaseOrderCriteria()
+                .withStatus(PurchaseOrderStatus.RECEIVED)
                 .withProjection(withItems()), 0, 1)
                 .get(0);
         assertTrue(order.items()
@@ -87,7 +90,8 @@ public class OrdersRepositoryTest {
     @Test
     public void aSuppliersOrders_comeTheMostRecentFirst() {
         var orders = PurchaseOrderRepository.BEAN.get()
-                .fetch(new PurchaseOrderCriteria().withSupplierId(1L)
+                .fetch(new PurchaseOrderCriteria()
+                        .withSupplierId(1L)
                         .withOrderBy(PurchaseOrderCriteria.OrderBy.MOST_RECENT_FIRST), 0, 100);
         assertFalse(orders.isEmpty());
         for (var i = 1; i < orders.size(); i++) {
@@ -106,7 +110,8 @@ public class OrdersRepositoryTest {
                         .withOpenOrderCount(PV.i32));
         var orders = PurchaseOrderRepository.BEAN.get();
         var all = orders.count(new PurchaseOrderCriteria().withSupplierId(1L));
-        var received = orders.count(new PurchaseOrderCriteria().withSupplierId(1L)
+        var received = orders.count(new PurchaseOrderCriteria()
+                .withSupplierId(1L)
                 .withStatus(PurchaseOrderStatus.RECEIVED));
         assertEquals(all - received, supplier.openOrderCount()
                 .intValue());
@@ -116,13 +121,15 @@ public class OrdersRepositoryTest {
     public void anOrdersItems_areRewrittenWhenTheyChange_andGoWithIt() {
         rolledBack(_ -> {
             var orders = PurchaseOrderRepository.BEAN.get();
-            var order = new PurchaseOrder().withSupplier(new Supplier().withId(1L))
+            var order = new PurchaseOrder()
+                    .withSupplier(new Supplier().withId(1L))
                     .withUnit(new Unit().withId(2L))
                     .withStatus(PurchaseOrderStatus.DRAFT)
                     .withCreatedAt(LocalDateTime.now()
                             .withSecond(0)
                             .withNano(0))
-                    .withItems(List.of(new PurchaseOrderItem().withProduct(new Product().withId(1L))
+                    .withItems(List.of(new PurchaseOrderItem()
+                            .withProduct(new Product().withId(1L))
                             .withQuantity(12)
                             .withCost(300)));
             assertTrue(orders.insert(order));
@@ -131,7 +138,8 @@ public class OrdersRepositoryTest {
                     .withStatus(PurchaseOrderStatus.SENT)
                     .withItems(List.of(read.items()
                             .get(0),
-                            new PurchaseOrderItem().withProduct(new Product().withId(2L))
+                            new PurchaseOrderItem()
+                                    .withProduct(new Product().withId(2L))
                                     .withQuantity(6)
                                     .withCost(900)));
             assertTrue(orders.update(sent, read, withItems()));
@@ -152,7 +160,8 @@ public class OrdersRepositoryTest {
     @Test
     public void aUnitsMovements_comeTheMostRecentFirst_andTheReceiptsAreIn() {
         var movements = StockMovementRepository.BEAN.get();
-        var list = movements.fetch(new StockMovementCriteria().withUnitId(1L)
+        var list = movements.fetch(new StockMovementCriteria()
+                .withUnitId(1L)
                 .withOrderBy(StockMovementCriteria.OrderBy.MOST_RECENT_FIRST), 0, 200);
         assertFalse(list.isEmpty());
         for (var i = 1; i < list.size(); i++) {
@@ -172,7 +181,8 @@ public class OrdersRepositoryTest {
     public void aMovementsProduct_mayBeGone_andItsKeyStays() {
         rolledBack(_ -> {
             var movements = StockMovementRepository.BEAN.get();
-            var movement = new StockMovement().withProduct(new Product().withId(999_999L))
+            var movement = new StockMovement()
+                    .withProduct(new Product().withId(999_999L))
                     .withUnit(new Unit().withId(1L))
                     .withKind(StockMovementKind.OUT)
                     .withQuantity(1)

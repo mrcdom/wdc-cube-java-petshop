@@ -79,7 +79,8 @@ public final class AuxStockMovement {
     public int move(StockLevel level, long productId, long unitId, StockMovementKind kind, int delta) {
         var now = LocalDateTime.now(this.context.clock())
                 .truncatedTo(ChronoUnit.SECONDS);
-        this.movements.insert(new StockMovement().withProduct(new Product().withId(productId))
+        this.movements.insert(new StockMovement()
+                .withProduct(new Product().withId(productId))
                 .withUnit(new Unit().withId(unitId))
                 .withKind(kind)
                 .withQuantity(delta)
@@ -88,7 +89,8 @@ public final class AuxStockMovement {
                         .userId())));
         if (level == null) {
             var quantity = Math.max(0, delta);
-            this.levels.insert(new StockLevel().withProduct(new Product().withId(productId))
+            this.levels.insert(new StockLevel()
+                    .withProduct(new Product().withId(productId))
                     .withUnit(new Unit().withId(unitId))
                     .withQuantity(quantity)
                     .withMinimum(0)
@@ -96,7 +98,8 @@ public final class AuxStockMovement {
             return quantity;
         }
         var quantity = level.quantity() + delta;
-        var changed = new StockLevel().withProduct(level.product())
+        var changed = new StockLevel()
+                .withProduct(level.product())
                 .withUnit(level.unit())
                 .withQuantity(quantity);
         this.levels.update(changed, level, new StockLevel().withQuantity(0));

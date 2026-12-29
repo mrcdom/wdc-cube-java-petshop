@@ -69,8 +69,7 @@ public final class VisitGet implements ApiAction<VisitGet.Outcome> {
 
         @Override
         protected VisitGet read(ActionRequest request) {
-            return new VisitGet()
-                    .withVisitId(request.get(this.visitId));
+            return new VisitGet().withVisitId(request.get(this.visitId));
         }
 
         @Override

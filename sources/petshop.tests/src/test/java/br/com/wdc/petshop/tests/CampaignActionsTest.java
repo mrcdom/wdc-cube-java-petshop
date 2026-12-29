@@ -98,13 +98,15 @@ public class CampaignActionsTest {
         // an edit that keeps its banner keeps the key, though it names no file; another key must name one
         var row = manager.run(new CampaignGet().withCampaignId(scheduled.id()))
                 .campaign();
-        var saved = manager.run(new CampaignUpdate().withCampaignId(row.id())
+        var saved = manager.run(new CampaignUpdate()
+                .withCampaignId(row.id())
                 .withFields(new CampaignFields(row.title(), row.html(), row.audience(), CampaignStatus.SCHEDULED, row
                         .bannerId())))
                 .campaign();
         assertEquals(scheduled.bannerId(), saved.bannerId());
-        assertFails(CampaignStructs.Error.BANNER_MISSING, () -> manager.run(new CampaignUpdate().withCampaignId(row
-                .id())
+        assertFails(CampaignStructs.Error.BANNER_MISSING, () -> manager.run(new CampaignUpdate()
+                .withCampaignId(row
+                        .id())
                 .withFields(new CampaignFields(row.title(), row.html(), row.audience(), CampaignStatus.SCHEDULED,
                         999_999_999L))));
     }
@@ -121,7 +123,8 @@ public class CampaignActionsTest {
         assertEquals("every seeded campaign fits a page", first.totalItems()
                 .intValue(), all.size());
         // a page of one: as many pages as campaigns, and past the last, the last
-        var past = manager.run(new CampaignQuery().withPage(99)
+        var past = manager.run(new CampaignQuery()
+                .withPage(99)
                 .withSize(1))
                 .page();
         assertEquals(first.totalItems(), past.totalPages());
@@ -166,7 +169,8 @@ public class CampaignActionsTest {
         assertTrue(wider.total() >= preview.total());
 
         // scheduled: the recipients fixed
-        var scheduled = manager.run(new CampaignUpdate().withCampaignId(draft.id())
+        var scheduled = manager.run(new CampaignUpdate()
+                .withCampaignId(draft.id())
                 .withFields(new CampaignFields("Banho de verão", draft.html(), DOG_OWNERS_BY_EMAIL, CampaignStatus.SCHEDULED,
                         sent.banner() == null ? null
                                 : sent.banner()
@@ -191,8 +195,9 @@ public class CampaignActionsTest {
         }
         assertFails(CampaignStructs.Error.BANNER_MISSING, () -> manager.run(new CampaignCreate().withFields(
                 new CampaignFields("Com banner", "", null, null, 999_999_999L))));
-        assertFails(CampaignStructs.Error.SENT_READ_ONLY, () -> manager.run(new CampaignUpdate().withCampaignId(sent
-                .id())
+        assertFails(CampaignStructs.Error.SENT_READ_ONLY, () -> manager.run(new CampaignUpdate()
+                .withCampaignId(sent
+                        .id())
                 .withFields(new CampaignFields("Outro título", "", null, null, null))));
         assertFails(CampaignStructs.Error.SENT_DELETE, () -> manager.run(new CampaignDelete().withCampaignId(sent
                 .id())));

@@ -90,8 +90,7 @@ public final class StateReportGet implements ApiAction<StateReportGet.Outcome> {
 
         @Override
         protected StateReportGet read(ActionRequest request) {
-            return new StateReportGet()
-                    .withPeriod(request.get(this.period));
+            return new StateReportGet().withPeriod(request.get(this.period));
         }
 
         @Override

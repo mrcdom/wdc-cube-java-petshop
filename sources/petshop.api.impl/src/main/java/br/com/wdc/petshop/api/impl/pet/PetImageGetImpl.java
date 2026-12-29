@@ -39,11 +39,13 @@ public final class PetImageGetImpl implements ApiImpl<PetImageGet, byte[]> {
 
     /** What the pet's portrait is drawn from: its name, species and coat, and its breed's group. */
     private static Pet portraitProjection() {
-        return new Pet().withId(PV.i64)
+        return new Pet()
+                .withId(PV.i64)
                 .withName(PV.str)
                 .withSpecies(new Species().withId(PV.str))
                 .withCoat(PV.str)
-                .withBreed(new Breed().withId(PV.i64)
+                .withBreed(new Breed()
+                        .withId(PV.i64)
                         .withGroup(PV.str));
     }
 }

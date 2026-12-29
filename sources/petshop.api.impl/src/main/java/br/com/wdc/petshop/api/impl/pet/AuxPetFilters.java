@@ -21,7 +21,8 @@ final class AuxPetFilters {
     }
 
     static PetCriteria filters(String search, String speciesId, AnimalSize size, Long customerId) {
-        return new PetCriteria().withSearch(search)
+        return new PetCriteria()
+                .withSearch(search)
                 .withSpeciesId(speciesId == null || speciesId.isEmpty() ? null : speciesId)
                 .withSize(size)
                 .withCustomerId(customerId);

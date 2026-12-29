@@ -26,7 +26,8 @@ public final class CashRegisterQueryImpl implements ApiImpl<CashRegisterQuery, L
         if (unitId == null || !units.contains(unitId)) {
             throw new ApiException(CashStructs.Error.UNIT_NOT_YOURS);
         }
-        var criteria = new CashRegisterCriteria().withUnitId(unitId)
+        var criteria = new CashRegisterCriteria()
+                .withUnitId(unitId)
                 .withOrderBy(CashRegisterCriteria.OrderBy.MOST_RECENT_FIRST);
         if (action.date() != null && !action.date()
                 .isEmpty()) {

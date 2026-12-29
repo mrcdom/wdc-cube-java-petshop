@@ -42,7 +42,8 @@ public record CampaignAudience(String speciesId, Long unitId, boolean marketing,
 
     /** The customers it reaches, as a criterion over them. */
     public CustomerCriteria customers() {
-        var criteria = new CustomerCriteria().withUnitId(this.unitId)
+        var criteria = new CustomerCriteria()
+                .withUnitId(this.unitId)
                 .withSituation(this.situation)
                 .withPetSpeciesId(this.speciesId);
         return this.marketing ? criteria.withMarketing(true) : criteria;

@@ -130,7 +130,8 @@ public class CampaignsPresenter extends AbstractCubePresenter<PetshopApplication
         this.loadedFor = signature;
         this.scope.loading.set(true);
         this.load.start(() -> new Loaded(signature, this.app.actions()
-                .run(new CampaignQuery().withStatus(signature.status())
+                .run(new CampaignQuery()
+                        .withStatus(signature.status())
                         .withPage(signature.page() - 1)
                         .withSize(PAGE_SIZE))
                 .page()));

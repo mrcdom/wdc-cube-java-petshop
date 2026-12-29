@@ -128,7 +128,8 @@ public class CatalogActionsTest {
         assertTrue(all.page()
                 .totalItems() > 1000);
         var ids = leafAndRoot(actions);
-        var ofRoot = actions.run(new ProductQuery().withCategoryId(ids[1])
+        var ofRoot = actions.run(new ProductQuery()
+                .withCategoryId(ids[1])
                 .withSize(100))
                 .page();
         assertTrue("a root holds its descendants' products", ofRoot.totalItems() >= actions.run(new ProductQuery()
@@ -140,7 +141,8 @@ public class CatalogActionsTest {
                 .allMatch(row -> !row.categoryPath()
                         .isEmpty()));
 
-        var cheap = actions.run(new ProductQuery().withPriceMin(1000)
+        var cheap = actions.run(new ProductQuery()
+                .withPriceMin(1000)
                 .withPriceMax(1999)
                 .withSort(List.of(SortTerm.desc(ProductSort.PRICE)))
                 .withSize(50))
@@ -153,10 +155,12 @@ public class CatalogActionsTest {
                     .price() >= cheap.get(i)
                             .price());
         }
-        assertFails(CatalogStructs.Error.PRICE_RANGE, () -> actions.run(new ProductQuery().withPriceMin(100)
+        assertFails(CatalogStructs.Error.PRICE_RANGE, () -> actions.run(new ProductQuery()
+                .withPriceMin(100)
                 .withPriceMax(50)));
 
-        var alerts = actions.run(new ProductQuery().withUnitId(1L)
+        var alerts = actions.run(new ProductQuery()
+                .withUnitId(1L)
                 .withStock(StockFilter.ALERT)
                 .withSize(100))
                 .page();
@@ -178,7 +182,8 @@ public class CatalogActionsTest {
         }
         var tag = tags.get(0)
                 .tag();
-        var tagged = actions.run(new ProductQuery().withTags(List.of(tag))
+        var tagged = actions.run(new ProductQuery()
+                .withTags(List.of(tag))
                 .withSize(100))
                 .page();
         assertEquals(tags.get(0)
@@ -190,7 +195,8 @@ public class CatalogActionsTest {
                 .allMatch(row -> row.tags()
                         .contains(tag)));
 
-        var facets = actions.run(new ProductFacetsGet().withUnitId(1L)
+        var facets = actions.run(new ProductFacetsGet()
+                .withUnitId(1L)
                 .withCategoryId(ids[1]))
                 .facets();
         assertEquals(ofRoot.totalItems(), facets.total());
@@ -272,7 +278,8 @@ public class CatalogActionsTest {
         assertFails(CatalogStructs.Error.INVALID_NAME, () -> manager.run(new ProductCreate().withFields(
                 new ProductFields(" ", "", ids[0], 1L, List.of(), 100, 50, true))));
 
-        var changed = manager.run(new ProductUpdate().withProductId(created.id())
+        var changed = manager.run(new ProductUpdate()
+                .withProductId(created.id())
                 .withFields(new ProductFields("Petisco de teste 2", "7891000100103", ids[0], 1L, List.of("gatos"),
                         2490, 900, true)))
                 .product();
@@ -283,7 +290,8 @@ public class CatalogActionsTest {
                 .page()
                 .items()
                 .get(0);
-        assertFails(CatalogStructs.Error.EAN_TAKEN, () -> manager.run(new ProductUpdate().withProductId(other.id())
+        assertFails(CatalogStructs.Error.EAN_TAKEN, () -> manager.run(new ProductUpdate()
+                .withProductId(other.id())
                 .withFields(new ProductFields(other.name(), "7891000100103", other.categoryId(), other.supplierId(),
                         other.tags(), other.price(), other.cost(), true))));
 
@@ -292,7 +300,8 @@ public class CatalogActionsTest {
                 .deactivated());
         assertFails(CatalogStructs.Error.PRODUCT_NOT_FOUND, () -> manager.run(new ProductGet().withProductId(created
                 .id())));
-        var sold = manager.run(new ProductQuery().withSort(List.of(SortTerm.asc(ProductSort.STOCK)))
+        var sold = manager.run(new ProductQuery()
+                .withSort(List.of(SortTerm.asc(ProductSort.STOCK)))
                 .withSize(1))
                 .page()
                 .items()

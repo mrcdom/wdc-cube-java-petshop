@@ -16,11 +16,13 @@ final class AuxSupplierRows {
     }
 
     static Supplier projection() {
-        return new Supplier().withId(PV.i64)
+        return new Supplier()
+                .withId(PV.i64)
                 .withName(PV.str)
                 .withCnpj(PV.str)
                 .withLeadDays(PV.i32)
-                .withContacts(PV.singletonList(new SupplierContact().withName(PV.str)
+                .withContacts(PV.singletonList(new SupplierContact()
+                        .withName(PV.str)
                         .withPhone(PV.str)
                         .withEmail(PV.str), null))
                 .withProductCount(PV.i32)

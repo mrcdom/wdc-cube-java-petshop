@@ -96,8 +96,7 @@ public final class BreedQuery implements ApiAction<BreedQuery.Outcome> {
 
         @Override
         protected BreedQuery read(ActionRequest request) {
-            return new BreedQuery()
-                    .withSpeciesId(request.get(this.speciesId));
+            return new BreedQuery().withSpeciesId(request.get(this.speciesId));
         }
 
         @Override

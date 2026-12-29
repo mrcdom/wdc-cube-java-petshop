@@ -81,7 +81,8 @@ final class AuxProductFieldsReader {
             throw new ApiException(CatalogStructs.Error.SUPPLIER_MISSING);
         }
         var tags = tagsOf(fields);
-        return new Product().withId(productId)
+        return new Product()
+                .withId(productId)
                 .withName(name)
                 .withEan(ean)
                 .withCategory(new Category().withId(category.id()))
@@ -119,7 +120,8 @@ final class AuxProductFieldsReader {
         if (!BrDocuments.validEan13(ean)) {
             throw new ApiException(CatalogStructs.Error.EAN_INVALID);
         }
-        if (this.products.fetch(new ProductCriteria().withEan(ean)
+        if (this.products.fetch(new ProductCriteria()
+                .withEan(ean)
                 .withProjection(new Product().withId(PV.i64)), 0, 10)
                 .stream()
                 .anyMatch(other -> !other.id()

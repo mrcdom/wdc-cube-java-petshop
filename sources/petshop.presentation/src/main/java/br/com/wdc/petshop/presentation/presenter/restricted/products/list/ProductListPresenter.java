@@ -357,7 +357,8 @@ public class ProductListPresenter extends AbstractCubePresenter<PetshopApplicati
         this.scope.loading.set(true);
         var where = signature.where();
         this.load.start(() -> new Loaded(signature, this.app.actions()
-                .run(new ProductQuery().withUnitId(signature.unitId())
+                .run(new ProductQuery()
+                        .withUnitId(signature.unitId())
                         .withSearch(where.search())
                         .withName(where.name())
                         .withSku(where.sku())
@@ -382,7 +383,8 @@ public class ProductListPresenter extends AbstractCubePresenter<PetshopApplicati
         this.facetsFor = filters;
         var where = signature.where();
         this.facets.start(() -> new Faceted(filters, this.app.actions()
-                .run(new ProductFacetsGet().withUnitId(signature.unitId())
+                .run(new ProductFacetsGet()
+                        .withUnitId(signature.unitId())
                         .withSearch(where.search())
                         .withName(where.name())
                         .withSku(where.sku())

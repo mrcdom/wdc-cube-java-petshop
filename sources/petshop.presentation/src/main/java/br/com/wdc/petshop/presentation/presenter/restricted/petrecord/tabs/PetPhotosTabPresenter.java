@@ -67,7 +67,8 @@ public class PetPhotosTabPresenter extends ChildPresenter<PetshopApplication, Pe
         var chosen = ChosenFiles.ask(this.app, files);
         var actions = this.app.actions();
         var petId = shown.id();
-        this.upload.start(() -> actions.run(new PetPhotoCreate().withPetId(petId)
+        this.upload.start(() -> actions.run(new PetPhotoCreate()
+                .withPetId(petId)
                 .withFiles(chosen.read()))
                 .pet());
     }
@@ -119,7 +120,8 @@ public class PetPhotosTabPresenter extends ChildPresenter<PetshopApplication, Pe
         this.scope.error.clear();
         try {
             this.owner.petChanged(this.app.actions()
-                    .run(new PetUpdate().withPetId(row.id())
+                    .run(new PetUpdate()
+                            .withPetId(row.id())
                             .withFields(new PetFields(row.customerId(), row.name(), row.speciesId(), row.breedId(), row
                                     .size(), row.sex(), row.coat(), row.birth(), row.neutered(), row.allergies(), row
                                             .weights(),

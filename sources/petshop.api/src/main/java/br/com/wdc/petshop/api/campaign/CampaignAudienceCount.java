@@ -92,8 +92,7 @@ public final class CampaignAudienceCount implements ApiAction<CampaignAudienceCo
 
         @Override
         protected CampaignAudienceCount read(ActionRequest request) {
-            return new CampaignAudienceCount()
-                    .withAudience(request.body(this.audience));
+            return new CampaignAudienceCount().withAudience(request.body(this.audience));
         }
 
         @Override

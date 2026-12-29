@@ -41,7 +41,8 @@ public final class AuxCashLookup {
 
     /** The unit's register of {@code day} while open: its key; {@code null} for none. */
     public Long openRegisterOf(long unitId, LocalDate day) {
-        var found = this.registers.fetch(new CashRegisterCriteria().withUnitId(unitId)
+        var found = this.registers.fetch(new CashRegisterCriteria()
+                .withUnitId(unitId)
                 .withDate(day)
                 .withOpen(true)
                 .withProjection(new CashRegister().withId(PV.i64)), 0, 1);

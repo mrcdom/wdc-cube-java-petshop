@@ -88,8 +88,7 @@ public final class PetCreate implements ApiAction<PetCreate.Outcome> {
 
         @Override
         protected PetCreate read(ActionRequest request) {
-            return new PetCreate()
-                    .withFields(request.body(this.fields));
+            return new PetCreate().withFields(request.body(this.fields));
         }
 
         @Override

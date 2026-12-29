@@ -102,7 +102,8 @@ public class CustomerActionsTest {
     @Test
     public void theList_filtersBySituationAndUnit_andSortsByAnyField() {
         var actions = as("bruno");
-        var debtors = actions.run(new CustomerQuery().withSituation(CustomerSituation.DEBTOR)
+        var debtors = actions.run(new CustomerQuery()
+                .withSituation(CustomerSituation.DEBTOR)
                 .withUnitId(2L)
                 .withSize(100))
                 .page();
@@ -112,7 +113,8 @@ public class CustomerActionsTest {
                 .stream()
                 .allMatch(row -> row.situation() == CustomerSituation.DEBTOR && row.unitId() == 2L && row.balance() < 0));
 
-        var byBalance = actions.run(new CustomerQuery().withSort(List.of(SortTerm.asc(CustomerSort.BALANCE), SortTerm.asc(CustomerSort.NAME)))
+        var byBalance = actions.run(new CustomerQuery()
+                .withSort(List.of(SortTerm.asc(CustomerSort.BALANCE), SortTerm.asc(CustomerSort.NAME)))
                 .withSize(30))
                 .page()
                 .items();
@@ -121,14 +123,16 @@ public class CustomerActionsTest {
                     .balance() <= byBalance.get(i)
                             .balance());
         }
-        var byPets = actions.run(new CustomerQuery().withSort(List.of(SortTerm.desc(CustomerSort.PET_COUNT)))
+        var byPets = actions.run(new CustomerQuery()
+                .withSort(List.of(SortTerm.desc(CustomerSort.PET_COUNT)))
                 .withSize(10))
                 .page()
                 .items();
         assertTrue(byPets.get(0)
                 .petCount() >= byPets.get(9)
                         .petCount());
-        var byUnit = actions.run(new CustomerQuery().withSort(List.of(SortTerm.asc(CustomerSort.UNIT_NAME)))
+        var byUnit = actions.run(new CustomerQuery()
+                .withSort(List.of(SortTerm.asc(CustomerSort.UNIT_NAME)))
                 .withSize(1))
                 .page()
                 .items();
@@ -139,10 +143,12 @@ public class CustomerActionsTest {
     @Test
     public void theFacets_countEachValue_withoutItsOwnFilter() {
         var actions = as("ana");
-        var facets = actions.run(new CustomerFacetsGet().withSituation(CustomerSituation.ACTIVE)
+        var facets = actions.run(new CustomerFacetsGet()
+                .withSituation(CustomerSituation.ACTIVE)
                 .withUnitId(1L))
                 .facets();
-        var list = actions.run(new CustomerQuery().withSituation(CustomerSituation.ACTIVE)
+        var list = actions.run(new CustomerQuery()
+                .withSituation(CustomerSituation.ACTIVE)
                 .withUnitId(1L)
                 .withSize(1))
                 .page();
@@ -151,7 +157,8 @@ public class CustomerActionsTest {
                 .stream()
                 .map(each -> each.situation())
                 .toList());
-        var ofUnit = actions.run(new CustomerQuery().withUnitId(1L)
+        var ofUnit = actions.run(new CustomerQuery()
+                .withUnitId(1L)
                 .withSize(1))
                 .page()
                 .totalItems();
@@ -164,7 +171,8 @@ public class CustomerActionsTest {
                         .stream()
                         .map(UnitCount::name)
                         .toList());
-        var active = actions.run(new CustomerQuery().withSituation(CustomerSituation.ACTIVE)
+        var active = actions.run(new CustomerQuery()
+                .withSituation(CustomerSituation.ACTIVE)
                 .withSize(1))
                 .page()
                 .totalItems();
@@ -211,7 +219,8 @@ public class CustomerActionsTest {
         assertFails(CustomerStructs.Error.CPF_TAKEN, () -> cashier.run(new CustomerCreate().withFields(fields(
                 "Outra Tutora", cpf))));
 
-        var changed = cashier.run(new CustomerUpdate().withCustomerId(created.id())
+        var changed = cashier.run(new CustomerUpdate()
+                .withCustomerId(created.id())
                 .withFields(new CustomerFields("Nova Tutora Silva", cpf, List.of("11912345678", "1133334444"), "", "",
                         "", 1L, false, null)))
                 .customer();
@@ -258,7 +267,8 @@ public class CustomerActionsTest {
         var ownCpf = actions.run(new CustomerGet().withCustomerId(1L))
                 .customer()
                 .cpf();
-        var referredBySelf = new CustomerUpdate().withCustomerId(1L)
+        var referredBySelf = new CustomerUpdate()
+                .withCustomerId(1L)
                 .withFields(new CustomerFields("Tutora", ownCpf, List.of("11912345678"), "", "", "", 1L, false, null));
         var updateSelf = assertThrows(ApiException.class, () -> actions.run(referredBySelf));
         assertEquals("not their own referrer", CustomerStructs.Error.REFERRER_MISSING.code(), updateSelf.code());
@@ -267,7 +277,8 @@ public class CustomerActionsTest {
     @Test
     public void aCustomerWithVisits_isNotDeleted() {
         var actions = as("ana");
-        var withPets = actions.run(new CustomerQuery().withSort(List.of(SortTerm.desc(CustomerSort.PET_COUNT)))
+        var withPets = actions.run(new CustomerQuery()
+                .withSort(List.of(SortTerm.desc(CustomerSort.PET_COUNT)))
                 .withSize(1))
                 .page()
                 .items()
@@ -302,7 +313,8 @@ public class CustomerActionsTest {
     @Test
     public void thePets_comeByName_withTheirSpeciesAndBreed() {
         var actions = as("carla");
-        var owner = actions.run(new CustomerQuery().withSort(List.of(SortTerm.desc(CustomerSort.PET_COUNT)))
+        var owner = actions.run(new CustomerQuery()
+                .withSort(List.of(SortTerm.desc(CustomerSort.PET_COUNT)))
                 .withSize(1))
                 .page()
                 .items()
@@ -327,7 +339,8 @@ public class CustomerActionsTest {
     @Test
     public void theHistory_bringsTheVisitsAndPurchases_mostRecentFirst() {
         var actions = as("bruno");
-        var owner = actions.run(new CustomerQuery().withSort(List.of(SortTerm.desc(CustomerSort.PET_COUNT)))
+        var owner = actions.run(new CustomerQuery()
+                .withSort(List.of(SortTerm.desc(CustomerSort.PET_COUNT)))
                 .withSize(1))
                 .page()
                 .items()

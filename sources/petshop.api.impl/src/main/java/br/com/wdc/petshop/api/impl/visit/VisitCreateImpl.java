@@ -63,7 +63,8 @@ public final class VisitCreateImpl implements ApiImpl<VisitCreate, VisitRow> {
         for (var service : services) {
             lines.add(new VisitService().withService(new Service().withId(service.id())));
         }
-        var visit = new Visit().withUnit(new Unit().withId(unitId))
+        var visit = new Visit()
+                .withUnit(new Unit().withId(unitId))
                 .withPet(new Pet().withId(pet.id()))
                 .withServices(lines)
                 .withProfessional(new User().withId(professional.id()))
@@ -71,7 +72,8 @@ public final class VisitCreateImpl implements ApiImpl<VisitCreate, VisitRow> {
                 .withEnd(end)
                 .withStatus(VisitStatus.SCHEDULED)
                 .withNotes(notes)
-                .withEvents(List.of(new VisitEvent().withAt(now)
+                .withEvents(List.of(new VisitEvent()
+                        .withAt(now)
                         .withStatus(VisitStatus.SCHEDULED)
                         .withUser(new User().withId(user.userId()))
                         .withNote("")));

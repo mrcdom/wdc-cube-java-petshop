@@ -60,7 +60,8 @@ final class AuxSupplierFieldsReader {
         if (!BrDocuments.validCnpj(cnpj)) {
             throw new ApiException(SupplierStructs.Error.CNPJ_INVALID);
         }
-        var same = this.suppliers.fetch(new SupplierCriteria().withCnpj(cnpj)
+        var same = this.suppliers.fetch(new SupplierCriteria()
+                .withCnpj(cnpj)
                 .withProjection(new Supplier().withId(PV.i64)), 0, 10);
         if (same.stream()
                 .anyMatch(other -> !other.id()
@@ -82,7 +83,8 @@ final class AuxSupplierFieldsReader {
                 && !BrDocuments.validEmail(email)) {
             throw new ApiException(SupplierStructs.Error.INVALID_CONTACT);
         }
-        return new SupplierContact().withName(contactName)
+        return new SupplierContact()
+                .withName(contactName)
                 .withPhone(BrDocuments.phoneOf(contact.phone()))
                 .withEmail(email);
     }

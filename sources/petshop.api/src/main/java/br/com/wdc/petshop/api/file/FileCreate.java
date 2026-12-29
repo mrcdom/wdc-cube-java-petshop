@@ -75,9 +75,8 @@ public final class FileCreate implements ApiAction<FileCreate.Outcome> {
 
         @Override
         protected FileCreate read(ActionRequest request) {
-            return new FileCreate()
-                    .withFiles(request.body(this.files)
-                            .files());
+            return new FileCreate().withFiles(request.body(this.files)
+                    .files());
         }
 
         @Override

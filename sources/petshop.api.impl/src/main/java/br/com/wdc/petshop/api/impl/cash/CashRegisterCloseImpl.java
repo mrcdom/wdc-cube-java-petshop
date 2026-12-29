@@ -35,8 +35,9 @@ public final class CashRegisterCloseImpl implements ApiImpl<CashRegisterClose, C
         if (counted == null || counted < 0 || counted > 10 * CashRegisterCreateImpl.MAX_AMOUNT) {
             throw new ApiException(CashStructs.Error.INVALID_AMOUNT);
         }
-        var drafts = new SaleCriteria().withUnitId(register.unit()
-                .id())
+        var drafts = new SaleCriteria()
+                .withUnitId(register.unit()
+                        .id())
                 .withStatus(SaleStatus.DRAFT);
         drafts.at()
                 .ge(register.date()
@@ -53,10 +54,12 @@ public final class CashRegisterCloseImpl implements ApiImpl<CashRegisterClose, C
         }
         var expected = AuxCashRows.summaryOf(register)
                 .expected();
-        registers.update(new CashRegister().withId(register.id())
+        registers.update(new CashRegister()
+                .withId(register.id())
                 .withClosing(counted)
                 .withDifference(counted - expected), register,
-                new CashRegister().withClosing(PV.i32)
+                new CashRegister()
+                        .withClosing(PV.i32)
                         .withDifference(PV.i32));
         return AuxCashRows.summaryOf(registers.fetchById(register.id(), AuxCashRows.projection()));
     }

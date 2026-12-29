@@ -98,8 +98,7 @@ public final class SaleCreate implements ApiAction<SaleCreate.Outcome> {
 
         @Override
         protected SaleCreate read(ActionRequest request) {
-            return new SaleCreate()
-                    .withSale(request.body(this.sale));
+            return new SaleCreate().withSale(request.body(this.sale));
         }
 
         @Override

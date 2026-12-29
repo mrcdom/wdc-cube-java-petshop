@@ -495,7 +495,8 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
                 var date = s.date.get();
                 var chosenServices = s.services.get();
                 this.slotsLoad.start(() -> new Slots(signature, this.app.actions()
-                        .run(new FreeSlotQuery().withUnitId(unitId)
+                        .run(new FreeSlotQuery()
+                                .withUnitId(unitId)
                                 .withDate(date.toString())
                                 .withServiceIds(chosenServices))
                         .slots()));
@@ -516,7 +517,8 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
             }
             return new Pets(customer, null, List.of());
         }
-        return new Pets(customer, info, actions.run(new PetQuery().withCustomerId(customer)
+        return new Pets(customer, info, actions.run(new PetQuery()
+                .withCustomerId(customer)
                 .withSize(MOST_PETS))
                 .page()
                 .items());

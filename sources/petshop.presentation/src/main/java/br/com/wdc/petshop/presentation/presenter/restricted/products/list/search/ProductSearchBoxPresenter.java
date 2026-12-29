@@ -69,7 +69,8 @@ public class ProductSearchBoxPresenter
         }
         var asked = this.filters.get();
         this.suggest.start(() -> this.app.actions()
-                .run(new ProductSuggest().withSearch(text)
+                .run(new ProductSuggest()
+                        .withSearch(text)
                         .withUnitId(asked.unitId())
                         .withCategoryId(asked.categoryId())
                         .withTags(asked.tags())

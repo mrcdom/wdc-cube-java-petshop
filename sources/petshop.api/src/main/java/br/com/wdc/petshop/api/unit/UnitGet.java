@@ -70,8 +70,7 @@ public final class UnitGet implements ApiAction<UnitGet.Outcome> {
 
         @Override
         protected UnitGet read(ActionRequest request) {
-            return new UnitGet()
-                    .withUnitId(request.get(this.unitId));
+            return new UnitGet().withUnitId(request.get(this.unitId));
         }
 
         @Override

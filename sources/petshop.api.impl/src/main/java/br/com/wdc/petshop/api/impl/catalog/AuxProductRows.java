@@ -21,7 +21,8 @@ final class AuxProductRows {
 
     /** A record's projection: what a registration writes. */
     static Product recordProjection() {
-        return new Product().withId(PV.i64)
+        return new Product()
+                .withId(PV.i64)
                 .withSku(PV.str)
                 .withEan(PV.str)
                 .withName(PV.str)
@@ -35,17 +36,20 @@ final class AuxProductRows {
 
     /** A row's projection: the product, its category's and supplier's names, its tags and stock. */
     static Product rowProjection() {
-        return new Product().withId(PV.i64)
+        return new Product()
+                .withId(PV.i64)
                 .withSku(PV.str)
                 .withEan(PV.str)
                 .withName(PV.str)
                 .withLine(PV.str)
-                .withCategory(new Category().withId(PV.i64)
+                .withCategory(new Category()
+                        .withId(PV.i64)
                         .withName(PV.str))
                 .withTags(PV.singletonList(new ProductTag().withTag(PV.str), null))
                 .withPrice(PV.i32)
                 .withCost(PV.i32)
-                .withSupplier(new Supplier().withId(PV.i64)
+                .withSupplier(new Supplier()
+                        .withId(PV.i64)
                         .withName(PV.str))
                 .withActive(PV.bool)
                 .withStock(PV.i32)

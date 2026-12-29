@@ -60,7 +60,8 @@ public final class CategoryUpdateImpl implements ApiImpl<CategoryUpdate, List<Ca
         model.stream()
                 .filter(fields -> before.of(fields.id()) == null)
                 .sorted(Comparator.comparingInt(fields -> depth.get(fields.id())))
-                .forEach(fields -> repository.insert(new Category().withId(fields.id())
+                .forEach(fields -> repository.insert(new Category()
+                        .withId(fields.id())
                         .withParent(fields.parentId() == null ? null : new Category().withId(fields.parentId()))
                         .withName(fields.name()
                                 .strip())
@@ -161,11 +162,13 @@ public final class CategoryUpdateImpl implements ApiImpl<CategoryUpdate, List<Ca
     }
 
     private static Category projection() {
-        return new Category().withId(PV.i64)
+        return new Category()
+                .withId(PV.i64)
                 .withParent(new Category().withId(PV.i64))
                 .withName(PV.str)
                 .withAttributes(PV.singletonList(new CategoryAttribute().withName(PV.str), null))
-                .withRelations(PV.singletonList(new CategoryRelation().withKind(CategoryRelationKind.IS_A)
+                .withRelations(PV.singletonList(new CategoryRelation()
+                        .withKind(CategoryRelationKind.IS_A)
                         .withTarget(new Category().withId(PV.i64)), null));
     }
 
@@ -176,7 +179,8 @@ public final class CategoryUpdateImpl implements ApiImpl<CategoryUpdate, List<Ca
                 attributes.add(new CategoryAttribute().withName(name.strip()));
             }
         }
-        return new Category().withId(fields.id())
+        return new Category()
+                .withId(fields.id())
                 .withParent(fields.parentId() == null ? null : new Category().withId(fields.parentId()))
                 .withName(fields.name()
                         .strip())
@@ -184,7 +188,8 @@ public final class CategoryUpdateImpl implements ApiImpl<CategoryUpdate, List<Ca
                 .withRelations((fields.relations() == null ? List.<CatalogStructs.Relation>of() : fields.relations())
                         .stream()
                         .filter(Objects::nonNull)
-                        .map(relation -> new CategoryRelation().withKind(Codes.as(CategoryRelationKind.class, relation.kind()))
+                        .map(relation -> new CategoryRelation()
+                                .withKind(Codes.as(CategoryRelationKind.class, relation.kind()))
                                 .withTarget(new Category().withId(relation.targetId())))
                         .toList());
     }

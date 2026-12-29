@@ -71,8 +71,7 @@ public final class CampaignBannerGet implements ApiAction<CampaignBannerGet.Outc
 
         @Override
         protected CampaignBannerGet read(ActionRequest request) {
-            return new CampaignBannerGet()
-                    .withCampaignId(request.get(this.campaignId));
+            return new CampaignBannerGet().withCampaignId(request.get(this.campaignId));
         }
 
         @Override

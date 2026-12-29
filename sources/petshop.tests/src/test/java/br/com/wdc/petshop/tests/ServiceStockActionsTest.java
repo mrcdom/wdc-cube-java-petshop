@@ -154,7 +154,8 @@ public class ServiceStockActionsTest {
                 .anyMatch(service -> service.id()
                         .equals(created.id())));
 
-        var changed = manager.run(new ServiceUpdate().withServiceId(created.id())
+        var changed = manager.run(new ServiceUpdate()
+                .withServiceId(created.id())
                 .withFields(new ServiceFields(ServiceCategory.GROOMING, "Tosa de teste", 60, prices(1, 2, 3, 4), "#123abc")))
                 .service();
         assertEquals(ServiceCategory.GROOMING, changed.category());
@@ -268,7 +269,8 @@ public class ServiceStockActionsTest {
                 .findFirst()
                 .orElseThrow();
         // the sums are the rows' own
-        var ofLeaf = actions.run(new StockQuery().withCategoryId(leaf.id())
+        var ofLeaf = actions.run(new StockQuery()
+                .withCategoryId(leaf.id())
                 .withSize(StockQuery.MAX_SIZE))
                 .page();
         var items = ofLeaf.items();
@@ -428,7 +430,8 @@ public class ServiceStockActionsTest {
                 .adjusted()
                 .intValue());
 
-        var level = manager.run(new StockLevelUpdate().withProductId(id)
+        var level = manager.run(new StockLevelUpdate()
+                .withProductId(id)
                 .withUnitId(UNIT)
                 .withChanges(new LevelChanges(7, "L-TESTE", "2027-03-01")))
                 .level();
@@ -436,16 +439,19 @@ public class ServiceStockActionsTest {
                 .intValue());
         assertEquals("L-TESTE", level.batch());
         assertEquals("2027-03-01", level.expires());
-        var cleared = manager.run(new StockLevelUpdate().withProductId(id)
+        var cleared = manager.run(new StockLevelUpdate()
+                .withProductId(id)
                 .withUnitId(UNIT)
                 .withChanges(new LevelChanges(0, "", null)))
                 .level();
         assertNull(cleared.expires());
         assertEquals("", cleared.batch());
-        assertFails(StockStructs.Error.INVALID_LEVEL, () -> manager.run(new StockLevelUpdate().withProductId(id)
+        assertFails(StockStructs.Error.INVALID_LEVEL, () -> manager.run(new StockLevelUpdate()
+                .withProductId(id)
                 .withUnitId(UNIT)
                 .withChanges(new LevelChanges(-1, "", null))));
-        assertFails(StockStructs.Error.INVALID_LEVEL, () -> manager.run(new StockLevelUpdate().withProductId(id)
+        assertFails(StockStructs.Error.INVALID_LEVEL, () -> manager.run(new StockLevelUpdate()
+                .withProductId(id)
                 .withUnitId(UNIT)
                 .withChanges(new LevelChanges(1, "x".repeat(21), null))));
     }
