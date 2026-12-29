@@ -92,7 +92,8 @@ public final class SalesReportGetImpl implements ApiImpl<SalesReportGet, SalesRe
         return repos.units()
                 .fetch(new UnitCriteria().unitId()
                         .in(ids)
-                        .withProjection(new Unit().withId(PV.i64).withName(PV.str)))
+                        .withProjection(new Unit().withId(PV.i64)
+                                .withName(PV.str)))
                 .stream()
                 .sorted(Comparator.comparing(Unit::id))
                 .map(unit -> new UnitColumn(unit.id(), unit.name()))
@@ -105,7 +106,8 @@ public final class SalesReportGetImpl implements ApiImpl<SalesReportGet, SalesRe
             repos.users()
                     .fetch(new UserCriteria().userId()
                             .in(ids)
-                            .withProjection(new User().withId(PV.i64).withName(PV.str)))
+                            .withProjection(new User().withId(PV.i64)
+                                    .withName(PV.str)))
                     .forEach(user -> names.put(user.id(), user.name()));
         }
         return names;

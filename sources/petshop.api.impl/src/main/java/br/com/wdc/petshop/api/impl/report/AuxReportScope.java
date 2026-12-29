@@ -71,7 +71,8 @@ record AuxReportScope(List<Long> units, LocalDate from, LocalDate to, Repos repo
         var products = this.repos.products();
         Blocks.ofKeys(ids, block -> products.fetch(new ProductCriteria().productId()
                 .in(block)
-                .withProjection(new Product().withId(PV.i64).withName(PV.str))))
+                .withProjection(new Product().withId(PV.i64)
+                        .withName(PV.str))))
                 .forEach(product -> names.put(product.id(), product.name() == null ? "" : product.name()));
         return names;
     }

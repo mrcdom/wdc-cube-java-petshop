@@ -138,7 +138,8 @@ final class AuxPetFieldsReader {
             return null;
         }
         var breed = this.repos.breeds()
-                .fetchById(breedId, new Breed().withId(PV.i64).withSpecies(new Species().withId(PV.str)));
+                .fetchById(breedId, new Breed().withId(PV.i64)
+                        .withSpecies(new Species().withId(PV.str)));
         if (breed == null || breed.species() == null || !speciesId.equals(breed.species()
                 .id())) {
             throw new ApiException(PetStructs.Error.BREED_NOT_OF_SPECIES);
@@ -185,7 +186,8 @@ final class AuxPetFieldsReader {
         if (id == null) {
             return null;
         }
-        var parent = pets.fetchById(id, new Pet().withId(PV.i64).withSpecies(new Species().withId(PV.str))
+        var parent = pets.fetchById(id, new Pet().withId(PV.i64)
+                .withSpecies(new Species().withId(PV.str))
                 .withSex(PetSex.M));
         if (parent == null || id.equals(self) || parent.species() == null || !speciesId.equals(parent.species()
                 .id()) || parent.sex() != sex) {

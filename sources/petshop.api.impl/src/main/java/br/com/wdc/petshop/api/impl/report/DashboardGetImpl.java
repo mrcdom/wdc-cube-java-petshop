@@ -87,10 +87,7 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
                 .start()
                 .lt(today.plusDays(1)
                         .atStartOfDay())
-                .withProjection(new Visit().withId(PV.i64).withStart(LocalDateTime.MIN).withEnd(LocalDateTime.MIN)
-                        .withStatus(VisitStatus.SCHEDULED)
-                        .withServices(PV.singletonList(new VisitService().withService(new Service().withId(PV.i64)
-                                .withCategory(ServiceCategory.BATH)), null))));
+                .withProjection(todaysVisitProjection()));
         var counts = new VisitCounts((long) todays.size(), count(todays, VisitStatus.READY, VisitStatus.PICKED_UP),
                 count(todays, VisitStatus.IN_PROGRESS), count(todays, VisitStatus.SCHEDULED, VisitStatus.CONFIRMED),
                 count(todays, VisitStatus.CANCELLED));
@@ -100,10 +97,7 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
         var units = repos.units()
                 .fetch(new UnitCriteria().unitId()
                         .in(scope.units())
-                        .withProjection(new Unit().withId(PV.i64).withMonthlyGoal(PV.i64)
-                                .withHours(PV.singletonList(new UnitHours().withWeekday(PV.i32)
-                                        .withOpensAt(LocalTime.MIN).withClosesAt(LocalTime.MIN), null))
-                                .withHolidays(PV.singletonList(new UnitHoliday().withDay(LocalDate.MIN), null))));
+                        .withProjection(unitProjection()));
         var capacity = capacityOf(repos, units, today);
         var booked = bookedOf(todays);
         var occupancy = capacity == 0 ? 0.0 : Math.min(1.0, booked / (double) capacity);
@@ -183,6 +177,26 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
                 top, campaigns, List.copyOf(next), alerts);
     }
 
+    /** One of today's visits: when, how it stands, and its services' kinds. */
+    private static Visit todaysVisitProjection() {
+        return new Visit().withId(PV.i64)
+                .withStart(LocalDateTime.MIN)
+                .withEnd(LocalDateTime.MIN)
+                .withStatus(VisitStatus.SCHEDULED)
+                .withServices(PV.singletonList(new VisitService().withService(new Service().withId(PV.i64)
+                        .withCategory(ServiceCategory.BATH)), null));
+    }
+
+    /** A unit's monthly goal, and its hours and holidays: whether and how long it is open today. */
+    private static Unit unitProjection() {
+        return new Unit().withId(PV.i64)
+                .withMonthlyGoal(PV.i64)
+                .withHours(PV.singletonList(new UnitHours().withWeekday(PV.i32)
+                        .withOpensAt(LocalTime.MIN)
+                        .withClosesAt(LocalTime.MIN), null))
+                .withHolidays(PV.singletonList(new UnitHoliday().withDay(LocalDate.MIN), null));
+    }
+
     /**
      * The minutes the units' veterinarians and groomers work today: the open hours of each who works there today; the
      * professionals of every unit in one query.
@@ -195,7 +209,8 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
                                 .toList())
                         .profile()
                         .in(Profile.VETERINARIAN, Profile.GROOMER)
-                        .withProjection(new User().withId(PV.i64).withProfile(Profile.MANAGER)
+                        .withProjection(new User().withId(PV.i64)
+                                .withProfile(Profile.MANAGER)
                                 .withUnits(PV.singletonList(new Unit().withId(PV.i64), new UnitCriteria()))));
         long capacity = 0;
         for (var unit : units) {
@@ -249,7 +264,9 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
                             .in(best.stream()
                                     .map(Map.Entry::getKey)
                                     .toList())
-                            .withProjection(new Product().withId(PV.i64).withName(PV.str).withLine(PV.str)))
+                            .withProjection(new Product().withId(PV.i64)
+                                    .withName(PV.str)
+                                    .withLine(PV.str)))
                     .forEach(product -> named.put(product.id(), product));
         }
         return best.stream()
@@ -273,7 +290,8 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
                 .bannerId()
                 .isNotNull()
                 .withOrderBy(CampaignCriteria.OrderBy.NEWEST_FIRST)
-                .withProjection(new Campaign().withId(PV.i64).withTitle(PV.str)
+                .withProjection(new Campaign().withId(PV.i64)
+                        .withTitle(PV.str)
                         .withBanner(new FileRecord().withId(PV.i64)));
         var campaigns = repos.campaigns()
                 .fetch(onAir, BANNERS);

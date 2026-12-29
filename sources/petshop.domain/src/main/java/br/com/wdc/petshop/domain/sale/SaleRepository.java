@@ -47,10 +47,14 @@ public interface SaleRepository extends Repository<Sale, SaleCriteria, Long>, Am
      */
     default Sale rowProjection() {
         return newProjection()
-                .withUnit(new Unit().withId(PV.i64).withName(PV.str))
-                .withSeller(new User().withId(PV.i64).withName(PV.str))
-                .withCustomer(new Customer().withId(PV.i64).withName(PV.str))
-                .withPayments(PV.singletonList(new SalePayment().withMethod(PaymentMethod.CASH).withAmount(PV.i32)
+                .withUnit(new Unit().withId(PV.i64)
+                        .withName(PV.str))
+                .withSeller(new User().withId(PV.i64)
+                        .withName(PV.str))
+                .withCustomer(new Customer().withId(PV.i64)
+                        .withName(PV.str))
+                .withPayments(PV.singletonList(new SalePayment().withMethod(PaymentMethod.CASH)
+                        .withAmount(PV.i32)
                         .withInstallments(PV.i32), null))
                 .withItemCount(PV.i32);
     }

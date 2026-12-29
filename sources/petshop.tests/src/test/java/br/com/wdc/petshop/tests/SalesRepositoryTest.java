@@ -92,11 +92,18 @@ public class SalesRepositoryTest {
     private static Sale withLines() {
         return sales(Language.PT_BR).newProjection()
                 .withItemCount(PV.i32)
-                .withItems(PV.singletonList(new SaleItem().withPosition(PV.i32).withKind(SaleItemKind.PRODUCT)
-                        .withRefId(PV.i64).withProduct(new Product().withId(PV.i64).withName(PV.str))
-                        .withService(new Service().withId(PV.i64).withName(PV.str)).withQuantity(PV.i32)
-                        .withPrice(PV.i32).withDiscount(PV.i32), null))
-                .withPayments(PV.singletonList(new SalePayment().withMethod(PaymentMethod.CASH).withAmount(PV.i32)
+                .withItems(PV.singletonList(new SaleItem().withPosition(PV.i32)
+                        .withKind(SaleItemKind.PRODUCT)
+                        .withRefId(PV.i64)
+                        .withProduct(new Product().withId(PV.i64)
+                                .withName(PV.str))
+                        .withService(new Service().withId(PV.i64)
+                                .withName(PV.str))
+                        .withQuantity(PV.i32)
+                        .withPrice(PV.i32)
+                        .withDiscount(PV.i32), null))
+                .withPayments(PV.singletonList(new SalePayment().withMethod(PaymentMethod.CASH)
+                        .withAmount(PV.i32)
                         .withInstallments(PV.i32), null));
     }
 
@@ -292,8 +299,10 @@ public class SalesRepositoryTest {
     @Test
     public void aClosedRegister_balances_withItsSalesAndMovements() {
         var projection = registers(Language.PT_BR).newProjection()
-                .withMovements(PV.singletonList(new CashMovement().withKind(CashMovementKind.TOP_UP).withAmount(PV.i32)
-                        .withAt(LocalDateTime.MIN).withNote(PV.str), null));
+                .withMovements(PV.singletonList(new CashMovement().withKind(CashMovementKind.TOP_UP)
+                        .withAmount(PV.i32)
+                        .withAt(LocalDateTime.MIN)
+                        .withNote(PV.str), null));
         var register = registers(Language.PT_BR).fetchById(1L, projection);
         var cashIn = sales(Language.EN_US).fetch(new SaleCriteria().withCashId(1L)
                 .withProjection(withLines()), 0, 1000)
@@ -329,7 +338,9 @@ public class SalesRepositoryTest {
             assertTrue(repo.insert(register));
             var projection = repo.newProjection()
                     .withMovements(PV.singletonList(new CashMovement().withKind(CashMovementKind.TOP_UP)
-                            .withAmount(PV.i32).withAt(LocalDateTime.MIN).withNote(PV.str), null));
+                            .withAmount(PV.i32)
+                            .withAt(LocalDateTime.MIN)
+                            .withNote(PV.str), null));
             var read = repo.fetchById(register.id(), projection);
             assertEquals("Fondo cassa", read.movements()
                     .get(0)

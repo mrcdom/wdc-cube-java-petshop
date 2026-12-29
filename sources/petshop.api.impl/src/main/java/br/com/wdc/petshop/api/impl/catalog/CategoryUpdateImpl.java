@@ -161,7 +161,9 @@ public final class CategoryUpdateImpl implements ApiImpl<CategoryUpdate, List<Ca
     }
 
     private static Category projection() {
-        return new Category().withId(PV.i64).withParent(new Category().withId(PV.i64)).withName(PV.str)
+        return new Category().withId(PV.i64)
+                .withParent(new Category().withId(PV.i64))
+                .withName(PV.str)
                 .withAttributes(PV.singletonList(new CategoryAttribute().withName(PV.str), null))
                 .withRelations(PV.singletonList(new CategoryRelation().withKind(CategoryRelationKind.IS_A)
                         .withTarget(new Category().withId(PV.i64)), null));

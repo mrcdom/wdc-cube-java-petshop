@@ -78,7 +78,8 @@ public final class PaymentAuthorizeImpl implements ApiImpl<PaymentAuthorize, Sal
                     sale.total(), context)));
         }
         var customers = repos.customers();
-        var balance = new Customer().withId(PV.i64).withBalance(PV.i32);
+        var balance = new Customer().withId(PV.i64)
+                .withBalance(PV.i32);
         var customer = sale.customer() == null || sale.customer()
                 .id() == null ? null
                         : customers.fetchById(sale.customer()
@@ -128,11 +129,18 @@ public final class PaymentAuthorizeImpl implements ApiImpl<PaymentAuthorize, Sal
                 .withCashRegister(new CashRegister().withId(registerId))
                 .withAt(LocalDateTime.now(context.clock())
                         .truncatedTo(ChronoUnit.SECONDS)),
-                sale, new Sale().withStatus(SaleStatus.DRAFT)
-                        .withPayments(PV.singletonList(new SalePayment().withMethod(PaymentMethod.CASH)
-                                .withAmount(PV.i32).withInstallments(PV.i32), null))
-                        .withCashRegister(new CashRegister().withId(PV.i64)).withAt(LocalDateTime.MIN));
+                sale, paymentProjection());
         return AuxSaleRows.detailOf(sales.fetchById(sale.id(), AuxSaleRows.detailProjection(sales)));
+    }
+
+    /** What a payment writes on the sale: its status, its payments, the register and the moment. */
+    private static Sale paymentProjection() {
+        return new Sale().withStatus(SaleStatus.DRAFT)
+                .withPayments(PV.singletonList(new SalePayment().withMethod(PaymentMethod.CASH)
+                        .withAmount(PV.i32)
+                        .withInstallments(PV.i32), null))
+                .withCashRegister(new CashRegister().withId(PV.i64))
+                .withAt(LocalDateTime.MIN);
     }
 
     /** The payments asked: one at least. */

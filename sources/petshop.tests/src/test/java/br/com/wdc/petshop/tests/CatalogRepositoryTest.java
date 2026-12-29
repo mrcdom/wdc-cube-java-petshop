@@ -83,10 +83,13 @@ public class CatalogRepositoryTest {
     private static Category treeProjection() {
         return categories(Language.EN_US).newProjection()
                 .withProductCount(PV.i32)
-                .withAttributes(PV.singletonList(new CategoryAttribute().withPosition(PV.i32).withName(PV.str), null))
+                .withAttributes(PV.singletonList(new CategoryAttribute().withPosition(PV.i32)
+                        .withName(PV.str), null))
                 .withRelations(PV.singletonList(new CategoryRelation().withKind(CategoryRelationKind.IS_A)
-                        .withTarget(new Category().withId(PV.i64).withName(PV.str)), null))
-                .withChildren(PV.singletonList(new Category().withId(PV.i64).withName(PV.str), null));
+                        .withTarget(new Category().withId(PV.i64)
+                                .withName(PV.str)), null))
+                .withChildren(PV.singletonList(new Category().withId(PV.i64)
+                        .withName(PV.str), null));
     }
 
     // :: Categories
@@ -157,8 +160,10 @@ public class CatalogRepositoryTest {
         var projection = SupplierRepository.BEAN.get()
                 .newProjection()
                 .withProductCount(PV.i32)
-                .withContacts(PV.singletonList(new SupplierContact().withPosition(PV.i32).withName(PV.str)
-                        .withPhone(PV.str).withEmail(PV.str), null));
+                .withContacts(PV.singletonList(new SupplierContact().withPosition(PV.i32)
+                        .withName(PV.str)
+                        .withPhone(PV.str)
+                        .withEmail(PV.str), null));
         var first = SupplierRepository.BEAN.get()
                 .fetchById(1L, projection);
         assertEquals("Laboratório Mantiqueira Eireli", first.name());
@@ -188,7 +193,8 @@ public class CatalogRepositoryTest {
                             .withEmail("ana@vale.example")));
             assertTrue(repo.insert(supplier));
             var projection = repo.newProjection()
-                    .withContacts(PV.singletonList(new SupplierContact().withName(PV.str).withPhone(PV.str)
+                    .withContacts(PV.singletonList(new SupplierContact().withName(PV.str)
+                            .withPhone(PV.str)
                             .withEmail(PV.str), null));
             var read = repo.fetchById(supplier.id(), projection);
             var changed = repo.fetchById(supplier.id(), projection)
@@ -239,7 +245,8 @@ public class CatalogRepositoryTest {
     public void theSearch_findsEveryWord_inTheNameOrTheCategory_accentsAside() {
         var repo = products(in(Language.PT_BR));
         var projection = repo.newProjection()
-                .withCategory(new Category().withId(PV.i64).withName(PV.str));
+                .withCategory(new Category().withId(PV.i64)
+                        .withName(PV.str));
         var found = repo.fetch(new ProductCriteria().withSearch("RACAO filhotes")
                 .withProjection(projection), 0, 1000);
         assertFalse(found.isEmpty());

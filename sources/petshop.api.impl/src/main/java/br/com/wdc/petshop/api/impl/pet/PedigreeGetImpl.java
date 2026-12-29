@@ -40,8 +40,7 @@ public final class PedigreeGetImpl implements ApiImpl<PedigreeGet, Pedigree> {
         var collator = Collation.of(context.language());
         var children = pets.fetch(new PetCriteria().withAnyOf(new PetCriteria().withFatherId(petId),
                 new PetCriteria().withMotherId(petId))
-                .withProjection(new Pet().withId(PV.i64).withName(PV.str).withSex(PetSex.M).withBirth(LocalDate.MIN)
-                        .withMainPhoto(new FileRecord().withId(PV.i64))),
+                .withProjection(childProjection()),
                 0, 500)
                 .stream()
                 .sorted(Comparator.comparing((Pet child) -> child.name() == null ? "" : child.name(), collator)
@@ -52,11 +51,24 @@ public final class PedigreeGetImpl implements ApiImpl<PedigreeGet, Pedigree> {
         return new Pedigree(nodeOf(pet, GENERATIONS), children);
     }
 
+    /** A child of the pet: its name, sex, birth and photo. */
+    private static Pet childProjection() {
+        return new Pet().withId(PV.i64)
+                .withName(PV.str)
+                .withSex(PetSex.M)
+                .withBirth(LocalDate.MIN)
+                .withMainPhoto(new FileRecord().withId(PV.i64));
+    }
+
     /** The projection of a pet and {@code depth} generations above it. */
     private static Pet ancestry(int depth) {
-        var node = new Pet().withId(PV.i64).withName(PV.str).withSex(PetSex.M).withBreed(new Breed().withId(PV.i64)
+        var node = new Pet().withId(PV.i64)
+                .withName(PV.str)
+                .withSex(PetSex.M)
+                .withBreed(new Breed().withId(PV.i64)
                         .withName(PV.str))
-                .withBirth(LocalDate.MIN).withMainPhoto(new FileRecord().withId(PV.i64));
+                .withBirth(LocalDate.MIN)
+                .withMainPhoto(new FileRecord().withId(PV.i64));
         return depth > 0 ? node.withFather(ancestry(depth - 1))
                 .withMother(ancestry(depth - 1)) : node;
     }

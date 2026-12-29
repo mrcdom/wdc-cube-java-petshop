@@ -33,9 +33,12 @@ public final class ServicePriceUpdateImpl implements ApiImpl<ServicePriceUpdate,
                         : action.table()
                                 .services();
         var projection = new Service().withId(PV.i64)
-                .withPrices(PV.singletonList(new ServicePrice().withSize(AnimalSize.M).withCents(PV.i32), null));
+                .withPrices(PV.singletonList(new ServicePrice().withSize(AnimalSize.M)
+                        .withCents(PV.i32), null));
         // the minutes are written only for a line that gives them
-        var withMinutes = new Service().withId(PV.i64).withPrices(projection.prices()).withMinutes(PV.i32);
+        var withMinutes = new Service().withId(PV.i64)
+                .withPrices(projection.prices())
+                .withMinutes(PV.i32);
         record Change(Service before, Service after, Service projection) {
         }
         // the services as they were, in one query; each entry then checked in its order

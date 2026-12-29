@@ -107,9 +107,7 @@ public final class AuxSlotCheck {
                 .start()
                 .lt(date.plusDays(2)
                         .atStartOfDay())
-                .withProjection(new Visit().withId(PV.i64).withStart(LocalDateTime.MIN).withEnd(LocalDateTime.MIN)
-                        .withServices(PV.singletonList(new VisitService().withService(new Service().withId(PV.i64)
-                                .withCategory(ServiceCategory.BATH)), null))))
+                .withProjection(busyProjection()))
                 .stream()
                 .map(visit -> {
                     var services = AuxVisitRows.servicesOf(visit);
@@ -117,6 +115,15 @@ public final class AuxSlotCheck {
                             .category() != ServiceCategory.BOARDING);
                 })
                 .toList();
+    }
+
+    /** A visit that takes the professional's time: when, and its services' kinds. */
+    private static Visit busyProjection() {
+        return new Visit().withId(PV.i64)
+                .withStart(LocalDateTime.MIN)
+                .withEnd(LocalDateTime.MIN)
+                .withServices(PV.singletonList(new VisitService().withService(new Service().withId(PV.i64)
+                        .withCategory(ServiceCategory.BATH)), null));
     }
 
     /** A visit of the list that overlaps the interval, besides {@code ignoreId}; {@code null} for none. */

@@ -39,7 +39,8 @@ public final class AuxCategoryTree {
     public static AuxCategoryTree read(Repos repos) {
         return new AuxCategoryTree(repos.categories()
                 .fetch(new CategoryCriteria().withProjection(new Category().withId(PV.i64)
-                        .withParent(new Category().withId(PV.i64)).withName(PV.str)
+                        .withParent(new Category().withId(PV.i64))
+                        .withName(PV.str)
                         .withAttributes(PV.singletonList(new CategoryAttribute().withName(PV.str), null))
                         .withRelations(PV.singletonList(new CategoryRelation().withKind(CategoryRelationKind.IS_A)
                                 .withTarget(new Category().withId(PV.i64)), null))

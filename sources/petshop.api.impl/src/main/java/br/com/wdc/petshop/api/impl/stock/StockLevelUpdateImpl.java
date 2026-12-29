@@ -52,7 +52,9 @@ public final class StockLevelUpdateImpl implements ApiImpl<StockLevelUpdate, Lev
                 .withMinimum(minimum)
                 .withBatch(batch)
                 .withExpires(expires), level,
-                new StockLevel().withMinimum(PV.i32).withBatch(PV.str).withExpires(LocalDate.MIN));
+                new StockLevel().withMinimum(PV.i32)
+                        .withBatch(PV.str)
+                        .withExpires(LocalDate.MIN));
         return AuxStockRows.levelOf(levels.fetchById(key, null), action.productId(), unitId);
     }
 }

@@ -120,7 +120,8 @@ public class TaxonomyRepositoryTest {
         assertNull("the species' name is not asked for by default", first.species()
                 .name());
 
-        var withSpecies = breeds(PT).fetchById(1L, new Breed().withId(PV.i64).withSpecies(new Species().withId(PV.str)
+        var withSpecies = breeds(PT).fetchById(1L, new Breed().withId(PV.i64)
+                .withSpecies(new Species().withId(PV.str)
                         .withName(PV.str)));
         assertEquals("the child reads in the parent's language", "Cão", withSpecies.species()
                 .name());
@@ -129,7 +130,8 @@ public class TaxonomyRepositoryTest {
     @Test
     public void aSpecies_bringsItsBreedsByKey_whenAskedFor() {
         var fish = species(IT).fetchById("fish", new Species().withId(PV.str)
-                .withBreeds(PV.singletonList(new Breed().withId(PV.i64).withName(PV.str), new BreedCriteria())));
+                .withBreeds(PV.singletonList(new Breed().withId(PV.i64)
+                        .withName(PV.str), new BreedCriteria())));
         assertFalse(fish.breeds()
                 .isEmpty());
         var ids = fish.breeds()

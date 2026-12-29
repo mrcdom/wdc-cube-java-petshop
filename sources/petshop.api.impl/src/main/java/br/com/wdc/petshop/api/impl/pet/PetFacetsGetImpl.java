@@ -35,7 +35,8 @@ public final class PetFacetsGetImpl implements ApiImpl<PetFacetsGet, PetFacets> 
         var speciesId = action.speciesId();
         var collator = Collation.of(context.language());
         var species = repos.species()
-                .fetch(new SpeciesCriteria().withProjection(new Species().withId(PV.str).withName(PV.str)), 0, 100)
+                .fetch(new SpeciesCriteria().withProjection(new Species().withId(PV.str)
+                        .withName(PV.str)), 0, 100)
                 .stream()
                 .sorted(Comparator.comparing((Species each) -> each.name() == null ? "" : each.name(), collator)
                         .thenComparing(Species::id))

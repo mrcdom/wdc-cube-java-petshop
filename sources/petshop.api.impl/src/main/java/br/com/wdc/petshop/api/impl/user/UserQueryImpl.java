@@ -1,20 +1,13 @@
 package br.com.wdc.petshop.api.impl.user;
 
-import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
-
 import java.util.Comparator;
 import java.util.List;
 
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
-import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.user.UserQuery.UserRow;
 import br.com.wdc.petshop.api.user.UserQuery;
-import br.com.wdc.petshop.api.user.UserStructs;
-import br.com.wdc.petshop.domain.security.Profile;
-import br.com.wdc.petshop.domain.unit.Unit;
-import br.com.wdc.petshop.domain.unit.UnitCriteria;
 import br.com.wdc.petshop.domain.user.User;
 import br.com.wdc.petshop.domain.user.UserCriteria;
 import br.com.wdc.petshop.i18n.Collation;
@@ -31,18 +24,11 @@ public final class UserQueryImpl implements ApiImpl<UserQuery, List<UserRow>> {
         context.requireUser();
         var collator = Collation.of(context.language());
         return repos.users()
-                .fetch(new UserCriteria().withProjection(new User().withId(PV.i64).withLogin(PV.str).withName(PV.str)
-                        .withProfile(Profile.MANAGER)
-                        .withUnits(PV.singletonList(new Unit().withId(PV.i64), new UnitCriteria()))), 0, MOST)
+                .fetch(new UserCriteria().withProjection(AuxUserRows.projection()), 0, MOST)
                 .stream()
                 .sorted(Comparator.comparing((User user) -> user.name() == null ? "" : user.name(), collator)
                         .thenComparing(User::id))
-                .map(user -> new UserRow(user.id(), user.login(), user.name(), Codes.as(UserStructs.Profile.class, user
-                        .profile()), user.units() == null ? List.of()
-                                : user.units()
-                                        .stream()
-                                        .map(Unit::id)
-                                        .toList()))
+                .map(AuxUserRows::rowOf)
                 .toList();
     }
 }

@@ -40,7 +40,8 @@ public final class AuxCustomerRows {
                 .withMarketing(PV.bool)
                 .withBalance(PV.i32)
                 .withCreatedAt(LocalDateTime.MIN)
-                .withUnit(new Unit().withId(PV.i64).withName(PV.str))
+                .withUnit(new Unit().withId(PV.i64)
+                        .withName(PV.str))
                 .withPetCount(PV.i32)
                 .withSituation(CustomerSituation.ACTIVE);
     }

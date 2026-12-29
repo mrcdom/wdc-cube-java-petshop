@@ -28,7 +28,10 @@ public final class SaleReceiptGetImpl implements ApiImpl<SaleReceiptGet, byte[]>
         context.requireUser();
         var sales = Repos.of(context).sales();
         var projection = AuxSaleRows.detailProjection(sales)
-                .withUnit(new Unit().withId(PV.i64).withName(PV.str).withCity(PV.str).withState(PV.str));
+                .withUnit(new Unit().withId(PV.i64)
+                        .withName(PV.str)
+                        .withCity(PV.str)
+                        .withState(PV.str));
         var sale = new AuxSaleLookup(context).find(action.saleId(), projection);
         return html(sale, context.language()).getBytes(StandardCharsets.UTF_8);
     }

@@ -24,9 +24,7 @@ public final class PetImageGetImpl implements ApiImpl<PetImageGet, byte[]> {
         context.requireUser();
         var pet = action.petId() == null ? null
                 : repos.pets()
-                        .fetchById(action.petId(), new Pet().withId(PV.i64).withName(PV.str)
-                                .withSpecies(new Species().withId(PV.str)).withCoat(PV.str)
-                                .withBreed(new Breed().withId(PV.i64).withGroup(PV.str)));
+                        .fetchById(action.petId(), portraitProjection());
         if (pet == null) {
             throw new ApiException(PetStructs.Error.PET_NOT_FOUND);
         }
@@ -37,5 +35,15 @@ public final class PetImageGetImpl implements ApiImpl<PetImageGet, byte[]> {
                         : pet.breed()
                                 .group(),
                 action.variant() == null ? 0 : action.variant());
+    }
+
+    /** What the pet's portrait is drawn from: its name, species and coat, and its breed's group. */
+    private static Pet portraitProjection() {
+        return new Pet().withId(PV.i64)
+                .withName(PV.str)
+                .withSpecies(new Species().withId(PV.str))
+                .withCoat(PV.str)
+                .withBreed(new Breed().withId(PV.i64)
+                        .withGroup(PV.str));
     }
 }

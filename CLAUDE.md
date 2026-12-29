@@ -54,6 +54,12 @@ only what is the pet shop's own.
 - **An action's implementation** follows the framework's ADR 0120: what several of a subject's implementations share
   is in package-private support classes prefixed `Aux`, one role each; what every subject needs is in `api.impl`
   itself (`Blocks`, `UserUnits`).
+- **A projection reads as a list of its fields** (framework ADR 0135): its values by `PV` (`import static
+  …ProjectionValues.PV`), one `withXxx` a line, the first on the bean's (`new Unit().withId(PV.i64)`), a bean of one
+  field on one line (`new Pet().withId(PV.i64)`). One that takes five lines or more in a query has a name: a
+  `xxxProjection()` beside the method that reads it (`detailProjection`, `AuxVisitRows.rowProjection`), with what it
+  reads in its Javadoc, and the query asks for it by name. The formatter keeps the lines as they are
+  (`join_wrapped_lines` off), so the rule is the code's, not the formatter's.
 - **Entities have no codec** (framework ADR 0109): an entity package holds `Xxx`, `XxxCriteria` and `XxxRepository`.
 - **The request's ambient** (`PetshopAmbient`: language, reference day, the stock's unit; framework ADR 0111, pet shop
   D25): a repository that reads or writes what depends on it is an `AmbientRepository`, and so is one whose mapping

@@ -40,7 +40,8 @@ final class AuxProductRegistration {
                 .withSku("PC-%05d".formatted(id)),
                 new Product().withId(id)
                         .withSku(""),
-                new Product().withId(PV.i64).withSku(PV.str));
+                new Product().withId(PV.i64)
+                        .withSku(PV.str));
         var everyUnit = new UnitCriteria().withProjection(new Unit().withId(PV.i64));
         for (var unit : this.units.fetch(everyUnit)) {
             this.levels.insert(new StockLevel().withProduct(new Product().withId(id))

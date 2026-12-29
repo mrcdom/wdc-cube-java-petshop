@@ -70,9 +70,16 @@ public final class PurchaseOrderUpdateImpl implements ApiImpl<PurchaseOrderUpdat
                                 .withQuantity(item.quantity())
                                 .withCost(item.cost()))
                         .toList());
-        orders.update(saved, current, new PurchaseOrder().withId(PV.i64).withStatus(PurchaseOrderStatus.DRAFT)
-                .withItems(PV.singletonList(new PurchaseOrderItem().withProduct(new Product().withId(PV.i64))
-                        .withQuantity(PV.i32).withCost(PV.i32), null)));
+        orders.update(saved, current, changeProjection());
         return AuxPurchaseOrderRows.rowOf(orders.fetchById(current.id(), AuxPurchaseOrderRows.projection()));
+    }
+
+    /** What an order's change writes: its status and its items. */
+    private static PurchaseOrder changeProjection() {
+        return new PurchaseOrder().withId(PV.i64)
+                .withStatus(PurchaseOrderStatus.DRAFT)
+                .withItems(PV.singletonList(new PurchaseOrderItem().withProduct(new Product().withId(PV.i64))
+                        .withQuantity(PV.i32)
+                        .withCost(PV.i32), null));
     }
 }

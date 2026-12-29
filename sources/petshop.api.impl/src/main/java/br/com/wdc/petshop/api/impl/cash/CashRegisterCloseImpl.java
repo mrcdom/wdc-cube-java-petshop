@@ -56,7 +56,8 @@ public final class CashRegisterCloseImpl implements ApiImpl<CashRegisterClose, C
         registers.update(new CashRegister().withId(register.id())
                 .withClosing(counted)
                 .withDifference(counted - expected), register,
-                new CashRegister().withClosing(PV.i32).withDifference(PV.i32));
+                new CashRegister().withClosing(PV.i32)
+                        .withDifference(PV.i32));
         return AuxCashRows.summaryOf(registers.fetchById(register.id(), AuxCashRows.projection()));
     }
 }

@@ -67,14 +67,20 @@ public final class SaleUpdateImpl implements ApiImpl<SaleUpdate, SaleDetail> {
                         .toList())
                 .withCustomer(customer)
                 .withTotal(AuxSaleFieldsReader.totalOf(items)), sale,
-                new Sale().withItems(PV.singletonList(new SaleItem()
-                        .withKind(SaleItemKind.PRODUCT)
-                        .withRefId(PV.i64)
-                        .withQuantity(PV.i32)
-                        .withPrice(PV.i32)
-                        .withDiscount(PV.i32), null))
-                        .withCustomer(new Customer().withId(PV.i64)).withTotal(PV.i32));
+                changeProjection());
         return AuxSaleRows.detailOf(sales.fetchById(sale.id(), AuxSaleRows.detailProjection(sales)));
+    }
+
+    /** What a sale's change writes: its items, its customer and its total. */
+    private static Sale changeProjection() {
+        return new Sale().withItems(PV.singletonList(new SaleItem()
+                .withKind(SaleItemKind.PRODUCT)
+                .withRefId(PV.i64)
+                .withQuantity(PV.i32)
+                .withPrice(PV.i32)
+                .withDiscount(PV.i32), null))
+                .withCustomer(new Customer().withId(PV.i64))
+                .withTotal(PV.i32);
     }
 
     /** Cancels: a draft discarded; a paid sale refunded, by a manager alone. */
@@ -101,7 +107,8 @@ public final class SaleUpdateImpl implements ApiImpl<SaleUpdate, SaleDetail> {
             if (onAccount > 0 && sale.customer() != null && sale.customer()
                     .id() != null) {
                 var customers = repos.customers();
-                var balance = new Customer().withId(PV.i64).withBalance(PV.i32);
+                var balance = new Customer().withId(PV.i64)
+                        .withBalance(PV.i32);
                 var customer = customers.fetchById(sale.customer()
                         .id(), balance);
                 if (customer != null) {

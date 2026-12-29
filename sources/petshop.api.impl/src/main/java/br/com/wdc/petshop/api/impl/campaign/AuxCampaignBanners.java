@@ -50,7 +50,10 @@ public final class AuxCampaignBanners {
         var found = new HashMap<Long, FileSummary>();
         Blocks.ofKeys(new ArrayList<>(keys), block -> files.fetch(new FileRecordCriteria().fileId()
                 .in(block)
-                .withProjection(new FileRecord().withId(PV.i64).withName(PV.str).withType(PV.str).withSize(PV.i32))))
+                .withProjection(new FileRecord().withId(PV.i64)
+                        .withName(PV.str)
+                        .withType(PV.str)
+                        .withSize(PV.i32))))
                 .forEach(file -> found.put(file.id(), AuxFileStorage.summaryOf(file)));
         return found;
     }

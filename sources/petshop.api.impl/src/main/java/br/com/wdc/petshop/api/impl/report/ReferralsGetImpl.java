@@ -62,7 +62,9 @@ public final class ReferralsGetImpl implements ApiImpl<ReferralsGet, ReferralGra
         var named = new HashMap<Long, Customer>();
         Blocks.ofKeys(new ArrayList<>(ids), block -> customers.fetch(new CustomerCriteria().customerId()
                 .in(block)
-                .withProjection(new Customer().withId(PV.i64).withName(PV.str).withUnit(new Unit().withId(PV.i64)))))
+                .withProjection(new Customer().withId(PV.i64)
+                        .withName(PV.str)
+                        .withUnit(new Unit().withId(PV.i64)))))
                 .forEach(customer -> named.put(customer.id(), customer));
         return named;
     }

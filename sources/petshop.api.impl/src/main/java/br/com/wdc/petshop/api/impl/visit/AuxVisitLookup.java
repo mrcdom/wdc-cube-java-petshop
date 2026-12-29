@@ -77,7 +77,9 @@ public final class AuxVisitLookup {
     User professional(Long userId) {
         var user = userId == null ? null
                 : this.repos.users()
-                        .fetchById(userId, new User().withId(PV.i64).withName(PV.str).withProfile(Profile.MANAGER)
+                        .fetchById(userId, new User().withId(PV.i64)
+                                .withName(PV.str)
+                                .withProfile(Profile.MANAGER)
                                 .withUnits(PV.singletonList(new Unit().withId(PV.i64), new UnitCriteria())));
         if (user == null) {
             throw new ApiException(VisitStructs.Error.PROFESSIONAL_MISSING);
@@ -89,7 +91,8 @@ public final class AuxVisitLookup {
     public Unit unit(long unitId) {
         return this.repos.units()
                 .fetchById(unitId, new Unit().withId(PV.i64)
-                        .withHours(PV.singletonList(new UnitHours().withWeekday(PV.i32).withOpensAt(LocalTime.MIN)
+                        .withHours(PV.singletonList(new UnitHours().withWeekday(PV.i32)
+                                .withOpensAt(LocalTime.MIN)
                                 .withClosesAt(LocalTime.MIN), null))
                         .withHolidays(PV.singletonList(new UnitHoliday().withDay(LocalDate.MIN), null)));
     }

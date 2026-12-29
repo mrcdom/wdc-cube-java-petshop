@@ -57,7 +57,9 @@ public class OrdersRepositoryTest {
         return PurchaseOrderRepository.BEAN.get()
                 .newProjection()
                 .withItems(PV.singletonList(new PurchaseOrderItem().withPosition(PV.i32)
-                        .withProduct(new Product().withId(PV.i64).withName(PV.str)).withQuantity(PV.i32)
+                        .withProduct(new Product().withId(PV.i64)
+                                .withName(PV.str))
+                        .withQuantity(PV.i32)
                         .withCost(PV.i32), null));
     }
 
