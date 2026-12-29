@@ -83,8 +83,8 @@ public final class ServicePriceUpdateImpl implements ApiImpl<ServicePriceUpdate,
         var found = new HashMap<Long, Service>();
         Blocks.ofKeys(ids.stream()
                 .distinct()
-                .toList(), block -> services.fetch(new ServiceCriteria().serviceId()
-                        .in(block)
+                .toList(), block -> services.fetch(new ServiceCriteria()
+                        .withServiceId(serviceId -> serviceId.in(block))
                         .withProjection(projection)))
                 .forEach(service -> found.put(service.id(), service));
         return found;

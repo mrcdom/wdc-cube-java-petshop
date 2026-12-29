@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Consumer;
 
 import br.com.wdc.framework.domain.criteria.ComparableCriterion;
 import br.com.wdc.framework.domain.criteria.Criteria;
@@ -27,7 +28,8 @@ public class CampaignCriteria implements Criteria {
 
     // :: Criteria
 
-    private final ComparableCriterion<CampaignCriteria, Long> campaignId = new ComparableCriterion<>(this, "campaignId");
+    private final ComparableCriterion<CampaignCriteria, Long> campaignId = new ComparableCriterion<>(this,
+            "campaignId");
 
     public ComparableCriterion<CampaignCriteria, Long> campaignId() {
         return campaignId;
@@ -42,7 +44,16 @@ public class CampaignCriteria implements Criteria {
         return value == null ? this : campaignId().eq(value);
     }
 
-    private final ComparableCriterion<CampaignCriteria, CampaignStatus> status = new ComparableCriterion<>(this, "status");
+    /**
+     * A condition on {@code campaignId}, the fluent way: {@code withCampaignId(campaignId -> campaignId.eq(value))}.
+     */
+    public CampaignCriteria withCampaignId(Consumer<ComparableCriterion<CampaignCriteria, Long>> condition) {
+        condition.accept(campaignId);
+        return this;
+    }
+
+    private final ComparableCriterion<CampaignCriteria, CampaignStatus> status = new ComparableCriterion<>(this,
+            "status");
 
     public ComparableCriterion<CampaignCriteria, CampaignStatus> status() {
         return status;
@@ -55,6 +66,12 @@ public class CampaignCriteria implements Criteria {
     /** Shortcut for {@code status().eq(value)}; {@code null} does not filter. */
     public CampaignCriteria withStatus(CampaignStatus value) {
         return value == null ? this : status().eq(value);
+    }
+
+    /** A condition on {@code status}, the fluent way: {@code withStatus(status -> status.eq(value))}. */
+    public CampaignCriteria withStatus(Consumer<ComparableCriterion<CampaignCriteria, CampaignStatus>> condition) {
+        condition.accept(status);
+        return this;
     }
 
     private final ComparableCriterion<CampaignCriteria, Long> bannerId = new ComparableCriterion<>(this, "bannerId");
@@ -70,6 +87,12 @@ public class CampaignCriteria implements Criteria {
     /** Shortcut for {@code bannerId().eq(value)}; {@code null} does not filter. */
     public CampaignCriteria withBannerId(Long value) {
         return value == null ? this : bannerId().eq(value);
+    }
+
+    /** A condition on {@code bannerId}, the fluent way: {@code withBannerId(bannerId -> bannerId.eq(value))}. */
+    public CampaignCriteria withBannerId(Consumer<ComparableCriterion<CampaignCriteria, Long>> condition) {
+        condition.accept(bannerId);
+        return this;
     }
 
     @Override

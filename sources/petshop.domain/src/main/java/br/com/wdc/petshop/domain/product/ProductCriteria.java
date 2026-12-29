@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Consumer;
 
 import br.com.wdc.framework.commons.lang.SortTerm;
 import br.com.wdc.framework.domain.criteria.ComparableCriterion;
@@ -14,8 +15,10 @@ import br.com.wdc.petshop.domain.ContainsAllCriterion;
 import br.com.wdc.petshop.domain.WordsCriterion;
 import br.com.wdc.petshop.domain.stocklevel.StockStatus;
 
-/** The products' criteria. The stock ones ({@code stockStatus}, {@code alert}, the ordering by {@code STOCK}) read the
- * levels of the ambient's stock unit ({@code PetshopAmbient.stockUnitId}; none: every unit). */
+/**
+ * The products' criteria. The stock ones ({@code stockStatus}, {@code alert}, the ordering by {@code STOCK}) read the
+ * levels of the ambient's stock unit ({@code PetshopAmbient.stockUnitId}; none: every unit).
+ */
 public class ProductCriteria implements Criteria {
 
     // :: Projection
@@ -48,6 +51,12 @@ public class ProductCriteria implements Criteria {
         return value == null ? this : productId().eq(value);
     }
 
+    /** A condition on {@code productId}, the fluent way: {@code withProductId(productId -> productId.eq(value))}. */
+    public ProductCriteria withProductId(Consumer<ComparableCriterion<ProductCriteria, Long>> condition) {
+        condition.accept(productId);
+        return this;
+    }
+
     private final ComparableCriterion<ProductCriteria, Long> categoryId = new ComparableCriterion<>(this, "categoryId");
 
     public ComparableCriterion<ProductCriteria, Long> categoryId() {
@@ -61,6 +70,14 @@ public class ProductCriteria implements Criteria {
     /** Shortcut for {@code categoryId().eq(value)}; {@code null} does not filter. */
     public ProductCriteria withCategoryId(Long value) {
         return value == null ? this : categoryId().eq(value);
+    }
+
+    /**
+     * A condition on {@code categoryId}, the fluent way: {@code withCategoryId(categoryId -> categoryId.eq(value))}.
+     */
+    public ProductCriteria withCategoryId(Consumer<ComparableCriterion<ProductCriteria, Long>> condition) {
+        condition.accept(categoryId);
+        return this;
     }
 
     private final ComparableCriterion<ProductCriteria, Long> supplierId = new ComparableCriterion<>(this, "supplierId");
@@ -78,6 +95,14 @@ public class ProductCriteria implements Criteria {
         return value == null ? this : supplierId().eq(value);
     }
 
+    /**
+     * A condition on {@code supplierId}, the fluent way: {@code withSupplierId(supplierId -> supplierId.eq(value))}.
+     */
+    public ProductCriteria withSupplierId(Consumer<ComparableCriterion<ProductCriteria, Long>> condition) {
+        condition.accept(supplierId);
+        return this;
+    }
+
     private final TextCriterion<ProductCriteria> sku = new TextCriterion<>(this, "sku");
 
     public TextCriterion<ProductCriteria> sku() {
@@ -93,6 +118,12 @@ public class ProductCriteria implements Criteria {
         return value == null ? this : sku().eq(value);
     }
 
+    /** A condition on {@code sku}, the fluent way: {@code withSku(sku -> sku.eq(value))}. */
+    public ProductCriteria withSku(Consumer<TextCriterion<ProductCriteria>> condition) {
+        condition.accept(sku);
+        return this;
+    }
+
     private final TextCriterion<ProductCriteria> ean = new TextCriterion<>(this, "ean");
 
     public TextCriterion<ProductCriteria> ean() {
@@ -106,6 +137,12 @@ public class ProductCriteria implements Criteria {
     /** Shortcut for {@code ean().eq(value)}; {@code null} does not filter. */
     public ProductCriteria withEan(String value) {
         return value == null ? this : ean().eq(value);
+    }
+
+    /** A condition on {@code ean}, the fluent way: {@code withEan(ean -> ean.eq(value))}. */
+    public ProductCriteria withEan(Consumer<TextCriterion<ProductCriteria>> condition) {
+        condition.accept(ean);
+        return this;
     }
 
     /** In the ambient's language. */
@@ -124,6 +161,12 @@ public class ProductCriteria implements Criteria {
         return value == null ? this : name().eq(value);
     }
 
+    /** A condition on {@code name}, the fluent way: {@code withName(name -> name.eq(value))}. */
+    public ProductCriteria withName(Consumer<TextCriterion<ProductCriteria>> condition) {
+        condition.accept(name);
+        return this;
+    }
+
     private final ComparableCriterion<ProductCriteria, Boolean> active = new ComparableCriterion<>(this, "active");
 
     public ComparableCriterion<ProductCriteria, Boolean> active() {
@@ -137,6 +180,12 @@ public class ProductCriteria implements Criteria {
     /** Shortcut for {@code active().eq(value)}; {@code null} does not filter. */
     public ProductCriteria withActive(Boolean value) {
         return value == null ? this : active().eq(value);
+    }
+
+    /** A condition on {@code active}, the fluent way: {@code withActive(active -> active.eq(value))}. */
+    public ProductCriteria withActive(Consumer<ComparableCriterion<ProductCriteria, Boolean>> condition) {
+        condition.accept(active);
+        return this;
     }
 
     /** In cents. */
@@ -155,7 +204,16 @@ public class ProductCriteria implements Criteria {
         return value == null ? this : price().eq(value);
     }
 
-    /** Every word in the name (in the ambient's language), the SKU, the EAN or the category's name (likewise), accents and case aside. */
+    /** A condition on {@code price}, the fluent way: {@code withPrice(price -> price.eq(value))}. */
+    public ProductCriteria withPrice(Consumer<ComparableCriterion<ProductCriteria, Integer>> condition) {
+        condition.accept(price);
+        return this;
+    }
+
+    /**
+     * Every word in the name (in the ambient's language), the SKU, the EAN or the category's name (likewise), accents
+     * and case aside.
+     */
     private final WordsCriterion<ProductCriteria> search = new WordsCriterion<>(this, "search");
 
     public WordsCriterion<ProductCriteria> search() {
@@ -171,8 +229,15 @@ public class ProductCriteria implements Criteria {
         return search().words(text);
     }
 
+    /** A condition on {@code search}, the fluent way: {@code withSearch(search -> search.eq(value))}. */
+    public ProductCriteria withSearch(Consumer<WordsCriterion<ProductCriteria>> condition) {
+        condition.accept(search);
+        return this;
+    }
+
     /** Derived: the stock's status, over the sums. */
-    private final ComparableCriterion<ProductCriteria, StockStatus> stockStatus = new ComparableCriterion<>(this, "stockStatus");
+    private final ComparableCriterion<ProductCriteria, StockStatus> stockStatus = new ComparableCriterion<>(this,
+            "stockStatus");
 
     public ComparableCriterion<ProductCriteria, StockStatus> stockStatus() {
         return stockStatus;
@@ -185,6 +250,15 @@ public class ProductCriteria implements Criteria {
     /** Shortcut for {@code stockStatus().eq(value)}; {@code null} does not filter. */
     public ProductCriteria withStockStatus(StockStatus value) {
         return value == null ? this : stockStatus().eq(value);
+    }
+
+    /**
+     * A condition on {@code stockStatus}, the fluent way:
+     * {@code withStockStatus(stockStatus -> stockStatus.eq(value))}.
+     */
+    public ProductCriteria withStockStatus(Consumer<ComparableCriterion<ProductCriteria, StockStatus>> condition) {
+        condition.accept(stockStatus);
+        return this;
     }
 
     /** Derived: out of stock, or below the minimum (the status is not {@code OK}). */
@@ -203,6 +277,12 @@ public class ProductCriteria implements Criteria {
         return value == null ? this : alert().eq(value);
     }
 
+    /** A condition on {@code alert}, the fluent way: {@code withAlert(alert -> alert.eq(value))}. */
+    public ProductCriteria withAlert(Consumer<ComparableCriterion<ProductCriteria, Boolean>> condition) {
+        condition.accept(alert);
+        return this;
+    }
+
     /** The tags the product has: {@code all(tags)}, every one of them. */
     private final ContainsAllCriterion<ProductCriteria, String> tags = new ContainsAllCriterion<>(this, "tags");
 
@@ -214,9 +294,16 @@ public class ProductCriteria implements Criteria {
         return tags.isSet();
     }
 
+    /** A condition on {@code tags}, the fluent way: {@code withTags(tags -> tags.eq(value))}. */
+    public ProductCriteria withTags(Consumer<ContainsAllCriterion<ProductCriteria, String>> condition) {
+        condition.accept(tags);
+        return this;
+    }
+
     @Override
     public List<Criterion<?, ?>> criterions() {
-        return List.of(productId, categoryId, supplierId, sku, ean, name, active, price, tags, search, stockStatus, alert);
+        return List.of(productId, categoryId, supplierId, sku, ean, name, active, price, tags, search, stockStatus,
+                alert);
     }
 
     // :: Alternative groups

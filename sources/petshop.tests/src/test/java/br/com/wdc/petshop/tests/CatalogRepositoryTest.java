@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 import br.com.wdc.framework.commons.lang.SortTerm;
+import br.com.wdc.framework.domain.criteria.Criterion;
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
 import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.PetshopTransactions;
@@ -100,8 +101,8 @@ public class CatalogRepositoryTest {
 
     @Test
     public void theTree_hasItsRoots_children_andAttributes_inTheLanguage() {
-        var roots = categories(Language.PT_BR).fetch(new CategoryCriteria().parentId()
-                .isNull()
+        var roots = categories(Language.PT_BR).fetch(new CategoryCriteria()
+                .withParentId(Criterion::isNull)
                 .withProjection(treeProjection()), 0, 100);
         assertFalse(roots.isEmpty());
         var food = roots.get(0);
@@ -274,10 +275,8 @@ public class CatalogRepositoryTest {
     @Test
     public void theTags_askForEveryOneOfThem() {
         var repo = products(in(Language.EN_US));
-        var dogs = repo.count(new ProductCriteria().tags()
-                .all(List.of("caes")));
-        var premiumDogs = repo.count(new ProductCriteria().tags()
-                .all(List.of("caes", "premium")));
+        var dogs = repo.count(new ProductCriteria().withTags(tags -> tags.all(List.of("caes"))));
+        var premiumDogs = repo.count(new ProductCriteria().withTags(tags -> tags.all(List.of("caes", "premium"))));
         assertTrue(premiumDogs > 0 && premiumDogs < dogs);
     }
 
@@ -287,9 +286,9 @@ public class CatalogRepositoryTest {
         var repo = products(unit);
         var out = repo.count(new ProductCriteria().withStockStatus(StockStatus.OUT_OF_STOCK));
         var levels = StockLevelRepository.BEAN.get();
-        assertEquals(levels.count(new StockLevelCriteria().withUnitId(3L)
-                .quantity()
-                .le(0)), out);
+        assertEquals(levels.count(new StockLevelCriteria()
+                .withUnitId(3L)
+                .withQuantity(quantity -> quantity.le(0))), out);
         var alerts = repo.count(new ProductCriteria().withAlert(true));
         assertEquals(levels.count(new StockLevelCriteria()
                 .withUnitId(3L)
@@ -328,8 +327,8 @@ public class CatalogRepositoryTest {
             assertEquals("a new one fills the default too", "Collare luminoso", products(in(Language.EN_US)).fetchById(
                     product.id(), null)
                     .name());
-            assertEquals(1, repo.count(new ProductCriteria().tags()
-                    .all(List.of("lancamento", "caes"))
+            assertEquals(1, repo.count(new ProductCriteria()
+                    .withTags(tags -> tags.all(List.of("lancamento", "caes")))
                     .withProductId(product.id())));
             assertEquals(1, repo.delete(new ProductCriteria().withProductId(product.id())));
         });
@@ -375,14 +374,13 @@ public class CatalogRepositoryTest {
     @Test
     public void theTotalsByProduct_areTheProductsSums() {
         var totals = StockLevelRepository.BEAN.get()
-                .totalsByProduct(new StockLevelCriteria().productId()
-                        .le(50L));
+                .totalsByProduct(new StockLevelCriteria().withProductId(productId -> productId.le(50L)));
         assertEquals(50, totals.size());
         var projection = products(in(Language.EN_US)).newProjection()
                 .withStock(PV.i32)
                 .withMinimum(PV.i32);
-        var products = products(in(Language.EN_US)).fetch(new ProductCriteria().productId()
-                .le(50L)
+        var products = products(in(Language.EN_US)).fetch(new ProductCriteria()
+                .withProductId(productId -> productId.le(50L))
                 .withProjection(projection), 0, 50);
         for (var i = 0; i < 50; i++) {
             assertEquals(products.get(i)

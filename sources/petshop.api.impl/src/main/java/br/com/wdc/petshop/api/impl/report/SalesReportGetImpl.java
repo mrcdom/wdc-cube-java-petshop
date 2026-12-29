@@ -90,8 +90,8 @@ public final class SalesReportGetImpl implements ApiImpl<SalesReportGet, SalesRe
     /** The units, with their names, by key. */
     static List<UnitColumn> unitsOf(Repos repos, List<Long> ids) {
         return repos.units()
-                .fetch(new UnitCriteria().unitId()
-                        .in(ids)
+                .fetch(new UnitCriteria()
+                        .withUnitId(unitId -> unitId.in(ids))
                         .withProjection(new Unit()
                                 .withId(PV.i64)
                                 .withName(PV.str)))
@@ -105,8 +105,8 @@ public final class SalesReportGetImpl implements ApiImpl<SalesReportGet, SalesRe
         var names = new HashMap<Long, String>();
         if (!ids.isEmpty()) {
             repos.users()
-                    .fetch(new UserCriteria().userId()
-                            .in(ids)
+                    .fetch(new UserCriteria()
+                            .withUserId(userId -> userId.in(ids))
                             .withProjection(new User()
                                     .withId(PV.i64)
                                     .withName(PV.str)))

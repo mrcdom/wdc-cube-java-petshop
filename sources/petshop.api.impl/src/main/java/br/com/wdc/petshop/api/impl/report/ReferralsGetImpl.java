@@ -31,8 +31,7 @@ public final class ReferralsGetImpl implements ApiImpl<ReferralsGet, ReferralGra
         var scope = AuxReportScope.of(action.unitId(), null, ReportStructs.DEFAULT_PERIOD, context);
         var customers = scope.repos().customers();
         // two keys a referral: the whole network, light; the names only of whom the graph and the list show
-        var referrals = customers.referrals(new CustomerCriteria().unitId()
-                .in(scope.units()));
+        var referrals = customers.referrals(new CustomerCriteria().withUnitId(unitId -> unitId.in(scope.units())));
         var counts = AuxReferralNetworks.counts(referrals);
         var people = AuxReferralNetworks.people(referrals);
         var shown = AuxReferralNetworks.shown(referrals);
@@ -60,8 +59,8 @@ public final class ReferralsGetImpl implements ApiImpl<ReferralsGet, ReferralGra
         var ids = new LinkedHashSet<>(shown);
         ids.addAll(top);
         var named = new HashMap<Long, Customer>();
-        Blocks.ofKeys(new ArrayList<>(ids), block -> customers.fetch(new CustomerCriteria().customerId()
-                .in(block)
+        Blocks.ofKeys(new ArrayList<>(ids), block -> customers.fetch(new CustomerCriteria()
+                .withCustomerId(customerId -> customerId.in(block))
                 .withProjection(new Customer()
                         .withId(PV.i64)
                         .withName(PV.str)

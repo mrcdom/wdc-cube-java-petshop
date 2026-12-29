@@ -145,7 +145,8 @@ public class ScheduleRepositoryTest {
                     .get(0)
                     .closesAt());
             assertEquals("the holidays stay", before.holidays()
-                    .size(), after.holidays()
+                    .size(),
+                    after.holidays()
                             .size());
         });
     }
@@ -167,7 +168,8 @@ public class ScheduleRepositoryTest {
                 .stream()
                 .map(ServicePrice::cents)
                 .toList());
-        assertEquals(6, services(Language.EN_US).count(new ServiceCriteria().withCategory(ServiceCategory.CONSULTATION)));
+        assertEquals(6,
+                services(Language.EN_US).count(new ServiceCriteria().withCategory(ServiceCategory.CONSULTATION)));
     }
 
     @Test
@@ -184,9 +186,10 @@ public class ScheduleRepositoryTest {
                             .withSize(AnimalSize.S)
                             .withCents(1000)));
             assertTrue(services(Language.PT_BR).insert(service));
-            assertEquals("the category's color", ServiceCategory.BEAUTY_CARE.color(), services(Language.EN_US).fetchById(
-                    service.id(), null)
-                    .color());
+            assertEquals("the category's color", ServiceCategory.BEAUTY_CARE.color(),
+                    services(Language.EN_US).fetchById(
+                            service.id(), null)
+                            .color());
             assertEquals(1, services(Language.EN_US).delete(new ServiceCriteria().withServiceId(service.id())));
             assertNull(services(Language.EN_US).fetchById(service.id(), null));
         });
@@ -201,7 +204,8 @@ public class ScheduleRepositoryTest {
                         .withPosition(PV.i32)
                         .withService(new Service()
                                 .withId(PV.i64)
-                                .withName(PV.str)), null))
+                                .withName(PV.str)),
+                        null))
                 .withEvents(PV.singletonList(new VisitEvent()
                         .withPosition(PV.i32)
                         .withAt(LocalDateTime.MIN)
@@ -233,9 +237,9 @@ public class ScheduleRepositoryTest {
     @Test
     public void theSchedulesOrder_isByStartThenProfessional() {
         var monday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
-        var day = visits(Language.EN_US).fetch(new VisitCriteria().withUnitId(1L)
-                .start()
-                .between(monday.atStartOfDay(), monday.atTime(23, 59))
+        var day = visits(Language.EN_US).fetch(new VisitCriteria()
+                .withUnitId(1L)
+                .withStart(start -> start.between(monday.atStartOfDay(), monday.atTime(23, 59)))
                 .withOrderBy(VisitCriteria.OrderBy.BY_START), 0, 500);
         assertFalse(day.isEmpty());
         for (var i = 1; i < day.size(); i++) {
@@ -279,11 +283,12 @@ public class ScheduleRepositoryTest {
                             .withUser(new User().withId(PV.i64))
                             .withNote(PV.str), null));
             var read = repo.fetchById(visit.id(), projection);
-            assertEquals("every language's column", "Remarcada pela clínica.", visits(Language.PT_BR).fetchById(visit.id(),
-                    projection)
-                    .events()
-                    .get(0)
-                    .note());
+            assertEquals("every language's column", "Remarcada pela clínica.",
+                    visits(Language.PT_BR).fetchById(visit.id(),
+                            projection)
+                            .events()
+                            .get(0)
+                            .note());
             assertEquals("Spostata dalla clinica.", read.events()
                     .get(0)
                     .note());
@@ -325,10 +330,10 @@ public class ScheduleRepositoryTest {
 
     @Test
     public void theCountsByDay_addUpToTheVisits() {
-        var week = new VisitCriteria().withUnitId(2L)
-                .start()
-                .between(today.minusDays(7)
-                        .atStartOfDay(), today.atStartOfDay());
+        var week = new VisitCriteria()
+                .withUnitId(2L)
+                .withStart(start -> start.between(today.minusDays(7)
+                        .atStartOfDay(), today.atStartOfDay()));
         var counts = visits(Language.EN_US).countsByDay(week);
         assertFalse(counts.isEmpty());
         assertEquals(visits(Language.EN_US).count(week), counts.stream()
@@ -344,9 +349,8 @@ public class ScheduleRepositoryTest {
 
     @Test
     public void theServiceLines_countEveryLine_bySize() {
-        var month = new VisitCriteria().start()
-                .between(today.minusDays(30)
-                        .atStartOfDay(), today.atStartOfDay());
+        var month = new VisitCriteria().withStart(start -> start.between(today.minusDays(30)
+                .atStartOfDay(), today.atStartOfDay()));
         var lines = visits(Language.EN_US).serviceLines(month);
         var visitsOfMonth = visits(Language.EN_US).count(month);
         var total = lines.stream()

@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Consumer;
 
 import br.com.wdc.framework.domain.criteria.ComparableCriterion;
 import br.com.wdc.framework.domain.criteria.Criteria;
@@ -43,6 +44,12 @@ public class SpeciesCriteria implements Criteria {
         return value == null ? this : speciesId().eq(value);
     }
 
+    /** A condition on {@code speciesId}, the fluent way: {@code withSpeciesId(speciesId -> speciesId.eq(value))}. */
+    public SpeciesCriteria withSpeciesId(Consumer<ComparableCriterion<SpeciesCriteria, String>> condition) {
+        condition.accept(speciesId);
+        return this;
+    }
+
     /** Compared in the request's language. */
     private final TextCriterion<SpeciesCriteria> name = new TextCriterion<>(this, "name");
 
@@ -57,6 +64,12 @@ public class SpeciesCriteria implements Criteria {
     /** Shortcut for {@code name().eq(value)}; {@code null} does not filter. */
     public SpeciesCriteria withName(String value) {
         return value == null ? this : name().eq(value);
+    }
+
+    /** A condition on {@code name}, the fluent way: {@code withName(name -> name.eq(value))}. */
+    public SpeciesCriteria withName(Consumer<TextCriterion<SpeciesCriteria>> condition) {
+        condition.accept(name);
+        return this;
     }
 
     @Override

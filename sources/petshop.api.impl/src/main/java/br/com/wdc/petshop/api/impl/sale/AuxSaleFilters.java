@@ -58,18 +58,12 @@ final class AuxSaleFilters {
         var first = from;
         var next = to == null ? null : to.plusDays(1);
         java.util.function.Supplier<SaleCriteria> base = () -> {
-            var criteria = new SaleCriteria();
-            criteria.unitId()
-                    .in(scope);
+            var criteria = new SaleCriteria().withUnitId(unitId -> unitId.in(scope));
             if (first != null) {
-                criteria.at()
-                        .and()
-                        .ge(first.atStartOfDay());
+                criteria.withAt(at -> at.ge(first.atStartOfDay()));
             }
             if (next != null) {
-                criteria.at()
-                        .and()
-                        .lt(next.atStartOfDay());
+                criteria.withAt(at -> at.lt(next.atStartOfDay()));
             }
             return criteria.withSellerId(filters.sellerId())
                     .withCustomerId(filters.customerId())
@@ -80,8 +74,7 @@ final class AuxSaleFilters {
         if (status != null) {
             withSearch.withStatus(status);
         } else {
-            withSearch.status()
-                    .ne(SaleStatus.DRAFT);
+            withSearch.withStatus(kept -> kept.ne(SaleStatus.DRAFT));
         }
         withSearch.withSortBy(orderOf(filters.sort()));
         var paid = status == null || status == SaleStatus.PAID ? base.get()

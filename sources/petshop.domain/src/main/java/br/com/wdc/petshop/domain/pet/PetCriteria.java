@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Consumer;
 
 import br.com.wdc.framework.commons.lang.SortTerm;
 import br.com.wdc.framework.domain.criteria.ComparableCriterion;
@@ -46,6 +47,12 @@ public class PetCriteria implements Criteria {
         return value == null ? this : petId().eq(value);
     }
 
+    /** A condition on {@code petId}, the fluent way: {@code withPetId(petId -> petId.eq(value))}. */
+    public PetCriteria withPetId(Consumer<ComparableCriterion<PetCriteria, Long>> condition) {
+        condition.accept(petId);
+        return this;
+    }
+
     private final ComparableCriterion<PetCriteria, Long> customerId = new ComparableCriterion<>(this, "customerId");
 
     public ComparableCriterion<PetCriteria, Long> customerId() {
@@ -59,6 +66,14 @@ public class PetCriteria implements Criteria {
     /** Shortcut for {@code customerId().eq(value)}; {@code null} does not filter. */
     public PetCriteria withCustomerId(Long value) {
         return value == null ? this : customerId().eq(value);
+    }
+
+    /**
+     * A condition on {@code customerId}, the fluent way: {@code withCustomerId(customerId -> customerId.eq(value))}.
+     */
+    public PetCriteria withCustomerId(Consumer<ComparableCriterion<PetCriteria, Long>> condition) {
+        condition.accept(customerId);
+        return this;
     }
 
     private final ComparableCriterion<PetCriteria, String> speciesId = new ComparableCriterion<>(this, "speciesId");
@@ -76,6 +91,12 @@ public class PetCriteria implements Criteria {
         return value == null ? this : speciesId().eq(value);
     }
 
+    /** A condition on {@code speciesId}, the fluent way: {@code withSpeciesId(speciesId -> speciesId.eq(value))}. */
+    public PetCriteria withSpeciesId(Consumer<ComparableCriterion<PetCriteria, String>> condition) {
+        condition.accept(speciesId);
+        return this;
+    }
+
     private final ComparableCriterion<PetCriteria, Long> breedId = new ComparableCriterion<>(this, "breedId");
 
     public ComparableCriterion<PetCriteria, Long> breedId() {
@@ -89,6 +110,12 @@ public class PetCriteria implements Criteria {
     /** Shortcut for {@code breedId().eq(value)}; {@code null} does not filter. */
     public PetCriteria withBreedId(Long value) {
         return value == null ? this : breedId().eq(value);
+    }
+
+    /** A condition on {@code breedId}, the fluent way: {@code withBreedId(breedId -> breedId.eq(value))}. */
+    public PetCriteria withBreedId(Consumer<ComparableCriterion<PetCriteria, Long>> condition) {
+        condition.accept(breedId);
+        return this;
     }
 
     private final TextCriterion<PetCriteria> name = new TextCriterion<>(this, "name");
@@ -106,6 +133,12 @@ public class PetCriteria implements Criteria {
         return value == null ? this : name().eq(value);
     }
 
+    /** A condition on {@code name}, the fluent way: {@code withName(name -> name.eq(value))}. */
+    public PetCriteria withName(Consumer<TextCriterion<PetCriteria>> condition) {
+        condition.accept(name);
+        return this;
+    }
+
     private final ComparableCriterion<PetCriteria, AnimalSize> size = new ComparableCriterion<>(this, "size");
 
     public ComparableCriterion<PetCriteria, AnimalSize> size() {
@@ -119,6 +152,12 @@ public class PetCriteria implements Criteria {
     /** Shortcut for {@code size().eq(value)}; {@code null} does not filter. */
     public PetCriteria withSize(AnimalSize value) {
         return value == null ? this : size().eq(value);
+    }
+
+    /** A condition on {@code size}, the fluent way: {@code withSize(size -> size.eq(value))}. */
+    public PetCriteria withSize(Consumer<ComparableCriterion<PetCriteria, AnimalSize>> condition) {
+        condition.accept(size);
+        return this;
     }
 
     private final ComparableCriterion<PetCriteria, Long> fatherId = new ComparableCriterion<>(this, "fatherId");
@@ -136,6 +175,12 @@ public class PetCriteria implements Criteria {
         return value == null ? this : fatherId().eq(value);
     }
 
+    /** A condition on {@code fatherId}, the fluent way: {@code withFatherId(fatherId -> fatherId.eq(value))}. */
+    public PetCriteria withFatherId(Consumer<ComparableCriterion<PetCriteria, Long>> condition) {
+        condition.accept(fatherId);
+        return this;
+    }
+
     private final ComparableCriterion<PetCriteria, Long> motherId = new ComparableCriterion<>(this, "motherId");
 
     public ComparableCriterion<PetCriteria, Long> motherId() {
@@ -151,7 +196,16 @@ public class PetCriteria implements Criteria {
         return value == null ? this : motherId().eq(value);
     }
 
-    /** Every word in the name, the customer's name, or the breed's or the species' name in the ambient's language, accents and case aside. */
+    /** A condition on {@code motherId}, the fluent way: {@code withMotherId(motherId -> motherId.eq(value))}. */
+    public PetCriteria withMotherId(Consumer<ComparableCriterion<PetCriteria, Long>> condition) {
+        condition.accept(motherId);
+        return this;
+    }
+
+    /**
+     * Every word in the name, the customer's name, or the breed's or the species' name in the ambient's language,
+     * accents and case aside.
+     */
     private final WordsCriterion<PetCriteria> search = new WordsCriterion<>(this, "search");
 
     public WordsCriterion<PetCriteria> search() {
@@ -165,6 +219,12 @@ public class PetCriteria implements Criteria {
     /** Shortcut for {@code search().words(text)}: every word of the text. */
     public PetCriteria withSearch(String text) {
         return search().words(text);
+    }
+
+    /** A condition on {@code search}, the fluent way: {@code withSearch(search -> search.eq(value))}. */
+    public PetCriteria withSearch(Consumer<WordsCriterion<PetCriteria>> condition) {
+        condition.accept(search);
+        return this;
     }
 
     @Override

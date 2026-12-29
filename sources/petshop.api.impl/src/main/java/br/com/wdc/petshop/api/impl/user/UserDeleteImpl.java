@@ -26,12 +26,10 @@ public final class UserDeleteImpl implements ApiImpl<UserDelete, Void> {
         }
         var now = LocalDateTime.now(context.clock());
         var ahead = repos.visits()
-                .count(new VisitCriteria().professionalId()
-                        .eq(stored.id())
-                        .start()
-                        .gt(now)
-                        .status()
-                        .ne(VisitStatus.CANCELLED));
+                .count(new VisitCriteria()
+                        .withProfessionalId(professionalId -> professionalId.eq(stored.id()))
+                        .withStart(start -> start.gt(now))
+                        .withStatus(status -> status.ne(VisitStatus.CANCELLED)));
         if (ahead > 0) {
             throw new ApiException(UserStructs.Error.HAS_VISITS);
         }

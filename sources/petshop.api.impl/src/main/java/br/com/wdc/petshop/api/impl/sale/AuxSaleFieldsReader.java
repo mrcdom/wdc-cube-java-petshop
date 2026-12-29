@@ -90,8 +90,8 @@ final class AuxSaleFieldsReader {
 
     private Map<Long, Product> productsOf(List<Long> ids) {
         var found = new HashMap<Long, Product>();
-        Blocks.ofKeys(ids, block -> this.products.fetch(new ProductCriteria().productId()
-                .in(block)
+        Blocks.ofKeys(ids, block -> this.products.fetch(new ProductCriteria()
+                .withProductId(productId -> productId.in(block))
                 .withProjection(new Product()
                         .withId(PV.i64)
                         .withPrice(PV.i32)
@@ -102,8 +102,8 @@ final class AuxSaleFieldsReader {
 
     private Map<Long, Service> servicesOf(List<Long> ids) {
         var found = new HashMap<Long, Service>();
-        Blocks.ofKeys(ids, block -> this.services.fetch(new ServiceCriteria().serviceId()
-                .in(block)
+        Blocks.ofKeys(ids, block -> this.services.fetch(new ServiceCriteria()
+                .withServiceId(serviceId -> serviceId.in(block))
                 .withProjection(new Service()
                         .withId(PV.i64)
                         .withPrices(PV.singletonList(new ServicePrice()

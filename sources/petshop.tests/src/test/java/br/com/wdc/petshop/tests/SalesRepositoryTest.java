@@ -13,6 +13,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.function.Consumer;
 
+import br.com.wdc.framework.domain.criteria.Criterion;
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
 import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.PetshopTransactions;
@@ -144,8 +145,8 @@ public class SalesRepositoryTest {
     @Test
     public void theRow_bringsTheNames() {
         var repo = sales(Language.EN_US);
-        var row = repo.fetch(new SaleCriteria().customerId()
-                .isNotNull()
+        var row = repo.fetch(new SaleCriteria()
+                .withCustomerId(Criterion::isNotNull)
                 .withProjection(repo.rowProjection()), 0, 1)
                 .get(0);
         assertFalse(row.unit()
@@ -175,8 +176,8 @@ public class SalesRepositoryTest {
         var onAccount = repo.count(new SaleCriteria().withPaymentMethod(PaymentMethod.ON_ACCOUNT));
         assertTrue(onAccount > 0 && onAccount < repo.count(new SaleCriteria()));
 
-        var sale = repo.fetch(new SaleCriteria().customerId()
-                .isNotNull()
+        var sale = repo.fetch(new SaleCriteria()
+                .withCustomerId(Criterion::isNotNull)
                 .withProjection(repo.rowProjection()), 0, 1)
                 .get(0);
         var surname = sale.customer()
@@ -249,9 +250,8 @@ public class SalesRepositoryTest {
         var week = new SaleCriteria()
                 .withUnitId(1L)
                 .withStatus(SaleStatus.PAID)
-                .at()
-                .between(today.minusDays(7)
-                        .atStartOfDay(), today.atStartOfDay());
+                .withAt(at -> at.between(today.minusDays(7)
+                        .atStartOfDay(), today.atStartOfDay()));
         var repo = sales(Language.EN_US);
         var totals = repo.totalsByDay(week);
         assertEquals(repo.count(week), totals.stream()
@@ -267,10 +267,10 @@ public class SalesRepositoryTest {
 
     @Test
     public void theProductTotals_andTheCategories_agree() {
-        var month = new SaleCriteria().withStatus(SaleStatus.PAID)
-                .at()
-                .between(today.minusDays(30)
-                        .atStartOfDay(), today.atStartOfDay());
+        var month = new SaleCriteria()
+                .withStatus(SaleStatus.PAID)
+                .withAt(at -> at.between(today.minusDays(30)
+                        .atStartOfDay(), today.atStartOfDay()));
         var repo = sales(Language.EN_US);
         var products = repo.productTotals(month);
         var revenue = products.stream()

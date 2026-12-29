@@ -48,8 +48,8 @@ public final class AuxCampaignBanners {
                 .forEach(keys::add);
         var files = repos.files();
         var found = new HashMap<Long, FileSummary>();
-        Blocks.ofKeys(new ArrayList<>(keys), block -> files.fetch(new FileRecordCriteria().fileId()
-                .in(block)
+        Blocks.ofKeys(new ArrayList<>(keys), block -> files.fetch(new FileRecordCriteria()
+                .withFileId(fileId -> fileId.in(block))
                 .withProjection(new FileRecord()
                         .withId(PV.i64)
                         .withName(PV.str)

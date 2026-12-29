@@ -11,6 +11,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.function.Consumer;
 
+import br.com.wdc.framework.domain.criteria.Criterion;
 import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.PetshopTransactions;
 import br.com.wdc.petshop.domain.campaign.Campaign;
@@ -227,8 +228,8 @@ public class CampaignsRepositoryTest {
     @Test
     public void theNewestCampaignsWithABanner_comeFirst_withinTheLimitAsked() {
         var repo = campaigns(Language.EN_US);
-        var withBanner = new CampaignCriteria().bannerId()
-                .isNotNull()
+        var withBanner = new CampaignCriteria()
+                .withBannerId(Criterion::isNotNull)
                 .withProjection(new Campaign()
                         .withId(PV.i64)
                         .withBanner(new FileRecord().withId(PV.i64)));

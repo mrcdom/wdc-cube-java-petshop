@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 import br.com.wdc.framework.commons.lang.SortTerm;
+import br.com.wdc.framework.domain.criteria.Criterion;
 import br.com.wdc.framework.domain.exception.ConstraintViolationException;
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
 import br.com.wdc.petshop.domain.AnimalSize;
@@ -147,7 +148,8 @@ public class PeopleRepositoryTest {
                 .get(0)
                 .position());
         assertEquals(first.pets()
-                .size(), first.petCount()
+                .size(),
+                first.petCount()
                         .intValue());
         assertTrue(first.petCount() >= 1);
     }
@@ -165,10 +167,11 @@ public class PeopleRepositoryTest {
                 .withSearch(
                         "olivia zzzz")
                 .withCustomerId(1L)));
-        var any = new CustomerCriteria();
-        any.search()
-                .or();
-        any.withSearch("olivia zzzz")
+        var any = new CustomerCriteria()
+                .withSearch(search -> {
+                    search.or();
+                    search.words("olivia zzzz");
+                })
                 .withCustomerId(1L);
         assertEquals("after or(), any word", 1, customers(Language.EN_US).count(any));
     }
@@ -288,7 +291,8 @@ public class PeopleRepositoryTest {
                         .withGrams(PV.i32), null))
                 .withVaccines(PV.singletonList(new Vaccine()
                         .withName(PV.str)
-                        .withDate(LocalDate.MIN), new VaccineCriteria().withOrderBy(
+                        .withDate(LocalDate.MIN),
+                        new VaccineCriteria().withOrderBy(
                                 VaccineCriteria.OrderBy.MOST_RECENT_FIRST)));
         var first = pets(Language.PT_BR).fetchById(1L, projection);
         assertEquals(5, first.weights()
@@ -345,7 +349,8 @@ public class PeopleRepositoryTest {
                     .withNeutered(true)
                     .withWeights(List.of(new PetWeight()
                             .withDate(today.minusDays(30))
-                            .withGrams(12000), new PetWeight()
+                            .withGrams(12000),
+                            new PetWeight()
                                     .withDate(today)
                                     .withGrams(12500)));
             pets(Language.PT_BR).insert(pet);
@@ -402,8 +407,8 @@ public class PeopleRepositoryTest {
 
     @Test
     public void aPet_bringsItsParentsByKey() {
-        var withFather = pets(Language.EN_US).fetch(new PetCriteria().fatherId()
-                .isNotNull(), 0, 1)
+        var withFather = pets(Language.EN_US)
+                .fetch(new PetCriteria().withFatherId(Criterion::isNotNull), 0, 1)
                 .get(0);
         assertNotNull(withFather.father()
                 .id());
@@ -419,8 +424,8 @@ public class PeopleRepositoryTest {
 
     @Test
     public void aVaccineCriterion_comparesDays() {
-        var dueSoon = vaccines(Language.EN_US).count(new VaccineCriteria().next()
-                .le(today.plusDays(30)));
+        var dueSoon = vaccines(Language.EN_US)
+                .count(new VaccineCriteria().withNext(next -> next.le(today.plusDays(30))));
         var all = vaccines(Language.EN_US).count(new VaccineCriteria());
         assertTrue(dueSoon > 0 && dueSoon < all);
     }

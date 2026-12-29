@@ -37,8 +37,7 @@ public final class VisitWeeksGetImpl implements ApiImpl<VisitWeeksGet, List<Visi
         var weeks = new TreeMap<String, long[]>();
         for (var day : scope.repos().visits()
                 .countsByDay(scope.visits()
-                        .status()
-                        .ne(VisitStatus.CANCELLED))) {
+                        .withStatus(status -> status.ne(VisitStatus.CANCELLED)))) {
             var monday = day.day()
                     .with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
                     .toString();

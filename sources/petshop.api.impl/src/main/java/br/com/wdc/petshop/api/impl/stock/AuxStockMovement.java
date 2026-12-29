@@ -58,9 +58,9 @@ public final class AuxStockMovement {
     public Map<Long, StockLevel> levelsAt(long unitId, Collection<Long> productIds) {
         var found = new HashMap<Long, StockLevel>();
         Blocks.ofKeys(new ArrayList<>(new LinkedHashSet<>(productIds)), block -> this.levels.fetch(
-                new StockLevelCriteria().withUnitId(unitId)
-                        .productId()
-                        .in(block)
+                new StockLevelCriteria()
+                        .withUnitId(unitId)
+                        .withProductId(productId -> productId.in(block))
                         .withProjection(this.levels.newProjection())))
                 .forEach(level -> found.put(level.product()
                         .id(), level));

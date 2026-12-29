@@ -49,8 +49,7 @@ public final class VaccineReplaceImpl implements ApiImpl<VaccineReplace, List<Va
                 .filter(id -> !kept.contains(id))
                 .toList();
         if (!dropped.isEmpty()) {
-            vaccines.delete(new VaccineCriteria().vaccineId()
-                    .in(dropped));
+            vaccines.delete(new VaccineCriteria().withVaccineId(vaccineId -> vaccineId.in(dropped)));
         }
         for (var item : items) {
             if (item.id() == null) {

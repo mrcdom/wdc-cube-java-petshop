@@ -41,25 +41,21 @@ record AuxReportScope(List<Long> units, LocalDate from, LocalDate to, Repos repo
 
     /** The paid sales of the units in the period. */
     SaleCriteria paidSales() {
-        return new SaleCriteria().unitId()
-                .in(this.units)
+        return new SaleCriteria()
+                .withUnitId(unitId -> unitId.in(this.units))
                 .withStatus(SaleStatus.PAID)
-                .at()
-                .ge(this.from.atStartOfDay())
-                .at()
-                .lt(this.to.plusDays(1)
-                        .atStartOfDay());
+                .withAt(at -> at.ge(this.from.atStartOfDay()))
+                .withAt(at -> at.lt(this.to.plusDays(1)
+                        .atStartOfDay()));
     }
 
     /** The visits of the units in the period. */
     VisitCriteria visits() {
-        return new VisitCriteria().unitId()
-                .in(this.units)
-                .start()
-                .ge(this.from.atStartOfDay())
-                .start()
-                .lt(this.to.plusDays(1)
-                        .atStartOfDay());
+        return new VisitCriteria()
+                .withUnitId(unitId -> unitId.in(this.units))
+                .withStart(start -> start.ge(this.from.atStartOfDay()))
+                .withStart(start -> start.lt(this.to.plusDays(1)
+                        .atStartOfDay()));
     }
 
     /** The products' names, by key, in the request's language. */
@@ -69,8 +65,8 @@ record AuxReportScope(List<Long> units, LocalDate from, LocalDate to, Repos repo
             return names;
         }
         var products = this.repos.products();
-        Blocks.ofKeys(ids, block -> products.fetch(new ProductCriteria().productId()
-                .in(block)
+        Blocks.ofKeys(ids, block -> products.fetch(new ProductCriteria()
+                .withProductId(productId -> productId.in(block))
                 .withProjection(new Product()
                         .withId(PV.i64)
                         .withName(PV.str))))

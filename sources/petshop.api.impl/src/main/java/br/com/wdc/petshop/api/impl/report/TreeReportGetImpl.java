@@ -122,8 +122,7 @@ public final class TreeReportGetImpl implements ApiImpl<TreeReportGet, ReportNod
     static ReportNode stockValue(AuxReportScope scope) {
         var values = new HashMap<Long, Long>();
         scope.repos().stockLevels()
-                .valueByCategory(new StockLevelCriteria().unitId()
-                        .in(scope.units()))
+                .valueByCategory(new StockLevelCriteria().withUnitId(unitId -> unitId.in(scope.units())))
                 .forEach(each -> values.put(each.categoryId(), each.value()));
         return categoryTree(AuxCategoryTree.read(scope.repos()), categoryId -> values.getOrDefault(categoryId, 0L),
                 null);
@@ -134,8 +133,7 @@ public final class TreeReportGetImpl implements ApiImpl<TreeReportGet, ReportNod
         var counts = new HashMap<Long, Long>();
         scope.repos().visits()
                 .visitedPetsByBreed(scope.visits()
-                        .status()
-                        .ne(VisitStatus.CANCELLED))
+                        .withStatus(status -> status.ne(VisitStatus.CANCELLED)))
                 .forEach(each -> counts.put(each.breedId(), each.pets()));
         var breeds = scope.repos().breeds()
                 .fetch(new BreedCriteria().withProjection(new Breed()
@@ -167,8 +165,7 @@ public final class TreeReportGetImpl implements ApiImpl<TreeReportGet, ReportNod
         var bySize = new HashMap<Long, Map<AnimalSize, Long>>();
         for (var line : scope.repos().visits()
                 .serviceLines(scope.visits()
-                        .status()
-                        .in(VisitStatus.PICKED_UP, VisitStatus.READY))) {
+                        .withStatus(status -> status.in(VisitStatus.PICKED_UP, VisitStatus.READY)))) {
             var service = byId.get(line.serviceId());
             if (service == null || line.size() == null) {
                 continue;

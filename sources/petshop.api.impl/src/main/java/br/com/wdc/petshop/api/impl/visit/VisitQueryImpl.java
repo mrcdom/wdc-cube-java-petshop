@@ -26,18 +26,16 @@ public final class VisitQueryImpl implements ApiImpl<VisitQuery, List<VisitRow>>
         var range = AuxVisitFieldsReader.range(action.from(), action.to(), VisitStructs.MAX_VISIT_DAYS, context);
         var professionalId = user.roles()
                 .contains("GROOMER") ? user.userId() : action.professionalId();
-        var criteria = new VisitCriteria().withUnitId(unitId)
-                .start()
-                .ge(range[0].atStartOfDay())
-                .start()
-                .lt(range[1].plusDays(1)
-                        .atStartOfDay())
+        var criteria = new VisitCriteria()
+                .withUnitId(unitId)
+                .withStart(start -> start.ge(range[0].atStartOfDay()))
+                .withStart(start -> start.lt(range[1].plusDays(1)
+                        .atStartOfDay()))
                 .withProfessionalId(professionalId)
                 .withOrderBy(VisitCriteria.OrderBy.BY_START);
         var statuses = action.statuses();
         if (statuses != null && !statuses.isEmpty()) {
-            criteria.status()
-                    .in(Codes.as(VisitStatus.class, statuses));
+            criteria.withStatus(status -> status.in(Codes.as(VisitStatus.class, statuses)));
         }
         var rows = new AuxVisitLookup(Repos.of(context)).rows(criteria);
         var category = action.category();

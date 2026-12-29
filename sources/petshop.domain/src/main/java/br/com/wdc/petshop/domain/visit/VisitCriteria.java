@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Consumer;
 
 import br.com.wdc.framework.domain.criteria.ComparableCriterion;
 import br.com.wdc.framework.domain.criteria.Criteria;
@@ -43,6 +44,12 @@ public class VisitCriteria implements Criteria {
         return value == null ? this : visitId().eq(value);
     }
 
+    /** A condition on {@code visitId}, the fluent way: {@code withVisitId(visitId -> visitId.eq(value))}. */
+    public VisitCriteria withVisitId(Consumer<ComparableCriterion<VisitCriteria, Long>> condition) {
+        condition.accept(visitId);
+        return this;
+    }
+
     private final ComparableCriterion<VisitCriteria, Long> unitId = new ComparableCriterion<>(this, "unitId");
 
     public ComparableCriterion<VisitCriteria, Long> unitId() {
@@ -56,6 +63,12 @@ public class VisitCriteria implements Criteria {
     /** Shortcut for {@code unitId().eq(value)}; {@code null} does not filter. */
     public VisitCriteria withUnitId(Long value) {
         return value == null ? this : unitId().eq(value);
+    }
+
+    /** A condition on {@code unitId}, the fluent way: {@code withUnitId(unitId -> unitId.eq(value))}. */
+    public VisitCriteria withUnitId(Consumer<ComparableCriterion<VisitCriteria, Long>> condition) {
+        condition.accept(unitId);
+        return this;
     }
 
     private final ComparableCriterion<VisitCriteria, Long> petId = new ComparableCriterion<>(this, "petId");
@@ -73,7 +86,14 @@ public class VisitCriteria implements Criteria {
         return value == null ? this : petId().eq(value);
     }
 
-    private final ComparableCriterion<VisitCriteria, Long> professionalId = new ComparableCriterion<>(this, "professionalId");
+    /** A condition on {@code petId}, the fluent way: {@code withPetId(petId -> petId.eq(value))}. */
+    public VisitCriteria withPetId(Consumer<ComparableCriterion<VisitCriteria, Long>> condition) {
+        condition.accept(petId);
+        return this;
+    }
+
+    private final ComparableCriterion<VisitCriteria, Long> professionalId = new ComparableCriterion<>(this,
+            "professionalId");
 
     public ComparableCriterion<VisitCriteria, Long> professionalId() {
         return professionalId;
@@ -86,6 +106,15 @@ public class VisitCriteria implements Criteria {
     /** Shortcut for {@code professionalId().eq(value)}; {@code null} does not filter. */
     public VisitCriteria withProfessionalId(Long value) {
         return value == null ? this : professionalId().eq(value);
+    }
+
+    /**
+     * A condition on {@code professionalId}, the fluent way:
+     * {@code withProfessionalId(professionalId -> professionalId.eq(value))}.
+     */
+    public VisitCriteria withProfessionalId(Consumer<ComparableCriterion<VisitCriteria, Long>> condition) {
+        condition.accept(professionalId);
+        return this;
     }
 
     private final ComparableCriterion<VisitCriteria, VisitStatus> status = new ComparableCriterion<>(this, "status");
@@ -103,6 +132,12 @@ public class VisitCriteria implements Criteria {
         return value == null ? this : status().eq(value);
     }
 
+    /** A condition on {@code status}, the fluent way: {@code withStatus(status -> status.eq(value))}. */
+    public VisitCriteria withStatus(Consumer<ComparableCriterion<VisitCriteria, VisitStatus>> condition) {
+        condition.accept(status);
+        return this;
+    }
+
     private final ComparableCriterion<VisitCriteria, LocalDateTime> start = new ComparableCriterion<>(this, "start");
 
     public ComparableCriterion<VisitCriteria, LocalDateTime> start() {
@@ -116,6 +151,12 @@ public class VisitCriteria implements Criteria {
     /** Shortcut for {@code start().eq(value)}; {@code null} does not filter. */
     public VisitCriteria withStart(LocalDateTime value) {
         return value == null ? this : start().eq(value);
+    }
+
+    /** A condition on {@code start}, the fluent way: {@code withStart(start -> start.eq(value))}. */
+    public VisitCriteria withStart(Consumer<ComparableCriterion<VisitCriteria, LocalDateTime>> condition) {
+        condition.accept(start);
+        return this;
     }
 
     @Override

@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Consumer;
 
 import br.com.wdc.framework.domain.criteria.ComparableCriterion;
 import br.com.wdc.framework.domain.criteria.Criteria;
@@ -43,6 +44,12 @@ public class BreedCriteria implements Criteria {
         return value == null ? this : breedId().eq(value);
     }
 
+    /** A condition on {@code breedId}, the fluent way: {@code withBreedId(breedId -> breedId.eq(value))}. */
+    public BreedCriteria withBreedId(Consumer<ComparableCriterion<BreedCriteria, Long>> condition) {
+        condition.accept(breedId);
+        return this;
+    }
+
     private final ComparableCriterion<BreedCriteria, String> speciesId = new ComparableCriterion<>(this, "speciesId");
 
     public ComparableCriterion<BreedCriteria, String> speciesId() {
@@ -56,6 +63,12 @@ public class BreedCriteria implements Criteria {
     /** Shortcut for {@code speciesId().eq(value)}; {@code null} does not filter. */
     public BreedCriteria withSpeciesId(String value) {
         return value == null ? this : speciesId().eq(value);
+    }
+
+    /** A condition on {@code speciesId}, the fluent way: {@code withSpeciesId(speciesId -> speciesId.eq(value))}. */
+    public BreedCriteria withSpeciesId(Consumer<ComparableCriterion<BreedCriteria, String>> condition) {
+        condition.accept(speciesId);
+        return this;
     }
 
     /** Compared in the request's language. */
@@ -74,6 +87,12 @@ public class BreedCriteria implements Criteria {
         return value == null ? this : group().eq(value);
     }
 
+    /** A condition on {@code group}, the fluent way: {@code withGroup(group -> group.eq(value))}. */
+    public BreedCriteria withGroup(Consumer<TextCriterion<BreedCriteria>> condition) {
+        condition.accept(group);
+        return this;
+    }
+
     /** Compared in the request's language. */
     private final TextCriterion<BreedCriteria> name = new TextCriterion<>(this, "name");
 
@@ -88,6 +107,12 @@ public class BreedCriteria implements Criteria {
     /** Shortcut for {@code name().eq(value)}; {@code null} does not filter. */
     public BreedCriteria withName(String value) {
         return value == null ? this : name().eq(value);
+    }
+
+    /** A condition on {@code name}, the fluent way: {@code withName(name -> name.eq(value))}. */
+    public BreedCriteria withName(Consumer<TextCriterion<BreedCriteria>> condition) {
+        condition.accept(name);
+        return this;
     }
 
     @Override

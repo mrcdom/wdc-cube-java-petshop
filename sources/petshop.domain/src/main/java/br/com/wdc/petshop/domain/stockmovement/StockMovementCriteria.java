@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Consumer;
 
 import br.com.wdc.framework.domain.criteria.ComparableCriterion;
 import br.com.wdc.framework.domain.criteria.Criteria;
@@ -28,7 +29,8 @@ public class StockMovementCriteria implements Criteria {
 
     // :: Criteria
 
-    private final ComparableCriterion<StockMovementCriteria, Long> movementId = new ComparableCriterion<>(this, "movementId");
+    private final ComparableCriterion<StockMovementCriteria, Long> movementId = new ComparableCriterion<>(this,
+            "movementId");
 
     public ComparableCriterion<StockMovementCriteria, Long> movementId() {
         return movementId;
@@ -43,7 +45,16 @@ public class StockMovementCriteria implements Criteria {
         return value == null ? this : movementId().eq(value);
     }
 
-    private final ComparableCriterion<StockMovementCriteria, Long> productId = new ComparableCriterion<>(this, "productId");
+    /**
+     * A condition on {@code movementId}, the fluent way: {@code withMovementId(movementId -> movementId.eq(value))}.
+     */
+    public StockMovementCriteria withMovementId(Consumer<ComparableCriterion<StockMovementCriteria, Long>> condition) {
+        condition.accept(movementId);
+        return this;
+    }
+
+    private final ComparableCriterion<StockMovementCriteria, Long> productId = new ComparableCriterion<>(this,
+            "productId");
 
     public ComparableCriterion<StockMovementCriteria, Long> productId() {
         return productId;
@@ -56,6 +67,12 @@ public class StockMovementCriteria implements Criteria {
     /** Shortcut for {@code productId().eq(value)}; {@code null} does not filter. */
     public StockMovementCriteria withProductId(Long value) {
         return value == null ? this : productId().eq(value);
+    }
+
+    /** A condition on {@code productId}, the fluent way: {@code withProductId(productId -> productId.eq(value))}. */
+    public StockMovementCriteria withProductId(Consumer<ComparableCriterion<StockMovementCriteria, Long>> condition) {
+        condition.accept(productId);
+        return this;
     }
 
     private final ComparableCriterion<StockMovementCriteria, Long> unitId = new ComparableCriterion<>(this, "unitId");
@@ -73,7 +90,14 @@ public class StockMovementCriteria implements Criteria {
         return value == null ? this : unitId().eq(value);
     }
 
-    private final ComparableCriterion<StockMovementCriteria, StockMovementKind> kind = new ComparableCriterion<>(this, "kind");
+    /** A condition on {@code unitId}, the fluent way: {@code withUnitId(unitId -> unitId.eq(value))}. */
+    public StockMovementCriteria withUnitId(Consumer<ComparableCriterion<StockMovementCriteria, Long>> condition) {
+        condition.accept(unitId);
+        return this;
+    }
+
+    private final ComparableCriterion<StockMovementCriteria, StockMovementKind> kind = new ComparableCriterion<>(this,
+            "kind");
 
     public ComparableCriterion<StockMovementCriteria, StockMovementKind> kind() {
         return kind;
@@ -86,6 +110,13 @@ public class StockMovementCriteria implements Criteria {
     /** Shortcut for {@code kind().eq(value)}; {@code null} does not filter. */
     public StockMovementCriteria withKind(StockMovementKind value) {
         return value == null ? this : kind().eq(value);
+    }
+
+    /** A condition on {@code kind}, the fluent way: {@code withKind(kind -> kind.eq(value))}. */
+    public StockMovementCriteria withKind(
+            Consumer<ComparableCriterion<StockMovementCriteria, StockMovementKind>> condition) {
+        condition.accept(kind);
+        return this;
     }
 
     private final ComparableCriterion<StockMovementCriteria, LocalDateTime> at = new ComparableCriterion<>(this, "at");
@@ -101,6 +132,12 @@ public class StockMovementCriteria implements Criteria {
     /** Shortcut for {@code at().eq(value)}; {@code null} does not filter. */
     public StockMovementCriteria withAt(LocalDateTime value) {
         return value == null ? this : at().eq(value);
+    }
+
+    /** A condition on {@code at}, the fluent way: {@code withAt(at -> at.eq(value))}. */
+    public StockMovementCriteria withAt(Consumer<ComparableCriterion<StockMovementCriteria, LocalDateTime>> condition) {
+        condition.accept(at);
+        return this;
     }
 
     @Override

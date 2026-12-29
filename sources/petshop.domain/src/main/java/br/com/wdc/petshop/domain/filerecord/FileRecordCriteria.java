@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Consumer;
 
 import br.com.wdc.framework.domain.criteria.ComparableCriterion;
 import br.com.wdc.framework.domain.criteria.Criteria;
@@ -42,6 +43,12 @@ public class FileRecordCriteria implements Criteria {
         return value == null ? this : fileId().eq(value);
     }
 
+    /** A condition on {@code fileId}, the fluent way: {@code withFileId(fileId -> fileId.eq(value))}. */
+    public FileRecordCriteria withFileId(Consumer<ComparableCriterion<FileRecordCriteria, Long>> condition) {
+        condition.accept(fileId);
+        return this;
+    }
+
     private final ComparableCriterion<FileRecordCriteria, Long> userId = new ComparableCriterion<>(this, "userId");
 
     public ComparableCriterion<FileRecordCriteria, Long> userId() {
@@ -55,6 +62,12 @@ public class FileRecordCriteria implements Criteria {
     /** Shortcut for {@code userId().eq(value)}; {@code null} does not filter. */
     public FileRecordCriteria withUserId(Long value) {
         return value == null ? this : userId().eq(value);
+    }
+
+    /** A condition on {@code userId}, the fluent way: {@code withUserId(userId -> userId.eq(value))}. */
+    public FileRecordCriteria withUserId(Consumer<ComparableCriterion<FileRecordCriteria, Long>> condition) {
+        condition.accept(userId);
+        return this;
     }
 
     @Override

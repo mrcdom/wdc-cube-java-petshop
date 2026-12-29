@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Consumer;
 
 import br.com.wdc.framework.domain.criteria.ComparableCriterion;
 import br.com.wdc.framework.domain.criteria.Criteria;
@@ -43,6 +44,12 @@ public class MedicalNoteCriteria implements Criteria {
         return value == null ? this : noteId().eq(value);
     }
 
+    /** A condition on {@code noteId}, the fluent way: {@code withNoteId(noteId -> noteId.eq(value))}. */
+    public MedicalNoteCriteria withNoteId(Consumer<ComparableCriterion<MedicalNoteCriteria, Long>> condition) {
+        condition.accept(noteId);
+        return this;
+    }
+
     private final ComparableCriterion<MedicalNoteCriteria, Long> petId = new ComparableCriterion<>(this, "petId");
 
     public ComparableCriterion<MedicalNoteCriteria, Long> petId() {
@@ -56,6 +63,12 @@ public class MedicalNoteCriteria implements Criteria {
     /** Shortcut for {@code petId().eq(value)}; {@code null} does not filter. */
     public MedicalNoteCriteria withPetId(Long value) {
         return value == null ? this : petId().eq(value);
+    }
+
+    /** A condition on {@code petId}, the fluent way: {@code withPetId(petId -> petId.eq(value))}. */
+    public MedicalNoteCriteria withPetId(Consumer<ComparableCriterion<MedicalNoteCriteria, Long>> condition) {
+        condition.accept(petId);
+        return this;
     }
 
     private final ComparableCriterion<MedicalNoteCriteria, Long> vetId = new ComparableCriterion<>(this, "vetId");
@@ -73,6 +86,12 @@ public class MedicalNoteCriteria implements Criteria {
         return value == null ? this : vetId().eq(value);
     }
 
+    /** A condition on {@code vetId}, the fluent way: {@code withVetId(vetId -> vetId.eq(value))}. */
+    public MedicalNoteCriteria withVetId(Consumer<ComparableCriterion<MedicalNoteCriteria, Long>> condition) {
+        condition.accept(vetId);
+        return this;
+    }
+
     private final ComparableCriterion<MedicalNoteCriteria, LocalDateTime> date = new ComparableCriterion<>(this, "date");
 
     public ComparableCriterion<MedicalNoteCriteria, LocalDateTime> date() {
@@ -86,6 +105,12 @@ public class MedicalNoteCriteria implements Criteria {
     /** Shortcut for {@code date().eq(value)}; {@code null} does not filter. */
     public MedicalNoteCriteria withDate(LocalDateTime value) {
         return value == null ? this : date().eq(value);
+    }
+
+    /** A condition on {@code date}, the fluent way: {@code withDate(date -> date.eq(value))}. */
+    public MedicalNoteCriteria withDate(Consumer<ComparableCriterion<MedicalNoteCriteria, LocalDateTime>> condition) {
+        condition.accept(date);
+        return this;
     }
 
     @Override

@@ -106,8 +106,7 @@ public class TaxonomyRepositoryTest {
     public void aCriterionComparesInTheAmbientsLanguage() {
         assertEquals(1, species(PT).count(new SpeciesCriteria().withName("Gato")));
         assertEquals(0, species(EN).count(new SpeciesCriteria().withName("Gato")));
-        assertEquals(1, species(IT).count(new SpeciesCriteria().name()
-                .containing("ccell")));
+        assertEquals(1, species(IT).count(new SpeciesCriteria().withName(name -> name.containing("ccell"))));
     }
 
     @Test

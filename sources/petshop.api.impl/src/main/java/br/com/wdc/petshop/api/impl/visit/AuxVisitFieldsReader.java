@@ -85,8 +85,8 @@ final class AuxVisitFieldsReader {
             throw new ApiException(VisitStructs.Error.SERVICE_MISSING);
         }
         var byId = new HashMap<Long, Service>();
-        this.services.fetch(new ServiceCriteria().serviceId()
-                .in(new LinkedHashSet<>(ids))
+        this.services.fetch(new ServiceCriteria()
+                .withServiceId(serviceId -> serviceId.in(new LinkedHashSet<>(ids)))
                 .withProjection(this.services.newProjection()))
                 .forEach(service -> byId.put(service.id(), service));
         var inOrder = new ArrayList<Service>();

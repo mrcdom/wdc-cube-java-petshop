@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Consumer;
 
 import br.com.wdc.framework.domain.criteria.ComparableCriterion;
 import br.com.wdc.framework.domain.criteria.Criteria;
@@ -43,6 +44,12 @@ public class VaccineCriteria implements Criteria {
         return value == null ? this : vaccineId().eq(value);
     }
 
+    /** A condition on {@code vaccineId}, the fluent way: {@code withVaccineId(vaccineId -> vaccineId.eq(value))}. */
+    public VaccineCriteria withVaccineId(Consumer<ComparableCriterion<VaccineCriteria, Long>> condition) {
+        condition.accept(vaccineId);
+        return this;
+    }
+
     private final ComparableCriterion<VaccineCriteria, Long> petId = new ComparableCriterion<>(this, "petId");
 
     public ComparableCriterion<VaccineCriteria, Long> petId() {
@@ -56,6 +63,12 @@ public class VaccineCriteria implements Criteria {
     /** Shortcut for {@code petId().eq(value)}; {@code null} does not filter. */
     public VaccineCriteria withPetId(Long value) {
         return value == null ? this : petId().eq(value);
+    }
+
+    /** A condition on {@code petId}, the fluent way: {@code withPetId(petId -> petId.eq(value))}. */
+    public VaccineCriteria withPetId(Consumer<ComparableCriterion<VaccineCriteria, Long>> condition) {
+        condition.accept(petId);
+        return this;
     }
 
     private final ComparableCriterion<VaccineCriteria, LocalDate> date = new ComparableCriterion<>(this, "date");
@@ -73,6 +86,12 @@ public class VaccineCriteria implements Criteria {
         return value == null ? this : date().eq(value);
     }
 
+    /** A condition on {@code date}, the fluent way: {@code withDate(date -> date.eq(value))}. */
+    public VaccineCriteria withDate(Consumer<ComparableCriterion<VaccineCriteria, LocalDate>> condition) {
+        condition.accept(date);
+        return this;
+    }
+
     private final ComparableCriterion<VaccineCriteria, LocalDate> next = new ComparableCriterion<>(this, "next");
 
     public ComparableCriterion<VaccineCriteria, LocalDate> next() {
@@ -86,6 +105,12 @@ public class VaccineCriteria implements Criteria {
     /** Shortcut for {@code next().eq(value)}; {@code null} does not filter. */
     public VaccineCriteria withNext(LocalDate value) {
         return value == null ? this : next().eq(value);
+    }
+
+    /** A condition on {@code next}, the fluent way: {@code withNext(next -> next.eq(value))}. */
+    public VaccineCriteria withNext(Consumer<ComparableCriterion<VaccineCriteria, LocalDate>> condition) {
+        condition.accept(next);
+        return this;
     }
 
     @Override

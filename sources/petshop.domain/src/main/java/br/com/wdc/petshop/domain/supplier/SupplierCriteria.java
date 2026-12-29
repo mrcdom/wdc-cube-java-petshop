@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Consumer;
 
 import br.com.wdc.framework.commons.lang.SortTerm;
 import br.com.wdc.framework.domain.criteria.ComparableCriterion;
@@ -30,7 +31,8 @@ public class SupplierCriteria implements Criteria {
 
     // :: Criteria
 
-    private final ComparableCriterion<SupplierCriteria, Long> supplierId = new ComparableCriterion<>(this, "supplierId");
+    private final ComparableCriterion<SupplierCriteria, Long> supplierId = new ComparableCriterion<>(this,
+            "supplierId");
 
     public ComparableCriterion<SupplierCriteria, Long> supplierId() {
         return supplierId;
@@ -43,6 +45,14 @@ public class SupplierCriteria implements Criteria {
     /** Shortcut for {@code supplierId().eq(value)}; {@code null} does not filter. */
     public SupplierCriteria withSupplierId(Long value) {
         return value == null ? this : supplierId().eq(value);
+    }
+
+    /**
+     * A condition on {@code supplierId}, the fluent way: {@code withSupplierId(supplierId -> supplierId.eq(value))}.
+     */
+    public SupplierCriteria withSupplierId(Consumer<ComparableCriterion<SupplierCriteria, Long>> condition) {
+        condition.accept(supplierId);
+        return this;
     }
 
     private final TextCriterion<SupplierCriteria> name = new TextCriterion<>(this, "name");
@@ -60,6 +70,12 @@ public class SupplierCriteria implements Criteria {
         return value == null ? this : name().eq(value);
     }
 
+    /** A condition on {@code name}, the fluent way: {@code withName(name -> name.eq(value))}. */
+    public SupplierCriteria withName(Consumer<TextCriterion<SupplierCriteria>> condition) {
+        condition.accept(name);
+        return this;
+    }
+
     private final TextCriterion<SupplierCriteria> cnpj = new TextCriterion<>(this, "cnpj");
 
     public TextCriterion<SupplierCriteria> cnpj() {
@@ -73,6 +89,12 @@ public class SupplierCriteria implements Criteria {
     /** Shortcut for {@code cnpj().eq(value)}; {@code null} does not filter. */
     public SupplierCriteria withCnpj(String value) {
         return value == null ? this : cnpj().eq(value);
+    }
+
+    /** A condition on {@code cnpj}, the fluent way: {@code withCnpj(cnpj -> cnpj.eq(value))}. */
+    public SupplierCriteria withCnpj(Consumer<TextCriterion<SupplierCriteria>> condition) {
+        condition.accept(cnpj);
+        return this;
     }
 
     /** Every word in the name, the CNPJ or a contact's name, accents and case aside. */
@@ -89,6 +111,12 @@ public class SupplierCriteria implements Criteria {
     /** Shortcut for {@code search().words(text)}: every word of the text. */
     public SupplierCriteria withSearch(String text) {
         return search().words(text);
+    }
+
+    /** A condition on {@code search}, the fluent way: {@code withSearch(search -> search.eq(value))}. */
+    public SupplierCriteria withSearch(Consumer<WordsCriterion<SupplierCriteria>> condition) {
+        condition.accept(search);
+        return this;
     }
 
     @Override

@@ -36,8 +36,7 @@ public final class CustomerDeleteImpl implements ApiImpl<CustomerDelete, Void> {
         var pets = repos.pets();
         var petIds = petIdsOf(pets, customerId);
         var visited = !petIds.isEmpty() && repos.visits()
-                .count(new VisitCriteria().petId()
-                        .in(petIds)) > 0;
+                .count(new VisitCriteria().withPetId(petId -> petId.in(petIds))) > 0;
         var bought = repos.sales()
                 .count(new SaleCriteria().withCustomerId(customerId)) > 0;
         if (visited || bought) {

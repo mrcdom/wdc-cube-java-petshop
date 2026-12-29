@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Consumer;
 
 import br.com.wdc.framework.domain.criteria.ComparableCriterion;
 import br.com.wdc.framework.domain.criteria.Criteria;
@@ -43,6 +44,12 @@ public class CashRegisterCriteria implements Criteria {
         return value == null ? this : cashId().eq(value);
     }
 
+    /** A condition on {@code cashId}, the fluent way: {@code withCashId(cashId -> cashId.eq(value))}. */
+    public CashRegisterCriteria withCashId(Consumer<ComparableCriterion<CashRegisterCriteria, Long>> condition) {
+        condition.accept(cashId);
+        return this;
+    }
+
     private final ComparableCriterion<CashRegisterCriteria, Long> unitId = new ComparableCriterion<>(this, "unitId");
 
     public ComparableCriterion<CashRegisterCriteria, Long> unitId() {
@@ -56,6 +63,12 @@ public class CashRegisterCriteria implements Criteria {
     /** Shortcut for {@code unitId().eq(value)}; {@code null} does not filter. */
     public CashRegisterCriteria withUnitId(Long value) {
         return value == null ? this : unitId().eq(value);
+    }
+
+    /** A condition on {@code unitId}, the fluent way: {@code withUnitId(unitId -> unitId.eq(value))}. */
+    public CashRegisterCriteria withUnitId(Consumer<ComparableCriterion<CashRegisterCriteria, Long>> condition) {
+        condition.accept(unitId);
+        return this;
     }
 
     private final ComparableCriterion<CashRegisterCriteria, LocalDate> date = new ComparableCriterion<>(this, "date");
@@ -73,6 +86,12 @@ public class CashRegisterCriteria implements Criteria {
         return value == null ? this : date().eq(value);
     }
 
+    /** A condition on {@code date}, the fluent way: {@code withDate(date -> date.eq(value))}. */
+    public CashRegisterCriteria withDate(Consumer<ComparableCriterion<CashRegisterCriteria, LocalDate>> condition) {
+        condition.accept(date);
+        return this;
+    }
+
     /** Whether it is still open (no closing yet). */
     private final ComparableCriterion<CashRegisterCriteria, Boolean> open = new ComparableCriterion<>(this, "open");
 
@@ -87,6 +106,12 @@ public class CashRegisterCriteria implements Criteria {
     /** Shortcut for {@code open().eq(value)}; {@code null} does not filter. */
     public CashRegisterCriteria withOpen(Boolean value) {
         return value == null ? this : open().eq(value);
+    }
+
+    /** A condition on {@code open}, the fluent way: {@code withOpen(open -> open.eq(value))}. */
+    public CashRegisterCriteria withOpen(Consumer<ComparableCriterion<CashRegisterCriteria, Boolean>> condition) {
+        condition.accept(open);
+        return this;
     }
 
     @Override

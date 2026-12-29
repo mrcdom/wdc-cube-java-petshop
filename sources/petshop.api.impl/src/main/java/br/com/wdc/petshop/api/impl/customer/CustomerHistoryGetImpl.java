@@ -77,8 +77,8 @@ public final class CustomerHistoryGetImpl implements ApiImpl<CustomerHistoryGet,
             return List.of();
         }
         var visits = repos.visits()
-                .fetch(new VisitCriteria().petId()
-                        .in(pets)
+                .fetch(new VisitCriteria()
+                        .withPetId(petId -> petId.in(pets))
                         .withProjection(visitProjection()), 0, MOST_VISITS);
         var petOrder = new HashMap<Long, Integer>();
         for (var i = 0; i < pets.size(); i++) {

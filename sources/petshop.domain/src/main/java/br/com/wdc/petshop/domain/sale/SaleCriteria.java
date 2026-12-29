@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Consumer;
 
 import br.com.wdc.framework.commons.lang.SortTerm;
 import br.com.wdc.framework.domain.criteria.ComparableCriterion;
@@ -45,6 +46,12 @@ public class SaleCriteria implements Criteria {
         return value == null ? this : saleId().eq(value);
     }
 
+    /** A condition on {@code saleId}, the fluent way: {@code withSaleId(saleId -> saleId.eq(value))}. */
+    public SaleCriteria withSaleId(Consumer<ComparableCriterion<SaleCriteria, Long>> condition) {
+        condition.accept(saleId);
+        return this;
+    }
+
     private final ComparableCriterion<SaleCriteria, Long> unitId = new ComparableCriterion<>(this, "unitId");
 
     public ComparableCriterion<SaleCriteria, Long> unitId() {
@@ -58,6 +65,12 @@ public class SaleCriteria implements Criteria {
     /** Shortcut for {@code unitId().eq(value)}; {@code null} does not filter. */
     public SaleCriteria withUnitId(Long value) {
         return value == null ? this : unitId().eq(value);
+    }
+
+    /** A condition on {@code unitId}, the fluent way: {@code withUnitId(unitId -> unitId.eq(value))}. */
+    public SaleCriteria withUnitId(Consumer<ComparableCriterion<SaleCriteria, Long>> condition) {
+        condition.accept(unitId);
+        return this;
     }
 
     private final ComparableCriterion<SaleCriteria, Long> cashId = new ComparableCriterion<>(this, "cashId");
@@ -75,6 +88,12 @@ public class SaleCriteria implements Criteria {
         return value == null ? this : cashId().eq(value);
     }
 
+    /** A condition on {@code cashId}, the fluent way: {@code withCashId(cashId -> cashId.eq(value))}. */
+    public SaleCriteria withCashId(Consumer<ComparableCriterion<SaleCriteria, Long>> condition) {
+        condition.accept(cashId);
+        return this;
+    }
+
     private final ComparableCriterion<SaleCriteria, Long> sellerId = new ComparableCriterion<>(this, "sellerId");
 
     public ComparableCriterion<SaleCriteria, Long> sellerId() {
@@ -88,6 +107,12 @@ public class SaleCriteria implements Criteria {
     /** Shortcut for {@code sellerId().eq(value)}; {@code null} does not filter. */
     public SaleCriteria withSellerId(Long value) {
         return value == null ? this : sellerId().eq(value);
+    }
+
+    /** A condition on {@code sellerId}, the fluent way: {@code withSellerId(sellerId -> sellerId.eq(value))}. */
+    public SaleCriteria withSellerId(Consumer<ComparableCriterion<SaleCriteria, Long>> condition) {
+        condition.accept(sellerId);
+        return this;
     }
 
     private final ComparableCriterion<SaleCriteria, Long> customerId = new ComparableCriterion<>(this, "customerId");
@@ -105,6 +130,14 @@ public class SaleCriteria implements Criteria {
         return value == null ? this : customerId().eq(value);
     }
 
+    /**
+     * A condition on {@code customerId}, the fluent way: {@code withCustomerId(customerId -> customerId.eq(value))}.
+     */
+    public SaleCriteria withCustomerId(Consumer<ComparableCriterion<SaleCriteria, Long>> condition) {
+        condition.accept(customerId);
+        return this;
+    }
+
     private final ComparableCriterion<SaleCriteria, SaleStatus> status = new ComparableCriterion<>(this, "status");
 
     public ComparableCriterion<SaleCriteria, SaleStatus> status() {
@@ -120,6 +153,12 @@ public class SaleCriteria implements Criteria {
         return value == null ? this : status().eq(value);
     }
 
+    /** A condition on {@code status}, the fluent way: {@code withStatus(status -> status.eq(value))}. */
+    public SaleCriteria withStatus(Consumer<ComparableCriterion<SaleCriteria, SaleStatus>> condition) {
+        condition.accept(status);
+        return this;
+    }
+
     private final ComparableCriterion<SaleCriteria, LocalDateTime> at = new ComparableCriterion<>(this, "at");
 
     public ComparableCriterion<SaleCriteria, LocalDateTime> at() {
@@ -133,6 +172,12 @@ public class SaleCriteria implements Criteria {
     /** Shortcut for {@code at().eq(value)}; {@code null} does not filter. */
     public SaleCriteria withAt(LocalDateTime value) {
         return value == null ? this : at().eq(value);
+    }
+
+    /** A condition on {@code at}, the fluent way: {@code withAt(at -> at.eq(value))}. */
+    public SaleCriteria withAt(Consumer<ComparableCriterion<SaleCriteria, LocalDateTime>> condition) {
+        condition.accept(at);
+        return this;
     }
 
     /** The sales with an item of the product. */
@@ -151,8 +196,15 @@ public class SaleCriteria implements Criteria {
         return value == null ? this : productId().eq(value);
     }
 
+    /** A condition on {@code productId}, the fluent way: {@code withProductId(productId -> productId.eq(value))}. */
+    public SaleCriteria withProductId(Consumer<ComparableCriterion<SaleCriteria, Long>> condition) {
+        condition.accept(productId);
+        return this;
+    }
+
     /** The sales with a payment of the method. */
-    private final ComparableCriterion<SaleCriteria, PaymentMethod> paymentMethod = new ComparableCriterion<>(this, "paymentMethod");
+    private final ComparableCriterion<SaleCriteria, PaymentMethod> paymentMethod = new ComparableCriterion<>(this,
+            "paymentMethod");
 
     public ComparableCriterion<SaleCriteria, PaymentMethod> paymentMethod() {
         return paymentMethod;
@@ -165,6 +217,15 @@ public class SaleCriteria implements Criteria {
     /** Shortcut for {@code paymentMethod().eq(value)}; {@code null} does not filter. */
     public SaleCriteria withPaymentMethod(PaymentMethod value) {
         return value == null ? this : paymentMethod().eq(value);
+    }
+
+    /**
+     * A condition on {@code paymentMethod}, the fluent way:
+     * {@code withPaymentMethod(paymentMethod -> paymentMethod.eq(value))}.
+     */
+    public SaleCriteria withPaymentMethod(Consumer<ComparableCriterion<SaleCriteria, PaymentMethod>> condition) {
+        condition.accept(paymentMethod);
+        return this;
     }
 
     /** Every word in the sale's number, the customer's name or the seller's name, accents and case aside. */
@@ -181,6 +242,12 @@ public class SaleCriteria implements Criteria {
     /** Shortcut for {@code search().words(text)}: every word of the text. */
     public SaleCriteria withSearch(String text) {
         return search().words(text);
+    }
+
+    /** A condition on {@code search}, the fluent way: {@code withSearch(search -> search.eq(value))}. */
+    public SaleCriteria withSearch(Consumer<WordsCriterion<SaleCriteria>> condition) {
+        condition.accept(search);
+        return this;
     }
 
     @Override

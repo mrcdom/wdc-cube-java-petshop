@@ -87,8 +87,7 @@ final class AuxCustomerFieldsReader {
         }
         var others = new CustomerCriteria().withCpf(cpf);
         if (into.id() != null) {
-            others.customerId()
-                    .ne(into.id());
+            others.withCustomerId(customerId -> customerId.ne(into.id()));
         }
         if (this.customers.count(others) > 0) {
             throw new ApiException(CustomerStructs.Error.CPF_TAKEN);

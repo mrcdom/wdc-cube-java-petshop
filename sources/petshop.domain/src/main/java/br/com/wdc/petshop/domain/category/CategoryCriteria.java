@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Consumer;
 
 import br.com.wdc.framework.domain.criteria.ComparableCriterion;
 import br.com.wdc.framework.domain.criteria.Criteria;
@@ -27,7 +28,8 @@ public class CategoryCriteria implements Criteria {
 
     // :: Criteria
 
-    private final ComparableCriterion<CategoryCriteria, Long> categoryId = new ComparableCriterion<>(this, "categoryId");
+    private final ComparableCriterion<CategoryCriteria, Long> categoryId = new ComparableCriterion<>(this,
+            "categoryId");
 
     public ComparableCriterion<CategoryCriteria, Long> categoryId() {
         return categoryId;
@@ -40,6 +42,14 @@ public class CategoryCriteria implements Criteria {
     /** Shortcut for {@code categoryId().eq(value)}; {@code null} does not filter. */
     public CategoryCriteria withCategoryId(Long value) {
         return value == null ? this : categoryId().eq(value);
+    }
+
+    /**
+     * A condition on {@code categoryId}, the fluent way: {@code withCategoryId(categoryId -> categoryId.eq(value))}.
+     */
+    public CategoryCriteria withCategoryId(Consumer<ComparableCriterion<CategoryCriteria, Long>> condition) {
+        condition.accept(categoryId);
+        return this;
     }
 
     private final ComparableCriterion<CategoryCriteria, Long> parentId = new ComparableCriterion<>(this, "parentId");
@@ -55,6 +65,12 @@ public class CategoryCriteria implements Criteria {
     /** Shortcut for {@code parentId().eq(value)}; {@code null} does not filter. */
     public CategoryCriteria withParentId(Long value) {
         return value == null ? this : parentId().eq(value);
+    }
+
+    /** A condition on {@code parentId}, the fluent way: {@code withParentId(parentId -> parentId.eq(value))}. */
+    public CategoryCriteria withParentId(Consumer<ComparableCriterion<CategoryCriteria, Long>> condition) {
+        condition.accept(parentId);
+        return this;
     }
 
     @Override

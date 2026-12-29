@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Consumer;
 
 import br.com.wdc.framework.domain.criteria.ComparableCriterion;
 import br.com.wdc.framework.domain.criteria.Criteria;
@@ -43,7 +44,14 @@ public class PurchaseOrderCriteria implements Criteria {
         return value == null ? this : orderId().eq(value);
     }
 
-    private final ComparableCriterion<PurchaseOrderCriteria, Long> supplierId = new ComparableCriterion<>(this, "supplierId");
+    /** A condition on {@code orderId}, the fluent way: {@code withOrderId(orderId -> orderId.eq(value))}. */
+    public PurchaseOrderCriteria withOrderId(Consumer<ComparableCriterion<PurchaseOrderCriteria, Long>> condition) {
+        condition.accept(orderId);
+        return this;
+    }
+
+    private final ComparableCriterion<PurchaseOrderCriteria, Long> supplierId = new ComparableCriterion<>(this,
+            "supplierId");
 
     public ComparableCriterion<PurchaseOrderCriteria, Long> supplierId() {
         return supplierId;
@@ -56,6 +64,14 @@ public class PurchaseOrderCriteria implements Criteria {
     /** Shortcut for {@code supplierId().eq(value)}; {@code null} does not filter. */
     public PurchaseOrderCriteria withSupplierId(Long value) {
         return value == null ? this : supplierId().eq(value);
+    }
+
+    /**
+     * A condition on {@code supplierId}, the fluent way: {@code withSupplierId(supplierId -> supplierId.eq(value))}.
+     */
+    public PurchaseOrderCriteria withSupplierId(Consumer<ComparableCriterion<PurchaseOrderCriteria, Long>> condition) {
+        condition.accept(supplierId);
+        return this;
     }
 
     private final ComparableCriterion<PurchaseOrderCriteria, Long> unitId = new ComparableCriterion<>(this, "unitId");
@@ -73,7 +89,14 @@ public class PurchaseOrderCriteria implements Criteria {
         return value == null ? this : unitId().eq(value);
     }
 
-    private final ComparableCriterion<PurchaseOrderCriteria, PurchaseOrderStatus> status = new ComparableCriterion<>(this, "status");
+    /** A condition on {@code unitId}, the fluent way: {@code withUnitId(unitId -> unitId.eq(value))}. */
+    public PurchaseOrderCriteria withUnitId(Consumer<ComparableCriterion<PurchaseOrderCriteria, Long>> condition) {
+        condition.accept(unitId);
+        return this;
+    }
+
+    private final ComparableCriterion<PurchaseOrderCriteria, PurchaseOrderStatus> status = new ComparableCriterion<>(
+            this, "status");
 
     public ComparableCriterion<PurchaseOrderCriteria, PurchaseOrderStatus> status() {
         return status;
@@ -88,7 +111,15 @@ public class PurchaseOrderCriteria implements Criteria {
         return value == null ? this : status().eq(value);
     }
 
-    private final ComparableCriterion<PurchaseOrderCriteria, LocalDateTime> createdAt = new ComparableCriterion<>(this, "createdAt");
+    /** A condition on {@code status}, the fluent way: {@code withStatus(status -> status.eq(value))}. */
+    public PurchaseOrderCriteria withStatus(
+            Consumer<ComparableCriterion<PurchaseOrderCriteria, PurchaseOrderStatus>> condition) {
+        condition.accept(status);
+        return this;
+    }
+
+    private final ComparableCriterion<PurchaseOrderCriteria, LocalDateTime> createdAt = new ComparableCriterion<>(this,
+            "createdAt");
 
     public ComparableCriterion<PurchaseOrderCriteria, LocalDateTime> createdAt() {
         return createdAt;
@@ -101,6 +132,13 @@ public class PurchaseOrderCriteria implements Criteria {
     /** Shortcut for {@code createdAt().eq(value)}; {@code null} does not filter. */
     public PurchaseOrderCriteria withCreatedAt(LocalDateTime value) {
         return value == null ? this : createdAt().eq(value);
+    }
+
+    /** A condition on {@code createdAt}, the fluent way: {@code withCreatedAt(createdAt -> createdAt.eq(value))}. */
+    public PurchaseOrderCriteria withCreatedAt(
+            Consumer<ComparableCriterion<PurchaseOrderCriteria, LocalDateTime>> condition) {
+        condition.accept(createdAt);
+        return this;
     }
 
     @Override

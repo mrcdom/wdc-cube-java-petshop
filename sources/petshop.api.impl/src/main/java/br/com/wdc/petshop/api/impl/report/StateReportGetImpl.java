@@ -23,8 +23,8 @@ public final class StateReportGetImpl implements ApiImpl<StateReportGet, List<St
         var scope = AuxReportScope.of(null, action.period(), ReportStructs.DEFAULT_PERIOD, context);
         var stateOf = new java.util.HashMap<Long, String>();
         scope.repos().units()
-                .fetch(new UnitCriteria().unitId()
-                        .in(scope.units())
+                .fetch(new UnitCriteria()
+                        .withUnitId(unitId -> unitId.in(scope.units()))
                         .withProjection(new Unit()
                                 .withId(PV.i64)
                                 .withState(PV.str)))

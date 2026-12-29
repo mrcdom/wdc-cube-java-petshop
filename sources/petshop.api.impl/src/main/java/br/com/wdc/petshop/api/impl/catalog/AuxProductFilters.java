@@ -56,17 +56,14 @@ final class AuxProductFilters {
                 .withSku(blankless(filters.sku()));
         if (filters.categoryId() != null) {
             var ids = categories.withDescendants(filters.categoryId());
-            criteria.categoryId()
-                    .in(ids.isEmpty() ? Set.of(-1L) : ids);
+            criteria.withCategoryId(categoryId -> categoryId.in(ids.isEmpty() ? Set.of(-1L) : ids));
         }
         if (filters.tags() != null && !filters.tags()
                 .isEmpty()) {
-            criteria.tags()
-                    .all(filters.tags());
+            criteria.withTags(tags -> tags.all(filters.tags()));
         }
         if (filters.priceMin() != null || filters.priceMax() != null) {
-            criteria.price()
-                    .between(filters.priceMin(), filters.priceMax());
+            criteria.withPrice(price -> price.between(filters.priceMin(), filters.priceMax()));
         }
         if (stock == StockFilter.ALERT) {
             criteria.withAlert(Boolean.TRUE);

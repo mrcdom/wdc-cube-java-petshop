@@ -15,6 +15,7 @@ import java.util.Objects;
 
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
+import br.com.wdc.framework.domain.criteria.Criterion;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.impl.visit.AuxSlotCheck;
 import br.com.wdc.petshop.api.impl.visit.AuxVisitLookup;
@@ -80,13 +81,11 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
 
         // today's visits, with their first service's category
         var visits = repos.visits();
-        var todays = visits.fetch(new VisitCriteria().unitId()
-                .in(scope.units())
-                .start()
-                .ge(today.atStartOfDay())
-                .start()
-                .lt(today.plusDays(1)
-                        .atStartOfDay())
+        var todays = visits.fetch(new VisitCriteria()
+                .withUnitId(unitId -> unitId.in(scope.units()))
+                .withStart(start -> start.ge(today.atStartOfDay()))
+                .withStart(start -> start.lt(today.plusDays(1)
+                        .atStartOfDay()))
                 .withProjection(todaysVisitProjection()));
         var counts = new VisitCounts((long) todays.size(), count(todays, VisitStatus.READY, VisitStatus.PICKED_UP),
                 count(todays, VisitStatus.IN_PROGRESS), count(todays, VisitStatus.SCHEDULED, VisitStatus.CONFIRMED),
@@ -95,8 +94,8 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
         // the occupancy: the booked minutes over the capacity of who works at each unit today
         // the units with their hours, in one query: their goals, and when each is open today
         var units = repos.units()
-                .fetch(new UnitCriteria().unitId()
-                        .in(scope.units())
+                .fetch(new UnitCriteria()
+                        .withUnitId(unitId -> unitId.in(scope.units()))
                         .withProjection(unitProjection()));
         var capacity = capacityOf(repos, units, today);
         var booked = bookedOf(todays);
@@ -113,14 +112,12 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
         long todayCount = 0;
         long todayRevenue = 0;
         long monthRevenue = 0;
-        for (var totals : sales.totalsByDay(new SaleCriteria().unitId()
-                .in(scope.units())
+        for (var totals : sales.totalsByDay(new SaleCriteria()
+                .withUnitId(unitId -> unitId.in(scope.units()))
                 .withStatus(SaleStatus.PAID)
-                .at()
-                .ge(from.atStartOfDay())
-                .at()
-                .lt(today.plusDays(1)
-                        .atStartOfDay()))) {
+                .withAt(at -> at.ge(from.atStartOfDay()))
+                .withAt(at -> at.lt(today.plusDays(1)
+                        .atStartOfDay())))) {
             if (totals.day()
                     .equals(today)) {
                 todayCount += totals.count();
@@ -147,25 +144,21 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
         // the next visits from now
         var now = LocalDateTime.now(context.clock());
         // their rows at once, the first NEXT of them
-        List<VisitRow> next = new AuxVisitLookup(repos).rows(new VisitCriteria().unitId()
-                .in(scope.units())
-                .start()
-                .ge(now)
-                .status()
-                .in(VisitStatus.SCHEDULED, VisitStatus.CONFIRMED)
+        List<VisitRow> next = new AuxVisitLookup(repos).rows(new VisitCriteria()
+                .withUnitId(unitId -> unitId.in(scope.units()))
+                .withStart(start -> start.ge(now))
+                .withStatus(status -> status.in(VisitStatus.SCHEDULED, VisitStatus.CONFIRMED))
                 .withOrderBy(VisitCriteria.OrderBy.BY_START), NEXT);
 
         // the stock's alerts
         var levels = repos.stockLevels();
         // the low ones and the expiring ones, in one query
-        var alertCounts = levels.countEach(List.of(new StockLevelCriteria().unitId()
-                .in(scope.units())
-                .alert()
-                .eq(true),
-                new StockLevelCriteria().unitId()
-                        .in(scope.units())
-                        .expires()
-                        .le(today.plusDays(EXPIRING_DAYS))));
+        var alertCounts = levels.countEach(List.of(new StockLevelCriteria()
+                .withUnitId(unitId -> unitId.in(scope.units()))
+                .withAlert(alert -> alert.eq(true)),
+                new StockLevelCriteria()
+                        .withUnitId(unitId -> unitId.in(scope.units()))
+                        .withExpires(expires -> expires.le(today.plusDays(EXPIRING_DAYS)))));
         var alerts = new Alerts((long) alertCounts.get(0), (long) alertCounts.get(1));
 
         return new Dashboard(today.toString(), counts, occupancy, new SalesToday(todayCount, todayRevenue,
@@ -207,12 +200,11 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
      */
     private static long capacityOf(Repos repos, List<Unit> units, LocalDate today) {
         var professionals = repos.users()
-                .fetch(new UserCriteria().unitId()
-                        .in(units.stream()
+                .fetch(new UserCriteria()
+                        .withUnitId(unitId -> unitId.in(units.stream()
                                 .map(Unit::id)
-                                .toList())
-                        .profile()
-                        .in(Profile.VETERINARIAN, Profile.GROOMER)
+                                .toList()))
+                        .withProfile(profile -> profile.in(Profile.VETERINARIAN, Profile.GROOMER))
                         .withProjection(new User()
                                 .withId(PV.i64)
                                 .withProfile(Profile.MANAGER)
@@ -265,10 +257,10 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
         var named = new HashMap<Long, Product>();
         if (!best.isEmpty()) {
             repos.products()
-                    .fetch(new ProductCriteria().productId()
-                            .in(best.stream()
+                    .fetch(new ProductCriteria()
+                            .withProductId(productId -> productId.in(best.stream()
                                     .map(Map.Entry::getKey)
-                                    .toList())
+                                    .toList()))
                             .withProjection(new Product()
                                     .withId(PV.i64)
                                     .withName(PV.str)
@@ -291,10 +283,9 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
      * (the view draws it).
      */
     private static List<Banner> banners(Repos repos) {
-        var onAir = new CampaignCriteria().status()
-                .ne(CampaignStatus.DRAFT)
-                .bannerId()
-                .isNotNull()
+        var onAir = new CampaignCriteria()
+                .withStatus(status -> status.ne(CampaignStatus.DRAFT))
+                .withBannerId(Criterion::isNotNull)
                 .withOrderBy(CampaignCriteria.OrderBy.NEWEST_FIRST)
                 .withProjection(new Campaign()
                         .withId(PV.i64)

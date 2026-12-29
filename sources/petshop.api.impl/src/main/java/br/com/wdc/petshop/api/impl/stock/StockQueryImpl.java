@@ -47,8 +47,7 @@ public final class StockQueryImpl implements ApiImpl<StockQuery, StockPage> {
                     .withUnitId(unitId)
                     .withAlert(Boolean.TRUE.equals(action.alert()) ? Boolean.TRUE : null)
                     .withSearch(action.search());
-            return inCategory == null ? criteria : criteria.categoryId()
-                    .in(inCategory);
+            return inCategory == null ? criteria : criteria.withCategoryId(categoryId -> categoryId.in(inCategory));
         };
         var sums = levels.sumsEach(List.of(listed.get(), new StockLevelCriteria().withUnitId(unitId)));
         var groupBy = nameOf(action.group());

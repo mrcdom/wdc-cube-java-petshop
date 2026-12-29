@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Consumer;
 
 import br.com.wdc.framework.domain.criteria.ComparableCriterion;
 import br.com.wdc.framework.domain.criteria.Criteria;
@@ -44,6 +45,12 @@ public class UserCriteria implements Criteria {
         return value == null ? this : userId().eq(value);
     }
 
+    /** A condition on {@code userId}, the fluent way: {@code withUserId(userId -> userId.eq(value))}. */
+    public UserCriteria withUserId(Consumer<ComparableCriterion<UserCriteria, Long>> condition) {
+        condition.accept(userId);
+        return this;
+    }
+
     /** The login as typed; compared by its key (case and spaces aside), as the sign-in does. */
     private final TextCriterion<UserCriteria> login = new TextCriterion<>(this, "login");
 
@@ -58,6 +65,12 @@ public class UserCriteria implements Criteria {
     /** Shortcut for {@code login().eq(value)}; {@code null} does not filter. */
     public UserCriteria withLogin(String value) {
         return value == null ? this : login().eq(value);
+    }
+
+    /** A condition on {@code login}, the fluent way: {@code withLogin(login -> login.eq(value))}. */
+    public UserCriteria withLogin(Consumer<TextCriterion<UserCriteria>> condition) {
+        condition.accept(login);
+        return this;
     }
 
     private final TextCriterion<UserCriteria> name = new TextCriterion<>(this, "name");
@@ -75,6 +88,12 @@ public class UserCriteria implements Criteria {
         return value == null ? this : name().eq(value);
     }
 
+    /** A condition on {@code name}, the fluent way: {@code withName(name -> name.eq(value))}. */
+    public UserCriteria withName(Consumer<TextCriterion<UserCriteria>> condition) {
+        condition.accept(name);
+        return this;
+    }
+
     private final ComparableCriterion<UserCriteria, Profile> profile = new ComparableCriterion<>(this, "profile");
 
     public ComparableCriterion<UserCriteria, Profile> profile() {
@@ -88,6 +107,12 @@ public class UserCriteria implements Criteria {
     /** Shortcut for {@code profile().eq(value)}; {@code null} does not filter. */
     public UserCriteria withProfile(Profile value) {
         return value == null ? this : profile().eq(value);
+    }
+
+    /** A condition on {@code profile}, the fluent way: {@code withProfile(profile -> profile.eq(value))}. */
+    public UserCriteria withProfile(Consumer<ComparableCriterion<UserCriteria, Profile>> condition) {
+        condition.accept(profile);
+        return this;
     }
 
     /** Users who work in this unit (one of theirs). */
@@ -104,6 +129,12 @@ public class UserCriteria implements Criteria {
     /** Shortcut for {@code unitId().eq(value)}; {@code null} does not filter. */
     public UserCriteria withUnitId(Long value) {
         return value == null ? this : unitId().eq(value);
+    }
+
+    /** A condition on {@code unitId}, the fluent way: {@code withUnitId(unitId -> unitId.eq(value))}. */
+    public UserCriteria withUnitId(Consumer<ComparableCriterion<UserCriteria, Long>> condition) {
+        condition.accept(unitId);
+        return this;
     }
 
     @Override

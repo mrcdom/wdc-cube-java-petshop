@@ -37,9 +37,8 @@ public final class CashRegisterQueryImpl implements ApiImpl<CashRegisterQuery, L
                 throw new InvalidRequestException("date: a day, YYYY-MM-DD");
             }
         } else {
-            criteria.date()
-                    .ge(context.today()
-                            .minusDays(CashRegisterQuery.HISTORY_DAYS));
+            criteria.withDate(date -> date.ge(context.today()
+                    .minusDays(CashRegisterQuery.HISTORY_DAYS)));
         }
         return Repos.of(context).cashRegisters()
                 .fetch(criteria.withProjection(AuxCashRows.projection()), 0, AuxCashRows.MOST)

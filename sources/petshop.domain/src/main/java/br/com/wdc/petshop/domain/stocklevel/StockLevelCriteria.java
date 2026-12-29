@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Consumer;
 
 import br.com.wdc.framework.commons.lang.SortTerm;
 import br.com.wdc.framework.domain.criteria.ComparableCriterion;
@@ -12,7 +13,9 @@ import br.com.wdc.framework.domain.criteria.Criteria;
 import br.com.wdc.framework.domain.criteria.Criterion;
 import br.com.wdc.framework.domain.criteria.TextCriterion;
 
-/** The stock levels' criteria. Without ordering, by product, then unit; the order asked, its ties by product, then unit. */
+/**
+ * The stock levels' criteria. Without ordering, by product, then unit; the order asked, its ties by product, then unit.
+ */
 public class StockLevelCriteria implements Criteria {
 
     // :: Projection
@@ -30,7 +33,8 @@ public class StockLevelCriteria implements Criteria {
 
     // :: Criteria
 
-    private final ComparableCriterion<StockLevelCriteria, Long> productId = new ComparableCriterion<>(this, "productId");
+    private final ComparableCriterion<StockLevelCriteria, Long> productId = new ComparableCriterion<>(this,
+            "productId");
 
     public ComparableCriterion<StockLevelCriteria, Long> productId() {
         return productId;
@@ -43,6 +47,12 @@ public class StockLevelCriteria implements Criteria {
     /** Shortcut for {@code productId().eq(value)}; {@code null} does not filter. */
     public StockLevelCriteria withProductId(Long value) {
         return value == null ? this : productId().eq(value);
+    }
+
+    /** A condition on {@code productId}, the fluent way: {@code withProductId(productId -> productId.eq(value))}. */
+    public StockLevelCriteria withProductId(Consumer<ComparableCriterion<StockLevelCriteria, Long>> condition) {
+        condition.accept(productId);
+        return this;
     }
 
     private final ComparableCriterion<StockLevelCriteria, Long> unitId = new ComparableCriterion<>(this, "unitId");
@@ -60,7 +70,14 @@ public class StockLevelCriteria implements Criteria {
         return value == null ? this : unitId().eq(value);
     }
 
-    private final ComparableCriterion<StockLevelCriteria, Integer> quantity = new ComparableCriterion<>(this, "quantity");
+    /** A condition on {@code unitId}, the fluent way: {@code withUnitId(unitId -> unitId.eq(value))}. */
+    public StockLevelCriteria withUnitId(Consumer<ComparableCriterion<StockLevelCriteria, Long>> condition) {
+        condition.accept(unitId);
+        return this;
+    }
+
+    private final ComparableCriterion<StockLevelCriteria, Integer> quantity = new ComparableCriterion<>(this,
+            "quantity");
 
     public ComparableCriterion<StockLevelCriteria, Integer> quantity() {
         return quantity;
@@ -75,8 +92,15 @@ public class StockLevelCriteria implements Criteria {
         return value == null ? this : quantity().eq(value);
     }
 
+    /** A condition on {@code quantity}, the fluent way: {@code withQuantity(quantity -> quantity.eq(value))}. */
+    public StockLevelCriteria withQuantity(Consumer<ComparableCriterion<StockLevelCriteria, Integer>> condition) {
+        condition.accept(quantity);
+        return this;
+    }
+
     /** A level without one matches only {@code isNull}. */
-    private final ComparableCriterion<StockLevelCriteria, LocalDate> expires = new ComparableCriterion<>(this, "expires");
+    private final ComparableCriterion<StockLevelCriteria, LocalDate> expires = new ComparableCriterion<>(this,
+            "expires");
 
     public ComparableCriterion<StockLevelCriteria, LocalDate> expires() {
         return expires;
@@ -89,6 +113,12 @@ public class StockLevelCriteria implements Criteria {
     /** Shortcut for {@code expires().eq(value)}; {@code null} does not filter. */
     public StockLevelCriteria withExpires(LocalDate value) {
         return value == null ? this : expires().eq(value);
+    }
+
+    /** A condition on {@code expires}, the fluent way: {@code withExpires(expires -> expires.eq(value))}. */
+    public StockLevelCriteria withExpires(Consumer<ComparableCriterion<StockLevelCriteria, LocalDate>> condition) {
+        condition.accept(expires);
+        return this;
     }
 
     /** Derived: out of stock, or below its minimum. */
@@ -107,8 +137,15 @@ public class StockLevelCriteria implements Criteria {
         return value == null ? this : alert().eq(value);
     }
 
+    /** A condition on {@code alert}, the fluent way: {@code withAlert(alert -> alert.eq(value))}. */
+    public StockLevelCriteria withAlert(Consumer<ComparableCriterion<StockLevelCriteria, Boolean>> condition) {
+        condition.accept(alert);
+        return this;
+    }
+
     /** The product's category: {@code in} its descendants' too, as the caller expands them. */
-    private final ComparableCriterion<StockLevelCriteria, Long> categoryId = new ComparableCriterion<>(this, "categoryId");
+    private final ComparableCriterion<StockLevelCriteria, Long> categoryId = new ComparableCriterion<>(this,
+            "categoryId");
 
     public ComparableCriterion<StockLevelCriteria, Long> categoryId() {
         return categoryId;
@@ -116,6 +153,14 @@ public class StockLevelCriteria implements Criteria {
 
     public boolean hasCategoryId() {
         return categoryId.isSet();
+    }
+
+    /**
+     * A condition on {@code categoryId}, the fluent way: {@code withCategoryId(categoryId -> categoryId.eq(value))}.
+     */
+    public StockLevelCriteria withCategoryId(Consumer<ComparableCriterion<StockLevelCriteria, Long>> condition) {
+        condition.accept(categoryId);
+        return this;
     }
 
     /**
@@ -135,6 +180,12 @@ public class StockLevelCriteria implements Criteria {
     /** Shortcut for {@code search().matchingWords(text)}; no word does not filter. */
     public StockLevelCriteria withSearch(String text) {
         return search().matchingWords(text);
+    }
+
+    /** A condition on {@code search}, the fluent way: {@code withSearch(search -> search.eq(value))}. */
+    public StockLevelCriteria withSearch(Consumer<TextCriterion<StockLevelCriteria>> condition) {
+        condition.accept(search);
+        return this;
     }
 
     @Override

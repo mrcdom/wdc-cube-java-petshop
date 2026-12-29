@@ -54,10 +54,11 @@ public final class MedicalNoteCreateImpl implements ApiImpl<MedicalNoteCreate, M
                 .filter(Objects::nonNull)
                 .distinct()
                 .toList();
-        if (attachments.contains(null) || !asked.isEmpty() && files.count(new FileRecordCriteria().fileId()
-                .in(asked)) != asked.size()) {
-            throw new ApiException(PetStructs.Error.ATTACHMENT_MISSING, Map.of("id", String.valueOf(missingOf(attachments,
-                    files))));
+        if (attachments.contains(null) || !asked.isEmpty()
+                && files.count(new FileRecordCriteria().withFileId(fileId -> fileId.in(asked))) != asked.size()) {
+            throw new ApiException(PetStructs.Error.ATTACHMENT_MISSING,
+                    Map.of("id", String.valueOf(missingOf(attachments,
+                            files))));
         }
         var notes = repos.medicalNotes();
         var written = new MedicalNote()
@@ -76,10 +77,10 @@ public final class MedicalNoteCreateImpl implements ApiImpl<MedicalNoteCreate, M
     /** The first attachment that is not there, in their order, to name it; {@code null} for a missing key. */
     private static Long missingOf(List<Long> attachments, FileRecordRepository files) {
         var there = new HashSet<Long>();
-        files.fetch(new FileRecordCriteria().fileId()
-                .in(attachments.stream()
+        files.fetch(new FileRecordCriteria()
+                .withFileId(fileId -> fileId.in(attachments.stream()
                         .filter(Objects::nonNull)
-                        .toList())
+                        .toList()))
                 .withProjection(new FileRecord().withId(PV.i64)))
                 .forEach(file -> there.add(file.id()));
         return attachments.stream()

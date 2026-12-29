@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Consumer;
 
 import br.com.wdc.framework.domain.criteria.ComparableCriterion;
 import br.com.wdc.framework.domain.criteria.Criteria;
@@ -43,6 +44,12 @@ public class UnitCriteria implements Criteria {
         return value == null ? this : unitId().eq(value);
     }
 
+    /** A condition on {@code unitId}, the fluent way: {@code withUnitId(unitId -> unitId.eq(value))}. */
+    public UnitCriteria withUnitId(Consumer<ComparableCriterion<UnitCriteria, Long>> condition) {
+        condition.accept(unitId);
+        return this;
+    }
+
     private final TextCriterion<UnitCriteria> name = new TextCriterion<>(this, "name");
 
     public TextCriterion<UnitCriteria> name() {
@@ -56,6 +63,12 @@ public class UnitCriteria implements Criteria {
     /** Shortcut for {@code name().eq(value)}; {@code null} does not filter. */
     public UnitCriteria withName(String value) {
         return value == null ? this : name().eq(value);
+    }
+
+    /** A condition on {@code name}, the fluent way: {@code withName(name -> name.eq(value))}. */
+    public UnitCriteria withName(Consumer<TextCriterion<UnitCriteria>> condition) {
+        condition.accept(name);
+        return this;
     }
 
     @Override

@@ -72,8 +72,8 @@ public final class ProductImportImpl implements ApiImpl<ProductImport, ImportRes
         var products = repos.products();
         // the products of the SKUs the file names, not the catalog: what is read follows the file
         var bySku = new HashMap<String, Product>();
-        Blocks.ofKeys(skusOf(records, header), block -> products.fetch(new ProductCriteria().sku()
-                .in(block)
+        Blocks.ofKeys(skusOf(records, header), block -> products.fetch(new ProductCriteria()
+                .withSku(sku -> sku.in(block))
                 .withProjection(AuxProductRows.recordProjection())))
                 .forEach(product -> bySku.put(product.sku(), product));
         var language = PetshopMessages.language(context.language());

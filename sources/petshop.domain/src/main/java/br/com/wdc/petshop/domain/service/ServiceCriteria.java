@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Consumer;
 
 import br.com.wdc.framework.domain.criteria.ComparableCriterion;
 import br.com.wdc.framework.domain.criteria.Criteria;
@@ -42,6 +43,12 @@ public class ServiceCriteria implements Criteria {
         return value == null ? this : serviceId().eq(value);
     }
 
+    /** A condition on {@code serviceId}, the fluent way: {@code withServiceId(serviceId -> serviceId.eq(value))}. */
+    public ServiceCriteria withServiceId(Consumer<ComparableCriterion<ServiceCriteria, Long>> condition) {
+        condition.accept(serviceId);
+        return this;
+    }
+
     private final ComparableCriterion<ServiceCriteria, ServiceCategory> category = new ComparableCriterion<>(this, "category");
 
     public ComparableCriterion<ServiceCriteria, ServiceCategory> category() {
@@ -55,6 +62,12 @@ public class ServiceCriteria implements Criteria {
     /** Shortcut for {@code category().eq(value)}; {@code null} does not filter. */
     public ServiceCriteria withCategory(ServiceCategory value) {
         return value == null ? this : category().eq(value);
+    }
+
+    /** A condition on {@code category}, the fluent way: {@code withCategory(category -> category.eq(value))}. */
+    public ServiceCriteria withCategory(Consumer<ComparableCriterion<ServiceCriteria, ServiceCategory>> condition) {
+        condition.accept(category);
+        return this;
     }
 
     @Override

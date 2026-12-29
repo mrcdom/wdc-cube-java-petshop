@@ -38,15 +38,12 @@ public final class CashRegisterCloseImpl implements ApiImpl<CashRegisterClose, C
         var drafts = new SaleCriteria()
                 .withUnitId(register.unit()
                         .id())
-                .withStatus(SaleStatus.DRAFT);
-        drafts.at()
-                .ge(register.date()
-                        .atStartOfDay());
-        drafts.at()
-                .and()
-                .lt(register.date()
+                .withStatus(SaleStatus.DRAFT)
+                .withAt(at -> at.ge(register.date()
+                        .atStartOfDay()))
+                .withAt(at -> at.lt(register.date()
                         .plusDays(1)
-                        .atStartOfDay());
+                        .atStartOfDay()));
         var count = repos.sales()
                 .count(drafts);
         if (count > 0 && !Boolean.TRUE.equals(fields.force())) {

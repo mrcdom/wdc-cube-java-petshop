@@ -56,7 +56,10 @@ only what is the pet shop's own.
   itself (`Blocks`, `UserUnits`).
 - **A fluent bean reads as a list** (a projection, a criteria, an action, a record written): with two `withXxx` or
   more, `new Unit()` alone on its line and each call on one of its own below, the first too; with one, all on one line
-  (`new Pet().withId(PV.i64)`), unless it passes 120 columns. A projection's values are `PV`'s (framework ADR 0135,
+  (`new Pet().withId(PV.i64)`), unless it passes 120 columns. A criteria declared so sets every field by its
+  `withXxx` (framework FR-46): a value, `withUnitId(unitId)`; any other condition, `withStart(start -> start.ge(day))`,
+  two on a field two lines; a test with no argument, `withParentId(Criterion::isNull)`. Each criteria gives each field
+  that `withXxx(Consumer<…> condition)` beside its value's; the getters (`start()`) are the repositories'. A projection's values are `PV`'s (framework ADR 0135,
   `import static …ProjectionValues.PV`). A projection that takes five lines or more in a query has a name: a
   `xxxProjection()` beside the method that reads it (`detailProjection`, `AuxVisitRows.rowProjection`), with what it
   reads in its Javadoc, and the query asks for it by name. The formatter keeps the lines as they are

@@ -98,15 +98,13 @@ public final class AuxSlotCheck {
 
     /** The professional's visits not cancelled that start around the day: those a time on it may overlap. */
     List<Busy> busyOf(long professionalId, LocalDate date) {
-        return this.visits.fetch(new VisitCriteria().withProfessionalId(professionalId)
-                .status()
-                .ne(VisitStatus.CANCELLED)
-                .start()
-                .ge(date.minusDays(1)
-                        .atStartOfDay())
-                .start()
-                .lt(date.plusDays(2)
-                        .atStartOfDay())
+        return this.visits.fetch(new VisitCriteria()
+                .withProfessionalId(professionalId)
+                .withStatus(status -> status.ne(VisitStatus.CANCELLED))
+                .withStart(start -> start.ge(date.minusDays(1)
+                        .atStartOfDay()))
+                .withStart(start -> start.lt(date.plusDays(2)
+                        .atStartOfDay()))
                 .withProjection(busyProjection()))
                 .stream()
                 .map(visit -> {
