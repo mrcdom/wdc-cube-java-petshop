@@ -1,6 +1,7 @@
 // The pets' list: the search (sent once the typing stops, or on Enter), the species and size filters with their
 // counts, the page as cards or as a grid, and the registration of a new pet.
-import { For, Show, createEffect, createSignal, onCleanup, type Element } from "solid-js"
+import { For, Show, createEffect, createSignal, type Element } from "solid-js"
+import { debounce } from "@solid-primitives/scheduled"
 import bridge, { type ViewProps } from "@root/bridge"
 import { PetListEmitter, type PetListState } from "@root/generated/contract/presenter/restricted/pets/list/PetListScope"
 import type { PetCard } from "@root/generated/contract/presenter/restricted/structs/PetCard"
@@ -51,13 +52,13 @@ export function PetListScreen(props: { scope: PetListState; send: PetListEvents 
       setText(search)
     },
   )
-  let timer: ReturnType<typeof setTimeout> | undefined
+  // the typing searches once it rests; Enter, at once
+  const later = debounce(() => send.onSearch(text()), SEARCH_DELAY)
   const search = (now: boolean) => {
-    clearTimeout(timer)
+    later.clear()
     if (now) send.onSearch(text())
-    else timer = setTimeout(() => send.onSearch(text()), SEARCH_DELAY)
+    else later()
   }
-  onCleanup(() => clearTimeout(timer))
 
   const pets = () => s.pets ?? []
   const filtered = () => !!s.search || !!s.species || !!s.size

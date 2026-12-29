@@ -1,6 +1,7 @@
 // The customers' list: the search (sent once the typing stops, or on Enter), the situation and unit filters with their
 // counts, the grid the server sorts and pages, and the registration of a new customer.
-import { Show, createEffect, createSignal, onCleanup, type Element } from "solid-js"
+import { Show, createEffect, createSignal, type Element } from "solid-js"
+import { debounce } from "@solid-primitives/scheduled"
 import bridge, { type ViewProps } from "@root/bridge"
 import {
   CustomerListEmitter,
@@ -84,13 +85,13 @@ export function CustomerListScreen(props: { scope: CustomerListState; send: Cust
       setText(search)
     },
   )
-  let timer: ReturnType<typeof setTimeout> | undefined
+  // the typing searches once it rests; Enter, at once
+  const later = debounce(() => send.onSearch(text()), SEARCH_DELAY)
   const search = (now: boolean) => {
-    clearTimeout(timer)
+    later.clear()
     if (now) send.onSearch(text())
-    else timer = setTimeout(() => send.onSearch(text()), SEARCH_DELAY)
+    else later()
   }
-  onCleanup(() => clearTimeout(timer))
 
   const filtered = () => !!s.search || !!s.situation || s.unit !== undefined
   const situationOptions = () => {

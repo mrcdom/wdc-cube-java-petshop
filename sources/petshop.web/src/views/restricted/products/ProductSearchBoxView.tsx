@@ -2,7 +2,8 @@
 // text and the highlighted suggestion are the view's (the arrows move it; Enter applies it, or the words when none
 // is; Escape and leaving the box close the list); the suggestions are asked once the typing rests.
 import { Combobox } from "@kobalte/core/combobox"
-import { createEffect, createUniqueId, onCleanup, type Element } from "solid-js"
+import { debounce } from "@solid-primitives/scheduled"
+import { createEffect, createUniqueId, type Element } from "solid-js"
 import bridge, { type ViewProps } from "@root/bridge"
 import {
   ProductSearchBoxEmitter,
@@ -27,8 +28,7 @@ export function ProductSearchBoxScreen(props: { scope: ProductSearchBoxState; se
   let text = s.search ?? ""
   /** The scope's search is being written into the field: no suggestion is asked for it. */
   let applying = false
-  let timer: ReturnType<typeof setTimeout> | undefined
-  onCleanup(() => clearTimeout(timer))
+  const suggest = debounce((value: string) => send.onSuggest(value), SUGGEST_DELAY)
   createEffect(
     () => s.search ?? "",
     (search) => {
@@ -45,7 +45,7 @@ export function ProductSearchBoxScreen(props: { scope: ProductSearchBoxState; se
     if (suggestions().length > 0 && s.suggestions !== pickedFrom) send.onDismiss()
   }
   const search = () => {
-    clearTimeout(timer)
+    suggest.clear()
     send.onSearch(text)
   }
   return (
@@ -60,7 +60,7 @@ export function ProductSearchBoxScreen(props: { scope: ProductSearchBoxState; se
         value={null}
         onChange={(option) => {
           if (!option) return
-          clearTimeout(timer)
+          suggest.clear()
           pickedFrom = s.suggestions
           send.onPick(option.id ?? "")
         }}
@@ -70,9 +70,7 @@ export function ProductSearchBoxScreen(props: { scope: ProductSearchBoxState; se
         onOpenChange={(isOpen) => !isOpen && dismiss()}
         onInputChange={(value) => {
           text = value
-          if (applying) return
-          clearTimeout(timer)
-          timer = setTimeout(() => send.onSuggest(value), SUGGEST_DELAY)
+          if (!applying) suggest(value)
         }}
         placeholder={t("products.list.searchPlaceholder")}
         sameWidth={false}
@@ -104,7 +102,7 @@ export function ProductSearchBoxScreen(props: { scope: ProductSearchBoxState; se
                 event.preventDefault()
                 search()
               } else if (event.key === "Escape") {
-                clearTimeout(timer)
+                suggest.clear()
               }
             }}
           />

@@ -1,6 +1,7 @@
 // The unit's stock: its figures, the list the server filters, sorts, groups and pages (a group's heading with its sums
 // before its rows, the list's totals after the page), the alerts alone, the search, and each product's actions.
-import { Show, createEffect, createSignal, onCleanup, type Element } from "solid-js"
+import { Show, createEffect, createSignal, type Element } from "solid-js"
+import { debounce } from "@solid-primitives/scheduled"
 import bridge, { type ViewProps } from "@root/bridge"
 import { StockEmitter, type StockState } from "@root/generated/contract/presenter/restricted/stock/StockScope"
 import type { Row } from "@root/generated/contract/presenter/restricted/stock/Row"
@@ -63,13 +64,13 @@ export function StockScreen(props: { scope: StockState; send: StockEvents }): El
       setText(search)
     },
   )
-  let timer: ReturnType<typeof setTimeout> | undefined
+  // the typing searches once it rests; Enter, at once
+  const later = debounce(() => send.onSearch(text()), SEARCH_DELAY)
   const search = (now: boolean) => {
-    clearTimeout(timer)
+    later.clear()
     if (now) send.onSearch(text())
-    else timer = setTimeout(() => send.onSearch(text()), SEARCH_DELAY)
+    else later()
   }
-  onCleanup(() => clearTimeout(timer))
 
   // a product's cell, a group's (its sums), or the totals'
   const cell =

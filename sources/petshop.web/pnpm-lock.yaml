@@ -20,6 +20,9 @@ importers:
       '@kobalte/core':
         specifier: 2.1.0
         version: 2.1.0(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5)
+      '@solid-primitives/scheduled':
+        specifier: 2.1.0
+        version: 2.1.0(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5)
       '@solidjs/web':
         specifier: 2.0.5
         version: 2.0.5(solid-js@2.0.5)
@@ -454,6 +457,12 @@ packages:
 
   '@solid-primitives/rootless@2.0.1':
     resolution: {integrity: sha512-M4fh+ugZioGzncOMTwP3X9ZW1Fu3PJ/F9UzNWY2TYfit/EmNmsBebaJ4s7s2lm3b9Rt4xcKFVm5EJyglXX7x6Q==}
+    peerDependencies:
+      '@solidjs/web': ^2.0.0
+      solid-js: ^2.0.0
+
+  '@solid-primitives/scheduled@2.1.0':
+    resolution: {integrity: sha512-+bUxyl/HCG7yXOeOhtIdVZxcDW7BGsVKgW46VyfwYQnZBtBbg/y7bDRlem831XF7hvg8UNefpm4nfkQVDsp/Xg==}
     peerDependencies:
       '@solidjs/web': ^2.0.0
       solid-js: ^2.0.0
@@ -1657,6 +1666,11 @@ snapshots:
   '@solid-primitives/rootless@2.0.1(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5)':
     dependencies:
       '@solid-primitives/utils': 7.1.1(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5)
+      '@solidjs/web': 2.0.5(solid-js@2.0.5)
+      solid-js: 2.0.5
+
+  '@solid-primitives/scheduled@2.1.0(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5)':
+    dependencies:
       '@solidjs/web': 2.0.5(solid-js@2.0.5)
       solid-js: 2.0.5
 

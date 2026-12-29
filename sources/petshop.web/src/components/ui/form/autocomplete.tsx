@@ -9,7 +9,8 @@
  */
 import type { JSX } from "@solidjs/web"
 import { Combobox, useComboboxContext } from "@kobalte/core/combobox"
-import { createSignal, createUniqueId, onCleanup, Show, type Element } from "solid-js"
+import { debounce } from "@solid-primitives/scheduled"
+import { createSignal, createUniqueId, Show, type Element } from "solid-js"
 import { t } from "@root/i18n"
 import { Icon } from "../icon/icon"
 import { dialogOf } from "./portal-mount"
@@ -62,8 +63,7 @@ export function ComboboxReachOf(props: { ref: (reach: ComboboxReach) => void }):
 export function Autocomplete(props: AutocompleteProps): Element {
   const [text, setText] = createSignal("")
   const [wanted, setWanted] = createSignal(false)
-  let timer: ReturnType<typeof setTimeout> | undefined
-  onCleanup(() => clearTimeout(timer))
+  const later = debounce((value: string) => props.onSearch(value), props.delay ?? 250)
   let combobox: ComboboxReach | undefined
   let control: HTMLElement | undefined
 
@@ -75,14 +75,13 @@ export function Autocomplete(props: AutocompleteProps): Element {
 
   const search = (value: string) => {
     setText(value)
-    clearTimeout(timer)
-    if (value.trim().length < minLetters()) return
-    timer = setTimeout(() => props.onSearch(value.trim()), props.delay ?? 250)
+    later.clear()
+    if (value.trim().length >= minLetters()) later(value.trim())
   }
 
   const pick = (option: AutocompleteOption | null) => {
     if (!option) return
-    clearTimeout(timer)
+    later.clear()
     setWanted(false)
     combobox?.setText("")
     props.onPick(option.id)

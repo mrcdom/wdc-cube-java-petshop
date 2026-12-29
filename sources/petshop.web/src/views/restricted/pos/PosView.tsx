@@ -2,6 +2,7 @@
 // sizes the services are priced at, the services' shortcuts, and the cart with its customer (a component), its items
 // edited in the grid, its totals, the discard and the payment.
 import { For, Show, createEffect, createSignal, onCleanup, type Element } from "solid-js"
+import { debounce } from "@solid-primitives/scheduled"
 import bridge, { type ViewProps } from "@root/bridge"
 import { PosEmitter, type PosState } from "@root/generated/contract/presenter/restricted/pos/PosScope"
 import type { Hit } from "@root/generated/contract/presenter/restricted/pos/Hit"
@@ -78,7 +79,7 @@ export function PosScreen(props: { scope: PosState; send: PosEvents; draw: Draw 
     },
   )
   let searchBox: HTMLDivElement | undefined
-  let timer: ReturnType<typeof setTimeout> | undefined
+  const later = debounce((value: string) => send.onSearch(value), SEARCH_DELAY)
   const onKey = (event: KeyboardEvent) => {
     if (event.key === "F2") {
       event.preventDefault()
@@ -88,12 +89,10 @@ export function PosScreen(props: { scope: PosState; send: PosEvents; draw: Draw 
   window.addEventListener("keydown", onKey)
   onCleanup(() => {
     window.removeEventListener("keydown", onKey)
-    clearTimeout(timer)
   })
   const onType = (value: string) => {
     setText(value)
-    clearTimeout(timer)
-    timer = setTimeout(() => send.onSearch(value), SEARCH_DELAY)
+    later(value)
   }
   const lines = () => s.lines ?? []
   const items = () => lines().reduce((sum, line) => sum + (line.quantity ?? 0), 0)
@@ -188,7 +187,7 @@ export function PosScreen(props: { scope: PosState; send: PosEvents; draw: Draw 
                     value={text()}
                     onInput={onType}
                     onEnter={() => {
-                      clearTimeout(timer)
+                      later.clear()
                       send.onAddFirst(text())
                     }}
                     autofocus
