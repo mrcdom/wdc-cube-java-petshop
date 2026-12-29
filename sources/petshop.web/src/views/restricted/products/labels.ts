@@ -5,7 +5,7 @@ import { formatMoney } from "@root/format"
 
 /** A code's word, a tag's hyphens joined as snake_case's are (super-premium → superPremium); else the code. */
 function wordOf(prefix: string, code: string | undefined): string {
-  return code ? textOr(`${prefix}.${segmentOf(code.replace(/-/g, "_"))}`, code) : ""
+  return code ? textOr(`${prefix}.${segmentOf(code.replaceAll("-", "_"))}`, code) : ""
 }
 
 /** A tag: its name, or its code when the catalog of texts has none (a tag a manager made). */

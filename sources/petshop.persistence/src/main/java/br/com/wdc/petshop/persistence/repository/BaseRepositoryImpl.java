@@ -10,6 +10,10 @@ import br.com.wdc.petshop.persistence.PetshopDSLContext;
 /** What every repository of the pet shop shares: its jOOQ context and the guards of its writes. */
 public abstract class BaseRepositoryImpl {
 
+    /** Only a repository extends it. */
+    protected BaseRepositoryImpl() {
+    }
+
     protected static DSLContext dsl() {
         return PetshopDSLContext.current();
     }
