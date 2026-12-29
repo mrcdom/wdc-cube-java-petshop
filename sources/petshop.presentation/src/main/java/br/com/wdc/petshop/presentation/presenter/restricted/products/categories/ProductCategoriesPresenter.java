@@ -505,73 +505,95 @@ public class ProductCategoriesPresenter extends AbstractCubePresenter<PetshopApp
      */
     private void showGraph() {
         var focus = find(this.scope.focus.get());
-        var placed = new LinkedHashMap<Long, double[]>();
         var whole = this.scope.graphView.get() == GraphExtent.ALL;
+        Map<Long, double[]> placed;
         if (whole) {
-            for (var category : this.model) {
-                placed.put(category.id(), this.places.getOrDefault(conceptId(category.id()), new double[] { 0, 0 }));
-            }
-        } else if (focus == null) {
-            var roots = this.model.stream()
-                    .filter(category -> category.parentId() == null)
-                    .toList();
-            for (var i = 0; i < roots.size(); i++) {
-                placed.put(roots.get(i)
-                        .id(), new double[] { 20 + (i % 3) * 205, 30 + (i / 3) * 170 });
-            }
+            placed = wholePlaces();
         } else {
-            var parent = find(focus.parentId());
-            var children = this.model.stream()
-                    .filter(category -> Objects.equals(category.parentId(), focus.id()))
-                    .toList();
-            var perRow = 3;
-            var width = Math.min(children.size(), perRow) * 205;
-            var center = Math.max(20, width / 2.0 - 95);
-            if (parent != null) {
-                placed.put(parent.id(), new double[] { center, 20 });
-            }
-            var focusY = parent != null ? 140 : 30;
-            placed.put(focus.id(), new double[] { center, focusY });
-            var childrenY = focusY + 90 + focus.attributes()
-                    .size() * 22;
-            for (var i = 0; i < children.size(); i++) {
-                placed.put(children.get(i)
-                        .id(), new double[] { 20 + (i % perRow) * 205, childrenY + (i / perRow) * 110 });
-            }
-            var right = Math.max(width, center + 240) + 80;
-            for (var i = 0; i < focus.relations()
-                    .size(); i++) {
-                placed.putIfAbsent(focus.relations()
-                        .get(i)
-                        .targetId(), new double[] { right, focusY + i * 90 });
-            }
+            placed = focus == null ? topPlaces() : branchPlaces(focus);
         }
         var concepts = new ArrayList<Concept>();
         var links = new ArrayList<Link>();
         for (var category : this.model) {
             var at = placed.get(category.id());
-            if (at == null) {
-                continue;
-            }
-            // in the branch, only the focus shows its attributes: the drawing stays readable
-            var shows = whole || focus != null && category.id() == focus.id() || focus == null && category
-                    .parentId() == null;
-            concepts.add(new Concept(conceptId(category.id()), category.name(), category.parentId() == null, at[0], at[1],
-                    shows ? category.attributes() : List.of()));
-            if (category.parentId() != null && placed.containsKey(category.parentId())) {
-                links.add(new Link(conceptId(category.parentId()), conceptId(category.id()), LinkKind.CONTAINS));
-            }
-            for (var relation : category.relations()) {
-                if (placed.containsKey(relation.targetId())) {
-                    links.add(new Link(conceptId(category.id()), conceptId(relation.targetId()), linkOf(relation
-                            .kind())));
-                }
+            if (at != null) {
+                // in the branch, only the focus shows its attributes: the drawing stays readable
+                var shows = whole || focus != null && category.id() == focus.id() || focus == null && category
+                        .parentId() == null;
+                concepts.add(new Concept(conceptId(category.id()), category.name(), category.parentId() == null,
+                        at[0], at[1], shows ? category.attributes() : List.of()));
+                addLinks(category, placed, links);
             }
         }
         var positioned = !whole || this.model.stream()
                 .allMatch(category -> this.places.containsKey(conceptId(category.id())));
         // the same drawing is not sent again (the editor would lose what the user arranged)
         this.scope.graph.set(new Graph(List.copyOf(concepts), List.copyOf(links), positioned));
+    }
+
+    /** The whole catalog: where the user arranged each category, the corner for one not arranged. */
+    private Map<Long, double[]> wholePlaces() {
+        var placed = new LinkedHashMap<Long, double[]>();
+        for (var category : this.model) {
+            placed.put(category.id(), this.places.getOrDefault(conceptId(category.id()), new double[] { 0, 0 }));
+        }
+        return placed;
+    }
+
+    /** No focus: the top level, three to a row. */
+    private Map<Long, double[]> topPlaces() {
+        var placed = new LinkedHashMap<Long, double[]>();
+        var roots = this.model.stream()
+                .filter(category -> category.parentId() == null)
+                .toList();
+        for (var i = 0; i < roots.size(); i++) {
+            placed.put(roots.get(i)
+                    .id(), new double[] { 20 + (i % 3) * 205, 30 + (i / 3) * 170 });
+        }
+        return placed;
+    }
+
+    /** A focus's branch: its parent above it, its children below, its relations' targets on its right. */
+    private Map<Long, double[]> branchPlaces(Category focus) {
+        var placed = new LinkedHashMap<Long, double[]>();
+        var parent = find(focus.parentId());
+        var children = this.model.stream()
+                .filter(category -> Objects.equals(category.parentId(), focus.id()))
+                .toList();
+        var perRow = 3;
+        var width = Math.min(children.size(), perRow) * 205;
+        var center = Math.max(20, width / 2.0 - 95);
+        if (parent != null) {
+            placed.put(parent.id(), new double[] { center, 20 });
+        }
+        var focusY = parent != null ? 140 : 30;
+        placed.put(focus.id(), new double[] { center, focusY });
+        var childrenY = focusY + 90 + focus.attributes()
+                .size() * 22;
+        for (var i = 0; i < children.size(); i++) {
+            placed.put(children.get(i)
+                    .id(), new double[] { 20 + (i % perRow) * 205, childrenY + (i / perRow) * 110 });
+        }
+        var right = Math.max(width, center + 240) + 80;
+        for (var i = 0; i < focus.relations()
+                .size(); i++) {
+            placed.putIfAbsent(focus.relations()
+                    .get(i)
+                    .targetId(), new double[] { right, focusY + i * 90 });
+        }
+        return placed;
+    }
+
+    /** A category's links to what is drawn: from its parent, to its relations' targets. */
+    private static void addLinks(Category category, Map<Long, double[]> placed, List<Link> links) {
+        if (category.parentId() != null && placed.containsKey(category.parentId())) {
+            links.add(new Link(conceptId(category.parentId()), conceptId(category.id()), LinkKind.CONTAINS));
+        }
+        for (var relation : category.relations()) {
+            if (placed.containsKey(relation.targetId())) {
+                links.add(new Link(conceptId(category.id()), conceptId(relation.targetId()), linkOf(relation.kind())));
+            }
+        }
     }
 
     private void showProducts(Long id) {

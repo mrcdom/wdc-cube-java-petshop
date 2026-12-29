@@ -483,23 +483,7 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
         if (customer != null && !customer.equals(this.petsFor)) {
             this.petsFor = customer;
             s.loadingPets.set(true);
-            this.petsLoad.start(() -> {
-                var actions = this.app.actions();
-                CustomerRow info;
-                try {
-                    info = actions.run(new CustomerGet().withCustomerId(customer))
-                            .customer();
-                } catch (ApiException refused) {
-                    if (!ApiErrorMessages.isTheRequests(refused)) {
-                        throw refused;
-                    }
-                    return new Pets(customer, null, List.of());
-                }
-                return new Pets(customer, info, actions.run(new PetQuery().withCustomerId(customer)
-                        .withSize(MOST_PETS))
-                        .page()
-                        .items());
-            });
+            this.petsLoad.start(() -> petsOf(customer));
         }
         var unitId = this.owner == null ? null : this.owner.unitId();
         if (s.reachable.get() >= 4 && unitId != null) {
@@ -517,6 +501,25 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
                         .slots()));
             }
         }
+    }
+
+    /** A customer and their pets; no pets when the customer is gone. */
+    private Pets petsOf(long customer) {
+        var actions = this.app.actions();
+        CustomerRow info;
+        try {
+            info = actions.run(new CustomerGet().withCustomerId(customer))
+                    .customer();
+        } catch (ApiException refused) {
+            if (!ApiErrorMessages.isTheRequests(refused)) {
+                throw refused;
+            }
+            return new Pets(customer, null, List.of());
+        }
+        return new Pets(customer, info, actions.run(new PetQuery().withCustomerId(customer)
+                .withSize(MOST_PETS))
+                .page()
+                .items());
     }
 
     private void catalogLoaded(Catalog catalog) {

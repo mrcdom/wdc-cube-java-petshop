@@ -220,20 +220,38 @@ public class CustomerFormPresenter
     private static FormChecks<Message> checksOf(CustomerFormScope s) {
         return new FormChecks<Message>(s).onSubmit(s.name, name -> name.isBlank() ? Messages.customersFormNameRequired()
                 : null)
-                .atOnce(s.name, name -> !name.isBlank() && name.strip()
-                        .length() < 3 ? Messages.customersFormNameShort() : null)
+                .atOnce(s.name, CustomerFormPresenter::nameError)
                 .onSubmit(s.cpf, cpf -> cpf.isEmpty() ? Messages.customersFormCpfRequired() : null)
-                .onSubmit(s.cpf, cpf -> !cpf.isEmpty() && cpf.length() < BrDocuments.CPF_LENGTH ? Messages
-                        .customersFormCpfLength() : null)
-                .atOnce(s.cpf, cpf -> cpf.length() == BrDocuments.CPF_LENGTH && !BrDocuments.validCpf(cpf) ? Messages
-                        .customersFormCpfInvalid() : null)
+                .onSubmit(s.cpf, CustomerFormPresenter::cpfLengthError)
+                .atOnce(s.cpf, CustomerFormPresenter::cpfError)
                 .onSubmit(s.phone, phone -> phone.isEmpty() ? Messages.customersFormPhoneRequired() : null)
                 .onSubmit(s.phone, CustomerFormPresenter::phoneError)
                 .onSubmit(s.phone2, CustomerFormPresenter::phoneError)
-                .atOnce(s.email, email -> email.isBlank() || BrDocuments.validEmail(email.strip()) ? null : Messages
-                        .customersFormEmailInvalid())
+                .atOnce(s.email, CustomerFormPresenter::emailError)
                 .tracks(s.marketing, s.unitId)
                 .changedIn(s.dirty);
+    }
+
+    /** A name typed too short. */
+    private static Message nameError(String name) {
+        return !name.isBlank() && name.strip()
+                .length() < 3 ? Messages.customersFormNameShort() : null;
+    }
+
+    /** A CPF begun and not finished. */
+    private static Message cpfLengthError(String cpf) {
+        return !cpf.isEmpty() && cpf.length() < BrDocuments.CPF_LENGTH ? Messages.customersFormCpfLength() : null;
+    }
+
+    /** A whole CPF whose check digits are wrong. */
+    private static Message cpfError(String cpf) {
+        return cpf.length() == BrDocuments.CPF_LENGTH && !BrDocuments.validCpf(cpf) ? Messages.customersFormCpfInvalid()
+                : null;
+    }
+
+    /** An e-mail given and not valid. */
+    private static Message emailError(String email) {
+        return email.isBlank() || BrDocuments.validEmail(email.strip()) ? null : Messages.customersFormEmailInvalid();
     }
 
     private static Message phoneError(String phone) {

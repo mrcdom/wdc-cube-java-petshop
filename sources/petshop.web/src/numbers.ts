@@ -28,24 +28,32 @@ function grouped(text: string, group: string): string | undefined {
 /** The number without its sign as Number reads it ("1234.56"); undefined when it is none. */
 function unsigned(typed: string, decimal: string, group: string): string | undefined {
   const point = typed.indexOf(decimal)
-  if (point >= 0) {
-    if (typed.includes(decimal, point + 1)) return undefined
-    const whole = grouped(typed.slice(0, point), group)
-    const fraction = typed.slice(point + 1)
-    if (whole === undefined || (fraction !== "" && !DIGITS.test(fraction)) || (whole === "" && fraction === "")) {
-      return undefined
-    }
-    return (whole === "" ? "0" : whole) + (fraction === "" ? "" : `.${fraction}`)
+  return point >= 0 ? withDecimal(typed, point, decimal, group) : withoutDecimal(typed, group)
+}
+
+/** A number with the language's decimal separator at point: only one, the part before it maybe grouped. */
+function withDecimal(typed: string, point: number, decimal: string, group: string): string | undefined {
+  if (typed.includes(decimal, point + 1)) return undefined
+  const whole = grouped(typed.slice(0, point), group)
+  const fraction = typed.slice(point + 1)
+  if (whole === undefined || (fraction !== "" && !DIGITS.test(fraction)) || (whole === "" && fraction === "")) {
+    return undefined
   }
+  return (whole === "" ? "0" : whole) + (fraction === "" ? "" : `.${fraction}`)
+}
+
+/**
+ * A number without the language's decimal separator: whole when well grouped; a single separator that groups nothing
+ * is the other convention's decimal one.
+ */
+function withoutDecimal(typed: string, group: string): string | undefined {
   const whole = grouped(typed, group)
   if (whole !== undefined) return whole === "" ? undefined : whole
-  // a single separator that groups nothing: the other convention's decimal one
   const other = typed.indexOf(group)
-  if (other >= 0 && !typed.includes(group, other + 1)) {
-    const before = typed.slice(0, other)
-    const after = typed.slice(other + 1)
-    if ((before === "" || DIGITS.test(before)) && DIGITS.test(after)) return `${before === "" ? "0" : before}.${after}`
-  }
+  if (other < 0 || typed.includes(group, other + 1)) return undefined
+  const before = typed.slice(0, other)
+  const after = typed.slice(other + 1)
+  if ((before === "" || DIGITS.test(before)) && DIGITS.test(after)) return `${before === "" ? "0" : before}.${after}`
   return undefined
 }
 

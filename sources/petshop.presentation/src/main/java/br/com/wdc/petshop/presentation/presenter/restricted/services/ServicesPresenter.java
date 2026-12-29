@@ -147,37 +147,51 @@ public class ServicesPresenter extends AbstractCubePresenter<PetshopApplication,
         if (service == null || field == null) {
             return;
         }
-        var edit = this.edits.getOrDefault(service.id(), new Edit(null, Map.of()));
+        var before = this.edits.getOrDefault(service.id(), new Edit(null, Map.of()));
+        Edit edit;
         if (MINUTES.equals(field)) {
-            // the cell sends the whole minutes as a program writes them
-            var minutes = TypedNumbers.whole(value, Integer.MIN_VALUE, Integer.MAX_VALUE);
-            if (minutes == null) {
-                return;
-            }
-            if (minutes < MIN_MINUTES || minutes > MAX_MINUTES) {
-                this.scope.notice.set(Messages.servicesMinutesRange());
-                return;
-            }
-            edit = new Edit(minutes.equals(service.minutes()) ? null : minutes, edit.prices());
-        } else if (sizeOf(field) != null) {
-            var size = sizeOf(field);
-            var cents = TypedNumbers.plainCents(value);
-            if (cents == null || cents < 0 || cents > MAX_CENTS) {
-                return;
-            }
-            var prices = new LinkedHashMap<>(edit.prices());
-            if (cents.equals(priceOf(service, size))) {
-                prices.remove(size);
-            } else {
-                prices.put(size, cents);
-            }
-            edit = new Edit(edit.minutes(), Map.copyOf(prices));
+            edit = minutesEdited(service, before, value);
         } else {
+            var size = sizeOf(field);
+            edit = size == null ? null : priceEdited(service, before, size, value);
+        }
+        if (edit == null) {
             return;
         }
         setEdit(service.id(), edit);
         this.scope.notice.set(null);
         showRows();
+    }
+
+    /**
+     * The edit with the minutes the cell sent, whole, as a program writes them; {@code null} when they are no number
+     * or out of range (the notice says so).
+     */
+    private Edit minutesEdited(ServiceRow service, Edit edit, String value) {
+        var minutes = TypedNumbers.whole(value, Integer.MIN_VALUE, Integer.MAX_VALUE);
+        if (minutes == null) {
+            return null;
+        }
+        if (minutes < MIN_MINUTES || minutes > MAX_MINUTES) {
+            this.scope.notice.set(Messages.servicesMinutesRange());
+            return null;
+        }
+        return new Edit(minutes.equals(service.minutes()) ? null : minutes, edit.prices());
+    }
+
+    /** The edit with a size's price the cell sent, in cents; {@code null} when it is no price. */
+    private static Edit priceEdited(ServiceRow service, Edit edit, AnimalSize size, String value) {
+        var cents = TypedNumbers.plainCents(value);
+        if (cents == null || cents < 0 || cents > MAX_CENTS) {
+            return null;
+        }
+        var prices = new LinkedHashMap<>(edit.prices());
+        if (cents.equals(priceOf(service, size))) {
+            prices.remove(size);
+        } else {
+            prices.put(size, cents);
+        }
+        return new Edit(edit.minutes(), Map.copyOf(prices));
     }
 
     private void onAdjust() {

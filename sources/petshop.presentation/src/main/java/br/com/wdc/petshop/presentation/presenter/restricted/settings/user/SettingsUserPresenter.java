@@ -150,19 +150,7 @@ public class SettingsUserPresenter extends AbstractCubePresenter<PetshopApplicat
                 .map(unit -> unit.id)
                 .toList();
         var password = typedPassword == null ? "" : typedPassword;
-        Message problem = null;
-        if (name.length() < 3) {
-            problem = Messages.settingsUserNameRequired();
-        } else if (isNew && !login()
-                .matches(LOGIN)) {
-            problem = Messages.settingsUserLoginInvalid();
-        } else if (s.profile.get() == null) {
-            problem = Messages.settingsUserProfileRequired();
-        } else if (unitIds.isEmpty()) {
-            problem = Messages.settingsUserUnitRequired();
-        } else if (!password.isEmpty() && password.length() < 6) {
-            problem = Messages.settingsUserPasswordShort();
-        }
+        var problem = problemOf(name, isNew, unitIds, password);
         if (problem != null) {
             say(problem, true);
             return;
@@ -188,6 +176,29 @@ public class SettingsUserPresenter extends AbstractCubePresenter<PetshopApplicat
         } finally {
             s.saving.set(false);
         }
+        shown(saved, isNew);
+    }
+
+    /** What is wrong with the user to save, the first of: the name, the login, the profile, the units, the password. */
+    private Message problemOf(String name, boolean isNew, List<Long> unitIds, String password) {
+        if (name.length() < 3) {
+            return Messages.settingsUserNameRequired();
+        }
+        if (isNew && !login().matches(LOGIN)) {
+            return Messages.settingsUserLoginInvalid();
+        }
+        if (this.scope.profile.get() == null) {
+            return Messages.settingsUserProfileRequired();
+        }
+        if (unitIds.isEmpty()) {
+            return Messages.settingsUserUnitRequired();
+        }
+        return !password.isEmpty() && password.length() < 6 ? Messages.settingsUserPasswordShort() : null;
+    }
+
+    /** The user saved, shown: one's own profile read again; the settings' list told. */
+    private void shown(UserRow saved, boolean isNew) {
+        var s = this.scope;
         this.loadedFor = String.valueOf(saved.id());
         s.userId.set(saved.id());
         resetPassword();

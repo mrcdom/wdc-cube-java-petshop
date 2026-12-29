@@ -143,26 +143,25 @@ final class ScheduleBoard {
             } else {
                 groupEnd = Math.max(groupEnd, item[1]);
             }
-            var lane = -1;
-            for (var i = 0; i < laneEnds.size(); i++) {
-                if (laneEnds.get(i) <= item[0]) {
-                    lane = i;
-                    break;
-                }
-            }
-            if (lane < 0) {
-                laneEnds.add(item[1]);
-                lane = laneEnds.size() - 1;
-            } else {
-                laneEnds.set(lane, item[1]);
-            }
-            places[index] = new int[] { lane, 1 };
+            places[index] = new int[] { take(laneEnds, item), 1 };
             group.add(index);
         }
         for (var member : group) {
             places[member][1] = laneEnds.size();
         }
         return places;
+    }
+
+    /** The first lane free when the item starts, else a new one; the lane now ends with the item. */
+    private static int take(List<Integer> laneEnds, int[] item) {
+        for (var i = 0; i < laneEnds.size(); i++) {
+            if (laneEnds.get(i) <= item[0]) {
+                laneEnds.set(i, item[1]);
+                return i;
+            }
+        }
+        laneEnds.add(item[1]);
+        return laneEnds.size() - 1;
     }
 
     /** The grid with the data at hand. */

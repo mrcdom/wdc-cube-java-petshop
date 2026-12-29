@@ -121,32 +121,42 @@ public final class TypedNumbers {
     /** The number without its sign as {@link BigDecimal} reads it ({@code 1234.56}); {@code null} when it is none. */
     private static String unsigned(String typed, char decimal, char grouping) {
         var point = typed.indexOf(decimal);
-        if (point >= 0) {
-            if (typed.indexOf(decimal, point + 1) >= 0) {
-                return null;
-            }
-            var whole = grouped(typed.substring(0, point), grouping);
-            var fraction = typed.substring(point + 1);
-            if (whole == null || !fraction.isEmpty() && !DIGITS.matcher(fraction)
-                    .matches() || whole.isEmpty() && fraction.isEmpty()) {
-                return null;
-            }
-            return (whole.isEmpty() ? "0" : whole) + (fraction.isEmpty() ? "" : "." + fraction);
+        return point >= 0 ? withDecimal(typed, point, decimal, grouping) : withoutDecimal(typed, grouping);
+    }
+
+    /** A number with the language's decimal separator at {@code point}: only one, the part before it maybe grouped. */
+    private static String withDecimal(String typed, int point, char decimal, char grouping) {
+        if (typed.indexOf(decimal, point + 1) >= 0) {
+            return null;
         }
+        var whole = grouped(typed.substring(0, point), grouping);
+        var fraction = typed.substring(point + 1);
+        if (whole == null || !fraction.isEmpty() && !DIGITS.matcher(fraction)
+                .matches() || whole.isEmpty() && fraction.isEmpty()) {
+            return null;
+        }
+        return (whole.isEmpty() ? "0" : whole) + (fraction.isEmpty() ? "" : "." + fraction);
+    }
+
+    /**
+     * A number without the language's decimal separator: whole when well grouped; a single separator that groups
+     * nothing is the other convention's decimal one.
+     */
+    private static String withoutDecimal(String typed, char grouping) {
         var whole = grouped(typed, grouping);
         if (whole != null) {
             return whole.isEmpty() ? null : whole;
         }
-        // a single separator that groups nothing: the other convention's decimal one
         var other = typed.indexOf(grouping);
-        if (other >= 0 && typed.indexOf(grouping, other + 1) < 0) {
-            var before = typed.substring(0, other);
-            var after = typed.substring(other + 1);
-            if ((before.isEmpty() || DIGITS.matcher(before)
-                    .matches()) && DIGITS.matcher(after)
-                            .matches()) {
-                return (before.isEmpty() ? "0" : before) + "." + after;
-            }
+        if (other < 0 || typed.indexOf(grouping, other + 1) >= 0) {
+            return null;
+        }
+        var before = typed.substring(0, other);
+        var after = typed.substring(other + 1);
+        if ((before.isEmpty() || DIGITS.matcher(before)
+                .matches()) && DIGITS.matcher(after)
+                        .matches()) {
+            return (before.isEmpty() ? "0" : before) + "." + after;
         }
         return null;
     }

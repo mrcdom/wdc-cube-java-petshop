@@ -6,6 +6,8 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import br.com.wdc.framework.commons.function.ThrowingSupplier;
 import br.com.wdc.petshop.api.report.ReferralsGet;
@@ -90,18 +92,7 @@ class ReferralsTabPresenter extends ReportTabPresenter<ReferralsReportScope, Ref
             if (!seen.add(node.id())) {
                 continue;
             }
-            var group = new ArrayList<Long>();
-            var stack = new ArrayDeque<Long>();
-            stack.push(node.id());
-            while (!stack.isEmpty()) {
-                var id = stack.pop();
-                group.add(id);
-                for (var next : neighbors.getOrDefault(id, List.of())) {
-                    if (seen.add(next)) {
-                        stack.push(next);
-                    }
-                }
-            }
+            var group = networkOf(node.id(), neighbors, seen);
             if (group.size() >= SMALLEST) {
                 groups.add(group);
             }
@@ -116,5 +107,22 @@ class ReferralsTabPresenter extends ReportTabPresenter<ReferralsReportScope, Ref
             ids.addAll(group);
         }
         return ids;
+    }
+
+    /** The customers linked to {@code start}, it included, each marked in {@code seen}. */
+    private static List<Long> networkOf(long start, Map<Long, List<Long>> neighbors, Set<Long> seen) {
+        var group = new ArrayList<Long>();
+        var stack = new ArrayDeque<Long>();
+        stack.push(start);
+        while (!stack.isEmpty()) {
+            var id = stack.pop();
+            group.add(id);
+            for (var next : neighbors.getOrDefault(id, List.of())) {
+                if (seen.add(next)) {
+                    stack.push(next);
+                }
+            }
+        }
+        return group;
     }
 }

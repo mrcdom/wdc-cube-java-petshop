@@ -80,18 +80,7 @@ public class SignInPresenter extends AbstractCubePresenter<PetshopApplication, S
                     .signIn(login.trim(), password);
         } catch (ApiException refused) {
             this.scope.busy.set(false);
-            if (refused.is(SessionStructs.Error.INVALID_CREDENTIALS)) {
-                this.scope.error.set(1, Messages.errorSigninUnrecognized());
-            } else if (refused.is(Api.Error.TOO_MANY_REQUESTS)) {
-                var seconds = secondsOf(refused);
-                this.scope.error.set(7, seconds != null ? Messages.errorSigninTooManySeconds(seconds)
-                        : Messages.errorSigninTooMany());
-            } else if (refused.is(Api.Error.UNAVAILABLE)) {
-                this.scope.error.set(4, Messages.errorDatabaseOffline());
-            } else {
-                this.scope.error.set(5, Messages.errorConnection());
-                LOG.error("The sign-in did not reach the server", refused);
-            }
+            showRefusal(refused);
             return;
         } catch (RuntimeException unreachable) {
             this.scope.busy.set(false);
@@ -105,6 +94,27 @@ public class SignInPresenter extends AbstractCubePresenter<PetshopApplication, S
         }
 
         this.app.startSession(signedIn.user(), signedIn.persistentToken());
+        openFirstScreen();
+    }
+
+    /** Why the server refused the sign-in: not recognized, too many tries, the database off, or no answer. */
+    private void showRefusal(ApiException refused) {
+        if (refused.is(SessionStructs.Error.INVALID_CREDENTIALS)) {
+            this.scope.error.set(1, Messages.errorSigninUnrecognized());
+        } else if (refused.is(Api.Error.TOO_MANY_REQUESTS)) {
+            var seconds = secondsOf(refused);
+            this.scope.error.set(7, seconds != null ? Messages.errorSigninTooManySeconds(seconds)
+                    : Messages.errorSigninTooMany());
+        } else if (refused.is(Api.Error.UNAVAILABLE)) {
+            this.scope.error.set(4, Messages.errorDatabaseOffline());
+        } else {
+            this.scope.error.set(5, Messages.errorConnection());
+            LOG.error("The sign-in did not reach the server", refused);
+        }
+    }
+
+    /** The screen the sign-in was asked from, else the store; the sign-in undone when it does not open. */
+    private void openFirstScreen() {
         try {
             // the fields wait (busy) until the first screen opened, or the sign-in was undone; the sign-in leaves no
             // entry in the history: Back from the store does not come back to it

@@ -456,36 +456,47 @@ public class ProductListPresenter extends AbstractCubePresenter<PetshopApplicati
         var where = where();
         var held = this.facetsHeld;
         if (this.lookups != null) {
-            var own = new HashMap<Long, Integer>();
-            if (held != null) {
-                held.categories()
-                        .forEach(count -> own.put(count.id(), count.count()));
-            }
-            var totals = held == null ? null : withDescendants(this.lookups.categories(), own);
-            s.categories.set(this.lookups.categories()
-                    .stream()
-                    .map(category -> new CategoryOption(category.id(), category.parentId(), category.name(),
-                            totals == null ? category.productCount() : totals.getOrDefault(category.id(), 0)))
-                    .toList());
-            var tagCounts = new HashMap<String, Integer>();
-            if (held != null) {
-                held.tags()
-                        .forEach(count -> tagCounts.put(count.tag(), count.count()));
-            }
-            s.tags.set(this.lookups.tags()
-                    .stream()
-                    .map(tag -> {
-                        var count = held == null ? tag.count() : tagCounts.getOrDefault(tag.tag(), 0);
-                        return new TagOption(tag.tag(), count, where.tags()
-                                .contains(tag.tag()), count == 0);
-                    })
-                    .toList());
+            showLookups(held, where);
         }
         s.stockCounts.set(held == null ? List.of()
                 : held.stock()
                         .stream()
                         .map(count -> new StockCount(count.status(), count.count()))
                         .toList());
+        s.priceBuckets.set(bucketsOf(held, where));
+    }
+
+    /** The categories and the tags, with the counts of the products the list has (else of the whole catalog). */
+    private void showLookups(ProductFacets held, ProductsWhere where) {
+        var s = this.scope;
+        var own = new HashMap<Long, Integer>();
+        if (held != null) {
+            held.categories()
+                    .forEach(count -> own.put(count.id(), count.count()));
+        }
+        var totals = held == null ? null : withDescendants(this.lookups.categories(), own);
+        s.categories.set(this.lookups.categories()
+                .stream()
+                .map(category -> new CategoryOption(category.id(), category.parentId(), category.name(),
+                        totals == null ? category.productCount() : totals.getOrDefault(category.id(), 0)))
+                .toList());
+        var tagCounts = new HashMap<String, Integer>();
+        if (held != null) {
+            held.tags()
+                    .forEach(count -> tagCounts.put(count.tag(), count.count()));
+        }
+        s.tags.set(this.lookups.tags()
+                .stream()
+                .map(tag -> {
+                    var count = held == null ? tag.count() : tagCounts.getOrDefault(tag.tag(), 0);
+                    return new TagOption(tag.tag(), count, where.tags()
+                            .contains(tag.tag()), count == 0);
+                })
+                .toList());
+    }
+
+    /** The price ranges, each with its count of the list's products and whether it is the one chosen. */
+    private static List<PriceBucket> bucketsOf(ProductFacets held, ProductsWhere where) {
         var buckets = new ArrayList<PriceBucket>();
         for (var i = 0; i < CatalogStructs.PRICE_BUCKETS.size(); i++) {
             var bucket = CatalogStructs.PRICE_BUCKETS.get(i);
@@ -496,7 +507,7 @@ public class ProductListPresenter extends AbstractCubePresenter<PetshopApplicati
                     Objects.equals(where.priceMin(), bucket.min()) && Objects.equals(where.priceMax(), bucket
                             .max())));
         }
-        s.priceBuckets.set(List.copyOf(buckets));
+        return List.copyOf(buckets);
     }
 
     /** Each category's products with its descendants', from each one's own; a cycle counts once on each path. */
