@@ -9,7 +9,7 @@ import { GoalCardEmitter, type GoalCardState } from "@root/generated/contract/pr
 import { CampaignsCardEmitter, type CampaignsCardState } from "@root/generated/contract/presenter/restricted/dashboard/CampaignsCardScope"
 import { ProductsCardEmitter, type ProductsCardState } from "@root/generated/contract/presenter/restricted/dashboard/ProductsCardScope"
 import { AlertsCardEmitter, type AlertsCardState } from "@root/generated/contract/presenter/restricted/dashboard/AlertsCardScope"
-import { Chart, cssVar, type ChartOption } from "@root/components/ui"
+import { Chart, cssVar, Icon, type ChartOption } from "@root/components/ui"
 import { formatMoney, formatNumber } from "@root/format"
 import { t } from "@root/i18n"
 import { periodLabel } from "../../component/PeriodPickerView"
@@ -203,41 +203,62 @@ export type CampaignsCardEvents = Pick<CampaignsCardEmitter, keyof FrameEvents |
 export function CampaignsCardScreen(props: { scope: CampaignsCardState; send: CampaignsCardEvents }): Element {
   const s = props.scope
   const [index, setIndex] = createSignal(0)
-  const [paused, setPaused] = createSignal(false)
+  // the banners turn by themselves but for a reader who asks for less motion; they wait while the pointer is on them,
+  // and stop when the focus enters or by the button, which alone turns them again (WCAG 2.2.2, the ARIA carousel)
+  const [playing, setPlaying] = createSignal(!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)
+  const [hovered, setHovered] = createSignal(false)
+  const turning = () => playing() && !hovered()
   const banners = () => s.banners ?? []
   const current = () => (banners().length ? index() % banners().length : 0)
-  const timer = setInterval(() => !paused() && banners().length > 1 && setIndex((i) => (i + 1) % banners().length), BANNER_MS)
+  let play: HTMLButtonElement | undefined
+  const timer = setInterval(() => turning() && banners().length > 1 && setIndex((i) => (i + 1) % banners().length), BANNER_MS)
   onCleanup(() => clearInterval(timer))
   return (
     <Frame id={DashboardCardKind.CAMPAIGNS} card={s} send={props.send}>
       <Show when={banners().length} fallback={<p class={Sel.textSecondary}>{t("dashboard.campaigns.empty")}</p>}>
         <div
           class={Sel.carousel}
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
+          onMouseEnter={() => setHovered(true)}
+          onMouseLeave={() => setHovered(false)}
+          onFocusIn={(event) => event.target !== play && setPlaying(false)}
           aria-roledescription={t("dashboard.campaigns.carousel")}
         >
-          <For each={banners()}>
-            {(banner, i) => (
-              <button
-                type="button"
-                class={[Sel.carouselSlide, i() === current() && Sel.carouselOn]}
-                aria-hidden={i() === current() ? "false" : "true"}
-                tabindex={i() === current() ? 0 : -1}
-                onClick={() => props.send.onOpenCampaign(banner.id ?? 0)}
-              >
-                <img src={bridge.downloadUrl(banner.picture) ?? ""} alt="" />
-                <span class={Sel.carouselTitle}>{banner.title}</span>
-              </button>
-            )}
-          </For>
+          {/* the banner shown is announced only while they do not turn by themselves */}
+          <div aria-live={turning() ? "off" : "polite"}>
+            <For each={banners()}>
+              {(banner, i) => (
+                <button
+                  type="button"
+                  class={[Sel.carouselSlide, i() === current() && Sel.carouselOn]}
+                  aria-hidden={i() === current() ? "false" : "true"}
+                  tabindex={i() === current() ? 0 : -1}
+                  onClick={() => props.send.onOpenCampaign(banner.id ?? 0)}
+                >
+                  <img src={bridge.downloadUrl(banner.picture) ?? ""} alt="" />
+                  <span class={Sel.carouselTitle}>{banner.title}</span>
+                </button>
+              )}
+            </For>
+          </div>
           <div class={Sel.carouselDots}>
+            <Show when={banners().length > 1}>
+              <button
+                ref={(el) => (play = el)}
+                type="button"
+                class={Sel.carouselPlay}
+                aria-label={playing() ? t("dashboard.campaigns.pause") : t("dashboard.campaigns.play")}
+                onClick={() => setPlaying(!playing())}
+              >
+                <Icon name={playing() ? "pause" : "play"} size={12} />
+              </button>
+            </Show>
             <For each={banners()}>
               {(banner, i) => (
                 <button
                   type="button"
                   class={[Sel.carouselDot, i() === current() && Sel.carouselDotOn]}
                   aria-label={t("dashboard.campaigns.show", { title: banner.title ?? "" })}
+                  aria-current={i() === current() ? "true" : undefined}
                   onClick={() => setIndex(i())}
                 />
               )}

@@ -591,6 +591,8 @@ export type MessageKey =
   | "dashboard.alerts.open"
   | "dashboard.campaigns.carousel"
   | "dashboard.campaigns.empty"
+  | "dashboard.campaigns.pause"
+  | "dashboard.campaigns.play"
   | "dashboard.campaigns.show"
   | "dashboard.cards.alerts"
   | "dashboard.cards.campaigns"
@@ -2301,6 +2303,8 @@ const TEXTS: Partial<Record<Language, Record<string, string>>> = {
     "dashboard.alerts.open": "Open stock",
     "dashboard.campaigns.carousel": "carousel",
     "dashboard.campaigns.empty": "No live campaigns.",
+    "dashboard.campaigns.pause": "Pause the banners",
+    "dashboard.campaigns.play": "Play the banners",
     "dashboard.campaigns.show": "Show {title}",
     "dashboard.cards.alerts": "Stock alerts",
     "dashboard.cards.campaigns": "Live campaigns",

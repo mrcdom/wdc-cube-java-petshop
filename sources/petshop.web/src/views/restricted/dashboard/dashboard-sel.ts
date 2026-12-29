@@ -18,6 +18,7 @@ const DashboardSel = moduleSel({
   carouselDot: "ps-dashboard__carousel-dot",
   carouselDotOn: "ps-dashboard__carousel-dot--on",
   carouselDots: "ps-dashboard__carousel-dots",
+  carouselPlay: "ps-dashboard__carousel-play",
   carouselSlide: "ps-dashboard__carousel-slide",
   carouselTitle: "ps-dashboard__carousel-title",
   cloud: "ps-dashboard__cloud",

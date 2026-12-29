@@ -6,6 +6,8 @@
   "dashboard.alerts.open": "Open stock",
   "dashboard.campaigns.carousel": "carousel",
   "dashboard.campaigns.empty": "No live campaigns.",
+  "dashboard.campaigns.pause": "Pause the banners",
+  "dashboard.campaigns.play": "Play the banners",
   "dashboard.campaigns.show": "Show {title}",
   "dashboard.cards.alerts": "Stock alerts",
   "dashboard.cards.campaigns": "Live campaigns",

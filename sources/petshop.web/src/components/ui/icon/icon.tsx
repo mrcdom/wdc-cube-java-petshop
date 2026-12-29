@@ -33,7 +33,9 @@ import {
   Megaphone,
   Menu,
   Package,
+  Pause,
   PawPrint,
+  Play,
   Receipt,
   Scissors,
   Search,
@@ -86,6 +88,8 @@ const ICONS: Record<string, IconNode> = {
   trash: Trash2,
   edit: Pencil,
   star: Star,
+  pause: Pause,
+  play: Play,
   // the rich editor's tools
   bold: Bold,
   italic: Italic,

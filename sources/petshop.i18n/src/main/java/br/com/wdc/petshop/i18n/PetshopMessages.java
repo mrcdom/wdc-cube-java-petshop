@@ -633,6 +633,8 @@ public final class PetshopMessages {
     public static final String DASHBOARD_ALERTS_OPEN = "dashboard.alerts.open";
     public static final String DASHBOARD_CAMPAIGNS_CAROUSEL = "dashboard.campaigns.carousel";
     public static final String DASHBOARD_CAMPAIGNS_EMPTY = "dashboard.campaigns.empty";
+    public static final String DASHBOARD_CAMPAIGNS_PAUSE = "dashboard.campaigns.pause";
+    public static final String DASHBOARD_CAMPAIGNS_PLAY = "dashboard.campaigns.play";
     public static final String DASHBOARD_CAMPAIGNS_SHOW = "dashboard.campaigns.show";
     public static final String DASHBOARD_CARDS_ALERTS = "dashboard.cards.alerts";
     public static final String DASHBOARD_CARDS_CAMPAIGNS = "dashboard.cards.campaigns";
@@ -4463,6 +4465,8 @@ public final class PetshopMessages {
                 return "Register pet";
             case "dashboard.campaigns.empty":
                 return "No live campaigns.";
+            case "dashboard.campaigns.play":
+                return "Play the banners";
             case "dashboard.cards.campaigns":
                 return "Live campaigns";
             case "dashboard.goal.congrats":
@@ -4991,6 +4995,8 @@ public final class PetshopMessages {
                 return "Stock is in order.";
             case "dashboard.campaigns.carousel":
                 return "carousel";
+            case "dashboard.campaigns.pause":
+                return "Pause the banners";
             case "dashboard.campaigns.show":
                 return "Show {title}";
             case "dashboard.cards.products":
@@ -7929,6 +7935,8 @@ public final class PetshopMessages {
                 return "Registra animale";
             case "dashboard.campaigns.empty":
                 return "Nessuna campagna attiva.";
+            case "dashboard.campaigns.play":
+                return "Riprendi i banner";
             case "dashboard.cards.campaigns":
                 return "Campagne attive";
             case "dashboard.goal.congrats":
@@ -8457,6 +8465,8 @@ public final class PetshopMessages {
                 return "Magazzino in ordine.";
             case "dashboard.campaigns.carousel":
                 return "carosello";
+            case "dashboard.campaigns.pause":
+                return "Metti in pausa i banner";
             case "dashboard.campaigns.show":
                 return "Mostra {title}";
             case "dashboard.cards.products":
@@ -11395,6 +11405,8 @@ public final class PetshopMessages {
                 return "Cadastrar pet";
             case "dashboard.campaigns.empty":
                 return "Nenhuma campanha no ar.";
+            case "dashboard.campaigns.play":
+                return "Retomar os banners";
             case "dashboard.cards.campaigns":
                 return "Campanhas no ar";
             case "dashboard.goal.congrats":
@@ -11923,6 +11935,8 @@ public final class PetshopMessages {
                 return "Estoque em ordem.";
             case "dashboard.campaigns.carousel":
                 return "carrossel";
+            case "dashboard.campaigns.pause":
+                return "Pausar os banners";
             case "dashboard.campaigns.show":
                 return "Mostrar {title}";
             case "dashboard.cards.products":

@@ -578,6 +578,8 @@ const texts: Record<string, string> = {
   "dashboard.alerts.open": "Abrir o estoque",
   "dashboard.campaigns.carousel": "carrossel",
   "dashboard.campaigns.empty": "Nenhuma campanha no ar.",
+  "dashboard.campaigns.pause": "Pausar os banners",
+  "dashboard.campaigns.play": "Retomar os banners",
   "dashboard.campaigns.show": "Mostrar {title}",
   "dashboard.cards.alerts": "Alertas de estoque",
   "dashboard.cards.campaigns": "Campanhas no ar",

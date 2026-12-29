@@ -2888,6 +2888,16 @@ public final class Messages {
         return Message.of(PetshopMessages.DASHBOARD_CAMPAIGNS_EMPTY);
     }
 
+    /** Pause the banners */
+    public static Message dashboardCampaignsPause() {
+        return Message.of(PetshopMessages.DASHBOARD_CAMPAIGNS_PAUSE);
+    }
+
+    /** Play the banners */
+    public static Message dashboardCampaignsPlay() {
+        return Message.of(PetshopMessages.DASHBOARD_CAMPAIGNS_PLAY);
+    }
+
     /** Show &#123;title&#125; */
     public static Message dashboardCampaignsShow(Object title) {
         return Message.of(PetshopMessages.DASHBOARD_CAMPAIGNS_SHOW, "title", title);

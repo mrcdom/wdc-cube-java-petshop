@@ -1,8 +1,11 @@
-import { describe, expect, test } from "vitest"
+import { flush } from "solid-js"
+import { describe, expect, test, vi } from "vitest"
 import { type DashboardEvents, DashboardScreen } from "@root/views/restricted/dashboard/DashboardView"
 import {
   type AlertsCardEvents,
   AlertsCardScreen,
+  type CampaignsCardEvents,
+  CampaignsCardScreen,
   type GoalCardEvents,
   GoalCardScreen,
   type ScheduleCardEvents,
@@ -77,5 +80,56 @@ describe("the dashboard", () => {
     expect(clear.textContent).toContain(t("dashboard.alerts.ok"))
     click(button(clear, t("dashboard.alerts.open")))
     expect(sent).toEqual([{ event: "onOpenStock", args: [] }])
+  })
+})
+
+describe("the campaigns' banners", () => {
+  const BANNERS = { banners: [{ id: 1, title: "Vacinas" }, { id: 2, title: "Banho" }] }
+  const shown = (host: HTMLElement) => host.querySelector(`.${DashboardSel.carouselOn}`)?.textContent
+
+  test("turn by themselves, stop while the pointer or the focus is on them, and the button stops them", () => {
+    vi.useFakeTimers()
+    try {
+      const { send, sent } = recorder<CampaignsCardEvents>()
+      const host = draw(() => <CampaignsCardScreen scope={BANNERS} send={send} />)
+      const carousel = host.querySelector(`.${DashboardSel.carousel}`) as HTMLElement
+      expect(shown(host)).toBe("Vacinas")
+      vi.advanceTimersByTime(5000)
+      flush()
+      expect(shown(host)).toBe("Banho")
+
+      carousel.dispatchEvent(new MouseEvent("mouseenter"))
+      flush()
+      vi.advanceTimersByTime(5000)
+      flush()
+      expect(shown(host)).toBe("Banho")
+      carousel.dispatchEvent(new MouseEvent("mouseleave"))
+
+      // the focus entering stops them; the button turns them again
+      ;(host.querySelector(`.${DashboardSel.carouselOn}`) as HTMLElement).focus()
+      flush()
+      const play = host.querySelector(`[aria-label="${t("dashboard.campaigns.play")}"]`) as HTMLButtonElement
+      expect(play).not.toBeNull()
+      vi.advanceTimersByTime(10000)
+      flush()
+      expect(shown(host)).toBe("Banho")
+      play.focus()
+      click(play)
+      vi.advanceTimersByTime(5000)
+      flush()
+      expect(shown(host)).toBe("Vacinas")
+      click(host.querySelector(`[aria-label="${t("dashboard.campaigns.pause")}"]`))
+      vi.advanceTimersByTime(10000)
+      flush()
+      expect(shown(host)).toBe("Vacinas")
+      expect(host.querySelector("[aria-live]")?.getAttribute("aria-live")).toBe("polite")
+
+      click(host.querySelector(`[aria-label="${t("dashboard.campaigns.show", { title: "Banho" })}"]`))
+      expect(shown(host)).toBe("Banho")
+      click(host.querySelector(`.${DashboardSel.carouselOn}`))
+      expect(sent).toEqual([{ event: "onOpenCampaign", args: [2] }])
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
