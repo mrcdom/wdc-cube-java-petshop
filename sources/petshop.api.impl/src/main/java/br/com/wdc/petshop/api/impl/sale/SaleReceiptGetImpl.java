@@ -51,15 +51,12 @@ public final class SaleReceiptGetImpl implements ApiImpl<SaleReceiptGet, byte[]>
         for (var item : detail.items()) {
             lines.append("<tr><td>")
                     .append(HtmlText.escaped(item.name()))
-                    .append("</td><td class=\"n\">")
-                    .append(item.quantity())
-                    .append("</td><td class=\"n\">")
-                    .append(money.format(item.price() / 100.0))
-                    .append("</td><td class=\"n\">")
-                    .append(item.discount() > 0 ? "−" + money.format(item.discount() / 100.0) : "")
-                    .append("</td><td class=\"n\">")
-                    .append(money.format(item.subtotal() / 100.0))
-                    .append("</td></tr>");
+                    .append("</td>")
+                    .append(number("td", String.valueOf(item.quantity())))
+                    .append(number("td", money.format(item.price() / 100.0)))
+                    .append(number("td", item.discount() > 0 ? "−" + money.format(item.discount() / 100.0) : ""))
+                    .append(number("td", money.format(item.subtotal() / 100.0)))
+                    .append("</tr>");
         }
         var payments = new StringBuilder();
         for (var payment : summary.payments()) {
@@ -90,11 +87,10 @@ public final class SaleReceiptGetImpl implements ApiImpl<SaleReceiptGet, byte[]>
                 + " · " + when.format(sale.at()) + "</div><div>" + Message.of("receipt.seller", "name", HtmlText.escaped(
                         summary.sellerName()))
                         .in(language)
-                + customer + "</div><table><thead><tr><th>" + text("receipt.item", language) + "</th><th class=\"n\">"
-                + text("receipt.quantity", language) + "</th><th class=\"n\">" + text("receipt.price", language)
-                + "</th><th class=\"n\">" + text("receipt.discount", language) + "</th><th class=\"n\">" + text(
-                        "receipt.subtotal", language)
-                + "</th></tr></thead><tbody>" + lines + "</tbody></table><div class=\"total\">" + Message.of(
+                + customer + "</div><table><thead><tr><th>" + text("receipt.item", language) + "</th>"
+                + number("th", text("receipt.quantity", language)) + number("th", text("receipt.price", language))
+                + number("th", text("receipt.discount", language)) + number("th", text("receipt.subtotal", language))
+                + "</tr></thead><tbody>" + lines + "</tbody></table><div class=\"total\">" + Message.of(
                         "receipt.total", "total", money.format(sale.total() / 100.0))
                         .in(language)
                 + "</div><ul>" + payments + "</ul>" + (sale.status() == SaleStatus.CANCELLED ? "<p><strong>" + text(
@@ -107,4 +103,8 @@ public final class SaleReceiptGetImpl implements ApiImpl<SaleReceiptGet, byte[]>
                 .in(language);
     }
 
+    /** A cell of a number, aligned to the right: {@code cell} is td or th, {@code text} already escaped. */
+    private static String number(String cell, String text) {
+        return "<" + cell + " class=\"n\">" + text + "</" + cell + ">";
+    }
 }

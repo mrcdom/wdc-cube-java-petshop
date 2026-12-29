@@ -31,6 +31,9 @@ import br.com.wdc.petshop.domain.visit.VisitStatus;
  */
 public final class AuxSlotCheck {
 
+    /** The refusals' parameter naming the professional. */
+    private static final String PROFESSIONAL = "professional";
+
     private final VisitRepository visits;
 
     private final AuxVisitLookup lookup;
@@ -143,7 +146,7 @@ public final class AuxSlotCheck {
                 .category()
                 .handledBy();
         if (!provides(professional, team)) {
-            throw new ApiException(VisitStructs.Error.NOT_PROVIDED, Map.of("professional", professional.name(),
+            throw new ApiException(VisitStructs.Error.NOT_PROVIDED, Map.of(PROFESSIONAL, professional.name(),
                     "service", services.get(0)
                             .name()
                             .toLowerCase(java.util.Locale.ROOT)));
@@ -151,7 +154,7 @@ public final class AuxSlotCheck {
         var date = start.toLocalDate();
         var units = unitsOf(professional);
         if (!units.contains(unitId) || units.size() > 1 && workUnitOf(professional, date) != unitId) {
-            throw new ApiException(VisitStructs.Error.NOT_WORKING, Map.of("professional", professional.name(), "date",
+            throw new ApiException(VisitStructs.Error.NOT_WORKING, Map.of(PROFESSIONAL, professional.name(), "date",
                     date.toString()));
         }
         var hours = openHours(this.lookup.unit(unitId), date);
@@ -175,7 +178,7 @@ public final class AuxSlotCheck {
         if (team != Profile.RECEPTIONIST) {
             var other = overlapping(busyOf(professional.id(), date), start, end, ignoreId);
             if (other != null) {
-                throw new ApiException(VisitStructs.Error.OVERLAP, Map.of("professional", professional.name(), "start",
+                throw new ApiException(VisitStructs.Error.OVERLAP, Map.of(PROFESSIONAL, professional.name(), "start",
                         AuxVisitRows.TIME.format(other.start()), "end", AuxVisitRows.TIME.format(other.end())));
             }
         }
