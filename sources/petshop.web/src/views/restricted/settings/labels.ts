@@ -1,5 +1,4 @@
-// The settings' words and what their views share: the sections, the weekdays, a field the user types into.
-import { createEffect, createSignal } from "solid-js"
+// The settings' words: the sections and the weekdays.
 import { type MessageKey, segmentOf, t } from "@root/i18n"
 import { SettingsSection } from "@root/generated/contract/presenter/restricted/settings/SettingsSection"
 
