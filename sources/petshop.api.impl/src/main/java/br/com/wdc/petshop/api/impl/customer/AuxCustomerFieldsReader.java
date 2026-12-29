@@ -11,16 +11,14 @@ import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.BrDocuments;
 import br.com.wdc.petshop.api.customer.CustomerStructs;
 import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerFields;
-import br.com.wdc.petshop.api.impl.PetshopAmbients;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.domain.customer.Customer;
 import br.com.wdc.petshop.domain.customer.CustomerCriteria;
 import br.com.wdc.petshop.domain.customer.CustomerPhone;
 import br.com.wdc.petshop.domain.customer.CustomerRepository;
 import br.com.wdc.petshop.domain.unit.Unit;
 import br.com.wdc.petshop.domain.unit.UnitCriteria;
-import br.com.wdc.petshop.domain.unit.UnitRepository;
 import br.com.wdc.petshop.domain.user.User;
-import br.com.wdc.petshop.domain.user.UserRepository;
 
 /**
  * Reads what a registration writes into a customer, checking each field as the TypeScript pet shop does: the name 3 to
@@ -31,12 +29,14 @@ final class AuxCustomerFieldsReader {
 
     private final ApiContext context;
 
+    private final Repos repos;
+
     private final CustomerRepository customers;
 
     AuxCustomerFieldsReader(ApiContext context) {
         this.context = context;
-        this.customers = CustomerRepository.BEAN.get()
-                .with(PetshopAmbients.of(context));
+        this.repos = Repos.of(context);
+        this.customers = this.repos.customers();
     }
 
     /**
@@ -125,8 +125,8 @@ final class AuxCustomerFieldsReader {
     /** The unit asked for, else the customer's, else the caller's first: a unit there is. */
     private long unitIdOf(CustomerFields fields, Long currentUnit) {
         var unitId = Objects.requireNonNullElseGet(fields.unitId(), () -> currentUnit != null ? currentUnit
-                : firstUnitOf(this.context));
-        if (unitId == null || UnitRepository.BEAN.get()
+                : firstUnitOf(this.repos, this.context));
+        if (unitId == null || this.repos.units()
                 .fetchById(unitId, null) == null) {
             throw new ApiException(CustomerStructs.Error.UNIT_MISSING);
         }
@@ -134,11 +134,11 @@ final class AuxCustomerFieldsReader {
     }
 
     /** The first unit the caller works at. */
-    private static Long firstUnitOf(ApiContext context) {
+    private static Long firstUnitOf(Repos repos, ApiContext context) {
         var userId = context.requireUser()
                 .userId();
         var pv = ProjectionValues.INSTANCE;
-        var user = UserRepository.BEAN.get()
+        var user = repos.users()
                 .fetchById(userId, new User().withId(pv.i64)
                         .withUnits(pv.singletonList(new Unit().withId(pv.i64), new UnitCriteria())));
         return user == null || user.units() == null || user.units()

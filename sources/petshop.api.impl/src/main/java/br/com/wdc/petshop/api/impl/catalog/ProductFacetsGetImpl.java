@@ -15,10 +15,9 @@ import br.com.wdc.petshop.api.catalog.ProductFacetsGet.PriceCount;
 import br.com.wdc.petshop.api.catalog.ProductFacetsGet.ProductFacets;
 import br.com.wdc.petshop.api.catalog.ProductFacetsGet.StockCount;
 import br.com.wdc.petshop.api.catalog.ProductFacetsGet.TagCount;
-import br.com.wdc.petshop.api.impl.PetshopAmbients;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.impl.catalog.AuxProductFilters.Filters;
 import br.com.wdc.petshop.domain.product.ProductCriteria;
-import br.com.wdc.petshop.domain.product.ProductRepository;
 
 /**
  * The facets of the product list, for any member of the staff: the total, every filter applied; each category's own
@@ -30,10 +29,9 @@ public final class ProductFacetsGetImpl implements ApiImpl<ProductFacetsGet, Pro
     @Override
     public ProductFacets run(ProductFacetsGet action, ApiContext context) {
         context.requireUser();
-        var ambient = PetshopAmbients.of(context);
-        var products = ProductRepository.BEAN.get()
-                .with(ambient.withStockUnit(action.unitId()));
-        var categories = AuxCategoryTree.read(ambient);
+        var repos = Repos.of(context);
+        var products = repos.withStockUnit(action.unitId()).products();
+        var categories = AuxCategoryTree.read(repos);
         var filters = new Filters(action.categoryId(), action.tags(), action.priceMin(), action.priceMax(), action
                 .stock(), action.active(), action.supplierId(), action.search(), action.name(), action.sku());
         var every = DistinctValues.Options.limit(DistinctValues.MAX_LIMIT)

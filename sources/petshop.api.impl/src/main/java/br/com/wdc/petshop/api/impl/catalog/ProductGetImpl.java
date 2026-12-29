@@ -13,10 +13,9 @@ import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductLevel;
 import br.com.wdc.petshop.api.catalog.CatalogStructs;
 import br.com.wdc.petshop.api.catalog.ProductGet;
 import br.com.wdc.petshop.api.impl.Codes;
-import br.com.wdc.petshop.api.impl.PetshopAmbients;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.domain.category.Category;
 import br.com.wdc.petshop.domain.product.Product;
-import br.com.wdc.petshop.domain.product.ProductRepository;
 import br.com.wdc.petshop.domain.product.ProductTag;
 import br.com.wdc.petshop.domain.stocklevel.StockLevel;
 import br.com.wdc.petshop.domain.stocklevel.StockStatus;
@@ -30,11 +29,10 @@ public final class ProductGetImpl implements ApiImpl<ProductGet, ProductDetail> 
     @Override
     public ProductDetail run(ProductGet action, ApiContext context) {
         context.requireUser();
-        var ambient = PetshopAmbients.of(context);
+        var repos = Repos.of(context);
         var pv = ProjectionValues.INSTANCE;
         var product = action.productId() == null ? null
-                : ProductRepository.BEAN.get()
-                        .with(ambient)
+                : repos.products()
                         .fetchById(action.productId(), new Product().withId(pv.i64)
                                 .withSku(pv.str)
                                 .withEan(pv.str)
@@ -71,7 +69,7 @@ public final class ProductGetImpl implements ApiImpl<ProductGet, ProductDetail> 
                 product.category() == null ? ""
                         : text(product.category()
                                 .name()),
-                AuxCategoryTree.read(ambient)
+                AuxCategoryTree.read(repos)
                         .pathOf(categoryId),
                 product.tags() == null ? List.of()
                         : product.tags()

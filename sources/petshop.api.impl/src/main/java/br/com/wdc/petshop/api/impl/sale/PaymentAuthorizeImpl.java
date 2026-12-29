@@ -18,7 +18,7 @@ import br.com.wdc.framework.domain.exception.InvalidRequestException;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.impl.Pace;
-import br.com.wdc.petshop.api.impl.PetshopAmbients;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.impl.cash.AuxCashLookup;
 import br.com.wdc.petshop.api.impl.stock.AuxStockMovement;
 import br.com.wdc.petshop.api.sale.PaymentAuthorize;
@@ -28,13 +28,11 @@ import br.com.wdc.petshop.api.sale.SaleStructs.Payment;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleDetail;
 import br.com.wdc.petshop.domain.cashregister.CashRegister;
 import br.com.wdc.petshop.domain.customer.Customer;
-import br.com.wdc.petshop.domain.customer.CustomerRepository;
 import br.com.wdc.petshop.domain.sale.PaymentMethod;
 import br.com.wdc.petshop.domain.sale.Sale;
 import br.com.wdc.petshop.domain.sale.SaleItem;
 import br.com.wdc.petshop.domain.sale.SaleItemKind;
 import br.com.wdc.petshop.domain.sale.SalePayment;
-import br.com.wdc.petshop.domain.sale.SaleRepository;
 import br.com.wdc.petshop.domain.sale.SaleStatus;
 import br.com.wdc.petshop.domain.stocklevel.StockLevel;
 import br.com.wdc.petshop.domain.stockmovement.StockMovementKind;
@@ -59,9 +57,8 @@ public final class PaymentAuthorizeImpl implements ApiImpl<PaymentAuthorize, Sal
     @Override
     public SaleDetail run(PaymentAuthorize action, ApiContext context) {
         context.requireRole(PaymentAuthorize.ROLES);
-        var ambient = PetshopAmbients.of(context);
-        var sales = SaleRepository.BEAN.get()
-                .with(ambient);
+        var repos = Repos.of(context);
+        var sales = repos.sales();
         var pv = ProjectionValues.INSTANCE;
         var sale = new AuxSaleLookup(context).find(action.saleId(), AuxSaleRows.detailProjection(sales)
                 .withCashRegister(new CashRegister().withId(pv.i64)));
@@ -80,8 +77,7 @@ public final class PaymentAuthorizeImpl implements ApiImpl<PaymentAuthorize, Sal
             throw new ApiException(SaleStructs.Error.PAYMENT_SUM, Map.of("paid", money(paid, context), "total", money(
                     sale.total(), context)));
         }
-        var customers = CustomerRepository.BEAN.get()
-                .with(ambient);
+        var customers = repos.customers();
         var balance = new Customer().withId(pv.i64)
                 .withBalance(pv.i32);
         var customer = sale.customer() == null || sale.customer()

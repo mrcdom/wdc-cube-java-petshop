@@ -2,7 +2,7 @@ package br.com.wdc.petshop.api.impl.campaign;
 
 import java.util.List;
 
-import br.com.wdc.petshop.domain.PetshopAmbient;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.domain.campaign.CampaignAudience;
 import br.com.wdc.petshop.domain.customer.Customer;
 import br.com.wdc.petshop.domain.customer.CustomerRepository;
@@ -12,9 +12,8 @@ final class AuxAudienceResolver {
 
     private final CustomerRepository customers;
 
-    AuxAudienceResolver(PetshopAmbient ambient) {
-        this.customers = CustomerRepository.BEAN.get()
-                .with(ambient);
+    AuxAudienceResolver(Repos repos) {
+        this.customers = repos.customers();
     }
 
     /** How many customers it reaches. */

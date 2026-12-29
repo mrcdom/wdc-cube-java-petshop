@@ -5,8 +5,7 @@ import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.petshop.api.customer.CustomerQuery;
 import br.com.wdc.petshop.api.customer.CustomerQuery.CustomerPage;
 import br.com.wdc.petshop.api.impl.Pages;
-import br.com.wdc.petshop.api.impl.PetshopAmbients;
-import br.com.wdc.petshop.domain.customer.CustomerRepository;
+import br.com.wdc.petshop.api.impl.Repos;
 
 /** A page of customers, for any member of the staff: every unit's customers are the chain's. */
 public final class CustomerQueryImpl implements ApiImpl<CustomerQuery, CustomerPage> {
@@ -14,8 +13,7 @@ public final class CustomerQueryImpl implements ApiImpl<CustomerQuery, CustomerP
     @Override
     public CustomerPage run(CustomerQuery action, ApiContext context) {
         context.requireUser();
-        var customers = CustomerRepository.BEAN.get()
-                .with(PetshopAmbients.of(context));
+        var customers = Repos.of(context).customers();
         var criteria = AuxCustomerFilters
                 .filters(action.search(), AuxCustomerFilters.situationOf(action.situation()), action
                         .unitId())

@@ -59,7 +59,9 @@ only what is the pet shop's own.
   D25): a repository that reads or writes what depends on it is an `AmbientRepository`, and so is one whose mapping
   reaches such a field through a relation (an order's items reach the product's translated name). Its `BEAN` answers in the
   defaults, and `XxxRepository.BEAN.get().with(ambient)` is a copy bound to a request's. The impl extends
-  `AmbientRepositoryImpl` and asks `QUERY.withAmbient(ambient())`.
+  `AmbientRepositoryImpl` and asks `QUERY.withAmbient(ambient())`. An action reaches every repository through the
+  request's `Repos` (`api.impl`, D76): `var repos = Repos.of(context)` where it starts, `repos.pets()` bound to the
+  ambient, and the `Aux` that help it take `repos`, never the ambient nor a `BEAN`.
 - **Reading many rows**: a set bounded by its nature (a customer's pets, the units, a week of a unit's visits) is one
   `fetch(criteria)`, the repositories' cap (`RowCap`, 1000) its guard: past it the fetch refuses, it never cuts. A set
   that is not bounded is not read whole: it is summed or picked in the database (a repository's totals, an

@@ -1,9 +1,9 @@
 package br.com.wdc.petshop.api.impl.pet;
 
 import br.com.wdc.framework.api.ApiException;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.pet.PetStructs;
 import br.com.wdc.petshop.api.pet.PetStructs.PetRow;
-import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.pet.PetCriteria;
 import br.com.wdc.petshop.domain.pet.PetRepository;
 
@@ -12,9 +12,8 @@ final class AuxPetLookup {
 
     private final PetRepository pets;
 
-    AuxPetLookup(PetshopAmbient ambient) {
-        this.pets = PetRepository.BEAN.get()
-                .with(ambient);
+    AuxPetLookup(Repos repos) {
+        this.pets = repos.pets();
     }
 
     /** The pet's key, when there is such a pet; {@code PET_NOT_FOUND} otherwise. */

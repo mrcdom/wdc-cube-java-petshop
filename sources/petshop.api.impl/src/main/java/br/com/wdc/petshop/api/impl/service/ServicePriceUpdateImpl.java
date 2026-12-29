@@ -10,7 +10,7 @@ import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Blocks;
-import br.com.wdc.petshop.api.impl.PetshopAmbients;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.service.ServicePriceUpdate;
 import br.com.wdc.petshop.api.service.ServiceStructs;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServiceRow;
@@ -26,8 +26,7 @@ public final class ServicePriceUpdateImpl implements ApiImpl<ServicePriceUpdate,
     @Override
     public List<ServiceRow> run(ServicePriceUpdate action, ApiContext context) {
         context.requireRole(ServicePriceUpdate.ROLES);
-        var services = ServiceRepository.BEAN.get()
-                .with(PetshopAmbients.of(context));
+        var services = Repos.of(context).services();
         var table = action.table() == null || action.table()
                 .services() == null ? List.<ServiceStructs.ServicePrices>of()
                         : action.table()

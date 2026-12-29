@@ -11,10 +11,9 @@ import br.com.wdc.framework.domain.exception.InvalidRequestException;
 import br.com.wdc.petshop.api.cash.CashRegisterQuery;
 import br.com.wdc.petshop.api.cash.CashStructs;
 import br.com.wdc.petshop.api.cash.CashStructs.CashSummary;
-import br.com.wdc.petshop.api.impl.PetshopAmbients;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.impl.UserUnits;
 import br.com.wdc.petshop.domain.cashregister.CashRegisterCriteria;
-import br.com.wdc.petshop.domain.cashregister.CashRegisterRepository;
 
 /** A unit's registers, the most recent day first: the day's, or those of the last 30 days. */
 public final class CashRegisterQueryImpl implements ApiImpl<CashRegisterQuery, List<CashSummary>> {
@@ -41,8 +40,7 @@ public final class CashRegisterQueryImpl implements ApiImpl<CashRegisterQuery, L
                     .ge(context.today()
                             .minusDays(CashRegisterQuery.HISTORY_DAYS));
         }
-        return CashRegisterRepository.BEAN.get()
-                .with(PetshopAmbients.of(context))
+        return Repos.of(context).cashRegisters()
                 .fetch(criteria.withProjection(AuxCashRows.projection()), 0, AuxCashRows.MOST)
                 .stream()
                 .map(AuxCashRows::summaryOf)

@@ -6,7 +6,7 @@ import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.cash.CashStructs;
-import br.com.wdc.petshop.api.impl.PetshopAmbients;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.impl.UserUnits;
 import br.com.wdc.petshop.domain.cashregister.CashRegister;
 import br.com.wdc.petshop.domain.cashregister.CashRegisterCriteria;
@@ -24,8 +24,7 @@ public final class AuxCashLookup {
 
     public AuxCashLookup(ApiContext context) {
         this.context = context;
-        this.registers = CashRegisterRepository.BEAN.get()
-                .with(PetshopAmbients.of(context));
+        this.registers = Repos.of(context).cashRegisters();
     }
 
     /** A register of the caller's units, by the row's projection; {@code REGISTER_NOT_FOUND} otherwise. */

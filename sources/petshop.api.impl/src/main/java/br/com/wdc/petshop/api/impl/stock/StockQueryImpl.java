@@ -11,7 +11,7 @@ import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.commons.lang.SortTerm;
 import br.com.wdc.petshop.api.impl.Pages;
-import br.com.wdc.petshop.api.impl.PetshopAmbients;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.impl.UserUnits;
 import br.com.wdc.petshop.api.impl.catalog.AuxCategoryTree;
 import br.com.wdc.petshop.api.stock.StockQuery;
@@ -37,11 +37,10 @@ public final class StockQueryImpl implements ApiImpl<StockQuery, StockPage> {
     public StockPage run(StockQuery action, ApiContext context) {
         context.requireUser();
         var unitId = UserUnits.chosen(action.unitId(), context, StockStructs.Error.UNIT_NOT_YOURS);
-        var ambient = PetshopAmbients.of(context);
-        var levels = StockLevelRepository.BEAN.get()
-                .with(ambient);
+        var repos = Repos.of(context);
+        var levels = repos.stockLevels();
         Set<Long> inCategory = action.categoryId() == null ? null
-                : AuxCategoryTree.read(ambient)
+                : AuxCategoryTree.read(repos)
                         .withDescendants(action.categoryId());
         Supplier<StockLevelCriteria> listed = () -> {
             var criteria = new StockLevelCriteria().withUnitId(unitId)

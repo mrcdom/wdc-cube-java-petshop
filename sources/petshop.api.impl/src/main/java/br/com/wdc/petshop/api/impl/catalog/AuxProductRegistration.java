@@ -1,14 +1,14 @@
 package br.com.wdc.petshop.api.impl.catalog;
 
 import br.com.wdc.framework.domain.projection.ProjectionValues;
-import br.com.wdc.petshop.domain.PetshopAmbient;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.domain.product.Product;
 import br.com.wdc.petshop.domain.product.ProductRepository;
 import br.com.wdc.petshop.domain.stocklevel.StockLevel;
 import br.com.wdc.petshop.domain.stocklevel.StockLevelRepository;
+import br.com.wdc.petshop.domain.unit.UnitRepository;
 import br.com.wdc.petshop.domain.unit.Unit;
 import br.com.wdc.petshop.domain.unit.UnitCriteria;
-import br.com.wdc.petshop.domain.unit.UnitRepository;
 
 /**
  * A product's registration written: a new one gets its SKU from its key and no stock at every unit; a change writes the
@@ -23,11 +23,12 @@ final class AuxProductRegistration {
 
     private final StockLevelRepository levels;
 
-    AuxProductRegistration(PetshopAmbient ambient) {
-        this.products = ProductRepository.BEAN.get()
-                .with(ambient);
-        this.levels = StockLevelRepository.BEAN.get()
-                .with(ambient);
+    private final UnitRepository units;
+
+    AuxProductRegistration(Repos repos) {
+        this.products = repos.products();
+        this.levels = repos.stockLevels();
+        this.units = repos.units();
     }
 
     /** A new product: its SKU from its key, no stock at every unit; its key. */
@@ -40,9 +41,8 @@ final class AuxProductRegistration {
                         .withSku(""),
                 new Product().withId(ProjectionValues.INSTANCE.i64)
                         .withSku(ProjectionValues.INSTANCE.str));
-        var units = new UnitCriteria().withProjection(new Unit().withId(ProjectionValues.INSTANCE.i64));
-        for (var unit : UnitRepository.BEAN.get()
-                .fetch(units)) {
+        var everyUnit = new UnitCriteria().withProjection(new Unit().withId(ProjectionValues.INSTANCE.i64));
+        for (var unit : this.units.fetch(everyUnit)) {
             this.levels.insert(new StockLevel().withProduct(new Product().withId(id))
                     .withUnit(new Unit().withId(unit.id()))
                     .withQuantity(0)

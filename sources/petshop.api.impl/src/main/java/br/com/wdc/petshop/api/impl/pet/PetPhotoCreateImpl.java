@@ -6,24 +6,23 @@ import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.file.FileStructs;
-import br.com.wdc.petshop.api.impl.PetshopAmbients;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.impl.file.AuxFileStorage;
 import br.com.wdc.petshop.api.pet.PetPhotoCreate;
 import br.com.wdc.petshop.api.pet.PetStructs.PetRow;
 import br.com.wdc.petshop.domain.filerecord.FileRecord;
 import br.com.wdc.petshop.domain.pet.Pet;
 import br.com.wdc.petshop.domain.pet.PetPhoto;
-import br.com.wdc.petshop.domain.pet.PetRepository;
 
 /** Adds photos to a pet, after those it has; the first becomes the main one when there is none. */
 public final class PetPhotoCreateImpl implements ApiImpl<PetPhotoCreate, PetRow> {
 
     @Override
     public PetRow run(PetPhotoCreate action, ApiContext context) {
+        var repos = Repos.of(context);
         context.requireRole(PetPhotoCreate.ROLES);
-        var pets = PetRepository.BEAN.get()
-                .with(PetshopAmbients.of(context));
-        var petId = new AuxPetLookup(PetshopAmbients.of(context)).require(action.petId());
+        var pets = repos.pets();
+        var petId = new AuxPetLookup(repos).require(action.petId());
         var pv = ProjectionValues.INSTANCE;
         var projection = new Pet().withId(pv.i64)
                 .withPhotos(pv.singletonList(new PetPhoto().withFile(new FileRecord().withId(pv.i64)), null))
@@ -40,6 +39,6 @@ public final class PetPhotoCreateImpl implements ApiImpl<PetPhotoCreate, PetRow>
         pets.update(new Pet().withId(petId)
                 .withPhotos(java.util.List.copyOf(photos))
                 .withMainPhoto(main), current, projection);
-        return new AuxPetLookup(PetshopAmbients.of(context)).row(petId);
+        return new AuxPetLookup(repos).row(petId);
     }
 }

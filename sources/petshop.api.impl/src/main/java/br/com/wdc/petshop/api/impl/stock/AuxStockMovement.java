@@ -12,7 +12,7 @@ import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Blocks;
-import br.com.wdc.petshop.api.impl.PetshopAmbients;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.stock.StockStructs;
 import br.com.wdc.petshop.api.stock.StockStructs.LevelRow;
 import br.com.wdc.petshop.domain.product.Product;
@@ -46,14 +46,11 @@ public final class AuxStockMovement {
     private final ProductRepository products;
 
     public AuxStockMovement(ApiContext context) {
-        var ambient = PetshopAmbients.of(context);
+        var repos = Repos.of(context);
         this.context = context;
-        this.levels = StockLevelRepository.BEAN.get()
-                .with(ambient);
-        this.movements = StockMovementRepository.BEAN.get()
-                .with(ambient);
-        this.products = ProductRepository.BEAN.get()
-                .with(ambient);
+        this.levels = repos.stockLevels();
+        this.movements = repos.stockMovements();
+        this.products = repos.products();
     }
 
     /** The unit's levels of the products, by product, in one query: a product the unit does not stock is not there. */

@@ -10,7 +10,7 @@ import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.BrDocuments;
 import br.com.wdc.petshop.api.catalog.CatalogStructs;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductFields;
-import br.com.wdc.petshop.domain.PetshopAmbient;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.domain.category.Category;
 import br.com.wdc.petshop.domain.product.Product;
 import br.com.wdc.petshop.domain.product.ProductCriteria;
@@ -30,11 +30,11 @@ final class AuxProductFieldsReader {
 
     private final ProductRepository products;
 
-    private final SupplierRepository suppliers = SupplierRepository.BEAN.get();
+    private final SupplierRepository suppliers;
 
-    AuxProductFieldsReader(PetshopAmbient ambient) {
-        this.products = ProductRepository.BEAN.get()
-                .with(ambient);
+    AuxProductFieldsReader(Repos repos) {
+        this.products = repos.products();
+        this.suppliers = repos.suppliers();
     }
 
     /** What the registration writes: every field, as {@link ProductFields}. */

@@ -7,13 +7,12 @@ import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Codes;
-import br.com.wdc.petshop.api.impl.PetshopAmbients;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.pet.BreedQuery.BreedRow;
 import br.com.wdc.petshop.api.pet.BreedQuery;
 import br.com.wdc.petshop.api.pet.PetStructs;
 import br.com.wdc.petshop.domain.breed.Breed;
 import br.com.wdc.petshop.domain.breed.BreedCriteria;
-import br.com.wdc.petshop.domain.breed.BreedRepository;
 import br.com.wdc.petshop.i18n.Collation;
 
 /** The breeds, of a species or all, by name in the request's language, with their pet counts. */
@@ -25,9 +24,8 @@ public final class BreedQueryImpl implements ApiImpl<BreedQuery, List<BreedRow>>
     @Override
     public List<BreedRow> run(BreedQuery action, ApiContext context) {
         context.requireUser();
-        var ambient = PetshopAmbients.of(context);
-        var breeds = BreedRepository.BEAN.get()
-                .with(ambient);
+        var repos = Repos.of(context);
+        var breeds = repos.breeds();
         var speciesId = action.speciesId() == null || action.speciesId()
                 .isEmpty() ? null : action.speciesId();
         var collator = Collation.of(context.language());

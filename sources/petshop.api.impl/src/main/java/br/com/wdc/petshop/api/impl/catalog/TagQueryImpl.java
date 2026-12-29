@@ -8,9 +8,8 @@ import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.repository.DistinctValues;
 import br.com.wdc.petshop.api.catalog.ProductFacetsGet.TagCount;
 import br.com.wdc.petshop.api.catalog.TagQuery;
-import br.com.wdc.petshop.api.impl.PetshopAmbients;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.domain.product.ProductCriteria;
-import br.com.wdc.petshop.domain.product.ProductRepository;
 
 /** The tags in use, for any member of the staff, each with its products, the most used first (the view words them). */
 public final class TagQueryImpl implements ApiImpl<TagQuery, List<TagCount>> {
@@ -18,8 +17,7 @@ public final class TagQueryImpl implements ApiImpl<TagQuery, List<TagCount>> {
     @Override
     public List<TagCount> run(TagQuery action, ApiContext context) {
         context.requireUser();
-        return ProductRepository.BEAN.get()
-                .with(PetshopAmbients.of(context))
+        return Repos.of(context).products()
                 .distinctValues("tags", new ProductCriteria(), DistinctValues.Options.limit(DistinctValues.MAX_LIMIT)
                         .withBlank(false))
                 .values()

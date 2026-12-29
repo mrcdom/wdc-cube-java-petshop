@@ -6,12 +6,11 @@ import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.commons.lang.SortTerm;
 import br.com.wdc.petshop.api.impl.Pages;
-import br.com.wdc.petshop.api.impl.PetshopAmbients;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.supplier.SupplierQuery;
 import br.com.wdc.petshop.api.supplier.SupplierQuery.SupplierPage;
 import br.com.wdc.petshop.api.supplier.SupplierStructs.SupplierSort;
 import br.com.wdc.petshop.domain.supplier.SupplierCriteria;
-import br.com.wdc.petshop.domain.supplier.SupplierRepository;
 
 /** A page of suppliers, for any member of the staff. */
 public final class SupplierQueryImpl implements ApiImpl<SupplierQuery, SupplierPage> {
@@ -21,8 +20,7 @@ public final class SupplierQueryImpl implements ApiImpl<SupplierQuery, SupplierP
     @Override
     public SupplierPage run(SupplierQuery action, ApiContext context) {
         context.requireUser();
-        var suppliers = SupplierRepository.BEAN.get()
-                .with(PetshopAmbients.of(context));
+        var suppliers = Repos.of(context).suppliers();
         var criteria = new SupplierCriteria().withSearch(action.search())
                 .withOrderBy(orderOf(action.sort()));
         var total = suppliers.count(criteria);

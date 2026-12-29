@@ -11,6 +11,7 @@ import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Codes;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.report.ReportStructs;
 import br.com.wdc.petshop.api.report.SalesReportGet;
 import br.com.wdc.petshop.api.report.SalesReportGet.MethodTotal;
@@ -20,13 +21,10 @@ import br.com.wdc.petshop.api.report.SalesReportGet.SellerTotal;
 import br.com.wdc.petshop.api.report.SalesReportGet.UnitColumn;
 import br.com.wdc.petshop.api.sale.SaleStructs;
 import br.com.wdc.petshop.domain.sale.PaymentMethod;
-import br.com.wdc.petshop.domain.sale.SaleRepository;
 import br.com.wdc.petshop.domain.unit.Unit;
 import br.com.wdc.petshop.domain.unit.UnitCriteria;
-import br.com.wdc.petshop.domain.unit.UnitRepository;
 import br.com.wdc.petshop.domain.user.User;
 import br.com.wdc.petshop.domain.user.UserCriteria;
-import br.com.wdc.petshop.domain.user.UserRepository;
 
 /**
  * The paid sales of a period: the revenue by day at each of the caller's units (the comparison between units is the
@@ -38,9 +36,8 @@ public final class SalesReportGetImpl implements ApiImpl<SalesReportGet, SalesRe
     public SalesReport run(SalesReportGet action, ApiContext context) {
         var chain = AuxReportScope.of(null, action.period(), ReportStructs.DEFAULT_PERIOD, context);
         var scope = AuxReportScope.of(action.unitId(), action.period(), ReportStructs.DEFAULT_PERIOD, context);
-        var sales = SaleRepository.BEAN.get()
-                .with(scope.ambient());
-        var units = unitsOf(chain.units());
+        var sales = scope.repos().sales();
+        var units = unitsOf(scope.repos(), chain.units());
         var index = new HashMap<Long, Integer>();
         for (var i = 0; i < units.size(); i++) {
             index.put(units.get(i)
@@ -74,7 +71,7 @@ public final class SalesReportGetImpl implements ApiImpl<SalesReportGet, SalesRe
             sum[0] += totals.total();
             sum[1] += totals.count();
         }
-        var names = sellerNames(List.copyOf(sellers.keySet()));
+        var names = sellerNames(scope.repos(), List.copyOf(sellers.keySet()));
         return new SalesReport(units, List.copyOf(days), methods.entrySet()
                 .stream()
                 .map(each -> new MethodTotal(Codes.as(SaleStructs.PaymentMethod.class, each.getKey()), each
@@ -90,9 +87,9 @@ public final class SalesReportGetImpl implements ApiImpl<SalesReportGet, SalesRe
     }
 
     /** The units, with their names, by key. */
-    static List<UnitColumn> unitsOf(List<Long> ids) {
+    static List<UnitColumn> unitsOf(Repos repos, List<Long> ids) {
         var pv = ProjectionValues.INSTANCE;
-        return UnitRepository.BEAN.get()
+        return repos.units()
                 .fetch(new UnitCriteria().unitId()
                         .in(ids)
                         .withProjection(new Unit().withId(pv.i64)
@@ -103,11 +100,11 @@ public final class SalesReportGetImpl implements ApiImpl<SalesReportGet, SalesRe
                 .toList();
     }
 
-    private static Map<Long, String> sellerNames(List<Long> ids) {
+    private static Map<Long, String> sellerNames(Repos repos, List<Long> ids) {
         var names = new HashMap<Long, String>();
         if (!ids.isEmpty()) {
             var pv = ProjectionValues.INSTANCE;
-            UserRepository.BEAN.get()
+            repos.users()
                     .fetch(new UserCriteria().userId()
                             .in(ids)
                             .withProjection(new User().withId(pv.i64)

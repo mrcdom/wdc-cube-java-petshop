@@ -12,15 +12,13 @@ import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Codes;
-import br.com.wdc.petshop.api.impl.PetshopAmbients;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.pet.PetStructs;
 import br.com.wdc.petshop.api.pet.PetStructs.PetFields;
 import br.com.wdc.petshop.domain.AnimalSize;
 import br.com.wdc.petshop.domain.breed.Breed;
-import br.com.wdc.petshop.domain.breed.BreedRepository;
 import br.com.wdc.petshop.domain.customer.Customer;
 import br.com.wdc.petshop.domain.customer.CustomerCriteria;
-import br.com.wdc.petshop.domain.customer.CustomerRepository;
 import br.com.wdc.petshop.domain.filerecord.FileRecord;
 import br.com.wdc.petshop.domain.pet.Pet;
 import br.com.wdc.petshop.domain.pet.PetPhoto;
@@ -29,7 +27,6 @@ import br.com.wdc.petshop.domain.pet.PetSex;
 import br.com.wdc.petshop.domain.pet.PetWeight;
 import br.com.wdc.petshop.domain.species.Species;
 import br.com.wdc.petshop.domain.species.SpeciesCriteria;
-import br.com.wdc.petshop.domain.species.SpeciesRepository;
 
 /**
  * Reads what a registration writes into a pet, checking each field as the TypeScript pet shop does: a customer and a
@@ -46,10 +43,12 @@ final class AuxPetFieldsReader {
 
     private final PetRepository pets;
 
+    private final Repos repos;
+
     AuxPetFieldsReader(ApiContext context) {
         this.context = context;
-        this.pets = PetRepository.BEAN.get()
-                .with(PetshopAmbients.of(context));
+        this.repos = Repos.of(context);
+        this.pets = this.repos.pets();
     }
 
     /**
@@ -101,9 +100,9 @@ final class AuxPetFieldsReader {
     }
 
     /** The owner: a customer there is. */
-    private static long customerIdOf(PetFields fields) {
+    private long customerIdOf(PetFields fields) {
         var customerId = fields.customerId();
-        if (customerId == null || CustomerRepository.BEAN.get()
+        if (customerId == null || this.repos.customers()
                 .count(new CustomerCriteria().withCustomerId(customerId)) == 0) {
             throw new ApiException(PetStructs.Error.CUSTOMER_MISSING);
         }
@@ -111,9 +110,9 @@ final class AuxPetFieldsReader {
     }
 
     /** The species: one of the rows of the species. */
-    private static String speciesIdOf(PetFields fields) {
+    private String speciesIdOf(PetFields fields) {
         var speciesId = fields.speciesId();
-        if (speciesId == null || SpeciesRepository.BEAN.get()
+        if (speciesId == null || this.repos.species()
                 .count(new SpeciesCriteria().withSpeciesId(speciesId)) == 0) {
             throw new ApiException(PetStructs.Error.SPECIES_MISSING);
         }
@@ -132,13 +131,13 @@ final class AuxPetFieldsReader {
     }
 
     /** The breed, of the species; {@code null} for none. */
-    private static Long breedIdOf(PetFields fields, String speciesId) {
+    private Long breedIdOf(PetFields fields, String speciesId) {
         var breedId = fields.breedId();
         if (breedId == null) {
             return null;
         }
         var pv = ProjectionValues.INSTANCE;
-        var breed = BreedRepository.BEAN.get()
+        var breed = this.repos.breeds()
                 .fetchById(breedId, new Breed().withId(pv.i64)
                         .withSpecies(new Species().withId(pv.str)));
         if (breed == null || breed.species() == null || !speciesId.equals(breed.species()

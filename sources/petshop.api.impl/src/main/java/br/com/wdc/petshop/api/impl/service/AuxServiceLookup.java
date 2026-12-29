@@ -1,8 +1,8 @@
 package br.com.wdc.petshop.api.impl.service;
 
 import br.com.wdc.framework.api.ApiException;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.service.ServiceStructs;
-import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.service.Service;
 import br.com.wdc.petshop.domain.service.ServiceRepository;
 
@@ -11,9 +11,8 @@ final class AuxServiceLookup {
 
     private final ServiceRepository services;
 
-    AuxServiceLookup(PetshopAmbient ambient) {
-        this.services = ServiceRepository.BEAN.get()
-                .with(ambient);
+    AuxServiceLookup(Repos repos) {
+        this.services = repos.services();
     }
 
     /** The service's row; {@code SERVICE_NOT_FOUND} when there is no such service. */

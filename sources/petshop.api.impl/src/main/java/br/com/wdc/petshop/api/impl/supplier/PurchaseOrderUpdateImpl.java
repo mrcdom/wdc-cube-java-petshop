@@ -7,7 +7,7 @@ import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Codes;
-import br.com.wdc.petshop.api.impl.PetshopAmbients;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.impl.stock.AuxStockMovement;
 import br.com.wdc.petshop.api.supplier.PurchaseOrderUpdate;
 import br.com.wdc.petshop.api.supplier.SupplierStructs.OrderRow;
@@ -15,7 +15,6 @@ import br.com.wdc.petshop.api.supplier.SupplierStructs;
 import br.com.wdc.petshop.domain.product.Product;
 import br.com.wdc.petshop.domain.purchaseorder.PurchaseOrder;
 import br.com.wdc.petshop.domain.purchaseorder.PurchaseOrderItem;
-import br.com.wdc.petshop.domain.purchaseorder.PurchaseOrderRepository;
 import br.com.wdc.petshop.domain.purchaseorder.PurchaseOrderStatus;
 import br.com.wdc.petshop.domain.stockmovement.StockMovementKind;
 
@@ -28,10 +27,9 @@ public final class PurchaseOrderUpdateImpl implements ApiImpl<PurchaseOrderUpdat
     @Override
     public OrderRow run(PurchaseOrderUpdate action, ApiContext context) {
         context.requireRole(PurchaseOrderUpdate.ROLES);
-        var ambient = PetshopAmbients.of(context);
-        var supplierId = new AuxSupplierLookup(ambient).require(action.supplierId());
-        var orders = PurchaseOrderRepository.BEAN.get()
-                .with(ambient);
+        var repos = Repos.of(context);
+        var supplierId = new AuxSupplierLookup(repos).require(action.supplierId());
+        var orders = repos.purchaseOrders();
         var current = action.orderId() == null ? null
                 : orders.fetchById(action.orderId(), AuxPurchaseOrderRows.projection());
         if (current == null || !Objects.equals(current.supplier()
@@ -52,7 +50,7 @@ public final class PurchaseOrderUpdateImpl implements ApiImpl<PurchaseOrderUpdat
             if (current.status() != PurchaseOrderStatus.DRAFT) {
                 throw new ApiException(SupplierStructs.Error.ORDER_ITEMS);
             }
-            items = new AuxPurchaseOrderFieldsReader(ambient).itemsOf(changes.items(), supplierId);
+            items = new AuxPurchaseOrderFieldsReader(repos).itemsOf(changes.items(), supplierId);
         }
         if (status == PurchaseOrderStatus.RECEIVED && current.status() != PurchaseOrderStatus.RECEIVED) {
             for (var item : items) {

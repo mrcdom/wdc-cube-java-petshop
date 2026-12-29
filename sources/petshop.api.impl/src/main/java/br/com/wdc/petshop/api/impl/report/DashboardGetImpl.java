@@ -14,6 +14,7 @@ import java.util.Objects;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.impl.visit.AuxSlotCheck;
 import br.com.wdc.petshop.api.impl.visit.AuxVisitLookup;
 import br.com.wdc.petshop.api.report.DashboardGet;
@@ -28,15 +29,12 @@ import br.com.wdc.petshop.api.report.DashboardGet.VisitCounts;
 import br.com.wdc.petshop.api.report.ReportStructs;
 import br.com.wdc.petshop.api.visit.VisitStructs.VisitRow;
 import br.com.wdc.petshop.api.impl.campaign.AuxCampaignBanners;
-import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.campaign.Campaign;
 import br.com.wdc.petshop.domain.campaign.CampaignCriteria;
-import br.com.wdc.petshop.domain.campaign.CampaignRepository;
 import br.com.wdc.petshop.domain.campaign.CampaignStatus;
 import br.com.wdc.petshop.domain.filerecord.FileRecord;
 import br.com.wdc.petshop.domain.product.Product;
 import br.com.wdc.petshop.domain.product.ProductCriteria;
-import br.com.wdc.petshop.domain.product.ProductRepository;
 import br.com.wdc.petshop.domain.sale.SaleCriteria;
 import br.com.wdc.petshop.domain.sale.SaleRepository;
 import br.com.wdc.petshop.domain.sale.SaleStatus;
@@ -44,18 +42,14 @@ import br.com.wdc.petshop.domain.security.Profile;
 import br.com.wdc.petshop.domain.service.Service;
 import br.com.wdc.petshop.domain.service.ServiceCategory;
 import br.com.wdc.petshop.domain.stocklevel.StockLevelCriteria;
-import br.com.wdc.petshop.domain.stocklevel.StockLevelRepository;
 import br.com.wdc.petshop.domain.unit.Unit;
 import br.com.wdc.petshop.domain.unit.UnitCriteria;
 import br.com.wdc.petshop.domain.unit.UnitHoliday;
 import br.com.wdc.petshop.domain.unit.UnitHours;
-import br.com.wdc.petshop.domain.unit.UnitRepository;
 import br.com.wdc.petshop.domain.user.User;
 import br.com.wdc.petshop.domain.user.UserCriteria;
-import br.com.wdc.petshop.domain.user.UserRepository;
 import br.com.wdc.petshop.domain.visit.Visit;
 import br.com.wdc.petshop.domain.visit.VisitCriteria;
-import br.com.wdc.petshop.domain.visit.VisitRepository;
 import br.com.wdc.petshop.domain.visit.VisitService;
 import br.com.wdc.petshop.domain.visit.VisitStatus;
 
@@ -80,13 +74,12 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
     @Override
     public Dashboard run(DashboardGet action, ApiContext context) {
         var scope = AuxReportScope.of(action.unitId(), action.period(), ReportStructs.DEFAULT_PERIOD, context);
-        var ambient = scope.ambient();
+        var repos = scope.repos();
         var today = scope.to();
         var pv = ProjectionValues.INSTANCE;
 
         // today's visits, with their first service's category
-        var visits = VisitRepository.BEAN.get()
-                .with(ambient);
+        var visits = repos.visits();
         var todays = visits.fetch(new VisitCriteria().unitId()
                 .in(scope.units())
                 .start()
@@ -106,7 +99,7 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
 
         // the occupancy: the booked minutes over the capacity of who works at each unit today
         // the units with their hours, in one query: their goals, and when each is open today
-        var units = UnitRepository.BEAN.get()
+        var units = repos.units()
                 .fetch(new UnitCriteria().unitId()
                         .in(scope.units())
                         .withProjection(new Unit().withId(pv.i64)
@@ -115,13 +108,12 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
                                         .withOpensAt(LocalTime.MIN)
                                         .withClosesAt(LocalTime.MIN), null))
                                 .withHolidays(pv.singletonList(new UnitHoliday().withDay(LocalDate.MIN), null))));
-        var capacity = capacityOf(units, today);
+        var capacity = capacityOf(repos, units, today);
         var booked = bookedOf(todays);
         var occupancy = capacity == 0 ? 0.0 : Math.min(1.0, booked / (double) capacity);
 
         // the paid sales per day, from the earlier of the period's and the month's start
-        var sales = SaleRepository.BEAN.get()
-                .with(ambient);
+        var sales = repos.sales();
         var monthStart = today.withDayOfMonth(1);
         var from = monthStart.isBefore(scope.from()) ? monthStart : scope.from();
         var daily = new LinkedHashMap<String, long[]>();
@@ -159,13 +151,13 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
                 .mapToLong(unit -> unit.monthlyGoal() == null ? 0 : unit.monthlyGoal())
                 .sum();
 
-        var top = topProducts(sales, scope, ambient);
-        var campaigns = banners();
+        var top = topProducts(sales, scope, repos);
+        var campaigns = banners(repos);
 
         // the next visits from now
         var now = LocalDateTime.now(context.clock());
         // their rows at once, the first NEXT of them
-        List<VisitRow> next = new AuxVisitLookup(ambient).rows(new VisitCriteria().unitId()
+        List<VisitRow> next = new AuxVisitLookup(repos).rows(new VisitCriteria().unitId()
                 .in(scope.units())
                 .start()
                 .ge(now)
@@ -174,8 +166,7 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
                 .withOrderBy(VisitCriteria.OrderBy.BY_START), NEXT);
 
         // the stock's alerts
-        var levels = StockLevelRepository.BEAN.get()
-                .with(ambient);
+        var levels = repos.stockLevels();
         // the low ones and the expiring ones, in one query
         var alertCounts = levels.countEach(List.of(new StockLevelCriteria().unitId()
                 .in(scope.units())
@@ -199,9 +190,9 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
      * The minutes the units' veterinarians and groomers work today: the open hours of each who works there today; the
      * professionals of every unit in one query.
      */
-    private static long capacityOf(List<Unit> units, LocalDate today) {
+    private static long capacityOf(Repos repos, List<Unit> units, LocalDate today) {
         var pv = ProjectionValues.INSTANCE;
-        var professionals = UserRepository.BEAN.get()
+        var professionals = repos.users()
                 .fetch(new UserCriteria().unitId()
                         .in(units.stream()
                                 .map(Unit::id)
@@ -243,7 +234,7 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
     }
 
     /** The best sellers by quantity, with their names. */
-    private static List<TopProduct> topProducts(SaleRepository sales, AuxReportScope scope, PetshopAmbient ambient) {
+    private static List<TopProduct> topProducts(SaleRepository sales, AuxReportScope scope, Repos repos) {
         var pv = ProjectionValues.INSTANCE;
     var byProduct = new LinkedHashMap<Long, long[]>();
     for (var totals : sales.productTotals(scope.paidSales())) {
@@ -259,8 +250,7 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
             .toList();
     var named = new HashMap<Long, Product>();
     if (!best.isEmpty()) {
-        ProductRepository.BEAN.get()
-                .with(ambient)
+        repos.products()
                 .fetch(new ProductCriteria().productId()
                         .in(best.stream()
                                 .map(Map.Entry::getKey)
@@ -285,7 +275,7 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
      * The newest campaigns on air with a banner, up to {@value #BANNERS}: its file, or none when its key names no file
      * (the view draws it).
      */
-    private static List<Banner> banners() {
+    private static List<Banner> banners(Repos repos) {
         var pv = ProjectionValues.INSTANCE;
         var onAir = new CampaignCriteria().status()
                 .ne(CampaignStatus.DRAFT)
@@ -295,9 +285,9 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
                 .withProjection(new Campaign().withId(pv.i64)
                         .withTitle(pv.str)
                         .withBanner(new FileRecord().withId(pv.i64)));
-        var campaigns = CampaignRepository.BEAN.get()
+        var campaigns = repos.campaigns()
                 .fetch(onAir, BANNERS);
-        var files = AuxCampaignBanners.filesOf(campaigns);
+        var files = AuxCampaignBanners.filesOf(repos, campaigns);
         return campaigns.stream()
                 .map(campaign -> new Banner(campaign.id(), campaign.title(), files.get(campaign.banner()
                         .id())))

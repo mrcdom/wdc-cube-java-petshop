@@ -8,13 +8,12 @@ import java.util.Map;
 import java.util.Set;
 
 import br.com.wdc.framework.domain.projection.ProjectionValues;
-import br.com.wdc.petshop.domain.PetshopAmbient;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.domain.category.Category;
 import br.com.wdc.petshop.domain.category.CategoryAttribute;
 import br.com.wdc.petshop.domain.category.CategoryCriteria;
 import br.com.wdc.petshop.domain.category.CategoryRelation;
 import br.com.wdc.petshop.domain.category.CategoryRelationKind;
-import br.com.wdc.petshop.domain.category.CategoryRepository;
 
 /**
  * The categories' tree, read whole (a few dozen; the repositories' cap guards it): each one's parent and name in the
@@ -36,10 +35,9 @@ public final class AuxCategoryTree {
     }
 
     /** Every category, with its attributes, relations and own products. */
-    public static AuxCategoryTree read(PetshopAmbient ambient) {
+    public static AuxCategoryTree read(Repos repos) {
         var pv = ProjectionValues.INSTANCE;
-        return new AuxCategoryTree(CategoryRepository.BEAN.get()
-                .with(ambient)
+        return new AuxCategoryTree(repos.categories()
                 .fetch(new CategoryCriteria().withProjection(new Category().withId(pv.i64)
                         .withParent(new Category().withId(pv.i64))
                         .withName(pv.str)

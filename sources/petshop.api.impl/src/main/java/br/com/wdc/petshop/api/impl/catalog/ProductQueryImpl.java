@@ -9,10 +9,9 @@ import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductSort;
 import br.com.wdc.petshop.api.catalog.ProductQuery;
 import br.com.wdc.petshop.api.catalog.ProductQuery.ProductPage;
 import br.com.wdc.petshop.api.impl.Pages;
-import br.com.wdc.petshop.api.impl.PetshopAmbients;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.impl.catalog.AuxProductFilters.Filters;
 import br.com.wdc.petshop.domain.product.ProductCriteria;
-import br.com.wdc.petshop.domain.product.ProductRepository;
 
 /**
  * A page of products, for any member of the staff: the list's filters, the stock at a unit or at every unit, in the
@@ -23,10 +22,9 @@ public final class ProductQueryImpl implements ApiImpl<ProductQuery, ProductPage
     @Override
     public ProductPage run(ProductQuery action, ApiContext context) {
         context.requireUser();
-        var ambient = PetshopAmbients.of(context);
-        var products = ProductRepository.BEAN.get()
-                .with(ambient.withStockUnit(action.unitId()));
-        var categories = AuxCategoryTree.read(ambient);
+        var repos = Repos.of(context);
+        var products = repos.withStockUnit(action.unitId()).products();
+        var categories = AuxCategoryTree.read(repos);
         var criteria = AuxProductFilters.criteriaOf(filtersOf(action), categories)
                 .withOrderBy(orderOf(action.sort()));
         var total = products.count(criteria);

@@ -7,14 +7,13 @@ import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
-import br.com.wdc.petshop.api.impl.PetshopAmbients;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.impl.UserUnits;
 import br.com.wdc.petshop.api.stock.StockLevelUpdate;
 import br.com.wdc.petshop.api.stock.StockStructs;
 import br.com.wdc.petshop.api.stock.StockStructs.LevelRow;
 import br.com.wdc.petshop.domain.stocklevel.StockLevel;
 import br.com.wdc.petshop.domain.stocklevel.StockLevelKey;
-import br.com.wdc.petshop.domain.stocklevel.StockLevelRepository;
 
 /** Changes a product's level at one of the caller's units: its minimum, batch and expiry. */
 public final class StockLevelUpdateImpl implements ApiImpl<StockLevelUpdate, LevelRow> {
@@ -23,8 +22,7 @@ public final class StockLevelUpdateImpl implements ApiImpl<StockLevelUpdate, Lev
     public LevelRow run(StockLevelUpdate action, ApiContext context) {
         context.requireRole(StockLevelUpdate.ROLES);
         var unitId = UserUnits.chosen(action.unitId(), context, StockStructs.Error.UNIT_NOT_YOURS);
-        var levels = StockLevelRepository.BEAN.get()
-                .with(PetshopAmbients.of(context));
+        var levels = Repos.of(context).stockLevels();
         var key = new StockLevelKey(action.productId(), unitId);
         var level = action.productId() == null ? null : levels.fetchById(key, null);
         if (level == null) {

@@ -10,19 +10,17 @@ import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
-import br.com.wdc.petshop.api.impl.PetshopAmbients;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.impl.UserUnits;
 import br.com.wdc.petshop.api.visit.VisitCreate;
 import br.com.wdc.petshop.api.visit.VisitStructs;
 import br.com.wdc.petshop.api.visit.VisitStructs.VisitRow;
 import br.com.wdc.petshop.domain.pet.Pet;
-import br.com.wdc.petshop.domain.pet.PetRepository;
 import br.com.wdc.petshop.domain.service.Service;
 import br.com.wdc.petshop.domain.unit.Unit;
 import br.com.wdc.petshop.domain.user.User;
 import br.com.wdc.petshop.domain.visit.Visit;
 import br.com.wdc.petshop.domain.visit.VisitEvent;
-import br.com.wdc.petshop.domain.visit.VisitRepository;
 import br.com.wdc.petshop.domain.visit.VisitService;
 import br.com.wdc.petshop.domain.visit.VisitStatus;
 
@@ -43,23 +41,22 @@ public final class VisitCreateImpl implements ApiImpl<VisitCreate, VisitRow> {
             throw new InvalidRequestException("visit: the unit, the pet, the services, the professional and the start");
         }
         var unitId = UserUnits.chosen(fields.unitId(), context, VisitStructs.Error.UNIT_NOT_YOURS);
-        var ambient = PetshopAmbients.of(context);
+        var repos = Repos.of(context);
         var pet = fields.petId() == null ? null
-                : PetRepository.BEAN.get()
-                        .with(ambient)
+                : repos.pets()
                         .fetchById(fields.petId(), new Pet().withId(ProjectionValues.INSTANCE.i64));
         if (pet == null) {
             throw new ApiException(VisitStructs.Error.PET_MISSING);
         }
-        var services = new AuxVisitFieldsReader(ambient).services(fields.serviceIds());
-        var professional = new AuxVisitLookup(ambient).professional(fields.professionalId());
+        var services = new AuxVisitFieldsReader(repos).services(fields.serviceIds());
+        var professional = new AuxVisitLookup(repos).professional(fields.professionalId());
         var start = AuxVisitFieldsReader.start(fields.start());
         var now = LocalDateTime.now(context.clock())
                 .truncatedTo(ChronoUnit.MINUTES);
         if (start.isBefore(now.minusMinutes(GRACE_MINUTES))) {
             throw new ApiException(VisitStructs.Error.PAST);
         }
-        var end = new AuxSlotCheck(ambient).checkSlot(unitId, services, professional, start, null);
+        var end = new AuxSlotCheck(repos).checkSlot(unitId, services, professional, start, null);
         var notes = AuxVisitFieldsReader.notes(fields.notes(), VisitStructs.NOTES_MAX);
         var lines = new ArrayList<VisitService>();
         for (var service : services) {
@@ -77,9 +74,8 @@ public final class VisitCreateImpl implements ApiImpl<VisitCreate, VisitRow> {
                         .withStatus(VisitStatus.SCHEDULED)
                         .withUser(new User().withId(user.userId()))
                         .withNote("")));
-        VisitRepository.BEAN.get()
-                .with(ambient)
+        repos.visits()
                 .insert(visit);
-        return new AuxVisitLookup(ambient).row(visit.id());
+        return new AuxVisitLookup(repos).row(visit.id());
     }
 }

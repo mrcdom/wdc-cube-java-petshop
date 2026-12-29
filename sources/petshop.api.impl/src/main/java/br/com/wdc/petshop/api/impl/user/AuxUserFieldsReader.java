@@ -8,6 +8,7 @@ import java.util.regex.Pattern;
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.security.PasswordVerifiers;
 import br.com.wdc.petshop.api.impl.Codes;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.user.UserStructs;
 import br.com.wdc.petshop.api.user.UserStructs.UserFields;
 import br.com.wdc.petshop.domain.security.Profile;
@@ -25,9 +26,14 @@ final class AuxUserFieldsReader {
 
     private static final Pattern LOGIN = Pattern.compile("[a-z0-9._-]{3,20}");
 
-    private final UserRepository users = UserRepository.BEAN.get();
+    private final UserRepository users;
 
-    private final UnitRepository units = UnitRepository.BEAN.get();
+    private final UnitRepository units;
+
+    AuxUserFieldsReader(Repos repos) {
+        this.users = repos.users();
+        this.units = repos.units();
+    }
 
     static UserFields required(UserFields fields) {
         if (fields == null) {

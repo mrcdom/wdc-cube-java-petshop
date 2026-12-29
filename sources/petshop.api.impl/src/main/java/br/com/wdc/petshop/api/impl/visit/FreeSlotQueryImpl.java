@@ -8,7 +8,7 @@ import java.util.Objects;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
-import br.com.wdc.petshop.api.impl.PetshopAmbients;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.impl.UserUnits;
 import br.com.wdc.petshop.api.visit.FreeSlotQuery;
 import br.com.wdc.petshop.api.visit.FreeSlotQuery.FreeSlot;
@@ -19,7 +19,6 @@ import br.com.wdc.petshop.domain.unit.Unit;
 import br.com.wdc.petshop.domain.unit.UnitCriteria;
 import br.com.wdc.petshop.domain.user.User;
 import br.com.wdc.petshop.domain.user.UserCriteria;
-import br.com.wdc.petshop.domain.user.UserRepository;
 
 /**
  * The free times for services on a day, every {@link VisitStructs#SLOT_MINUTES} minutes: of each one of the team that
@@ -36,15 +35,15 @@ public final class FreeSlotQueryImpl implements ApiImpl<FreeSlotQuery, List<Free
         context.requireUser();
         var unitId = UserUnits.chosen(action.unitId(), context, VisitStructs.Error.UNIT_NOT_YOURS);
         var date = AuxVisitFieldsReader.day(action.date(), "date", context.today());
-        var ambient = PetshopAmbients.of(context);
-        var services = new AuxVisitFieldsReader(ambient).services(action.serviceIds());
+        var repos = Repos.of(context);
+        var services = new AuxVisitFieldsReader(repos).services(action.serviceIds());
         var minutes = services.stream()
                 .mapToInt(Service::minutes)
                 .sum();
         var team = services.get(0)
                 .category()
                 .handledBy();
-        var hours = AuxSlotCheck.openHours(new AuxVisitLookup(ambient).unit(unitId), date);
+        var hours = AuxSlotCheck.openHours(new AuxVisitLookup(repos).unit(unitId), date);
         if (hours == null) {
             return List.of();
         }
@@ -60,13 +59,13 @@ public final class FreeSlotQueryImpl implements ApiImpl<FreeSlotQuery, List<Free
             criteria.withUserId(action.professionalId());
         }
         var slots = new ArrayList<FreeSlot>();
-        for (var user : UserRepository.BEAN.get()
+        for (var user : repos.users()
                 .fetch(criteria, 0, MOST_STAFF)) {
             if (AuxSlotCheck.workUnitOf(user, date) != unitId) {
                 continue;
             }
             var busy = team == Profile.RECEPTIONIST ? List.<AuxSlotCheck.Busy>of()
-                    : new AuxSlotCheck(ambient).busyOf(user.id(), date);
+                    : new AuxSlotCheck(repos).busyOf(user.id(), date);
             for (var t = hours.opens(); t + minutes <= hours.closes(); t += VisitStructs.SLOT_MINUTES) {
                 var start = date.atStartOfDay()
                         .plusMinutes(t);

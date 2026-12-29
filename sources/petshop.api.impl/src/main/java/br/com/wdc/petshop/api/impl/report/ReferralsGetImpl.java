@@ -28,8 +28,7 @@ public final class ReferralsGetImpl implements ApiImpl<ReferralsGet, ReferralGra
     @Override
     public ReferralGraph run(ReferralsGet action, ApiContext context) {
         var scope = AuxReportScope.of(action.unitId(), null, ReportStructs.DEFAULT_PERIOD, context);
-        var customers = CustomerRepository.BEAN.get()
-                .with(scope.ambient());
+        var customers = scope.repos().customers();
         // two keys a referral: the whole network, light; the names only of whom the graph and the list show
         var referrals = customers.referrals(new CustomerCriteria().unitId()
                 .in(scope.units()));

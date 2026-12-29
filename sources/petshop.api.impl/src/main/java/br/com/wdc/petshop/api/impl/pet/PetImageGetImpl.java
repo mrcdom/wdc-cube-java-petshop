@@ -4,11 +4,11 @@ import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.pet.PetImageGet;
 import br.com.wdc.petshop.api.pet.PetStructs;
 import br.com.wdc.petshop.domain.breed.Breed;
 import br.com.wdc.petshop.domain.pet.Pet;
-import br.com.wdc.petshop.domain.pet.PetRepository;
 import br.com.wdc.petshop.domain.species.Species;
 
 /**
@@ -19,10 +19,11 @@ public final class PetImageGetImpl implements ApiImpl<PetImageGet, byte[]> {
 
     @Override
     public byte[] run(PetImageGet action, ApiContext context) {
+        var repos = Repos.of(context);
         context.requireUser();
         var pv = ProjectionValues.INSTANCE;
         var pet = action.petId() == null ? null
-                : PetRepository.BEAN.get()
+                : repos.pets()
                         .fetchById(action.petId(), new Pet().withId(pv.i64)
                                 .withName(pv.str)
                                 .withSpecies(new Species().withId(pv.str))

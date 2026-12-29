@@ -10,7 +10,6 @@ import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.domain.unit.Unit;
 import br.com.wdc.petshop.domain.unit.UnitCriteria;
 import br.com.wdc.petshop.domain.user.User;
-import br.com.wdc.petshop.domain.user.UserRepository;
 
 /** The units the caller works in: what an action of a unit's data checks the unit asked for against. */
 public final class UserUnits {
@@ -23,7 +22,8 @@ public final class UserUnits {
         var userId = context.requireUser()
                 .userId();
         var pv = ProjectionValues.INSTANCE;
-        var user = UserRepository.BEAN.get()
+        var user = Repos.of(context)
+                .users()
                 .fetchById(userId, new User().withId(pv.i64)
                         .withUnits(pv.singletonList(new Unit().withId(pv.i64), new UnitCriteria())));
         if (user == null) {

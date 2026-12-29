@@ -12,9 +12,8 @@ import br.com.wdc.petshop.api.catalog.CatalogStructs;
 import br.com.wdc.petshop.api.catalog.ProductSuggest.Suggestion;
 import br.com.wdc.petshop.api.catalog.ProductSuggest.SuggestionKind;
 import br.com.wdc.petshop.api.catalog.ProductSuggest;
-import br.com.wdc.petshop.api.impl.PetshopAmbients;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.impl.catalog.AuxProductFilters.Filters;
-import br.com.wdc.petshop.domain.product.ProductRepository;
 
 /**
  * What the product search box suggests, for any member of the staff: the names in the request's language and the SKUs
@@ -32,14 +31,13 @@ public final class ProductSuggestImpl implements ApiImpl<ProductSuggest, List<Su
         if (text.isEmpty()) {
             return List.of();
         }
-        var ambient = PetshopAmbients.of(context);
-        var products = ProductRepository.BEAN.get()
-                .with(ambient.withStockUnit(action.unitId()));
+        var repos = Repos.of(context);
+        var products = repos.withStockUnit(action.unitId()).products();
         var criteria = AuxProductFilters.criteriaOf(
                 new Filters(action.categoryId(), action.tags(), action.priceMin(), action
                         .priceMax(), action.stock(), action.active(), action.supplierId(), null, null, null),
                 AuxCategoryTree.read(
-                        ambient));
+                        repos));
         var options = DistinctValues.Options.limit(CatalogStructs.SUGGESTIONS_MAX)
                 .withText(text);
         var folded = Words.fold(text);

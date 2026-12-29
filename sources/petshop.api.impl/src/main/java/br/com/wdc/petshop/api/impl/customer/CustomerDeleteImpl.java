@@ -8,17 +8,14 @@ import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.customer.CustomerDelete;
 import br.com.wdc.petshop.api.customer.CustomerStructs;
-import br.com.wdc.petshop.api.impl.PetshopAmbients;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.impl.pet.AuxPetRemoval;
 import br.com.wdc.petshop.domain.customer.CustomerCriteria;
-import br.com.wdc.petshop.domain.customer.CustomerRepository;
 import br.com.wdc.petshop.domain.pet.Pet;
 import br.com.wdc.petshop.domain.pet.PetCriteria;
 import br.com.wdc.petshop.domain.pet.PetRepository;
 import br.com.wdc.petshop.domain.sale.SaleCriteria;
-import br.com.wdc.petshop.domain.sale.SaleRepository;
 import br.com.wdc.petshop.domain.visit.VisitCriteria;
-import br.com.wdc.petshop.domain.visit.VisitRepository;
 
 /**
  * Deletes a customer with no visit or purchase on record. Their pets go first, each with its vaccines and medical
@@ -29,28 +26,24 @@ public final class CustomerDeleteImpl implements ApiImpl<CustomerDelete, Void> {
     @Override
     public Void run(CustomerDelete action, ApiContext context) {
         context.requireRole(CustomerDelete.ROLES);
-        var ambient = PetshopAmbients.of(context);
-        var customers = CustomerRepository.BEAN.get()
-                .with(ambient);
+        var repos = Repos.of(context);
+        var customers = repos.customers();
         var customerId = action.customerId();
         if (customerId == null || customers.count(new CustomerCriteria().withCustomerId(customerId)) == 0) {
             throw new ApiException(CustomerStructs.Error.CUSTOMER_NOT_FOUND);
         }
-        var pets = PetRepository.BEAN.get()
-                .with(ambient);
+        var pets = repos.pets();
         var petIds = petIdsOf(pets, customerId);
-        var visited = !petIds.isEmpty() && VisitRepository.BEAN.get()
-                .with(ambient)
+        var visited = !petIds.isEmpty() && repos.visits()
                 .count(new VisitCriteria().petId()
                         .in(petIds)) > 0;
-        var bought = SaleRepository.BEAN.get()
-                .with(ambient)
+        var bought = repos.sales()
                 .count(new SaleCriteria().withCustomerId(customerId)) > 0;
         if (visited || bought) {
             throw new ApiException(CustomerStructs.Error.CUSTOMER_IN_USE);
         }
         for (var petId : petIds) {
-            new AuxPetRemoval(ambient).remove(petId);
+            new AuxPetRemoval(repos).remove(petId);
         }
         customers.delete(new CustomerCriteria().withCustomerId(customerId));
         return null;

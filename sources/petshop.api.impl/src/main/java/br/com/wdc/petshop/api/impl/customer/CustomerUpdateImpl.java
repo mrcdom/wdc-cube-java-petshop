@@ -7,10 +7,9 @@ import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.customer.CustomerStructs;
 import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerRow;
 import br.com.wdc.petshop.api.customer.CustomerUpdate;
-import br.com.wdc.petshop.api.impl.PetshopAmbients;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.domain.customer.Customer;
 import br.com.wdc.petshop.domain.customer.CustomerPhone;
-import br.com.wdc.petshop.domain.customer.CustomerRepository;
 import br.com.wdc.petshop.domain.unit.Unit;
 
 /** Changes a customer's registration: the fields that changed are written, the phones only when they did. */
@@ -18,9 +17,9 @@ public final class CustomerUpdateImpl implements ApiImpl<CustomerUpdate, Custome
 
     @Override
     public CustomerRow run(CustomerUpdate action, ApiContext context) {
+        var repos = Repos.of(context);
         context.requireRole(CustomerUpdate.ROLES);
-        var customers = CustomerRepository.BEAN.get()
-                .with(PetshopAmbients.of(context));
+        var customers = repos.customers();
         var projection = registration();
         var current = customers.fetchById(action.customerId(), projection);
         if (current == null) {
@@ -30,7 +29,7 @@ public final class CustomerUpdateImpl implements ApiImpl<CustomerUpdate, Custome
                 current.unit()
                         .id());
         customers.update(changed, current, projection);
-        return new AuxCustomerLookup(PetshopAmbients.of(context)).row(current.id());
+        return new AuxCustomerLookup(repos).row(current.id());
     }
 
     /** What a registration writes, as an update compares it. */

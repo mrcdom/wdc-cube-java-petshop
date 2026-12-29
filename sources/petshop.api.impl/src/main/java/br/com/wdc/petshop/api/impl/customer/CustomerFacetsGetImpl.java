@@ -12,13 +12,11 @@ import br.com.wdc.petshop.api.customer.CustomerFacetsGet.UnitCount;
 import br.com.wdc.petshop.api.customer.CustomerFacetsGet;
 import br.com.wdc.petshop.api.customer.CustomerStructs;
 import br.com.wdc.petshop.api.impl.Codes;
-import br.com.wdc.petshop.api.impl.PetshopAmbients;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.domain.customer.CustomerCriteria;
-import br.com.wdc.petshop.domain.customer.CustomerRepository;
 import br.com.wdc.petshop.domain.customer.CustomerSituation;
 import br.com.wdc.petshop.domain.unit.Unit;
 import br.com.wdc.petshop.domain.unit.UnitCriteria;
-import br.com.wdc.petshop.domain.unit.UnitRepository;
 import br.com.wdc.petshop.i18n.Collation;
 
 /**
@@ -29,13 +27,13 @@ public final class CustomerFacetsGetImpl implements ApiImpl<CustomerFacetsGet, C
 
     @Override
     public CustomerFacets run(CustomerFacetsGet action, ApiContext context) {
+        var repos = Repos.of(context);
         context.requireUser();
-        var customers = CustomerRepository.BEAN.get()
-                .with(PetshopAmbients.of(context));
+        var customers = repos.customers();
         var situation = AuxCustomerFilters.situationOf(action.situation());
         var pv = ProjectionValues.INSTANCE;
         var collator = Collation.of(context.language());
-        var units = UnitRepository.BEAN.get()
+        var units = repos.units()
                 .fetch(new UnitCriteria().withProjection(new Unit().withId(pv.i64)
                         .withName(pv.str)))
                 .stream()

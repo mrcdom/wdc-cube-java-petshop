@@ -1,7 +1,7 @@
 package br.com.wdc.petshop.api.impl.pet;
 
 import br.com.wdc.framework.domain.projection.ProjectionValues;
-import br.com.wdc.petshop.domain.PetshopAmbient;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.domain.medicalnote.MedicalNoteCriteria;
 import br.com.wdc.petshop.domain.medicalnote.MedicalNoteRepository;
 import br.com.wdc.petshop.domain.pet.Pet;
@@ -21,13 +21,10 @@ public final class AuxPetRemoval {
 
     private final MedicalNoteRepository notes;
 
-    public AuxPetRemoval(PetshopAmbient ambient) {
-        this.pets = PetRepository.BEAN.get()
-                .with(ambient);
-        this.vaccines = VaccineRepository.BEAN.get()
-                .with(ambient);
-        this.notes = MedicalNoteRepository.BEAN.get()
-                .with(ambient);
+    public AuxPetRemoval(Repos repos) {
+        this.pets = repos.pets();
+        this.vaccines = repos.vaccines();
+        this.notes = repos.medicalNotes();
     }
 
     /** A pet, with its vaccines and medical notes; its offspring no longer name it as a parent. */

@@ -5,6 +5,7 @@ import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.campaign.CampaignStructs;
 import br.com.wdc.petshop.api.campaign.CampaignStructs.Audience;
 import br.com.wdc.petshop.api.impl.Codes;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.domain.campaign.CampaignAudience;
 import br.com.wdc.petshop.domain.customer.CustomerSituation;
 import br.com.wdc.petshop.domain.species.Species;
@@ -17,9 +18,14 @@ import br.com.wdc.petshop.domain.unit.UnitRepository;
  */
 final class AuxAudienceReader {
 
-    private final UnitRepository units = UnitRepository.BEAN.get();
+    private final UnitRepository units;
 
-    private final SpeciesRepository species = SpeciesRepository.BEAN.get();
+    private final SpeciesRepository species;
+
+    AuxAudienceReader(Repos repos) {
+        this.units = repos.units();
+        this.species = repos.species();
+    }
 
     /** The audience; {@code null}: every customer. */
     CampaignAudience read(Audience sent) {

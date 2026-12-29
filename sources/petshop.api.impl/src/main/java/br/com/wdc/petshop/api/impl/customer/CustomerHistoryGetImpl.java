@@ -16,28 +16,23 @@ import br.com.wdc.petshop.api.customer.CustomerHistoryGet.HistorySale;
 import br.com.wdc.petshop.api.customer.CustomerHistoryGet.HistoryVisit;
 import br.com.wdc.petshop.api.customer.CustomerStructs;
 import br.com.wdc.petshop.api.impl.Codes;
-import br.com.wdc.petshop.api.impl.PetshopAmbients;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.sale.SaleStructs;
 import br.com.wdc.petshop.api.visit.VisitStructs;
 import br.com.wdc.petshop.domain.AnimalSize;
-import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.customer.CustomerCriteria;
-import br.com.wdc.petshop.domain.customer.CustomerRepository;
 import br.com.wdc.petshop.domain.pet.Pet;
 import br.com.wdc.petshop.domain.pet.PetCriteria;
-import br.com.wdc.petshop.domain.pet.PetRepository;
 import br.com.wdc.petshop.domain.sale.PaymentMethod;
 import br.com.wdc.petshop.domain.sale.Sale;
 import br.com.wdc.petshop.domain.sale.SaleCriteria;
 import br.com.wdc.petshop.domain.sale.SalePayment;
-import br.com.wdc.petshop.domain.sale.SaleRepository;
 import br.com.wdc.petshop.domain.sale.SaleStatus;
 import br.com.wdc.petshop.domain.service.Service;
 import br.com.wdc.petshop.domain.service.ServicePrice;
 import br.com.wdc.petshop.domain.user.User;
 import br.com.wdc.petshop.domain.visit.Visit;
 import br.com.wdc.petshop.domain.visit.VisitCriteria;
-import br.com.wdc.petshop.domain.visit.VisitRepository;
 import br.com.wdc.petshop.domain.visit.VisitService;
 import br.com.wdc.petshop.domain.visit.VisitStatus;
 
@@ -56,35 +51,32 @@ public final class CustomerHistoryGetImpl implements ApiImpl<CustomerHistoryGet,
     @Override
     public CustomerHistory run(CustomerHistoryGet action, ApiContext context) {
         context.requireUser();
-        var ambient = PetshopAmbients.of(context);
+        var repos = Repos.of(context);
         var customerId = action.customerId();
         if (customerId == null) {
             throw new ApiException(CustomerStructs.Error.CUSTOMER_NOT_FOUND);
         }
         var pv = ProjectionValues.INSTANCE;
-        var pets = PetRepository.BEAN.get()
-                .with(ambient)
+        var pets = repos.pets()
                 .fetch(new PetCriteria().withCustomerId(customerId)
                         .withProjection(new Pet().withId(pv.i64)), 0, MOST_VISITS)
                 .stream()
                 .map(Pet::id)
                 .toList();
         // a pet says its owner is there; only a customer with none is looked for
-        if (pets.isEmpty() && CustomerRepository.BEAN.get()
-                .with(ambient)
+        if (pets.isEmpty() && repos.customers()
                 .count(new CustomerCriteria().withCustomerId(customerId)) == 0) {
             throw new ApiException(CustomerStructs.Error.CUSTOMER_NOT_FOUND);
         }
-        return new CustomerHistory(visitsOf(pets, ambient), salesOf(customerId, ambient));
+        return new CustomerHistory(visitsOf(pets, repos), salesOf(customerId, repos));
     }
 
-    private static List<HistoryVisit> visitsOf(List<Long> pets, PetshopAmbient ambient) {
+    private static List<HistoryVisit> visitsOf(List<Long> pets, Repos repos) {
         if (pets.isEmpty()) {
             return List.of();
         }
         var pv = ProjectionValues.INSTANCE;
-        var visits = VisitRepository.BEAN.get()
-                .with(ambient)
+        var visits = repos.visits()
                 .fetch(new VisitCriteria().petId()
                         .in(pets)
                         .withProjection(new Visit()
@@ -150,10 +142,9 @@ public final class CustomerHistoryGetImpl implements ApiImpl<CustomerHistoryGet,
                 .orElse(0);
     }
 
-    private static List<HistorySale> salesOf(long customerId, PetshopAmbient ambient) {
+    private static List<HistorySale> salesOf(long customerId, Repos repos) {
         var pv = ProjectionValues.INSTANCE;
-        return SaleRepository.BEAN.get()
-                .with(ambient)
+        return repos.sales()
                 .fetch(new SaleCriteria().withCustomerId(customerId)
                         .withOrderBy(SaleCriteria.OrderBy.MOST_RECENT_FIRST)
                         .withProjection(new Sale()

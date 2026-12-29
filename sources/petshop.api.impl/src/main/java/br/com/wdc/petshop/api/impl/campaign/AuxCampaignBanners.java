@@ -13,11 +13,11 @@ import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.file.FileStructs.FileSummary;
 import br.com.wdc.petshop.api.impl.Blocks;
 import br.com.wdc.petshop.api.impl.HtmlText;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.impl.file.AuxFileStorage;
 import br.com.wdc.petshop.domain.campaign.Campaign;
 import br.com.wdc.petshop.domain.filerecord.FileRecord;
 import br.com.wdc.petshop.domain.filerecord.FileRecordCriteria;
-import br.com.wdc.petshop.domain.filerecord.FileRecordRepository;
 
 /**
  * A campaign's banner: the file its key names, when there is one; else drawn (an 800 × 240 SVG), ported from the
@@ -39,14 +39,14 @@ public final class AuxCampaignBanners {
     }
 
     /** The files the campaigns' banners' keys name, by key: a key that names none is not there. */
-    public static Map<Long, FileSummary> filesOf(Collection<Campaign> campaigns) {
+    public static Map<Long, FileSummary> filesOf(Repos repos, Collection<Campaign> campaigns) {
         var keys = new LinkedHashSet<Long>();
         campaigns.stream()
                 .map(AuxCampaignBanners::keyOf)
                 .filter(Objects::nonNull)
                 .forEach(keys::add);
         var pv = ProjectionValues.INSTANCE;
-        var files = FileRecordRepository.BEAN.get();
+        var files = repos.files();
         var found = new HashMap<Long, FileSummary>();
         Blocks.ofKeys(new ArrayList<>(keys), block -> files.fetch(new FileRecordCriteria().fileId()
                 .in(block)
@@ -112,8 +112,8 @@ public final class AuxCampaignBanners {
     }
 
     /** The banners of {@code campaigns}, by the campaign's key. */
-    static Map<Long, Banner> bannersOf(List<Campaign> campaigns) {
-        var files = filesOf(campaigns);
+    static Map<Long, Banner> bannersOf(Repos repos, List<Campaign> campaigns) {
+        var files = filesOf(repos, campaigns);
         var banners = new HashMap<Long, Banner>();
         campaigns.forEach(campaign -> banners.put(campaign.id(), Banner.of(campaign, files)));
         return banners;

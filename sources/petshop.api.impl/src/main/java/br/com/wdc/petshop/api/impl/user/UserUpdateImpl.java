@@ -4,11 +4,11 @@ import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.user.UserQuery.UserRow;
 import br.com.wdc.petshop.api.user.UserStructs;
 import br.com.wdc.petshop.api.user.UserUpdate;
 import br.com.wdc.petshop.domain.user.User;
-import br.com.wdc.petshop.domain.user.UserRepository;
 
 /**
  * Saves a user: a manager anyone's name, profile, units and password; the others, their own name and password (what
@@ -18,8 +18,9 @@ public final class UserUpdateImpl implements ApiImpl<UserUpdate, UserRow> {
 
     @Override
     public UserRow run(UserUpdate action, ApiContext context) {
+        var repos = Repos.of(context);
         var caller = context.requireUser();
-        var stored = new AuxUserLookup().find(action.userId());
+        var stored = new AuxUserLookup(repos).find(action.userId());
         var self = stored.id()
                 .equals(caller.userId());
         var manager = UserStructs.Profile.holds(caller.roles(), UserStructs.WRITERS);
@@ -32,7 +33,7 @@ public final class UserUpdateImpl implements ApiImpl<UserUpdate, UserRow> {
         if (self && profile != stored.profile()) {
             throw new ApiException(UserStructs.Error.OWN_PROFILE);
         }
-        var units = manager ? new AuxUserFieldsReader().units(fields) : stored.units();
+        var units = manager ? new AuxUserFieldsReader(repos).units(fields) : stored.units();
         var password = AuxUserFieldsReader.password(fields);
         var pv = ProjectionValues.INSTANCE;
         var projection = AuxUserRows.projection()
@@ -43,8 +44,8 @@ public final class UserUpdateImpl implements ApiImpl<UserUpdate, UserRow> {
                 .withProfile(profile)
                 .withUnits(units)
                 .withPassword(password);
-        UserRepository.BEAN.get()
+        repos.users()
                 .update(changed, stored, projection);
-        return AuxUserRows.rowOf(new AuxUserLookup().find(stored.id()));
+        return AuxUserRows.rowOf(new AuxUserLookup(repos).find(stored.id()));
     }
 }

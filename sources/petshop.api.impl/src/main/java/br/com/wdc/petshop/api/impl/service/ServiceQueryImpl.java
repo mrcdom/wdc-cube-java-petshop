@@ -5,13 +5,12 @@ import java.util.List;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.petshop.api.impl.Codes;
-import br.com.wdc.petshop.api.impl.PetshopAmbients;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.service.ServiceQuery;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServiceRow;
 import br.com.wdc.petshop.domain.service.Service;
 import br.com.wdc.petshop.domain.service.ServiceCategory;
 import br.com.wdc.petshop.domain.service.ServiceCriteria;
-import br.com.wdc.petshop.domain.service.ServiceRepository;
 
 /** The services of the catalog, for any member of the staff: by category, then by name in the request's language. */
 public final class ServiceQueryImpl implements ApiImpl<ServiceQuery, List<ServiceRow>> {
@@ -22,8 +21,7 @@ public final class ServiceQueryImpl implements ApiImpl<ServiceQuery, List<Servic
     @Override
     public List<ServiceRow> run(ServiceQuery action, ApiContext context) {
         context.requireUser();
-        var services = ServiceRepository.BEAN.get()
-                .with(PetshopAmbients.of(context));
+        var services = Repos.of(context).services();
         var criteria = new ServiceCriteria();
         criteria.withCategory(Codes.as(ServiceCategory.class, action.category()));
         return services.fetch(criteria.withProjection(services.newProjection()), 0, MOST)

@@ -16,8 +16,6 @@ import br.com.wdc.petshop.api.report.VisitWeeksGet.VisitWeek;
 import br.com.wdc.petshop.domain.service.Service;
 import br.com.wdc.petshop.domain.service.ServiceCategory;
 import br.com.wdc.petshop.domain.service.ServiceCriteria;
-import br.com.wdc.petshop.domain.service.ServiceRepository;
-import br.com.wdc.petshop.domain.visit.VisitRepository;
 import br.com.wdc.petshop.domain.visit.VisitStatus;
 
 /**
@@ -31,14 +29,12 @@ public final class VisitWeeksGetImpl implements ApiImpl<VisitWeeksGet, List<Visi
         var scope = AuxReportScope.of(action.unitId(), action.period(), ReportPeriod.DAYS90, context);
         var pv = ProjectionValues.INSTANCE;
         var categories = new HashMap<Long, ServiceCategory>();
-        ServiceRepository.BEAN.get()
-                .with(scope.ambient())
+        scope.repos().services()
                 .fetch(new ServiceCriteria().withProjection(new Service().withId(pv.i64)
                         .withCategory(ServiceCategory.BATH)))
                 .forEach(service -> categories.put(service.id(), service.category()));
         var weeks = new TreeMap<String, long[]>();
-        for (var day : VisitRepository.BEAN.get()
-                .with(scope.ambient())
+        for (var day : scope.repos().visits()
                 .countsByDay(scope.visits()
                         .status()
                         .ne(VisitStatus.CANCELLED))) {

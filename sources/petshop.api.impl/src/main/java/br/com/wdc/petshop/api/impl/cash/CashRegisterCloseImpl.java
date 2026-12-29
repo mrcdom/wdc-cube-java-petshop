@@ -9,11 +9,9 @@ import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.cash.CashRegisterClose;
 import br.com.wdc.petshop.api.cash.CashStructs;
 import br.com.wdc.petshop.api.cash.CashStructs.CashSummary;
-import br.com.wdc.petshop.api.impl.PetshopAmbients;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.domain.cashregister.CashRegister;
-import br.com.wdc.petshop.domain.cashregister.CashRegisterRepository;
 import br.com.wdc.petshop.domain.sale.SaleCriteria;
-import br.com.wdc.petshop.domain.sale.SaleRepository;
 import br.com.wdc.petshop.domain.sale.SaleStatus;
 
 /**
@@ -25,9 +23,8 @@ public final class CashRegisterCloseImpl implements ApiImpl<CashRegisterClose, C
     @Override
     public CashSummary run(CashRegisterClose action, ApiContext context) {
         context.requireRole(CashRegisterClose.ROLES);
-        var ambient = PetshopAmbients.of(context);
-        var registers = CashRegisterRepository.BEAN.get()
-                .with(ambient);
+        var repos = Repos.of(context);
+        var registers = repos.cashRegisters();
         var register = new AuxCashLookup(context).find(action.registerId());
         if (register.closing() != null) {
             throw new ApiException(CashStructs.Error.ALREADY_CLOSED);
@@ -48,8 +45,7 @@ public final class CashRegisterCloseImpl implements ApiImpl<CashRegisterClose, C
                 .lt(register.date()
                         .plusDays(1)
                         .atStartOfDay());
-        var count = SaleRepository.BEAN.get()
-                .with(ambient)
+        var count = repos.sales()
                 .count(drafts);
         if (count > 0 && !Boolean.TRUE.equals(fields.force())) {
             throw new ApiException(CashStructs.Error.DRAFT_SALES, Map.of("count", String.valueOf(count)));

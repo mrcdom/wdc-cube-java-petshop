@@ -6,10 +6,10 @@ import java.util.List;
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.BrDocuments;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.supplier.SupplierStructs;
 import br.com.wdc.petshop.api.supplier.SupplierStructs.Contact;
 import br.com.wdc.petshop.api.supplier.SupplierStructs.SupplierFields;
-import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.supplier.Supplier;
 import br.com.wdc.petshop.domain.supplier.SupplierContact;
 import br.com.wdc.petshop.domain.supplier.SupplierCriteria;
@@ -24,9 +24,8 @@ final class AuxSupplierFieldsReader {
 
     private final SupplierRepository suppliers;
 
-    AuxSupplierFieldsReader(PetshopAmbient ambient) {
-        this.suppliers = SupplierRepository.BEAN.get()
-                .with(ambient);
+    AuxSupplierFieldsReader(Repos repos) {
+        this.suppliers = repos.suppliers();
     }
 
     Supplier read(SupplierFields fields, Supplier into) {

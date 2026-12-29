@@ -6,8 +6,8 @@ import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.campaign.CampaignStructs.CampaignFields;
 import br.com.wdc.petshop.api.campaign.CampaignStructs;
 import br.com.wdc.petshop.api.impl.Codes;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.impl.pet.AuxNoteHtml;
-import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.campaign.Campaign;
 import br.com.wdc.petshop.domain.campaign.CampaignAudience;
 import br.com.wdc.petshop.domain.campaign.CampaignRepository;
@@ -28,15 +28,16 @@ final class AuxCampaignFieldsReader {
 
     static final int MAX_HTML = 200_000;
 
-    private final FileRecordRepository files = FileRecordRepository.BEAN.get();
+    private final FileRecordRepository files;
 
-    private final AuxAudienceReader audiences = new AuxAudienceReader();
+    private final AuxAudienceReader audiences;
 
     private final CampaignRepository campaigns;
 
-    AuxCampaignFieldsReader(PetshopAmbient ambient) {
-        this.campaigns = CampaignRepository.BEAN.get()
-                .with(ambient);
+    AuxCampaignFieldsReader(Repos repos) {
+        this.files = repos.files();
+        this.audiences = new AuxAudienceReader(repos);
+        this.campaigns = repos.campaigns();
     }
 
     /** The recipients of a campaign saved: its audience's customers when it is scheduled, none for a draft. */

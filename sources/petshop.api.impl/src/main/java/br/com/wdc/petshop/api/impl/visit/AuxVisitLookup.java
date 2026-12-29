@@ -6,17 +6,15 @@ import java.util.List;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.visit.VisitStructs;
 import br.com.wdc.petshop.api.visit.VisitStructs.VisitRow;
-import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.security.Profile;
 import br.com.wdc.petshop.domain.unit.Unit;
 import br.com.wdc.petshop.domain.unit.UnitCriteria;
 import br.com.wdc.petshop.domain.unit.UnitHoliday;
 import br.com.wdc.petshop.domain.unit.UnitHours;
-import br.com.wdc.petshop.domain.unit.UnitRepository;
 import br.com.wdc.petshop.domain.user.User;
-import br.com.wdc.petshop.domain.user.UserRepository;
 import br.com.wdc.petshop.domain.visit.Visit;
 import br.com.wdc.petshop.domain.visit.VisitCriteria;
 import br.com.wdc.petshop.domain.visit.VisitRepository;
@@ -30,9 +28,11 @@ public final class AuxVisitLookup {
 
     private final VisitRepository visits;
 
-    public AuxVisitLookup(PetshopAmbient ambient) {
-        this.visits = VisitRepository.BEAN.get()
-                .with(ambient);
+    private final Repos repos;
+
+    public AuxVisitLookup(Repos repos) {
+        this.repos = repos;
+        this.visits = repos.visits();
     }
 
     /** The visit's record; {@code VISIT_NOT_FOUND} when there is none. */
@@ -76,7 +76,7 @@ public final class AuxVisitLookup {
     User professional(Long userId) {
         var pv = ProjectionValues.INSTANCE;
         var user = userId == null ? null
-                : UserRepository.BEAN.get()
+                : this.repos.users()
                         .fetchById(userId, new User().withId(pv.i64)
                                 .withName(pv.str)
                                 .withProfile(Profile.MANAGER)
@@ -90,7 +90,7 @@ public final class AuxVisitLookup {
     /** The unit with its hours and holidays. */
     public Unit unit(long unitId) {
         var pv = ProjectionValues.INSTANCE;
-        return UnitRepository.BEAN.get()
+        return this.repos.units()
                 .fetchById(unitId, new Unit().withId(pv.i64)
                         .withHours(pv.singletonList(new UnitHours().withWeekday(pv.i32)
                                 .withOpensAt(LocalTime.MIN)

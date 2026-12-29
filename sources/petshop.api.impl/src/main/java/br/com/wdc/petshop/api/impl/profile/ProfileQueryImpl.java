@@ -8,6 +8,7 @@ import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Codes;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.profile.ProfileQuery.UnitSummary;
 import br.com.wdc.petshop.api.profile.ProfileQuery;
 import br.com.wdc.petshop.api.user.UserStructs;
@@ -16,17 +17,17 @@ import br.com.wdc.petshop.domain.unit.Unit;
 import br.com.wdc.petshop.domain.unit.UnitCriteria;
 import br.com.wdc.petshop.domain.user.User;
 import br.com.wdc.petshop.domain.user.UserAvatar;
-import br.com.wdc.petshop.domain.user.UserRepository;
 
 /** Who is signed in: always the session's user, whatever else the request says. */
 public final class ProfileQueryImpl implements ApiImpl<ProfileQuery, ProfileQuery.Profile> {
 
     @Override
     public ProfileQuery.Profile run(ProfileQuery action, ApiContext context) {
+        var repos = Repos.of(context);
         var userId = context.requireUser()
                 .userId();
         var pv = ProjectionValues.INSTANCE;
-        var user = UserRepository.BEAN.get()
+        var user = repos.users()
                 .fetchById(userId, new User()
                         .withId(pv.i64)
                         .withLogin(pv.str)

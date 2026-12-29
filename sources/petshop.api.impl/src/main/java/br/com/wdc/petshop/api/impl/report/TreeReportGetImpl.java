@@ -22,20 +22,14 @@ import br.com.wdc.petshop.api.report.TreeReportGet;
 import br.com.wdc.petshop.domain.AnimalSize;
 import br.com.wdc.petshop.domain.breed.Breed;
 import br.com.wdc.petshop.domain.breed.BreedCriteria;
-import br.com.wdc.petshop.domain.breed.BreedRepository;
 import br.com.wdc.petshop.domain.category.CategoryRoots;
-import br.com.wdc.petshop.domain.sale.SaleRepository;
 import br.com.wdc.petshop.domain.service.Service;
 import br.com.wdc.petshop.domain.service.ServiceCategory;
 import br.com.wdc.petshop.domain.service.ServiceCriteria;
 import br.com.wdc.petshop.domain.service.ServicePrice;
-import br.com.wdc.petshop.domain.service.ServiceRepository;
 import br.com.wdc.petshop.domain.species.Species;
 import br.com.wdc.petshop.domain.species.SpeciesCriteria;
-import br.com.wdc.petshop.domain.species.SpeciesRepository;
 import br.com.wdc.petshop.domain.stocklevel.StockLevelCriteria;
-import br.com.wdc.petshop.domain.stocklevel.StockLevelRepository;
-import br.com.wdc.petshop.domain.visit.VisitRepository;
 import br.com.wdc.petshop.domain.visit.VisitStatus;
 
 /**
@@ -72,13 +66,12 @@ public final class TreeReportGetImpl implements ApiImpl<TreeReportGet, ReportNod
 
     /** The paid revenue over the category tree, the first products of each leaf. */
     static ReportNode catalog(AuxReportScope scope) {
-        var categories = AuxCategoryTree.read(scope.ambient());
+        var categories = AuxCategoryTree.read(scope.repos());
         // each category its own "root": the first products of each leaf, summed in the database
         var itself = new LinkedHashMap<Long, Long>();
         categories.all()
                 .forEach(category -> itself.put(category.id(), category.id()));
-        var products = SaleRepository.BEAN.get()
-                .with(scope.ambient())
+        var products = scope.repos().sales()
                 .topProductsByCategory(scope.paidSales(), itself, LEAF_PRODUCTS);
         var names = scope.productNames(products.stream()
                 .map(each -> each.productId())
@@ -93,13 +86,12 @@ public final class TreeReportGetImpl implements ApiImpl<TreeReportGet, ReportNod
 
     /** The top categories by revenue, with their customers, and the first products of each. */
     static ReportNode topProducts(AuxReportScope scope) {
-        var categories = AuxCategoryTree.read(scope.ambient());
+        var categories = AuxCategoryTree.read(scope.repos());
         var parents = new LinkedHashMap<Long, Long>();
         categories.all()
                 .forEach(category -> parents.put(category.id(), categories.parentOf(category)));
         var roots = CategoryRoots.of(parents);
-        var sales = SaleRepository.BEAN.get()
-                .with(scope.ambient());
+        var sales = scope.repos().sales();
         var top = sales.categoryTotals(scope.paidSales(), roots)
                 .stream()
                 .limit(TOP_CATEGORIES)
@@ -128,33 +120,29 @@ public final class TreeReportGetImpl implements ApiImpl<TreeReportGet, ReportNod
     /** The stock's value (the positive quantities times the cost) over the category tree. */
     static ReportNode stockValue(AuxReportScope scope) {
         var values = new HashMap<Long, Long>();
-        StockLevelRepository.BEAN.get()
-                .with(scope.ambient())
+        scope.repos().stockLevels()
                 .valueByCategory(new StockLevelCriteria().unitId()
                         .in(scope.units()))
                 .forEach(each -> values.put(each.categoryId(), each.value()));
-        return categoryTree(AuxCategoryTree.read(scope.ambient()), categoryId -> values.getOrDefault(categoryId, 0L),
+        return categoryTree(AuxCategoryTree.read(scope.repos()), categoryId -> values.getOrDefault(categoryId, 0L),
                 null);
     }
 
     /** The different pets the visits (not cancelled) saw, by species and breed. */
     static ReportNode petsBySpecies(AuxReportScope scope) {
         var counts = new HashMap<Long, Long>();
-        VisitRepository.BEAN.get()
-                .with(scope.ambient())
+        scope.repos().visits()
                 .visitedPetsByBreed(scope.visits()
                         .status()
                         .ne(VisitStatus.CANCELLED))
                 .forEach(each -> counts.put(each.breedId(), each.pets()));
         var pv = ProjectionValues.INSTANCE;
-        var breeds = BreedRepository.BEAN.get()
-                .with(scope.ambient())
+        var breeds = scope.repos().breeds()
                 .fetch(new BreedCriteria().withProjection(new Breed().withId(pv.i64)
                         .withSpecies(new Species().withId(pv.str))
                         .withName(pv.str)));
         var children = new ArrayList<ReportNode>();
-        for (var species : SpeciesRepository.BEAN.get()
-                .with(scope.ambient())
+        for (var species : scope.repos().species()
                 .fetch(new SpeciesCriteria().withProjection(new Species().withId(pv.str)
                         .withName(pv.str)))) {
             children.add(node(species.id(), ReportNodeKind.SPECIES, species.name(), 0, breeds.stream()
@@ -170,14 +158,12 @@ public final class TreeReportGetImpl implements ApiImpl<TreeReportGet, ReportNod
 
     /** The done visits' service lines: their price by the pet's size, by category, service and size. */
     static ReportNode serviceRevenue(AuxReportScope scope) {
-        var services = ServiceRepository.BEAN.get()
-                .with(scope.ambient());
+        var services = scope.repos().services();
         var all = services.fetch(new ServiceCriteria().withProjection(services.newProjection()));
         var byId = new HashMap<Long, Service>();
         all.forEach(service -> byId.put(service.id(), service));
         var bySize = new HashMap<Long, Map<AnimalSize, Long>>();
-        for (var line : VisitRepository.BEAN.get()
-                .with(scope.ambient())
+        for (var line : scope.repos().visits()
                 .serviceLines(scope.visits()
                         .status()
                         .in(VisitStatus.PICKED_UP, VisitStatus.READY))) {

@@ -7,6 +7,7 @@ import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Codes;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.user.UserQuery.UserRow;
 import br.com.wdc.petshop.api.user.UserQuery;
 import br.com.wdc.petshop.api.user.UserStructs;
@@ -15,7 +16,6 @@ import br.com.wdc.petshop.domain.unit.Unit;
 import br.com.wdc.petshop.domain.unit.UnitCriteria;
 import br.com.wdc.petshop.domain.user.User;
 import br.com.wdc.petshop.domain.user.UserCriteria;
-import br.com.wdc.petshop.domain.user.UserRepository;
 import br.com.wdc.petshop.i18n.Collation;
 
 /** The users of the staff, by name, for any member of it (the sellers of the sales' filter). */
@@ -26,10 +26,11 @@ public final class UserQueryImpl implements ApiImpl<UserQuery, List<UserRow>> {
 
     @Override
     public List<UserRow> run(UserQuery action, ApiContext context) {
+        var repos = Repos.of(context);
         context.requireUser();
         var pv = ProjectionValues.INSTANCE;
         var collator = Collation.of(context.language());
-        return UserRepository.BEAN.get()
+        return repos.users()
                 .fetch(new UserCriteria().withProjection(new User().withId(pv.i64)
                         .withLogin(pv.str)
                         .withName(pv.str)

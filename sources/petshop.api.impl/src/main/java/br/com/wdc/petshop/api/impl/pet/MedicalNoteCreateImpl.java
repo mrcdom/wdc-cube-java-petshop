@@ -11,7 +11,7 @@ import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
-import br.com.wdc.petshop.api.impl.PetshopAmbients;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.pet.MedicalNoteCreate;
 import br.com.wdc.petshop.api.pet.MedicalNoteQuery.MedicalNoteRow;
 import br.com.wdc.petshop.api.pet.PetStructs;
@@ -21,7 +21,6 @@ import br.com.wdc.petshop.domain.filerecord.FileRecordCriteria;
 import br.com.wdc.petshop.domain.filerecord.FileRecordRepository;
 import br.com.wdc.petshop.domain.medicalnote.MedicalNote;
 import br.com.wdc.petshop.domain.medicalnote.MedicalNoteAttachment;
-import br.com.wdc.petshop.domain.medicalnote.MedicalNoteRepository;
 import br.com.wdc.petshop.domain.pet.Pet;
 import br.com.wdc.petshop.domain.user.User;
 
@@ -40,14 +39,14 @@ public final class MedicalNoteCreateImpl implements ApiImpl<MedicalNoteCreate, M
         if (!Profile.holds(user.roles(), PetStructs.NOTE_WRITERS)) {
             throw new ApiException(PetStructs.Error.VET_ONLY);
         }
-        var ambient = PetshopAmbients.of(context);
-        var petId = new AuxPetLookup(ambient).require(action.petId());
+        var repos = Repos.of(context);
+        var petId = new AuxPetLookup(repos).require(action.petId());
         var note = action.note();
         var html = AuxNoteHtml.sanitized(note == null ? "" : note.html());
         if (html.isBlank() || html.length() > MAX_HTML) {
             throw new ApiException(PetStructs.Error.INVALID_NOTE);
         }
-        var files = FileRecordRepository.BEAN.get();
+        var files = repos.files();
         var attachments = note.attachmentIds() == null ? List.<Long>of() : note.attachmentIds();
         // every attachment there, in one query; the first missing one named
         var asked = attachments.stream()
@@ -59,8 +58,7 @@ public final class MedicalNoteCreateImpl implements ApiImpl<MedicalNoteCreate, M
             throw new ApiException(PetStructs.Error.ATTACHMENT_MISSING, Map.of("id", String.valueOf(missingOf(attachments,
                     files))));
         }
-        var notes = MedicalNoteRepository.BEAN.get()
-                .with(ambient);
+        var notes = repos.medicalNotes();
         var written = new MedicalNote().withPet(new Pet().withId(petId))
                 .withDate(LocalDateTime.now(context.clock())
                         .truncatedTo(ChronoUnit.SECONDS))

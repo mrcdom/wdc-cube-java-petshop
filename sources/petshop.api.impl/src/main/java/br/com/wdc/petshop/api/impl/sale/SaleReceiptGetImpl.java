@@ -12,10 +12,9 @@ import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.commons.lang.Coded;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.HtmlText;
-import br.com.wdc.petshop.api.impl.PetshopAmbients;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.sale.SaleReceiptGet;
 import br.com.wdc.petshop.domain.sale.Sale;
-import br.com.wdc.petshop.domain.sale.SaleRepository;
 import br.com.wdc.petshop.domain.sale.SaleStatus;
 import br.com.wdc.petshop.domain.unit.Unit;
 import br.com.wdc.petshop.i18n.Message;
@@ -26,8 +25,7 @@ public final class SaleReceiptGetImpl implements ApiImpl<SaleReceiptGet, byte[]>
     @Override
     public byte[] run(SaleReceiptGet action, ApiContext context) {
         context.requireUser();
-        var sales = SaleRepository.BEAN.get()
-                .with(PetshopAmbients.of(context));
+        var sales = Repos.of(context).sales();
         var pv = ProjectionValues.INSTANCE;
         var projection = AuxSaleRows.detailProjection(sales)
                 .withUnit(new Unit().withId(pv.i64)

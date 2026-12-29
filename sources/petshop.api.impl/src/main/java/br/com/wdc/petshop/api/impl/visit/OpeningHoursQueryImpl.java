@@ -5,7 +5,7 @@ import java.util.List;
 
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
-import br.com.wdc.petshop.api.impl.PetshopAmbients;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.impl.UserUnits;
 import br.com.wdc.petshop.api.visit.OpeningHoursQuery;
 import br.com.wdc.petshop.api.visit.OpeningHoursQuery.OpeningDay;
@@ -19,7 +19,7 @@ public final class OpeningHoursQueryImpl implements ApiImpl<OpeningHoursQuery, L
         context.requireUser();
         var unitId = UserUnits.chosen(action.unitId(), context, VisitStructs.Error.UNIT_NOT_YOURS);
         var range = AuxVisitFieldsReader.range(action.from(), action.to(), VisitStructs.MAX_RANGE_DAYS, context);
-        var unit = new AuxVisitLookup(PetshopAmbients.of(context)).unit(unitId);
+        var unit = new AuxVisitLookup(Repos.of(context)).unit(unitId);
         var days = new ArrayList<OpeningDay>();
         for (var day = range[0]; !day.isAfter(range[1]); day = day.plusDays(1)) {
             var hours = AuxSlotCheck.openHours(unit, day);

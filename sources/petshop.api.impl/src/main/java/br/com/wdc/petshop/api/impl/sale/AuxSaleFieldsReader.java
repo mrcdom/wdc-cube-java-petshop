@@ -11,11 +11,11 @@ import br.com.wdc.framework.domain.exception.InvalidRequestException;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Blocks;
 import br.com.wdc.petshop.api.impl.Codes;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.pet.PetStructs;
 import br.com.wdc.petshop.api.sale.SaleStructs;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleItemInput;
 import br.com.wdc.petshop.domain.AnimalSize;
-import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.customer.Customer;
 import br.com.wdc.petshop.domain.customer.CustomerRepository;
 import br.com.wdc.petshop.domain.product.Product;
@@ -44,13 +44,10 @@ final class AuxSaleFieldsReader {
 
     private final ServiceRepository services;
 
-    AuxSaleFieldsReader(PetshopAmbient ambient) {
-        this.customers = CustomerRepository.BEAN.get()
-                .with(ambient);
-        this.products = ProductRepository.BEAN.get()
-                .with(ambient);
-        this.services = ServiceRepository.BEAN.get()
-                .with(ambient);
+    AuxSaleFieldsReader(Repos repos) {
+        this.customers = repos.customers();
+        this.products = repos.products();
+        this.services = repos.services();
     }
 
     /** The customer's key, when there is such a customer; {@code CUSTOMER_MISSING} otherwise; {@code null}: none. */

@@ -5,7 +5,7 @@ import java.util.Objects;
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
-import br.com.wdc.petshop.api.impl.PetshopAmbients;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.impl.UserUnits;
 import br.com.wdc.petshop.api.sale.SaleStructs;
 import br.com.wdc.petshop.domain.sale.Sale;
@@ -21,8 +21,7 @@ final class AuxSaleLookup {
 
     AuxSaleLookup(ApiContext context) {
         this.context = context;
-        this.sales = SaleRepository.BEAN.get()
-                .with(PetshopAmbients.of(context));
+        this.sales = Repos.of(context).sales();
     }
 
     /** A sale of the caller's units, by the projection; {@code SALE_NOT_FOUND} otherwise. */

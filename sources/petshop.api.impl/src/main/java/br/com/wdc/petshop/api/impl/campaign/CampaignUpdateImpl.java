@@ -6,9 +6,8 @@ import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.petshop.api.campaign.CampaignStructs;
 import br.com.wdc.petshop.api.campaign.CampaignStructs.CampaignRow;
 import br.com.wdc.petshop.api.campaign.CampaignUpdate;
-import br.com.wdc.petshop.api.impl.PetshopAmbients;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.domain.campaign.Campaign;
-import br.com.wdc.petshop.domain.campaign.CampaignRepository;
 import br.com.wdc.petshop.domain.campaign.CampaignStatus;
 
 /** Saves a campaign not sent: every field, its recipients fixed again when scheduled (and none for a draft). */
@@ -17,15 +16,14 @@ public final class CampaignUpdateImpl implements ApiImpl<CampaignUpdate, Campaig
     @Override
     public CampaignRow run(CampaignUpdate action, ApiContext context) {
         context.requireRole(CampaignUpdate.ROLES);
-        var ambient = PetshopAmbients.of(context);
-        var campaigns = CampaignRepository.BEAN.get()
-                .with(ambient);
-        var lookup = new AuxCampaignLookup(ambient);
+        var repos = Repos.of(context);
+        var campaigns = repos.campaigns();
+        var lookup = new AuxCampaignLookup(repos);
         var stored = lookup.find(action.campaignId(), AuxCampaignRows.recordProjection());
         if (stored.status() == CampaignStatus.SENT) {
             throw new ApiException(CampaignStructs.Error.SENT_READ_ONLY);
         }
-        var reader = new AuxCampaignFieldsReader(ambient);
+        var reader = new AuxCampaignFieldsReader(repos);
         var changed = reader.read(action.fields(), new Campaign().withId(stored.id()), AuxCampaignBanners.keyOf(stored));
         campaigns.update(changed, stored, AuxCampaignRows.recordProjection());
         reader.writeRecipients(changed);

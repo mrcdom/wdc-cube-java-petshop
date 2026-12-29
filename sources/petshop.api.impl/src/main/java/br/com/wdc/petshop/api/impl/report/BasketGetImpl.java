@@ -17,8 +17,6 @@ import br.com.wdc.petshop.api.report.BasketGet.BasketNode;
 import br.com.wdc.petshop.api.report.ReportStructs;
 import br.com.wdc.petshop.api.report.ReportStructs.ReportPeriod;
 import br.com.wdc.petshop.domain.product.Product;
-import br.com.wdc.petshop.domain.product.ProductRepository;
-import br.com.wdc.petshop.domain.sale.SaleRepository;
 
 /**
  * The products on the paid sales of one (by default, the one on the most item lines, the first to appear on a tie),
@@ -32,8 +30,7 @@ public final class BasketGetImpl implements ApiImpl<BasketGet, BasketGraph> {
     @Override
     public BasketGraph run(BasketGet action, ApiContext context) {
         var scope = AuxReportScope.of(action.unitId(), action.period(), ReportPeriod.DAYS90, context);
-        var sales = SaleRepository.BEAN.get()
-                .with(scope.ambient());
+        var sales = scope.repos().sales();
         var productId = action.productId();
         if (productId == null) {
             productId = lines(sales.productTotals(scope.paidSales())).entrySet()
@@ -43,8 +40,7 @@ public final class BasketGetImpl implements ApiImpl<BasketGet, BasketGraph> {
                     .orElse(null);
         }
         var center = productId == null ? null
-                : ProductRepository.BEAN.get()
-                        .with(scope.ambient())
+                : scope.repos().products()
                         .fetchById(productId, new Product().withId(ProjectionValues.INSTANCE.i64)
                                 .withName(ProjectionValues.INSTANCE.str));
         if (center == null) {

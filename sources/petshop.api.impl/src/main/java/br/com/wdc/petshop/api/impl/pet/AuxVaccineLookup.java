@@ -2,8 +2,8 @@ package br.com.wdc.petshop.api.impl.pet;
 
 import java.util.List;
 
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.pet.PetStructs.VaccineRow;
-import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.vaccine.VaccineCriteria;
 import br.com.wdc.petshop.domain.vaccine.VaccineRepository;
 
@@ -12,9 +12,8 @@ final class AuxVaccineLookup {
 
     private final VaccineRepository vaccines;
 
-    AuxVaccineLookup(PetshopAmbient ambient) {
-        this.vaccines = VaccineRepository.BEAN.get()
-                .with(ambient);
+    AuxVaccineLookup(Repos repos) {
+        this.vaccines = repos.vaccines();
     }
 
     /** The pet's vaccines, the most recent first. */

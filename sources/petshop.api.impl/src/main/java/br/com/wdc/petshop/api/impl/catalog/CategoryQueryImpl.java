@@ -9,7 +9,7 @@ import br.com.wdc.petshop.api.catalog.CatalogStructs.CategoryRow;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.Relation;
 import br.com.wdc.petshop.api.catalog.CategoryQuery;
 import br.com.wdc.petshop.api.impl.Codes;
-import br.com.wdc.petshop.api.impl.PetshopAmbients;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.domain.category.Category;
 import br.com.wdc.petshop.domain.category.CategoryAttribute;
 
@@ -19,7 +19,7 @@ public final class CategoryQueryImpl implements ApiImpl<CategoryQuery, List<Cate
     @Override
     public List<CategoryRow> run(CategoryQuery action, ApiContext context) {
         context.requireUser();
-        var categories = AuxCategoryTree.read(PetshopAmbients.of(context));
+        var categories = AuxCategoryTree.read(Repos.of(context));
         var counts = categories.productCounts();
         return categories.all()
                 .stream()

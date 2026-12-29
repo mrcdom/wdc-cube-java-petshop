@@ -12,11 +12,10 @@ import br.com.wdc.petshop.api.cash.CashMovementCreate;
 import br.com.wdc.petshop.api.cash.CashStructs.CashSummary;
 import br.com.wdc.petshop.api.cash.CashStructs;
 import br.com.wdc.petshop.api.impl.Codes;
-import br.com.wdc.petshop.api.impl.PetshopAmbients;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.domain.cashregister.CashMovement;
 import br.com.wdc.petshop.domain.cashregister.CashMovementKind;
 import br.com.wdc.petshop.domain.cashregister.CashRegister;
-import br.com.wdc.petshop.domain.cashregister.CashRegisterRepository;
 
 /** A withdrawal (up to the cash expected) or a top-up of an open register's cash. */
 public final class CashMovementCreateImpl implements ApiImpl<CashMovementCreate, CashSummary> {
@@ -27,8 +26,7 @@ public final class CashMovementCreateImpl implements ApiImpl<CashMovementCreate,
     @Override
     public CashSummary run(CashMovementCreate action, ApiContext context) {
         context.requireRole(CashMovementCreate.ROLES);
-        var registers = CashRegisterRepository.BEAN.get()
-                .with(PetshopAmbients.of(context));
+        var registers = Repos.of(context).cashRegisters();
         var register = new AuxCashLookup(context).find(action.registerId());
         if (register.closing() != null) {
             throw new ApiException(CashStructs.Error.ALREADY_CLOSED);

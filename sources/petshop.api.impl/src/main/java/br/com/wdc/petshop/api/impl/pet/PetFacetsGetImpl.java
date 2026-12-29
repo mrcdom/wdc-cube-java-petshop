@@ -7,7 +7,7 @@ import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Codes;
-import br.com.wdc.petshop.api.impl.PetshopAmbients;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.pet.PetFacetsGet.PetFacets;
 import br.com.wdc.petshop.api.pet.PetFacetsGet.SizeCount;
 import br.com.wdc.petshop.api.pet.PetFacetsGet.SpeciesCount;
@@ -15,10 +15,8 @@ import br.com.wdc.petshop.api.pet.PetFacetsGet;
 import br.com.wdc.petshop.api.pet.PetStructs;
 import br.com.wdc.petshop.domain.AnimalSize;
 import br.com.wdc.petshop.domain.pet.PetCriteria;
-import br.com.wdc.petshop.domain.pet.PetRepository;
 import br.com.wdc.petshop.domain.species.Species;
 import br.com.wdc.petshop.domain.species.SpeciesCriteria;
-import br.com.wdc.petshop.domain.species.SpeciesRepository;
 import br.com.wdc.petshop.i18n.Collation;
 
 /**
@@ -30,15 +28,13 @@ public final class PetFacetsGetImpl implements ApiImpl<PetFacetsGet, PetFacets> 
     @Override
     public PetFacets run(PetFacetsGet action, ApiContext context) {
         context.requireUser();
-        var ambient = PetshopAmbients.of(context);
-        var pets = PetRepository.BEAN.get()
-                .with(ambient);
+        var repos = Repos.of(context);
+        var pets = repos.pets();
         var size = AuxPetFilters.sizeOf(action.animalSize());
         var speciesId = action.speciesId();
         var pv = ProjectionValues.INSTANCE;
         var collator = Collation.of(context.language());
-        var species = SpeciesRepository.BEAN.get()
-                .with(ambient)
+        var species = repos.species()
                 .fetch(new SpeciesCriteria().withProjection(new Species().withId(pv.str)
                         .withName(pv.str)), 0, 100)
                 .stream()

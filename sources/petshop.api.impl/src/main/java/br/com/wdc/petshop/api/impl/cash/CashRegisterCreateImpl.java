@@ -8,11 +8,10 @@ import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.petshop.api.cash.CashRegisterCreate;
 import br.com.wdc.petshop.api.cash.CashStructs;
 import br.com.wdc.petshop.api.cash.CashStructs.CashSummary;
-import br.com.wdc.petshop.api.impl.PetshopAmbients;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.impl.UserUnits;
 import br.com.wdc.petshop.domain.cashregister.CashRegister;
 import br.com.wdc.petshop.domain.cashregister.CashRegisterCriteria;
-import br.com.wdc.petshop.domain.cashregister.CashRegisterRepository;
 import br.com.wdc.petshop.domain.unit.Unit;
 
 /** Opens today's register of one of the caller's units: one a day. */
@@ -30,8 +29,7 @@ public final class CashRegisterCreateImpl implements ApiImpl<CashRegisterCreate,
                 .contains(unitId)) {
             throw new ApiException(CashStructs.Error.UNIT_NOT_YOURS);
         }
-        var registers = CashRegisterRepository.BEAN.get()
-                .with(PetshopAmbients.of(context));
+        var registers = Repos.of(context).cashRegisters();
         var today = context.today();
         if (registers.count(new CashRegisterCriteria().withUnitId(unitId)
                 .withDate(today)) > 0) {

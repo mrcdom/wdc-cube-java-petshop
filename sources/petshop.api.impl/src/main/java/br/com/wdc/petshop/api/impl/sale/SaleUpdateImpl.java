@@ -6,15 +6,13 @@ import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.framework.domain.security.SecurityContext;
-import br.com.wdc.petshop.api.impl.PetshopAmbients;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.impl.stock.AuxStockMovement;
 import br.com.wdc.petshop.api.sale.SaleStructs;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleDetail;
 import br.com.wdc.petshop.api.sale.SaleUpdate;
 import br.com.wdc.petshop.api.user.UserStructs.Profile;
-import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.customer.Customer;
-import br.com.wdc.petshop.domain.customer.CustomerRepository;
 import br.com.wdc.petshop.domain.sale.PaymentMethod;
 import br.com.wdc.petshop.domain.sale.Sale;
 import br.com.wdc.petshop.domain.sale.SaleItem;
@@ -34,9 +32,8 @@ public final class SaleUpdateImpl implements ApiImpl<SaleUpdate, SaleDetail> {
     @Override
     public SaleDetail run(SaleUpdate action, ApiContext context) {
         var user = context.requireRole(SaleUpdate.ROLES);
-        var ambient = PetshopAmbients.of(context);
-        var sales = SaleRepository.BEAN.get()
-                .with(ambient);
+        var repos = Repos.of(context);
+        var sales = repos.sales();
         var sale = new AuxSaleLookup(context).find(action.saleId(), AuxSaleRows.detailProjection(sales));
         var changes = action.changes();
         if (changes == null || changes.status() == null && changes.items() == null && changes.customer() == null) {
@@ -46,16 +43,16 @@ public final class SaleUpdateImpl implements ApiImpl<SaleUpdate, SaleDetail> {
             if (changes.status() != SaleStructs.SaleStatus.CANCELLED) {
                 throw new InvalidRequestException("status: CANCELLED");
             }
-            return cancel(sale, user, sales, context, ambient);
+            return cancel(sale, user, sales, context, repos);
         }
         if (sale.status() != SaleStatus.DRAFT) {
             throw new ApiException(SaleStructs.Error.DRAFT_ONLY);
         }
         var items = changes.items() == null ? sale.items()
-                : new AuxSaleFieldsReader(ambient).itemsOf(changes.items(), sale.items());
+                : new AuxSaleFieldsReader(repos).itemsOf(changes.items(), sale.items());
         var customer = sale.customer();
         if (changes.customer() != null) {
-            var customerId = new AuxSaleFieldsReader(ambient).customerOf(changes.customer()
+            var customerId = new AuxSaleFieldsReader(repos).customerOf(changes.customer()
                     .id());
             customer = customerId == null ? null : new Customer().withId(customerId);
         }
@@ -83,7 +80,7 @@ public final class SaleUpdateImpl implements ApiImpl<SaleUpdate, SaleDetail> {
 
     /** Cancels: a draft discarded; a paid sale refunded, by a manager alone. */
     private static SaleDetail cancel(Sale sale, SecurityContext user, SaleRepository sales, ApiContext context,
-            PetshopAmbient ambient) {
+            Repos repos) {
         if (sale.status() == SaleStatus.CANCELLED) {
             throw new ApiException(SaleStructs.Error.ALREADY_CANCELLED);
         }
@@ -104,8 +101,7 @@ public final class SaleUpdateImpl implements ApiImpl<SaleUpdate, SaleDetail> {
                     .sum();
             if (onAccount > 0 && sale.customer() != null && sale.customer()
                     .id() != null) {
-                var customers = CustomerRepository.BEAN.get()
-                        .with(ambient);
+                var customers = repos.customers();
                 var pv = ProjectionValues.INSTANCE;
                 var balance = new Customer().withId(pv.i64)
                         .withBalance(pv.i32);

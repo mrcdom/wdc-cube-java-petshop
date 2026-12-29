@@ -12,8 +12,8 @@ import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.petshop.api.file.FileStructs;
 import br.com.wdc.petshop.api.file.FileStructs.FileSummary;
 import br.com.wdc.petshop.api.file.FileStructs.NewFile;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.domain.filerecord.FileRecord;
-import br.com.wdc.petshop.domain.filerecord.FileRecordRepository;
 import br.com.wdc.petshop.domain.filerecord.FileStore;
 import br.com.wdc.petshop.domain.filerecord.StoredContent;
 import br.com.wdc.petshop.domain.user.User;
@@ -46,7 +46,8 @@ public final class AuxFileStorage {
                 .userId();
         var now = LocalDateTime.now(context.clock())
                 .truncatedTo(ChronoUnit.SECONDS);
-        var records = FileRecordRepository.BEAN.get();
+        var records = Repos.of(context)
+                .files();
         var store = FileStore.BEAN.get();
         var stored = new ArrayList<FileRecord>();
         for (var file : files) {

@@ -1,9 +1,9 @@
 package br.com.wdc.petshop.api.impl.supplier;
 
 import br.com.wdc.framework.api.ApiException;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.supplier.SupplierStructs;
 import br.com.wdc.petshop.api.supplier.SupplierStructs.SupplierRow;
-import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.supplier.SupplierCriteria;
 import br.com.wdc.petshop.domain.supplier.SupplierRepository;
 
@@ -12,9 +12,8 @@ final class AuxSupplierLookup {
 
     private final SupplierRepository suppliers;
 
-    AuxSupplierLookup(PetshopAmbient ambient) {
-        this.suppliers = SupplierRepository.BEAN.get()
-                .with(ambient);
+    AuxSupplierLookup(Repos repos) {
+        this.suppliers = repos.suppliers();
     }
 
     /** The supplier's key, when there is such a supplier; {@code SUPPLIER_NOT_FOUND} otherwise. */

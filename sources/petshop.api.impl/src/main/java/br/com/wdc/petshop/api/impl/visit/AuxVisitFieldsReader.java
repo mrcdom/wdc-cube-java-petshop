@@ -13,8 +13,8 @@ import java.util.Objects;
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.visit.VisitStructs;
-import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.service.Service;
 import br.com.wdc.petshop.domain.service.ServiceCriteria;
 import br.com.wdc.petshop.domain.service.ServiceRepository;
@@ -27,9 +27,8 @@ final class AuxVisitFieldsReader {
 
     private final ServiceRepository services;
 
-    AuxVisitFieldsReader(PetshopAmbient ambient) {
-        this.services = ServiceRepository.BEAN.get()
-                .with(ambient);
+    AuxVisitFieldsReader(Repos repos) {
+        this.services = repos.services();
     }
 
     /** A day of the request, YYYY-MM-DD; {@code otherwise} when absent. */

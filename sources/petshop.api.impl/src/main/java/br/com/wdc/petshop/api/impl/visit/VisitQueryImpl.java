@@ -5,7 +5,7 @@ import java.util.List;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.petshop.api.impl.Codes;
-import br.com.wdc.petshop.api.impl.PetshopAmbients;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.impl.UserUnits;
 import br.com.wdc.petshop.api.visit.VisitQuery;
 import br.com.wdc.petshop.api.visit.VisitStructs;
@@ -39,7 +39,7 @@ public final class VisitQueryImpl implements ApiImpl<VisitQuery, List<VisitRow>>
             criteria.status()
                     .in(Codes.as(VisitStatus.class, statuses));
         }
-        var rows = new AuxVisitLookup(PetshopAmbients.of(context)).rows(criteria);
+        var rows = new AuxVisitLookup(Repos.of(context)).rows(criteria);
         var category = action.category();
         return category == null ? rows
                 : rows.stream()

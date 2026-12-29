@@ -21,11 +21,10 @@ import br.com.wdc.petshop.api.catalog.ProductImport.ImportProgress;
 import br.com.wdc.petshop.api.catalog.ProductImport.ImportResult;
 import br.com.wdc.petshop.api.impl.Blocks;
 import br.com.wdc.petshop.api.impl.Pace;
-import br.com.wdc.petshop.api.impl.PetshopAmbients;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.impl.catalog.AuxProductFieldsReader.Fields;
 import br.com.wdc.petshop.domain.product.Product;
 import br.com.wdc.petshop.domain.product.ProductCriteria;
-import br.com.wdc.petshop.domain.product.ProductRepository;
 import br.com.wdc.petshop.i18n.ApiErrorKeys;
 import br.com.wdc.petshop.i18n.Message;
 import br.com.wdc.petshop.i18n.PetshopMessages;
@@ -66,12 +65,11 @@ public final class ProductImportImpl implements ApiImpl<ProductImport, ImportRes
                 .map(cell -> cell.toLowerCase(Locale.ROOT))
                 .toList();
         requireColumns(header);
-        var ambient = PetshopAmbients.of(context);
-        var categories = AuxCategoryTree.read(ambient);
-        var reader = new AuxProductFieldsReader(ambient);
-        var registration = new AuxProductRegistration(ambient);
-        var products = ProductRepository.BEAN.get()
-                .with(ambient);
+        var repos = Repos.of(context);
+        var categories = AuxCategoryTree.read(repos);
+        var reader = new AuxProductFieldsReader(repos);
+        var registration = new AuxProductRegistration(repos);
+        var products = repos.products();
         // the products of the SKUs the file names, not the catalog: what is read follows the file
         var bySku = new HashMap<String, Product>();
         Blocks.ofKeys(skusOf(records, header), block -> products.fetch(new ProductCriteria().sku()

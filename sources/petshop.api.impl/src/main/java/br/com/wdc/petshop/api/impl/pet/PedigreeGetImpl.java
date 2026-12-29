@@ -7,7 +7,7 @@ import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
 import br.com.wdc.petshop.api.impl.Codes;
-import br.com.wdc.petshop.api.impl.PetshopAmbients;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.pet.PedigreeGet.Pedigree;
 import br.com.wdc.petshop.api.pet.PedigreeGet.PedigreeChild;
 import br.com.wdc.petshop.api.pet.PedigreeGet.PedigreeNode;
@@ -17,7 +17,6 @@ import br.com.wdc.petshop.domain.breed.Breed;
 import br.com.wdc.petshop.domain.filerecord.FileRecord;
 import br.com.wdc.petshop.domain.pet.Pet;
 import br.com.wdc.petshop.domain.pet.PetCriteria;
-import br.com.wdc.petshop.domain.pet.PetRepository;
 import br.com.wdc.petshop.domain.pet.PetSex;
 import br.com.wdc.petshop.i18n.Collation;
 
@@ -32,10 +31,10 @@ public final class PedigreeGetImpl implements ApiImpl<PedigreeGet, Pedigree> {
 
     @Override
     public Pedigree run(PedigreeGet action, ApiContext context) {
+        var repos = Repos.of(context);
         context.requireUser();
-        var pets = PetRepository.BEAN.get()
-                .with(PetshopAmbients.of(context));
-        var petId = new AuxPetLookup(PetshopAmbients.of(context)).require(action.petId());
+        var pets = repos.pets();
+        var petId = new AuxPetLookup(repos).require(action.petId());
         var pet = pets.fetchById(petId, ancestry(GENERATIONS));
         var collator = Collation.of(context.language());
         var pv = ProjectionValues.INSTANCE;

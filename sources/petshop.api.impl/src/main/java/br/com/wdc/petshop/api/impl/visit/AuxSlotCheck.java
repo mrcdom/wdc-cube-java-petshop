@@ -10,8 +10,8 @@ import java.util.Objects;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.visit.VisitStructs;
-import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.security.Profile;
 import br.com.wdc.petshop.domain.service.Service;
 import br.com.wdc.petshop.domain.service.ServiceCategory;
@@ -37,10 +37,9 @@ public final class AuxSlotCheck {
 
     private final AuxVisitLookup lookup;
 
-    public AuxSlotCheck(PetshopAmbient ambient) {
-        this.visits = VisitRepository.BEAN.get()
-                .with(ambient);
-        this.lookup = new AuxVisitLookup(ambient);
+    public AuxSlotCheck(Repos repos) {
+        this.visits = repos.visits();
+        this.lookup = new AuxVisitLookup(repos);
     }
 
     /** A day's hours: when the unit opens and closes, in minutes from midnight. */

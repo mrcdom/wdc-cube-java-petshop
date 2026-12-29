@@ -2,6 +2,7 @@ package br.com.wdc.petshop.tests;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
@@ -11,6 +12,7 @@ import java.util.List;
 import br.com.wdc.framework.api.ActionRunner;
 import br.com.wdc.framework.api.ApiError;
 import br.com.wdc.framework.api.ApiException;
+import br.com.wdc.framework.commons.locale.ClientLocale;
 import br.com.wdc.petshop.api.report.BasketGet;
 import br.com.wdc.petshop.api.report.DashboardGet;
 import br.com.wdc.petshop.api.report.ReferralsGet;
@@ -71,6 +73,28 @@ public class ReportActionsTest {
     private static void assertFails(ApiError error, Runnable call) {
         var failure = assertThrows(ApiException.class, call::run);
         assertEquals(error.code(), failure.code());
+    }
+
+    @Test
+    public void theDashboardsBanners_inTheRequestsLanguage() {
+        var actions = as("ana");
+        var inEnglish = actions.run(new DashboardGet())
+                .dashboard()
+                .campaigns();
+        assertFalse(inEnglish.isEmpty());
+        this.app.setClientLocale(new ClientLocale("pt-BR", "UTC"));
+        var inPortuguese = actions.run(new DashboardGet())
+                .dashboard()
+                .campaigns();
+        assertEquals(inEnglish.size(), inPortuguese.size());
+        for (var i = 0; i < inEnglish.size(); i++) {
+            assertEquals(inEnglish.get(i)
+                    .id(), inPortuguese.get(i)
+                            .id());
+            assertNotEquals("the title translated", inEnglish.get(i)
+                    .title(), inPortuguese.get(i)
+                            .title());
+        }
     }
 
     @Test

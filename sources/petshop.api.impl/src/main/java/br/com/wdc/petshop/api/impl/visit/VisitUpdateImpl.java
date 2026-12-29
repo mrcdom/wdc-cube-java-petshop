@@ -10,18 +10,16 @@ import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
-import br.com.wdc.petshop.api.impl.PetshopAmbients;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.visit.VisitStructs;
 import br.com.wdc.petshop.api.visit.VisitStructs.VisitChanges;
 import br.com.wdc.petshop.api.visit.VisitStructs.VisitRow;
 import br.com.wdc.petshop.api.visit.VisitUpdate;
-import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.TranslatedText;
 import br.com.wdc.petshop.domain.service.Service;
 import br.com.wdc.petshop.domain.user.User;
 import br.com.wdc.petshop.domain.visit.Visit;
 import br.com.wdc.petshop.domain.visit.VisitEvent;
-import br.com.wdc.petshop.domain.visit.VisitRepository;
 import br.com.wdc.petshop.domain.visit.VisitService;
 import br.com.wdc.petshop.domain.visit.VisitStatus;
 import br.com.wdc.petshop.i18n.Messages;
@@ -41,12 +39,12 @@ public final class VisitUpdateImpl implements ApiImpl<VisitUpdate, VisitRow> {
         if (changes == null) {
             throw new InvalidRequestException("changes: the start, the professional, the services or the notes");
         }
-        var ambient = PetshopAmbients.of(context);
-        var stored = new AuxVisitLookup(ambient).find(action.visitId());
+        var repos = Repos.of(context);
+        var stored = new AuxVisitLookup(repos).find(action.visitId());
         var serviceIds = changes.serviceIds() == null || changes.serviceIds()
                 .isEmpty() ? null : changes.serviceIds();
         var moving = changes.start() != null || changes.professionalId() != null || serviceIds != null;
-        var slot = moving ? moved(stored, changes, serviceIds, ambient)
+        var slot = moving ? moved(stored, changes, serviceIds, repos)
                 : new Slot(stored.start(), stored.end(), stored.professional()
                         .id(), stored.services());
         var start = slot.start();
@@ -63,8 +61,7 @@ public final class VisitUpdateImpl implements ApiImpl<VisitUpdate, VisitRow> {
                     .withUser(new User().withId(user.userId()))
                     .withNoteTexts(movedNote(stored.start(), start)));
         }
-        VisitRepository.BEAN.get()
-                .with(ambient)
+        repos.visits()
                 .update(AuxVisitRows.recordProjection()
                         .withId(stored.id())
                         .withUnit(stored.unit())
@@ -76,7 +73,7 @@ public final class VisitUpdateImpl implements ApiImpl<VisitUpdate, VisitRow> {
                         .withStatus(stored.status())
                         .withNotes(notes)
                         .withEvents(events), stored, AuxVisitRows.recordProjection());
-        return new AuxVisitLookup(ambient).row(stored.id());
+        return new AuxVisitLookup(repos).row(stored.id());
     }
 
     /** Where a visit is: when, with whom, doing what. */
@@ -87,7 +84,7 @@ public final class VisitUpdateImpl implements ApiImpl<VisitUpdate, VisitRow> {
      * The visit moved by the changes: a new start, professional or services, the slot checked free; only a visit not
      * started yet moves.
      */
-    private static Slot moved(Visit stored, VisitChanges changes, List<Long> serviceIds, PetshopAmbient ambient) {
+    private static Slot moved(Visit stored, VisitChanges changes, List<Long> serviceIds, Repos repos) {
         if (stored.status() != VisitStatus.SCHEDULED && stored.status() != VisitStatus.CONFIRMED) {
             throw new ApiException(VisitStructs.Error.MOVE_STATUS);
         }
@@ -101,9 +98,9 @@ public final class VisitUpdateImpl implements ApiImpl<VisitUpdate, VisitRow> {
                         .map(line -> line.service()
                                 .id())
                         .toList();
-        var services = new AuxVisitFieldsReader(ambient).services(ids);
-        var end = new AuxSlotCheck(ambient).checkSlot(stored.unit()
-                .id(), services, new AuxVisitLookup(ambient).professional(professionalId), start, stored.id());
+        var services = new AuxVisitFieldsReader(repos).services(ids);
+        var end = new AuxSlotCheck(repos).checkSlot(stored.unit()
+                .id(), services, new AuxVisitLookup(repos).professional(professionalId), start, stored.id());
         var lines = new ArrayList<VisitService>();
         for (var service : services) {
             lines.add(new VisitService().withService(new Service().withId(service.id())));

@@ -18,13 +18,12 @@ import br.com.wdc.petshop.api.catalog.CatalogStructs.CategoryRow;
 import br.com.wdc.petshop.api.catalog.CategoryQuery;
 import br.com.wdc.petshop.api.catalog.CategoryUpdate;
 import br.com.wdc.petshop.api.impl.Codes;
-import br.com.wdc.petshop.api.impl.PetshopAmbients;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.domain.category.Category;
 import br.com.wdc.petshop.domain.category.CategoryAttribute;
 import br.com.wdc.petshop.domain.category.CategoryCriteria;
 import br.com.wdc.petshop.domain.category.CategoryRelation;
 import br.com.wdc.petshop.domain.category.CategoryRelationKind;
-import br.com.wdc.petshop.domain.category.CategoryRepository;
 
 /**
  * Saves the whole category model, as the TypeScript pet shop does: each category's name (1 to 60, in the request's
@@ -40,21 +39,20 @@ public final class CategoryUpdateImpl implements ApiImpl<CategoryUpdate, List<Ca
     @Override
     public List<CategoryRow> run(CategoryUpdate action, ApiContext context) {
         context.requireRole(CategoryUpdate.ROLES);
-        var ambient = PetshopAmbients.of(context);
+        var repos = Repos.of(context);
         var model = action.model() == null || action.model()
                 .categories() == null ? List.<CategoryFields>of()
                         : action.model()
                                 .categories();
         var byId = check(model);
-        var before = AuxCategoryTree.read(ambient);
+        var before = AuxCategoryTree.read(repos);
         for (var category : before.all()) {
             if (!byId.containsKey(category.id()) && category.productCount() != null && category.productCount() > 0) {
                 throw new ApiException(CatalogStructs.Error.CATEGORY_IN_USE, Map.of("id", String.valueOf(category
                         .id())));
             }
         }
-        var repository = CategoryRepository.BEAN.get()
-                .with(ambient);
+        var repository = repos.categories();
         var depth = new HashMap<Long, Integer>();
         model.forEach(fields -> depth.put(fields.id(), depthOf(fields.id(), byId)));
         // the new ones, parents first, with no relations yet: their targets may be new too
