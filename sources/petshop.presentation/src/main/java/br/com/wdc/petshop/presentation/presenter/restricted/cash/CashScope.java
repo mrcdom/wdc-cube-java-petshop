@@ -1,5 +1,6 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.cash;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
 
@@ -35,11 +36,11 @@ public class CashScope extends Scope {
 
     public static final String CLASS_ID = "7095c21b3c6c";
 
-    /** The day shown, {@code YYYY-MM-DD}. */
-    public final Prop<String> day = prop("");
+    /** The day shown. */
+    public final Prop<LocalDate> day = prop();
 
-    /** Today, {@code YYYY-MM-DD}. */
-    public final Prop<String> today = prop("");
+    /** Today. */
+    public final Prop<LocalDate> today = prop();
 
     public final Prop<Boolean> loading = prop(false);
 
@@ -87,7 +88,7 @@ public class CashScope extends Scope {
     public final Prop<Message> openError = prop();
 
     /** Shows another day's register; today's, for today. */
-    public final EventOf<String> onSelectDate = eventOf(1, FormParam.asString("p.date"));
+    public final EventOf<LocalDate> onSelectDate = eventOf(1, FormParam.asDate("p.date"));
 
     public final Event onToday = event(2);
 

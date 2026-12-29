@@ -16,7 +16,7 @@ import {
 import { cardLabel } from "@root/views/restricted/dashboard/parts"
 import { formatMoney } from "@root/format"
 import { t } from "@root/i18n"
-import { button, childViews, click, draw, recorder } from "./support"
+import { button, childViews, click, day, draw, recorder } from "./support"
 import DashboardSel from "@root/views/restricted/dashboard/dashboard-sel"
 import { DashboardCardKind } from "@root/generated/contract/presenter/restricted/dashboard/DashboardCardKind"
 
@@ -26,7 +26,7 @@ describe("the dashboard", () => {
     const children = childViews()
     const host = draw(() => (
       <DashboardScreen
-        scope={{ date: "2027-01-04", periodPickerViewId: "p-1", cardsViewIds: ["c-1", "c-2"], hidden: [DashboardCardKind.GOALS], isDefault: false }}
+        scope={{ date: day("2027-01-04"), periodPickerViewId: "p-1", cardsViewIds: ["c-1", "c-2"], hidden: [DashboardCardKind.GOALS], isDefault: false }}
         send={send}
         draw={children.draw}
       />
@@ -52,7 +52,7 @@ describe("the dashboard", () => {
           first: true,
           last: false,
           loading: false,
-          today: "2027-01-04",
+          today: day("2027-01-04"),
           total: 3,
           occupancy: 0.5,
           next: [{ id: 7, start: "2027-01-04T10:00", petName: "Rex", customerName: "Maria", serviceNames: ["Banho"], professionalName: "Sandra" }],

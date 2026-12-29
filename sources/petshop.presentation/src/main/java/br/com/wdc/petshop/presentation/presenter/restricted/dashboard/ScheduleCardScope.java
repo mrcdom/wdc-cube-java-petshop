@@ -1,5 +1,6 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.dashboard;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
 
@@ -28,7 +29,7 @@ public class ScheduleCardScope extends Scope {
 
     public final Event onRemove = event(3);
 
-    public final Prop<String> today = prop("");
+    public final Prop<LocalDate> today = prop();
 
     public final Prop<Long> total = prop(0L);
 

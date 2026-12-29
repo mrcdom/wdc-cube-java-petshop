@@ -28,6 +28,7 @@ import {
 import { weekDays } from "@root/dates"
 import Sel from "./schedule-sel"
 import { ScheduleSpan } from "@root/generated/contract/presenter/restricted/schedule/ScheduleSpan"
+import { IsoDate } from "@root/generated/contract/iso"
 
 export type ScheduleEvents = Pick<
   ScheduleEmitter,
@@ -226,8 +227,8 @@ export function ScheduleScreen(props: { scope: ScheduleState; send: ScheduleEven
           <MiniCalendar
             value={shownDate()}
             today={s.today}
-            highlight={(iso) => highlighted().includes(iso)}
-            onPick={(iso) => send.onPickDate(iso)}
+            highlight={(iso) => highlighted().some((day) => day === iso)}
+            onPick={(iso) => send.onPickDate(IsoDate.of(iso))}
           />
           <Show when={s.canFilterProfessional}>
             <Select

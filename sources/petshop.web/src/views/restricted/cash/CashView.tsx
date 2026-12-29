@@ -12,6 +12,7 @@ import { methodLabel } from "../sales/labels"
 import { dayLabel, differenceClass, differenceLabel } from "./labels"
 import Sel from "./cash-sel"
 import { isoOf } from "@root/dates"
+import { IsoDate } from "@root/generated/contract/iso"
 
 export type CashEvents = Pick<
   CashEmitter,
@@ -218,7 +219,7 @@ export function CashScreen(props: { scope: CashState; send: CashEvents }): Eleme
           rowKey={(h) => h.date ?? ""}
           columns={historyColumns()}
           rows={s.history ?? []}
-          onRowClick={(row) => send.onSelectDate(row.date ?? "")}
+          onRowClick={(row) => send.onSelectDate(IsoDate.of(row.date))}
           loading={s.loading}
           empty={t("cash.noHistory")}
         />

@@ -3,6 +3,7 @@ import bridge from "@root/bridge"
 import type { VaccineLine } from "./VaccineLine"
 import type { ScopeError } from "../../../../br/com/wdc/framework/cube/ScopeError"
 import type { Message } from "../../../../br/com/wdc/petshop/i18n/Message"
+import type { IsoDate } from "../../../../iso"
 
 /** The pet record's Vaccines tab: the vaccination card, a draft (rows added, changed in the row editor, deleted) until it is saved whole. */
 export type PetVaccinesTabState = {
@@ -15,9 +16,9 @@ export type PetVaccinesTabState = {
   saveError?: ScopeError
   editing?: string
   editName?: string
-  editDate?: string
+  editDate?: IsoDate
   editBatch?: string
-  editNext?: string
+  editNext?: IsoDate
   editError?: Message
 }
 
@@ -77,7 +78,7 @@ export class PetVaccinesTabEmitter {
     bridge.setField(vsid, "editName", editName)
   }
 
-  readonly editDate = (editDate: string): void => {
+  readonly editDate = (editDate: IsoDate | null): void => {
     const { vsid } = this.view
     bridge.setField(vsid, "editDate", editDate)
   }
@@ -87,7 +88,7 @@ export class PetVaccinesTabEmitter {
     bridge.setField(vsid, "editBatch", editBatch)
   }
 
-  readonly editNext = (editNext: string): void => {
+  readonly editNext = (editNext: IsoDate | null): void => {
     const { vsid } = this.view
     bridge.setField(vsid, "editNext", editNext)
   }

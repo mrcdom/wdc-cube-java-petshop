@@ -21,7 +21,7 @@ import { type PetNotesTabEvents, PetNotesTabScreen, hasText } from "@root/views/
 import { ageLabel, kindLabel } from "@root/views/restricted/pets/labels"
 import { formatAge, formatDate, formatKg } from "@root/format"
 import { t } from "@root/i18n"
-import { button, childViews, click, draw, field, recorder, type } from "./support"
+import { button, childViews, click, day, draw, field, recorder, type } from "./support"
 import GlobalSel from "@root/global-sel"
 import PetRecordSel from "@root/views/restricted/petrecord/pet-record-sel"
 import PetsSel from "@root/views/restricted/pets/pets-sel"
@@ -209,9 +209,9 @@ describe("the record's tabs", () => {
       dirty: true,
       editing: "v1",
       editName: "V10",
-      editDate: "2025-01-10",
+      editDate: day("2025-01-10"),
       editBatch: "L1",
-      editNext: "",
+      editNext: undefined,
       editError: { key: "pets.vaccines.nameRequired" },
     }
     const host = draw(() => <PetVaccinesTabScreen scope={scope} send={send} />)
@@ -242,7 +242,7 @@ describe("the record's tabs", () => {
       ["2025-03-01", 1200],
       ["2025-01-01", undefined],
     ])
-    const scope: PetWeightTabState = { points, newDate: "2025-04-01", newKg: "" }
+    const scope: PetWeightTabState = { points, newDate: day("2025-04-01"), newKg: "" }
     const host = draw(() => <PetWeightTabScreen scope={scope} send={send} />)
     expect(host.textContent).toContain(`${formatKg(31_200)} (${formatKg(1200, true)})`)
     type(field(host, t("pets.weight.kg")), "31.5")

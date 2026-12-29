@@ -8,6 +8,7 @@ import { formatDate, formatKg } from "@root/format"
 import { LANGUAGE, t, tm } from "@root/i18n"
 import Sel from "./pet-record-sel"
 import { dayMonthOf, isoOf } from "@root/dates"
+import { IsoDate } from "@root/generated/contract/iso"
 
 export type PetWeightTabEvents = Pick<PetWeightTabEmitter, "newDate" | "newKg" | "onAdd" | "onRemove">
 
@@ -69,7 +70,7 @@ export function PetWeightTabScreen(props: { scope: PetWeightTabState; send: PetW
             type="button"
             class={Sel.iconBtn}
             aria-label={t("pets.weight.remove", { date: formatDate(p.date) })}
-            onClick={() => send.onRemove(p.date ?? "")}
+            onClick={() => send.onRemove(IsoDate.of(p.date))}
           >
             <Icon name="trash" size={16} />
           </button>
@@ -99,7 +100,7 @@ export function PetWeightTabScreen(props: { scope: PetWeightTabState; send: PetW
             <DateField
               label={t("pets.weight.date")}
               value={s.newDate ?? ""}
-              onChange={(date) => send.newDate(date ? isoOf(date) : "")}
+              onChange={(date) => send.newDate(date ? isoOf(date) : null)}
               error={s.dateError ? tm(s.dateError) : undefined}
             />
             <TextField

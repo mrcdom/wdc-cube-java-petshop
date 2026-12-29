@@ -10,6 +10,7 @@ import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
 import br.com.wdc.petshop.api.file.FileStructs.FileSummary;
 import br.com.wdc.petshop.api.report.DashboardGet.Dashboard;
+import br.com.wdc.petshop.presentation.IsoTimes;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.component.periodpicker.Period;
 import br.com.wdc.petshop.presentation.presenter.restricted.campaigns.editor.CampaignEditorKeys;
@@ -114,7 +115,7 @@ abstract class DashboardCard<S extends Scope> extends ChildPresenter<PetshopAppl
         @Override
         protected void fill(Dashboard data, Period period) {
             var s = this.scope;
-            s.today.set(data.date());
+            s.today.set(IsoTimes.day(data.date()));
             s.total.set(data.visits()
                     .total());
             s.done.set(data.visits()

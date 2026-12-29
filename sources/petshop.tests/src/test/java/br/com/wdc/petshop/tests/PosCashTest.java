@@ -283,8 +283,7 @@ public class PosCashTest {
         assertEquals(Integer.valueOf(3 * 20_000 + 7 * 5), cash.closing.get());
 
         cash.onSelectDate.run(LocalDate.now()
-                .minusDays(1)
-                .toString());
+                .minusDays(1));
         assertEquals("cash?cx-date=" + LocalDate.now()
                 .minusDays(1), address());
         cash.onToday.run();

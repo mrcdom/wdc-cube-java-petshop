@@ -1,10 +1,11 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.schedule;
 
 
+import java.time.LocalDate;
+
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.CubePlace;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServiceCategory;
-import br.com.wdc.petshop.presentation.IsoTimes;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 
@@ -42,13 +43,13 @@ public class ScheduleKeys extends RestrictedKeys {
         super(app, intent, place);
     }
 
-    /** The day shown, YYYY-MM-DD; {@code null}: today. */
-    public String date() {
-        return dayOf(intent().getParameterAsString(P.DATE, null));
+    /** The day shown; {@code null}: today. */
+    public LocalDate date() {
+        return intent().getParameterAsDate(P.DATE, null);
     }
 
-    public ScheduleKeys withDate(String date) {
-        intent().setParameter(P.DATE, dayOf(date));
+    public ScheduleKeys withDate(LocalDate date) {
+        intent().setParameter(P.DATE, date);
         return this;
     }
 
@@ -91,11 +92,5 @@ public class ScheduleKeys extends RestrictedKeys {
     public ScheduleKeys withOwner(SchedulePresenter owner) {
         intent().setAttribute(A.OWNER, owner);
         return this;
-    }
-
-    /** A day, YYYY-MM-DD; {@code null} when it is none. */
-    public static String dayOf(String text) {
-        var day = IsoTimes.day(text);
-        return day == null ? null : day.toString();
     }
 }

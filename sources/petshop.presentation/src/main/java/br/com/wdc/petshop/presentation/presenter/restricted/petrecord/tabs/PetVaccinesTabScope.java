@@ -1,5 +1,6 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.petrecord.tabs;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
 
@@ -44,13 +45,13 @@ public class PetVaccinesTabScope extends Scope {
 
     public final FieldProp<String> editName = field(FormParam.asString("editName"), "");
 
-    /** {@code YYYY-MM-DD}. */
-    public final FieldProp<String> editDate = field(FormParam.asString("editDate"), "");
+    /** The day it was given; none for a text that is no day. */
+    public final FieldProp<LocalDate> editDate = field(FormParam.asDate("editDate"), null);
 
     public final FieldProp<String> editBatch = field(FormParam.asString("editBatch"), "");
 
-    /** {@code YYYY-MM-DD}; empty for none. */
-    public final FieldProp<String> editNext = field(FormParam.asString("editNext"), "");
+    /** The next dose's day; none for none. */
+    public final FieldProp<LocalDate> editNext = field(FormParam.asDate("editNext"), null);
 
     /** What is wrong with the row being edited. */
     public final Prop<Message> editError = prop();

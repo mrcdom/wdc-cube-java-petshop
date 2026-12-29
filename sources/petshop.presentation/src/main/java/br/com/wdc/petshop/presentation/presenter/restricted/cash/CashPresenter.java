@@ -18,7 +18,6 @@ import br.com.wdc.petshop.api.cash.CashStructs.CashSummary;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.i18n.TypedNumbers;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
-import br.com.wdc.petshop.presentation.IsoTimes;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedPresenter;
 import br.com.wdc.petshop.presentation.presenter.restricted.Section;
@@ -70,9 +69,9 @@ public class CashPresenter extends AbstractCubePresenter<PetshopApplication, Cas
         }
         // the clock read on every trip: after midnight, the next one shows the new day
         var today = this.app.today();
-        this.scope.today.set(today.toString());
+        this.scope.today.set(today);
         var date = keys.date();
-        this.scope.day.set((date == null ? today : date).toString());
+        this.scope.day.set(date == null ? today : date);
         keys.showInParent(this.scope);
         if (!deepest) {
             keys.withOwner(this);
@@ -87,8 +86,7 @@ public class CashPresenter extends AbstractCubePresenter<PetshopApplication, Cas
     @Override
     public void publishParameters(CubeIntent intent) {
         var day = this.scope.day.get();
-        new CashKeys(this.app, intent).withDate(day.isEmpty() || day.equals(this.scope.today.get()) ? null
-                : LocalDate.parse(day));
+        new CashKeys(this.app, intent).withDate(day == null || day.equals(this.scope.today.get()) ? null : day);
     }
 
     /** A dialog changed the register (a withdrawal, the closing): it is read again. */
@@ -103,14 +101,12 @@ public class CashPresenter extends AbstractCubePresenter<PetshopApplication, Cas
 
     // :: Events
 
-    private void onSelectDate(String text) {
-        var date = IsoTimes.day(text);
-        var today = IsoTimes.day(this.scope.today.get());
-        if (date == null || date.isAfter(today) || date.toString()
-                .equals(this.scope.day.get())) {
+    private void onSelectDate(LocalDate date) {
+        var today = this.scope.today.get();
+        if (date == null || date.isAfter(today) || date.equals(this.scope.day.get())) {
             return;
         }
-        this.scope.day.set(date.toString());
+        this.scope.day.set(date);
         reload();
     }
 
@@ -159,8 +155,7 @@ public class CashPresenter extends AbstractCubePresenter<PetshopApplication, Cas
     }
 
     private boolean isToday() {
-        return this.scope.day.get()
-                .equals(this.scope.today.get());
+        return java.util.Objects.equals(this.scope.day.get(), this.scope.today.get());
     }
 
     private boolean canOpen() {
@@ -191,7 +186,7 @@ public class CashPresenter extends AbstractCubePresenter<PetshopApplication, Cas
             var history = actions.run(new CashRegisterQuery().withUnitId(unitId))
                     .registers();
             var ofDay = actions.run(new CashRegisterQuery().withUnitId(unitId)
-                    .withDate(day))
+                    .withDate(day.toString()))
                     .registers();
             return new Loaded(signature, ofDay.isEmpty() ? null : ofDay.get(0), history);
         });

@@ -1,12 +1,13 @@
 // The days as the wire writes them (YYYY-MM-DD, a moment's first ten characters) and the local dates a view computes
 // and draws with, in the shell's language.
 import { LANGUAGE } from "@root/i18n"
+import type { IsoDate } from "@root/generated/contract/iso"
 
 const pad = (n: number) => String(n).padStart(2, "0")
 
-/** `YYYY-MM-DD` of a local date. */
-export function isoOf(date: Date): string {
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+/** The day of a local date, as the scopes carry it: always a real one. */
+export function isoOf(date: Date): IsoDate {
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}` as IsoDate
 }
 
 /** The local noon of a `YYYY-MM-DD` (or of a moment's day), far from daylight-saving switches. */
@@ -16,19 +17,19 @@ export function dateOf(iso: string): Date {
 }
 
 /** Today, `YYYY-MM-DD`, by the reader's clock. */
-export function todayIso(now = new Date()): string {
+export function todayIso(now = new Date()): IsoDate {
   return isoOf(now)
 }
 
 /** Days added to a `YYYY-MM-DD`. */
-export function addDays(iso: string, days: number): string {
+export function addDays(iso: string, days: number): IsoDate {
   const date = dateOf(iso)
   date.setDate(date.getDate() + days)
   return isoOf(date)
 }
 
 /** The 7 days of the day's week, from Monday to Sunday. */
-export function weekDays(iso: string): string[] {
+export function weekDays(iso: string): IsoDate[] {
   const weekday = (dateOf(iso).getDay() + 6) % 7
   const monday = addDays(iso, -weekday)
   return Array.from({ length: 7 }, (_, i) => addDays(monday, i))

@@ -7,6 +7,8 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
+import java.time.LocalDate;
+
 import br.com.wdc.framework.cube.ConfirmScope;
 import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import br.com.wdc.petshop.presentation.Appearances.FontFamily;
@@ -108,8 +110,9 @@ public class SettingsTest {
         hours.onSave.run();
         assertTrue(hours.messageIsError.get());
         hours.onSyncEnd.run(6, "18:00");
-        hours.onToggleHoliday.run("2027-03-17");
-        hours.onToggleHoliday.run("bad");
+        hours.onToggleHoliday.run(LocalDate.parse("2027-03-17"));
+        // a text that is no day comes as none
+        hours.onToggleHoliday.run(null);
         hours.onSave.run();
         assertFalse(String.valueOf(hours.message.get()), hours.messageIsError.get());
         assertTrue(hours.holidays.get()

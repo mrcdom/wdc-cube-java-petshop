@@ -119,7 +119,7 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
         this.owner = keys.owner();
         var s = this.scope;
         var today = this.app.today();
-        s.today.set(today.toString());
+        s.today.set(today);
         var customer = keys.customer();
         if (!Objects.equals(customer, s.customer.get())) {
             s.customerName.set("");
@@ -130,22 +130,16 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
         s.customer.set(customer);
         s.pet.set(customer != null ? keys.pet() : null);
         s.services.set(keys.services());
-        var start = keys.start();
-        if (start != null && IsoTimes.moment(start)
-                .toLocalDate()
-                .isBefore(today)) {
-            start = null;
-        }
-        s.start.set(start);
+        var asked = keys.start();
+        var start = asked == null || asked.toLocalDate()
+                .isBefore(today) ? null : asked;
+        s.start.set(IsoTimes.contractMoment(start));
         s.professional.set(start != null ? keys.slotProfessional() : null);
         var chosen = slotOf(s.start.get(), s.professional.get());
         s.professionalName.set(chosen == null ? "" : chosen.professionalName());
         s.end.set(chosen == null ? null : chosen.end());
-        var date = start != null ? IsoTimes.moment(start)
-                .toLocalDate()
-                .toString() : keys.slotDate() != null ? keys.slotDate() : defaultDate();
-        s.date.set(LocalDate.parse(date)
-                .isBefore(today) ? today.toString() : date);
+        var date = start != null ? start.toLocalDate() : keys.slotDate() != null ? keys.slotDate() : defaultDate();
+        s.date.set(date.isBefore(today) ? today : date);
         writeServices();
         writeReach(keys.step());
         this.modalSlot = keys.modalSlot();
@@ -161,7 +155,7 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
                 .withCustomer(s.customer.get())
                 .withPet(s.pet.get())
                 .withServices(s.services.get())
-                .withStart(s.start.get())
+                .withStart(IsoTimes.moment(s.start.get()))
                 .withSlotProfessional(s.professional.get())
                 // the times' day goes only when it is neither the time chosen's nor the schedule's
                 .withSlotDate(s.start.get() == null && !s.date.get()
@@ -178,10 +172,10 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
     }
 
     /** The day the schedule shows, or today. */
-    private String defaultDate() {
+    private LocalDate defaultDate() {
         var today = this.app.today();
         var shown = this.owner == null ? today : this.owner.shownDate();
-        return (shown.isBefore(today) ? today : shown).toString();
+        return shown.isBefore(today) ? today : shown;
     }
 
     // :: Events
@@ -261,14 +255,12 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
         ensureLoaded();
     }
 
-    private void onPickDate(String text) {
+    private void onPickDate(LocalDate date) {
         var s = this.scope;
-        var date = ScheduleKeys.dayOf(text);
         if (date == null || date.equals(s.date.get())) {
             return;
         }
-        if (LocalDate.parse(date)
-                .isBefore(this.app.today())) {
+        if (date.isBefore(this.app.today())) {
             s.slotsNote.set(Messages.scheduleNewPickFuture());
             return;
         }
@@ -343,11 +335,13 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
 
     // :: What is chosen
 
+    /** The free slot of a start (compared as moments) and a professional; {@code null} for none. */
     private FreeSlot slotOf(String start, Long professionalId) {
-        return start == null ? null
+        var moment = IsoTimes.moment(start);
+        return moment == null ? null
                 : this.slots.stream()
-                        .filter(slot -> slot.start()
-                                .equals(start) && Objects.equals(slot.professionalId(), professionalId))
+                        .filter(slot -> moment.equals(IsoTimes.moment(slot.start())) && Objects.equals(slot
+                                .professionalId(), professionalId))
                         .findFirst()
                         .orElse(null);
     }
@@ -520,7 +514,7 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
                 var services = s.services.get();
                 this.slotsLoad.start(() -> new Slots(signature, this.app.actions()
                         .run(new FreeSlotQuery().withUnitId(unitId)
-                                .withDate(date)
+                                .withDate(date.toString())
                                 .withServiceIds(services))
                         .slots()));
             }

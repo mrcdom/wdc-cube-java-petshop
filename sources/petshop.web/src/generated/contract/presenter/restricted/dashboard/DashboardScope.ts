@@ -2,10 +2,11 @@
 import bridge from "@root/bridge"
 import type { DashboardCardKind } from "./DashboardCardKind"
 import type { ScopeError } from "../../../br/com/wdc/framework/cube/ScopeError"
+import type { IsoDate } from "../../../iso"
 
 /** The dashboard (DashboardPresenter): the period picker, the cards stacked, and those that can be added. */
 export type DashboardState = {
-  date?: string
+  date?: IsoDate
   periodPickerViewId?: string
   cardsViewIds?: string[]
   hidden?: DashboardCardKind[]

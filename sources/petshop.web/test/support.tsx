@@ -5,6 +5,7 @@ import axe from "axe-core"
 import { createStore, type Element, flush } from "solid-js"
 import { afterEach, expect } from "vitest"
 import type { Draw } from "@root/views/draw"
+import { IsoDate } from "@root/generated/contract/iso"
 
 let disposers: (() => void)[] = []
 
@@ -128,4 +129,11 @@ export function button(host: ParentNode, text: string): HTMLButtonElement {
   const found = [...host.querySelectorAll("button")].find((candidate) => candidate.textContent?.trim() === text)
   if (!found) throw new Error(`no button "${text}" in: ${[...host.querySelectorAll("button")].map((b) => b.textContent).join(" | ")}`)
   return found
+}
+
+/** A day of a literal state, as the scopes carry it. */
+export function day(text: string): IsoDate {
+  const iso = IsoDate.of(text)
+  if (!iso) throw new Error(`no day: ${text}`)
+  return iso
 }

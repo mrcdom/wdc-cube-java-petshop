@@ -6,6 +6,7 @@ import type { AnimalSize } from "../../../../br/com/wdc/petshop/api/pet/AnimalSi
 import type { Sex } from "../../../../br/com/wdc/petshop/api/pet/Sex"
 import type { Message } from "../../../../br/com/wdc/petshop/i18n/Message"
 import type { ScopeError } from "../../../../br/com/wdc/framework/cube/ScopeError"
+import type { IsoDate } from "../../../../iso"
 
 /** The pet record's Data tab: the registration of a new pet, or the pet's, changed in place. Each field comes back as it is typed (a live form field, framework ADR 0126), which marks the draft changed. */
 export type PetDataTabState = {
@@ -20,7 +21,7 @@ export type PetDataTabState = {
   size?: AnimalSize
   sex?: Sex
   coat?: string
-  birth?: string
+  birth?: IsoDate
   neutered?: boolean
   allergies?: string
   customerName?: string
@@ -78,7 +79,7 @@ export class PetDataTabEmitter {
     bridge.submitSilent(vsid, 6)
   }
 
-  readonly birth = (birth: string): void => {
+  readonly birth = (birth: IsoDate | null): void => {
     const { vsid } = this.view
     bridge.setField(vsid, "birth", birth)
     bridge.submitSilent(vsid, 7)

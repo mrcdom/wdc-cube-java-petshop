@@ -3,6 +3,7 @@ import bridge from "@root/bridge"
 import type { ScopeError } from "../../../br/com/wdc/framework/cube/ScopeError"
 import type { Message } from "../../../br/com/wdc/petshop/i18n/Message"
 import type { DayRow } from "./DayRow"
+import type { IsoDate } from "../../../iso"
 
 /** The store's hours and holidays (HoursSectionPresenter): a row per weekday, and the days it is closed. */
 export type HoursSectionState = {
@@ -51,7 +52,7 @@ export class HoursSectionEmitter {
     bridge.submit(vsid, 4)
   }
 
-  readonly onToggleHoliday = (day: string): void => {
+  readonly onToggleHoliday = (day: IsoDate | null): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.day", day)
     bridge.submit(vsid, 5)

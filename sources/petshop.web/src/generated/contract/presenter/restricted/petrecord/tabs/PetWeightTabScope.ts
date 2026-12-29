@@ -3,12 +3,13 @@ import bridge from "@root/bridge"
 import type { WeightPoint } from "./WeightPoint"
 import type { Message } from "../../../../br/com/wdc/petshop/i18n/Message"
 import type { ScopeError } from "../../../../br/com/wdc/framework/cube/ScopeError"
+import type { IsoDate } from "../../../../iso"
 
 /** The pet record's Weight tab: the weighings (the view draws their curve) and a new one. */
 export type PetWeightTabState = {
   points?: WeightPoint[]
   readOnly?: boolean
-  newDate?: string
+  newDate?: IsoDate
   newKg?: string
   kgError?: Message
   dateError?: Message
@@ -25,7 +26,7 @@ export class PetWeightTabEmitter {
   /** @param view the view whose scope the events go to; its vsid is read at each send */
   constructor(private readonly view: { readonly vsid: string }) {}
 
-  readonly newDate = (newDate: string): void => {
+  readonly newDate = (newDate: IsoDate | null): void => {
     const { vsid } = this.view
     bridge.setField(vsid, "newDate", newDate)
     bridge.submitSilent(vsid, 1)
@@ -42,7 +43,7 @@ export class PetWeightTabEmitter {
     bridge.submit(vsid, 3)
   }
 
-  readonly onRemove = (date: string): void => {
+  readonly onRemove = (date: IsoDate | null): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.date", date)
     bridge.submit(vsid, 4)

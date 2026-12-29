@@ -1,7 +1,7 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.schedule.newvisit;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -100,21 +100,12 @@ public class ScheduleNewKeys extends ScheduleKeys {
         return this;
     }
 
-    /** The time chosen, YYYY-MM-DDTHH:MM; {@code null}: none. */
-    public String start() {
-        var text = intent().getParameterAsString(P.START, null);
-        if (text == null) {
-            return null;
-        }
-        try {
-            return LocalDateTime.parse(text)
-                    .toString();
-        } catch (DateTimeParseException wrong) {
-            return null;
-        }
+    /** The time chosen; {@code null}: none. */
+    public LocalDateTime start() {
+        return intent().getParameterAsDateTime(P.START, null);
     }
 
-    public ScheduleNewKeys withStart(String start) {
+    public ScheduleNewKeys withStart(LocalDateTime start) {
         intent().setParameter(P.START, start);
         return this;
     }
@@ -130,12 +121,12 @@ public class ScheduleNewKeys extends ScheduleKeys {
     }
 
     /** The day of the times, before one is chosen; {@code null}: the schedule's. */
-    public String slotDate() {
-        return dayOf(intent().getParameterAsString(P.DATE, null));
+    public LocalDate slotDate() {
+        return intent().getParameterAsDate(P.DATE, null);
     }
 
-    public ScheduleNewKeys withSlotDate(String date) {
-        intent().setParameter(P.DATE, dayOf(date));
+    public ScheduleNewKeys withSlotDate(LocalDate date) {
+        intent().setParameter(P.DATE, date);
         return this;
     }
 

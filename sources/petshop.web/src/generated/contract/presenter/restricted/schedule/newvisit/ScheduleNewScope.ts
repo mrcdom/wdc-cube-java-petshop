@@ -6,6 +6,7 @@ import type { Profile } from "../../../../br/com/wdc/petshop/api/user/Profile"
 import type { ProfessionalChoice } from "./ProfessionalChoice"
 import type { SlotGroup } from "./SlotGroup"
 import type { Message } from "../../../../br/com/wdc/petshop/i18n/Message"
+import type { IsoDate } from "../../../../iso"
 
 /** A new booking (ScheduleNewPresenter): the wizard in five steps, the customer (the picker), the pet, the services, a free time and the confirmation. The view words the dates, the sizes, the prices and the teams. */
 export type ScheduleNewState = {
@@ -21,8 +22,8 @@ export type ScheduleNewState = {
   serviceChoices?: ServiceChoice[]
   services?: number[]
   mixedTeams?: Profile[]
-  date?: string
-  today?: string
+  date?: IsoDate
+  today?: IsoDate
   professionalChoices?: ProfessionalChoice[]
   professionalFilter?: number
   fromTime?: string
@@ -70,7 +71,7 @@ export class ScheduleNewEmitter {
     bridge.submit(vsid, 4)
   }
 
-  readonly onPickDate = (date: string): void => {
+  readonly onPickDate = (date: IsoDate | null): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.date", date)
     bridge.submit(vsid, 5)

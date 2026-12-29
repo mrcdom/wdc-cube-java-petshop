@@ -3183,11 +3183,6 @@ public final class Messages {
         return Message.of(PetshopMessages.PETS_DATA_BIRTH_FUTURE);
     }
 
-    /** The birth is not a valid date. */
-    public static Message petsDataBirthInvalid() {
-        return Message.of(PetshopMessages.PETS_DATA_BIRTH_INVALID);
-    }
-
     /** Breed */
     public static Message petsDataBreed() {
         return Message.of(PetshopMessages.PETS_DATA_BREED);

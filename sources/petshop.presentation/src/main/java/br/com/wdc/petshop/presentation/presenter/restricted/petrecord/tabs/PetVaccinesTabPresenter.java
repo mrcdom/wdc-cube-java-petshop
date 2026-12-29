@@ -83,8 +83,7 @@ public class PetVaccinesTabPresenter
 
     private void onAdd() {
         if (!Boolean.TRUE.equals(this.scope.readOnly.get())) {
-            edit(NEW_ROW, "", this.app.today()
-                    .toString(), "", "");
+            edit(NEW_ROW, "", this.app.today(), "", null);
         }
     }
 
@@ -96,10 +95,10 @@ public class PetVaccinesTabPresenter
                 .stream()
                 .filter(row -> row.key.equals(key))
                 .findFirst()
-                .ifPresent(row -> edit(row.key, row.name, row.date, row.batch, row.next == null ? "" : row.next));
+                .ifPresent(row -> edit(row.key, row.name, IsoTimes.day(row.date), row.batch, IsoTimes.day(row.next)));
     }
 
-    private void edit(String key, String name, String date, String batch, String next) {
+    private void edit(String key, String name, LocalDate date, String batch, LocalDate next) {
         var s = this.scope;
         s.editing.set(key);
         s.editName.set(name);
@@ -118,13 +117,11 @@ public class PetVaccinesTabPresenter
         }
         // the row's fields come with this event, as typed
         var name = trimmed(s.editName.get());
-        var date = IsoTimes.day(trimmed(s.editDate.get()));
-        var nextTyped = trimmed(s.editNext.get());
-        var next = nextTyped.isEmpty() ? null : IsoTimes.day(nextTyped);
+        var date = s.editDate.get();
+        var next = s.editNext.get();
         Message wrong = name.isEmpty() ? Messages.petsVaccinesNameRequired()
                 : date == null ? Messages.petsVaccinesDateRequired()
-                        : !nextTyped.isEmpty() && (next == null || next.isBefore(date)) ? Messages.petsVaccinesNextBefore()
-                                : null;
+                        : next != null && next.isBefore(date) ? Messages.petsVaccinesNextBefore() : null;
         if (wrong != null) {
             s.editError.set(wrong);
             return;

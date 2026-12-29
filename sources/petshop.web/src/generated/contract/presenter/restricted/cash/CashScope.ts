@@ -6,11 +6,12 @@ import type { MethodLine } from "./MethodLine"
 import type { MovementLine } from "./MovementLine"
 import type { HistoryLine } from "./HistoryLine"
 import type { Message } from "../../../br/com/wdc/petshop/i18n/Message"
+import type { IsoDate } from "../../../iso"
 
 /** The cash register of the unit being worked in (CashPresenter): the day's (open it, move its cash, close it) and the history of the last 30 days. The view words and formats what it draws. */
 export type CashState = {
-  day?: string
-  today?: string
+  day?: IsoDate
+  today?: IsoDate
   loading?: boolean
   error?: ScopeError
   status?: RegisterStatus
@@ -39,7 +40,7 @@ export class CashEmitter {
   /** @param view the view whose scope the events go to; its vsid is read at each send */
   constructor(private readonly view: { readonly vsid: string }) {}
 
-  readonly onSelectDate = (date: string): void => {
+  readonly onSelectDate = (date: IsoDate | null): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.date", date)
     bridge.submit(vsid, 1)

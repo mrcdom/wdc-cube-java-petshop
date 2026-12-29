@@ -650,7 +650,6 @@ export type MessageKey =
   | "pets.data.allergies"
   | "pets.data.birth"
   | "pets.data.birthFuture"
-  | "pets.data.birthInvalid"
   | "pets.data.breed"
   | "pets.data.breedLoading"
   | "pets.data.choose"
@@ -2360,7 +2359,6 @@ const TEXTS: Partial<Record<Language, Record<string, string>>> = {
     "pets.data.allergies": "Allergies and care ({count}/{max})",
     "pets.data.birth": "Birth",
     "pets.data.birthFuture": "The birth date cannot be in the future.",
-    "pets.data.birthInvalid": "The birth is not a valid date.",
     "pets.data.breed": "Breed",
     "pets.data.breedLoading": "Breed (loading…)",
     "pets.data.choose": "Choose",

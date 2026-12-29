@@ -102,7 +102,7 @@ export function PetVaccinesTabScreen(props: { scope: PetVaccinesTabState; send: 
             class={Sel.formSpan3}
             label={t("pets.vaccines.columns.date")}
             value={s.editDate ?? ""}
-            onChange={(date) => send.editDate(date ? isoOf(date) : "")}
+            onChange={(date) => send.editDate(date ? isoOf(date) : null)}
           />
           <TextField
             class={Sel.formSpan2}
@@ -114,7 +114,7 @@ export function PetVaccinesTabScreen(props: { scope: PetVaccinesTabState; send: 
             class={Sel.formSpan3}
             label={t("pets.vaccines.columns.next")}
             value={s.editNext ?? ""}
-            onChange={(date) => send.editNext(date ? isoOf(date) : "")}
+            onChange={(date) => send.editNext(date ? isoOf(date) : null)}
           />
           <Show when={s.editError}>
             <span class={[Sel.fieldError, Sel.formSpan12]} role="alert">

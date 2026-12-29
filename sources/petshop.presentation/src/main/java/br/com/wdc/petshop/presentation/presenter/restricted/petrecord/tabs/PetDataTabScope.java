@@ -1,5 +1,6 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.petrecord.tabs;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
 
@@ -53,7 +54,7 @@ public class PetDataTabScope extends Scope {
     public final FieldProp<String> coat = liveField(6, FormParam.asString("coat"), "");
 
     /** {@code YYYY-MM-DD}; empty when unknown. */
-    public final FieldProp<String> birth = liveField(7, FormParam.asString("birth"), "");
+    public final FieldProp<LocalDate> birth = liveField(7, FormParam.asDate("birth"), null);
 
     public final FieldProp<Boolean> neutered = liveField(8, FormParam.of("neutered",
             value -> Boolean.TRUE.equals(value) || "true".equals(String.valueOf(value))), false);

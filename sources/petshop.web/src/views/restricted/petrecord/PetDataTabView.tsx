@@ -110,7 +110,7 @@ export function PetDataTabScreen(props: { scope: PetDataTabState; send: PetDataT
             class={Sel.formSpan4}
             label={t("pets.data.birth")}
             value={s.birth ?? ""}
-            onChange={(date) => send.birth(date ? isoOf(date) : "")}
+            onChange={(date) => send.birth(date ? isoOf(date) : null)}
             error={error(s.birthError)}
             readOnly={s.readOnly}
           />

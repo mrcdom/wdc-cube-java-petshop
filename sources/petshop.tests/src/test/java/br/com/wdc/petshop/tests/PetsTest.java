@@ -7,6 +7,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import br.com.wdc.framework.cube.UndoProbe;
@@ -197,10 +198,10 @@ public class PetsTest {
         assertEquals("Pipoca Doce", record.header.get().name);
         assertEquals(AnimalSize.S, record.header.get().size);
 
-        data.birth.input("2999-01-01");
+        data.birth.input(LocalDate.parse("2999-01-01"));
         assertNotNull(data.birthError.get());
         data.onCancel.run();
-        assertEquals("", data.birth.get());
+        assertNull(data.birth.get());
     }
 
     @Test
@@ -219,11 +220,11 @@ public class PetsTest {
         vaccines.onApply.run();
         assertNotNull("no name", vaccines.editError.get());
         vaccines.editName.input("V10");
-        vaccines.editDate.input("2025-01-10");
-        vaccines.editNext.input("2025-01-01");
+        vaccines.editDate.input(LocalDate.parse("2025-01-10"));
+        vaccines.editNext.input(LocalDate.parse("2025-01-01"));
         vaccines.onApply.run();
         assertNotNull("the next dose before", vaccines.editError.get());
-        vaccines.editNext.input("2999-01-10");
+        vaccines.editNext.input(LocalDate.parse("2999-01-10"));
         vaccines.onApply.run();
         assertNull(vaccines.editing.get());
         assertEquals(1, vaccines.rows.get()
@@ -258,7 +259,7 @@ public class PetsTest {
         weight.newKg.input("abc");
         assertNotNull(weight.kgError.get());
         weight.newKg.input("12.5");
-        weight.newDate.input("2025-02-01");
+        weight.newDate.input(LocalDate.parse("2025-02-01"));
         weight.onAdd.run();
         assertEquals(0, weight.error.code());
         assertEquals(before + 1, weight.points.get()
@@ -266,7 +267,7 @@ public class PetsTest {
         assertTrue(weight.points.get()
                 .stream()
                 .anyMatch(point -> point.grams == 12_500 && point.date.equals("2025-02-01")));
-        weight.onRemove.run("2025-02-01");
+        weight.onRemove.run(LocalDate.parse("2025-02-01"));
         assertEquals(before, weight.points.get()
                 .size());
     }

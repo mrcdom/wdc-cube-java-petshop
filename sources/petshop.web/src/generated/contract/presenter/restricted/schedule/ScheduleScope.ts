@@ -9,6 +9,7 @@ import type { Card } from "./Card"
 import type { ProfessionalOption } from "./ProfessionalOption"
 import type { KindOption } from "./KindOption"
 import type { VisitStatus } from "../../../br/com/wdc/petshop/api/visit/VisitStatus"
+import type { IsoDate } from "../../../iso"
 
 /** The schedule (SchedulePresenter): a day, a column per professional, or a week, a column per day; the visits as cards placed by their times, the boarding of the day apart, the reminders of the visits of today and tomorrow not confirmed. The view words the dates, the statuses, the kinds and the profiles. */
 export type ScheduleState = {
@@ -16,8 +17,8 @@ export type ScheduleState = {
   error?: ScopeError
   noticeTitle?: Message
   notice?: Message
-  today?: string
-  date?: string
+  today?: IsoDate
+  date?: IsoDate
   view?: ScheduleSpan
   professional?: number
   kind?: ServiceCategory
@@ -44,7 +45,7 @@ export class ScheduleEmitter {
   /** @param view the view whose scope the events go to; its vsid is read at each send */
   constructor(private readonly view: { readonly vsid: string }) {}
 
-  readonly onPickDate = (date: string): void => {
+  readonly onPickDate = (date: IsoDate | null): void => {
     const { vsid } = this.view
     bridge.setFormField(vsid, "p.date", date)
     bridge.submit(vsid, 1)

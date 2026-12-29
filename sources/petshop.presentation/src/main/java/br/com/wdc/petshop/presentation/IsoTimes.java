@@ -4,17 +4,22 @@ import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.regex.Pattern;
 
 /**
- * The days, moments and times as the actions' contract and the address write them, in ISO ({@code 2026-12-29},
+ * The days, moments and times as the actions' contract writes them, in ISO ({@code 2026-12-29},
  * {@code 2026-12-29T09:30}, {@code 09:30}), read into the JDK's types: a presenter compares and computes over these,
- * never over the texts; and a time as a person types it.
+ * never over the texts; and a time as a person types it. The address, the form data and the scopes carry the types
+ * themselves (framework ADR 0131).
  */
 public final class IsoTimes {
 
     /** A time typed: {@code 09:30}, {@code 9:30}, {@code 0930}, {@code 930}. */
     private static final Pattern TYPED_TIME = Pattern.compile("(\\d{1,2}):?(\\d{2})");
+
+    /** A moment of the actions' contract: to the minute. */
+    private static final DateTimeFormatter CONTRACT_MOMENT = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
 
     private IsoTimes() {
     }
@@ -53,6 +58,11 @@ public final class IsoTimes {
         } catch (DateTimeException wrong) {
             return null;
         }
+    }
+
+    /** A moment as the actions' contract writes it, to the minute: {@code 2026-12-29T09:30}. */
+    public static String contractMoment(LocalDateTime moment) {
+        return moment == null ? null : moment.format(CONTRACT_MOMENT);
     }
 
     /** The minutes from midnight of a time. */

@@ -1,5 +1,6 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.settings;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.TreeSet;
@@ -14,7 +15,6 @@ import br.com.wdc.petshop.api.unit.UnitStructs.UnitFields;
 import br.com.wdc.petshop.api.unit.UnitUpdate;
 import br.com.wdc.petshop.i18n.Message;
 import br.com.wdc.petshop.i18n.Messages;
-import br.com.wdc.petshop.presentation.IsoTimes;
 import br.com.wdc.petshop.presentation.presenter.restricted.settings.HoursSectionScope.DayRow;
 
 /**
@@ -96,9 +96,7 @@ final class HoursSectionPresenter extends SettingsSectionPresenter<HoursSectionS
         }
     }
 
-    private void onToggleHoliday(String text) {
-        // a real day, never 2026-13-45
-        var day = IsoTimes.day(text);
+    private void onToggleHoliday(LocalDate day) {
         if (day == null) {
             return;
         }

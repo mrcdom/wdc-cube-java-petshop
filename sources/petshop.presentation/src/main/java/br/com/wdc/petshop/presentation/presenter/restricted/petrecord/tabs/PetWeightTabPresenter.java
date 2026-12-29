@@ -2,6 +2,7 @@ package br.com.wdc.petshop.presentation.presenter.restricted.petrecord.tabs;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -37,8 +38,7 @@ public class PetWeightTabPresenter extends ChildPresenter<PetshopApplication, Pe
         super(owner, new PetWeightTabScope());
         var s = this.scope;
         s.readOnly.set(!PetStructs.WRITERS.contains(owner.profile()));
-        s.newDate.set(this.app.today()
-                .toString());
+        s.newDate.set(this.app.today());
         s.newDate.onInput(this::onNewDate);
         s.newKg.onInput(this::onNewKg);
         s.onAdd.bind(this::onAdd);
@@ -60,8 +60,7 @@ public class PetWeightTabPresenter extends ChildPresenter<PetshopApplication, Pe
                 .toList());
     }
 
-    private void onNewDate(String text) {
-        this.scope.newDate.set(text == null ? "" : text.trim());
+    private void onNewDate(LocalDate date) {
         mark();
     }
 
@@ -77,7 +76,7 @@ public class PetWeightTabPresenter extends ChildPresenter<PetshopApplication, Pe
         this.submitted = true;
         mark();
         var grams = gramsOf(s.newKg.get());
-        var date = IsoTimes.day(s.newDate.get());
+        var date = s.newDate.get();
         if (this.pet == null || Boolean.TRUE.equals(s.readOnly.get()) || grams == null || date == null) {
             return;
         }
@@ -85,8 +84,7 @@ public class PetWeightTabPresenter extends ChildPresenter<PetshopApplication, Pe
         var weights = new ArrayList<Weighing>();
         this.pet.weights()
                 .stream()
-                .filter(weighing -> !weighing.date()
-                        .equals(day))
+                .filter(weighing -> !date.equals(IsoTimes.day(weighing.date())))
                 .forEach(weights::add);
         weights.add(new Weighing(day, grams));
         if (save(weights)) {
@@ -96,14 +94,13 @@ public class PetWeightTabPresenter extends ChildPresenter<PetshopApplication, Pe
         }
     }
 
-    private void onRemove(String date) {
+    private void onRemove(LocalDate date) {
         if (this.pet == null || Boolean.TRUE.equals(this.scope.readOnly.get()) || date == null) {
             return;
         }
         save(this.pet.weights()
                 .stream()
-                .filter(weighing -> !weighing.date()
-                        .equals(date))
+                .filter(weighing -> !date.equals(IsoTimes.day(weighing.date())))
                 .toList());
     }
 
@@ -139,7 +136,7 @@ public class PetWeightTabPresenter extends ChildPresenter<PetshopApplication, Pe
                 .trim();
         s.kgError.set(kg.isEmpty() ? (this.submitted ? Messages.petsWeightKgRequired() : null)
                 : gramsOf(kg) == null ? Messages.petsWeightKgInvalid() : null);
-        s.dateError.set(this.submitted && IsoTimes.day(s.newDate.get()) == null ? Messages.petsWeightDateRequired() : null);
+        s.dateError.set(this.submitted && s.newDate.get() == null ? Messages.petsWeightDateRequired() : null);
     }
 
     /**

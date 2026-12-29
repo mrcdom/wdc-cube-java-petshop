@@ -1,5 +1,6 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.settings;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
 
@@ -49,8 +50,8 @@ public class HoursSectionScope extends Scope {
     public final EventOf2<Integer, String> onSyncEnd = eventOf2(4, FormParam.asInt("p.weekday"), FormParam.asString(
             "p.time"));
 
-    /** A day marked as a holiday, or no longer (YYYY-MM-DD). */
-    public final EventOf<String> onToggleHoliday = eventOf(5, FormParam.asString("p.day"));
+    /** A day marked as a holiday, or no longer; none for a text that is no day (never 2026-13-45). */
+    public final EventOf<LocalDate> onToggleHoliday = eventOf(5, FormParam.asDate("p.day"));
 
     public final Event onSave = event(6);
 

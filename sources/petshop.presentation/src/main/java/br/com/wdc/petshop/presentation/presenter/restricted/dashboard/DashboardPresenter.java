@@ -14,6 +14,7 @@ import br.com.wdc.petshop.api.report.DashboardGet;
 import br.com.wdc.petshop.api.report.DashboardGet.Dashboard;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
+import br.com.wdc.petshop.presentation.IsoTimes;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.component.periodpicker.Period;
 import br.com.wdc.petshop.presentation.component.periodpicker.PeriodPickerPresenter;
@@ -195,8 +196,8 @@ public class DashboardPresenter extends AbstractCubePresenter<PetshopApplication
         var s = this.scope;
         s.loading.set(false);
         s.error.clear();
-        s.date.set(loaded.data()
-                .date());
+        s.date.set(IsoTimes.day(loaded.data()
+                .date()));
         this.stack.forEach(card -> card.show(loaded.data(), this.period));
     }
 

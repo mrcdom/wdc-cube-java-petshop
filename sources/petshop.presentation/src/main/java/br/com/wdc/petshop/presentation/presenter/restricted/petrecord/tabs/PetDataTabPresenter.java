@@ -1,5 +1,6 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.petrecord.tabs;
 
+import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -130,7 +131,7 @@ public class PetDataTabPresenter extends ChildPresenter<PetshopApplication, PetR
         s.size.set(pet.size());
         s.sex.set(pet.sex());
         s.coat.set(pet.coat());
-        s.birth.set(pet.birth() == null ? "" : pet.birth());
+        s.birth.set(IsoTimes.day(pet.birth()));
         s.neutered.set(Boolean.TRUE.equals(pet.neutered()));
         s.allergies.set(pet.allergies());
         s.dirty.set(false);
@@ -183,8 +184,7 @@ public class PetDataTabPresenter extends ChildPresenter<PetshopApplication, PetR
         typed(this.scope.coat, TypedText.cut(typed, MAX_COAT));
     }
 
-    private void onBirth(String typed) {
-        this.scope.birth.set(typed == null ? "" : typed.trim());
+    private void onBirth(LocalDate birth) {
         edited();
     }
 
@@ -275,8 +275,9 @@ public class PetDataTabPresenter extends ChildPresenter<PetshopApplication, PetR
         return new PetFields(this.customerId, s.name.get()
                 .trim(), s.speciesId.get(), s.breedId.get(), s.size.get(), s.sex.get(), s.coat.get()
                         .trim(),
-                s.birth.get()
-                        .isEmpty() ? null : s.birth.get(),
+                s.birth.get() == null ? null
+                        : s.birth.get()
+                                .toString(),
                 s.neutered.get(), s.allergies.get()
                         .trim(),
                 weights, photos, mainPhotoId, fatherId, motherId);
@@ -298,17 +299,10 @@ public class PetDataTabPresenter extends ChildPresenter<PetshopApplication, PetR
         s.birthError.set(birthError());
     }
 
-    /** A birth that is no day, or in the future. */
+    /** A birth in the future. */
     private Message birthError() {
         var birth = this.scope.birth.get();
-        if (birth.isEmpty()) {
-            return null;
-        }
-        var day = IsoTimes.day(birth);
-        if (day == null) {
-            return Messages.petsDataBirthInvalid();
-        }
-        return day.isAfter(this.app.today()) ? Messages.petsDataBirthFuture() : null;
+        return birth != null && birth.isAfter(this.app.today()) ? Messages.petsDataBirthFuture() : null;
     }
 
     // :: The breeds
@@ -341,7 +335,7 @@ public class PetDataTabPresenter extends ChildPresenter<PetshopApplication, PetR
         s.size.set(AnimalSize.M);
         s.sex.set(Sex.M);
         s.coat.set("");
-        s.birth.set("");
+        s.birth.set(null);
         s.neutered.set(false);
         s.allergies.set("");
         s.dirty.set(false);

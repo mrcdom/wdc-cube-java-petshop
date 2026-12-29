@@ -1,5 +1,6 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.dashboard;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import br.com.wdc.framework.cube.ErrorProp;
@@ -16,8 +17,8 @@ public class DashboardScope extends Scope {
 
     public static final String CLASS_ID = "5b3da181eb01";
 
-    /** Today, YYYY-MM-DD, once the figures came. */
-    public final Prop<String> date = prop("");
+    /** Today, once the figures came. */
+    public final Prop<LocalDate> date = prop();
 
     public final Prop<Scope> periodPicker = prop();
 

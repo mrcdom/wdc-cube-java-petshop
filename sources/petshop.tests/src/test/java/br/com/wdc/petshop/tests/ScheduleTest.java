@@ -72,8 +72,7 @@ public class ScheduleTest {
         this.app.flip("schedule");
         assertSame(ScheduleKeys.PLACE, this.app.lastPlace());
         var s = schedule();
-        assertEquals(LocalDate.now()
-                .toString(), s.today.get());
+        assertEquals(LocalDate.now(), s.today.get());
         assertTrue(s.canCreate.get());
         assertTrue(s.canFilterProfessional.get());
         assertFalse(s.professionals.get()
@@ -177,7 +176,7 @@ public class ScheduleTest {
         assertNotNull(wizard);
         assertEquals(1, wizard.step.get()
                 .intValue());
-        assertEquals(day.toString(), wizard.date.get());
+        assertEquals(day, wizard.date.get());
 
         // the customer, then a pet of theirs
         var picker = (CustomerPickerScope) wizard.customerPicker.get();

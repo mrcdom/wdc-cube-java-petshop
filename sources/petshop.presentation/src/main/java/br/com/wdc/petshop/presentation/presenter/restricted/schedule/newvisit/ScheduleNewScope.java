@@ -1,5 +1,6 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.schedule.newvisit;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
 
@@ -51,10 +52,10 @@ public class ScheduleNewScope extends Scope {
     /** The teams of the services chosen, when more than one: they do not fit one booking. */
     public final Prop<List<Profile>> mixedTeams = prop(List.of());
 
-    /** The day of the times, YYYY-MM-DD, and today (the earliest). */
-    public final Prop<String> date = prop("");
+    /** The day of the times, and today (the earliest). */
+    public final Prop<LocalDate> date = prop();
 
-    public final Prop<String> today = prop("");
+    public final Prop<LocalDate> today = prop();
 
     public final Prop<List<ProfessionalChoice>> professionalChoices = prop(List.of());
 
@@ -71,7 +72,7 @@ public class ScheduleNewScope extends Scope {
     /** Under the times: none free, none with the filters, a day past, or why they did not come. */
     public final Prop<Message> slotsNote = prop();
 
-    /** The time chosen, YYYY-MM-DDTHH:MM, its end and its professional. */
+    /** The time chosen, its end (a free slot's, as the actions' contract writes them) and its professional. */
     public final Prop<String> start = prop();
 
     public final Prop<String> end = prop();
@@ -98,8 +99,8 @@ public class ScheduleNewScope extends Scope {
     /** A service in, or out. */
     public final EventOf<Long> onToggleService = eventOf(4, FormParam.asLong("p.serviceId"));
 
-    /** The times' day, YYYY-MM-DD. */
-    public final EventOf<String> onPickDate = eventOf(5, FormParam.asString("p.date"));
+    /** The times' day; none for a text that is no day. */
+    public final EventOf<LocalDate> onPickDate = eventOf(5, FormParam.asDate("p.date"));
 
     /** The professional the times are filtered by; none (or 0): every one. */
     public final EventOf<Long> onPickProfessional = eventOf(6, FormParam.asLong("p.professionalId"));

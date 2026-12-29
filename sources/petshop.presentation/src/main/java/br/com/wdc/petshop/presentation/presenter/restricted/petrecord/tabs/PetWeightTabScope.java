@@ -1,5 +1,6 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.petrecord.tabs;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
 
@@ -22,8 +23,8 @@ public class PetWeightTabScope extends Scope {
 
     public final Prop<Boolean> readOnly = prop(false);
 
-    /** The new weighing's day, {@code YYYY-MM-DD}. */
-    public final FieldProp<String> newDate = liveField(1, FormParam.asString("newDate"), "");
+    /** The new weighing's day; none for a text that is no day. */
+    public final FieldProp<LocalDate> newDate = liveField(1, FormParam.asDate("newDate"), null);
 
     /** The new weighing's kilos, as typed ("12,5"). */
     public final FieldProp<String> newKg = liveField(2, FormParam.asString("newKg"), "");
@@ -41,7 +42,7 @@ public class PetWeightTabScope extends Scope {
     public final Event onAdd = event(3);
 
     /** Removes the weighing of a day. */
-    public final EventOf<String> onRemove = eventOf(4, FormParam.asString("p.date"));
+    public final EventOf<LocalDate> onRemove = eventOf(4, FormParam.asDate("p.date"));
 
     /** A weighing. */
     public static final class WeightPoint {

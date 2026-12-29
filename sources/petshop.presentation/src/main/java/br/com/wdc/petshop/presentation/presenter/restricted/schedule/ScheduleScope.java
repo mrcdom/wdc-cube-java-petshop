@@ -1,5 +1,6 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.schedule;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
 
@@ -36,11 +37,11 @@ public class ScheduleScope extends Scope {
 
     public final Prop<Message> notice = keptProp(null);
 
-    /** Today, YYYY-MM-DD. */
-    public final Prop<String> today = prop("");
+    /** Today. */
+    public final Prop<LocalDate> today = prop();
 
-    /** The day shown, YYYY-MM-DD; {@code null}: today. */
-    public final Prop<String> date = prop();
+    /** The day shown; {@code null}: today. */
+    public final Prop<LocalDate> date = prop();
 
     /** The days it shows. */
     public final Prop<ScheduleSpan> view = prop(ScheduleSpan.DAY);
@@ -81,8 +82,8 @@ public class ScheduleScope extends Scope {
 
     public final Prop<Integer> cancelled = prop(0);
 
-    /** A day, YYYY-MM-DD. */
-    public final EventOf<String> onPickDate = eventOf(1, FormParam.asString("p.date"));
+    /** A day; none for a text that is no day. */
+    public final EventOf<LocalDate> onPickDate = eventOf(1, FormParam.asDate("p.date"));
 
     /** A day (or a week) forward, +1, or back, -1. */
     public final EventOf<Integer> onShift = eventOf(2, FormParam.asInt("p.direction"));

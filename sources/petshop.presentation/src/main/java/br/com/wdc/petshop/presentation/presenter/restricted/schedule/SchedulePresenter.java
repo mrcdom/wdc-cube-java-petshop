@@ -96,8 +96,7 @@ public class SchedulePresenter extends AbstractCubePresenter<PetshopApplication,
             s.canFilterProfessional.set(role != Profile.GROOMER);
         }
         // today is read on every pass: after midnight, the screen follows the new day on its next trip
-        var today = this.app.today()
-                .toString();
+        var today = this.app.today();
         s.today.set(today);
         var date = keys.date();
         s.date.set(today.equals(date) ? null : date);
@@ -134,13 +133,12 @@ public class SchedulePresenter extends AbstractCubePresenter<PetshopApplication,
     /** The day shown: a new booking's first suggestion. */
     public LocalDate shownDate() {
         var date = this.scope.date.get();
-        return date != null ? LocalDate.parse(date) : this.app.today();
+        return date != null ? date : this.app.today();
     }
 
     /** Shows a day (a booking's): the address follows when the dialog over it closes. */
     public void showDay(LocalDate day) {
-        var date = day.toString();
-        this.scope.date.set(date.equals(this.scope.today.get()) ? null : date);
+        this.scope.date.set(day.equals(this.scope.today.get()) ? null : day);
     }
 
     /** The visit at hand, when it is on the screen: its dialog shows it before it comes. */
@@ -163,8 +161,7 @@ public class SchedulePresenter extends AbstractCubePresenter<PetshopApplication,
         refresh();
     }
 
-    private void onPickDate(String text) {
-        var date = ScheduleKeys.dayOf(text);
+    private void onPickDate(LocalDate date) {
         if (date != null) {
             this.scope.date.set(date.equals(this.scope.today.get()) ? null : date);
             ensureLoaded();
@@ -177,8 +174,7 @@ public class SchedulePresenter extends AbstractCubePresenter<PetshopApplication,
         }
         var step = this.scope.view.get()
                 .days();
-        var next = shownDate().plusDays((long) Integer.signum(direction) * step)
-                .toString();
+        var next = shownDate().plusDays((long) Integer.signum(direction) * step);
         this.scope.date.set(next.equals(this.scope.today.get()) ? null : next);
         ensureLoaded();
     }
@@ -310,8 +306,7 @@ public class SchedulePresenter extends AbstractCubePresenter<PetshopApplication,
         var days = ScheduleBoard.daysOf(shownDate(), s.view.get());
         var unitId = unitId();
         return new Query(unitId == null ? 0 : unitId, days.get(0), days.get(days.size() - 1), Boolean.TRUE.equals(
-                s.canFilterProfessional.get()) ? s.professional.get() : null, s.kind.get(), LocalDate.parse(s.today
-                        .get()));
+                s.canFilterProfessional.get()) ? s.professional.get() : null, s.kind.get(), s.today.get());
     }
 
     /** Loads what is shown, unless it is what the last load asked. */

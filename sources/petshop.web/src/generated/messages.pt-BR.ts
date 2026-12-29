@@ -637,7 +637,6 @@ const texts: Record<string, string> = {
   "pets.data.allergies": "Alergias e cuidados ({count}/{max})",
   "pets.data.birth": "Nascimento",
   "pets.data.birthFuture": "O nascimento não pode ser no futuro.",
-  "pets.data.birthInvalid": "O nascimento não é uma data válida.",
   "pets.data.breed": "Raça",
   "pets.data.breedLoading": "Raça (carregando…)",
   "pets.data.choose": "Escolha",

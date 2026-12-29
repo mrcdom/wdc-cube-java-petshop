@@ -692,7 +692,6 @@ public final class PetshopMessages {
     public static final String PETS_DATA_ALLERGIES = "pets.data.allergies";
     public static final String PETS_DATA_BIRTH = "pets.data.birth";
     public static final String PETS_DATA_BIRTH_FUTURE = "pets.data.birthFuture";
-    public static final String PETS_DATA_BIRTH_INVALID = "pets.data.birthInvalid";
     public static final String PETS_DATA_BREED = "pets.data.breed";
     public static final String PETS_DATA_BREED_LOADING = "pets.data.breedLoading";
     public static final String PETS_DATA_CHOOSE = "pets.data.choose";
@@ -5015,8 +5014,6 @@ public final class PetshopMessages {
                 return "MM/dd/yyyy h:mm a";
             case "format.decimalSeparator":
                 return ".";
-            case "pets.data.birthInvalid":
-                return "The birth is not a valid date.";
             case "pets.list.cards":
                 return "Cards";
             case "pets.list.columns.detail":
@@ -8481,8 +8478,6 @@ public final class PetshopMessages {
                 return "dd/MM/yyyy HH:mm";
             case "format.decimalSeparator":
                 return ",";
-            case "pets.data.birthInvalid":
-                return "La nascita non \u00e8 una data valida.";
             case "pets.list.cards":
                 return "Schede";
             case "pets.list.columns.detail":
@@ -11947,8 +11942,6 @@ public final class PetshopMessages {
                 return "dd/MM/yyyy HH:mm";
             case "format.decimalSeparator":
                 return ",";
-            case "pets.data.birthInvalid":
-                return "O nascimento n\u00e3o \u00e9 uma data v\u00e1lida.";
             case "pets.list.cards":
                 return "Cart\u00f5es";
             case "pets.list.columns.detail":

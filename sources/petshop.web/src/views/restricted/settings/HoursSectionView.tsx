@@ -10,6 +10,7 @@ import { weekdayLabel } from "./labels"
 import { SectionFrame } from "./SectionFrame"
 import Sel from "./settings-sel"
 import { todayIso } from "@root/dates"
+import { IsoDate } from "@root/generated/contract/iso"
 
 export type HoursSectionEvents = Pick<
   HoursSectionEmitter,
@@ -72,7 +73,7 @@ export function HoursSectionScreen(props: { scope: HoursSectionState; send: Hour
             value=""
             today={today()}
             highlight={(iso) => (s.holidays ?? []).includes(iso)}
-            onPick={(iso) => send.onToggleHoliday(iso)}
+            onPick={(iso) => send.onToggleHoliday(IsoDate.of(iso))}
           />
           <div class={[Sel.chips, Sel.holidayChips]}>
             <For each={upcoming()}>
@@ -83,7 +84,7 @@ export function HoursSectionScreen(props: { scope: HoursSectionState; send: Hour
                     type="button"
                     class={Sel.chipRemove}
                     aria-label={t("settings.hours.removeHoliday", { date: formatDate(day) })}
-                    onClick={() => send.onToggleHoliday(day)}
+                    onClick={() => send.onToggleHoliday(IsoDate.of(day))}
                   >
                     ×
                   </button>

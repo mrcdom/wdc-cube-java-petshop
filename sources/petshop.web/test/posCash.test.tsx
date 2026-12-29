@@ -14,7 +14,7 @@ import { type CashClosingEvents, CashClosingScreen } from "@root/views/restricte
 import { differenceLabel } from "@root/views/restricted/cash/labels"
 import { formatMoney } from "@root/format"
 import { t } from "@root/i18n"
-import { button, childViews, click, draw, field, recorder, scoped, type } from "./support"
+import { button, childViews, click, day, draw, field, recorder, scoped, type } from "./support"
 import GlobalSel from "@root/global-sel"
 import CashSel from "@root/views/restricted/cash/cash-sel"
 import PosSel from "@root/views/restricted/pos/pos-sel"
@@ -145,7 +145,7 @@ describe("the payment", () => {
 })
 
 describe("the cash register", () => {
-  const TODAY = "2026-12-28"
+  const TODAY = day("2026-12-28")
   const CASH: CashState = {
     day: TODAY,
     today: TODAY,

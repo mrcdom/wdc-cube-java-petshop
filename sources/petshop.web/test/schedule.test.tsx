@@ -15,7 +15,7 @@ import { addDays, weekDays } from "@root/dates"
 import { statusLabel, weekLabel } from "@root/views/restricted/schedule/labels"
 import { formatMoney } from "@root/format"
 import { t } from "@root/i18n"
-import { button, childViews, click, draw, field, recorder, scoped, type } from "./support"
+import { button, childViews, click, day, draw, field, recorder, scoped, type } from "./support"
 import ScheduleSel from "@root/views/restricted/schedule/schedule-sel"
 import GlobalSel from "@root/global-sel"
 import { ScheduleSpan } from "@root/generated/contract/presenter/restricted/schedule/ScheduleSpan"
@@ -42,7 +42,7 @@ const CARD: Card = {
 }
 
 const SCHEDULE: ScheduleState = {
-  today: "2027-01-11",
+  today: day("2027-01-11"),
   view: ScheduleSpan.DAY,
   dayStart: 480,
   dayEnd: 1080,
@@ -141,8 +141,8 @@ const WIZARD: ScheduleNewState = {
   ],
   services: [1, 2],
   mixedTeams: ["VETERINARIAN", "GROOMER"],
-  date: "2027-01-11",
-  today: "2027-01-04",
+  date: day("2027-01-11"),
+  today: day("2027-01-04"),
   slotGroups: [{ professionalId: 14, professionalName: "Natália Campos", starts: ["2027-01-11T09:00", "2027-01-11T09:15"] }],
   start: "2027-01-11T09:00",
   end: "2027-01-11T09:30",
