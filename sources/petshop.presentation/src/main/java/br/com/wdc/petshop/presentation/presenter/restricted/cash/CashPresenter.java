@@ -179,6 +179,7 @@ public class CashPresenter extends AbstractCubePresenter<PetshopApplication, Cas
         var signature = signature();
         var unitId = unitId();
         var day = this.scope.day.get();
+        var today = this.app.today();
         this.loadedFor = signature;
         this.scope.loading.set(true);
         this.scope.error.clear();
@@ -186,6 +187,14 @@ public class CashPresenter extends AbstractCubePresenter<PetshopApplication, Cas
             var actions = this.app.actions();
             var history = actions.run(new CashRegisterQuery().withUnitId(unitId))
                     .registers();
+            // the day's register is in the history (its last 30 days) unless the day is older: asked apart only then
+            if (!day.isBefore(today.minusDays(CashRegisterQuery.HISTORY_DAYS))) {
+                return new Loaded(signature, history.stream()
+                        .filter(register -> day.toString()
+                                .equals(register.date()))
+                        .findFirst()
+                        .orElse(null), history);
+            }
             var ofDay = actions.run(new CashRegisterQuery().withUnitId(unitId)
                     .withDate(day.toString()))
                     .registers();

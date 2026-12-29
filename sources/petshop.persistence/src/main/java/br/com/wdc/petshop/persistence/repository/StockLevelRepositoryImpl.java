@@ -85,6 +85,13 @@ public class StockLevelRepositoryImpl extends AmbientRepositoryImpl implements S
     }
 
     @Override
+    public List<Integer> countEach(List<StockLevelCriteria> criteria) {
+        return countEach(dsl(), EN_STOCK_LEVEL, criteria.stream()
+                .map(each -> new ApplyConditions(EN_STOCK_LEVEL).apply(each))
+                .toList());
+    }
+
+    @Override
     public int count(StockLevelCriteria criteria) {
         return dsl().selectCount()
                 .from(EN_STOCK_LEVEL)

@@ -1,9 +1,11 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.schedule;
 
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Objects;
 
+import br.com.wdc.framework.api.ActionRunner;
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
@@ -328,6 +330,50 @@ public class SchedulePresenter extends AbstractCubePresenter<PetshopApplication,
         this.load.start(() -> fetch(query, knownUsers, knownCategories));
     }
 
+    /**
+     * The last day the visits' query reaches so that it brings the reminders too (today's and tomorrow's, of every
+     * professional and kind): with no filter and today among the days shown, the later of the last day shown and
+     * tomorrow, within a query's days; {@code null} when the reminders are asked apart.
+     */
+    private static LocalDate reminderReach(Query query) {
+        var today = query.today();
+        var tomorrow = today.plusDays(1);
+        var reach = query.to()
+                .isBefore(tomorrow) ? tomorrow : query.to();
+        if (query.professionalId() != null || query.kind() != null || today.isBefore(query.from()) || today.isAfter(
+                query.to()) || ChronoUnit.DAYS.between(query.from(), reach) + 1 > VisitStructs.MAX_VISIT_DAYS) {
+            return null;
+        }
+        return reach;
+    }
+
+    /** The reminders among the visits read: still to confirm, today's and tomorrow's. */
+    private static List<VisitRow> remindersIn(Query query, List<VisitRow> read) {
+        var today = query.today();
+        var tomorrow = today.plusDays(1);
+        return read.stream()
+                .filter(visit -> visit.status() == VisitStatus.SCHEDULED && !dayOf(visit).isBefore(today) && !dayOf(
+                        visit).isAfter(tomorrow))
+                .toList();
+    }
+
+    /** The reminders asked apart. */
+    private static List<VisitRow> remindersApart(Query query, ActionRunner actions) {
+        return actions.run(new VisitQuery().withUnitId(query.unitId())
+                .withFrom(query.today()
+                        .toString())
+                .withTo(query.today()
+                        .plusDays(1)
+                        .toString())
+                .withStatuses(List.of(VisitStatus.SCHEDULED)))
+                .visits();
+    }
+
+    private static LocalDate dayOf(VisitRow visit) {
+        return LocalDate.parse(visit.start()
+                .substring(0, 10));
+    }
+
     /** The visits, the reminders (still to confirm, today and tomorrow), the hours; the staff and kinds once. */
     private Fetched fetch(Query query, List<UserRow> knownUsers, List<CategoryRow> knownCategories) {
         var actions = this.app.actions();
@@ -337,22 +383,21 @@ public class SchedulePresenter extends AbstractCubePresenter<PetshopApplication,
         var kinds = knownCategories != null ? knownCategories
                 : actions.run(new ServiceCategoryQuery())
                         .categories();
-        var visits = actions.run(new VisitQuery().withUnitId(query.unitId())
+        // with the reminders in reach (no filter, today shown), one query to tomorrow brings both: the days shown and
+        // the visits still to confirm; otherwise the reminders are asked apart
+        var reach = reminderReach(query);
+        var read = actions.run(new VisitQuery().withUnitId(query.unitId())
                 .withFrom(query.from()
                         .toString())
-                .withTo(query.to()
-                        .toString())
+                .withTo((reach == null ? query.to() : reach).toString())
                 .withProfessionalId(query.professionalId())
                 .withCategory(query.kind()))
                 .visits();
-        var reminders = actions.run(new VisitQuery().withUnitId(query.unitId())
-                .withFrom(query.today()
-                        .toString())
-                .withTo(query.today()
-                        .plusDays(1)
-                        .toString())
-                .withStatuses(List.of(VisitStatus.SCHEDULED)))
-                .visits();
+        var visits = reach == null ? read
+                : read.stream()
+                        .filter(visit -> !dayOf(visit).isAfter(query.to()))
+                        .toList();
+        var reminders = reach == null ? remindersApart(query, actions) : remindersIn(query, read);
         var hours = actions.run(new OpeningHoursQuery().withUnitId(query.unitId())
                 .withFrom(query.from()
                         .toString())

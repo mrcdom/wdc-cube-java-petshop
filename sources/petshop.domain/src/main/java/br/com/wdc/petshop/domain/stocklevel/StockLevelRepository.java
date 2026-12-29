@@ -21,6 +21,9 @@ public interface StockLevelRepository
 
     AtomicReference<StockLevelRepository> BEAN = new AtomicReference<>();
 
+    /** How many each criteria picks, in their order, in one query. */
+    List<Integer> countEach(List<StockLevelCriteria> criteria);
+
     @Override
     default StockLevel newProjection() {
         var pv = ProjectionValues.INSTANCE;

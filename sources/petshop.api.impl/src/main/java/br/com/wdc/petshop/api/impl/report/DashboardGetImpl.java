@@ -165,36 +165,27 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
 
         // the next visits from now
         var now = LocalDateTime.now(context.clock());
-        var nextIds = visits.fetch(new VisitCriteria().unitId()
+        // their rows at once, the first NEXT of them
+        List<VisitRow> next = new AuxVisitLookup(ambient).rows(new VisitCriteria().unitId()
                 .in(scope.units())
                 .start()
                 .ge(now)
                 .status()
                 .in(VisitStatus.SCHEDULED, VisitStatus.CONFIRMED)
-                .withOrderBy(VisitCriteria.OrderBy.BY_START)
-                .withProjection(new Visit().withId(pv.i64)), 0, NEXT)
-                .stream()
-                .map(Visit::id)
-                .toList();
-        List<VisitRow> next = new ArrayList<>();
-        if (!nextIds.isEmpty()) {
-            var rows = new AuxVisitLookup(ambient).rows(new VisitCriteria().visitId()
-                    .in(nextIds)
-                    .withOrderBy(VisitCriteria.OrderBy.BY_START));
-            next.addAll(rows);
-        }
+                .withOrderBy(VisitCriteria.OrderBy.BY_START), NEXT);
 
         // the stock's alerts
         var levels = StockLevelRepository.BEAN.get()
                 .with(ambient);
-        var alerts = new Alerts((long) levels.count(new StockLevelCriteria().unitId()
+        // the low ones and the expiring ones, in one query
+        var alertCounts = levels.countEach(List.of(new StockLevelCriteria().unitId()
                 .in(scope.units())
                 .alert()
-                .eq(true)), (long) levels.count(
-                        new StockLevelCriteria().unitId()
-                                .in(scope.units())
-                                .expires()
-                                .le(today.plusDays(EXPIRING_DAYS))));
+                .eq(true), new StockLevelCriteria().unitId()
+                        .in(scope.units())
+                        .expires()
+                        .le(today.plusDays(EXPIRING_DAYS))));
+        var alerts = new Alerts((long) alertCounts.get(0), (long) alertCounts.get(1));
 
         return new Dashboard(today.toString(), counts, occupancy, new SalesToday(todayCount, todayRevenue,
                 todayCount == 0 ? 0 : Math.round(todayRevenue / (double) todayCount)), new Goal(goal, monthRevenue),

@@ -39,7 +39,7 @@ public final class CashRegisterQueryImpl implements ApiImpl<CashRegisterQuery, L
         } else {
             criteria.date()
                     .ge(context.today()
-                            .minusDays(30));
+                            .minusDays(CashRegisterQuery.HISTORY_DAYS));
         }
         return CashRegisterRepository.BEAN.get()
                 .with(PetshopAmbients.of(context))

@@ -60,8 +60,13 @@ public final class AuxVisitLookup {
      * keys), read at once; past the repositories' cap the fetch refuses.
      */
     public List<VisitRow> rows(VisitCriteria criteria) {
+        return rows(criteria, 0);
+    }
+
+    /** The rows of the first {@code limit} visits that match, in the criteria's order ({@code 0}: every one, as above). */
+    public List<VisitRow> rows(VisitCriteria criteria, int limit) {
         criteria.withProjection(AuxVisitRows.rowProjection());
-        return this.visits.fetch(criteria)
+        return this.visits.fetch(criteria, 0, limit)
                 .stream()
                 .map(AuxVisitRows::rowOf)
                 .toList();

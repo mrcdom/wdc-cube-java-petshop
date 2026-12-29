@@ -62,9 +62,7 @@ public final class CustomerHistoryGetImpl implements ApiImpl<CustomerHistoryGet,
         context.requireUser();
         var ambient = PetshopAmbients.of(context);
         var customerId = action.customerId();
-        if (customerId == null || CustomerRepository.BEAN.get()
-                .with(ambient)
-                .count(new CustomerCriteria().withCustomerId(customerId)) == 0) {
+        if (customerId == null) {
             throw new ApiException(CustomerStructs.Error.CUSTOMER_NOT_FOUND);
         }
         var pv = ProjectionValues.INSTANCE;
@@ -75,6 +73,12 @@ public final class CustomerHistoryGetImpl implements ApiImpl<CustomerHistoryGet,
                 .stream()
                 .map(Pet::id)
                 .toList();
+        // a pet says its owner is there; only a customer with none is looked for
+        if (pets.isEmpty() && CustomerRepository.BEAN.get()
+                .with(ambient)
+                .count(new CustomerCriteria().withCustomerId(customerId)) == 0) {
+            throw new ApiException(CustomerStructs.Error.CUSTOMER_NOT_FOUND);
+        }
         return new CustomerHistory(visitsOf(pets, ambient), salesOf(customerId, ambient));
     }
 
@@ -96,11 +100,13 @@ public final class CustomerHistoryGetImpl implements ApiImpl<CustomerHistoryGet,
                                         .withSize(AnimalSize.M))
                                 .withProfessional(new User().withId(pv.i64)
                                         .withName(pv.str))
+                                // each service's name and prices, in the same query
                                 .withServices(pv.singletonList(new VisitService().withService(new Service().withId(
                                         pv.i64)
-                                        .withName(pv.str)), null))),
+                                        .withName(pv.str)
+                                        .withPrices(pv.singletonList(new ServicePrice().withSize(AnimalSize.M)
+                                                .withCents(pv.i32), null))), null))),
                         0, MOST_VISITS);
-        var prices = pricesOf(ambient);
         var petOrder = new HashMap<Long, Integer>();
         for (var i = 0; i < pets.size(); i++) {
             petOrder.put(pets.get(i), i);
@@ -116,10 +122,8 @@ public final class CustomerHistoryGetImpl implements ApiImpl<CustomerHistoryGet,
                     var services = visit.services() == null ? List.<VisitService>of() : visit.services();
                     var price = services.stream()
                             .filter(line -> line.service() != null)
-                            .mapToInt(line -> prices.getOrDefault(line.service()
-                                    .id(), Map.of())
-                                    .getOrDefault(visit.pet()
-                                            .size(), 0))
+                            .mapToInt(line -> priceOf(line.service(), visit.pet()
+                                    .size()))
                             .sum();
                     return new HistoryVisit(visit.id(), AuxCustomerRows.MINUTE.format(visit.start()), visit.pet()
                             .name(),
@@ -137,22 +141,15 @@ public final class CustomerHistoryGetImpl implements ApiImpl<CustomerHistoryGet,
                 .toList();
     }
 
-    /** Each service's price for each size. */
-    private static Map<Long, Map<AnimalSize, Integer>> pricesOf(PetshopAmbient ambient) {
-        var pv = ProjectionValues.INSTANCE;
-        var prices = new HashMap<Long, Map<AnimalSize, Integer>>();
-        for (var service : ServiceRepository.BEAN.get()
-                .with(ambient)
-                .fetch(new ServiceCriteria().withProjection(new Service().withId(pv.i64)
-                        .withPrices(pv.singletonList(new ServicePrice().withSize(AnimalSize.M)
-                                .withCents(pv.i32), null))),
-                        0, 1000)) {
-            var bySize = new EnumMap<AnimalSize, Integer>(AnimalSize.class);
-            service.prices()
-                    .forEach(price -> bySize.put(price.size(), price.cents()));
-            prices.put(service.id(), bySize);
-        }
-        return prices;
+    /** A service's price for the pet's size; 0 when it has none. */
+    private static int priceOf(Service service, AnimalSize size) {
+        return service.prices() == null ? 0
+                : service.prices()
+                        .stream()
+                        .filter(price -> price.size() == size)
+                        .mapToInt(price -> price.cents() == null ? 0 : price.cents())
+                        .findFirst()
+                        .orElse(0);
     }
 
     private static List<HistorySale> salesOf(long customerId, PetshopAmbient ambient) {

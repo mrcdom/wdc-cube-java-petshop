@@ -16,6 +16,9 @@ import br.com.wdc.petshop.api.cash.CashStructs.CashSummary;
 /** A unit's registers, the most recent day first: the day's, or those of the last 30 days. */
 public final class CashRegisterQuery implements ApiAction<CashRegisterQuery.Outcome> {
 
+    /** How far back the registers go when no day is asked: the last 30 days. */
+    public static final int HISTORY_DAYS = 30;
+
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
