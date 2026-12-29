@@ -5,5 +5,6 @@
   "common.no": "não",
   "common.notice": "Aviso",
   "common.save": "Salvar",
+  "common.withCount": "{label} ({qty})",
   "common.yes": "sim"
 }

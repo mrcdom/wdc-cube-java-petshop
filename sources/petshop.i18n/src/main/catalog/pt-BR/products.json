@@ -162,7 +162,6 @@
   "products.list.tagNone": "Nenhum produto com os outros filtros",
   "products.list.tags": "Tags",
   "products.list.unitStock": " · estoque da unidade {name}",
-  "products.list.withCount": "{label} ({qty})",
   "products.stockFilters.alert": "Com alerta (baixo ou zerado)",
   "products.stockFilters.low": "Abaixo do mínimo",
   "products.stockFilters.ok": "Em dia",

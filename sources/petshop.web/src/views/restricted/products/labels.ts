@@ -1,13 +1,11 @@
 // The words of the catalog's codes, by the pet shop's rule for a code's segment (OUT_OF_STOCK → outOfStock,
 // super-premium → superPremium), and its price ranges.
-import { type MessageKey, segmentOf, t } from "@root/i18n"
+import { segmentOf, t, textOr } from "@root/i18n"
 import { formatMoney } from "@root/format"
 
+/** A code's word, a tag's hyphens joined as snake_case's are (super-premium → superPremium); else the code. */
 function wordOf(prefix: string, code: string | undefined): string {
-  if (!code) return ""
-  const key = `${prefix}.${segmentOf(code.replace(/-/g, "_"))}` as MessageKey
-  const text = t(key)
-  return text === key ? code : text
+  return code ? textOr(`${prefix}.${segmentOf(code.replace(/-/g, "_"))}`, code) : ""
 }
 
 /** A tag: its name, or its code when the catalog of texts has none (a tag a manager made). */

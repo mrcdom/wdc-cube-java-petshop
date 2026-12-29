@@ -6,7 +6,7 @@ import bridge, { type ViewProps } from "@root/bridge"
 import { PetListEmitter, type PetListState } from "@root/generated/contract/presenter/restricted/pets/list/PetListScope"
 import type { PetCard } from "@root/generated/contract/presenter/restricted/structs/PetCard"
 import { Button, DataGrid, PageHeader, Pagination, RadioGroup, Segmented, Select, TextField, type GridColumn } from "@root/components/ui"
-import { formatNumber } from "@root/format"
+import { formatNumber, withCount } from "@root/format"
 import { t, tm } from "@root/i18n"
 import { PetCardItem } from "./PetCardItem"
 import { SIZES, detailLabel, kindLabel, sizeLabel, speciesLabel } from "./labels"
@@ -23,10 +23,6 @@ export const SEARCH_DELAY = 400
 
 /** "All" in a filter's choices. */
 const ALL = "*" as const
-
-function withCount(label: string, count: number | undefined): string {
-  return count === undefined ? label : t("pets.list.withCount", { label, qty: formatNumber(count) })
-}
 
 const columns = (): GridColumn<PetCard>[] => [
   {

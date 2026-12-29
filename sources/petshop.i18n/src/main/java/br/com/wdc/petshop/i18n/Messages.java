@@ -1883,6 +1883,11 @@ public final class Messages {
         return Message.of(PetshopMessages.COMMON_SAVE);
     }
 
+    /** &#123;label&#125; (&#123;qty&#125;) */
+    public static Message commonWithCount(Object label, Object qty) {
+        return Message.of(PetshopMessages.COMMON_WITH_COUNT, "label", label, "qty", qty);
+    }
+
     /** yes */
     public static Message commonYes() {
         return Message.of(PetshopMessages.COMMON_YES);
@@ -2783,11 +2788,6 @@ public final class Messages {
         return Message.of(PetshopMessages.CUSTOMERS_LIST_UNIT_ARIA);
     }
 
-    /** &#123;label&#125; (&#123;qty&#125;) */
-    public static Message customersListWithCount(Object label, Object qty) {
-        return Message.of(PetshopMessages.CUSTOMERS_LIST_WITH_COUNT, "label", label, "qty", qty);
-    }
-
     /** Loading… */
     public static Message customersLoading() {
         return Message.of(PetshopMessages.CUSTOMERS_LOADING);
@@ -3386,11 +3386,6 @@ public final class Messages {
     /** Display mode */
     public static Message petsListViewAria() {
         return Message.of(PetshopMessages.PETS_LIST_VIEW_ARIA);
-    }
-
-    /** &#123;label&#125; (&#123;qty&#125;) */
-    public static Message petsListWithCount(Object label, Object qty) {
-        return Message.of(PetshopMessages.PETS_LIST_WITH_COUNT, "label", label, "qty", qty);
     }
 
     /** Loading… */
@@ -5231,11 +5226,6 @@ public final class Messages {
     /**  · stock at store &#123;name&#125; */
     public static Message productsListUnitStock(Object name) {
         return Message.of(PetshopMessages.PRODUCTS_LIST_UNIT_STOCK, "name", name);
-    }
-
-    /** &#123;label&#125; (&#123;qty&#125;) */
-    public static Message productsListWithCount(Object label, Object qty) {
-        return Message.of(PetshopMessages.PRODUCTS_LIST_WITH_COUNT, "label", label, "qty", qty);
     }
 
     /** With alert (low or out) */

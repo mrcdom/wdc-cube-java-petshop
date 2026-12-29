@@ -162,7 +162,6 @@
   "products.list.tagNone": "No product with the other filters",
   "products.list.tags": "Tags",
   "products.list.unitStock": " · stock at store {name}",
-  "products.list.withCount": "{label} ({qty})",
   "products.stockFilters.alert": "With alert (low or out)",
   "products.stockFilters.low": "Below minimum",
   "products.stockFilters.ok": "In stock",

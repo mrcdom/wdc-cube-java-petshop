@@ -1,14 +1,8 @@
 // The words of the pets' codes and facts: the species, the sex, the size, the age, "dog · Labrador".
 import { formatAge } from "@root/format"
 import { todayIso } from "@root/dates"
-import { t, type MessageKey } from "@root/i18n"
+import { t, textOr } from "@root/i18n"
 import { AnimalSize } from "@root/generated/contract/br/com/wdc/petshop/api/pet/AnimalSize"
-
-/** The text of `key`, or `fallback` when the catalog has none. */
-function textOr(key: string, fallback: string): string {
-  const text = t(key as MessageKey)
-  return text === key ? fallback : text
-}
 
 /** A species by its name, which the presentation brings from the pet shop's species (D62); its id when none. */
 export const speciesLabel = (id: string | undefined, name?: string) => name || id || ""

@@ -1,16 +1,9 @@
 // The schedule's words: the statuses and the verbs that lead to them, the teams, the profiles, and the dates
 // (a day, a week, a column's day), by the pet shop's rule for a code's segment (IN_PROGRESS → inProgress).
-import { LANGUAGE, type MessageKey, segmentOf, t } from "@root/i18n"
+import { LANGUAGE, wordOf } from "@root/i18n"
 import { dateOf, dayMonth, dayRangeLabel, weekDays } from "@root/dates"
 import Sel from "./schedule-sel"
 import { VisitStatus } from "@root/generated/contract/br/com/wdc/petshop/api/visit/VisitStatus"
-
-function wordOf(prefix: string, code: string | undefined): string {
-  if (!code) return ""
-  const key = `${prefix}.${segmentOf(code)}` as MessageKey
-  const text = t(key)
-  return text === key ? code : text
-}
 
 /** The statuses, in the order a visit goes through them; or cancelled. */
 export const STATUSES = Object.values(VisitStatus)

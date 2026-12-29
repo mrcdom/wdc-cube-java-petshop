@@ -1,14 +1,7 @@
 // The words of the sales' codes, by the pet shop's rule for a code's segment (ON_ACCOUNT → onAccount).
-import { type MessageKey, segmentOf, t } from "@root/i18n"
+import { t, wordOf } from "@root/i18n"
 import type { Tone } from "@root/components/ui"
 import { formatMoney } from "@root/format"
-
-function wordOf(prefix: string, code: string | undefined): string {
-  if (!code) return ""
-  const key = `${prefix}.${segmentOf(code)}` as MessageKey
-  const text = t(key)
-  return text === key ? code : text
-}
 
 /** A payment method: CASH, PIX, DEBIT, CREDIT or ON_ACCOUNT. */
 export const methodLabel = (code: string | undefined) => wordOf("sales.method", code)

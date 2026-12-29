@@ -1,14 +1,6 @@
 // The words of the customers' codes: each code (as the actions write it) becomes the catalog's segment by the pet
 // shop's rule (snake_case joined in camelCase, capitals lowered: IN_PROGRESS → inProgress, ON_ACCOUNT → onAccount).
-import { segmentOf, t, type MessageKey } from "@root/i18n"
-
-/** The text of `prefix.<segment of code>`, or the code itself when the catalog has none. */
-function wordOf(prefix: string, code: string | undefined): string {
-  if (!code) return ""
-  const key = `${prefix}.${segmentOf(code)}` as MessageKey
-  const text = t(key)
-  return text === key ? code : text
-}
+import { wordOf } from "@root/i18n"
 
 /** A customer's situation: ACTIVE, INACTIVE or DEBTOR. */
 export const situationLabel = (code: string | undefined) => wordOf("customers.situations", code)

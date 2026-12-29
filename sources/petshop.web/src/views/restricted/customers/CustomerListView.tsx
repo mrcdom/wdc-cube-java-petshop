@@ -9,7 +9,7 @@ import {
 } from "@root/generated/contract/presenter/restricted/customers/list/CustomerListScope"
 import type { Row } from "@root/generated/contract/presenter/restricted/customers/list/Row"
 import { Button, DataGrid, PageHeader, Pagination, Select, TextField, type GridColumn } from "@root/components/ui"
-import { formatCpf, formatMoney, formatNumber, formatPhone } from "@root/format"
+import { formatCpf, formatMoney, formatNumber, formatPhone, withCount } from "@root/format"
 import { type MessageKey, segmentOf, t, tm } from "@root/i18n"
 import { situationLabel } from "./labels"
 import Sel from "./customers-sel"
@@ -43,11 +43,6 @@ const SITUATION_CLASSES: Record<string, string> = {
 }
 
 const ALL = "*" as const
-
-/** A filter's label with its count, when known: "Active (1,204)". */
-function withCount(label: string, count: number | undefined): string {
-  return count === undefined ? label : t("customers.list.withCount", { label, qty: formatNumber(count) })
-}
 
 /** The columns: a sortable one orders by its field of the actions' list. */
 export const columns = (): GridColumn<Row, CustomerSort>[] => [

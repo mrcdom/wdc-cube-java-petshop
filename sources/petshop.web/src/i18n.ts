@@ -62,6 +62,20 @@ export function segmentOf(code: string): string {
   return code.toLowerCase().replace(/_([a-z0-9])/g, (_, letter: string) => letter.toUpperCase())
 }
 
+/** The text of `key`, or `fallback` when the catalog has none. */
+export function textOr(key: string, fallback: string): string {
+  const found = t(key as MessageKey)
+  return found === key ? fallback : found
+}
+
+/**
+ * The word of a code: the text of `prefix.<its segment>` (segmentOf), or the code itself when the catalog has none;
+ * empty for no code.
+ */
+export function wordOf(prefix: string, code: string | undefined): string {
+  return code ? textOr(`${prefix}.${segmentOf(code)}`, code) : ""
+}
+
 /** The text of a message from the presentation (`{key, args}` on the wire); empty for none. */
 export function tm(message: Message | WireMessage | null | undefined): string {
   return message ? translate(LANGUAGE, message as Message) : ""

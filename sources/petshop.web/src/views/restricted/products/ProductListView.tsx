@@ -8,7 +8,7 @@ import { ProductListEmitter, type ProductListState } from "@root/generated/contr
 import type { Row } from "@root/generated/contract/presenter/restricted/products/list/Row"
 import type { TagOption } from "@root/generated/contract/presenter/restricted/products/list/TagOption"
 import { Badge, Button, DataGrid, Icon, PageHeader, Pagination, RangeSlider, Select, type GridColumn } from "@root/components/ui"
-import { formatMoney, formatNumber } from "@root/format"
+import { formatMoney, formatNumber, withCount } from "@root/format"
 import { t, tm } from "@root/i18n"
 import { type Draw, drawView } from "../../draw"
 import { statusClass } from "../stock/labels"
@@ -109,8 +109,6 @@ export function ProductListScreen(props: { scope: ProductListState; send: Produc
   const advanced = () => (s.priceMin !== undefined && s.priceMin !== null) || !!s.stock
   const stockOptions = () => {
     const counts = s.stockCounts ?? []
-    const withCount = (label: string, count: number | undefined) =>
-      count === undefined ? label : t("products.list.withCount", { label, qty: formatNumber(count) })
     const statuses = counts.filter((c) => c.status !== "ALERT")
     const all = statuses.length ? statuses.reduce((sum, c) => sum + (c.count ?? 0), 0) : undefined
     return [

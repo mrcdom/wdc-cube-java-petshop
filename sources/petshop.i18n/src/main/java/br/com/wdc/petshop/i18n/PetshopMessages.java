@@ -432,6 +432,7 @@ public final class PetshopMessages {
     public static final String COMMON_NO = "common.no";
     public static final String COMMON_NOTICE = "common.notice";
     public static final String COMMON_SAVE = "common.save";
+    public static final String COMMON_WITH_COUNT = "common.withCount";
     public static final String COMMON_YES = "common.yes";
     public static final String COMPONENTS_ADDRESS_CEP = "components.address.cep";
     public static final String COMPONENTS_ADDRESS_CEP_DIGITS = "components.address.cepDigits";
@@ -612,7 +613,6 @@ public final class PetshopMessages {
     public static final String CUSTOMERS_LIST_SEARCH_PLACEHOLDER = "customers.list.searchPlaceholder";
     public static final String CUSTOMERS_LIST_STATUS_ARIA = "customers.list.statusAria";
     public static final String CUSTOMERS_LIST_UNIT_ARIA = "customers.list.unitAria";
-    public static final String CUSTOMERS_LIST_WITH_COUNT = "customers.list.withCount";
     public static final String CUSTOMERS_LOADING = "customers.loading";
     public static final String CUSTOMERS_PETS_TAB_COUNT = "customers.petsTab.count";
     public static final String CUSTOMERS_PETS_TAB_LOAD_FAILED = "customers.petsTab.loadFailed";
@@ -733,7 +733,6 @@ public final class PetshopMessages {
     public static final String PETS_LIST_SIZE = "pets.list.size";
     public static final String PETS_LIST_SPECIES_ARIA = "pets.list.speciesAria";
     public static final String PETS_LIST_VIEW_ARIA = "pets.list.viewAria";
-    public static final String PETS_LIST_WITH_COUNT = "pets.list.withCount";
     public static final String PETS_LOADING = "pets.loading";
     public static final String PETS_NEWBORN = "pets.newborn";
     public static final String PETS_NOTES_ARIA = "pets.notes.aria";
@@ -1102,7 +1101,6 @@ public final class PetshopMessages {
     public static final String PRODUCTS_LIST_TAG_NONE = "products.list.tagNone";
     public static final String PRODUCTS_LIST_TAGS = "products.list.tags";
     public static final String PRODUCTS_LIST_UNIT_STOCK = "products.list.unitStock";
-    public static final String PRODUCTS_LIST_WITH_COUNT = "products.list.withCount";
     public static final String PRODUCTS_STOCK_FILTERS_ALERT = "products.stockFilters.alert";
     public static final String PRODUCTS_STOCK_FILTERS_LOW = "products.stockFilters.low";
     public static final String PRODUCTS_STOCK_FILTERS_OK = "products.stockFilters.ok";
@@ -3671,8 +3669,6 @@ public final class PetshopMessages {
                 return "Search";
             case "products.list.unitStock":
                 return " \u00b7 stock at store {name}";
-            case "products.list.withCount":
-                return "{label} ({qty})";
             case "products.tagCount":
                 return "{qty} products";
             case "products.tags.repteis":
@@ -3923,6 +3919,8 @@ public final class PetshopMessages {
                 return "Cancel";
             case "common.close":
                 return "Close";
+            case "common.withCount":
+                return "{label} ({qty})";
             case "components.address.cepDigits":
                 return "The ZIP code has 8 digits.";
             case "components.address.cepNotFound":
@@ -3979,8 +3977,6 @@ public final class PetshopMessages {
                 return "Canceled";
             case "customers.list.statusAria":
                 return "Status";
-            case "customers.list.withCount":
-                return "{label} ({qty})";
             case "dashboard.cards.goals":
                 return "Monthly goal";
             case "dashboard.cards.sales":
@@ -4009,8 +4005,6 @@ public final class PetshopMessages {
                 return "Name";
             case "pets.data.species":
                 return "Species";
-            case "pets.list.withCount":
-                return "{label} ({qty})";
             case "pets.notes.count":
                 return "{count, plural, =1 {1 note} other {# notes}}";
             case "pets.notes.placeholder":
@@ -7141,8 +7135,6 @@ public final class PetshopMessages {
                 return "Cerca";
             case "products.list.unitStock":
                 return " \u00b7 magazzino del negozio {name}";
-            case "products.list.withCount":
-                return "{label} ({qty})";
             case "products.tagCount":
                 return "{qty} prodotti";
             case "products.tags.repteis":
@@ -7393,6 +7385,8 @@ public final class PetshopMessages {
                 return "Annulla";
             case "common.close":
                 return "Chiudi";
+            case "common.withCount":
+                return "{label} ({qty})";
             case "components.address.cepDigits":
                 return "Il CAP ha 8 cifre.";
             case "components.address.cepNotFound":
@@ -7449,8 +7443,6 @@ public final class PetshopMessages {
                 return "Annullata";
             case "customers.list.statusAria":
                 return "Stato";
-            case "customers.list.withCount":
-                return "{label} ({qty})";
             case "dashboard.cards.goals":
                 return "Obiettivo del mese";
             case "dashboard.cards.sales":
@@ -7479,8 +7471,6 @@ public final class PetshopMessages {
                 return "Nome";
             case "pets.data.species":
                 return "Specie";
-            case "pets.list.withCount":
-                return "{label} ({qty})";
             case "pets.notes.count":
                 return "{count, plural, =1 {1 annotazione} other {# annotazioni}}";
             case "pets.notes.placeholder":
@@ -10611,8 +10601,6 @@ public final class PetshopMessages {
                 return "Buscar";
             case "products.list.unitStock":
                 return " \u00b7 estoque da unidade {name}";
-            case "products.list.withCount":
-                return "{label} ({qty})";
             case "products.tagCount":
                 return "{qty} produtos";
             case "products.tags.repteis":
@@ -10863,6 +10851,8 @@ public final class PetshopMessages {
                 return "Cancelar";
             case "common.close":
                 return "Fechar";
+            case "common.withCount":
+                return "{label} ({qty})";
             case "components.address.cepDigits":
                 return "O CEP tem 8 d\u00edgitos.";
             case "components.address.cepNotFound":
@@ -10919,8 +10909,6 @@ public final class PetshopMessages {
                 return "Cancelada";
             case "customers.list.statusAria":
                 return "Situa\u00e7\u00e3o";
-            case "customers.list.withCount":
-                return "{label} ({qty})";
             case "dashboard.cards.goals":
                 return "Meta do m\u00eas";
             case "dashboard.cards.sales":
@@ -10949,8 +10937,6 @@ public final class PetshopMessages {
                 return "Nome";
             case "pets.data.species":
                 return "Esp\u00e9cie";
-            case "pets.list.withCount":
-                return "{label} ({qty})";
             case "pets.notes.count":
                 return "{count, plural, =1 {1 anota\u00e7\u00e3o} other {# anota\u00e7\u00f5es}}";
             case "pets.notes.placeholder":

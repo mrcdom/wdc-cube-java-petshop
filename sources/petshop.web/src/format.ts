@@ -10,6 +10,11 @@ export function formatNumber(value: number | undefined): string {
   return number.format(value ?? 0)
 }
 
+/** A label with its count, "Dogs (1.234)"; the label alone when there is none. */
+export function withCount(label: string, count: number | undefined): string {
+  return count === undefined ? label : t("common.withCount", { label, qty: formatNumber(count) })
+}
+
 const money = new Intl.NumberFormat(LANGUAGE, { style: "currency", currency: "BRL" })
 
 /** Cents as reais, the language's way: "R$ 1.234,50". */

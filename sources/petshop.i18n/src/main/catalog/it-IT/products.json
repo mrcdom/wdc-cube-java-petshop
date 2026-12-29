@@ -162,7 +162,6 @@
   "products.list.tagNone": "Nessun prodotto con gli altri filtri",
   "products.list.tags": "Tag",
   "products.list.unitStock": " · magazzino del negozio {name}",
-  "products.list.withCount": "{label} ({qty})",
   "products.stockFilters.alert": "Con avviso (basso o esaurito)",
   "products.stockFilters.low": "Sotto il minimo",
   "products.stockFilters.ok": "Regolare",

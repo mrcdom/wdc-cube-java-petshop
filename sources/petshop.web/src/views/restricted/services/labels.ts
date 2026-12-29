@@ -1,13 +1,6 @@
 // The words of the services' codes, by the pet shop's rule for a code's segment (BATH_GROOMING → bathGrooming), and
 // a duration's ("1h 30min").
-import { type MessageKey, segmentOf, t } from "@root/i18n"
-
-function wordOf(prefix: string, code: string | undefined): string {
-  if (!code) return ""
-  const key = `${prefix}.${segmentOf(code)}` as MessageKey
-  const text = t(key)
-  return text === key ? code : text
-}
+import { t, wordOf } from "@root/i18n"
 
 /** A category of services: BATH, GROOMING, BATH_GROOMING, … */
 export const categoryLabel = (code: string | undefined) => wordOf("services.category", code)

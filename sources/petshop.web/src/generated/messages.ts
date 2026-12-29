@@ -390,6 +390,7 @@ export type MessageKey =
   | "common.no"
   | "common.notice"
   | "common.save"
+  | "common.withCount"
   | "common.yes"
   | "components.address.cep"
   | "components.address.cepDigits"
@@ -570,7 +571,6 @@ export type MessageKey =
   | "customers.list.searchPlaceholder"
   | "customers.list.statusAria"
   | "customers.list.unitAria"
-  | "customers.list.withCount"
   | "customers.loading"
   | "customers.petsTab.count"
   | "customers.petsTab.loadFailed"
@@ -691,7 +691,6 @@ export type MessageKey =
   | "pets.list.size"
   | "pets.list.speciesAria"
   | "pets.list.viewAria"
-  | "pets.list.withCount"
   | "pets.loading"
   | "pets.newborn"
   | "pets.notes.aria"
@@ -1060,7 +1059,6 @@ export type MessageKey =
   | "products.list.tagNone"
   | "products.list.tags"
   | "products.list.unitStock"
-  | "products.list.withCount"
   | "products.stockFilters.alert"
   | "products.stockFilters.low"
   | "products.stockFilters.ok"
@@ -2102,6 +2100,7 @@ const TEXTS: Partial<Record<Language, Record<string, string>>> = {
     "common.no": "no",
     "common.notice": "Notice",
     "common.save": "Save",
+    "common.withCount": "{label} ({qty})",
     "common.yes": "yes",
     "components.address.cep": "ZIP code (CEP)",
     "components.address.cepDigits": "The ZIP code has 8 digits.",
@@ -2282,7 +2281,6 @@ const TEXTS: Partial<Record<Language, Record<string, string>>> = {
     "customers.list.searchPlaceholder": "Search by name, CPF, email or phone (Enter)",
     "customers.list.statusAria": "Status",
     "customers.list.unitAria": "Store",
-    "customers.list.withCount": "{label} ({qty})",
     "customers.loading": "Loading…",
     "customers.petsTab.count": "{count, plural, =0 {No pets} =1 {1 pet} other {# pets}}",
     "customers.petsTab.loadFailed": "Could not load the pets. {reason}",
@@ -2403,7 +2401,6 @@ const TEXTS: Partial<Record<Language, Record<string, string>>> = {
     "pets.list.size": "Size",
     "pets.list.speciesAria": "Species",
     "pets.list.viewAria": "Display mode",
-    "pets.list.withCount": "{label} ({qty})",
     "pets.loading": "Loading…",
     "pets.newborn": "newborn",
     "pets.notes.aria": "Note",
@@ -2772,7 +2769,6 @@ const TEXTS: Partial<Record<Language, Record<string, string>>> = {
     "products.list.tagNone": "No product with the other filters",
     "products.list.tags": "Tags",
     "products.list.unitStock": " · stock at store {name}",
-    "products.list.withCount": "{label} ({qty})",
     "products.stockFilters.alert": "With alert (low or out)",
     "products.stockFilters.low": "Below minimum",
     "products.stockFilters.ok": "In stock",

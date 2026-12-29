@@ -88,7 +88,6 @@
   "customers.list.searchPlaceholder": "Cerca per nome, CPF, e-mail o telefono (Invio)",
   "customers.list.statusAria": "Stato",
   "customers.list.unitAria": "Negozio",
-  "customers.list.withCount": "{label} ({qty})",
   "customers.loading": "Caricamento…",
   "customers.petsTab.count": "{count, plural, =0 {Nessun animale} =1 {1 animale} other {# animali}}",
   "customers.petsTab.loadFailed": "Impossibile caricare gli animali. {reason}",
