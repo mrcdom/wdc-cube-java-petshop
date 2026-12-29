@@ -7,7 +7,6 @@ import static br.com.wdc.petshop.persistence.scheme.Tables.EN_MEDICAL_NOTE_ATTAC
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 import org.jooq.Condition;
 import org.jooq.Field;
@@ -15,8 +14,8 @@ import org.jooq.SortField;
 import org.jooq.impl.DSL;
 
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
-import br.com.wdc.framework.domain.repository.Repository;
 import br.com.wdc.framework.domain.repository.RowCap;
+import br.com.wdc.framework.jooq.ChangedColumns;
 import br.com.wdc.framework.jooq.CriterionTranslator;
 import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
 import br.com.wdc.framework.jooq.JsonQuery;
@@ -181,29 +180,13 @@ public class MedicalNoteRepositoryImpl extends AmbientRepositoryImpl implements 
             }
         }
         var dsl = dsl();
-        var step = dsl.update(EN_MEDICAL_NOTE)
-                .set(EN_MEDICAL_NOTE.ID, id);
-        var changes = false;
-        if (Repository.changed(newBean, oldBean, projection, MedicalNoteRepositoryImpl::petIdOf)) {
-            step.set(EN_MEDICAL_NOTE.PET_ID, petIdOf(newBean));
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, MedicalNote::date)) {
-            step.set(EN_MEDICAL_NOTE.WRITTEN_AT, newBean.date());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, MedicalNoteRepositoryImpl::vetIdOf)) {
-            step.set(EN_MEDICAL_NOTE.VET_ID, vetIdOf(newBean));
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, MedicalNote::html)) {
-            step.set(htmlOf(EN_MEDICAL_NOTE).write(newBean.html(), false, ambient()));
-            changes = true;
-        }
-        var updated = changes && step.where(EN_MEDICAL_NOTE.ID.eq(id))
-                .execute() > 0;
-        if (projection.attachments() != null && !Objects.equals(attachmentIdsOf(newBean), attachmentIdsOf(
-                oldBean))) {
+        var columns = ChangedColumns.of(dsl, EN_MEDICAL_NOTE, newBean, oldBean, projection);
+        columns.set(MedicalNoteRepositoryImpl::petIdOf, EN_MEDICAL_NOTE.PET_ID);
+        columns.set(MedicalNote::date, EN_MEDICAL_NOTE.WRITTEN_AT);
+        columns.set(MedicalNoteRepositoryImpl::vetIdOf, EN_MEDICAL_NOTE.VET_ID);
+        columns.setAll(MedicalNote::html, v -> htmlOf(EN_MEDICAL_NOTE).write(v, false, ambient()));
+        var updated = columns.execute(EN_MEDICAL_NOTE.ID.eq(id));
+        if (columns.changed(MedicalNoteRepositoryImpl::attachmentIdsOf)) {
             OWNED_ATTACHMENTS.replace(dsl, id, newBean.attachments(), MedicalNoteRepositoryImpl::attachmentRow);
             updated = true;
         }

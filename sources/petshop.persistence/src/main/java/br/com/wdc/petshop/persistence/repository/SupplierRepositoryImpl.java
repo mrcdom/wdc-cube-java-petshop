@@ -10,21 +10,20 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 import org.jooq.Condition;
 import org.jooq.Field;
 import org.jooq.SortField;
 import org.jooq.impl.DSL;
 
-import br.com.wdc.framework.jooq.QueryContext;
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
-import br.com.wdc.framework.domain.repository.Repository;
 import br.com.wdc.framework.domain.repository.RowCap;
+import br.com.wdc.framework.jooq.ChangedColumns;
 import br.com.wdc.framework.jooq.CriterionTranslator;
 import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
 import br.com.wdc.framework.jooq.JsonQuery;
 import br.com.wdc.framework.jooq.JsonQueryBuilder;
+import br.com.wdc.framework.jooq.QueryContext;
 import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.purchaseorder.PurchaseOrderStatus;
 import br.com.wdc.petshop.domain.supplier.Supplier;
@@ -194,24 +193,12 @@ public class SupplierRepositoryImpl extends AmbientRepositoryImpl implements Sup
             }
         }
         var dsl = dsl();
-        var step = dsl.update(EN_SUPPLIER)
-                .set(EN_SUPPLIER.ID, id);
-        var changes = false;
-        if (Repository.changed(newBean, oldBean, projection, Supplier::name)) {
-            step.set(EN_SUPPLIER.NAME, newBean.name());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, Supplier::cnpj)) {
-            step.set(EN_SUPPLIER.CNPJ, newBean.cnpj());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, Supplier::leadDays)) {
-            step.set(EN_SUPPLIER.LEAD_DAYS, newBean.leadDays());
-            changes = true;
-        }
-        var updated = changes && step.where(EN_SUPPLIER.ID.eq(id))
-                .execute() > 0;
-        if (projection.contacts() != null && !Objects.equals(contactsOf(newBean), contactsOf(oldBean))) {
+        var columns = ChangedColumns.of(dsl, EN_SUPPLIER, newBean, oldBean, projection);
+        columns.set(Supplier::name, EN_SUPPLIER.NAME);
+        columns.set(Supplier::cnpj, EN_SUPPLIER.CNPJ);
+        columns.set(Supplier::leadDays, EN_SUPPLIER.LEAD_DAYS);
+        var updated = columns.execute(EN_SUPPLIER.ID.eq(id));
+        if (columns.changed(SupplierRepositoryImpl::contactsOf)) {
             OWNED_CONTACTS.replace(dsl, id, newBean.contacts(), SupplierRepositoryImpl::contactRow);
             updated = true;
         }

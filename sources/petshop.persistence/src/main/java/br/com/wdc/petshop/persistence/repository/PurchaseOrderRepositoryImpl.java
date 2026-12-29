@@ -7,7 +7,6 @@ import static br.com.wdc.petshop.persistence.scheme.Tables.EN_PURCHASE_ORDER_ITE
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 import org.jooq.Condition;
 import org.jooq.Field;
@@ -15,8 +14,8 @@ import org.jooq.SortField;
 import org.jooq.impl.DSL;
 
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
-import br.com.wdc.framework.domain.repository.Repository;
 import br.com.wdc.framework.domain.repository.RowCap;
+import br.com.wdc.framework.jooq.ChangedColumns;
 import br.com.wdc.framework.jooq.CriterionTranslator;
 import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
 import br.com.wdc.framework.jooq.JsonQuery;
@@ -168,29 +167,13 @@ public class PurchaseOrderRepositoryImpl extends AmbientRepositoryImpl implement
             }
         }
         var dsl = dsl();
-        var step = dsl.update(EN_PURCHASE_ORDER)
-                .set(EN_PURCHASE_ORDER.ID, id);
-        var changes = false;
-        if (Repository.changed(newBean, oldBean, projection, PurchaseOrderRepositoryImpl::supplierIdOf)) {
-            step.set(EN_PURCHASE_ORDER.SUPPLIER_ID, supplierIdOf(newBean));
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, PurchaseOrderRepositoryImpl::unitIdOf)) {
-            step.set(EN_PURCHASE_ORDER.UNIT_ID, unitIdOf(newBean));
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, PurchaseOrder::status)) {
-            step.set(EN_PURCHASE_ORDER.STATUS, newBean.status() == null ? null : newBean.status()
-                    .name());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, PurchaseOrder::createdAt)) {
-            step.set(EN_PURCHASE_ORDER.CREATED_AT, newBean.createdAt());
-            changes = true;
-        }
-        var updated = changes && step.where(EN_PURCHASE_ORDER.ID.eq(id))
-                .execute() > 0;
-        if (projection.items() != null && !Objects.equals(itemsOf(newBean), itemsOf(oldBean))) {
+        var columns = ChangedColumns.of(dsl, EN_PURCHASE_ORDER, newBean, oldBean, projection);
+        columns.set(PurchaseOrderRepositoryImpl::supplierIdOf, EN_PURCHASE_ORDER.SUPPLIER_ID);
+        columns.set(PurchaseOrderRepositoryImpl::unitIdOf, EN_PURCHASE_ORDER.UNIT_ID);
+        columns.set(PurchaseOrder::status, EN_PURCHASE_ORDER.STATUS, v -> v == null ? null : v.name());
+        columns.set(PurchaseOrder::createdAt, EN_PURCHASE_ORDER.CREATED_AT);
+        var updated = columns.execute(EN_PURCHASE_ORDER.ID.eq(id));
+        if (columns.changed(PurchaseOrderRepositoryImpl::itemsOf)) {
             OWNED_ITEMS.replace(dsl, id, newBean.items(), PurchaseOrderRepositoryImpl::itemRow);
             updated = true;
         }

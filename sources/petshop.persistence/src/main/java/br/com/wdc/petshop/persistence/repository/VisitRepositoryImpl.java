@@ -21,8 +21,8 @@ import org.jooq.impl.DSL;
 import org.jooq.impl.SQLDataType;
 
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
-import br.com.wdc.framework.domain.repository.Repository;
 import br.com.wdc.framework.domain.repository.RowCap;
+import br.com.wdc.framework.jooq.ChangedColumns;
 import br.com.wdc.framework.jooq.CriterionTranslator;
 import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
 import br.com.wdc.framework.jooq.JsonQuery;
@@ -236,48 +236,17 @@ public class VisitRepositoryImpl extends AmbientRepositoryImpl implements VisitR
             }
         }
         var dsl = dsl();
-        var step = dsl.update(EN_VISIT)
-                .set(EN_VISIT.ID, id);
-        var changes = false;
-        if (Repository.changed(newBean, oldBean, projection, v -> v.unit() == null ? null : v.unit()
-                .id())) {
-            step.set(EN_VISIT.UNIT_ID, newBean.unit() == null ? null : newBean.unit()
-                    .id());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, v -> v.pet() == null ? null : v.pet()
-                .id())) {
-            step.set(EN_VISIT.PET_ID, newBean.pet() == null ? null : newBean.pet()
-                    .id());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, v -> v.professional() == null ? null : v.professional()
-                .id())) {
-            step.set(EN_VISIT.PROFESSIONAL_ID, newBean.professional() == null ? null : newBean.professional()
-                    .id());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, Visit::start)) {
-            step.set(EN_VISIT.STARTS_AT, newBean.start());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, Visit::end)) {
-            step.set(EN_VISIT.ENDS_AT, newBean.end());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, Visit::status)) {
-            step.set(EN_VISIT.STATUS, newBean.status() == null ? null : newBean.status()
-                    .name());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, Visit::notes)) {
-            step.set(notesOf(EN_VISIT).write(newBean.notes() == null ? "" : newBean.notes(), false, ambient()));
-            changes = true;
-        }
-        var updated = changes && step.where(EN_VISIT.ID.eq(id))
-                .execute() > 0;
+        var columns = ChangedColumns.of(dsl, EN_VISIT, newBean, oldBean, projection);
+        columns.set(v -> v.unit() == null ? null : v.unit().id(), EN_VISIT.UNIT_ID);
+        columns.set(v -> v.pet() == null ? null : v.pet().id(), EN_VISIT.PET_ID);
+        columns.set(v -> v.professional() == null ? null : v.professional().id(), EN_VISIT.PROFESSIONAL_ID);
+        columns.set(Visit::start, EN_VISIT.STARTS_AT);
+        columns.set(Visit::end, EN_VISIT.ENDS_AT);
+        columns.set(Visit::status, EN_VISIT.STATUS, v -> v == null ? null : v.name());
+        columns.setAll(Visit::notes, v -> notesOf(EN_VISIT).write(v == null ? "" : v, false, ambient()));
+        var updated = columns.execute(EN_VISIT.ID.eq(id));
         // the services: rewritten when projected and changed
-        if (projection.services() != null && !Objects.equals(serviceIdsOf(newBean), serviceIdsOf(oldBean))) {
+        if (columns.changed(VisitRepositoryImpl::serviceIdsOf)) {
             OWNED_SERVICES.replace(dsl, id, newBean.services(), VisitRepositoryImpl::serviceRow);
             updated = true;
         }

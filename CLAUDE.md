@@ -55,6 +55,10 @@ only what is the pet shop's own.
   reaches such a field through a relation (an order's items reach the product's translated name). Its `BEAN` answers in the
   defaults, and `XxxRepository.BEAN.get().with(ambient)` is a copy bound to a request's. The impl extends
   `AmbientRepositoryImpl` and asks `QUERY.withAmbient(ambient())`.
+- **An update sets what changed** (framework ADR 0133): a repository's `update` lists its columns on one
+  `ChangedColumns` (`set`, `setIf` for an extra condition, `setAll` for a translated text's columns), with no `if` per
+  column, and `execute(where)`; an owned part is rewritten when `columns.changed(XxxRepositoryImpl::partOf)`, by
+  `OwnedChildren`.
 - **Codes are enums** (ADR 0009, framework ADR 0123). The actions' contract has its own, nested in the subject's
   `XxxStructs` (`SaleStructs.PaymentMethod`: `CODEC = Codecs.enumOf`, `PARAM = ParamType.enumOf`), and an
   implementation translates the domain's by name (`Codes.as`). An action's `ROLES` is `Profile.roles(...)`; the

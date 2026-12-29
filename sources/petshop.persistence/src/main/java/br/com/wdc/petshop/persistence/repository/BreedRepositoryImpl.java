@@ -11,8 +11,8 @@ import org.jooq.SortField;
 import org.jooq.impl.DSL;
 
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
-import br.com.wdc.framework.domain.repository.Repository;
 import br.com.wdc.framework.domain.repository.RowCap;
+import br.com.wdc.framework.jooq.ChangedColumns;
 import br.com.wdc.framework.jooq.CriterionTranslator;
 import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
 import br.com.wdc.framework.jooq.JsonQuery;
@@ -137,28 +137,12 @@ public class BreedRepositoryImpl extends AmbientRepositoryImpl implements BreedR
                 oldBean = new Breed();
             }
         }
-        var step = dsl().update(EN_BREED)
-                .set(EN_BREED.ID, id);
-        var changes = false;
-        if (Repository.changed(newBean, oldBean, projection, BreedRepositoryImpl::speciesIdOf)) {
-            step.set(EN_BREED.SPECIES_ID, speciesIdOf(newBean));
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, Breed::group)) {
-            step.set(groupOf(EN_BREED).write(newBean.group(), false, ambient()));
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, Breed::name)) {
-            step.set(nameOf(EN_BREED).write(newBean.name(), false, ambient()));
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, Breed::size)) {
-            step.set(EN_BREED.SIZE, newBean.size() != null ? newBean.size()
-                    .name() : null);
-            changes = true;
-        }
-        return changes && step.where(EN_BREED.ID.eq(id))
-                .execute() > 0;
+        var columns = ChangedColumns.of(dsl(), EN_BREED, newBean, oldBean, projection);
+        columns.set(BreedRepositoryImpl::speciesIdOf, EN_BREED.SPECIES_ID);
+        columns.setAll(Breed::group, v -> groupOf(EN_BREED).write(v, false, ambient()));
+        columns.setAll(Breed::name, v -> nameOf(EN_BREED).write(v, false, ambient()));
+        columns.set(Breed::size, EN_BREED.SIZE, v -> v != null ? v.name() : null);
+        return columns.execute(EN_BREED.ID.eq(id));
     }
 
     /** Names its breed by key: {@code breedId}. */

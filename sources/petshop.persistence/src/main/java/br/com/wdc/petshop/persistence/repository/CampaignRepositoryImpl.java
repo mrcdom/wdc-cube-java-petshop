@@ -7,7 +7,6 @@ import static br.com.wdc.petshop.persistence.scheme.Tables.EN_CAMPAIGN_RECIPIENT
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 import org.jooq.Condition;
 import org.jooq.Field;
@@ -15,8 +14,8 @@ import org.jooq.SortField;
 import org.jooq.impl.DSL;
 
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
-import br.com.wdc.framework.domain.repository.Repository;
 import br.com.wdc.framework.domain.repository.RowCap;
+import br.com.wdc.framework.jooq.ChangedColumns;
 import br.com.wdc.framework.jooq.CriterionTranslator;
 import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
 import br.com.wdc.framework.jooq.JsonQuery;
@@ -192,45 +191,17 @@ public class CampaignRepositoryImpl extends AmbientRepositoryImpl implements Cam
             }
         }
         var dsl = dsl();
-        var step = dsl.update(EN_CAMPAIGN)
-                .set(EN_CAMPAIGN.ID, id);
-        var changes = false;
-        if (Repository.changed(newBean, oldBean, projection, Campaign::title)) {
-            step.set(titleOf(EN_CAMPAIGN).write(newBean.title(), false, ambient()));
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, Campaign::html)) {
-            step.set(htmlOf(EN_CAMPAIGN).write(newBean.html(), false, ambient()));
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, CampaignRepositoryImpl::bannerIdOf)) {
-            step.set(EN_CAMPAIGN.BANNER_ID, bannerIdOf(newBean));
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, CampaignRepositoryImpl::audienceSpeciesIdOf)) {
-            step.set(EN_CAMPAIGN.AUDIENCE_SPECIES_ID, audienceSpeciesIdOf(newBean));
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, CampaignRepositoryImpl::audienceUnitIdOf)) {
-            step.set(EN_CAMPAIGN.AUDIENCE_UNIT_ID, audienceUnitIdOf(newBean));
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, Campaign::audienceMarketing)) {
-            step.set(EN_CAMPAIGN.AUDIENCE_MARKETING, Boolean.TRUE.equals(newBean.audienceMarketing()));
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, Campaign::audienceSituation)) {
-            step.set(EN_CAMPAIGN.AUDIENCE_SITUATION, audienceSituationOf(newBean));
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, Campaign::status)) {
-            step.set(EN_CAMPAIGN.STATUS, newBean.status() == null ? null : newBean.status()
-                    .name());
-            changes = true;
-        }
-        var updated = changes && step.where(EN_CAMPAIGN.ID.eq(id))
-                .execute() > 0;
-        if (projection.recipients() != null && !Objects.equals(recipientIdsOf(newBean), recipientIdsOf(oldBean))) {
+        var columns = ChangedColumns.of(dsl, EN_CAMPAIGN, newBean, oldBean, projection);
+        columns.setAll(Campaign::title, v -> titleOf(EN_CAMPAIGN).write(v, false, ambient()));
+        columns.setAll(Campaign::html, v -> htmlOf(EN_CAMPAIGN).write(v, false, ambient()));
+        columns.set(CampaignRepositoryImpl::bannerIdOf, EN_CAMPAIGN.BANNER_ID);
+        columns.set(CampaignRepositoryImpl::audienceSpeciesIdOf, EN_CAMPAIGN.AUDIENCE_SPECIES_ID);
+        columns.set(CampaignRepositoryImpl::audienceUnitIdOf, EN_CAMPAIGN.AUDIENCE_UNIT_ID);
+        columns.set(Campaign::audienceMarketing, EN_CAMPAIGN.AUDIENCE_MARKETING, v -> Boolean.TRUE.equals(v));
+        columns.set(Campaign::audienceSituation, EN_CAMPAIGN.AUDIENCE_SITUATION, v -> v == null ? null : v.name());
+        columns.set(Campaign::status, EN_CAMPAIGN.STATUS, v -> v == null ? null : v.name());
+        var updated = columns.execute(EN_CAMPAIGN.ID.eq(id));
+        if (columns.changed(CampaignRepositoryImpl::recipientIdsOf)) {
             OWNED_RECIPIENTS.replace(dsl, id, newBean.recipients(), CampaignRepositoryImpl::recipientRow);
             updated = true;
         }

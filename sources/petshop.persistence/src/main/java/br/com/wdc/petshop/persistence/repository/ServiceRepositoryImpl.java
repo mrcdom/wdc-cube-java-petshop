@@ -16,8 +16,8 @@ import org.jooq.SortField;
 import org.jooq.impl.DSL;
 
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
-import br.com.wdc.framework.domain.repository.Repository;
 import br.com.wdc.framework.domain.repository.RowCap;
+import br.com.wdc.framework.jooq.ChangedColumns;
 import br.com.wdc.framework.jooq.CriterionTranslator;
 import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
 import br.com.wdc.framework.jooq.JsonQuery;
@@ -163,29 +163,13 @@ public class ServiceRepositoryImpl extends AmbientRepositoryImpl implements Serv
             }
         }
         var dsl = dsl();
-        var step = dsl.update(EN_SERVICE)
-                .set(EN_SERVICE.ID, id);
-        var changes = false;
-        if (Repository.changed(newBean, oldBean, projection, Service::category)) {
-            step.set(EN_SERVICE.CATEGORY, newBean.category() == null ? null : newBean.category()
-                    .name());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, Service::name)) {
-            step.set(nameOf(EN_SERVICE).write(newBean.name(), false, ambient()));
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, Service::minutes)) {
-            step.set(EN_SERVICE.MINUTES, newBean.minutes());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, Service::color)) {
-            step.set(EN_SERVICE.COLOR, newBean.color());
-            changes = true;
-        }
-        var updated = changes && step.where(EN_SERVICE.ID.eq(id))
-                .execute() > 0;
-        if (projection.prices() != null && !Objects.equals(pricesOf(newBean), pricesOf(oldBean))) {
+        var columns = ChangedColumns.of(dsl, EN_SERVICE, newBean, oldBean, projection);
+        columns.set(Service::category, EN_SERVICE.CATEGORY, v -> v == null ? null : v.name());
+        columns.setAll(Service::name, v -> nameOf(EN_SERVICE).write(v, false, ambient()));
+        columns.set(Service::minutes, EN_SERVICE.MINUTES);
+        columns.set(Service::color, EN_SERVICE.COLOR);
+        var updated = columns.execute(EN_SERVICE.ID.eq(id));
+        if (columns.changed(ServiceRepositoryImpl::pricesOf)) {
             OWNED_PRICES.replace(dsl, id, newBean.prices(), ServiceRepositoryImpl::priceRow);
             updated = true;
         }

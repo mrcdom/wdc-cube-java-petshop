@@ -13,7 +13,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 import org.jooq.Condition;
 import org.jooq.Field;
@@ -22,8 +21,8 @@ import org.jooq.impl.DSL;
 import org.jooq.impl.SQLDataType;
 
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
-import br.com.wdc.framework.domain.repository.Repository;
 import br.com.wdc.framework.domain.repository.RowCap;
+import br.com.wdc.framework.jooq.ChangedColumns;
 import br.com.wdc.framework.jooq.CriterionTranslator;
 import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
 import br.com.wdc.framework.jooq.JsonQuery;
@@ -264,53 +263,20 @@ public class CustomerRepositoryImpl extends AmbientRepositoryImpl implements Cus
             }
         }
         var dsl = dsl();
-        var step = dsl.update(EN_CUSTOMER)
-                .set(EN_CUSTOMER.ID, id);
-        var changes = false;
-        if (Repository.changed(newBean, oldBean, projection, Customer::name)) {
-            step.set(EN_CUSTOMER.NAME, newBean.name());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, Customer::cpf)) {
-            step.set(EN_CUSTOMER.CPF, newBean.cpf());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, Customer::email)) {
-            step.set(EN_CUSTOMER.EMAIL, newBean.email());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, Customer::cep)) {
-            step.set(EN_CUSTOMER.CEP, newBean.cep());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, Customer::address)) {
-            step.set(EN_CUSTOMER.ADDRESS, newBean.address());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, c -> keyOf(c.referredBy()))) {
-            step.set(EN_CUSTOMER.REFERRED_BY, keyOf(newBean.referredBy()));
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, Customer::marketing)) {
-            step.set(EN_CUSTOMER.MARKETING, Boolean.TRUE.equals(newBean.marketing()));
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, Customer::balance)) {
-            step.set(EN_CUSTOMER.BALANCE, newBean.balance() == null ? 0 : newBean.balance());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, Customer::createdAt)) {
-            step.set(EN_CUSTOMER.CREATED_AT, newBean.createdAt());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, CustomerRepositoryImpl::unitOf)) {
-            step.set(EN_CUSTOMER.UNIT_ID, unitOf(newBean));
-            changes = true;
-        }
-        var updated = changes && step.where(EN_CUSTOMER.ID.eq(id))
-                .execute() > 0;
+        var columns = ChangedColumns.of(dsl, EN_CUSTOMER, newBean, oldBean, projection);
+        columns.set(Customer::name, EN_CUSTOMER.NAME);
+        columns.set(Customer::cpf, EN_CUSTOMER.CPF);
+        columns.set(Customer::email, EN_CUSTOMER.EMAIL);
+        columns.set(Customer::cep, EN_CUSTOMER.CEP);
+        columns.set(Customer::address, EN_CUSTOMER.ADDRESS);
+        columns.set(c -> keyOf(c.referredBy()), EN_CUSTOMER.REFERRED_BY);
+        columns.set(Customer::marketing, EN_CUSTOMER.MARKETING, v -> Boolean.TRUE.equals(v));
+        columns.set(Customer::balance, EN_CUSTOMER.BALANCE, v -> v == null ? 0 : v);
+        columns.set(Customer::createdAt, EN_CUSTOMER.CREATED_AT);
+        columns.set(CustomerRepositoryImpl::unitOf, EN_CUSTOMER.UNIT_ID);
+        var updated = columns.execute(EN_CUSTOMER.ID.eq(id));
         // the phones: rewritten when projected and changed
-        if (projection.phones() != null && !Objects.equals(phonesOf(newBean), phonesOf(oldBean))) {
+        if (columns.changed(CustomerRepositoryImpl::phonesOf)) {
             OWNED_PHONES.replace(dsl, id, newBean.phones(), CustomerRepositoryImpl::phoneRow);
             updated = true;
         }

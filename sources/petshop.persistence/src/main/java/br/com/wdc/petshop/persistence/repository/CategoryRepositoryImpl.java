@@ -9,7 +9,6 @@ import static br.com.wdc.petshop.persistence.scheme.Tables.EN_PRODUCT;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 import org.jooq.Condition;
 import org.jooq.DSLContext;
@@ -18,8 +17,8 @@ import org.jooq.SortField;
 import org.jooq.impl.DSL;
 
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
-import br.com.wdc.framework.domain.repository.Repository;
 import br.com.wdc.framework.domain.repository.RowCap;
+import br.com.wdc.framework.jooq.ChangedColumns;
 import br.com.wdc.framework.jooq.CriterionTranslator;
 import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
 import br.com.wdc.framework.jooq.JsonQuery;
@@ -197,24 +196,15 @@ public class CategoryRepositoryImpl extends AmbientRepositoryImpl implements Cat
             }
         }
         var dsl = dsl();
-        var step = dsl.update(EN_CATEGORY)
-                .set(EN_CATEGORY.ID, id);
-        var changes = false;
-        if (Repository.changed(newBean, oldBean, projection, CategoryRepositoryImpl::parentIdOf)) {
-            step.set(EN_CATEGORY.PARENT_ID, parentIdOf(newBean));
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, Category::name)) {
-            step.set(nameOf(EN_CATEGORY).write(newBean.name(), false, ambient()));
-            changes = true;
-        }
-        var updated = changes && step.where(EN_CATEGORY.ID.eq(id))
-                .execute() > 0;
-        if (projection.attributes() != null && !Objects.equals(attributeNamesOf(newBean), attributeNamesOf(oldBean))) {
+        var columns = ChangedColumns.of(dsl, EN_CATEGORY, newBean, oldBean, projection);
+        columns.set(CategoryRepositoryImpl::parentIdOf, EN_CATEGORY.PARENT_ID);
+        columns.setAll(Category::name, v -> nameOf(EN_CATEGORY).write(v, false, ambient()));
+        var updated = columns.execute(EN_CATEGORY.ID.eq(id));
+        if (columns.changed(CategoryRepositoryImpl::attributeNamesOf)) {
             writeAttributes(dsl, id, newBean.attributes(), false);
             updated = true;
         }
-        if (projection.relations() != null && !Objects.equals(relationsOf(newBean), relationsOf(oldBean))) {
+        if (columns.changed(CategoryRepositoryImpl::relationsOf)) {
             OWNED_RELATIONS.replace(dsl, id, newBean.relations(), CategoryRepositoryImpl::relationRow);
             updated = true;
         }

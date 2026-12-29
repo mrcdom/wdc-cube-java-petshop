@@ -11,8 +11,8 @@ import org.jooq.SortField;
 import org.jooq.impl.DSL;
 
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
-import br.com.wdc.framework.domain.repository.Repository;
 import br.com.wdc.framework.domain.repository.RowCap;
+import br.com.wdc.framework.jooq.ChangedColumns;
 import br.com.wdc.framework.jooq.CriterionTranslator;
 import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
 import br.com.wdc.framework.jooq.JsonQuery;
@@ -109,33 +109,13 @@ public class FileRecordRepositoryImpl extends BaseRepositoryImpl implements File
                 oldBean = new FileRecord();
             }
         }
-        var step = dsl().update(EN_FILE)
-                .set(EN_FILE.ID, id);
-        var changes = false;
-        if (Repository.changed(newBean, oldBean, projection, FileRecord::name)) {
-            step.set(EN_FILE.NAME, newBean.name());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, FileRecord::type)) {
-            step.set(EN_FILE.TYPE, newBean.type());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, FileRecord::size)) {
-            step.set(EN_FILE.SIZE, newBean.size());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, FileRecord::createdAt)) {
-            step.set(EN_FILE.CREATED_AT, newBean.createdAt());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, f -> f.user() == null ? null : f.user()
-                .id())) {
-            step.set(EN_FILE.USER_ID, newBean.user() == null ? null : newBean.user()
-                    .id());
-            changes = true;
-        }
-        return changes && step.where(EN_FILE.ID.eq(id))
-                .execute() > 0;
+        var columns = ChangedColumns.of(dsl(), EN_FILE, newBean, oldBean, projection);
+        columns.set(FileRecord::name, EN_FILE.NAME);
+        columns.set(FileRecord::type, EN_FILE.TYPE);
+        columns.set(FileRecord::size, EN_FILE.SIZE);
+        columns.set(FileRecord::createdAt, EN_FILE.CREATED_AT);
+        columns.set(f -> f.user() == null ? null : f.user().id(), EN_FILE.USER_ID);
+        return columns.execute(EN_FILE.ID.eq(id));
     }
 
     /** Needs a criterion. */

@@ -18,8 +18,8 @@ import org.jooq.SortField;
 import org.jooq.impl.DSL;
 
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
-import br.com.wdc.framework.domain.repository.Repository;
 import br.com.wdc.framework.domain.repository.RowCap;
+import br.com.wdc.framework.jooq.ChangedColumns;
 import br.com.wdc.framework.jooq.CriterionTranslator;
 import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
 import br.com.wdc.framework.jooq.JsonQuery;
@@ -176,33 +176,13 @@ public class CashRegisterRepositoryImpl extends AmbientRepositoryImpl implements
             }
         }
         var dsl = dsl();
-        var step = dsl.update(EN_CASH_REGISTER)
-                .set(EN_CASH_REGISTER.ID, id);
-        var changes = false;
-        if (Repository.changed(newBean, oldBean, projection, c -> c.unit() == null ? null : c.unit()
-                .id())) {
-            step.set(EN_CASH_REGISTER.UNIT_ID, newBean.unit() == null ? null : newBean.unit()
-                    .id());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, CashRegister::date)) {
-            step.set(EN_CASH_REGISTER.DAY, newBean.date());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, CashRegister::opening)) {
-            step.set(EN_CASH_REGISTER.OPENING, newBean.opening());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, CashRegister::closing)) {
-            step.set(EN_CASH_REGISTER.CLOSING, newBean.closing());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, CashRegister::difference)) {
-            step.set(EN_CASH_REGISTER.DIFFERENCE, newBean.difference());
-            changes = true;
-        }
-        var updated = changes && step.where(EN_CASH_REGISTER.ID.eq(id))
-                .execute() > 0;
+        var columns = ChangedColumns.of(dsl, EN_CASH_REGISTER, newBean, oldBean, projection);
+        columns.set(c -> c.unit() == null ? null : c.unit().id(), EN_CASH_REGISTER.UNIT_ID);
+        columns.set(CashRegister::date, EN_CASH_REGISTER.DAY);
+        columns.set(CashRegister::opening, EN_CASH_REGISTER.OPENING);
+        columns.set(CashRegister::closing, EN_CASH_REGISTER.CLOSING);
+        columns.set(CashRegister::difference, EN_CASH_REGISTER.DIFFERENCE);
+        var updated = columns.execute(EN_CASH_REGISTER.ID.eq(id));
         if (projection.movements() != null && writeMovements(dsl, id, newBean.movements(), oldBean.movements())) {
             updated = true;
         }

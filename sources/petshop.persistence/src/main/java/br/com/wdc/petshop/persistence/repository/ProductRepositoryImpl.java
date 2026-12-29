@@ -11,7 +11,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 import org.jooq.Condition;
 import org.jooq.Field;
@@ -20,8 +19,8 @@ import org.jooq.impl.DSL;
 
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
 import br.com.wdc.framework.domain.repository.DistinctValues;
-import br.com.wdc.framework.domain.repository.Repository;
 import br.com.wdc.framework.domain.repository.RowCap;
+import br.com.wdc.framework.jooq.ChangedColumns;
 import br.com.wdc.framework.jooq.CriterionTranslator;
 import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
 import br.com.wdc.framework.jooq.JsonQuery;
@@ -309,48 +308,18 @@ public class ProductRepositoryImpl extends AmbientRepositoryImpl implements Prod
             }
         }
         var dsl = dsl();
-        var step = dsl.update(EN_PRODUCT)
-                .set(EN_PRODUCT.ID, id);
-        var changes = false;
-        if (Repository.changed(newBean, oldBean, projection, Product::sku)) {
-            step.set(EN_PRODUCT.SKU, newBean.sku());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, Product::ean)) {
-            step.set(EN_PRODUCT.EAN, newBean.ean());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, Product::name)) {
-            step.set(nameOf(EN_PRODUCT).write(newBean.name(), false, ambient()));
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, Product::line)) {
-            step.set(lineOf(EN_PRODUCT).write(newBean.line(), false, ambient()));
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, ProductRepositoryImpl::categoryIdOf)) {
-            step.set(EN_PRODUCT.CATEGORY_ID, categoryIdOf(newBean));
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, Product::price)) {
-            step.set(EN_PRODUCT.PRICE, newBean.price());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, Product::cost)) {
-            step.set(EN_PRODUCT.COST, newBean.cost());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, ProductRepositoryImpl::supplierIdOf)) {
-            step.set(EN_PRODUCT.SUPPLIER_ID, supplierIdOf(newBean));
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, Product::active)) {
-            step.set(EN_PRODUCT.ACTIVE, newBean.active());
-            changes = true;
-        }
-        var updated = changes && step.where(EN_PRODUCT.ID.eq(id))
-                .execute() > 0;
-        if (projection.tags() != null && !Objects.equals(tagsOf(newBean), tagsOf(oldBean))) {
+        var columns = ChangedColumns.of(dsl, EN_PRODUCT, newBean, oldBean, projection);
+        columns.set(Product::sku, EN_PRODUCT.SKU);
+        columns.set(Product::ean, EN_PRODUCT.EAN);
+        columns.setAll(Product::name, v -> nameOf(EN_PRODUCT).write(v, false, ambient()));
+        columns.setAll(Product::line, v -> lineOf(EN_PRODUCT).write(v, false, ambient()));
+        columns.set(ProductRepositoryImpl::categoryIdOf, EN_PRODUCT.CATEGORY_ID);
+        columns.set(Product::price, EN_PRODUCT.PRICE);
+        columns.set(Product::cost, EN_PRODUCT.COST);
+        columns.set(ProductRepositoryImpl::supplierIdOf, EN_PRODUCT.SUPPLIER_ID);
+        columns.set(Product::active, EN_PRODUCT.ACTIVE);
+        var updated = columns.execute(EN_PRODUCT.ID.eq(id));
+        if (columns.changed(ProductRepositoryImpl::tagsOf)) {
             OWNED_TAGS.replace(dsl, id, newBean.tags(), ProductRepositoryImpl::tagRow);
             updated = true;
         }

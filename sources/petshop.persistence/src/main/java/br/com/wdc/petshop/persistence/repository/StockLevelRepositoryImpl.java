@@ -15,8 +15,8 @@ import org.jooq.SortField;
 import org.jooq.impl.DSL;
 
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
-import br.com.wdc.framework.domain.repository.Repository;
 import br.com.wdc.framework.domain.repository.RowCap;
+import br.com.wdc.framework.jooq.ChangedColumns;
 import br.com.wdc.framework.jooq.CriterionTranslator;
 import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
 import br.com.wdc.framework.jooq.JsonQuery;
@@ -138,30 +138,15 @@ public class StockLevelRepositoryImpl extends AmbientRepositoryImpl implements S
             }
         }
         var dsl = dsl();
-        var step = dsl.update(EN_STOCK_LEVEL)
-                .set(EN_STOCK_LEVEL.PRODUCT_ID, key.productId());
-        var changes = false;
-        var totals = false;
-        if (Repository.changed(newBean, oldBean, projection, StockLevel::quantity)) {
-            step.set(EN_STOCK_LEVEL.QUANTITY, newBean.quantity());
-            changes = totals = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, StockLevel::minimum)) {
-            step.set(EN_STOCK_LEVEL.MINIMUM, newBean.minimum());
-            changes = totals = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, StockLevel::batch)) {
-            step.set(EN_STOCK_LEVEL.BATCH, newBean.batch() == null ? "" : newBean.batch());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, StockLevel::expires)) {
-            step.set(EN_STOCK_LEVEL.EXPIRES, newBean.expires());
-            changes = true;
-        }
-        var updated = changes && step.where(EN_STOCK_LEVEL.PRODUCT_ID.eq(key.productId()), EN_STOCK_LEVEL.UNIT_ID.eq(
-                key.unitId()))
-                .execute() > 0;
-        if (updated && totals) {
+        var columns = ChangedColumns.of(dsl, EN_STOCK_LEVEL, newBean, oldBean, projection);
+        // the quantity and the minimum are in the product's totals
+        var quantity = columns.set(StockLevel::quantity, EN_STOCK_LEVEL.QUANTITY);
+        var minimum = columns.set(StockLevel::minimum, EN_STOCK_LEVEL.MINIMUM);
+        columns.set(StockLevel::batch, EN_STOCK_LEVEL.BATCH, v -> v == null ? "" : v);
+        columns.set(StockLevel::expires, EN_STOCK_LEVEL.EXPIRES);
+        var updated = columns.execute(EN_STOCK_LEVEL.PRODUCT_ID.eq(key.productId())
+                .and(EN_STOCK_LEVEL.UNIT_ID.eq(key.unitId())));
+        if (updated && (quantity || minimum)) {
             refreshTotals(dsl, DSL.select(DSL.val(key.productId())));
         }
         return updated;

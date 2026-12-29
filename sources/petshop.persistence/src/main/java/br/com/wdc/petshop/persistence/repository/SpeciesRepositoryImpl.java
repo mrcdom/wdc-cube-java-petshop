@@ -10,8 +10,8 @@ import org.jooq.SortField;
 import org.jooq.impl.DSL;
 
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
-import br.com.wdc.framework.domain.repository.Repository;
 import br.com.wdc.framework.domain.repository.RowCap;
+import br.com.wdc.framework.jooq.ChangedColumns;
 import br.com.wdc.framework.jooq.CriterionTranslator;
 import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
 import br.com.wdc.framework.jooq.JsonQuery;
@@ -119,13 +119,9 @@ public class SpeciesRepositoryImpl extends AmbientRepositoryImpl implements Spec
                 oldBean = new Species();
             }
         }
-        if (!Repository.changed(newBean, oldBean, projection, Species::name)) {
-            return false;
-        }
-        return dsl().update(EN_SPECIES)
-                .set(nameOf(EN_SPECIES).write(newBean.name(), false, ambient()))
-                .where(EN_SPECIES.ID.eq(id))
-                .execute() > 0;
+        var columns = ChangedColumns.of(dsl(), EN_SPECIES, newBean, oldBean, projection);
+        columns.setAll(Species::name, v -> nameOf(EN_SPECIES).write(v, false, ambient()));
+        return columns.execute(EN_SPECIES.ID.eq(id));
     }
 
     /** Names its species by key: {@code speciesId}. */

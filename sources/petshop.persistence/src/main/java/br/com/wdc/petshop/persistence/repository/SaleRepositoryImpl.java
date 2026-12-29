@@ -12,7 +12,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 import org.jooq.Condition;
 import org.jooq.Field;
@@ -20,14 +19,14 @@ import org.jooq.SortField;
 import org.jooq.impl.DSL;
 import org.jooq.impl.SQLDataType;
 
-import br.com.wdc.framework.jooq.QueryContext;
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
-import br.com.wdc.framework.domain.repository.Repository;
 import br.com.wdc.framework.domain.repository.RowCap;
+import br.com.wdc.framework.jooq.ChangedColumns;
 import br.com.wdc.framework.jooq.CriterionTranslator;
 import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
 import br.com.wdc.framework.jooq.JsonQuery;
 import br.com.wdc.framework.jooq.JsonQueryBuilder;
+import br.com.wdc.framework.jooq.QueryContext;
 import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.sale.PaymentMethod;
 import br.com.wdc.petshop.domain.sale.Sale;
@@ -287,45 +286,20 @@ public class SaleRepositoryImpl extends AmbientRepositoryImpl implements SaleRep
             }
         }
         var dsl = dsl();
-        var step = dsl.update(EN_SALE)
-                .set(EN_SALE.ID, id);
-        var changes = false;
-        if (Repository.changed(newBean, oldBean, projection, SaleRepositoryImpl::unitIdOf)) {
-            step.set(EN_SALE.UNIT_ID, unitIdOf(newBean));
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, SaleRepositoryImpl::cashIdOf)) {
-            step.set(EN_SALE.CASH_ID, cashIdOf(newBean));
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, SaleRepositoryImpl::sellerIdOf)) {
-            step.set(EN_SALE.SELLER_ID, sellerIdOf(newBean));
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, SaleRepositoryImpl::customerIdOf)) {
-            step.set(EN_SALE.CUSTOMER_ID, customerIdOf(newBean));
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, Sale::status)) {
-            step.set(EN_SALE.STATUS, newBean.status() == null ? null : newBean.status()
-                    .name());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, Sale::total)) {
-            step.set(EN_SALE.TOTAL, newBean.total());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, Sale::at)) {
-            step.set(EN_SALE.HAPPENED_AT, newBean.at());
-            changes = true;
-        }
-        var updated = changes && step.where(EN_SALE.ID.eq(id))
-                .execute() > 0;
-        if (projection.items() != null && !Objects.equals(itemsOf(newBean), itemsOf(oldBean))) {
+        var columns = ChangedColumns.of(dsl, EN_SALE, newBean, oldBean, projection);
+        columns.set(SaleRepositoryImpl::unitIdOf, EN_SALE.UNIT_ID);
+        columns.set(SaleRepositoryImpl::cashIdOf, EN_SALE.CASH_ID);
+        columns.set(SaleRepositoryImpl::sellerIdOf, EN_SALE.SELLER_ID);
+        columns.set(SaleRepositoryImpl::customerIdOf, EN_SALE.CUSTOMER_ID);
+        columns.set(Sale::status, EN_SALE.STATUS, v -> v == null ? null : v.name());
+        columns.set(Sale::total, EN_SALE.TOTAL);
+        columns.set(Sale::at, EN_SALE.HAPPENED_AT);
+        var updated = columns.execute(EN_SALE.ID.eq(id));
+        if (columns.changed(SaleRepositoryImpl::itemsOf)) {
             OWNED_ITEMS.replace(dsl, id, newBean.items(), SaleRepositoryImpl::itemRow);
             updated = true;
         }
-        if (projection.payments() != null && !Objects.equals(paymentsOf(newBean), paymentsOf(oldBean))) {
+        if (columns.changed(SaleRepositoryImpl::paymentsOf)) {
             OWNED_PAYMENTS.replace(dsl, id, newBean.payments(), SaleRepositoryImpl::paymentRow);
             updated = true;
         }

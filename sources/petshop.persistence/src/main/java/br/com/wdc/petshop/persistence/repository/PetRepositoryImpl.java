@@ -20,8 +20,8 @@ import org.jooq.SortField;
 import org.jooq.impl.DSL;
 
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
-import br.com.wdc.framework.domain.repository.Repository;
 import br.com.wdc.framework.domain.repository.RowCap;
+import br.com.wdc.framework.jooq.ChangedColumns;
 import br.com.wdc.framework.jooq.CriterionTranslator;
 import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
 import br.com.wdc.framework.jooq.JsonQuery;
@@ -316,78 +316,28 @@ public class PetRepositoryImpl extends AmbientRepositoryImpl implements PetRepos
             }
         }
         var dsl = dsl();
-        var step = dsl.update(EN_PET)
-                .set(EN_PET.ID, id);
-        var changes = false;
-        if (Repository.changed(newBean, oldBean, projection, p -> keyOf(p.customer()))) {
-            step.set(EN_PET.CUSTOMER_ID, keyOf(newBean.customer()));
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, Pet::name)) {
-            step.set(EN_PET.NAME, newBean.name());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, p -> p.species() == null ? null : p.species()
-                .id())) {
-            step.set(EN_PET.SPECIES_ID, newBean.species() == null ? null : newBean.species()
-                    .id());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, p -> keyOf(p.breed() == null ? null : p.breed()
-                .id()))) {
-            step.set(EN_PET.BREED_ID, newBean.breed() == null ? null : newBean.breed()
-                    .id());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, Pet::size)) {
-            step.set(EN_PET.SIZE, newBean.size() == null ? null : newBean.size()
-                    .name());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, Pet::sex)) {
-            step.set(EN_PET.SEX, newBean.sex() == null ? null : newBean.sex()
-                    .name());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, Pet::coat)) {
-            step.set(coatOf(EN_PET).write(newBean.coat(), false, ambient()));
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, Pet::birth)) {
-            step.set(EN_PET.BIRTH, newBean.birth());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, Pet::neutered)) {
-            step.set(EN_PET.NEUTERED, Boolean.TRUE.equals(newBean.neutered()));
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, p -> keyOf(p.father()))) {
-            step.set(EN_PET.FATHER_ID, keyOf(newBean.father()));
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, p -> keyOf(p.mother()))) {
-            step.set(EN_PET.MOTHER_ID, keyOf(newBean.mother()));
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, p -> p.mainPhoto() == null ? null : p.mainPhoto()
-                .id())) {
-            step.set(EN_PET.MAIN_PHOTO_ID, newBean.mainPhoto() == null ? null : newBean.mainPhoto()
-                    .id());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, Pet::allergies)) {
-            step.set(allergiesOf(EN_PET).write(newBean.allergies() == null ? "" : newBean.allergies(), false,
-                    ambient()));
-            changes = true;
-        }
-        var updated = changes && step.where(EN_PET.ID.eq(id))
-                .execute() > 0;
+        var columns = ChangedColumns.of(dsl, EN_PET, newBean, oldBean, projection);
+        columns.set(p -> keyOf(p.customer()), EN_PET.CUSTOMER_ID);
+        columns.set(Pet::name, EN_PET.NAME);
+        columns.set(p -> p.species() == null ? null : p.species().id(), EN_PET.SPECIES_ID);
+        columns.set(p -> p.breed() == null ? null : p.breed()
+                .id(), EN_PET.BREED_ID);
+        columns.set(Pet::size, EN_PET.SIZE, v -> v == null ? null : v.name());
+        columns.set(Pet::sex, EN_PET.SEX, v -> v == null ? null : v.name());
+        columns.setAll(Pet::coat, v -> coatOf(EN_PET).write(v, false, ambient()));
+        columns.set(Pet::birth, EN_PET.BIRTH);
+        columns.set(Pet::neutered, EN_PET.NEUTERED, v -> Boolean.TRUE.equals(v));
+        columns.set(p -> keyOf(p.father()), EN_PET.FATHER_ID);
+        columns.set(p -> keyOf(p.mother()), EN_PET.MOTHER_ID);
+        columns.set(p -> p.mainPhoto() == null ? null : p.mainPhoto().id(), EN_PET.MAIN_PHOTO_ID);
+        columns.setAll(Pet::allergies, v -> allergiesOf(EN_PET).write(v == null ? "" : v, false, ambient()));
+        var updated = columns.execute(EN_PET.ID.eq(id));
         // the weighings: rewritten when projected and changed
         if (projection.weights() != null && !sameWeights(newBean.weights(), oldBean.weights())) {
             OWNED_WEIGHTS.replace(dsl, id, newBean.weights(), PetRepositoryImpl::weightRow);
             updated = true;
         }
-        if (projection.photos() != null && !Objects.equals(photoIdsOf(newBean), photoIdsOf(oldBean))) {
+        if (columns.changed(PetRepositoryImpl::photoIdsOf)) {
             OWNED_PHOTOS.replace(dsl, id, newBean.photos(), PetRepositoryImpl::photoRow);
             updated = true;
         }
@@ -442,10 +392,6 @@ public class PetRepositoryImpl extends AmbientRepositoryImpl implements PetRepos
 
     private static Long keyOf(br.com.wdc.petshop.domain.customer.Customer customer) {
         return customer == null ? null : customer.id();
-    }
-
-    private static Long keyOf(Long key) {
-        return key;
     }
 
     static final class ApplyConditions {

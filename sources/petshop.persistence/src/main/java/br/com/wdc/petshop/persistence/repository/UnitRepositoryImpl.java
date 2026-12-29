@@ -13,8 +13,8 @@ import org.jooq.SortField;
 import org.jooq.impl.DSL;
 
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
-import br.com.wdc.framework.domain.repository.Repository;
 import br.com.wdc.framework.domain.repository.RowCap;
+import br.com.wdc.framework.jooq.ChangedColumns;
 import br.com.wdc.framework.jooq.CriterionTranslator;
 import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
 import br.com.wdc.framework.jooq.JsonQuery;
@@ -181,42 +181,22 @@ public class UnitRepositoryImpl extends BaseRepositoryImpl implements UnitReposi
                 oldBean = new Unit();
             }
         }
-        var step = dsl().update(EN_UNIT)
-                .set(EN_UNIT.ID, newBean.id());
-        var changes = false;
-        if (Repository.changed(newBean, oldBean, projection, Unit::name)) {
-            step.set(EN_UNIT.NAME, newBean.name());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, Unit::city)) {
-            step.set(EN_UNIT.CITY, newBean.city());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, Unit::state)) {
-            step.set(EN_UNIT.STATE, newBean.state());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, Unit::latitude)) {
-            step.set(EN_UNIT.LATITUDE, newBean.latitude());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, Unit::longitude)) {
-            step.set(EN_UNIT.LONGITUDE, newBean.longitude());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, Unit::monthlyGoal) && newBean.monthlyGoal() != null) {
-            step.set(EN_UNIT.MONTHLY_GOAL, newBean.monthlyGoal());
-            changes = true;
-        }
-        var updated = changes && step.where(EN_UNIT.ID.eq(newBean.id()))
-                .execute() > 0;
+        var columns = ChangedColumns.of(dsl(), EN_UNIT, newBean, oldBean, projection);
+        columns.set(Unit::name, EN_UNIT.NAME);
+        columns.set(Unit::city, EN_UNIT.CITY);
+        columns.set(Unit::state, EN_UNIT.STATE);
+        columns.set(Unit::latitude, EN_UNIT.LATITUDE);
+        columns.set(Unit::longitude, EN_UNIT.LONGITUDE);
+        // no goal given keeps the one there is
+        columns.setIf(Unit::monthlyGoal, java.util.Objects::nonNull, EN_UNIT.MONTHLY_GOAL);
+        var updated = columns.execute(EN_UNIT.ID.eq(newBean.id()));
         // the hours and the holidays: rewritten when projected and changed
         var dsl = dsl();
-        if (projection.hours() != null && !java.util.Objects.equals(hoursOf(newBean), hoursOf(oldBean))) {
+        if (columns.changed(UnitRepositoryImpl::hoursOf)) {
             OWNED_HOURS.replace(dsl, newBean.id(), newBean.hours(), UnitRepositoryImpl::hoursRow);
             updated = true;
         }
-        if (projection.holidays() != null && !java.util.Objects.equals(holidaysOf(newBean), holidaysOf(oldBean))) {
+        if (columns.changed(UnitRepositoryImpl::holidaysOf)) {
             OWNED_HOLIDAYS.replace(dsl, newBean.id(), newBean.holidays(), UnitRepositoryImpl::holidayRow);
             updated = true;
         }

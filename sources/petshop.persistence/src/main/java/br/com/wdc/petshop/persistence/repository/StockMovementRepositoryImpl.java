@@ -11,8 +11,8 @@ import org.jooq.SortField;
 import org.jooq.impl.DSL;
 
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
-import br.com.wdc.framework.domain.repository.Repository;
 import br.com.wdc.framework.domain.repository.RowCap;
+import br.com.wdc.framework.jooq.ChangedColumns;
 import br.com.wdc.framework.jooq.CriterionTranslator;
 import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
 import br.com.wdc.framework.jooq.JsonQuery;
@@ -143,42 +143,14 @@ public class StockMovementRepositoryImpl extends AmbientRepositoryImpl implement
                 oldBean = new StockMovement();
             }
         }
-        var step = dsl().update(EN_STOCK_MOVEMENT)
-                .set(EN_STOCK_MOVEMENT.ID, id);
-        var changes = false;
-        if (Repository.changed(newBean, oldBean, projection, m -> m.product() == null ? null : m.product()
-                .id())) {
-            step.set(EN_STOCK_MOVEMENT.PRODUCT_ID, newBean.product() == null ? null : newBean.product()
-                    .id());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, m -> m.unit() == null ? null : m.unit()
-                .id())) {
-            step.set(EN_STOCK_MOVEMENT.UNIT_ID, newBean.unit() == null ? null : newBean.unit()
-                    .id());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, StockMovement::kind)) {
-            step.set(EN_STOCK_MOVEMENT.KIND, newBean.kind() == null ? null : newBean.kind()
-                    .name());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, StockMovement::quantity)) {
-            step.set(EN_STOCK_MOVEMENT.QUANTITY, newBean.quantity());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, StockMovement::at)) {
-            step.set(EN_STOCK_MOVEMENT.HAPPENED_AT, newBean.at());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, m -> m.user() == null ? null : m.user()
-                .id())) {
-            step.set(EN_STOCK_MOVEMENT.USER_ID, newBean.user() == null ? null : newBean.user()
-                    .id());
-            changes = true;
-        }
-        return changes && step.where(EN_STOCK_MOVEMENT.ID.eq(id))
-                .execute() > 0;
+        var columns = ChangedColumns.of(dsl(), EN_STOCK_MOVEMENT, newBean, oldBean, projection);
+        columns.set(m -> m.product() == null ? null : m.product().id(), EN_STOCK_MOVEMENT.PRODUCT_ID);
+        columns.set(m -> m.unit() == null ? null : m.unit().id(), EN_STOCK_MOVEMENT.UNIT_ID);
+        columns.set(StockMovement::kind, EN_STOCK_MOVEMENT.KIND, v -> v == null ? null : v.name());
+        columns.set(StockMovement::quantity, EN_STOCK_MOVEMENT.QUANTITY);
+        columns.set(StockMovement::at, EN_STOCK_MOVEMENT.HAPPENED_AT);
+        columns.set(m -> m.user() == null ? null : m.user().id(), EN_STOCK_MOVEMENT.USER_ID);
+        return columns.execute(EN_STOCK_MOVEMENT.ID.eq(id));
     }
 
     /** Needs a criterion. */

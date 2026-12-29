@@ -7,8 +7,11 @@ import static br.com.wdc.petshop.persistence.scheme.Tables.EN_USER_UNIT;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
 import org.jooq.Condition;
+import org.jooq.Field;
 import org.jooq.SortField;
 import org.jooq.impl.DSL;
 
@@ -16,10 +19,10 @@ import br.com.wdc.framework.api.security.ScramVerifier;
 import br.com.wdc.framework.auth.AuthUsers;
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
 import br.com.wdc.framework.domain.projection.ProjectionValues;
-import br.com.wdc.framework.domain.repository.Repository;
 import br.com.wdc.framework.domain.repository.RowCap;
 import br.com.wdc.framework.domain.security.AuthenticationService;
 import br.com.wdc.framework.domain.security.LoginKey;
+import br.com.wdc.framework.jooq.ChangedColumns;
 import br.com.wdc.framework.jooq.CriterionTranslator;
 import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
 import br.com.wdc.framework.jooq.JsonQuery;
@@ -150,36 +153,15 @@ public class UserRepositoryImpl extends BaseRepositoryImpl implements UserReposi
                 oldBean = new User();
             }
         }
-        var step = dsl().update(EN_USER)
-                .set(EN_USER.ID, newBean.id());
-        var changes = false;
-        var sessionsStale = false;
-        if (Repository.changed(newBean, oldBean, projection, User::login)) {
-            requireLogin(newBean.login());
-            step.set(EN_USER.LOGIN, newBean.login());
-            step.set(EN_USER.LOGIN_KEY, LoginKey.of(newBean.login()));
-            changes = true;
-            sessionsStale = true;
-        }
-        if (newBean.password() != null && Repository.changed(newBean, oldBean, projection, User::password)) {
-            requireVerifier(newBean.password());
-            step.set(EN_USER.PASSWORD, newBean.password());
-            changes = true;
-            sessionsStale = true;
-        }
-        if (newBean.name() != null && Repository.changed(newBean, oldBean, projection, User::name)) {
-            step.set(EN_USER.NAME, newBean.name());
-            changes = true;
-        }
-        if (newBean.profile() != null && Repository.changed(newBean, oldBean, projection, User::profile)) {
-            step.set(EN_USER.PROFILE, newBean.profile()
-                    .name());
-            changes = true;
-            sessionsStale = true;
-        }
-        var updated = changes && step.where(EN_USER.ID.eq(newBean.id()))
-                .execute() > 0;
-        if (newBean.units() != null && Repository.changed(newBean, oldBean, projection, User::units)) {
+        var columns = ChangedColumns.of(dsl(), EN_USER, newBean, oldBean, projection);
+        // a new login, password or profile ends the user's sessions; no password, name or profile given keeps theirs
+        var login = columns.setAll(User::login, UserRepositoryImpl::loginColumns);
+        var password = columns.setIf(User::password, Objects::nonNull, EN_USER.PASSWORD, UserRepositoryImpl::verified);
+        columns.setIf(User::name, Objects::nonNull, EN_USER.NAME);
+        var profile = columns.setIf(User::profile, Objects::nonNull, EN_USER.PROFILE, Profile::name);
+        var sessionsStale = login || password || profile;
+        var updated = columns.execute(EN_USER.ID.eq(newBean.id()));
+        if (newBean.units() != null && columns.changed(User::units)) {
             dsl().deleteFrom(EN_USER_UNIT)
                     .where(EN_USER_UNIT.USER_ID.eq(newBean.id()))
                     .execute();
@@ -221,6 +203,18 @@ public class UserRepositoryImpl extends BaseRepositoryImpl implements UserReposi
     }
 
     /** A login the sign-in can find: not blank, and its key no longer than the column. */
+    /** A login, checked, and its key. */
+    private static Map<Field<?>, Object> loginColumns(String login) {
+        requireLogin(login);
+        return Map.of(EN_USER.LOGIN, login, EN_USER.LOGIN_KEY, LoginKey.of(login));
+    }
+
+    /** A password's verifier, checked. */
+    private static String verified(String verifier) {
+        requireVerifier(verifier);
+        return verifier;
+    }
+
     private static void requireLogin(String login) {
         if (login == null || login.isBlank()) {
             throw new InvalidRequestException("A user has a login");

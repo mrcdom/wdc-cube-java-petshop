@@ -11,8 +11,8 @@ import org.jooq.SortField;
 import org.jooq.impl.DSL;
 
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
-import br.com.wdc.framework.domain.repository.Repository;
 import br.com.wdc.framework.domain.repository.RowCap;
+import br.com.wdc.framework.jooq.ChangedColumns;
 import br.com.wdc.framework.jooq.CriterionTranslator;
 import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
 import br.com.wdc.framework.jooq.JsonQuery;
@@ -132,31 +132,13 @@ public class VaccineRepositoryImpl extends AmbientRepositoryImpl implements Vacc
                 oldBean = new Vaccine();
             }
         }
-        var step = dsl().update(EN_VACCINE)
-                .set(EN_VACCINE.ID, id);
-        var changes = false;
-        if (Repository.changed(newBean, oldBean, projection, VaccineRepositoryImpl::petIdOf)) {
-            step.set(EN_VACCINE.PET_ID, petIdOf(newBean));
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, Vaccine::name)) {
-            step.set(nameOf(EN_VACCINE).write(newBean.name(), false, ambient()));
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, Vaccine::date)) {
-            step.set(EN_VACCINE.APPLIED_ON, newBean.date());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, Vaccine::batch)) {
-            step.set(EN_VACCINE.BATCH, newBean.batch());
-            changes = true;
-        }
-        if (Repository.changed(newBean, oldBean, projection, Vaccine::next)) {
-            step.set(EN_VACCINE.NEXT_DOSE, newBean.next());
-            changes = true;
-        }
-        return changes && step.where(EN_VACCINE.ID.eq(id))
-                .execute() > 0;
+        var columns = ChangedColumns.of(dsl(), EN_VACCINE, newBean, oldBean, projection);
+        columns.set(VaccineRepositoryImpl::petIdOf, EN_VACCINE.PET_ID);
+        columns.setAll(Vaccine::name, v -> nameOf(EN_VACCINE).write(v, false, ambient()));
+        columns.set(Vaccine::date, EN_VACCINE.APPLIED_ON);
+        columns.set(Vaccine::batch, EN_VACCINE.BATCH);
+        columns.set(Vaccine::next, EN_VACCINE.NEXT_DOSE);
+        return columns.execute(EN_VACCINE.ID.eq(id));
     }
 
     @Override
