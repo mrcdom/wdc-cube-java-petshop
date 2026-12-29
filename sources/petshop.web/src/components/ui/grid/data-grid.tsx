@@ -43,7 +43,7 @@ export type DataGridProps<T, F extends string = string> = {
   onSort?: (sort: GridSort<F>[]) => void;
   onRowClick?: (row: T) => void;
   loading?: boolean;
-  error?: string | undefined;
+  error?: string;
   onRetry?: () => void;
   empty?: string;
   /** Footer (pagination, totals). */

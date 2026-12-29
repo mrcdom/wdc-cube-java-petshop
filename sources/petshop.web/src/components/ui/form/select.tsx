@@ -23,7 +23,7 @@ export type SelectProps<T extends string = string> = {
   class?: JSX.ClassValue;
   /** Accessible label, when there is no visible `label`. */
   ariaLabel?: string;
-  error?: string | undefined;
+  error?: string;
 };
 
 /** Single-option select, by value (text). */

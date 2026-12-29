@@ -67,7 +67,12 @@ export function EditCell(props: EditCellProps): Element {
       }
     >
       <input
-        ref={(el: HTMLInputElement) => void requestAnimationFrame(() => (el.focus(), el.select()))}
+        ref={(el: HTMLInputElement) => {
+            requestAnimationFrame(() => {
+              el.focus();
+              el.select();
+            });
+          }}
         class={[Sel.input, Sel.editCellInput]}
         inputmode="decimal"
         aria-label={props.label}

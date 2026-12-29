@@ -57,7 +57,8 @@ export function servicesSummaryOf(s: ScheduleNewState): string {
 export function summaryRowsOf(s: ScheduleNewState): [string, string][] {
   const pet = (s.pets ?? []).find((each) => each.id === s.pet)
   const chosen = chosenOf(s)
-  const customer = s.customerName ? `${s.customerName}${s.customerPhone ? ` · ${formatPhone(s.customerPhone)}` : ""}` : ""
+  const phone = s.customerPhone ? ` · ${formatPhone(s.customerPhone)}` : ""
+  const customer = s.customerName ? s.customerName + phone : ""
   return [
     [t("schedule.new.summary.customer"), customer],
     [

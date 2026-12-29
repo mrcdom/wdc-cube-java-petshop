@@ -39,7 +39,7 @@ export function CategoryTree(props: {
   /** Whether the chosen category is below `id`. */
   const onPath = (id: number) => {
     let current = props.categories.find((c) => c.id === props.selected)
-    for (let guard = 0; current && current.parentId !== undefined && current.parentId !== null && guard < 10; guard++) {
+    for (let guard = 0; current?.parentId != null && guard < 10; guard++) {
       if (current.parentId === id) return true
       const parentId = current.parentId
       current = props.categories.find((c) => c.id === parentId)

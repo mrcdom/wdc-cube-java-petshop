@@ -18,7 +18,7 @@ export type TextFieldProps = {
   autocomplete?: string;
   disabled?: boolean;
   readOnly?: boolean;
-  error?: string | undefined;
+  error?: string;
   description?: string;
   multiline?: boolean;
   class?: JSX.ClassValue;

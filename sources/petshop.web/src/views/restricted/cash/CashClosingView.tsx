@@ -32,7 +32,8 @@ export function denominationLabel(cents: number): string {
     maximumFractionDigits: digits,
   })
     .format(cents / 100)
-    .replace(/ /g, " ")
+    // the no-break space Intl writes between the symbol and the number, a plain one on the denomination
+    .replaceAll("\u00A0", " ")
 }
 
 export function CashClosingScreen(props: { scope: CashClosingState; send: CashClosingEvents }): Element {

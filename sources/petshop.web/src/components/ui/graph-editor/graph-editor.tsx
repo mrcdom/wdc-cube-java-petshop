@@ -16,7 +16,7 @@ export type GraphEditorProps = {
   nodes: readonly GraphNode[];
   edges: readonly GraphEdge[];
   /** Highlighted node (the one in focus). */
-  selected?: string | undefined;
+  selected?: string;
   /** Label of the hierarchy edges (solid line, no text; the tree layout only considers these). */
   treeLabel?: string;
   readOnly?: boolean;

@@ -7,7 +7,7 @@ import { Show, type Element } from 'solid-js';
 import Sel from '@root/global-sel';
 
 /** Page header: title, subtitle and actions on the right. */
-export function PageHeader(props: { title: string; subtitle?: string | undefined; actions?: Element; children?: Element }): Element {
+export function PageHeader(props: { title: string; subtitle?: string; actions?: Element; children?: Element }): Element {
   return (
     <header class={Sel.pageHeader}>
       <div class={Sel.pageHeaderText}>

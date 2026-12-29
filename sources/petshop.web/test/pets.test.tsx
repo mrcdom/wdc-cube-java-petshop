@@ -105,7 +105,7 @@ describe("the pets' list", () => {
       group.textContent?.includes(t("pets.list.size")),
     ) as HTMLElement
     expect(sizes).toBeDefined()
-    expect(sizes.querySelectorAll("input[type=radio]").length).toBe(5)
+    expect(sizes.querySelectorAll("input[type=radio]")).toHaveLength(5)
     click(sizes.querySelectorAll("input[type=radio]")[1])
     expect(sent).toEqual([{ event: "onSize", args: ["S"] }])
   })
@@ -137,7 +137,7 @@ describe("the pet record", () => {
     const host = draw(() => <PetRecordScreen scope={RECORD} send={send} draw={children.draw} />)
     expect(host.querySelector("h1")?.textContent).toBe("Rex")
     expect(host.querySelector(`.${GlobalSel.pageSubtitle}`)?.textContent).toContain("Dog · Labrador")
-    expect(host.querySelectorAll("[role=tab]").length).toBe(7)
+    expect(host.querySelectorAll("[role=tab]")).toHaveLength(7)
     expect(children.drawn.map((child) => child.vsid)).toEqual(["tab"])
     click(host.querySelector(`.${PetRecordSel.back}`))
     click(button(host, "Ana Souza"))

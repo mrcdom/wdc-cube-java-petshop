@@ -228,7 +228,7 @@ describe("the cash register", () => {
     const dialog = document.querySelector("[role=dialog]") as HTMLElement
     expect(dialog.textContent).toContain(formatMoney(20015))
     const inputs = dialog.querySelectorAll(`.${CashSel.closingCount} input`)
-    expect(inputs.length).toBe(3)
+    expect(inputs).toHaveLength(3)
     type(inputs[1] as HTMLInputElement, "2")
     click(button(dialog, t("cash.closing.next")))
     expect(sent).toEqual([

@@ -27,7 +27,7 @@ describe("the settings' screen", () => {
     ))
     expect(host.querySelector("h2")?.textContent).toBe(t("settings.section.hours.label"))
     const sections = host.querySelectorAll<HTMLElement>(`.${SettingsSel.section}`)
-    expect(sections.length).toBe(2)
+    expect(sections).toHaveLength(2)
     expect(sections[0]!.hidden).toBe(true)
     expect(sections[1]!.hidden).toBe(false)
     click(button(host, t("settings.section.users.label")))
@@ -68,7 +68,7 @@ describe("the settings' sections", () => {
     ))
     const sundayOpens = host.querySelector<HTMLInputElement>(`[aria-label="${t("settings.hours.opens", { day: t("settings.hours.weekdays.d0") })}"]`)!
     expect(sundayOpens.disabled).toBe(true)
-    expect(host.querySelectorAll(`.${SettingsSel.holidayChips} .${GlobalSel.chip}`).length).toBe(1)
+    expect(host.querySelectorAll(`.${SettingsSel.holidayChips} .${GlobalSel.chip}`)).toHaveLength(1)
     click(host.querySelector(`.${GlobalSel.chipRemove}`))
     expect(sent).toEqual([{ event: "onToggleHoliday", args: ["2027-01-01"] }])
   })

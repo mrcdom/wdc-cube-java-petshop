@@ -29,7 +29,7 @@ function grouped(text: string, group: string): string | undefined {
 function unsigned(typed: string, decimal: string, group: string): string | undefined {
   const point = typed.indexOf(decimal)
   if (point >= 0) {
-    if (typed.indexOf(decimal, point + 1) >= 0) return undefined
+    if (typed.includes(decimal, point + 1)) return undefined
     const whole = grouped(typed.slice(0, point), group)
     const fraction = typed.slice(point + 1)
     if (whole === undefined || (fraction !== "" && !DIGITS.test(fraction)) || (whole === "" && fraction === "")) {
@@ -41,7 +41,7 @@ function unsigned(typed: string, decimal: string, group: string): string | undef
   if (whole !== undefined) return whole === "" ? undefined : whole
   // a single separator that groups nothing: the other convention's decimal one
   const other = typed.indexOf(group)
-  if (other >= 0 && typed.indexOf(group, other + 1) < 0) {
+  if (other >= 0 && !typed.includes(group, other + 1)) {
     const before = typed.slice(0, other)
     const after = typed.slice(other + 1)
     if ((before === "" || DIGITS.test(before)) && DIGITS.test(after)) return `${before === "" ? "0" : before}.${after}`

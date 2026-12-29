@@ -2,7 +2,6 @@
 import type { Tone } from "@root/components/ui"
 import type { AudienceItem } from "@root/generated/contract/presenter/restricted/campaigns/AudienceItem"
 import { t, type MessageKey } from "@root/i18n"
-import { situationLabel } from "../customers/labels"
 import { CustomerSituation } from "@root/generated/contract/br/com/wdc/petshop/api/customer/CustomerSituation"
 
 /** The customers' situations an audience takes. */
@@ -28,4 +27,4 @@ export function describeAudience(audience: AudienceItem | undefined, unitName: (
   return parts.join(" · ")
 }
 
-export { situationLabel }
+export { situationLabel } from "../customers/labels"

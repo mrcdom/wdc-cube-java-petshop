@@ -8,7 +8,7 @@ import { Show, type Element } from 'solid-js';
 import Sel from '@root/global-sel';
 
 /** Card with an optional title and actions in the corner. */
-export function Card(props: { title?: string | undefined; actions?: Element; class?: JSX.ClassValue; children?: Element }): Element {
+export function Card(props: { title?: string; actions?: Element; class?: JSX.ClassValue; children?: Element }): Element {
   return (
     <section class={[Sel.card, props.class]}>
       <Show when={props.title || props.actions}>

@@ -202,7 +202,10 @@ export default function GraphEditor(props: GraphEditorProps): Element {
             aria-label={t('components.graph.newName')}
             style={{ left: `${edit().x}px`, top: `${edit().y}px`, width: `${edit().w}px` }}
             value={edit().name}
-            ref={(el) => requestAnimationFrame(() => (el.focus(), el.select()))}
+            ref={(el) => requestAnimationFrame(() => {
+                el.focus()
+                el.select()
+              })}
             onKeyDown={(event) => {
               if (event.key === 'Enter') {
                 const name = event.currentTarget.value.trim();

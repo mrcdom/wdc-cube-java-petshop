@@ -22,7 +22,7 @@ export type AutocompleteProps = {
   label?: string
   placeholder?: string
   /** The choice's text; `undefined`: no choice, the field searches. */
-  selectedLabel?: string | undefined
+  selectedLabel?: string
   /** The suggestions, found for `searched`: shown while it is still what was typed. */
   options: readonly AutocompleteOption[]
   searched: string | undefined
@@ -32,7 +32,7 @@ export type AutocompleteProps = {
   onPick: (id: number) => void
   onClear: () => void
   readOnly?: boolean
-  error?: string | undefined
+  error?: string
   class?: JSX.ClassValue
   /** The wait after the last key, in ms. */
   delay?: number

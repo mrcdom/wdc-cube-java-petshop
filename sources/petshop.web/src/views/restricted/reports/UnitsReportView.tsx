@@ -21,7 +21,7 @@ export function UnitsReportScreen(props: { scope: UnitsReportState; send: UnitsR
   const [mapError, setMapError] = createSignal("")
   loadMap("BR", MAP_URL).then(
     () => setMapReady(true),
-    (caught: unknown) => setMapError(t("reports.units.mapError", { error: String(caught) })),
+    (error_: unknown) => setMapError(t("reports.units.mapError", { error: String(error_) })),
   )
   const customers = () => s.metric === MapMetric.CUSTOMERS
   const valueOf = (row: StateRow) => (customers() ? (row.customers ?? 0) : (row.revenue ?? 0))

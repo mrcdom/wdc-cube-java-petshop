@@ -98,7 +98,12 @@ function VisitCard(props: { card: Card; dayStart: number; send: ScheduleEvents }
         left: `calc(${((v().lane ?? 0) / (v().lanes ?? 1)) * 100}% + 2px)`,
         width: `calc(${100 / (v().lanes ?? 1)}% - 4px)`,
       }}
-      title={`${rangeLabel(v().start, v().end)} · ${v().petName} (${v().customerName})\n${services()} · ${v().professionalName}\n${statusLabel(v().status)} · ${formatMoney(v().price)}${v().notes ? `\n${v().notes}` : ""}`}
+      title={[
+        `${rangeLabel(v().start, v().end)} · ${v().petName} (${v().customerName})`,
+        `${services()} · ${v().professionalName}`,
+        `${statusLabel(v().status)} · ${formatMoney(v().price)}`,
+        ...(v().notes ? [v().notes] : []),
+      ].join("\n")}
     >
       {/* named by what it shows (the time, the pet, the services, the status): WCAG 2.5.3 */}
       <button type="button" class={Sel.visitOpen} onClick={() => props.send.onOpen(v().id ?? 0)}>
@@ -229,7 +234,7 @@ export function ScheduleScreen(props: { scope: ScheduleState; send: ScheduleEven
           <MiniCalendar
             value={shownDate()}
             today={s.today}
-            highlight={(iso) => highlighted().some((day) => day === iso)}
+            highlight={(iso) => (highlighted() as string[]).includes(iso)}
             onPick={(iso) => send.onPickDate(IsoDate.of(iso))}
           />
           <Show when={s.canFilterProfessional}>

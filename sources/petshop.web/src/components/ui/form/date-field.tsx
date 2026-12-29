@@ -14,7 +14,7 @@ export type DateFieldProps = {
   onChange: (date: Date | null) => void;
   max?: string;
   min?: string;
-  error?: string | undefined;
+  error?: string;
   readOnly?: boolean;
   class?: JSX.ClassValue;
 };

@@ -23,7 +23,8 @@ export function describe(event: HistoryEvent): string {
     return `${event.petName ?? ""}: ${(event.serviceNames ?? []).join(", ")}${who}`
   }
   const methods = (event.methods ?? []).map(methodLabel).join(", ")
-  return `${t("customers.history.items", { count: String(event.itemCount ?? 0) })}${methods ? ` · ${methods}` : ""}`
+  const items = t("customers.history.items", { count: String(event.itemCount ?? 0) })
+  return methods ? `${items} · ${methods}` : items
 }
 
 const columns = (): GridColumn<HistoryEvent>[] => [

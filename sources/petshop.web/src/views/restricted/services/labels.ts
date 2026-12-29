@@ -12,8 +12,7 @@ export const sizeLabel = (code: string | undefined) => wordOf("services.sizes", 
 export const sizePriceLabel = (code: string | undefined) => wordOf("services.sizePrices", code)
 
 /** A duration: "45 min", "2h", "1h 30min". */
-export function formatMinutes(minutes: number | undefined): string {
-  const value = minutes ?? 0
+export function formatMinutes(value: number = 0): string {
   if (value < 60) return t("services.minutes", { minutes: String(value) })
   const hours = String(Math.floor(value / 60))
   const rest = value % 60

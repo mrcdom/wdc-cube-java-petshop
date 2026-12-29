@@ -29,4 +29,5 @@ function start(): void {
   render(() => bridge.createBrowserView(), document.getElementById("root")!)
 }
 
-void LANGUAGE_LOADED.then(start)
+await LANGUAGE_LOADED
+start()

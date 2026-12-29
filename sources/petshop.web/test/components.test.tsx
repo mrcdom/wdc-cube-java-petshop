@@ -127,7 +127,7 @@ describe("the customer picker", () => {
     const scope: CustomerPickerState = { ...EMPTY, searched: "sil", options: [{ id: 7, name: "Ana Silva", cpf: "" }] }
     const host = draw(() => <CustomerPickerScreen scope={scope} send={send} />)
     type(input(host), "silva")
-    expect(document.querySelectorAll("[role=option]").length).toBe(0)
+    expect(document.querySelectorAll("[role=option]")).toHaveLength(0)
   })
 
   test("shows the customer chosen, and clears the choice", () => {
@@ -399,6 +399,6 @@ describe("the kit's tree", () => {
     click(item("a")?.querySelector(`.${GlobalSel.treeTwist}`))
     expect(activated).toEqual(["b"])
     expect(item("a")?.getAttribute("aria-expanded")).toBe("false")
-    expect(host.querySelectorAll("[role=treeitem]").length).toBe(2)
+    expect(host.querySelectorAll("[role=treeitem]")).toHaveLength(2)
   })
 })
