@@ -14,7 +14,7 @@ if [ -z "$JAVA_HOME" ] || [ ! -x "$JAVA_HOME/bin/java" ]; then
     exit 1
 fi
 
-JAR_FILE="$PROJECT_ROOT/sources/petshop.backend/target/petshop.backend-1.0.0.jar"
+JAR_FILE="$PROJECT_ROOT/sources/petshop.backend/target/petshop.backend-1.0.0-server.jar"
 if [ ! -f "$JAR_FILE" ]; then
     echo "Building $JAR_FILE..."
     (cd "$PROJECT_ROOT/sources" && mvn -q package -DskipTests)

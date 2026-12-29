@@ -89,7 +89,7 @@ docker compose --profile server run --rm server --restore-data   # the same, in 
 ```
 
 A public demonstration can run it every night from a scheduler, between stopping and starting the server. The same is
-done by `java -jar petshop.backend-1.0.0.jar --workdir=<folder> --restore-data`.
+done by `java -jar petshop.backend-1.0.0-server.jar --workdir=<folder> --restore-data`.
 
 ### In production
 
@@ -137,7 +137,7 @@ The CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs both, after b
 | `sources/petshop.presentation` | The application: places, presenters, keys and scopes, running on the server |
 | `sources/petshop.remote` | The remote host: one application per page in the browser, over WebSocket |
 | `sources/petshop.scripts` | The generators' configuration (`PetshopCodegen`), the schema (`DBCreate`, `DBRestore`) and the seed |
-| `sources/petshop.backend` | The server (Javalin), as a fat JAR |
+| `sources/petshop.backend` | The server (Javalin), as a fat JAR (`petshop.backend-1.0.0-server.jar`) |
 | `sources/petshop.tests` | Tests: generated files, repositories, actions, presenters, the seed, the server |
 | `sources/petshop.web` | The web client: Solid 2 + Kobalte views of the remote presentation |
 | `work/` | Runtime folder: configuration, start and restore scripts, data, logs, the web builds |

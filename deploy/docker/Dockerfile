@@ -14,7 +14,7 @@ WORKDIR /petshop
 COPY --chown=petshop deploy/docker/config/ config/
 COPY --chown=petshop work/config/logback.xml config/logback.xml
 COPY --chown=petshop work/frontend/ frontend/
-COPY --chown=petshop sources/petshop.backend/target/petshop.backend-1.0.0.jar petshop.jar
+COPY --chown=petshop sources/petshop.backend/target/petshop.backend-1.0.0-server.jar petshop.jar
 
 USER petshop
 EXPOSE 8080

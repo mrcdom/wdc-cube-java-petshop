@@ -122,7 +122,7 @@ only what is the pet shop's own.
 ```bash
 export JAVA_HOME=$JAVA25_HOME
 docker compose up -d db                       # the development database (the tests bring their own)
-cd sources && mvn clean install               # build and tests; fat JAR in petshop.backend/target/
+cd sources && mvn clean install               # build and tests; fat JAR petshop.backend/target/*-server.jar
 ./work/bin/start-server.sh [port]             # from the repository root; 8080 by default
 curl localhost:8080/health/ready
 ```
