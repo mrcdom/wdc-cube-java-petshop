@@ -1,11 +1,14 @@
 package br.com.wdc.petshop.api.impl.catalog;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+
+import de.siegmar.fastcsv.reader.CsvReader;
+import de.siegmar.fastcsv.reader.FieldMismatchStrategy;
 
 import br.com.wdc.framework.api.Api;
 import br.com.wdc.framework.api.ApiException;
@@ -47,16 +50,15 @@ public final class ProductImportImpl implements ApiImpl<ProductImport, ImportRes
                 .csv() == null ? ""
                         : action.file()
                                 .csv();
-        var lines = Arrays.stream(text.replaceFirst("^﻿", "")
-                .split("\\r?\\n"))
-                .filter(line -> !line.isBlank())
-                .toList();
-        if (lines.isEmpty()) {
+        var csv = text.startsWith("\uFEFF") ? text.substring(1) : text;
+        var records = records(csv);
+        if (records.isEmpty()) {
             throw new ApiException(CatalogStructs.Error.FILE_EMPTY);
         }
-        var separator = count(lines.get(0), ';') >= count(lines.get(0), ',') ? ';' : ',';
-        var header = cells(lines.get(0), separator).stream()
-                .map(cell -> cell.toLowerCase(java.util.Locale.ROOT))
+        var header = records.get(0)
+                .cells()
+                .stream()
+                .map(cell -> cell.toLowerCase(Locale.ROOT))
                 .toList();
         for (var required : List.of("name", "category", "price")) {
             if (!header.contains(required)) {
@@ -77,20 +79,20 @@ public final class ProductImportImpl implements ApiImpl<ProductImport, ImportRes
         }
         var language = PetshopMessages.language(context.language());
         var progress = context.progress(action);
-        var rows = lines.size() - 1;
+        var rows = records.size() - 1;
         var created = 0;
         var updated = 0;
         var errors = new ArrayList<ImportError>();
         progress.report(new ImportProgress(0, rows));
-        for (var index = 1; index < lines.size(); index++) {
+        for (var index = 1; index < records.size(); index++) {
             if (!progress.wanted()) {
                 throw new ApiException(Api.Error.UNAVAILABLE);
             }
             pause();
-            var cells = cells(lines.get(index), separator);
+            var cells = records.get(index);
             var line = new LinkedHashMap<String, String>();
             for (var column = 0; column < header.size(); column++) {
-                line.put(header.get(column), column < cells.size() ? cells.get(column) : "");
+                line.put(header.get(column), cells.get(column));
             }
             try {
                 var sku = line.getOrDefault("sku", "");
@@ -109,7 +111,7 @@ public final class ProductImportImpl implements ApiImpl<ProductImport, ImportRes
                     created++;
                 }
             } catch (ApiException refused) {
-                errors.add(new ImportError(index + 1, textOf(refused, language)));
+                errors.add(new ImportError(cells.line(), textOf(refused, language)));
             }
             progress.report(new ImportProgress(index, rows));
         }
@@ -137,8 +139,8 @@ public final class ProductImportImpl implements ApiImpl<ProductImport, ImportRes
         var base = current == null ? new Fields(null, "", null, 1L, List.of(), null, null, true) : Fields.of(current);
         var cents = price.isEmpty() ? base.price() : money(price);
         return new Fields(name.isEmpty() ? base.name() : name, ean.isEmpty() ? base.ean() : ean,
-                category.isEmpty() ? base.categoryId() : number(category), supplier.isEmpty() ? base.supplierId()
-                        : number(supplier),
+                category.isEmpty() ? base.categoryId() : key(category, CatalogStructs.Error.CATEGORY_MISSING), supplier
+                        .isEmpty() ? base.supplierId() : key(supplier, CatalogStructs.Error.SUPPLIER_MISSING),
                 tags.isEmpty() ? base.tags() : List.of(tags.split("\\|")), cents, cost.isEmpty() ? current == null
                         ? (int) Math.round(cents * 0.6)
                         : base.cost() : money(cost),
@@ -163,43 +165,54 @@ public final class ProductImportImpl implements ApiImpl<ProductImport, ImportRes
         }
     }
 
-    private static long number(String text) {
+    /** A key the line names, or the refusal of a record it cannot be. */
+    private static long key(String text, CatalogStructs.Error missing) {
         try {
             return Long.parseLong(text.strip());
         } catch (NumberFormatException wrong) {
-            throw new ApiException(CatalogStructs.Error.PRICE_INVALID);
+            throw new ApiException(missing);
         }
     }
 
-    /** A line's cells, by the separator, double quotes around a cell and doubled inside it. */
-    static List<String> cells(String line, char separator) {
-        var cells = new ArrayList<String>();
-        var cell = new StringBuilder();
-        var quoted = false;
-        for (var i = 0; i < line.length(); i++) {
-            var c = line.charAt(i);
-            if (quoted) {
-                if (c == '"' && i + 1 < line.length() && line.charAt(i + 1) == '"') {
-                    cell.append('"');
-                    i++;
-                } else if (c == '"') {
-                    quoted = false;
-                } else {
-                    cell.append(c);
-                }
-            } else if (c == '"') {
-                quoted = true;
-            } else if (c == separator) {
-                cells.add(cell.toString()
-                        .strip());
-                cell.setLength(0);
-            } else {
-                cell.append(c);
+    /** A record of the file: its cells, trimmed, and the line it starts at. */
+    record Cells(List<String> cells, int line) {
+
+        /** The cell of a column; empty past the line's last. */
+        String get(int column) {
+            return column < this.cells.size() ? this.cells.get(column) : "";
+        }
+    }
+
+    /**
+     * The file's records, by FastCSV: the separator the header uses most ({@code ;} or {@code ,}), double quotes around
+     * a cell (a separator or a line break inside it) and doubled inside it, a line with fewer cells read as empty ones,
+     * blank lines skipped (a line of separators only is a record, with every cell empty).
+     */
+    static List<Cells> records(String csv) {
+        var firstLine = csv.lines()
+                .filter(line -> !line.isBlank())
+                .findFirst()
+                .orElse("");
+        var separator = count(firstLine, ';') >= count(firstLine, ',') ? ';' : ',';
+        var reader = CsvReader.builder()
+                .fieldSeparator(separator)
+                .skipEmptyLines(true)
+                .missingFieldStrategy(FieldMismatchStrategy.IGNORE)
+                .extraFieldStrategy(FieldMismatchStrategy.IGNORE)
+                .allowUnclosedQuote(true)
+                .ofCsvRecord(csv);
+        var records = new ArrayList<Cells>();
+        for (var record : reader) {
+            var cells = record.getFields()
+                    .stream()
+                    .map(String::strip)
+                    .toList();
+            if (cells.size() > 1 || !cells.get(0)
+                    .isEmpty()) {
+                records.add(new Cells(cells, (int) record.getStartingLineNumber()));
             }
         }
-        cells.add(cell.toString()
-                .strip());
-        return cells;
+        return records;
     }
 
     private static long count(String text, char c) {

@@ -8,6 +8,7 @@ import static org.junit.Assert.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import br.com.wdc.framework.api.ActionRunner;
@@ -39,6 +40,8 @@ import br.com.wdc.petshop.api.catalog.ProductSuggest.SuggestionKind;
 import br.com.wdc.petshop.api.catalog.ProductUpdate;
 import br.com.wdc.petshop.api.catalog.TagQuery;
 import br.com.wdc.petshop.api.impl.Pace;
+import br.com.wdc.petshop.i18n.PetshopMessages;
+import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.presenter.account.signin.SignInScope;
 import org.junit.After;
 import org.junit.AfterClass;
@@ -351,6 +354,49 @@ public class CatalogActionsTest {
                 " \n"))));
         assertFails(CatalogStructs.Error.COLUMN_MISSING, () -> manager.run(new ProductImport().withFile(
                 new ImportFile("sku;name\n;X"))));
+    }
+
+    @Test
+    public void theImport_readsAQuotedLineBreak_andRefusesAWrongKeyByItsName() {
+        var manager = as("ana");
+        var leaf = leafAndRoot(manager)[0];
+        var csv = "﻿" + """
+                name,category,price,supplier
+                "Duas
+                linhas",%d,"7,00",1
+                Categoria errada,abc,1,1
+                Fornecedor errado,%d,1,x
+                """.formatted(leaf, leaf);
+        var result = manager.run(new ProductImport().withFile(new ImportFile(csv)), _ -> {
+        })
+                .result();
+        assertEquals(1, result.created()
+                .intValue());
+        assertEquals("each error at the line its record starts", List.of(4, 5), result.errors()
+                .stream()
+                .map(error -> error.line())
+                .toList());
+        assertTrue(wordings(CatalogStructs.Error.CATEGORY_MISSING).contains(result.errors()
+                .get(0)
+                .message()));
+        assertTrue(wordings(CatalogStructs.Error.SUPPLIER_MISSING).contains(result.errors()
+                .get(1)
+                .message()));
+        var imported = manager.run(new ProductQuery().withName("Duas\nlinhas"))
+                .page()
+                .items();
+        assertEquals(1, imported.size());
+        assertEquals(700, imported.get(0)
+                .price()
+                .intValue());
+    }
+
+    /** An error's text in each language of the catalog. */
+    private static Set<String> wordings(CatalogStructs.Error error) {
+        var key = ApiErrorMessages.keyOf(error);
+        return java.util.Arrays.stream(PetshopMessages.LANGUAGES)
+                .map(language -> PetshopMessages.text(language, key))
+                .collect(Collectors.toSet());
     }
 
     // :: The categories

@@ -34,5 +34,10 @@
             <groupId>io.github.mrcdom.wdc.java</groupId>
             <artifactId>framework-cube-session</artifactId>
         </dependency>
+        <!-- the sales' spreadsheet, written -->
+        <dependency>
+            <groupId>de.siegmar</groupId>
+            <artifactId>fastcsv</artifactId>
+        </dependency>
     </dependencies>
 </project>

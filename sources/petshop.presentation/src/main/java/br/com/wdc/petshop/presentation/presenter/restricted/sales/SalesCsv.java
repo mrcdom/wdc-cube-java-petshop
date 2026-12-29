@@ -1,10 +1,16 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.sales;
 
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
+
+import de.siegmar.fastcsv.writer.CsvWriter;
+import de.siegmar.fastcsv.writer.LineDelimiter;
 
 import br.com.wdc.petshop.api.sale.SaleStructs.PaymentMethod;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleStatus;
@@ -15,11 +21,15 @@ import br.com.wdc.petshop.i18n.Messages;
 /**
  * The sales' CSV, as a spreadsheet in Portuguese reads it: a semicolon between the fields, the header in the user's
  * language, one line per sale with its raw values (the moment as {@code YYYY-MM-DD HH:MM}, the total in reais with a
- * decimal comma), a BOM for the UTF-8 and {@code \r\n} between the lines.
+ * decimal comma), a BOM for the UTF-8 and {@code \r\n} between the lines; written by FastCSV, which quotes a field
+ * that needs it.
  */
 public final class SalesCsv {
 
-    private static final String SEPARATOR = ";";
+    private static final char SEPARATOR = ';';
+
+    /** The byte order mark, for a spreadsheet to read the file as UTF-8. */
+    private static final byte[] BOM = "\uFEFF".getBytes(StandardCharsets.UTF_8);
 
     private SalesCsv() {
     }
@@ -46,12 +56,17 @@ public final class SalesCsv {
                     methodsOf(sale.methods(), installments, language), statusOf(sale.status()).in(language), money(sale
                             .total())));
         }
-        var text = lines.stream()
-                .map(fields -> fields.stream()
-                        .map(SalesCsv::field)
-                        .collect(Collectors.joining(SEPARATOR)))
-                .collect(Collectors.joining("\r\n"));
-        return ("﻿" + text + "\r\n").getBytes(StandardCharsets.UTF_8);
+        var out = new ByteArrayOutputStream();
+        out.writeBytes(BOM);
+        try (var csv = CsvWriter.builder()
+                .fieldSeparator(SEPARATOR)
+                .lineDelimiter(LineDelimiter.CRLF)
+                .build(out, StandardCharsets.UTF_8)) {
+            lines.forEach(csv::writeRecord);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e); // a byte array does not throw
+        }
+        return out.toByteArray();
     }
 
     /** The methods of a sale, as the list words them ("Pix + Cash", "Credit 3x"). */
@@ -95,8 +110,4 @@ public final class SalesCsv {
         return text != null && !text.isEmpty() && "=+-@\t\r".indexOf(text.charAt(0)) >= 0 ? "'" + text : text;
     }
 
-    private static String field(String value) {
-        var text = value == null ? "" : value;
-        return text.matches("(?s).*[;\"\r\n].*") ? "\"" + text.replace("\"", "\"\"") + "\"" : text;
-    }
 }
