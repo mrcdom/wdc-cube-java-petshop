@@ -79,8 +79,7 @@ public final class MedicalNoteCreateImpl implements ApiImpl<MedicalNoteCreate, M
                 .in(attachments.stream()
                         .filter(Objects::nonNull)
                         .toList())
-                .withProjection(new FileRecord().withId(
-                        PV.i64)))
+                .withProjection(new FileRecord().withId(PV.i64)))
                 .forEach(file -> there.add(file.id()));
         return attachments.stream()
                 .filter(id -> id == null || !there.contains(id))

@@ -80,9 +80,7 @@ public class CampaignsRepositoryTest {
         var ambient = PetshopAmbient.of(Language.EN_US, today);
         var customers = CustomerRepository.BEAN.get()
                 .with(ambient);
-        var projection = new Customer().withId(PV.i64)
-                .withUnit(new Unit().withId(PV.i64))
-                .withMarketing(PV.bool)
+        var projection = new Customer().withId(PV.i64).withUnit(new Unit().withId(PV.i64)).withMarketing(PV.bool)
                 .withSituation(CustomerSituation.ACTIVE)
                 .withPets(PV.singletonList(new Pet().withSpecies(new Species().withId(PV.str)), null));
         var everyone = TestRows.all((offset, limit) -> customers.fetch(new CustomerCriteria().withProjection(projection), offset,
@@ -226,8 +224,7 @@ public class CampaignsRepositoryTest {
         var repo = campaigns(Language.EN_US);
         var withBanner = new CampaignCriteria().bannerId()
                 .isNotNull()
-                .withProjection(new Campaign().withId(PV.i64)
-                        .withBanner(new FileRecord().withId(PV.i64)));
+                .withProjection(new Campaign().withId(PV.i64).withBanner(new FileRecord().withId(PV.i64)));
         var all = repo.fetch(withBanner);
         assertTrue("the seed has campaigns with a banner", all.size() > 1);
         assertTrue(all.stream()

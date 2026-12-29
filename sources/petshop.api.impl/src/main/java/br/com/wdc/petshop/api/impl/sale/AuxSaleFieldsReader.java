@@ -92,9 +92,7 @@ final class AuxSaleFieldsReader {
         var found = new HashMap<Long, Product>();
         Blocks.ofKeys(ids, block -> this.products.fetch(new ProductCriteria().productId()
                 .in(block)
-                .withProjection(new Product().withId(PV.i64)
-                        .withPrice(PV.i32)
-                        .withActive(PV.bool))))
+                .withProjection(new Product().withId(PV.i64).withPrice(PV.i32).withActive(PV.bool))))
                 .forEach(product -> found.put(product.id(), product));
         return found;
     }

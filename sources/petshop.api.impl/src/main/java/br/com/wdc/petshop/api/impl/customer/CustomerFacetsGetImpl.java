@@ -34,8 +34,7 @@ public final class CustomerFacetsGetImpl implements ApiImpl<CustomerFacetsGet, C
         var situation = AuxCustomerFilters.situationOf(action.situation());
         var collator = Collation.of(context.language());
         var units = repos.units()
-                .fetch(new UnitCriteria().withProjection(new Unit().withId(PV.i64)
-                        .withName(PV.str)))
+                .fetch(new UnitCriteria().withProjection(new Unit().withId(PV.i64).withName(PV.str)))
                 .stream()
                 .sorted(Comparator.comparing(Unit::name, collator)
                         .thenComparing(Unit::id))

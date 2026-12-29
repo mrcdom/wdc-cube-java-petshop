@@ -31,9 +31,7 @@ public final class UserQueryImpl implements ApiImpl<UserQuery, List<UserRow>> {
         context.requireUser();
         var collator = Collation.of(context.language());
         return repos.users()
-                .fetch(new UserCriteria().withProjection(new User().withId(PV.i64)
-                        .withLogin(PV.str)
-                        .withName(PV.str)
+                .fetch(new UserCriteria().withProjection(new User().withId(PV.i64).withLogin(PV.str).withName(PV.str)
                         .withProfile(Profile.MANAGER)
                         .withUnits(PV.singletonList(new Unit().withId(PV.i64), new UnitCriteria()))), 0, MOST)
                 .stream()

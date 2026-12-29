@@ -93,8 +93,7 @@ public class ScheduleRepositoryTest {
     private static Unit hoursProjection() {
         return UnitRepository.BEAN.get()
                 .newProjection()
-                .withHours(PV.singletonList(new UnitHours().withWeekday(PV.i32)
-                        .withOpensAt(LocalTime.MIN)
+                .withHours(PV.singletonList(new UnitHours().withWeekday(PV.i32).withOpensAt(LocalTime.MIN)
                         .withClosesAt(LocalTime.MIN), null))
                 .withHolidays(PV.singletonList(new UnitHoliday().withDay(LocalDate.MIN), null));
     }
@@ -194,13 +193,9 @@ public class ScheduleRepositoryTest {
     public void aVisit_bringsItsServices_andItsTimeline_inTheLanguage() {
         var projection = visits(Language.PT_BR).newProjection()
                 .withServices(PV.singletonList(new VisitService().withPosition(PV.i32)
-                        .withService(new Service().withId(PV.i64)
-                                .withName(PV.str)), null))
-                .withEvents(PV.singletonList(new VisitEvent().withPosition(PV.i32)
-                        .withAt(LocalDateTime.MIN)
-                        .withStatus(VisitStatus.SCHEDULED)
-                        .withUser(new User().withId(PV.i64))
-                        .withNote(PV.str), null));
+                        .withService(new Service().withId(PV.i64).withName(PV.str)), null))
+                .withEvents(PV.singletonList(new VisitEvent().withPosition(PV.i32).withAt(LocalDateTime.MIN)
+                        .withStatus(VisitStatus.SCHEDULED).withUser(new User().withId(PV.i64)).withNote(PV.str), null));
         var cancelled = visits(Language.PT_BR).fetch(new VisitCriteria().withStatus(VisitStatus.CANCELLED)
                 .withProjection(projection), 0, 1)
                 .get(0);
@@ -263,8 +258,7 @@ public class ScheduleRepositoryTest {
             assertTrue(repo.insert(visit));
             var projection = repo.newProjection()
                     .withEvents(PV.singletonList(new VisitEvent().withAt(LocalDateTime.MIN)
-                            .withStatus(VisitStatus.SCHEDULED)
-                            .withUser(new User().withId(PV.i64))
+                            .withStatus(VisitStatus.SCHEDULED).withUser(new User().withId(PV.i64))
                             .withNote(PV.str), null));
             var read = repo.fetchById(visit.id(), projection);
             assertEquals("every language's column", "Remarcada pela clínica.", visits(Language.PT_BR).fetchById(visit.id(),

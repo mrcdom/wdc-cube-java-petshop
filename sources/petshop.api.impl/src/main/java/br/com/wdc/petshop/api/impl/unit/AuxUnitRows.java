@@ -21,13 +21,8 @@ final class AuxUnitRows {
 
     /** A unit with what its save writes. */
     static Unit projection() {
-        return new Unit().withId(PV.i64)
-                .withName(PV.str)
-                .withCity(PV.str)
-                .withState(PV.str)
-                .withMonthlyGoal(PV.i64)
-                .withHours(PV.singletonList(new UnitHours().withWeekday(PV.i32)
-                        .withOpensAt(LocalTime.MIN)
+        return new Unit().withId(PV.i64).withName(PV.str).withCity(PV.str).withState(PV.str).withMonthlyGoal(PV.i64)
+                .withHours(PV.singletonList(new UnitHours().withWeekday(PV.i32).withOpensAt(LocalTime.MIN)
                         .withClosesAt(LocalTime.MIN), null))
                 .withHolidays(PV.singletonList(new UnitHoliday().withDay(LocalDate.MIN), null));
     }
@@ -35,10 +30,7 @@ final class AuxUnitRows {
     /** What a save writes: its name, goal, hours and holidays. */
     static Unit saveProjection() {
         var all = projection();
-        return new Unit().withId(PV.i64)
-                .withName(PV.str)
-                .withMonthlyGoal(PV.i64)
-                .withHours(all.hours())
+        return new Unit().withId(PV.i64).withName(PV.str).withMonthlyGoal(PV.i64).withHours(all.hours())
                 .withHolidays(all.holidays());
     }
 

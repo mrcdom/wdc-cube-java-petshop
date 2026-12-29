@@ -42,9 +42,7 @@ final class AuxPurchaseOrderFieldsReader {
                 .distinct()
                 .toList(), block -> this.products.fetch(new ProductCriteria().productId()
                         .in(block)
-                        .withProjection(new Product().withId(PV.i64)
-                                .withName(PV.str)
-                                .withCost(PV.i32)
+                        .withProjection(new Product().withId(PV.i64).withName(PV.str).withCost(PV.i32)
                                 .withSupplier(new Supplier().withId(PV.i64)))))
                 .forEach(product -> named.put(product.id(), product));
         var out = new ArrayList<PurchaseOrderItem>();

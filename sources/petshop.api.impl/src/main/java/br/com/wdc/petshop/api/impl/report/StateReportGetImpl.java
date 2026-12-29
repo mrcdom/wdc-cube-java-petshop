@@ -25,8 +25,7 @@ public final class StateReportGetImpl implements ApiImpl<StateReportGet, List<St
         scope.repos().units()
                 .fetch(new UnitCriteria().unitId()
                         .in(scope.units())
-                        .withProjection(new Unit().withId(PV.i64)
-                                .withState(PV.str)))
+                        .withProjection(new Unit().withId(PV.i64).withState(PV.str)))
                 .forEach(unit -> stateOf.put(unit.id(), unit.state()));
         Map<String, long[]> byState = new TreeMap<>();
         var customers = scope.repos().customers();

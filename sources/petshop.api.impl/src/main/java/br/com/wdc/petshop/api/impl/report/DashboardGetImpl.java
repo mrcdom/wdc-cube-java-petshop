@@ -55,9 +55,9 @@ import br.com.wdc.petshop.domain.visit.VisitService;
 import br.com.wdc.petshop.domain.visit.VisitStatus;
 
 /**
- * The dashboard, as the TypeScript pet shop's {@code DashboardGetImpl}: today's visits and the professionals'
- * occupancy (booked minutes over their capacity, the reception's visits aside), today's and the month's paid sales,
- * the period's daily series and best sellers, the campaigns with a banner, the next visits and the stock's alerts.
+ * The dashboard, as the TypeScript pet shop's {@code DashboardGetImpl}: today's visits and the professionals' occupancy
+ * (booked minutes over their capacity, the reception's visits aside), today's and the month's paid sales, the period's
+ * daily series and best sellers, the campaigns with a banner, the next visits and the stock's alerts.
  */
 public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> {
 
@@ -87,9 +87,7 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
                 .start()
                 .lt(today.plusDays(1)
                         .atStartOfDay())
-                .withProjection(new Visit().withId(PV.i64)
-                        .withStart(LocalDateTime.MIN)
-                        .withEnd(LocalDateTime.MIN)
+                .withProjection(new Visit().withId(PV.i64).withStart(LocalDateTime.MIN).withEnd(LocalDateTime.MIN)
                         .withStatus(VisitStatus.SCHEDULED)
                         .withServices(PV.singletonList(new VisitService().withService(new Service().withId(PV.i64)
                                 .withCategory(ServiceCategory.BATH)), null))));
@@ -102,11 +100,9 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
         var units = repos.units()
                 .fetch(new UnitCriteria().unitId()
                         .in(scope.units())
-                        .withProjection(new Unit().withId(PV.i64)
-                                .withMonthlyGoal(PV.i64)
+                        .withProjection(new Unit().withId(PV.i64).withMonthlyGoal(PV.i64)
                                 .withHours(PV.singletonList(new UnitHours().withWeekday(PV.i32)
-                                        .withOpensAt(LocalTime.MIN)
-                                        .withClosesAt(LocalTime.MIN), null))
+                                        .withOpensAt(LocalTime.MIN).withClosesAt(LocalTime.MIN), null))
                                 .withHolidays(PV.singletonList(new UnitHoliday().withDay(LocalDate.MIN), null))));
         var capacity = capacityOf(repos, units, today);
         var booked = bookedOf(todays);
@@ -171,7 +167,8 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
         var alertCounts = levels.countEach(List.of(new StockLevelCriteria().unitId()
                 .in(scope.units())
                 .alert()
-                .eq(true), new StockLevelCriteria().unitId()
+                .eq(true),
+                new StockLevelCriteria().unitId()
                         .in(scope.units())
                         .expires()
                         .le(today.plusDays(EXPIRING_DAYS))));
@@ -198,8 +195,7 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
                                 .toList())
                         .profile()
                         .in(Profile.VETERINARIAN, Profile.GROOMER)
-                        .withProjection(new User().withId(PV.i64)
-                                .withProfile(Profile.MANAGER)
+                        .withProjection(new User().withId(PV.i64).withProfile(Profile.MANAGER)
                                 .withUnits(PV.singletonList(new Unit().withId(PV.i64), new UnitCriteria()))));
         long capacity = 0;
         for (var unit : units) {
@@ -234,39 +230,37 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
 
     /** The best sellers by quantity, with their names. */
     private static List<TopProduct> topProducts(SaleRepository sales, AuxReportScope scope, Repos repos) {
-    var byProduct = new LinkedHashMap<Long, long[]>();
-    for (var totals : sales.productTotals(scope.paidSales())) {
-        var sum = byProduct.computeIfAbsent(totals.productId(), _ -> new long[2]);
-        sum[0] += totals.quantity();
-        sum[1] += totals.revenue();
-    }
-    var best = byProduct.entrySet()
-            .stream()
-            .sorted(Comparator.comparing((Map.Entry<Long, long[]> each) -> each.getValue()[0])
-                    .reversed())
-            .limit(TOP)
-            .toList();
-    var named = new HashMap<Long, Product>();
-    if (!best.isEmpty()) {
-        repos.products()
-                .fetch(new ProductCriteria().productId()
-                        .in(best.stream()
-                                .map(Map.Entry::getKey)
-                                .toList())
-                        .withProjection(new Product().withId(PV.i64)
-                                .withName(PV.str)
-                                .withLine(PV.str)))
-                .forEach(product -> named.put(product.id(), product));
-    }
-    return best.stream()
-            .map(each -> {
-                var product = named.get(each.getKey());
-                var name = product == null ? "" : Objects.requireNonNullElse(product.name(), "");
-                var line = product == null || product.line() == null || product.line()
-                        .isEmpty() ? name : product.line();
-                return new TopProduct(each.getKey(), name, line, each.getValue()[0], each.getValue()[1]);
-            })
-            .toList();
+        var byProduct = new LinkedHashMap<Long, long[]>();
+        for (var totals : sales.productTotals(scope.paidSales())) {
+            var sum = byProduct.computeIfAbsent(totals.productId(), _ -> new long[2]);
+            sum[0] += totals.quantity();
+            sum[1] += totals.revenue();
+        }
+        var best = byProduct.entrySet()
+                .stream()
+                .sorted(Comparator.comparing((Map.Entry<Long, long[]> each) -> each.getValue()[0])
+                        .reversed())
+                .limit(TOP)
+                .toList();
+        var named = new HashMap<Long, Product>();
+        if (!best.isEmpty()) {
+            repos.products()
+                    .fetch(new ProductCriteria().productId()
+                            .in(best.stream()
+                                    .map(Map.Entry::getKey)
+                                    .toList())
+                            .withProjection(new Product().withId(PV.i64).withName(PV.str).withLine(PV.str)))
+                    .forEach(product -> named.put(product.id(), product));
+        }
+        return best.stream()
+                .map(each -> {
+                    var product = named.get(each.getKey());
+                    var name = product == null ? "" : Objects.requireNonNullElse(product.name(), "");
+                    var line = product == null || product.line() == null || product.line()
+                            .isEmpty() ? name : product.line();
+                    return new TopProduct(each.getKey(), name, line, each.getValue()[0], each.getValue()[1]);
+                })
+                .toList();
     }
 
     /**
@@ -279,8 +273,7 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
                 .bannerId()
                 .isNotNull()
                 .withOrderBy(CampaignCriteria.OrderBy.NEWEST_FIRST)
-                .withProjection(new Campaign().withId(PV.i64)
-                        .withTitle(PV.str)
+                .withProjection(new Campaign().withId(PV.i64).withTitle(PV.str)
                         .withBanner(new FileRecord().withId(PV.i64)));
         var campaigns = repos.campaigns()
                 .fetch(onAir, BANNERS);

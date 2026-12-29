@@ -107,11 +107,8 @@ public final class AuxSlotCheck {
                 .start()
                 .lt(date.plusDays(2)
                         .atStartOfDay())
-                .withProjection(new Visit().withId(PV.i64)
-                        .withStart(LocalDateTime.MIN)
-                        .withEnd(LocalDateTime.MIN)
-                        .withServices(PV.singletonList(new VisitService().withService(new Service().withId(
-                                PV.i64)
+                .withProjection(new Visit().withId(PV.i64).withStart(LocalDateTime.MIN).withEnd(LocalDateTime.MIN)
+                        .withServices(PV.singletonList(new VisitService().withService(new Service().withId(PV.i64)
                                 .withCategory(ServiceCategory.BATH)), null))))
                 .stream()
                 .map(visit -> {

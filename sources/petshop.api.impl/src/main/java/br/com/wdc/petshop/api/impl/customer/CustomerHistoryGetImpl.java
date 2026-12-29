@@ -82,11 +82,8 @@ public final class CustomerHistoryGetImpl implements ApiImpl<CustomerHistoryGet,
                                 .withId(PV.i64)
                                 .withStart(LocalDateTime.MIN)
                                 .withStatus(VisitStatus.SCHEDULED)
-                                .withPet(new Pet().withId(PV.i64)
-                                        .withName(PV.str)
-                                        .withSize(AnimalSize.M))
-                                .withProfessional(new User().withId(PV.i64)
-                                        .withName(PV.str))
+                                .withPet(new Pet().withId(PV.i64).withName(PV.str).withSize(AnimalSize.M))
+                                .withProfessional(new User().withId(PV.i64).withName(PV.str))
                                 // each service's name and prices, in the same query
                                 .withServices(PV.singletonList(new VisitService().withService(new Service().withId(
                                         PV.i64)

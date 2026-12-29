@@ -30,15 +30,10 @@ final class AuxSaleRows {
     /** The detail's projection: the row's, and the items with their product's or service's name. */
     static Sale detailProjection(SaleRepository sales) {
         return sales.rowProjection()
-                .withItems(PV.singletonList(new SaleItem().withKind(SaleItemKind.PRODUCT)
-                        .withRefId(PV.i64)
-                        .withProduct(new Product().withId(PV.i64)
-                                .withName(PV.str))
-                        .withService(new Service().withId(PV.i64)
-                                .withName(PV.str))
-                        .withQuantity(PV.i32)
-                        .withPrice(PV.i32)
-                        .withDiscount(PV.i32), null));
+                .withItems(PV.singletonList(new SaleItem().withKind(SaleItemKind.PRODUCT).withRefId(PV.i64)
+                        .withProduct(new Product().withId(PV.i64).withName(PV.str))
+                        .withService(new Service().withId(PV.i64).withName(PV.str)).withQuantity(PV.i32)
+                        .withPrice(PV.i32).withDiscount(PV.i32), null));
     }
 
     static SaleSummary summaryOf(Sale sale) {

@@ -73,8 +73,7 @@ public final class SaleUpdateImpl implements ApiImpl<SaleUpdate, SaleDetail> {
                         .withQuantity(PV.i32)
                         .withPrice(PV.i32)
                         .withDiscount(PV.i32), null))
-                        .withCustomer(new Customer().withId(PV.i64))
-                        .withTotal(PV.i32));
+                        .withCustomer(new Customer().withId(PV.i64)).withTotal(PV.i32));
         return AuxSaleRows.detailOf(sales.fetchById(sale.id(), AuxSaleRows.detailProjection(sales)));
     }
 
@@ -102,8 +101,7 @@ public final class SaleUpdateImpl implements ApiImpl<SaleUpdate, SaleDetail> {
             if (onAccount > 0 && sale.customer() != null && sale.customer()
                     .id() != null) {
                 var customers = repos.customers();
-                var balance = new Customer().withId(PV.i64)
-                        .withBalance(PV.i32);
+                var balance = new Customer().withId(PV.i64).withBalance(PV.i32);
                 var customer = customers.fetchById(sale.customer()
                         .id(), balance);
                 if (customer != null) {

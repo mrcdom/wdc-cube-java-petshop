@@ -46,43 +46,28 @@ final class AuxVisitRows {
 
     /** The record's fields: what a change writes back. */
     static Visit recordProjection() {
-        return new Visit().withId(PV.i64)
-                .withUnit(new Unit().withId(PV.i64))
-                .withPet(new Pet().withId(PV.i64))
+        return new Visit().withId(PV.i64).withUnit(new Unit().withId(PV.i64)).withPet(new Pet().withId(PV.i64))
                 .withServices(PV.singletonList(new VisitService().withService(new Service().withId(PV.i64)), null))
-                .withProfessional(new User().withId(PV.i64))
-                .withStart(LocalDateTime.MIN)
-                .withEnd(LocalDateTime.MIN)
-                .withStatus(VisitStatus.SCHEDULED)
-                .withNotes(PV.str)
+                .withProfessional(new User().withId(PV.i64)).withStart(LocalDateTime.MIN).withEnd(LocalDateTime.MIN)
+                .withStatus(VisitStatus.SCHEDULED).withNotes(PV.str)
                 .withEvents(PV.singletonList(new VisitEvent().withAt(LocalDateTime.MIN)
-                        .withStatus(VisitStatus.SCHEDULED)
-                        .withUser(new User().withId(PV.i64))
-                        .withNote(PV.str), null));
+                        .withStatus(VisitStatus.SCHEDULED).withUser(new User().withId(PV.i64)).withNote(PV.str), null));
     }
 
     /** The schedule's row: the record, the pet with its owner, the services' data and the people's names. */
     static Visit rowProjection() {
         return recordProjection()
-                .withPet(new Pet().withId(PV.i64)
-                        .withName(PV.str)
-                        .withSize(AnimalSize.M)
-                        .withSpecies(new Species().withId(PV.str))
-                        .withCustomer(new Customer().withId(PV.i64)
+                .withPet(new Pet().withId(PV.i64).withName(PV.str).withSize(AnimalSize.M)
+                        .withSpecies(new Species().withId(PV.str)).withCustomer(new Customer().withId(PV.i64)
                                 .withName(PV.str)))
                 .withServices(PV.singletonList(new VisitService().withService(new Service().withId(PV.i64)
-                        .withName(PV.str)
-                        .withCategory(ServiceCategory.BATH)
-                        .withColor(PV.str)
+                        .withName(PV.str).withCategory(ServiceCategory.BATH).withColor(PV.str)
                         .withPrices(PV.singletonList(new ServicePrice().withSize(AnimalSize.M)
                                 .withCents(PV.i32), null))),
                         null))
-                .withProfessional(new User().withId(PV.i64)
-                        .withName(PV.str))
+                .withProfessional(new User().withId(PV.i64).withName(PV.str))
                 .withEvents(PV.singletonList(new VisitEvent().withAt(LocalDateTime.MIN)
-                        .withStatus(VisitStatus.SCHEDULED)
-                        .withUser(new User().withId(PV.i64)
-                                .withName(PV.str))
+                        .withStatus(VisitStatus.SCHEDULED).withUser(new User().withId(PV.i64).withName(PV.str))
                         .withNote(PV.str), null));
     }
 

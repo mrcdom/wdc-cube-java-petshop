@@ -16,15 +16,10 @@ final class AuxSupplierRows {
     }
 
     static Supplier projection() {
-        return new Supplier().withId(PV.i64)
-                .withName(PV.str)
-                .withCnpj(PV.str)
-                .withLeadDays(PV.i32)
-                .withContacts(PV.singletonList(new SupplierContact().withName(PV.str)
-                        .withPhone(PV.str)
+        return new Supplier().withId(PV.i64).withName(PV.str).withCnpj(PV.str).withLeadDays(PV.i32)
+                .withContacts(PV.singletonList(new SupplierContact().withName(PV.str).withPhone(PV.str)
                         .withEmail(PV.str), null))
-                .withProductCount(PV.i32)
-                .withOpenOrderCount(PV.i32);
+                .withProductCount(PV.i32).withOpenOrderCount(PV.i32);
     }
 
     static SupplierRow rowOf(Supplier supplier) {

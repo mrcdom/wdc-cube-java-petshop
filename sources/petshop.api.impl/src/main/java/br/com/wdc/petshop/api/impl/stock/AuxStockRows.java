@@ -29,19 +29,10 @@ final class AuxStockRows {
 
     /** A row's projection: the level and its product's data, its category's and supplier's names. */
     static StockLevel rowProjection() {
-        return new StockLevel().withProduct(new Product().withId(PV.i64)
-                .withSku(PV.str)
-                .withName(PV.str)
-                .withCost(PV.i32)
-                .withPrice(PV.i32)
-                .withCategory(new Category().withId(PV.i64)
-                        .withName(PV.str))
-                .withSupplier(new Supplier().withId(PV.i64)
-                        .withName(PV.str)))
-                .withUnit(new Unit().withId(PV.i64))
-                .withQuantity(PV.i32)
-                .withMinimum(PV.i32)
-                .withBatch(PV.str)
+        return new StockLevel().withProduct(new Product().withId(PV.i64).withSku(PV.str).withName(PV.str)
+                .withCost(PV.i32).withPrice(PV.i32).withCategory(new Category().withId(PV.i64).withName(PV.str))
+                .withSupplier(new Supplier().withId(PV.i64).withName(PV.str)))
+                .withUnit(new Unit().withId(PV.i64)).withQuantity(PV.i32).withMinimum(PV.i32).withBatch(PV.str)
                 .withExpires(LocalDate.MIN);
     }
 

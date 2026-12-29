@@ -131,10 +131,8 @@ public class PeopleRepositoryTest {
     @Test
     public void aCustomer_bringsTheirPhonesInOrder_theirPets_andTheirPetCount() {
         var projection = customers(Language.EN_US).newProjection()
-                .withPhones(PV.singletonList(new CustomerPhone().withPosition(PV.i32)
-                        .withPhone(PV.str), null))
-                .withPets(PV.singletonList(new Pet().withId(PV.i64)
-                        .withName(PV.str), new PetCriteria()))
+                .withPhones(PV.singletonList(new CustomerPhone().withPosition(PV.i32).withPhone(PV.str), null))
+                .withPets(PV.singletonList(new Pet().withId(PV.i64).withName(PV.str), new PetCriteria()))
                 .withPetCount(PV.i32);
         var first = customers(Language.EN_US).fetchById(1L, projection);
         assertEquals("31975780608", first.phones()
@@ -245,8 +243,7 @@ public class PeopleRepositoryTest {
     @Test
     public void aQueryFromTheCustomers_doesNotBringTheirPetsCustomersPetsAgain() {
         var projection = customers(Language.EN_US).newProjection()
-                .withPets(PV.singletonList(new Pet().withId(PV.i64)
-                        .withCustomer(new Customer().withId(PV.i64)
+                .withPets(PV.singletonList(new Pet().withId(PV.i64).withCustomer(new Customer().withId(PV.i64)
                                 .withPets(PV.singletonList(new Pet().withId(PV.i64), null))),
                         null));
         var inEnglish = customers(Language.EN_US);
@@ -273,8 +270,7 @@ public class PeopleRepositoryTest {
     @Test
     public void aPet_bringsItsWeighingsInOrder_andItsVaccines_inTheParentsLanguage() {
         var projection = pets(Language.PT_BR).newProjection()
-                .withWeights(PV.singletonList(new PetWeight().withDate(LocalDate.MIN)
-                        .withGrams(PV.i32), null))
+                .withWeights(PV.singletonList(new PetWeight().withDate(LocalDate.MIN).withGrams(PV.i32), null))
                 .withVaccines(PV.singletonList(new Vaccine().withName(PV.str)
                         .withDate(LocalDate.MIN), new VaccineCriteria().withOrderBy(
                                 VaccineCriteria.OrderBy.MOST_RECENT_FIRST)));
@@ -350,8 +346,7 @@ public class PeopleRepositoryTest {
 
             // the weighings: rewritten when changed, deleted with the pet
             var projection = pets(Language.PT_BR).newProjection()
-                    .withWeights(PV.singletonList(new PetWeight().withDate(LocalDate.MIN)
-                            .withGrams(PV.i32), null));
+                    .withWeights(PV.singletonList(new PetWeight().withDate(LocalDate.MIN).withGrams(PV.i32), null));
             var read = pets(Language.PT_BR).fetchById(pet.id(), projection);
             assertEquals(2, read.weights()
                     .size());
@@ -415,8 +410,7 @@ public class PeopleRepositoryTest {
                     .withHtml("<p>Pele saudável.</p>");
             assertTrue(notes(Language.PT_BR).insert(note));
             var projection = notes(Language.PT_BR).newProjection()
-                    .withVet(new User().withId(PV.i64)
-                            .withName(PV.str));
+                    .withVet(new User().withId(PV.i64).withName(PV.str));
             var read = notes(Language.IT_IT).fetchById(note.id(), projection);
             assertEquals("a new record fills the default too", "<p>Pele saudável.</p>", read.html());
             assertEquals("Carla Menezes", read.vet()

@@ -29,31 +29,16 @@ final class AuxPetRows {
 
     /** What a row reads: the record, its customer's, species', breed's and parents' names, weighings and photos. */
     static Pet projection() {
-        return new Pet().withId(PV.i64)
-                .withCustomer(new Customer().withId(PV.i64)
+        return new Pet().withId(PV.i64).withCustomer(new Customer().withId(PV.i64).withName(PV.str)).withName(PV.str)
+                .withSpecies(new Species().withId(PV.str).withName(PV.str)).withBreed(new Breed().withId(PV.i64)
                         .withName(PV.str))
-                .withName(PV.str)
-                .withSpecies(new Species().withId(PV.str)
-                        .withName(PV.str))
-                .withBreed(new Breed().withId(PV.i64)
-                        .withName(PV.str))
-                .withSize(AnimalSize.M)
-                .withSex(PetSex.M)
-                .withCoat(PV.str)
-                .withBirth(LocalDate.MIN)
-                .withNeutered(PV.bool)
-                .withAllergies(PV.str)
-                .withWeights(PV.singletonList(new PetWeight().withDate(LocalDate.MIN)
-                        .withGrams(PV.i32), null))
-                .withPhotos(PV.singletonList(new PetPhoto().withFile(new FileRecord().withId(PV.i64)
-                        .withName(PV.str)
-                        .withType(PV.str)
-                        .withSize(PV.i32)), null))
-                .withMainPhoto(new FileRecord().withId(PV.i64))
-                .withFather(new Pet().withId(PV.i64)
-                        .withName(PV.str))
-                .withMother(new Pet().withId(PV.i64)
-                        .withName(PV.str));
+                .withSize(AnimalSize.M).withSex(PetSex.M).withCoat(PV.str).withBirth(LocalDate.MIN)
+                .withNeutered(PV.bool).withAllergies(PV.str)
+                .withWeights(PV.singletonList(new PetWeight().withDate(LocalDate.MIN).withGrams(PV.i32), null))
+                .withPhotos(PV.singletonList(new PetPhoto().withFile(new FileRecord().withId(PV.i64).withName(PV.str)
+                        .withType(PV.str).withSize(PV.i32)), null))
+                .withMainPhoto(new FileRecord().withId(PV.i64)).withFather(new Pet().withId(PV.i64).withName(PV.str))
+                .withMother(new Pet().withId(PV.i64).withName(PV.str));
     }
 
     static PetRow rowOf(Pet pet) {

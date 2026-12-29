@@ -33,26 +33,15 @@ public final class ProductGetImpl implements ApiImpl<ProductGet, ProductDetail> 
         var repos = Repos.of(context);
         var product = action.productId() == null ? null
                 : repos.products()
-                        .fetchById(action.productId(), new Product().withId(PV.i64)
-                                .withSku(PV.str)
-                                .withEan(PV.str)
-                                .withName(PV.str)
-                                .withLine(PV.str)
-                                .withCategory(new Category().withId(PV.i64)
+                        .fetchById(action.productId(), new Product().withId(PV.i64).withSku(PV.str).withEan(PV.str)
+                                .withName(PV.str).withLine(PV.str).withCategory(new Category().withId(PV.i64)
                                         .withName(PV.str))
-                                .withTags(PV.singletonList(new ProductTag().withTag(PV.str), null))
-                                .withPrice(PV.i32)
-                                .withCost(PV.i32)
-                                .withSupplier(new Supplier().withId(PV.i64)
-                                        .withName(PV.str))
-                                .withActive(PV.bool)
-                                .withStock(PV.i32)
-                                .withMinimum(PV.i32)
+                                .withTags(PV.singletonList(new ProductTag().withTag(PV.str), null)).withPrice(PV.i32)
+                                .withCost(PV.i32).withSupplier(new Supplier().withId(PV.i64).withName(PV.str))
+                                .withActive(PV.bool).withStock(PV.i32).withMinimum(PV.i32)
                                 .withStockLevels(PV.singletonList(new StockLevel().withUnit(new Unit().withId(PV.i64)
                                         .withName(PV.str))
-                                        .withQuantity(PV.i32)
-                                        .withMinimum(PV.i32)
-                                        .withBatch(PV.str)
+                                        .withQuantity(PV.i32).withMinimum(PV.i32).withBatch(PV.str)
                                         .withExpires(LocalDate.MIN), null)));
         if (product == null) {
             throw new ApiException(CatalogStructs.Error.PRODUCT_NOT_FOUND);

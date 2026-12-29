@@ -41,26 +41,17 @@ final class AuxCashRows {
     }
 
     static CashRegister projection() {
-        return new CashRegister().withId(PV.i64)
-                .withUnit(new Unit().withId(PV.i64)
-                        .withName(PV.str))
-                .withDate(LocalDate.MIN)
-                .withOpening(PV.i32)
-                .withMovements(movementsProjection())
-                .withClosing(PV.i32)
-                .withDifference(PV.i32)
-                .withSales(PV.singletonList(new Sale().withId(PV.i64)
-                        .withStatus(SaleStatus.PAID)
+        return new CashRegister().withId(PV.i64).withUnit(new Unit().withId(PV.i64).withName(PV.str))
+                .withDate(LocalDate.MIN).withOpening(PV.i32).withMovements(movementsProjection()).withClosing(PV.i32)
+                .withDifference(PV.i32).withSales(PV.singletonList(new Sale().withId(PV.i64).withStatus(SaleStatus.PAID)
                         .withPayments(PV.singletonList(new SalePayment().withMethod(PaymentMethod.CASH)
                                 .withAmount(PV.i32), null)),
                         new SaleCriteria().withStatus(SaleStatus.PAID)));
     }
 
     static List<CashMovement> movementsProjection() {
-        return PV.singletonList(new CashMovement().withKind(CashMovementKind.WITHDRAWAL)
-                .withAmount(PV.i32)
-                .withAt(LocalDateTime.MIN)
-                .withNote(PV.str), null);
+        return PV.singletonList(new CashMovement().withKind(CashMovementKind.WITHDRAWAL).withAmount(PV.i32)
+                .withAt(LocalDateTime.MIN).withNote(PV.str), null);
     }
 
     /** The cash the register's paid sales brought in. */

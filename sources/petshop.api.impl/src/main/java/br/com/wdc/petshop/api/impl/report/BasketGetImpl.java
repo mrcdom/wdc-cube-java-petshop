@@ -42,8 +42,7 @@ public final class BasketGetImpl implements ApiImpl<BasketGet, BasketGraph> {
         }
         var center = productId == null ? null
                 : scope.repos().products()
-                        .fetchById(productId, new Product().withId(PV.i64)
-                                .withName(PV.str));
+                        .fetchById(productId, new Product().withId(PV.i64).withName(PV.str));
         if (center == null) {
             throw new ApiException(ReportStructs.Error.PRODUCT_NOT_FOUND);
         }
