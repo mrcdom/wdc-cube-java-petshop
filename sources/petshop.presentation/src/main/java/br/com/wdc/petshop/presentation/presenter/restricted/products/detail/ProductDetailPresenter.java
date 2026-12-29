@@ -39,10 +39,10 @@ import br.com.wdc.petshop.presentation.presenter.restricted.products.list.Produc
 import br.com.wdc.petshop.presentation.presenter.restricted.stock.movement.StockMovementKeys;
 
 /**
- * A product's record: opened at once with the row the list had, then the product from the server (none: a new one,
- * with the catalog's tables alone); its data edited, saved (a new one gets its SKU and its address), discarded, and
- * deleted once confirmed (one already sold is only deactivated); its stock at each unit, and a door to move it. The
- * tab is a parameter of the record. Back, the list as it was.
+ * A product's record: opened at once with the row the list had, then the product from the server (none: a new one, with
+ * the catalog's tables alone); its data edited, saved (a new one gets its SKU and its address), discarded, and deleted
+ * once confirmed (one already sold is only deactivated); its stock at each unit, and a door to move it. The tab is a
+ * parameter of the record. Back, the list as it was.
  */
 public class ProductDetailPresenter extends AbstractCubePresenter<PetshopApplication, ProductDetailScope> {
 
@@ -373,8 +373,9 @@ public class ProductDetailPresenter extends AbstractCubePresenter<PetshopApplica
      * The fields' checks: the EAN at once, a price or cost typed wrong at once, what is missing once a save was tried.
      */
     private FormChecks<Message> checksOf(ProductDetailScope s) {
-        return new FormChecks<Message>(s).onSubmit(s.name, name -> name.isBlank() ? Messages.productsDetailNameRequired()
-                : null)
+        return new FormChecks<Message>(s)
+                .onSubmit(s.name, name -> name.isBlank() ? Messages.productsDetailNameRequired()
+                        : null)
                 .atOnce(s.ean, ean -> !ean.isBlank() && !BrDocuments.validEan13(ean.strip()) ? Messages
                         .productsDetailEanInvalid() : null)
                 .atOnce(s.price, price -> !price.isBlank() && centsOf(price) == null ? Messages

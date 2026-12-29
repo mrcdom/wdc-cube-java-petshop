@@ -149,9 +149,11 @@ public class PosScope extends Scope {
             return other instanceof Hit that && Objects.equals(this.key, that.key) && Objects.equals(this.kind,
                     that.kind) && Objects.equals(this.refId, that.refId) && Objects.equals(this.name, that.name)
                     && Objects.equals(this.sku, that.sku) && Objects.equals(this.category, that.category) && Objects
-                            .equals(this.minutes, that.minutes) && Objects.equals(this.price, that.price) && Objects
-                                    .equals(this.stock, that.stock) && Objects.equals(this.available,
-                                            that.available);
+                            .equals(this.minutes, that.minutes)
+                    && Objects.equals(this.price, that.price) && Objects
+                            .equals(this.stock, that.stock)
+                    && Objects.equals(this.available,
+                            that.available);
         }
 
         @Override
@@ -191,8 +193,10 @@ public class PosScope extends Scope {
         @Override
         public boolean equals(Object other) {
             return other instanceof Shortcut that && Objects.equals(this.refId, that.refId) && Objects.equals(
-                    this.name, that.name) && Objects.equals(this.category, that.category) && Objects.equals(
-                            this.color, that.color) && Objects.equals(this.price, that.price);
+                    this.name, that.name) && Objects.equals(this.category, that.category)
+                    && Objects.equals(
+                            this.color, that.color)
+                    && Objects.equals(this.price, that.price);
         }
 
         @Override

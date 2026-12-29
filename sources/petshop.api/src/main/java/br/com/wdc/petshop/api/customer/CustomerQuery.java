@@ -20,8 +20,8 @@ import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerSort;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
- * A page of customers: those every word of the search finds in their name, CPF, e-mail or phones, of a situation
- * today and of a unit, in the order asked (by name when none is).
+ * A page of customers: those every word of the search finds in their name, CPF, e-mail or phones, of a situation today
+ * and of a unit, in the order asked (by name when none is).
  */
 public final class CustomerQuery implements ApiAction<CustomerQuery.Outcome> {
 
@@ -30,7 +30,6 @@ public final class CustomerQuery implements ApiAction<CustomerQuery.Outcome> {
 
     /** The most customers a page has. */
     public static final int MAX_SIZE = 100;
-
 
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
@@ -51,7 +50,8 @@ public final class CustomerQuery implements ApiAction<CustomerQuery.Outcome> {
         this(null, null, null, null, null, null);
     }
 
-    private CustomerQuery(String search, CustomerSituation situation, Long unitId, List<SortTerm<CustomerSort>> sort, Integer page, Integer size) {
+    private CustomerQuery(String search, CustomerSituation situation, Long unitId, List<SortTerm<CustomerSort>> sort,
+            Integer page, Integer size) {
         this.search = search;
         this.situation = situation;
         this.unitId = unitId;
@@ -122,7 +122,7 @@ public final class CustomerQuery implements ApiAction<CustomerQuery.Outcome> {
     /**
      * What it answers.
      *
-     * @param page the page of customers
+     * @param page   the page of customers
      * @param timing how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(CustomerPage page, ApiTiming timing) {
@@ -131,8 +131,8 @@ public final class CustomerQuery implements ApiAction<CustomerQuery.Outcome> {
     /**
      * A page of customers
      *
-     * @param items the customers of the page
-     * @param page the page, from 0
+     * @param items      the customers of the page
+     * @param page       the page, from 0
      * @param totalPages how many pages there are
      * @param totalItems how many customers there are
      */
@@ -156,13 +156,14 @@ public final class CustomerQuery implements ApiAction<CustomerQuery.Outcome> {
                 "Only those in the situation today");
         private final ActionParam<Long> unitId = query("unit", ParamType.LONG,
                 "Only those registered at the unit").atLeast(1);
-        private final ActionParam<List<SortTerm<CustomerSort>>> sort = sortList("sort", CustomerSort.values(), 4, "The order; by name when none");
+        private final ActionParam<List<SortTerm<CustomerSort>>> sort = sortList("sort", CustomerSort.values(), 4,
+                "The order; by name when none");
         private final ActionParam<Integer> page = query("page", ParamType.INT,
                 "The page, from 0; past the last, the last; 0 when absent").atLeast(0);
         private final ActionParam<Integer> size = query("size", ParamType.INT,
                 "How many customers a page has, 1 to 100; 25 when absent")
-                .atLeast(1)
-                .atMost(MAX_SIZE);
+                        .atLeast(1)
+                        .atMost(MAX_SIZE);
 
         private Contract() {
             super(HttpMethod.GET, "/customers", "customer",

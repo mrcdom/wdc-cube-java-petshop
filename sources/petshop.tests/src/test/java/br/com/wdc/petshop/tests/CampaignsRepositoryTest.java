@@ -88,18 +88,22 @@ public class CampaignsRepositoryTest {
                 .withMarketing(PV.bool)
                 .withSituation(CustomerSituation.ACTIVE)
                 .withPets(PV.singletonList(new Pet().withSpecies(new Species().withId(PV.str)), null));
-        var everyone = TestRows.all((offset, limit) -> customers.fetch(new CustomerCriteria().withProjection(projection), offset,
-                limit));
+        var everyone = TestRows
+                .all((offset, limit) -> customers.fetch(new CustomerCriteria().withProjection(projection), offset,
+                        limit));
         for (var audience : List.of(CampaignAudience.EVERYONE, new CampaignAudience("dog", null, true, null),
                 new CampaignAudience("cat", 3L, false, null), new CampaignAudience(null, 1L, true,
-                        CustomerSituation.INACTIVE), new CampaignAudience("bird", 2L, true, CustomerSituation.ACTIVE))) {
+                        CustomerSituation.INACTIVE),
+                new CampaignAudience("bird", 2L, true, CustomerSituation.ACTIVE))) {
             var included = everyone.stream()
                     .filter(customer -> audience.includes(customer.unit()
-                            .id(), customer.marketing(), customer.pets()
+                            .id(), customer.marketing(),
+                            customer.pets()
                                     .stream()
                                     .map(pet -> pet.species()
                                             .id())
-                                    .toList(), customer::situation))
+                                    .toList(),
+                            customer::situation))
                     .map(Customer::id)
                     .toList();
             var reached = TestRows.all((offset, limit) -> customers.fetch(audience.customers()
@@ -129,7 +133,8 @@ public class CampaignsRepositoryTest {
                 .id()
                 .longValue());
         assertEquals(first.recipients()
-                .size(), first.recipientCount()
+                .size(),
+                first.recipientCount()
                         .intValue());
         assertTrue(first.recipientCount() > 0);
 
@@ -172,8 +177,9 @@ public class CampaignsRepositoryTest {
             var read = repo.fetchById(campaign.id(), withRecipients());
             assertEquals("its audience, in its columns", audience, CampaignAudience.of(read));
             assertNull("no banner", read.banner());
-            assertEquals("a new one fills the default too", "Saldi", campaigns(Language.EN_US).fetchById(campaign.id(), null)
-                    .title());
+            assertEquals("a new one fills the default too", "Saldi",
+                    campaigns(Language.EN_US).fetchById(campaign.id(), null)
+                            .title());
             var scheduled = repo.fetchById(campaign.id(), withRecipients())
                     .withStatus(CampaignStatus.SCHEDULED)
                     .withRecipients(List.of(new CampaignRecipient().withCustomer(new Customer().withId(1L)),
@@ -201,7 +207,8 @@ public class CampaignsRepositoryTest {
                     .with(PetshopAmbient.of(Language.EN_US, today));
             var reached = customers.count(audience.customers());
             assertTrue("the seed has cats' owners at the unit", reached > 0);
-            assertEquals("every customer it reaches", reached, repo.writeRecipients(campaign.id(), audience.customers()));
+            assertEquals("every customer it reaches", reached,
+                    repo.writeRecipients(campaign.id(), audience.customers()));
             var read = repo.fetchById(campaign.id(), withRecipients());
             assertEquals(reached, read.recipientCount()
                     .intValue());
@@ -242,7 +249,8 @@ public class CampaignsRepositoryTest {
         assertEquals("the one of the largest key", all.stream()
                 .mapToLong(Campaign::id)
                 .max()
-                .orElseThrow(), newest.get(0)
+                .orElseThrow(),
+                newest.get(0)
                         .id()
                         .longValue());
         assertEquals(1, newest.size());

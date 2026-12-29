@@ -117,8 +117,10 @@ public class SupplierOrderScope extends Scope {
         @Override
         public boolean equals(Object other) {
             return other instanceof ItemLine that && Objects.equals(this.productId, that.productId) && Objects.equals(
-                    this.sku, that.sku) && Objects.equals(this.productName, that.productName) && Objects.equals(
-                            this.quantity, that.quantity) && Objects.equals(this.cost, that.cost);
+                    this.sku, that.sku) && Objects.equals(this.productName, that.productName)
+                    && Objects.equals(
+                            this.quantity, that.quantity)
+                    && Objects.equals(this.cost, that.cost);
         }
 
         @Override

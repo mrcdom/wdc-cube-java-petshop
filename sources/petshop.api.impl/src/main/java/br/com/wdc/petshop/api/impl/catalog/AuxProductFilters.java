@@ -22,7 +22,8 @@ final class AuxProductFilters {
     }
 
     /** What the list's actions filter by. */
-    record Filters(Long categoryId, List<String> tags, Integer priceMin, Integer priceMax, StockFilter stock, Boolean active,
+    record Filters(Long categoryId, List<String> tags, Integer priceMin, Integer priceMax, StockFilter stock,
+            Boolean active,
             Long supplierId, String search, String name, String sku) {
 
         Filters withoutCategory() {

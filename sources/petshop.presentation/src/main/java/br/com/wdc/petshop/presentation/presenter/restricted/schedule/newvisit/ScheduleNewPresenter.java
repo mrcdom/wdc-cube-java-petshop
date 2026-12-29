@@ -140,7 +140,8 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
         var chosen = slotOf(s.start.get(), s.professional.get());
         s.professionalName.set(chosen == null ? "" : chosen.professionalName());
         s.end.set(chosen == null ? null : chosen.end());
-        var date = start != null ? start.toLocalDate() : Objects.requireNonNullElseGet(keys.slotDate(), this::defaultDate);
+        var date = start != null ? start.toLocalDate()
+                : Objects.requireNonNullElseGet(keys.slotDate(), this::defaultDate);
         s.date.set(date.isBefore(today) ? today : date);
         writeServices();
         writeReach(keys.step());
@@ -393,7 +394,8 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
         var size = pet == null || pet.size == null ? "M" : pet.size;
         s.serviceChoices.set(this.services.stream()
                 .map(service -> new ServiceChoice(service.id(), service.name(), service.category(), service
-                        .minutes(), service.prices()
+                        .minutes(),
+                        service.prices()
                                 .stream()
                                 .filter(price -> size.equals(price.size()))
                                 .map(SizePrice::cents)
@@ -475,7 +477,8 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
             this.catalogLoad.start(() -> {
                 var actions = this.app.actions();
                 return new Catalog(actions.run(new ServiceQuery())
-                        .services(), actions.run(new ServiceCategoryQuery())
+                        .services(),
+                        actions.run(new ServiceCategoryQuery())
                                 .categories());
             });
         }
@@ -559,8 +562,9 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
             this.customerPicker.show(null);
         } else {
             var phone = info.phones() == null || info.phones()
-                    .isEmpty() ? "" : info.phones()
-                            .get(0);
+                    .isEmpty() ? ""
+                            : info.phones()
+                                    .get(0);
             s.customerName.set(info.name());
             s.customerPhone.set(phone);
             this.customerPicker.show(new CustomerOption(info.id(), info.name(), info.cpf() == null ? "" : info.cpf(),

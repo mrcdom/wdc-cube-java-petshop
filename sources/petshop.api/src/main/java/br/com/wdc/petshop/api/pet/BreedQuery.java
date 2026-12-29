@@ -58,12 +58,12 @@ public final class BreedQuery implements ApiAction<BreedQuery.Outcome> {
     /**
      * A breed, with its pet count
      *
-     * @param id the breed's key
+     * @param id        the breed's key
      * @param speciesId its species
-     * @param group its group, in the request's language
-     * @param name its name, in the request's language
-     * @param size its typical size
-     * @param petCount how many pets it has
+     * @param group     its group, in the request's language
+     * @param name      its name, in the request's language
+     * @param size      its typical size
+     * @param petCount  how many pets it has
      */
     @Schema(description = "A breed, with its pet count")
     @JsonRecord

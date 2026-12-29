@@ -19,8 +19,8 @@ import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
- * Moves a product's stock at a unit (profiles MANAGER, RECEPTIONIST or CASHIER): in, out, or an adjustment by
- * the difference; never below zero.
+ * Moves a product's stock at a unit (profiles MANAGER, RECEPTIONIST or CASHIER): in, out, or an adjustment by the
+ * difference; never below zero.
  */
 public final class StockMovementCreate implements ApiAction<StockMovementCreate.Outcome> {
 
@@ -57,7 +57,7 @@ public final class StockMovementCreate implements ApiAction<StockMovementCreate.
     /**
      * What it answers.
      *
-     * @param level the stock as it now stands
+     * @param level  the stock as it now stands
      * @param timing how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(LevelRow level, ApiTiming timing) {
@@ -66,10 +66,10 @@ public final class StockMovementCreate implements ApiAction<StockMovementCreate.
     /**
      * What a movement writes
      *
-     * @param unitId the unit: one of the user's
+     * @param unitId    the unit: one of the user's
      * @param productId the product
-     * @param kind how it changes the stock
-     * @param quantity how many, 1 to 100,000; an adjustment's, -100,000 to 100,000, not 0
+     * @param kind      how it changes the stock
+     * @param quantity  how many, 1 to 100,000; an adjustment's, -100,000 to 100,000, not 0
      */
     @Schema(description = "What a movement writes")
     @JsonRecord
@@ -77,8 +77,7 @@ public final class StockMovementCreate implements ApiAction<StockMovementCreate.
             @Schema(description = "The unit: one of the user's") Long unitId,
             @Schema(description = "The product") Long productId,
             @Schema(description = "How it changes the stock") StockMovementKind kind,
-            @Schema(description = "How many, 1 to 100,000; an adjustment's, -100,000 to 100,000, not 0")
-                    Integer quantity) {
+            @Schema(description = "How many, 1 to 100,000; an adjustment's, -100,000 to 100,000, not 0") Integer quantity) {
 
         public static final JsonCodec<NewMovement> CODEC = StockMovementCreateNewMovementCodec.INSTANCE;
     }

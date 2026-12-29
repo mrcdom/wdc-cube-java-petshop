@@ -19,12 +19,15 @@ import br.com.wdc.petshop.domain.supplier.Supplier;
  * ambient's language), {@code sku}, {@code categoryId} (the products' own category) and {@code tags} (each tag of
  * theirs) are read under a criteria: what the list's panel and its search box offer.
  */
-public interface ProductRepository extends Repository<Product, ProductCriteria, Long>, AmbientRepository<ProductRepository>,
+public interface ProductRepository
+        extends Repository<Product, ProductCriteria, Long>, AmbientRepository<ProductRepository>,
         DistinctValuesRepository<ProductCriteria> {
 
     AtomicReference<ProductRepository> BEAN = new AtomicReference<>();
 
-    /** How many each criteria picks, in their order, in one query: a filter panel's counts, the others' filters kept. */
+    /**
+     * How many each criteria picks, in their order, in one query: a filter panel's counts, the others' filters kept.
+     */
     List<Integer> countEach(List<ProductCriteria> criteria);
 
     @Override

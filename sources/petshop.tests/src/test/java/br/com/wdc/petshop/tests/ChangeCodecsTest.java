@@ -14,8 +14,8 @@ import br.com.wdc.petshop.api.supplier.SupplierStructs.PurchaseOrderStatus;
 import org.junit.Test;
 
 /**
- * A change's items as a REST client sends them (framework ADR 0134, a list's {@code nullable}): left out or {@code null}
- * they stay as they are, {@code []} leaves none.
+ * A change's items as a REST client sends them (framework ADR 0134, a list's {@code nullable}): left out or
+ * {@code null} they stay as they are, {@code []} leaves none.
  */
 public class ChangeCodecsTest {
 

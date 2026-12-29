@@ -1,6 +1,9 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.reports;
 
-/** The reports' tabs, in the bar's order; the first, the default, stays out of the address, which writes each by its name in lower camel case. */
+/**
+ * The reports' tabs, in the bar's order; the first, the default, stays out of the address, which writes each by its
+ * name in lower camel case.
+ */
 public enum ReportTab {
 
     /** The sales by day, method and seller. */

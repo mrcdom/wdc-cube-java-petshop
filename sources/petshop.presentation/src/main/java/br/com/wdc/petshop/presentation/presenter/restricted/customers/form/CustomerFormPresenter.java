@@ -28,8 +28,8 @@ import br.com.wdc.petshop.presentation.presenter.restricted.customers.form.Custo
 
 /**
  * The customer form, used in two places (the new registration and the record's Data tab): what the user types, the
- * address and referral components it owns, the marks of what is wrong, and reading what to save. It has no place:
- * its owner decides when to show it, save it and leave; the form tells it whether it may.
+ * address and referral components it owns, the marks of what is wrong, and reading what to save. It has no place: its
+ * owner decides when to show it, save it and leave; the form tells it whether it may.
  */
 public class CustomerFormPresenter
         extends ChildPresenter<PetshopApplication, AbstractPresenter<PetshopApplication, ?>, CustomerFormScope> {
@@ -82,10 +82,11 @@ public class CustomerFormPresenter
         var s = this.scope;
         this.customerId = row == null ? null : row.id();
         var profile = this.app.getProfile();
-        s.units.set(profile == null ? List.of() : profile.units()
-                .stream()
-                .map(CustomerFormPresenter::choiceOf)
-                .toList());
+        s.units.set(profile == null ? List.of()
+                : profile.units()
+                        .stream()
+                        .map(CustomerFormPresenter::choiceOf)
+                        .toList());
         s.name.set(row == null ? "" : row.name());
         s.cpf.set(row == null ? "" : row.cpf());
         s.phone.set(row == null || row.phones()

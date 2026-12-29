@@ -104,7 +104,8 @@ public class FilesRepositoryTest {
                             .withPosition(PV.i32)
                             .withFile(new FileRecord()
                                     .withId(PV.i64)
-                                    .withName(PV.str)), null));
+                                    .withName(PV.str)),
+                            null));
             var before = pets.fetchById(1L, projection);
             assertNull("the seed stores none", before.mainPhoto());
             assertTrue(before.photos()
@@ -183,7 +184,8 @@ public class FilesRepositoryTest {
                             .withPosition(PV.i32)
                             .withFile(new FileRecord()
                                     .withId(PV.i64)
-                                    .withName(PV.str)), null));
+                                    .withName(PV.str)),
+                            null));
             var read = notes.fetchById(note.id(), projection);
             assertEquals("exam.pdf", read.attachments()
                     .get(0)

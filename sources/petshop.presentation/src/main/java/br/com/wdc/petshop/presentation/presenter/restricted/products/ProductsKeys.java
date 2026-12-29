@@ -16,8 +16,8 @@ import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 
 /**
  * The section {@code products}: the owner of the list's state (the search, the exact name or SKU of a suggestion
- * chosen, the category, the tags, the price range, the stock filter, the page, its size and the order), which the
- * list and the record, its children, read and hand back to it ({@link ProductsPresenter}).
+ * chosen, the category, the tags, the price range, the stock filter, the page, its size and the order), which the list
+ * and the record, its children, read and hand back to it ({@link ProductsPresenter}).
  */
 public class ProductsKeys extends RestrictedKeys {
 
@@ -30,7 +30,6 @@ public class ProductsKeys extends RestrictedKeys {
 
     /** The most terms an order takes. */
     public static final int MAX_SORT_TERMS = 2;
-
 
     /** The longest exact name or SKU (a product's name holds 120). */
     public static final int MAX_EXACT = 120;
@@ -76,11 +75,13 @@ public class ProductsKeys extends RestrictedKeys {
     /** The section's state, as the address carries it. */
     public ProductsWhere where() {
         var price = priceOf(intent().getParameterAsString(P.PRICE, null));
-        return new ProductsWhere(TypedText.search(intent().getParameterAsString(P.SEARCH, null)), TypedText.trimmed(intent()
-                .getParameterAsString(P.NAME, null), MAX_EXACT),
+        return new ProductsWhere(TypedText.search(intent().getParameterAsString(P.SEARCH, null)),
+                TypedText.trimmed(intent()
+                        .getParameterAsString(P.NAME, null), MAX_EXACT),
                 TypedText.trimmed(intent().getParameterAsString(P.SKU, null), MAX_EXACT), category(), tagsOf(intent()
                         .getParameterAsString(P.TAGS, null)),
-                price == null ? null : price.min(), price == null ? null : price.max(), intent().getParameterAsEnum(P.STOCK, StockFilter.class, null),
+                price == null ? null : price.min(), price == null ? null : price.max(),
+                intent().getParameterAsEnum(P.STOCK, StockFilter.class, null),
                 page(), size(), sortOf(intent().getParameterAsSort(P.SORT, ProductSort.class, MAX_SORT_TERMS)));
     }
 
@@ -141,7 +142,9 @@ public class ProductsKeys extends RestrictedKeys {
     public record PriceRange(int min, int max) {
     }
 
-    /** The price range {@code a..b} in reais, within the bounds, in cents; the whole range, or none, is {@code null}. */
+    /**
+     * The price range {@code a..b} in reais, within the bounds, in cents; the whole range, or none, is {@code null}.
+     */
     public static PriceRange priceOf(String text) {
         if (text == null) {
             return null;
@@ -173,8 +176,8 @@ public class ProductsKeys extends RestrictedKeys {
     private static int centsOf(String reais) {
         return new BigDecimal(reais.strip()
                 .replace(',', '.')).movePointRight(2)
-                .setScale(0, RoundingMode.HALF_UP)
-                .intValueExact();
+                        .setScale(0, RoundingMode.HALF_UP)
+                        .intValueExact();
     }
 
     /** The range as the address writes it, in reais: {@code 10..49.99}. */

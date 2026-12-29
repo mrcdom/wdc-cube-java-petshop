@@ -166,7 +166,7 @@ public final class SaleExport implements ApiAction<SaleExport.Outcome> {
     /**
      * What it answers.
      *
-     * @param rows the sales
+     * @param rows   the sales
      * @param timing how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(SalesExport rows, ApiTiming timing) {
@@ -177,7 +177,7 @@ public final class SaleExport implements ApiAction<SaleExport.Outcome> {
      *
      * @param items the sales, in the order asked
      * @param total how many the query has
-     * @param sum the paid ones' total, before the search, in cents
+     * @param sum   the paid ones' total, before the search, in cents
      */
     @Schema(description = "Every sale of a query, up to the most an export brings")
     @JsonRecord
@@ -200,14 +200,16 @@ public final class SaleExport implements ApiAction<SaleExport.Outcome> {
                 "The first day, YYYY-MM-DD; prevails over the period");
         private final ActionParam<String> to = query("to", ParamType.STRING, "The last day, YYYY-MM-DD");
         private final ActionParam<Long> sellerId = query("seller", ParamType.LONG, "Only the seller's").atLeast(1);
-        private final ActionParam<PaymentMethod> method = query("method", PaymentMethod.PARAM, "Only those paid with the method");
+        private final ActionParam<PaymentMethod> method = query("method", PaymentMethod.PARAM,
+                "Only those paid with the method");
         private final ActionParam<SaleStatus> status = query("status", SaleStatus.PARAM,
                 "Only those of the status; every one but drafts when absent");
         private final ActionParam<Long> customerId = query("customer", ParamType.LONG,
                 "Only the customer's").atLeast(1);
         private final ActionParam<String> search = query("q", ParamType.STRING,
                 "The words to find, each in the number, the customer's or the seller's name");
-        private final ActionParam<List<SortTerm<SaleSort>>> sort = sortList("sort", SaleSort.values(), 4, "The order; the newest first when none");
+        private final ActionParam<List<SortTerm<SaleSort>>> sort = sortList("sort", SaleSort.values(), 4,
+                "The order; the newest first when none");
 
         private Contract() {
             super(HttpMethod.GET, "/sales/export", "sale",

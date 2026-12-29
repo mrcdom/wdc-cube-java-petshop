@@ -10,7 +10,7 @@ import com.google.gson.JsonParser;
 
 /**
  * The seed's data tables: the vocabulary the TypeScript pet shop's generation draws from, written once from its sources
- * into this package's resources ({@code seed/<table>.json}), which are the source from then on
+ * into this package's resources ({@code seed/<name>.json}), which are the source from then on
  * ({@code docs/development.md}).
  */
 final class SeedData {
@@ -37,7 +37,8 @@ final class SeedData {
 
         static Text of(JsonObject json) {
             return new Text(json.get("en")
-                    .getAsString(), json.get("pt")
+                    .getAsString(),
+                    json.get("pt")
                             .getAsString(),
                     json.get("it")
                             .getAsString());

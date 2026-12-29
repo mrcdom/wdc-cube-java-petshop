@@ -298,7 +298,8 @@ public class StockCountPresenter extends AbstractCubePresenter<PetshopApplicatio
     }
 
     /** The tree from the parent down, each one's children by name; the categories with products are offered. */
-    private static void walk(Map<Long, List<CategoryRow>> children, Long parentId, String path, Comparator<String> collator,
+    private static void walk(Map<Long, List<CategoryRow>> children, Long parentId, String path,
+            Comparator<String> collator,
             List<CategoryChoice> into, int depth) {
         if (depth > 10) {
             return;

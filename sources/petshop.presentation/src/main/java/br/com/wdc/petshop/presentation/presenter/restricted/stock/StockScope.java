@@ -148,7 +148,9 @@ public class StockScope extends Scope {
         public Row() {
         }
 
-        public Row(Long productId, String sku, String productName, String categoryName, String supplierName, Integer quantity, Integer minimum, Integer shortage, StockStatus status, Integer cost, Integer value, String batch, String expires, String group) {
+        public Row(Long productId, String sku, String productName, String categoryName, String supplierName,
+                Integer quantity, Integer minimum, Integer shortage, StockStatus status, Integer cost, Integer value,
+                String batch, String expires, String group) {
             this.productId = productId;
             this.sku = sku;
             this.productName = productName;
@@ -167,12 +169,22 @@ public class StockScope extends Scope {
 
         @Override
         public boolean equals(Object other) {
-            return other instanceof Row that && Objects.equals(this.productId, that.productId) && Objects.equals(this.sku, that.sku) && Objects.equals(this.productName, that.productName) && Objects.equals(this.categoryName, that.categoryName) && Objects.equals(this.supplierName, that.supplierName) && Objects.equals(this.quantity, that.quantity) && Objects.equals(this.minimum, that.minimum) && Objects.equals(this.shortage, that.shortage) && Objects.equals(this.status, that.status) && Objects.equals(this.cost, that.cost) && Objects.equals(this.value, that.value) && Objects.equals(this.batch, that.batch) && Objects.equals(this.expires, that.expires) && Objects.equals(this.group, that.group);
+            return other instanceof Row that && Objects.equals(this.productId, that.productId)
+                    && Objects.equals(this.sku, that.sku) && Objects.equals(this.productName, that.productName)
+                    && Objects.equals(this.categoryName, that.categoryName)
+                    && Objects.equals(this.supplierName, that.supplierName)
+                    && Objects.equals(this.quantity, that.quantity) && Objects.equals(this.minimum, that.minimum)
+                    && Objects.equals(this.shortage, that.shortage) && Objects.equals(this.status, that.status)
+                    && Objects.equals(this.cost, that.cost) && Objects.equals(this.value, that.value)
+                    && Objects.equals(this.batch, that.batch) && Objects.equals(this.expires, that.expires)
+                    && Objects.equals(this.group, that.group);
         }
 
         @Override
         public int hashCode() {
-            return Objects.hash(this.productId, this.sku, this.productName, this.categoryName, this.supplierName, this.quantity, this.minimum, this.shortage, this.status, this.cost, this.value, this.batch, this.expires, this.group);
+            return Objects.hash(this.productId, this.sku, this.productName, this.categoryName, this.supplierName,
+                    this.quantity, this.minimum, this.shortage, this.status, this.cost, this.value, this.batch,
+                    this.expires, this.group);
         }
     }
 
@@ -205,7 +217,9 @@ public class StockScope extends Scope {
 
         @Override
         public boolean equals(Object other) {
-            return other instanceof Group that && Objects.equals(this.name, that.name) && Objects.equals(this.count, that.count) && Objects.equals(this.quantity, that.quantity) && Objects.equals(this.shortage, that.shortage) && Objects.equals(this.value, that.value);
+            return other instanceof Group that && Objects.equals(this.name, that.name)
+                    && Objects.equals(this.count, that.count) && Objects.equals(this.quantity, that.quantity)
+                    && Objects.equals(this.shortage, that.shortage) && Objects.equals(this.value, that.value);
         }
 
         @Override

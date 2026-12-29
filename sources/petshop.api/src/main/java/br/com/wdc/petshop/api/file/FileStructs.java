@@ -65,11 +65,10 @@ public final class FileStructs {
         }
     }
 
-
     /**
      * A stored file: its record
      *
-     * @param id the file's key
+     * @param id   the file's key
      * @param name the original name
      * @param type the media type
      * @param size the size, in bytes
@@ -88,8 +87,8 @@ public final class FileStructs {
     /**
      * A file to store
      *
-     * @param name the original name
-     * @param type the media type, as the client says
+     * @param name    the original name
+     * @param type    the media type, as the client says
      * @param content the bytes (Base64), at most 5 MB
      */
     @Schema(description = "A file to store")

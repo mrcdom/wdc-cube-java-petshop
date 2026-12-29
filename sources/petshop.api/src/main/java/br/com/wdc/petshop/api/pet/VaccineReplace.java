@@ -20,8 +20,8 @@ import br.com.wdc.petshop.api.pet.PetStructs.VaccineRow;
 import br.com.wdc.petshop.api.user.UserStructs.Profile;
 
 /**
- * Replaces a pet's vaccines (profiles MANAGER, RECEPTIONIST or VETERINARIAN): those without a key are new, the
- * missing ones go.
+ * Replaces a pet's vaccines (profiles MANAGER, RECEPTIONIST or VETERINARIAN): those without a key are new, the missing
+ * ones go.
  */
 public final class VaccineReplace implements ApiAction<VaccineReplace.Outcome> {
 
@@ -71,7 +71,7 @@ public final class VaccineReplace implements ApiAction<VaccineReplace.Outcome> {
      * What it answers.
      *
      * @param vaccines the vaccines as they now stand, the most recent first
-     * @param timing how long the server took to carry it out, and the call as a whole
+     * @param timing   how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(List<VaccineRow> vaccines, ApiTiming timing) {
     }

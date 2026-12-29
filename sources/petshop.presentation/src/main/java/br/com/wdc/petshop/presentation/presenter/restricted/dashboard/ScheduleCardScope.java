@@ -86,10 +86,14 @@ public class ScheduleCardScope extends Scope {
         @Override
         public boolean equals(Object other) {
             return other instanceof NextVisit that && Objects.equals(this.id, that.id) && Objects.equals(this.start,
-                    that.start) && Objects.equals(this.petName, that.petName) && Objects.equals(this.customerName,
-                            that.customerName) && Objects.equals(this.serviceNames,
-                                    that.serviceNames) && Objects.equals(this.professionalName,
-                                            that.professionalName) && Objects.equals(this.color, that.color);
+                    that.start) && Objects.equals(this.petName, that.petName)
+                    && Objects.equals(this.customerName,
+                            that.customerName)
+                    && Objects.equals(this.serviceNames,
+                            that.serviceNames)
+                    && Objects.equals(this.professionalName,
+                            that.professionalName)
+                    && Objects.equals(this.color, that.color);
         }
 
         @Override

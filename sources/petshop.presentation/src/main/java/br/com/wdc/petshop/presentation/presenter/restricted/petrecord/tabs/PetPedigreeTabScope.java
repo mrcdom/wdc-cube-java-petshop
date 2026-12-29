@@ -67,10 +67,13 @@ public class PetPedigreeTabScope extends Scope {
         @Override
         public boolean equals(Object other) {
             return other instanceof PedigreeItem that && Objects.equals(this.path, that.path) && Objects.equals(
-                    this.petId, that.petId) && Objects.equals(this.name, that.name) && Objects.equals(this.breedName,
-                            that.breedName) && Objects.equals(this.birth, that.birth) && Objects.equals(this.sex,
-                                    that.sex) && this.picture == that.picture && Objects.equals(this.parents,
-                                            that.parents);
+                    this.petId, that.petId) && Objects.equals(this.name, that.name)
+                    && Objects.equals(this.breedName,
+                            that.breedName)
+                    && Objects.equals(this.birth, that.birth) && Objects.equals(this.sex,
+                            that.sex)
+                    && this.picture == that.picture && Objects.equals(this.parents,
+                            that.parents);
         }
 
         @Override
@@ -99,8 +102,10 @@ public class PetPedigreeTabScope extends Scope {
         @Override
         public boolean equals(Object other) {
             return other instanceof Relative that && Objects.equals(this.petId, that.petId) && Objects.equals(
-                    this.name, that.name) && Objects.equals(this.sex, that.sex) && Objects.equals(this.birth,
-                            that.birth) && this.picture == that.picture;
+                    this.name, that.name) && Objects.equals(this.sex, that.sex)
+                    && Objects.equals(this.birth,
+                            that.birth)
+                    && this.picture == that.picture;
         }
 
         @Override

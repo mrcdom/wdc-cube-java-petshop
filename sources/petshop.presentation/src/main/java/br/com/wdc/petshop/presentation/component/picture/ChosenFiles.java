@@ -45,11 +45,13 @@ public final class ChosenFiles {
             } catch (ClientFileException failed) {
                 throw new ApiException(failed.reason() == ClientFileException.Reason.TOO_LARGE
                         ? FileStructs.Error.TOO_LARGE
-                        : FileStructs.Error.NO_FILE, Map.of("name", read.file()
+                        : FileStructs.Error.NO_FILE,
+                        Map.of("name", read.file()
                                 .name()));
             }
             out.add(new NewFile(read.file()
-                    .name(), read.file()
+                    .name(),
+                    read.file()
                             .type(),
                     content));
         }

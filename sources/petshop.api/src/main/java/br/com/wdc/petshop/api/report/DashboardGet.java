@@ -68,7 +68,7 @@ public final class DashboardGet implements ApiAction<DashboardGet.Outcome> {
      * What it answers.
      *
      * @param dashboard the dashboard
-     * @param timing how long the server took to carry it out, and the call as a whole
+     * @param timing    how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(Dashboard dashboard, ApiTiming timing) {
     }
@@ -76,16 +76,16 @@ public final class DashboardGet implements ApiAction<DashboardGet.Outcome> {
     /**
      * The day's figures, the month's goal, and the period's
      *
-     * @param date today, YYYY-MM-DD
-     * @param visits today's visits
-     * @param occupancy today's booked minutes over the professionals' capacity, 0 to 1
-     * @param sales today's paid sales
-     * @param goal the month's goal
-     * @param daily each day of the period
+     * @param date        today, YYYY-MM-DD
+     * @param visits      today's visits
+     * @param occupancy   today's booked minutes over the professionals' capacity, 0 to 1
+     * @param sales       today's paid sales
+     * @param goal        the month's goal
+     * @param daily       each day of the period
      * @param topProducts the 20 most sold in the period
-     * @param campaigns the campaigns not drafts that have a banner
-     * @param next the next 8 visits scheduled or confirmed, from now
-     * @param alerts the stock's alerts
+     * @param campaigns   the campaigns not drafts that have a banner
+     * @param next        the next 8 visits scheduled or confirmed, from now
+     * @param alerts      the stock's alerts
      */
     @Schema(description = "The day's figures, the month's goal, and the period's")
     @JsonRecord
@@ -107,11 +107,11 @@ public final class DashboardGet implements ApiAction<DashboardGet.Outcome> {
     /**
      * Today's visits by how they stand
      *
-     * @param total every one
-     * @param done ready or picked up
+     * @param total      every one
+     * @param done       ready or picked up
      * @param inProgress in progress
-     * @param upcoming scheduled or confirmed
-     * @param cancelled cancelled
+     * @param upcoming   scheduled or confirmed
+     * @param cancelled  cancelled
      */
     @Schema(description = "Today's visits by how they stand")
     @JsonRecord
@@ -128,9 +128,9 @@ public final class DashboardGet implements ApiAction<DashboardGet.Outcome> {
     /**
      * Today's paid sales
      *
-     * @param count how many
+     * @param count   how many
      * @param revenue in cents
-     * @param ticket the average sale, in cents
+     * @param ticket  the average sale, in cents
      */
     @Schema(description = "Today's paid sales")
     @JsonRecord
@@ -145,7 +145,7 @@ public final class DashboardGet implements ApiAction<DashboardGet.Outcome> {
     /**
      * The month's goal
      *
-     * @param monthly the units' goals summed, in cents
+     * @param monthly  the units' goals summed, in cents
      * @param achieved the month's paid revenue so far, in cents
      */
     @Schema(description = "The month's goal")
@@ -160,9 +160,9 @@ public final class DashboardGet implements ApiAction<DashboardGet.Outcome> {
     /**
      * A day's paid sales
      *
-     * @param date YYYY-MM-DD
+     * @param date    YYYY-MM-DD
      * @param revenue in cents
-     * @param count how many
+     * @param count   how many
      */
     @Schema(description = "A day's paid sales")
     @JsonRecord
@@ -177,11 +177,11 @@ public final class DashboardGet implements ApiAction<DashboardGet.Outcome> {
     /**
      * A best seller of the period
      *
-     * @param id the product
-     * @param name its name, in the request's language
+     * @param id        the product
+     * @param name      its name, in the request's language
      * @param shortName its line (kind and brand), or its name when it has none
-     * @param quantity how many sold
-     * @param revenue in cents
+     * @param quantity  how many sold
+     * @param revenue   in cents
      */
     @Schema(description = "A best seller of the period")
     @JsonRecord
@@ -198,8 +198,8 @@ public final class DashboardGet implements ApiAction<DashboardGet.Outcome> {
     /**
      * A campaign on air, with its banner
      *
-     * @param id the campaign
-     * @param title its title
+     * @param id     the campaign
+     * @param title  its title
      * @param banner its banner's file; null when the key names no file (the demonstration's: drawn)
      */
     @Schema(description = "A campaign on air, with its banner")

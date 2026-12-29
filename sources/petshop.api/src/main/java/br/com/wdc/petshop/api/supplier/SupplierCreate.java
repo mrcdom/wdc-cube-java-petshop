@@ -52,7 +52,7 @@ public final class SupplierCreate implements ApiAction<SupplierCreate.Outcome> {
      * What it answers.
      *
      * @param supplier the supplier registered
-     * @param timing how long the server took to carry it out, and the call as a whole
+     * @param timing   how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(SupplierRow supplier, ApiTiming timing) {
     }

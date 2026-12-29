@@ -61,7 +61,8 @@ public final class SaleQuery implements ApiAction<SaleQuery.Outcome> {
         this(null, null, null, null, null, null, null, null, null, null, null, null);
     }
 
-    private SaleQuery(Long unitId, SalePeriod period, String from, String to, Long sellerId, PaymentMethod method, SaleStatus status,
+    private SaleQuery(Long unitId, SalePeriod period, String from, String to, Long sellerId, PaymentMethod method,
+            SaleStatus status,
             Long customerId, String search, List<SortTerm<SaleSort>> sort, Integer page, Integer size) {
         this.unitId = unitId;
         this.period = period;
@@ -193,7 +194,7 @@ public final class SaleQuery implements ApiAction<SaleQuery.Outcome> {
     /**
      * What it answers.
      *
-     * @param page the page of sales
+     * @param page   the page of sales
      * @param timing how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(SalesPage page, ApiTiming timing) {
@@ -202,11 +203,11 @@ public final class SaleQuery implements ApiAction<SaleQuery.Outcome> {
     /**
      * A page of sales, with the paid ones' sum
      *
-     * @param items the sales of the page
-     * @param page the page, from 0
+     * @param items      the sales of the page
+     * @param page       the page, from 0
      * @param totalPages how many pages there are
      * @param totalItems how many sales there are
-     * @param sum the paid ones' total, every page's, before the search, in cents
+     * @param sum        the paid ones' total, every page's, before the search, in cents
      */
     @Schema(description = "A page of sales, with the paid ones' sum")
     @JsonRecord
@@ -231,20 +232,22 @@ public final class SaleQuery implements ApiAction<SaleQuery.Outcome> {
                 "The first day, YYYY-MM-DD; prevails over the period");
         private final ActionParam<String> to = query("to", ParamType.STRING, "The last day, YYYY-MM-DD");
         private final ActionParam<Long> sellerId = query("seller", ParamType.LONG, "Only the seller's").atLeast(1);
-        private final ActionParam<PaymentMethod> method = query("method", PaymentMethod.PARAM, "Only those paid with the method");
+        private final ActionParam<PaymentMethod> method = query("method", PaymentMethod.PARAM,
+                "Only those paid with the method");
         private final ActionParam<SaleStatus> status = query("status", SaleStatus.PARAM,
                 "Only those of the status; every one but drafts when absent");
         private final ActionParam<Long> customerId = query("customer", ParamType.LONG,
                 "Only the customer's").atLeast(1);
         private final ActionParam<String> search = query("q", ParamType.STRING,
                 "The words to find, each in the number, the customer's or the seller's name");
-        private final ActionParam<List<SortTerm<SaleSort>>> sort = sortList("sort", SaleSort.values(), 4, "The order; the newest first when none");
+        private final ActionParam<List<SortTerm<SaleSort>>> sort = sortList("sort", SaleSort.values(), 4,
+                "The order; the newest first when none");
         private final ActionParam<Integer> page = query("page", ParamType.INT,
                 "The page, from 0; past the last, the last; 0 when absent").atLeast(0);
         private final ActionParam<Integer> size = query("size", ParamType.INT,
                 "How many rows a page has, 1 to 100; 25 when absent")
-                .atLeast(1)
-                .atMost(MAX_SIZE);
+                        .atLeast(1)
+                        .atMost(MAX_SIZE);
 
         private Contract() {
             super(HttpMethod.GET, "/sales", "sale",

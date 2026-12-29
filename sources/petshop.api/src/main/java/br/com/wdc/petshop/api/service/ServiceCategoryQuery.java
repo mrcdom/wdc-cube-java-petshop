@@ -26,14 +26,13 @@ public final class ServiceCategoryQuery implements ApiAction<ServiceCategoryQuer
      * What it answers.
      *
      * @param categories the categories
-     * @param timing how long the server took to carry it out, and the call as a whole
+     * @param timing     how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(List<CategoryRow> categories, ApiTiming timing) {
     }
 
     /** {@code GET /services/categories}. */
     public static final class Contract extends ActionContract<ServiceCategoryQuery, List<CategoryRow>, Outcome> {
-
 
         private Contract() {
             super(HttpMethod.GET, "/services/categories", "service",

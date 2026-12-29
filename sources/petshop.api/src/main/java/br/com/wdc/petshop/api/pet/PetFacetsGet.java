@@ -17,8 +17,8 @@ import br.com.wdc.petshop.api.pet.PetStructs.AnimalSize;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
- * The counts of the pet list's panel under the list's filters: the total, each species' and each size's, every
- * facet counted without its own filter.
+ * The counts of the pet list's panel under the list's filters: the total, each species' and each size's, every facet
+ * counted without its own filter.
  */
 public final class PetFacetsGet implements ApiAction<PetFacetsGet.Outcome> {
 
@@ -44,8 +44,9 @@ public final class PetFacetsGet implements ApiAction<PetFacetsGet.Outcome> {
         this.customerId = customerId;
     }
 
-    /** The words to find, each in the pet's, its customer's, its breed's or its species' name,
-            accents and case aside. */
+    /**
+     * The words to find, each in the pet's, its customer's, its breed's or its species' name, accents and case aside.
+     */
     public PetFacetsGet withSearch(String search) {
         return new PetFacetsGet(search, speciesId, animalSize, customerId);
     }
@@ -98,9 +99,9 @@ public final class PetFacetsGet implements ApiAction<PetFacetsGet.Outcome> {
     /**
      * The counts of the pet list's panel, each facet without its own filter
      *
-     * @param total the pets every filter selects
+     * @param total   the pets every filter selects
      * @param species each species', by name in the request's language
-     * @param sizes each size's, from the smallest
+     * @param sizes   each size's, from the smallest
      */
     @Schema(description = "The counts of the pet list's panel, each facet without its own filter")
     @JsonRecord
@@ -115,8 +116,8 @@ public final class PetFacetsGet implements ApiAction<PetFacetsGet.Outcome> {
     /**
      * How many pets a species has
      *
-     * @param id the species
-     * @param name its name, in the request's language
+     * @param id    the species
+     * @param name  its name, in the request's language
      * @param count how many pets
      */
     @Schema(description = "How many pets a species has")
@@ -132,7 +133,7 @@ public final class PetFacetsGet implements ApiAction<PetFacetsGet.Outcome> {
     /**
      * How many pets a size has
      *
-     * @param size the size
+     * @param size  the size
      * @param count how many pets
      */
     @Schema(description = "How many pets a size has")

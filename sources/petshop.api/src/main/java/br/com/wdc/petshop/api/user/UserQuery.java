@@ -28,7 +28,7 @@ public final class UserQuery implements ApiAction<UserQuery.Outcome> {
     /**
      * What it answers.
      *
-     * @param users the users
+     * @param users  the users
      * @param timing how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(List<UserRow> users, ApiTiming timing) {
@@ -37,9 +37,9 @@ public final class UserQuery implements ApiAction<UserQuery.Outcome> {
     /**
      * A user of the staff
      *
-     * @param id the user's key
-     * @param login what they sign in with
-     * @param name their name
+     * @param id      the user's key
+     * @param login   what they sign in with
+     * @param name    their name
      * @param profile what they do
      * @param unitIds the units they work in
      */
@@ -57,7 +57,6 @@ public final class UserQuery implements ApiAction<UserQuery.Outcome> {
 
     /** {@code GET /users}. */
     public static final class Contract extends ActionContract<UserQuery, List<UserRow>, Outcome> {
-
 
         private Contract() {
             super(HttpMethod.GET, "/users", "user",

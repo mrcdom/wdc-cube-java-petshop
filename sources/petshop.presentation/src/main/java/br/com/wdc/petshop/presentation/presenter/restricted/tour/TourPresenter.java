@@ -6,9 +6,9 @@ import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedPresenter;
 
 /**
- * The tour (Welcome): a dialog of the shell over the current screen. A child of the shell (framework ADR 0098), with
- * no place: opening it, turning its pages and closing it do not change the screen, which stays alive and drawn behind
- * it. The page is a parameter of the shell's.
+ * The tour (Welcome): a dialog of the shell over the current screen. A child of the shell (framework ADR 0098), with no
+ * place: opening it, turning its pages and closing it do not change the screen, which stays alive and drawn behind it.
+ * The page is a parameter of the shell's.
  */
 public class TourPresenter extends ChildPresenter<PetshopApplication, RestrictedPresenter, TourScope> {
 

@@ -161,8 +161,9 @@ public class CashPresenter extends AbstractCubePresenter<PetshopApplication, Cas
 
     private boolean canOpen() {
         var s = this.scope;
-        return s.canOperate.get() && isToday() && s.status.get() == RegisterStatus.NO_REGISTER && !s.loading.get() && !s.error
-                .isSet();
+        return s.canOperate.get() && isToday() && s.status.get() == RegisterStatus.NO_REGISTER && !s.loading.get()
+                && !s.error
+                        .isSet();
     }
 
     private boolean canMove() {

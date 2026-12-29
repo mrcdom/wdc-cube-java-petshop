@@ -121,8 +121,9 @@ final class SeedCampaigns {
             List<Long> recipients = "draft".equals(def.status()) ? List.of()
                     : recipientsOf(audience, people, balances, speciesOf, last, today);
             var html = new Text(html(def, "en"), html(def, "pt"), html(def, "it"));
-            campaigns.add(new Campaign(index + 1L, def.title(), html, index + 1L, def.filter(), audience, def.status(), List
-                    .copyOf(recipients)));
+            campaigns.add(
+                    new Campaign(index + 1L, def.title(), html, index + 1L, def.filter(), audience, def.status(), List
+                            .copyOf(recipients)));
         }
         return List.copyOf(campaigns);
     }
@@ -158,7 +159,8 @@ final class SeedCampaigns {
         for (var customer : people.customers()) {
             var balance = balances.get(customer.id());
             if (audience.includes(customer.unitId(), customer.marketing(), speciesOf.getOrDefault(customer.id(), List
-                    .of()), () -> CustomerSituation.of(balance, last.get(customer.id()), today, customer.createdAt()
+                    .of()),
+                    () -> CustomerSituation.of(balance, last.get(customer.id()), today, customer.createdAt()
                             .toLocalDate()
                             .toEpochDay()))) {
                 recipients.add(customer.id());
@@ -219,7 +221,8 @@ final class SeedCampaigns {
         var c = EN_CAMPAIGN;
         SeedLoad.rows(dsl, c, List.of(c.ID, c.TITLE, c.TITLE_PT, c.TITLE_IT, c.HTML, c.HTML_PT, c.HTML_IT,
                 c.BANNER_ID, c.AUDIENCE_SPECIES_ID, c.AUDIENCE_UNIT_ID, c.AUDIENCE_MARKETING, c.AUDIENCE_SITUATION,
-                c.STATUS), campaigns, row -> Arrays.asList(row.id(), row.title()
+                c.STATUS), campaigns,
+                row -> Arrays.asList(row.id(), row.title()
                         .en(),
                         row.title()
                                 .pt(),
@@ -255,8 +258,8 @@ final class SeedCampaigns {
         var r = EN_CAMPAIGN_RECIPIENT;
         SeedLoad.rows(dsl, r, List.of(r.CAMPAIGN_ID, r.POSITION, r.CUSTOMER_ID), recipients, Arrays::asList);
         SeedLoad.sequenceAfter(dsl, "sq_campaign", "en_campaign");
-        // the banners' keys name no file (the TypeScript seed drew them; so do the actions): the files' keys go on after
-        // them, so no file sent later becomes a campaign's banner by chance
+        // the banners' keys name no file (the TypeScript seed drew them; so do the actions): the files' keys go
+        // on after them, so no file sent later becomes a campaign's banner by chance
         dsl.execute("SELECT setval('sq_file', GREATEST(1, (SELECT coalesce(max(banner_id), 0) FROM en_campaign)))");
         return campaigns.size();
     }

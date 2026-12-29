@@ -5,8 +5,8 @@ import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 
 /**
- * The screen of a section that is not ported yet: it asks the shell to enter, as every section's screen does, and
- * shows the section's name and the unit. Each section's own presenter takes its place, phase by phase.
+ * The screen of a section that is not ported yet: it asks the shell to enter, as every section's screen does, and shows
+ * the section's name and the unit. Each section's own presenter takes its place, phase by phase.
  */
 public class SectionPresenter extends AbstractCubePresenter<PetshopApplication, SectionScope> {
 

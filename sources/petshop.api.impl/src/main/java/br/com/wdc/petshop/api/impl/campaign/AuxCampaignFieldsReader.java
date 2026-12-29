@@ -16,9 +16,9 @@ import br.com.wdc.petshop.domain.filerecord.FileRecord;
 import br.com.wdc.petshop.domain.filerecord.FileRecordRepository;
 
 /**
- * What a campaign's save writes, read from what was sent: checked, the e-mail sanitized, the audience one the pet
- * shop has, the banner's file there. The recipients are not read here: {@link #writeRecipients} writes them in the
- * database once the campaign is saved.
+ * What a campaign's save writes, read from what was sent: checked, the e-mail sanitized, the audience one the pet shop
+ * has, the banner's file there. The recipients are not read here: {@link #writeRecipients} writes them in the database
+ * once the campaign is saved.
  */
 final class AuxCampaignFieldsReader {
 
@@ -48,8 +48,8 @@ final class AuxCampaignFieldsReader {
     }
 
     /**
-     * Every field, written into {@code into}; {@code keptBanner}: the banner's key the campaign has (none for a new one),
-     * taken again even when it names no file (the demonstration's, drawn). Any other key names a file there is.
+     * Every field, written into {@code into}; {@code keptBanner}: the banner's key the campaign has (none for a new
+     * one), taken again even when it names no file (the demonstration's, drawn). Any other key names a file there is.
      */
     Campaign read(CampaignFields fields, Campaign into, Long keptBanner) {
         if (fields == null) {
@@ -71,8 +71,9 @@ final class AuxCampaignFieldsReader {
         }
         var audience = this.audiences.read(fields.audience());
         if (fields.bannerId() != null && !fields.bannerId()
-                .equals(keptBanner) && this.files.fetchById(fields.bannerId(), new FileRecord().withId(
-                PV.i64)) == null) {
+                .equals(keptBanner) && this.files.fetchById(fields.bannerId(),
+                        new FileRecord().withId(
+                                PV.i64)) == null) {
             throw new ApiException(CampaignStructs.Error.BANNER_MISSING);
         }
         return audience.applyTo(into)

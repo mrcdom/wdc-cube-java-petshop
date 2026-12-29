@@ -107,7 +107,7 @@ public class ScheduleNewScope extends Scope {
 
     public final EventOf2<Long, String> onPickSlot = eventOf2(8, FormParam.asLong("p.professionalId"),
             FormParam.asString(
-            "p.start"));
+                    "p.start"));
 
     public final Event onConfirm = event(10);
 
@@ -139,9 +139,11 @@ public class ScheduleNewScope extends Scope {
         @Override
         public boolean equals(Object other) {
             return other instanceof ServiceChoice that && Objects.equals(this.id,
-                    that.id) && Objects.equals(this.name, that.name) && Objects.equals(this.category,
-                            that.category) && Objects.equals(this.minutes, that.minutes) && Objects.equals(this.price,
-                                    that.price);
+                    that.id) && Objects.equals(this.name, that.name)
+                    && Objects.equals(this.category,
+                            that.category)
+                    && Objects.equals(this.minutes, that.minutes) && Objects.equals(this.price,
+                            that.price);
         }
 
         @Override
@@ -172,8 +174,10 @@ public class ScheduleNewScope extends Scope {
         @Override
         public boolean equals(Object other) {
             return other instanceof SlotGroup that && Objects.equals(this.professionalId,
-                    that.professionalId) && Objects.equals(this.professionalName,
-                            that.professionalName) && Objects.equals(this.starts, that.starts);
+                    that.professionalId)
+                    && Objects.equals(this.professionalName,
+                            that.professionalName)
+                    && Objects.equals(this.starts, that.starts);
         }
 
         @Override

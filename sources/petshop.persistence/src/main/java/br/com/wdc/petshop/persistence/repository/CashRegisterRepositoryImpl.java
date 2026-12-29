@@ -146,8 +146,9 @@ public class CashRegisterRepositoryImpl extends AmbientRepositoryImpl implements
         }
         var inserted = dsl.insertInto(EN_CASH_REGISTER)
                 .set(EN_CASH_REGISTER.ID, register.id())
-                .set(EN_CASH_REGISTER.UNIT_ID, register.unit() == null ? null : register.unit()
-                        .id())
+                .set(EN_CASH_REGISTER.UNIT_ID, register.unit() == null ? null
+                        : register.unit()
+                                .id())
                 .set(EN_CASH_REGISTER.DAY, register.date())
                 .set(EN_CASH_REGISTER.OPENING, register.opening())
                 .set(EN_CASH_REGISTER.CLOSING, register.closing())
@@ -234,16 +235,17 @@ public class CashRegisterRepositoryImpl extends AmbientRepositoryImpl implements
 
     private static Map<Field<?>, Object> movementColumns(CashMovement movement) {
         var columns = new LinkedHashMap<Field<?>, Object>();
-        columns.put(EN_CASH_MOVEMENT.KIND, movement.kind() == null ? null : movement.kind()
-                .name());
+        columns.put(EN_CASH_MOVEMENT.KIND, movement.kind() == null ? null
+                : movement.kind()
+                        .name());
         columns.put(EN_CASH_MOVEMENT.AMOUNT, movement.amount());
         columns.put(EN_CASH_MOVEMENT.HAPPENED_AT, movement.at());
         return columns;
     }
 
     /**
-     * Writes the movements by position: a changed one is updated (its note in the ambient's language, when it
-     * changed), a new one inserted, a missing one deleted. Answers whether anything was written.
+     * Writes the movements by position: a changed one is updated (its note in the ambient's language, when it changed),
+     * a new one inserted, a missing one deleted. Answers whether anything was written.
      */
     private boolean writeMovements(DSLContext dsl, long registerId, List<CashMovement> movements,
             List<CashMovement> before) {
@@ -288,8 +290,11 @@ public class CashRegisterRepositoryImpl extends AmbientRepositoryImpl implements
         }
     }
 
-    /** Writes the movement at {@code position} over the one it was ({@code null}: a new one); answers whether it wrote. */
-    private boolean writeMovement(DSLContext dsl, long registerId, int position, CashMovement movement, CashMovement old) {
+    /**
+     * Writes the movement at {@code position} over the one it was ({@code null}: a new one); answers whether it wrote.
+     */
+    private boolean writeMovement(DSLContext dsl, long registerId, int position, CashMovement movement,
+            CashMovement old) {
         if (old == null) {
             insertMovement(dsl, registerId, position, movement);
             return true;

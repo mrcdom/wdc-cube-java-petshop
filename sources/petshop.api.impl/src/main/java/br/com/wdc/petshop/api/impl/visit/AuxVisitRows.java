@@ -121,16 +121,22 @@ final class AuxVisitRows {
         var species = fieldOf(pet, Pet::species);
         return new VisitRow(visit.id(), fieldOf(visit.unit(), Unit::id), fieldOf(pet, Pet::id), services.stream()
                 .map(Service::id)
-                .toList(), fieldOf(visit.professional(), User::id), MINUTE.format(visit.start()), MINUTE.format(visit
-                        .end()), Codes.as(VisitStructs.VisitStatus.class, visit.status()), Objects.requireNonNullElse(
-                                visit.notes(), ""), events, text(fieldOf(pet, Pet::name)), text(fieldOf(species,
-                                        Species::id)), fieldOf(customer, Customer::id), text(fieldOf(customer,
-                                                Customer::name)), services.stream()
-                                                        .map(service -> text(service.name()))
-                                                        .toList(),
+                .toList(), fieldOf(visit.professional(), User::id), MINUTE.format(visit.start()),
+                MINUTE.format(visit
+                        .end()),
+                Codes.as(VisitStructs.VisitStatus.class, visit.status()), Objects.requireNonNullElse(
+                        visit.notes(), ""),
+                events, text(fieldOf(pet, Pet::name)), text(fieldOf(species,
+                        Species::id)),
+                fieldOf(customer, Customer::id), text(fieldOf(customer,
+                        Customer::name)),
+                services.stream()
+                        .map(service -> text(service.name()))
+                        .toList(),
                 first == null ? null : Codes.as(ServiceStructs.ServiceCategory.class, first.category()),
                 Objects.requireNonNullElse(fieldOf(first, Service::color), "#888888"), text(fieldOf(visit
-                        .professional(), User::name)), price);
+                        .professional(), User::name)),
+                price);
     }
 
     /** A field of {@code bean}; {@code null} when there is no bean. */

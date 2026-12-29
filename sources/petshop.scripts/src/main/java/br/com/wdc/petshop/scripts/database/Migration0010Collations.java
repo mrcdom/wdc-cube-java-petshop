@@ -7,8 +7,8 @@ import org.jooq.DSLContext;
 import br.com.wdc.framework.migration.Migration;
 
 /**
- * The order of the texts in each language (pet shop D31): ICU collations with the numbers in their value
- * ({@code kn}), so "1 kg, 2,5 kg, 10,1 kg" come in that order, as the TypeScript pet shop's
+ * The order of the texts in each language (pet shop D31): ICU collations with the numbers in their value ({@code kn}),
+ * so "1 kg, 2,5 kg, 10,1 kg" come in that order, as the TypeScript pet shop's
  * {@code Intl.Collator(language, { numeric: true })} sorts them; accents and case only break ties.
  */
 public final class Migration0010Collations implements Migration {

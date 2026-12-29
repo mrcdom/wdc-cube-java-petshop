@@ -40,7 +40,8 @@ final class AuxPurchaseOrderFieldsReader {
                 .filter(item -> item != null && item.productId() != null)
                 .map(OrderItemFields::productId)
                 .distinct()
-                .toList(), block -> this.products.fetch(new ProductCriteria()
+                .toList(),
+                block -> this.products.fetch(new ProductCriteria()
                         .withProductId(productId -> productId.in(block))
                         .withProjection(new Product()
                                 .withId(PV.i64)
@@ -56,7 +57,10 @@ final class AuxPurchaseOrderFieldsReader {
         return List.copyOf(out);
     }
 
-    /** An item, {@code product} the one it names ({@code null}: none): a product of the supplier, 1 to {@value #MAX_QUANTITY} of it, at a cost not negative. */
+    /**
+     * An item, {@code product} the one it names ({@code null}: none): a product of the supplier, 1 to
+     * {@value #MAX_QUANTITY} of it, at a cost not negative.
+     */
     private static PurchaseOrderItem itemOf(OrderItemFields item, Product product, long supplierId) {
         if (product == null) {
             throw new ApiException(SupplierStructs.Error.PRODUCT_MISSING);

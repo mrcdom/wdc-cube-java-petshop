@@ -148,11 +148,11 @@ public final class StockQuery implements ApiAction<StockQuery.Outcome> {
     /**
      * The sums of some rows of the stock
      *
-     * @param count how many rows
-     * @param quantity the sum of their quantities
-     * @param shortage the sum of what each misses to its minimum
-     * @param value the value tied up, in cents
-     * @param alerts how many are out of stock or under the minimum
+     * @param count      how many rows
+     * @param quantity   the sum of their quantities
+     * @param shortage   the sum of what each misses to its minimum
+     * @param value      the value tied up, in cents
+     * @param alerts     how many are out of stock or under the minimum
      * @param outOfStock how many are out of stock
      */
     @Schema(description = "The sums of some rows of the stock")
@@ -186,12 +186,12 @@ public final class StockQuery implements ApiAction<StockQuery.Outcome> {
     /**
      * A page of a unit's stock
      *
-     * @param items the rows of the page
-     * @param page the page, from 0
+     * @param items      the rows of the page
+     * @param page       the page, from 0
      * @param totalPages how many pages there are
-     * @param listed the sums of the rows listed (their count, how many there are)
-     * @param groups the groups of the page's rows, in their order; empty when not grouped
-     * @param unit the sums of the unit's whole stock
+     * @param listed     the sums of the rows listed (their count, how many there are)
+     * @param groups     the groups of the page's rows, in their order; empty when not grouped
+     * @param unit       the sums of the unit's whole stock
      */
     @Schema(description = "A page of a unit's stock")
     @JsonRecord
@@ -209,7 +209,7 @@ public final class StockQuery implements ApiAction<StockQuery.Outcome> {
     /**
      * What it answers.
      *
-     * @param page the page of the stock
+     * @param page   the page of the stock
      * @param timing how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(StockPage page, ApiTiming timing) {
@@ -233,8 +233,8 @@ public final class StockQuery implements ApiAction<StockQuery.Outcome> {
                 "The page, from 0; past the last, the last; 0 when absent").atLeast(0);
         private final ActionParam<Integer> size = query("size", ParamType.INT,
                 "How many rows a page has, 1 to 100; 50 when absent")
-                .atLeast(1)
-                .atMost(MAX_SIZE);
+                        .atLeast(1)
+                        .atMost(MAX_SIZE);
 
         private Contract() {
             super(HttpMethod.GET, "/stock", "stock",

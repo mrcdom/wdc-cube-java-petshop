@@ -44,7 +44,7 @@ public final class UserGet implements ApiAction<UserGet.Outcome> {
     /**
      * What it answers.
      *
-     * @param user the user
+     * @param user   the user
      * @param timing how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(UserRow user, ApiTiming timing) {

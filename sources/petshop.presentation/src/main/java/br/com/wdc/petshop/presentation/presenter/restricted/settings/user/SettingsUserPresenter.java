@@ -112,7 +112,8 @@ public class SettingsUserPresenter extends AbstractCubePresenter<PetshopApplicat
     private void show(UserRow user) {
         var s = this.scope;
         var profile = this.app.getProfile();
-        var units = profile == null ? List.<br.com.wdc.petshop.api.profile.ProfileQuery.UnitSummary>of() : profile.units();
+        var units = profile == null ? List.<br.com.wdc.petshop.api.profile.ProfileQuery.UnitSummary>of()
+                : profile.units();
         s.loading.set(false);
         s.isSelf.set(user != null && profile != null && Objects.equals(user.id(), profile.id()));
         s.name.set(user == null ? "" : user.name());
@@ -156,7 +157,8 @@ public class SettingsUserPresenter extends AbstractCubePresenter<PetshopApplicat
             return;
         }
         var fields = new UserFields(name, isNew ? login() : null, s.profile.get(), unitIds, password.isEmpty()
-                ? null : password);
+                ? null
+                : password);
         UserRow saved;
         s.saving.set(true);
         try {
@@ -259,8 +261,9 @@ public class SettingsUserPresenter extends AbstractCubePresenter<PetshopApplicat
     /** The login as typed, which comes with the save: without spaces, in lower case. */
     private String login() {
         var typed = this.scope.login.get();
-        return typed == null ? "" : typed.strip()
-                .toLowerCase(java.util.Locale.ROOT);
+        return typed == null ? ""
+                : typed.strip()
+                        .toLowerCase(java.util.Locale.ROOT);
     }
 
     /** The view clears the password it holds. */

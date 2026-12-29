@@ -7,9 +7,8 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
 /**
- * The seed's vocabulary of names (the TypeScript seed's {@code names.ts}): people's and pets' names, and the
- * suppliers' and the brands' words. Read from {@code seed/names.json}; the CEPs are the domain's
- * ({@code CepDirectory}).
+ * The seed's vocabulary of names (the TypeScript seed's {@code names.ts}): people's and pets' names, and the suppliers'
+ * and the brands' words. Read from {@code seed/names.json}; the CEPs are the domain's ({@code CepDirectory}).
  */
 final class SeedNames {
 

@@ -27,7 +27,6 @@ public final class SaleStructs {
     /** Who refunds a paid sale. */
     public static final Set<Profile> REFUNDERS = Set.of(Profile.MANAGER);
 
-
     private SaleStructs() {
     }
 
@@ -240,19 +239,19 @@ public final class SaleStructs {
     /**
      * A sale, with its seller's, customer's and unit's names
      *
-     * @param id the sale's key
-     * @param unitId its unit
-     * @param unitName its unit's name
-     * @param sellerId its seller
-     * @param sellerName its seller's name
-     * @param customerId its customer; null for none
+     * @param id           the sale's key
+     * @param unitId       its unit
+     * @param unitName     its unit's name
+     * @param sellerId     its seller
+     * @param sellerName   its seller's name
+     * @param customerId   its customer; null for none
      * @param customerName its customer's name; empty for none
-     * @param status where it is
-     * @param total the total, in cents
-     * @param at when it was made, YYYY-MM-DDTHH:MM
-     * @param itemCount the sum of its items' quantities
-     * @param payments its payments, in their order
-     * @param methods the methods used, each once
+     * @param status       where it is
+     * @param total        the total, in cents
+     * @param at           when it was made, YYYY-MM-DDTHH:MM
+     * @param itemCount    the sum of its items' quantities
+     * @param payments     its payments, in their order
+     * @param methods      the methods used, each once
      */
     @Schema(description = "A sale, with its seller's, customer's and unit's names")
     @JsonRecord
@@ -277,8 +276,8 @@ public final class SaleStructs {
     /**
      * A payment of a sale
      *
-     * @param method the method
-     * @param amount the amount, in cents
+     * @param method       the method
+     * @param amount       the amount, in cents
      * @param installments in how many installments
      */
     @Schema(description = "A payment of a sale")
@@ -294,7 +293,7 @@ public final class SaleStructs {
     /**
      * A sale and its items
      *
-     * @param sale the sale
+     * @param sale  the sale
      * @param items its items, in their order
      */
     @Schema(description = "A sale and its items")
@@ -309,11 +308,11 @@ public final class SaleStructs {
     /**
      * An item of a sale
      *
-     * @param kind what it is
-     * @param refId the product or the service
-     * @param name its name, in the request's language
+     * @param kind     what it is
+     * @param refId    the product or the service
+     * @param name     its name, in the request's language
      * @param quantity how many
-     * @param price the unit price, in cents
+     * @param price    the unit price, in cents
      * @param discount the discount, in cents
      * @param subtotal price times quantity less the discount, in cents
      */
@@ -334,12 +333,12 @@ public final class SaleStructs {
     /**
      * An item a draft writes: its price is the catalog's
      *
-     * @param kind what it is
-     * @param refId the product or the service
+     * @param kind     what it is
+     * @param refId    the product or the service
      * @param quantity how many, 1 to 999
      * @param discount the discount, in cents; null: none
-     * @param size a service's size, whose price it takes; null: the price it had at the same position, or M's
-             whose price it takes; null: the price it had at the same position, or M's
+     * @param size     a service's size, whose price it takes; null: the price it had at the same position, or M's whose
+     *                 price it takes; null: the price it had at the same position, or M's
      */
     @Schema(description = "An item a draft writes: its price is the catalog's")
     @JsonRecord

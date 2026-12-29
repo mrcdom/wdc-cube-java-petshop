@@ -4,8 +4,8 @@ import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * The stored files' contents, apart from their records ({@link FileRecordRepository}): a photo, an attachment. The
- * bytes travel over the remote channel (framework ADR 0103); this is where they are kept. In the request's
- * transaction, as the repositories.
+ * bytes travel over the remote channel (framework ADR 0103); this is where they are kept. In the request's transaction,
+ * as the repositories.
  */
 public interface FileStore {
 

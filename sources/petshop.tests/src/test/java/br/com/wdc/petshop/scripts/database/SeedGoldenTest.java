@@ -129,10 +129,11 @@ public class SeedGoldenTest {
     @Test
     public void theVisitsAreTheTypeScriptSeeds() throws Exception {
         assertSame("visits", schedule.visits(), v -> String.join("|", String.valueOf(v.id()), String.valueOf(v
-                .unitId()), String.valueOf(v.petId()), String.join(",", v.serviceIds()
-                        .stream()
-                        .map(String::valueOf)
-                        .toList()),
+                .unitId()), String.valueOf(v.petId()), String.join(",",
+                        v.serviceIds()
+                                .stream()
+                                .map(String::valueOf)
+                                .toList()),
                 String.valueOf(v.professionalId()), MINUTE.format(v.start()), MINUTE.format(v.end()), v.status(), v
                         .notes()
                         .en(),
@@ -171,20 +172,22 @@ public class SeedGoldenTest {
 
     @Test
     public void theCategoriesAreTheTypeScriptSeeds() throws Exception {
-        assertSame("categories", catalog.categories(), c -> String.join("|", String.valueOf(c.id()), c.parentId() == null
-                ? ""
-                : String.valueOf(c.parentId()), c.name()
-                        .en(),
-                c.name()
-                        .pt(),
-                c.name()
-                        .it(),
-                texts(c.attributes(), SeedData.Text::en), texts(c.attributes(), SeedData.Text::pt), texts(c
-                        .attributes(), SeedData.Text::it),
-                String.join(",", c.relations()
-                        .stream()
-                        .map(r -> r.kind() + ":" + r.targetId())
-                        .toList())));
+        assertSame("categories", catalog.categories(),
+                c -> String.join("|", String.valueOf(c.id()), c.parentId() == null
+                        ? ""
+                        : String.valueOf(c.parentId()),
+                        c.name()
+                                .en(),
+                        c.name()
+                                .pt(),
+                        c.name()
+                                .it(),
+                        texts(c.attributes(), SeedData.Text::en), texts(c.attributes(), SeedData.Text::pt), texts(c
+                                .attributes(), SeedData.Text::it),
+                        String.join(",", c.relations()
+                                .stream()
+                                .map(r -> r.kind() + ":" + r.targetId())
+                                .toList())));
     }
 
     @Test
@@ -212,13 +215,15 @@ public class SeedGoldenTest {
                 p.line()
                         .it(),
                 String.valueOf(p.categoryId()), String.join(",", p.tags()), String.valueOf(p.price()), String.valueOf(p
-                        .cost()), String.valueOf(p.supplierId()), String.valueOf(p.active())));
+                        .cost()),
+                String.valueOf(p.supplierId()), String.valueOf(p.active())));
     }
 
     @Test
     public void theStockIsTheTypeScriptSeeds() throws Exception {
         assertSame("stock", catalog.stock(), l -> String.join("|", String.valueOf(l.productId()), String.valueOf(l
-                .unitId()), String.valueOf(l.quantity()), String.valueOf(l.minimum()), l.batch(), l.expires() == null ? ""
+                .unitId()), String.valueOf(l.quantity()), String.valueOf(l.minimum()), l.batch(),
+                l.expires() == null ? ""
                         : l.expires()
                                 .toString()));
     }
@@ -236,8 +241,10 @@ public class SeedGoldenTest {
     @Test
     public void theStockMovementsAreTheTypeScriptSeeds() throws Exception {
         assertSame("movements", orders.movements(), m -> String.join("|", String.valueOf(m.id()), String.valueOf(m
-                .productId()), String.valueOf(m.unitId()), m.kind(), String.valueOf(m.quantity()), MINUTE.format(m
-                        .at()), String.valueOf(m.userId())));
+                .productId()), String.valueOf(m.unitId()), m.kind(), String.valueOf(m.quantity()), MINUTE.format(
+                        m
+                                .at()),
+                String.valueOf(m.userId())));
     }
 
     @Test
@@ -261,7 +268,8 @@ public class SeedGoldenTest {
     public void theCashRegistersAreTheTypeScriptSeeds() throws Exception {
         assertSame("cash", sales.cash(), c -> String.join("|", String.valueOf(c.id()), String.valueOf(c.unitId()), c
                 .date()
-                .toString(), String.valueOf(c.opening()), c.closing() == null ? "" : String.valueOf(c.closing()), c
+                .toString(), String.valueOf(c.opening()), c.closing() == null ? "" : String.valueOf(c.closing()),
+                c
                         .difference() == null ? "" : String.valueOf(c.difference()),
                 String.join(";", c.movements()
                         .stream()

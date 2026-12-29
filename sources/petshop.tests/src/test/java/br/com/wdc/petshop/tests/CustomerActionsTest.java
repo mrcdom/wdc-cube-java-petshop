@@ -111,7 +111,8 @@ public class CustomerActionsTest {
                 .isEmpty());
         assertTrue(debtors.items()
                 .stream()
-                .allMatch(row -> row.situation() == CustomerSituation.DEBTOR && row.unitId() == 2L && row.balance() < 0));
+                .allMatch(
+                        row -> row.situation() == CustomerSituation.DEBTOR && row.unitId() == 2L && row.balance() < 0));
 
         var byBalance = actions.run(new CustomerQuery()
                 .withSort(List.of(SortTerm.asc(CustomerSort.BALANCE), SortTerm.asc(CustomerSort.NAME)))
@@ -153,10 +154,11 @@ public class CustomerActionsTest {
                 .withSize(1))
                 .page();
         assertEquals(list.totalItems(), facets.total());
-        assertEquals(List.of(CustomerSituation.ACTIVE, CustomerSituation.INACTIVE, CustomerSituation.DEBTOR), facets.situations()
-                .stream()
-                .map(each -> each.situation())
-                .toList());
+        assertEquals(List.of(CustomerSituation.ACTIVE, CustomerSituation.INACTIVE, CustomerSituation.DEBTOR),
+                facets.situations()
+                        .stream()
+                        .map(each -> each.situation())
+                        .toList());
         var ofUnit = actions.run(new CustomerQuery()
                 .withUnitId(1L)
                 .withSize(1))
@@ -377,7 +379,8 @@ public class CustomerActionsTest {
         assertTrue(history.sales()
                 .stream()
                 .allMatch(sale -> !sale.methods()
-                        .isEmpty() && sale.methods()
+                        .isEmpty()
+                        && sale.methods()
                                 .size() == sale.methods()
                                         .stream()
                                         .distinct()

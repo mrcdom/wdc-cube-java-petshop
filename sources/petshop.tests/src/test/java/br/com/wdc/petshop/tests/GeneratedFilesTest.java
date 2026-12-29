@@ -9,8 +9,8 @@ import br.com.wdc.framework.codegen.GenerateViewContract;
 import br.com.wdc.petshop.scripts.codegen.PetshopCodegen;
 
 /**
- * The generated files are committed: each test fails while one is stale, missing or left over, and names the
- * generator that writes it again ({@link PetshopCodegen}).
+ * The generated files are committed: each test fails while one is stale, missing or left over, and names the generator
+ * that writes it again ({@link PetshopCodegen}).
  */
 public class GeneratedFilesTest {
 

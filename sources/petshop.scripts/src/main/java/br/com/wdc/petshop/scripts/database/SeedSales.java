@@ -389,7 +389,8 @@ final class SeedSales {
                 var m = register.movements()
                         .get(i);
                 movements.add(new Object[] { register.id(), i + 1, m.kind()
-                        .toUpperCase(Locale.ROOT), m.amount(), m.at(), m.note()
+                        .toUpperCase(Locale.ROOT), m.amount(), m.at(),
+                        m.note()
                                 .en(),
                         m.note()
                                 .pt(),
@@ -403,8 +404,10 @@ final class SeedSales {
 
         var s = EN_SALE;
         SeedLoad.rows(dsl, s, List.of(s.ID, s.UNIT_ID, s.CASH_ID, s.SELLER_ID, s.CUSTOMER_ID, s.STATUS, s.TOTAL,
-                s.HAPPENED_AT), generated.sales(), row -> Arrays.asList(row.id(), row.unitId(), row.cashId(), row
-                        .sellerId(), row.customerId(), row.status()
+                s.HAPPENED_AT), generated.sales(),
+                row -> Arrays.asList(row.id(), row.unitId(), row.cashId(), row
+                        .sellerId(), row.customerId(),
+                        row.status()
                                 .toUpperCase(Locale.ROOT),
                         row.total(), row.at()));
         var items = new ArrayList<Object[]>();

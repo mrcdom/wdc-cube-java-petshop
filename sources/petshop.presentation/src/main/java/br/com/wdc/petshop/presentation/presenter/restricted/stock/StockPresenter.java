@@ -254,7 +254,8 @@ public class StockPresenter extends AbstractCubePresenter<PetshopApplication, St
         s.groups.set(page.groups()
                 .stream()
                 .map(group -> new Group(group.name(), group.sums()
-                        .count(), Math.toIntExact(group.sums()
+                        .count(),
+                        Math.toIntExact(group.sums()
                                 .quantity()),
                         Math.toIntExact(group.sums()
                                 .shortage()),
@@ -296,7 +297,8 @@ public class StockPresenter extends AbstractCubePresenter<PetshopApplication, St
 
     private static Row rowOf(StockRow row, String group) {
         return new Row(row.productId(), row.sku(), row.productName(), row.categoryName(), row.supplierName(), row
-                .quantity(), row.minimum(), shortageOf(row), row.status(), row.cost(), row.value(), row.batch(), row
+                .quantity(), row.minimum(), shortageOf(row), row.status(), row.cost(), row.value(), row.batch(),
+                row
                         .expires(),
                 group);
     }

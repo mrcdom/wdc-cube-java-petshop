@@ -65,9 +65,12 @@ public class ProductsCardScope extends Scope {
         @Override
         public boolean equals(Object other) {
             return other instanceof ProductItem that && Objects.equals(this.id, that.id) && Objects.equals(this.name,
-                    that.name) && Objects.equals(this.shortName, that.shortName) && Objects.equals(this.quantity,
-                            that.quantity) && Objects.equals(this.revenue,
-                                    that.revenue) && Objects.equals(this.weight, that.weight);
+                    that.name) && Objects.equals(this.shortName, that.shortName)
+                    && Objects.equals(this.quantity,
+                            that.quantity)
+                    && Objects.equals(this.revenue,
+                            that.revenue)
+                    && Objects.equals(this.weight, that.weight);
         }
 
         @Override

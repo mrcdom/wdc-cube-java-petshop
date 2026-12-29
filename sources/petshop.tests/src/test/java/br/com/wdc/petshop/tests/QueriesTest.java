@@ -49,9 +49,9 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /**
- * How many SQL statements an action runs over the seeded database: a read of many rows makes one query, not one per
- * row (the repositories' projections reach the related rows and the derived counts in the same query; a read by keys
- * asks them at once).
+ * How many SQL statements an action runs over the seeded database: a read of many rows makes one query, not one per row
+ * (the repositories' projections reach the related rows and the derived counts in the same query; a read by keys asks
+ * them at once).
  */
 public class QueriesTest {
 
@@ -146,8 +146,8 @@ public class QueriesTest {
                 .withSaleId(sale.id())
                 .withChanges(new SaleChanges(null, items, null)))
                 .sale())
-                .sale()
-                .total();
+                        .sale()
+                        .total();
         if (ana.run(new CashRegisterQuery()
                 .withUnitId(UNIT)
                 .withDate(java.time.LocalDate.now()

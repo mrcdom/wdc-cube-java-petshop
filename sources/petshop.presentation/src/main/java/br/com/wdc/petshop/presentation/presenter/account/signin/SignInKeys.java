@@ -34,9 +34,8 @@ public final class SignInKeys extends AccountKeys {
     }
 
     /**
-     * The address to go to once signed in: one of the application's places with its parameters
-     * ({@code name?a=1&b=2}); {@code null} for none, or for what is no such address (the address is input from
-     * outside).
+     * The address to go to once signed in: one of the application's places with its parameters ({@code name?a=1&b=2});
+     * {@code null} for none, or for what is no such address (the address is input from outside).
      */
     public String next() {
         var next = intent().getParameterAsString(P.NEXT, null);

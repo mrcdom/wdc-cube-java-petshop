@@ -35,8 +35,8 @@ import br.com.wdc.petshop.presentation.presenter.restricted.suppliers.list.Suppl
 
 /**
  * A supplier's record: the registration (a new supplier's, or the changes and the deletion of one) and its purchase
- * orders, whose dialog tells the record when it saved one ({@link #refreshOrders}). What is wrong with a field is marked
- * at once; what is missing, once the user tried to save. The server checks it all again.
+ * orders, whose dialog tells the record when it saved one ({@link #refreshOrders}). What is wrong with a field is
+ * marked at once; what is missing, once the user tried to save. The server checks it all again.
  */
 public class SupplierDetailPresenter extends AbstractCubePresenter<PetshopApplication, SupplierDetailScope> {
 
@@ -394,8 +394,9 @@ public class SupplierDetailPresenter extends AbstractCubePresenter<PetshopApplic
 
     /** The checks of the name (once submitted), the CNPJ and the lead time (at once when whole, all once submitted). */
     private static FormChecks<Message> checksOf(SupplierDetailScope s) {
-        return new FormChecks<Message>(s).onSubmit(s.name, name -> name.isBlank() ? Messages.suppliersDetailNameRequired()
-                : null)
+        return new FormChecks<Message>(s)
+                .onSubmit(s.name, name -> name.isBlank() ? Messages.suppliersDetailNameRequired()
+                        : null)
                 .atOnce(s.cnpj, cnpj -> cnpj.length() == BrDocuments.CNPJ_LENGTH ? cnpjError(cnpj) : null)
                 .onSubmit(s.cnpj, SupplierDetailPresenter::cnpjError)
                 .atOnce(s.leadDays, lead -> lead.isBlank() ? null : leadError(lead))

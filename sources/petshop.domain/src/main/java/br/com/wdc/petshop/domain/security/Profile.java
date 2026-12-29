@@ -3,9 +3,9 @@ package br.com.wdc.petshop.domain.security;
 import java.util.Locale;
 
 /**
- * What a member of the staff does, and so what they may do: each user has one, and their session carries it as its
- * only role (framework ADR 0050). The sections of the store each profile reaches are the presentation's
- * ({@code Sections}); an action for some profiles declares them and checks them in its implementation.
+ * What a member of the staff does, and so what they may do: each user has one, and their session carries it as its only
+ * role (framework ADR 0050). The sections of the store each profile reaches are the presentation's ({@code Sections});
+ * an action for some profiles declares them and checks them in its implementation.
  */
 public enum Profile {
 

@@ -11,9 +11,9 @@ import io.zonky.test.db.postgres.embedded.EmbeddedPostgres;
 
 /**
  * The PostgreSQL server the tests make their databases on, one for the whole run: an embedded one (the binaries of
- * {@code io.zonky.test}, the compose's version), started on a free port on the first use and stopped when the run
- * ends; or, when {@value #URL_ENV} names one (an admin JDBC URL, without the database), that one, with
- * {@value #USER_ENV} and {@value #PASSWORD_ENV}.
+ * {@code io.zonky.test}, the compose's version), started on a free port on the first use and stopped when the run ends;
+ * or, when {@value #URL_ENV} names one (an admin JDBC URL, without the database), that one, with {@value #USER_ENV} and
+ * {@value #PASSWORD_ENV}.
  *
  * <p>
  * The demonstration's data is made once a run, in a template ({@link #template()}): each test's database is a copy of

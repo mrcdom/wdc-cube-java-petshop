@@ -108,7 +108,8 @@ public final class CatalogStructs {
 
         public static final JsonCodec<CategoryRelationKind> CODEC = Codecs.enumOf(CategoryRelationKind::valueOf);
 
-        public static final ParamType<CategoryRelationKind> PARAM = ParamType.enumOf(values(), CategoryRelationKind::valueOf);
+        public static final ParamType<CategoryRelationKind> PARAM = ParamType.enumOf(values(),
+                CategoryRelationKind::valueOf);
     }
 
     /** A price range the list's panel counts, in cents, both ends included. */
@@ -222,23 +223,23 @@ public final class CatalogStructs {
     /**
      * A product of the list, with its category, supplier and stock
      *
-     * @param id the product's key
-     * @param sku its SKU
-     * @param ean its barcode (EAN-13); empty for none
-     * @param name its name, in the request's language
-     * @param line its kind and brand, the short name; empty for none
-     * @param categoryId its category
+     * @param id           the product's key
+     * @param sku          its SKU
+     * @param ean          its barcode (EAN-13); empty for none
+     * @param name         its name, in the request's language
+     * @param line         its kind and brand, the short name; empty for none
+     * @param categoryId   its category
      * @param categoryName its category's name, in the request's language
      * @param categoryPath the names from the root to its category
-     * @param tags its tags
-     * @param price its price, in cents
-     * @param cost its cost, in cents
-     * @param supplierId its supplier
+     * @param tags         its tags
+     * @param price        its price, in cents
+     * @param cost         its cost, in cents
+     * @param supplierId   its supplier
      * @param supplierName its supplier's name
-     * @param active whether it is sold
-     * @param stock its stock at the unit asked for, or at every unit
-     * @param minimum its minimum, likewise
-     * @param stockStatus its stock's, likewise
+     * @param active       whether it is sold
+     * @param stock        its stock at the unit asked for, or at every unit
+     * @param minimum      its minimum, likewise
+     * @param stockStatus  its stock's, likewise
      */
     @Schema(description = "A product of the list, with its category, supplier and stock")
     @JsonRecord
@@ -267,14 +268,14 @@ public final class CatalogStructs {
     /**
      * What a product's registration writes: every field
      *
-     * @param name its name, 1 to 120 letters, in the request's language
-     * @param ean its barcode (EAN-13); empty for none
+     * @param name       its name, 1 to 120 letters, in the request's language
+     * @param ean        its barcode (EAN-13); empty for none
      * @param categoryId its category: one with no subcategories
      * @param supplierId its supplier
-     * @param tags its tags: lowercase letters, digits, - and _, up to 32
-     * @param price its price, in cents, 0 to R$ 100,000.00
-     * @param cost its cost, in cents, likewise
-     * @param active whether it is sold; true when absent
+     * @param tags       its tags: lowercase letters, digits, - and _, up to 32
+     * @param price      its price, in cents, 0 to R$ 100,000.00
+     * @param cost       its cost, in cents, likewise
+     * @param active     whether it is sold; true when absent
      */
     @Schema(description = "What a product's registration writes: every field")
     @JsonRecord
@@ -294,11 +295,11 @@ public final class CatalogStructs {
     /**
      * A category of products, with its products and its descendants'
      *
-     * @param id the category's key
-     * @param parentId its parent; null for a root
-     * @param name its name, in the request's language
-     * @param attributes the attributes its products have
-     * @param relations its relations, in their order
+     * @param id           the category's key
+     * @param parentId     its parent; null for a root
+     * @param name         its name, in the request's language
+     * @param attributes   the attributes its products have
+     * @param relations    its relations, in their order
      * @param productCount its products and its descendants'
      */
     @Schema(description = "A category of products, with its products and its descendants'")
@@ -317,11 +318,11 @@ public final class CatalogStructs {
     /**
      * A category as the model saves it
      *
-     * @param id its key: a new one for a category the model adds
-     * @param parentId its parent; null for a root
-     * @param name its name, 1 to 60 letters, in the request's language
+     * @param id         its key: a new one for a category the model adds
+     * @param parentId   its parent; null for a root
+     * @param name       its name, 1 to 60 letters, in the request's language
      * @param attributes the attributes its products have
-     * @param relations its relations, in their order
+     * @param relations  its relations, in their order
      */
     @Schema(description = "A category as the model saves it")
     @JsonRecord
@@ -338,7 +339,7 @@ public final class CatalogStructs {
     /**
      * A relation of a category to another
      *
-     * @param kind how they relate
+     * @param kind     how they relate
      * @param targetId the other category
      */
     @Schema(description = "A relation of a category to another")
@@ -353,24 +354,24 @@ public final class CatalogStructs {
     /**
      * A product, with its category, supplier and stock at each unit
      *
-     * @param id the product's key
-     * @param sku its SKU
-     * @param ean its barcode (EAN-13); empty for none
-     * @param name its name, in the request's language
-     * @param line its kind and brand, the short name; empty for none
-     * @param categoryId its category
+     * @param id           the product's key
+     * @param sku          its SKU
+     * @param ean          its barcode (EAN-13); empty for none
+     * @param name         its name, in the request's language
+     * @param line         its kind and brand, the short name; empty for none
+     * @param categoryId   its category
      * @param categoryName its category's name, in the request's language
      * @param categoryPath the names from the root to its category
-     * @param tags its tags
-     * @param price its price, in cents
-     * @param cost its cost, in cents
-     * @param supplierId its supplier
+     * @param tags         its tags
+     * @param price        its price, in cents
+     * @param cost         its cost, in cents
+     * @param supplierId   its supplier
      * @param supplierName its supplier's name
-     * @param active whether it is sold
-     * @param stock its stock at every unit
-     * @param minimum its minimum at every unit
-     * @param stockStatus its stock, at every unit
-     * @param levels its stock at each unit, by the unit's name
+     * @param active       whether it is sold
+     * @param stock        its stock at every unit
+     * @param minimum      its minimum at every unit
+     * @param stockStatus  its stock, at every unit
+     * @param levels       its stock at each unit, by the unit's name
      */
     @Schema(description = "A product, with its category, supplier and stock at each unit")
     @JsonRecord
@@ -400,13 +401,13 @@ public final class CatalogStructs {
     /**
      * A product's stock at a unit, with the unit's name
      *
-     * @param unitId the unit
+     * @param unitId   the unit
      * @param unitName its name
      * @param quantity how many there are
-     * @param minimum its minimum
-     * @param batch its batch; empty for none
-     * @param expires when it expires, YYYY-MM-DD; null for never
-     * @param status its stock there
+     * @param minimum  its minimum
+     * @param batch    its batch; empty for none
+     * @param expires  when it expires, YYYY-MM-DD; null for never
+     * @param status   its stock there
      */
     @Schema(description = "A product's stock at a unit, with the unit's name")
     @JsonRecord

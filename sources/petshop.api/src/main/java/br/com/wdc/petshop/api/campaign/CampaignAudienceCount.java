@@ -53,7 +53,7 @@ public final class CampaignAudienceCount implements ApiAction<CampaignAudienceCo
      * What it answers.
      *
      * @param preview the audience
-     * @param timing how long the server took to carry it out, and the call as a whole
+     * @param timing  how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(AudiencePreview preview, ApiTiming timing) {
     }
@@ -61,7 +61,7 @@ public final class CampaignAudienceCount implements ApiAction<CampaignAudienceCo
     /**
      * How many customers an audience reaches, and the first of them
      *
-     * @param total the customers it reaches
+     * @param total  the customers it reaches
      * @param sample the first SAMPLE of them, by key
      */
     @Schema(description = "How many customers an audience reaches, and the first of them")

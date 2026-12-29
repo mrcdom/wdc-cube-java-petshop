@@ -28,5 +28,6 @@ public class SettingsScope extends Scope {
     /** The unit the sections of a unit work on. */
     public final Prop<String> unitName = prop("");
 
-    public final EventOf<SettingsSection> onSelectSection = eventOf(1, FormParam.asEnum("p.section", SettingsSection.class));
+    public final EventOf<SettingsSection> onSelectSection = eventOf(1,
+            FormParam.asEnum("p.section", SettingsSection.class));
 }

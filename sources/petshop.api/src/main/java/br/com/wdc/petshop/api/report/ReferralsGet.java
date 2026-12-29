@@ -57,7 +57,7 @@ public final class ReferralsGet implements ApiAction<ReferralsGet.Outcome> {
     /**
      * What it answers.
      *
-     * @param graph the network
+     * @param graph  the network
      * @param timing how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(ReferralGraph graph, ApiTiming timing) {
@@ -67,10 +67,10 @@ public final class ReferralsGet implements ApiAction<ReferralsGet.Outcome> {
      * Who referred whom: the networks of {@link #SMALLEST} customers or more, the largest first, up to {@link #MOST}
      * customers; those who referred the most; and the counts of the whole network
      *
-     * @param nodes the customers of the networks shown
-     * @param links the referrals among them
-     * @param top the {@link #TOP} who referred the most, of the whole network
-     * @param linkCount the referrals of the whole network
+     * @param nodes       the customers of the networks shown
+     * @param links       the referrals among them
+     * @param top         the {@link #TOP} who referred the most, of the whole network
+     * @param linkCount   the referrals of the whole network
      * @param peopleCount the customers of the whole network, who referred or were referred
      */
     @Schema(description = "Who referred whom")
@@ -88,9 +88,9 @@ public final class ReferralsGet implements ApiAction<ReferralsGet.Outcome> {
     /**
      * A customer in the referrals' network
      *
-     * @param id the customer
-     * @param name their name
-     * @param unitId their unit
+     * @param id        the customer
+     * @param name      their name
+     * @param unitId    their unit
      * @param referrals how many they referred
      */
     @Schema(description = "A customer in the referrals' network")

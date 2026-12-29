@@ -65,7 +65,8 @@ public final class AuxSlotCheck {
                 .filter(hours -> hours.weekday() == weekday)
                 .findFirst()
                 .map(hours -> new OpenHours(hours.opensAt()
-                        .toSecondOfDay() / 60, hours.closesAt()
+                        .toSecondOfDay() / 60,
+                        hours.closesAt()
                                 .toSecondOfDay() / 60))
                 .orElse(null);
     }

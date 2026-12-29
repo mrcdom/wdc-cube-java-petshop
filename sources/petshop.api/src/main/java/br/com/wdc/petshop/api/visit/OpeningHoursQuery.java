@@ -72,7 +72,7 @@ public final class OpeningHoursQuery implements ApiAction<OpeningHoursQuery.Outc
     /**
      * What it answers.
      *
-     * @param days each day of the range, in order
+     * @param days   each day of the range, in order
      * @param timing how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(List<OpeningDay> days, ApiTiming timing) {
@@ -81,8 +81,8 @@ public final class OpeningHoursQuery implements ApiAction<OpeningHoursQuery.Outc
     /**
      * A unit's hours on a day
      *
-     * @param day the day, YYYY-MM-DD
-     * @param opensAt when it opens, HH:MM; null when it is closed
+     * @param day      the day, YYYY-MM-DD
+     * @param opensAt  when it opens, HH:MM; null when it is closed
      * @param closesAt when it closes, HH:MM; null when it is closed
      */
     @Schema(description = "A unit's hours on a day")

@@ -35,7 +35,8 @@ record AuxReportScope(List<Long> units, LocalDate from, LocalDate to, Repos repo
             throw new ApiException(ReportStructs.Error.UNIT_NOT_YOURS);
         }
         var today = context.today();
-        return new AuxReportScope(unitId != null ? List.of(unitId) : mine, (period == null ? defaultPeriod : period).firstDay(today), today,
+        return new AuxReportScope(unitId != null ? List.of(unitId) : mine,
+                (period == null ? defaultPeriod : period).firstDay(today), today,
                 Repos.of(context));
     }
 

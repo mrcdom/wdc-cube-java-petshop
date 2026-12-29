@@ -45,7 +45,7 @@ public final class CampaignGet implements ApiAction<CampaignGet.Outcome> {
      * What it answers.
      *
      * @param campaign the campaign
-     * @param timing how long the server took to carry it out, and the call as a whole
+     * @param timing   how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(CampaignRow campaign, ApiTiming timing) {
     }

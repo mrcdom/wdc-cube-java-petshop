@@ -31,7 +31,6 @@ public final class ProductQuery implements ApiAction<ProductQuery.Outcome> {
     /** The most rows a page has. */
     public static final int MAX_SIZE = 100;
 
-
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
@@ -69,7 +68,7 @@ public final class ProductQuery implements ApiAction<ProductQuery.Outcome> {
 
     private ProductQuery(String search, Long unitId, Long categoryId, List<String> tags, Integer priceMin,
             Integer priceMax, StockFilter stock, Boolean active, Long supplierId, String name, String sku,
-                    List<SortTerm<ProductSort>> sort, Integer page, Integer size) {
+            List<SortTerm<ProductSort>> sort, Integer page, Integer size) {
         this.search = search;
         this.unitId = unitId;
         this.categoryId = categoryId;
@@ -234,7 +233,7 @@ public final class ProductQuery implements ApiAction<ProductQuery.Outcome> {
     /**
      * What it answers.
      *
-     * @param page the page of products
+     * @param page   the page of products
      * @param timing how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(ProductPage page, ApiTiming timing) {
@@ -243,8 +242,8 @@ public final class ProductQuery implements ApiAction<ProductQuery.Outcome> {
     /**
      * A page of products
      *
-     * @param items the products of the page
-     * @param page the page, from 0
+     * @param items      the products of the page
+     * @param page       the page, from 0
      * @param totalPages how many pages there are
      * @param totalItems how many products there are
      */
@@ -283,13 +282,14 @@ public final class ProductQuery implements ApiAction<ProductQuery.Outcome> {
         private final ActionParam<String> name = query("name", ParamType.STRING,
                 "Only the products of exactly this name, as it reads in the request's language");
         private final ActionParam<String> sku = query("sku", ParamType.STRING, "Only the product of exactly this SKU");
-        private final ActionParam<List<SortTerm<ProductSort>>> sort = sortList("sort", ProductSort.values(), 4, "The order; by name when none");
+        private final ActionParam<List<SortTerm<ProductSort>>> sort = sortList("sort", ProductSort.values(), 4,
+                "The order; by name when none");
         private final ActionParam<Integer> page = query("page", ParamType.INT,
                 "The page, from 0; past the last, the last; 0 when absent").atLeast(0);
         private final ActionParam<Integer> size = query("size", ParamType.INT,
                 "How many products a page has, 1 to 100; 25 when absent")
-                .atLeast(1)
-                .atMost(MAX_SIZE);
+                        .atLeast(1)
+                        .atMost(MAX_SIZE);
 
         private Contract() {
             super(HttpMethod.GET, "/products", "catalog",

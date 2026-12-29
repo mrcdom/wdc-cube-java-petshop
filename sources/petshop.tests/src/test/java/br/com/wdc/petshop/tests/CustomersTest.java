@@ -76,10 +76,11 @@ public class CustomersTest {
                 .size());
         assertTrue(list.total.get() > CustomerListPresenter.PAGE_SIZE);
         assertTrue(list.canCreate.get());
-        assertEquals(List.of(CustomerSituation.ACTIVE, CustomerSituation.INACTIVE, CustomerSituation.DEBTOR), list.situationCounts.get()
-                .stream()
-                .map(each -> each.situation)
-                .toList());
+        assertEquals(List.of(CustomerSituation.ACTIVE, CustomerSituation.INACTIVE, CustomerSituation.DEBTOR),
+                list.situationCounts.get()
+                        .stream()
+                        .map(each -> each.situation)
+                        .toList());
         assertEquals("every unit, with its count", 4, list.units.get()
                 .size());
 

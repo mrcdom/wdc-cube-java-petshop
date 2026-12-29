@@ -20,8 +20,8 @@ import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
- * Closes an open register (profiles MANAGER or CASHIER) with the cash counted, and its difference from the
- * expected; with draft sales on the day, only when forced.
+ * Closes an open register (profiles MANAGER or CASHIER) with the cash counted, and its difference from the expected;
+ * with draft sales on the day, only when forced.
  */
 public final class CashRegisterClose implements ApiAction<CashRegisterClose.Outcome> {
 
@@ -71,7 +71,7 @@ public final class CashRegisterClose implements ApiAction<CashRegisterClose.Outc
      * What it answers.
      *
      * @param register the register closed
-     * @param timing how long the server took to carry it out, and the call as a whole
+     * @param timing   how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(CashSummary register, ApiTiming timing) {
     }
@@ -80,7 +80,7 @@ public final class CashRegisterClose implements ApiAction<CashRegisterClose.Outc
      * What a closing writes
      *
      * @param counted the cash counted, in cents
-     * @param force closes even with draft sales on the day; null: no
+     * @param force   closes even with draft sales on the day; null: no
      */
     @Schema(description = "What a closing writes")
     @JsonRecord

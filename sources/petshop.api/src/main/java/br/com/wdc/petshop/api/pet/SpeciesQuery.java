@@ -28,7 +28,7 @@ public final class SpeciesQuery implements ApiAction<SpeciesQuery.Outcome> {
      * What it answers.
      *
      * @param species the species
-     * @param timing how long the server took to carry it out, and the call as a whole
+     * @param timing  how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(List<SpeciesRow> species, ApiTiming timing) {
     }
@@ -36,10 +36,10 @@ public final class SpeciesQuery implements ApiAction<SpeciesQuery.Outcome> {
     /**
      * A species, with its breed and pet counts
      *
-     * @param id the species (dog, cat...)
-     * @param name its name, in the request's language
+     * @param id         the species (dog, cat...)
+     * @param name       its name, in the request's language
      * @param breedCount how many breeds it has
-     * @param petCount how many pets it has
+     * @param petCount   how many pets it has
      */
     @Schema(description = "A species, with its breed and pet counts")
     @JsonRecord
@@ -54,7 +54,6 @@ public final class SpeciesQuery implements ApiAction<SpeciesQuery.Outcome> {
 
     /** {@code GET /species}. */
     public static final class Contract extends ActionContract<SpeciesQuery, List<SpeciesRow>, Outcome> {
-
 
         private Contract() {
             super(HttpMethod.GET, "/species", "pet",

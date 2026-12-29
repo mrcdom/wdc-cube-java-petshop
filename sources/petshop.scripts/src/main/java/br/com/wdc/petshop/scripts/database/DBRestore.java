@@ -10,8 +10,8 @@ import br.com.wdc.framework.commons.log.Log;
  * sessions, what the sign-in keeps), then {@link DBCreate} makes the schema again and seeds it, for today.
  *
  * <p>
- * It is the server's operation, never a screen's (pet shop D54): every user's data goes. The server is stopped while
- * it runs ({@code work/bin/restore-data.sh}); the signed-in users sign in again.
+ * It is the server's operation, never a screen's (pet shop D54): every user's data goes. The server is stopped while it
+ * runs ({@code work/bin/restore-data.sh}); the signed-in users sign in again.
  * </p>
  */
 public final class DBRestore {

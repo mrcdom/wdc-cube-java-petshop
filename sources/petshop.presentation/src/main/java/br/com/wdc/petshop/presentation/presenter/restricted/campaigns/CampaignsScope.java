@@ -86,9 +86,12 @@ public class CampaignsScope extends Scope {
         @Override
         public boolean equals(Object other) {
             return other instanceof Row that && Objects.equals(this.id, that.id) && Objects.equals(this.title,
-                    that.title) && Objects.equals(this.status, that.status) && Objects.equals(this.audience,
-                            that.audience) && Objects.equals(this.recipientCount,
-                                    that.recipientCount) && Objects.equals(this.banner, that.banner);
+                    that.title) && Objects.equals(this.status, that.status)
+                    && Objects.equals(this.audience,
+                            that.audience)
+                    && Objects.equals(this.recipientCount,
+                            that.recipientCount)
+                    && Objects.equals(this.banner, that.banner);
         }
 
         @Override
@@ -130,9 +133,12 @@ public class CampaignsScope extends Scope {
 
         @Override
         public boolean equals(Object other) {
-            return other instanceof AudienceItem that && Objects.equals(this.speciesId, that.speciesId) && Objects.equals(
-                    this.speciesName, that.speciesName) && Objects
-                    .equals(this.unitId, that.unitId) && Objects.equals(this.marketing, that.marketing) && Objects
+            return other instanceof AudienceItem that && Objects.equals(this.speciesId, that.speciesId)
+                    && Objects.equals(
+                            this.speciesName, that.speciesName)
+                    && Objects
+                            .equals(this.unitId, that.unitId)
+                    && Objects.equals(this.marketing, that.marketing) && Objects
                             .equals(this.situation, that.situation);
         }
 

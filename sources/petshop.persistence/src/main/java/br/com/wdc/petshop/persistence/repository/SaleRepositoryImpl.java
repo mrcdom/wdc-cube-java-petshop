@@ -154,8 +154,8 @@ public class SaleRepositoryImpl extends AmbientRepositoryImpl implements SaleRep
     }
 
     /**
-     * The terms asked for ({@code sortBy}), the tie broken by the key; {@code MOST_RECENT_FIRST}: by moment, descending,
-     * then by key; by key otherwise.
+     * The terms asked for ({@code sortBy}), the tie broken by the key; {@code MOST_RECENT_FIRST}: by moment,
+     * descending, then by key; by key otherwise.
      */
     public static List<SortField<?>> orderingOf(EnSale t, Object criteria, QueryContext ctx) {
         if (!(criteria instanceof SaleCriteria saleCriteria)) {
@@ -256,7 +256,8 @@ public class SaleRepositoryImpl extends AmbientRepositoryImpl implements SaleRep
         var queryLimit = RowCap.queryLimit(offset, limit);
         var projection = criteria != null && criteria.projection() != null ? criteria.projection() : newProjection();
         var counted = QUERY.withAmbient(ambient())
-                .fetchAndCount(projection, (t, _) -> new ApplyConditions(t).apply(criteria), (t, ctx) -> orderingOf(t, criteria, ctx), offset, queryLimit);
+                .fetchAndCount(projection, (t, _) -> new ApplyConditions(t).apply(criteria),
+                        (t, ctx) -> orderingOf(t, criteria, ctx), offset, queryLimit);
         RowCap.fetched(limit, counted.items());
         return counted;
     }
@@ -273,8 +274,9 @@ public class SaleRepositoryImpl extends AmbientRepositoryImpl implements SaleRep
                 .set(EN_SALE.CASH_ID, cashIdOf(sale))
                 .set(EN_SALE.SELLER_ID, sellerIdOf(sale))
                 .set(EN_SALE.CUSTOMER_ID, customerIdOf(sale))
-                .set(EN_SALE.STATUS, sale.status() == null ? null : sale.status()
-                        .name())
+                .set(EN_SALE.STATUS, sale.status() == null ? null
+                        : sale.status()
+                                .name())
                 .set(EN_SALE.TOTAL, sale.total())
                 .set(EN_SALE.HAPPENED_AT, sale.at())
                 .execute() > 0;
@@ -342,42 +344,49 @@ public class SaleRepositoryImpl extends AmbientRepositoryImpl implements SaleRep
 
     private static Map<Field<?>, Object> paymentRow(SalePayment payment, Integer position) {
         return Map.of(EN_SALE_PAYMENT.METHOD, payment.method()
-                .name(), EN_SALE_PAYMENT.AMOUNT, payment.amount(), EN_SALE_PAYMENT.INSTALLMENTS, payment
+                .name(), EN_SALE_PAYMENT.AMOUNT, payment.amount(), EN_SALE_PAYMENT.INSTALLMENTS,
+                payment
                         .installments() == null ? 1 : payment.installments());
     }
 
     private static List<List<Object>> itemsOf(Sale sale) {
-        return sale.items() == null ? null : sale.items()
-                .stream()
-                .map(i -> Arrays.<Object>asList(i.kind(), i.refId(), i.quantity(), i.price(), i.discount()))
-                .toList();
+        return sale.items() == null ? null
+                : sale.items()
+                        .stream()
+                        .map(i -> Arrays.<Object>asList(i.kind(), i.refId(), i.quantity(), i.price(), i.discount()))
+                        .toList();
     }
 
     private static List<List<Object>> paymentsOf(Sale sale) {
-        return sale.payments() == null ? null : sale.payments()
-                .stream()
-                .map(p -> Arrays.<Object>asList(p.method(), p.amount(), p.installments()))
-                .toList();
+        return sale.payments() == null ? null
+                : sale.payments()
+                        .stream()
+                        .map(p -> Arrays.<Object>asList(p.method(), p.amount(), p.installments()))
+                        .toList();
     }
 
     private static Long unitIdOf(Sale sale) {
-        return sale.unit() == null ? null : sale.unit()
-                .id();
+        return sale.unit() == null ? null
+                : sale.unit()
+                        .id();
     }
 
     private static Long cashIdOf(Sale sale) {
-        return sale.cashRegister() == null ? null : sale.cashRegister()
-                .id();
+        return sale.cashRegister() == null ? null
+                : sale.cashRegister()
+                        .id();
     }
 
     private static Long sellerIdOf(Sale sale) {
-        return sale.seller() == null ? null : sale.seller()
-                .id();
+        return sale.seller() == null ? null
+                : sale.seller()
+                        .id();
     }
 
     private static Long customerIdOf(Sale sale) {
-        return sale.customer() == null ? null : sale.customer()
-                .id();
+        return sale.customer() == null ? null
+                : sale.customer()
+                        .id();
     }
 
     // :: The reports' aggregates

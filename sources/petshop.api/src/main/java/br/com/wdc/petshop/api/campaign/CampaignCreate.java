@@ -52,7 +52,7 @@ public final class CampaignCreate implements ApiAction<CampaignCreate.Outcome> {
      * What it answers.
      *
      * @param campaign the campaign registered
-     * @param timing how long the server took to carry it out, and the call as a whole
+     * @param timing   how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(CampaignRow campaign, ApiTiming timing) {
     }

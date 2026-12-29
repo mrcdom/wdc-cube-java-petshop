@@ -95,7 +95,8 @@ public class StockMovementScope extends Scope {
 
         @Override
         public boolean equals(Object other) {
-            return other instanceof Recent that && Objects.equals(this.id, that.id) && Objects.equals(this.at, that.at) && Objects.equals(this.kind, that.kind) && Objects.equals(this.quantity, that.quantity);
+            return other instanceof Recent that && Objects.equals(this.id, that.id) && Objects.equals(this.at, that.at)
+                    && Objects.equals(this.kind, that.kind) && Objects.equals(this.quantity, that.quantity);
         }
 
         @Override

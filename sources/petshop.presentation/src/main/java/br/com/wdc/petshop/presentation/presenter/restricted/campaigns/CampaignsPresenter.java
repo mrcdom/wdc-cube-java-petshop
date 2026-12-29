@@ -21,8 +21,8 @@ import br.com.wdc.petshop.presentation.presenter.restricted.campaigns.CampaignsS
 import br.com.wdc.petshop.presentation.presenter.restricted.campaigns.editor.CampaignEditorKeys;
 
 /**
- * The campaigns: the list by status (in the address) and the door to the editor, a dialog over it. Whoever saves in
- * the editor tells the list; opening and closing the editor reads nothing again.
+ * The campaigns: the list by status (in the address) and the door to the editor, a dialog over it. Whoever saves in the
+ * editor tells the list; opening and closing the editor reads nothing again.
  */
 public class CampaignsPresenter extends AbstractCubePresenter<PetshopApplication, CampaignsScope> {
 
@@ -155,8 +155,10 @@ public class CampaignsPresenter extends AbstractCubePresenter<PetshopApplication
         s.rows.set(page.items()
                 .stream()
                 .map(campaign -> new Row(campaign.id(), campaign.title(), campaign.status(), audienceOf(campaign
-                        .audience()), campaign.recipientCount(), pictures.campaignBanner(campaign.id(), campaign
-                                .bannerId(), campaign.banner())))
+                        .audience()), campaign.recipientCount(), pictures.campaignBanner(campaign.id(),
+                                campaign
+                                        .bannerId(),
+                                campaign.banner())))
                 .toList());
     }
 

@@ -11,8 +11,8 @@ import br.com.wdc.petshop.presentation.Appearances.Theme;
 
 /**
  * What the page draws ({@link RootPresenter}): the door (the sign-in) or the store's shell; a dialog place over it (the
- * tour, a record's dialog); the application's confirmations and alerts over everything; and the unexpected error of
- * the last action that failed, as a passing notice.
+ * tour, a record's dialog); the application's confirmations and alerts over everything; and the unexpected error of the
+ * last action that failed, as a passing notice.
  */
 public class RootScope extends Scope {
 
@@ -71,8 +71,10 @@ public class RootScope extends Scope {
         @Override
         public boolean equals(Object other) {
             return other instanceof Appearance that && Objects.equals(this.theme, that.theme) && Objects.equals(
-                    this.density, that.density) && Objects.equals(this.fontSize, that.fontSize) && Objects.equals(
-                            this.fontFamily, that.fontFamily) && Objects.equals(this.language, that.language);
+                    this.density, that.density) && Objects.equals(this.fontSize, that.fontSize)
+                    && Objects.equals(
+                            this.fontFamily, that.fontFamily)
+                    && Objects.equals(this.language, that.language);
         }
 
         @Override

@@ -16,9 +16,9 @@ import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 
 /**
- * The page: resumes the session once per run, and offers the levels below the page's body and its modal layer. The
- * root has no screen of its own: going to it goes on to the store, which shows the profile's first section, or sends
- * to the sign-in.
+ * The page: resumes the session once per run, and offers the levels below the page's body and its modal layer. The root
+ * has no screen of its own: going to it goes on to the store, which shows the profile's first section, or sends to the
+ * sign-in.
  */
 public class RootPresenter extends AbstractCubePresenter<PetshopApplication, RootScope> {
 
@@ -50,8 +50,8 @@ public class RootPresenter extends AbstractCubePresenter<PetshopApplication, Roo
 
     /**
      * Signs the user out unless their session still stands, as the same user: for when the user's sessions were ended
-     * (the password, the profile or the login changed, or the user was deleted), or such a notice may have been
-     * missed. A server out of reach leaves the user signed in: the next action tells.
+     * (the password, the profile or the login changed, or the user was deleted), or such a notice may have been missed.
+     * A server out of reach leaves the user signed in: the next action tells.
      */
     public void signOutIfChanged() {
         var signedIn = this.app.user();

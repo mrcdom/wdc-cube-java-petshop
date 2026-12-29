@@ -122,7 +122,8 @@ public class SalesRepositoryTest {
         assertEquals(sale.items()
                 .stream()
                 .mapToInt(SaleItem::quantity)
-                .sum(), sale.itemCount()
+                .sum(),
+                sale.itemCount()
                         .intValue());
         for (var item : sale.items()) {
             if (item.kind() == SaleItemKind.PRODUCT) {
@@ -136,7 +137,8 @@ public class SalesRepositoryTest {
             }
         }
         assertEquals(sale.total()
-                .intValue(), sale.payments()
+                .intValue(),
+                sale.payments()
                         .stream()
                         .mapToInt(SalePayment::amount)
                         .sum());
@@ -260,7 +262,8 @@ public class SalesRepositoryTest {
         var paymentTotals = repo.paymentTotals(week);
         assertEquals(totals.stream()
                 .mapToLong(t -> t.total())
-                .sum(), paymentTotals.stream()
+                .sum(),
+                paymentTotals.stream()
                         .mapToLong(t -> t.amount())
                         .sum());
     }
@@ -279,8 +282,9 @@ public class SalesRepositoryTest {
         var parents = new HashMap<Long, Long>();
         CategoryRepository.BEAN.get()
                 .fetch(new CategoryCriteria(), 0, 1000)
-                .forEach(c -> parents.put(c.id(), c.parent() == null ? null : c.parent()
-                        .id()));
+                .forEach(c -> parents.put(c.id(), c.parent() == null ? null
+                        : c.parent()
+                                .id()));
         var roots = CategoryRoots.of(parents);
         var categories = repo.categoryTotals(month, roots);
         assertEquals("every product is still there", revenue, categories.stream()
@@ -299,7 +303,8 @@ public class SalesRepositoryTest {
                 .allMatch(n -> n <= 3));
         assertEquals(categories.size(), perCategory.size());
         assertEquals(categories.get(0)
-                .categoryId(), roots.get(new Category().withId(roots.get(categories.get(0)
+                .categoryId(),
+                roots.get(new Category().withId(roots.get(categories.get(0)
                         .categoryId()))
                         .id())
                         .longValue());
@@ -371,11 +376,12 @@ public class SalesRepositoryTest {
                                             .atTime(12, 0))
                                     .withNote("Versamento")));
             assertTrue(repo.update(withdrawn, read, projection));
-            assertEquals("a new one fills the default too", "Versamento", registers(Language.EN_US).fetchById(register.id(),
-                    projection)
-                    .movements()
-                    .get(1)
-                    .note());
+            assertEquals("a new one fills the default too", "Versamento",
+                    registers(Language.EN_US).fetchById(register.id(),
+                            projection)
+                            .movements()
+                            .get(1)
+                            .note());
             assertEquals(1, repo.delete(new CashRegisterCriteria().withCashId(register.id())));
         });
     }
@@ -420,7 +426,8 @@ public class SalesRepositoryTest {
                     .situation());
             sales(Language.EN_US).update(new Sale()
                     .withId(sale.id())
-                    .withStatus(SaleStatus.PAID), new Sale()
+                    .withStatus(SaleStatus.PAID),
+                    new Sale()
                             .withId(sale.id())
                             .withStatus(SaleStatus.CANCELLED),
                     new Sale().withStatus(SaleStatus.DRAFT));

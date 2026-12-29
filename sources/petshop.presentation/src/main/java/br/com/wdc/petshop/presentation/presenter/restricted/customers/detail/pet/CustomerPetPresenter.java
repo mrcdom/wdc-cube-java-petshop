@@ -11,8 +11,8 @@ import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.PetRecordK
 import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.PetRecordPresenter;
 
 /**
- * The pet record inside the customer's record: drawn where the record offers, registers pets for the record's
- * customer, and tells the record when one is saved (its Pets tab and header follow).
+ * The pet record inside the customer's record: drawn where the record offers, registers pets for the record's customer,
+ * and tells the record when one is saved (its Pets tab and header follow).
  */
 public class CustomerPetPresenter extends PetRecordPresenter {
 

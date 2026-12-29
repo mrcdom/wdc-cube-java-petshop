@@ -17,8 +17,8 @@ import io.agroal.api.security.NamePrincipal;
 import io.agroal.api.security.SimplePassword;
 
 /**
- * The server's connection pool (Agroal) over PostgreSQL, from {@code [database]} of the configuration:
- * {@code url}, {@code username}, {@code password} and {@code pool.*}. The pet shop runs on PostgreSQL only.
+ * The server's connection pool (Agroal) over PostgreSQL, from {@code [database]} of the configuration: {@code url},
+ * {@code username}, {@code password} and {@code pool.*}. The pet shop runs on PostgreSQL only.
  *
  * <p>
  * Idle connections are validated after a minute and recycled by age, and an error PostgreSQL calls fatal discards the
@@ -44,7 +44,8 @@ public final class DataSourceSupport {
                     + "for example jdbc:postgresql://127.0.0.1:5433/petshop (docker compose up -d db)");
         }
         if (!url.startsWith("jdbc:postgresql:")) {
-            throw new IllegalStateException("database.url is not PostgreSQL's, and the pet shop runs on it only: " + url);
+            throw new IllegalStateException(
+                    "database.url is not PostgreSQL's, and the pet shop runs on it only: " + url);
         }
         var maxSize = config.getInt("database.pool.maxSize", 20);
         var minIdle = config.getInt("database.pool.minIdle", 2);
@@ -66,7 +67,8 @@ public final class DataSourceSupport {
                 .leakTimeout(Duration.ofSeconds(config.getInt("database.pool.leakTimeoutSeconds", 300)))
                 // the connection is gone (08xxx) or the server is shutting down (57P01..57P03)
                 .exceptionSorter((ExceptionSorter) se -> se.getSQLState() != null && (se.getSQLState()
-                        .startsWith("08") || se.getSQLState()
+                        .startsWith("08")
+                        || se.getSQLState()
                                 .startsWith("57P0")))
                 .connectionFactoryConfiguration(factory);
 

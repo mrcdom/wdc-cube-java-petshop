@@ -21,7 +21,10 @@ import br.com.wdc.petshop.domain.service.ServiceCriteria;
 import br.com.wdc.petshop.domain.service.ServicePrice;
 import br.com.wdc.petshop.domain.service.ServiceRepository;
 
-/** Saves the services' table: each service's four prices and, when given, its minutes, every line checked before any is written. */
+/**
+ * Saves the services' table: each service's four prices and, when given, its minutes, every line checked before any is
+ * written.
+ */
 public final class ServicePriceUpdateImpl implements ApiCall<ServicePriceUpdate, List<ServiceRow>> {
 
     private final ApiContext context;
@@ -105,7 +108,8 @@ public final class ServicePriceUpdateImpl implements ApiCall<ServicePriceUpdate,
         var found = new HashMap<Long, Service>();
         Blocks.ofKeys(ids.stream()
                 .distinct()
-                .toList(), block -> services.fetch(new ServiceCriteria()
+                .toList(),
+                block -> services.fetch(new ServiceCriteria()
                         .withServiceId(serviceId -> serviceId.in(block))
                         .withProjection(projection)))
                 .forEach(service -> found.put(service.id(), service));

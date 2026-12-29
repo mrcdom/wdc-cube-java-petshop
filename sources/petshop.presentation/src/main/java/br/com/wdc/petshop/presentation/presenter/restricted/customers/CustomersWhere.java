@@ -14,7 +14,8 @@ import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerSort;
  * @param unit      {@code null} for every unit
  * @param sort      the order; empty: by name
  */
-public record CustomersWhere(String search, CustomerSituation situation, Long unit, int page, List<SortTerm<CustomerSort>> sort) {
+public record CustomersWhere(String search, CustomerSituation situation, Long unit, int page,
+        List<SortTerm<CustomerSort>> sort) {
 
     public CustomersWhere {
         sort = sort == null ? List.of() : List.copyOf(sort);

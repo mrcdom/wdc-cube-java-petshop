@@ -24,8 +24,8 @@ import br.com.wdc.petshop.domain.vaccine.VaccineRepository;
 import br.com.wdc.petshop.domain.visit.VisitRepository;
 
 /**
- * The repositories as an action's request reads and writes them: each bound to the request's ambient (its language,
- * its day; pet shop D25, D76) when it depends on one. One per request, made where the action starts
+ * The repositories as an action's request reads and writes them: each bound to the request's ambient (its language, its
+ * day; pet shop D25, D76) when it depends on one. One per request, made where the action starts
  * ({@link #of(ApiContext)}) and handed to what helps it, in place of the ambient. A repository asked for is a copy
  * bound to the ambient, light to make: it is not kept.
  */

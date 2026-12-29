@@ -55,7 +55,7 @@ public final class CustomerCreate implements ApiAction<CustomerCreate.Outcome> {
      * What it answers.
      *
      * @param customer the customer registered
-     * @param timing how long the server took to carry it out, and the call as a whole
+     * @param timing   how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(CustomerRow customer, ApiTiming timing) {
     }

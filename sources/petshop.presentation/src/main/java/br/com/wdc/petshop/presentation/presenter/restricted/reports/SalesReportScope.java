@@ -70,6 +70,7 @@ public class SalesReportScope extends Scope {
             return Objects.hash(this.id, this.name);
         }
     }
+
     /** A day's paid revenue at each unit */
     public static final class SalesDay {
 
@@ -98,6 +99,7 @@ public class SalesReportScope extends Scope {
             return Objects.hash(this.date, this.values);
         }
     }
+
     /** A payment method's or a seller's figure */
     public static final class Slice {
 

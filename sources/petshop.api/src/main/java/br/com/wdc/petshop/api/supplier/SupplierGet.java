@@ -45,7 +45,7 @@ public final class SupplierGet implements ApiAction<SupplierGet.Outcome> {
      * What it answers.
      *
      * @param supplier the supplier
-     * @param timing how long the server took to carry it out, and the call as a whole
+     * @param timing   how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(SupplierRow supplier, ApiTiming timing) {
     }

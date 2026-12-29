@@ -69,12 +69,14 @@ final class SeedPeople {
 
     private static final Map<String, List<Map.Entry<Text, Double>>> VACCINES = Map.of(
             "dog", List.of(
-                    Map.entry(new Text("Canine distemper (V10)", "V10 (polivalente)", "Cimurro e polivalente (V10)"), 0.85),
+                    Map.entry(new Text("Canine distemper (V10)", "V10 (polivalente)", "Cimurro e polivalente (V10)"),
+                            0.85),
                     Map.entry(RABIES, 0.8),
                     Map.entry(new Text("Kennel cough", "Gripe canina", "Tosse dei canili"), 0.4),
                     Map.entry(new Text("Giardia", "Giárdia", "Giardia"), 0.25)),
             "cat", List.of(
-                    Map.entry(new Text("Feline panleukopenia (FVRCP)", "V5 (polivalente felina)", "Trivalente felina (V5)"), 0.8),
+                    Map.entry(new Text("Feline panleukopenia (FVRCP)", "V5 (polivalente felina)",
+                            "Trivalente felina (V5)"), 0.8),
                     Map.entry(RABIES, 0.7),
                     Map.entry(new Text("FeLV", "FeLV", "FeLV"), 0.35)));
 
@@ -228,15 +230,19 @@ final class SeedPeople {
             var pool = byBreed.computeIfAbsent(breedId, _ -> new ArrayList<>());
             var parents = parentsOf(draft, pool, srdGroup, rng);
             var pet = new Pet(index + 1L, draft.customerId(), draft.name(), draft.speciesId(), breedId, draft.breed()
-                    .size(), draft.sex(), draft.coat(), draft.birth(), draft.neutered(), draft.weights(), parents
-                            .fatherId(), parents.motherId(), draft.allergies());
+                    .size(), draft.sex(), draft.coat(), draft.birth(), draft.neutered(), draft.weights(),
+                    parents
+                            .fatherId(),
+                    parents.motherId(), draft.allergies());
             pool.add(pet);
             pets.add(pet);
         }
         return pets;
     }
 
-    /** A pet's weighings: up to five, back from the anchor day, growing to its adult weight; none before a month old. */
+    /**
+     * A pet's weighings: up to five, back from the anchor day, growing to its adult weight; none before a month old.
+     */
     private static List<Weight> weights(SeedContext ctx, SeedRng rng, String speciesId, String size, double adult,
             long ageDays) {
         var weights = new ArrayList<Weight>();
@@ -324,7 +330,8 @@ final class SeedPeople {
         var w = br.com.wdc.petshop.persistence.scheme.Tables.EN_PET_WEIGHT;
         var v = br.com.wdc.petshop.persistence.scheme.Tables.EN_VACCINE;
         SeedLoad.rows(dsl, c, List.of(c.ID, c.NAME, c.CPF, c.EMAIL, c.CEP, c.ADDRESS, c.REFERRED_BY, c.MARKETING,
-                c.BALANCE, c.CREATED_AT, c.UNIT_ID), people.customers(), row -> java.util.Arrays.asList(row.id(),
+                c.BALANCE, c.CREATED_AT, c.UNIT_ID), people.customers(),
+                row -> java.util.Arrays.asList(row.id(),
                         row.name(), row.cpf(), row.email(), row.cep(), row.address(), row.referredBy(), row.marketing(),
                         row.balance(), row.createdAt(), row.unitId()));
         var phones = new ArrayList<Object[]>();
@@ -338,7 +345,8 @@ final class SeedPeople {
         SeedLoad.rows(dsl, ph, List.of(ph.CUSTOMER_ID, ph.POSITION, ph.PHONE), phones, java.util.Arrays::asList);
         SeedLoad.rows(dsl, p, List.of(p.ID, p.CUSTOMER_ID, p.NAME, p.SPECIES_ID, p.BREED_ID, p.SIZE, p.SEX, p.COAT,
                 p.COAT_PT, p.COAT_IT, p.BIRTH, p.NEUTERED, p.FATHER_ID, p.MOTHER_ID, p.ALLERGIES, p.ALLERGIES_PT,
-                p.ALLERGIES_IT), people.pets(), row -> java.util.Arrays.asList(row.id(), row.customerId(), row.name(),
+                p.ALLERGIES_IT), people.pets(),
+                row -> java.util.Arrays.asList(row.id(), row.customerId(), row.name(),
                         row.speciesId(), row.breedId(), row.size(), row.sex(), row.coat()
                                 .en(),
                         row.coat()

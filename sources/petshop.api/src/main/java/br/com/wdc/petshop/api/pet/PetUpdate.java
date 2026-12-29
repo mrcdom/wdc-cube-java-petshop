@@ -18,8 +18,8 @@ import br.com.wdc.petshop.api.pet.PetStructs.PetRow;
 import br.com.wdc.petshop.api.user.UserStructs.Profile;
 
 /**
- * Changes a pet's registration: every field, as a creation writes them, the photos only removed or reordered
- * (profiles MANAGER, RECEPTIONIST or VETERINARIAN).
+ * Changes a pet's registration: every field, as a creation writes them, the photos only removed or reordered (profiles
+ * MANAGER, RECEPTIONIST or VETERINARIAN).
  */
 public final class PetUpdate implements ApiAction<PetUpdate.Outcome> {
 
@@ -68,7 +68,7 @@ public final class PetUpdate implements ApiAction<PetUpdate.Outcome> {
     /**
      * What it answers.
      *
-     * @param pet the pet as it now stands
+     * @param pet    the pet as it now stands
      * @param timing how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(PetRow pet, ApiTiming timing) {

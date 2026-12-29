@@ -162,8 +162,8 @@ public class ServicesPresenter extends AbstractCubePresenter<PetshopApplication,
     }
 
     /**
-     * The edit with the minutes the cell sent, whole, as a program writes them; {@code null} when they are no number
-     * or out of range (the notice says so).
+     * The edit with the minutes the cell sent, whole, as a program writes them; {@code null} when they are no number or
+     * out of range (the notice says so).
      */
     private Edit minutesEdited(ServiceRow service, Edit edit, String value) {
         var minutes = TypedNumbers.whole(value, Integer.MIN_VALUE, Integer.MAX_VALUE);
@@ -311,8 +311,10 @@ public class ServicesPresenter extends AbstractCubePresenter<PetshopApplication,
 
     /** The percentage typed, when it is one: {@value #MIN_ADJUST} to {@value #MAX_ADJUST}, not 0. */
     static BigDecimal adjustPercent(String typed, String language) {
-        var percent = TypedNumbers.of(typed == null ? null : typed.strip()
-                .replaceFirst("%$", ""), language);
+        var percent = TypedNumbers.of(typed == null ? null
+                : typed.strip()
+                        .replaceFirst("%$", ""),
+                language);
         return percent != null && percent.signum() != 0 && percent.compareTo(BigDecimal.valueOf(MIN_ADJUST)) >= 0
                 && percent.compareTo(BigDecimal.valueOf(MAX_ADJUST)) <= 0 ? percent : null;
     }

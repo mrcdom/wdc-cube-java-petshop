@@ -24,8 +24,8 @@ import br.com.wdc.petshop.presentation.presenter.restricted.cash.TodaysRegister;
 
 /**
  * A withdrawal or a top-up of the unit's register of today, in a dialog over the register's screen: the dialog reads
- * the register itself (an address may open it first). Saved, it tells the screen and closes in place of itself;
- * closed, it tells nobody. The unit switched in the shell takes it back to the register's screen, on the new unit.
+ * the register itself (an address may open it first). Saved, it tells the screen and closes in place of itself; closed,
+ * it tells nobody. The unit switched in the shell takes it back to the register's screen, on the new unit.
  */
 public class CashWithdrawalPresenter extends AbstractCubePresenter<PetshopApplication, CashWithdrawalScope> {
 

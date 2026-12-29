@@ -18,16 +18,16 @@ import br.com.wdc.framework.migration.MigrationRunner;
 /**
  * Brings the pet shop's database to the schema this build expects: the migration log first
  * ({@link MigrationLog#DEFAULT}, {@code EN_MIGRATION_LOG}), then each step of {@link #migrations()} the log does not
- * hold yet, once, recorded in the same transaction as its work (framework ADR 0062, 0100). PostgreSQL only.
- * The framework's sign-in tables follow the baseline ({@link AuthTables}, framework ADR 0105).
+ * hold yet, once, recorded in the same transaction as its work (framework ADR 0062, 0100). PostgreSQL only. The
+ * framework's sign-in tables follow the baseline ({@link AuthTables}, framework ADR 0105).
  *
  * <p>
  * An empty database (no user) then gets the demonstration's data ({@link Seed}), unless {@link #withoutSeed()}.
  * </p>
  *
  * <p>
- * A migration released is never changed: a change to the schema is a new {@code MigrationNNNNWhatItDoes} at the end
- * of the list.
+ * A migration released is never changed: a change to the schema is a new {@code MigrationNNNNWhatItDoes} at the end of
+ * the list.
  * </p>
  */
 public final class DBCreate {

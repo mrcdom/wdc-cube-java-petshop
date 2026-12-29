@@ -7,9 +7,8 @@ import org.jooq.DSLContext;
 import br.com.wdc.framework.migration.Migration;
 
 /**
- * The cash registers (one per unit and day) with their movements, and the sales with their items and payments. A
- * sale's seller and an item's product or service have no foreign key: a user or a product may be deleted, and the
- * sales stay.
+ * The cash registers (one per unit and day) with their movements, and the sales with their items and payments. A sale's
+ * seller and an item's product or service have no foreign key: a user or a product may be deleted, and the sales stay.
  */
 public final class Migration0007Sales implements Migration {
 

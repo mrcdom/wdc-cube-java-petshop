@@ -15,8 +15,8 @@ import br.com.wdc.framework.api.ParamType;
 import br.com.wdc.petshop.api.user.UserStructs.Profile;
 
 /**
- * Deletes a customer with no visit or purchase on record; their pets, with their vaccines and medical notes, go
- * along (profiles MANAGER or RECEPTIONIST).
+ * Deletes a customer with no visit or purchase on record; their pets, with their vaccines and medical notes, go along
+ * (profiles MANAGER or RECEPTIONIST).
  */
 public final class CustomerDelete implements ApiAction<CustomerDelete.Outcome> {
 

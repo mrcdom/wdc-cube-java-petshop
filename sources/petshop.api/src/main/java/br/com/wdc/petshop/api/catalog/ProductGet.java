@@ -45,7 +45,7 @@ public final class ProductGet implements ApiAction<ProductGet.Outcome> {
      * What it answers.
      *
      * @param product the product
-     * @param timing how long the server took to carry it out, and the call as a whole
+     * @param timing  how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(ProductDetail product, ApiTiming timing) {
     }

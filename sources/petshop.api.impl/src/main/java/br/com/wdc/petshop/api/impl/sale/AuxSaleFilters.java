@@ -28,7 +28,8 @@ final class AuxSaleFilters {
     }
 
     /** The filters of a query, as its actions give them. */
-    record Filters(Long unitId, SaleStructs.SalePeriod period, String from, String to, Long sellerId, SaleStructs.PaymentMethod method, SaleStructs.SaleStatus status,
+    record Filters(Long unitId, SaleStructs.SalePeriod period, String from, String to, Long sellerId,
+            SaleStructs.PaymentMethod method, SaleStructs.SaleStatus status,
             Long customerId, String search, List<SortTerm<SaleSort>> sort) {
     }
 

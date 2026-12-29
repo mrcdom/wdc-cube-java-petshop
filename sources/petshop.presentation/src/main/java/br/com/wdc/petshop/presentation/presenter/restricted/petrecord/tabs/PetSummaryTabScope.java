@@ -87,14 +87,21 @@ public class PetSummaryTabScope extends Scope {
         @Override
         public boolean equals(Object other) {
             return other instanceof Facts that && Objects.equals(this.name, that.name) && Objects.equals(
-                    this.speciesName, that.speciesName) && Objects.equals(this.breedName, that.breedName) && Objects
-                            .equals(this.size, that.size) && Objects.equals(this.sex, that.sex) && Objects.equals(
-                                    this.neutered, that.neutered) && Objects.equals(this.birth, that.birth) && Objects
-                                            .equals(this.coat, that.coat) && Objects.equals(this.allergies,
-                                                    that.allergies) && Objects.equals(this.customerName,
-                                                            that.customerName) && Objects.equals(this.weightGrams,
-                                                                    that.weightGrams) && Objects.equals(
-                                                                            this.weightDate, that.weightDate)
+                    this.speciesName, that.speciesName) && Objects.equals(this.breedName, that.breedName)
+                    && Objects
+                            .equals(this.size, that.size)
+                    && Objects.equals(this.sex, that.sex) && Objects.equals(
+                            this.neutered, that.neutered)
+                    && Objects.equals(this.birth, that.birth) && Objects
+                            .equals(this.coat, that.coat)
+                    && Objects.equals(this.allergies,
+                            that.allergies)
+                    && Objects.equals(this.customerName,
+                            that.customerName)
+                    && Objects.equals(this.weightGrams,
+                            that.weightGrams)
+                    && Objects.equals(
+                            this.weightDate, that.weightDate)
                     && this.picture == that.picture;
         }
 

@@ -139,21 +139,21 @@ public final class CustomerStructs {
     /**
      * A customer, with their unit's name, their pet count and their situation today
      *
-     * @param id the customer's key
-     * @param name the name
-     * @param cpf the CPF, digits only
-     * @param phones the phones, digits only, the first the main one
-     * @param email the e-mail; empty when none
-     * @param cep the CEP, digits only; empty when none
-     * @param address the address line
+     * @param id         the customer's key
+     * @param name       the name
+     * @param cpf        the CPF, digits only
+     * @param phones     the phones, digits only, the first the main one
+     * @param email      the e-mail; empty when none
+     * @param cep        the CEP, digits only; empty when none
+     * @param address    the address line
      * @param referredBy who referred them; null when no one
-     * @param marketing whether they accept offers
-     * @param balance the balance, in cents: negative is a debt
-     * @param createdAt when they registered, YYYY-MM-DDTHH:MM
-     * @param unitId the unit they are registered at
-     * @param unitName the unit's name
-     * @param petCount how many pets they have
-     * @param situation where they stand today
+     * @param marketing  whether they accept offers
+     * @param balance    the balance, in cents: negative is a debt
+     * @param createdAt  when they registered, YYYY-MM-DDTHH:MM
+     * @param unitId     the unit they are registered at
+     * @param unitName   the unit's name
+     * @param petCount   how many pets they have
+     * @param situation  where they stand today
      */
     @Schema(description = "A customer, with their unit's name, their pet count and their situation today")
     @JsonRecord
@@ -180,15 +180,15 @@ public final class CustomerStructs {
     /**
      * What a registration writes: every field, on a creation and on a change
      *
-     * @param name the name, 3 to 80 letters
-     * @param cpf the CPF, with or without its punctuation
-     * @param phones the phones, at least one, with the area code
-     * @param email the e-mail; empty when none
-     * @param cep the CEP; empty when none
-     * @param address the address line; empty when none
+     * @param name       the name, 3 to 80 letters
+     * @param cpf        the CPF, with or without its punctuation
+     * @param phones     the phones, at least one, with the area code
+     * @param email      the e-mail; empty when none
+     * @param cep        the CEP; empty when none
+     * @param address    the address line; empty when none
      * @param referredBy who referred them; null when no one
-     * @param marketing whether they accept offers
-     * @param unitId the unit they register at; null: the caller's first
+     * @param marketing  whether they accept offers
+     * @param unitId     the unit they register at; null: the caller's first
      */
     @Schema(description = "What a registration writes: every field, on a creation and on a change")
     @JsonRecord

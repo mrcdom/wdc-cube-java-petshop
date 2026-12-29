@@ -32,7 +32,8 @@ public final class CampaignUpdateImpl implements ApiCall<CampaignUpdate, Campaig
             throw new ApiException(CampaignStructs.Error.SENT_READ_ONLY);
         }
         var reader = new AuxCampaignFieldsReader(this.repos);
-        var changed = reader.read(action.fields(), new Campaign().withId(stored.id()), AuxCampaignBanners.keyOf(stored));
+        var changed = reader.read(action.fields(), new Campaign().withId(stored.id()),
+                AuxCampaignBanners.keyOf(stored));
         campaigns.update(changed, stored, AuxCampaignRows.recordProjection());
         reader.writeRecipients(changed);
         return lookup.row(stored.id());

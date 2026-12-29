@@ -8,7 +8,9 @@ import org.jooq.DSLContext;
 import org.jooq.Field;
 import org.jooq.Table;
 
-/** Loads generated rows in batches: multi-row inserts of at most {@link #CHUNK} rows (PostgreSQL's parameters bound). */
+/**
+ * Loads generated rows in batches: multi-row inserts of at most {@link #CHUNK} rows (PostgreSQL's parameters bound).
+ */
 final class SeedLoad {
 
     static final int CHUNK = 1000;

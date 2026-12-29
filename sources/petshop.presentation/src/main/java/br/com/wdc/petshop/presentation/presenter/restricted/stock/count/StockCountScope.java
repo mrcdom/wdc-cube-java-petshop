@@ -13,8 +13,8 @@ import br.com.wdc.petshop.i18n.Message;
 
 /**
  * An inventory count of a category at the unit ({@link StockCountPresenter}): the category (in the address), its
- * products (its descendants' too) with their stock, what was counted (a draft, gone with the dialog), the
- * discrepancies and their balance before the adjustments are applied.
+ * products (its descendants' too) with their stock, what was counted (a draft, gone with the dialog), the discrepancies
+ * and their balance before the adjustments are applied.
  */
 public class StockCountScope extends Scope {
 
@@ -100,7 +100,8 @@ public class StockCountScope extends Scope {
 
         @Override
         public boolean equals(Object other) {
-            return other instanceof CategoryChoice that && Objects.equals(this.id, that.id) && Objects.equals(this.path, that.path) && Objects.equals(this.count, that.count);
+            return other instanceof CategoryChoice that && Objects.equals(this.id, that.id)
+                    && Objects.equals(this.path, that.path) && Objects.equals(this.count, that.count);
         }
 
         @Override
@@ -133,7 +134,8 @@ public class StockCountScope extends Scope {
         public CountRow() {
         }
 
-        public CountRow(Long productId, String sku, String productName, String categoryName, Integer expected, Integer counted, Integer diff) {
+        public CountRow(Long productId, String sku, String productName, String categoryName, Integer expected,
+                Integer counted, Integer diff) {
             this.productId = productId;
             this.sku = sku;
             this.productName = productName;
@@ -145,12 +147,17 @@ public class StockCountScope extends Scope {
 
         @Override
         public boolean equals(Object other) {
-            return other instanceof CountRow that && Objects.equals(this.productId, that.productId) && Objects.equals(this.sku, that.sku) && Objects.equals(this.productName, that.productName) && Objects.equals(this.categoryName, that.categoryName) && Objects.equals(this.expected, that.expected) && Objects.equals(this.counted, that.counted) && Objects.equals(this.diff, that.diff);
+            return other instanceof CountRow that && Objects.equals(this.productId, that.productId)
+                    && Objects.equals(this.sku, that.sku) && Objects.equals(this.productName, that.productName)
+                    && Objects.equals(this.categoryName, that.categoryName)
+                    && Objects.equals(this.expected, that.expected) && Objects.equals(this.counted, that.counted)
+                    && Objects.equals(this.diff, that.diff);
         }
 
         @Override
         public int hashCode() {
-            return Objects.hash(this.productId, this.sku, this.productName, this.categoryName, this.expected, this.counted, this.diff);
+            return Objects.hash(this.productId, this.sku, this.productName, this.categoryName, this.expected,
+                    this.counted, this.diff);
         }
     }
 }

@@ -80,19 +80,23 @@ public final class SaleReceiptGetImpl implements ApiCall<SaleReceiptGet, byte[]>
                 .isEmpty() ? ""
                         : " · " + Message.of("receipt.customer", "name", HtmlText.escaped(summary.customerName()))
                                 .in(language);
-        return "<!doctype html><html lang=\"" + HtmlText.escaped(language) + "\"><head><meta charset=\"utf-8\"><title>" + Message.of(
-                "receipt.title", "id", String.valueOf(sale.id()))
-                .in(language)
+        return "<!doctype html><html lang=\"" + HtmlText.escaped(language) + "\"><head><meta charset=\"utf-8\"><title>"
+                + Message.of(
+                        "receipt.title", "id", String.valueOf(sale.id()))
+                        .in(language)
                 + "</title><style>"
                 + "body{font-family:Arial,sans-serif;font-size:13px;margin:16px auto;max-width:460px;padding:0 12px;"
                 + "color:#222}h1{font-size:16px;margin:0}table{width:100%;border-collapse:collapse;margin:12px 0}"
                 + "td,th{padding:4px;border-bottom:1px solid #ddd;text-align:left}.n{text-align:right}"
                 + ".total{font-size:15px;font-weight:bold;text-align:right}.muted{color:#666}"
-                + "</style></head><body><h1>Patas &amp; Cia — " + HtmlText.escaped(unit.name()) + "</h1><div class=\"muted\">"
-                + HtmlText.escaped(unit.city()) + "/" + HtmlText.escaped(unit.state()) + " · " + Message.of("receipt.number", "id", String
+                + "</style></head><body><h1>Patas &amp; Cia — " + HtmlText.escaped(unit.name())
+                + "</h1><div class=\"muted\">"
+                + HtmlText.escaped(unit.city()) + "/" + HtmlText.escaped(unit.state()) + " · "
+                + Message.of("receipt.number", "id", String
                         .valueOf(sale.id()))
                         .in(language)
-                + " · " + when.format(sale.at()) + "</div><div>" + Message.of("receipt.seller", "name", HtmlText.escaped(
+                + " · " + when.format(sale.at()) + "</div><div>"
+                + Message.of("receipt.seller", "name", HtmlText.escaped(
                         summary.sellerName()))
                         .in(language)
                 + customer + "</div><table><thead><tr><th>" + text("receipt.item", language) + "</th>"

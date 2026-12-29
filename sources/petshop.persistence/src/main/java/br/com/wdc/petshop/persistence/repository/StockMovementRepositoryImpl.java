@@ -118,16 +118,20 @@ public class StockMovementRepositoryImpl extends AmbientRepositoryImpl implement
         }
         return dsl.insertInto(EN_STOCK_MOVEMENT)
                 .set(EN_STOCK_MOVEMENT.ID, movement.id())
-                .set(EN_STOCK_MOVEMENT.PRODUCT_ID, movement.product() == null ? null : movement.product()
-                        .id())
-                .set(EN_STOCK_MOVEMENT.UNIT_ID, movement.unit() == null ? null : movement.unit()
-                        .id())
-                .set(EN_STOCK_MOVEMENT.KIND, movement.kind() == null ? null : movement.kind()
-                        .name())
+                .set(EN_STOCK_MOVEMENT.PRODUCT_ID, movement.product() == null ? null
+                        : movement.product()
+                                .id())
+                .set(EN_STOCK_MOVEMENT.UNIT_ID, movement.unit() == null ? null
+                        : movement.unit()
+                                .id())
+                .set(EN_STOCK_MOVEMENT.KIND, movement.kind() == null ? null
+                        : movement.kind()
+                                .name())
                 .set(EN_STOCK_MOVEMENT.QUANTITY, movement.quantity())
                 .set(EN_STOCK_MOVEMENT.HAPPENED_AT, movement.at())
-                .set(EN_STOCK_MOVEMENT.USER_ID, movement.user() == null ? null : movement.user()
-                        .id())
+                .set(EN_STOCK_MOVEMENT.USER_ID, movement.user() == null ? null
+                        : movement.user()
+                                .id())
                 .execute() > 0;
     }
 

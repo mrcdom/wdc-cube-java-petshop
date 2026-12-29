@@ -12,9 +12,8 @@ import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
- * What more than one action of the subject {@code supplier} uses: who may change suppliers, its errors,
-         the supplier's row, its
- * purchase orders' rows and what they write.
+ * What more than one action of the subject {@code supplier} uses: who may change suppliers, its errors, the supplier's
+ * row, its purchase orders' rows and what they write.
  */
 public final class SupplierStructs {
 
@@ -61,7 +60,8 @@ public final class SupplierStructs {
 
         public static final JsonCodec<PurchaseOrderStatus> CODEC = Codecs.enumOf(PurchaseOrderStatus::valueOf);
 
-        public static final ParamType<PurchaseOrderStatus> PARAM = ParamType.enumOf(values(), PurchaseOrderStatus::valueOf);
+        public static final ParamType<PurchaseOrderStatus> PARAM = ParamType.enumOf(values(),
+                PurchaseOrderStatus::valueOf);
     }
 
     /** The failures of the subject {@code supplier}. */
@@ -137,13 +137,13 @@ public final class SupplierStructs {
     /**
      * A supplier, with its product and open order counts
      *
-     * @param id the supplier's key
-     * @param name the name
-     * @param cnpj the CNPJ, digits only
-     * @param contacts its contacts, in their order
-     * @param leadDays its lead time, in days
+     * @param id           the supplier's key
+     * @param name         the name
+     * @param cnpj         the CNPJ, digits only
+     * @param contacts     its contacts, in their order
+     * @param leadDays     its lead time, in days
      * @param productCount how many products it supplies
-     * @param openOrders how many of its purchase orders are not received
+     * @param openOrders   how many of its purchase orders are not received
      */
     @Schema(description = "A supplier, with its product and open order counts")
     @JsonRecord
@@ -162,7 +162,7 @@ public final class SupplierStructs {
     /**
      * A contact at a supplier
      *
-     * @param name the name, 1 to 60 letters
+     * @param name  the name, 1 to 60 letters
      * @param phone the phone, digits only; empty when none
      * @param email the e-mail; empty when none
      */
@@ -179,8 +179,8 @@ public final class SupplierStructs {
     /**
      * What a supplier's registration writes: every field
      *
-     * @param name the name, 1 to 80 letters
-     * @param cnpj the CNPJ, with or without its punctuation
+     * @param name     the name, 1 to 80 letters
+     * @param cnpj     the CNPJ, with or without its punctuation
      * @param contacts its contacts
      * @param leadDays its lead time, 0 to 120 days
      */
@@ -198,13 +198,13 @@ public final class SupplierStructs {
     /**
      * A purchase order, with its items and total
      *
-     * @param id the order's key
+     * @param id         the order's key
      * @param supplierId its supplier
-     * @param unitId the unit it is for
-     * @param status where it is
-     * @param items its items, in their order
-     * @param total the items' cost, in cents
-     * @param createdAt when it was made, YYYY-MM-DDTHH:MM
+     * @param unitId     the unit it is for
+     * @param status     where it is
+     * @param items      its items, in their order
+     * @param total      the items' cost, in cents
+     * @param createdAt  when it was made, YYYY-MM-DDTHH:MM
      */
     @Schema(description = "A purchase order, with its items and total")
     @JsonRecord
@@ -223,11 +223,11 @@ public final class SupplierStructs {
     /**
      * An item of a purchase order
      *
-     * @param productId the product
+     * @param productId   the product
      * @param productName its name, in the request's language
-     * @param sku its SKU
-     * @param quantity how many
-     * @param cost its unit cost, in cents
+     * @param sku         its SKU
+     * @param quantity    how many
+     * @param cost        its unit cost, in cents
      */
     @Schema(description = "An item of a purchase order")
     @JsonRecord
@@ -245,8 +245,8 @@ public final class SupplierStructs {
      * An item an order writes
      *
      * @param productId the product: one of the supplier's
-     * @param quantity how many, 1 to 100,000
-     * @param cost its unit cost, in cents; null: the product's
+     * @param quantity  how many, 1 to 100,000
+     * @param cost      its unit cost, in cents; null: the product's
      */
     @Schema(description = "An item an order writes")
     @JsonRecord

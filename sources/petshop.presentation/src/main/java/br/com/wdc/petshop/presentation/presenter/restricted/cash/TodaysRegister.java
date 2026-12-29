@@ -1,11 +1,13 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.cash;
 
-
 import br.com.wdc.petshop.api.cash.CashRegisterQuery;
 import br.com.wdc.petshop.api.cash.CashStructs.CashSummary;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 
-/** The unit's register of today while open, as the cash register's dialogs read it themselves: an address opens them first. */
+/**
+ * The unit's register of today while open, as the cash register's dialogs read it themselves: an address opens them
+ * first.
+ */
 public final class TodaysRegister {
 
     private TodaysRegister() {

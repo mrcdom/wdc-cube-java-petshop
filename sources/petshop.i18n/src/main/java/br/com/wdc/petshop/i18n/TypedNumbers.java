@@ -7,8 +7,8 @@ import java.util.Locale;
 import java.util.regex.Pattern;
 
 /**
- * Numbers as a person types them, in the language's way, and as a screen writes them back: one rule for every field
- * of the pet shop (an amount, a weight, a percentage, the minutes) and for the products' spreadsheet.
+ * Numbers as a person types them, in the language's way, and as a screen writes them back: one rule for every field of
+ * the pet shop (an amount, a weight, a percentage, the minutes) and for the products' spreadsheet.
  * <p>
  * The language's decimal separator ({@code ,} in pt-BR and it-IT, {@code .} in en-US) and its grouping one, by the
  * JDK's {@link DecimalFormatSymbols}:

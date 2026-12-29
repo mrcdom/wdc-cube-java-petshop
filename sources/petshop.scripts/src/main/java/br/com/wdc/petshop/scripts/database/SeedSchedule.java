@@ -153,46 +153,81 @@ final class SeedSchedule {
     }
 
     private static final List<ServiceDef> SERVICE_DEFS = List.of(
-            new ServiceDef("bath", new Text("Standard bath", "Banho tradicional", "Bagno tradizionale"), 60, 4500, 1.35),
+            new ServiceDef("bath", new Text("Standard bath", "Banho tradicional", "Bagno tradizionale"), 60, 4500,
+                    1.35),
             new ServiceDef("bath", new Text("Short-coat bath", "Banho pelo curto", "Bagno pelo corto"), 45, 4000, 1.3),
             new ServiceDef("bath", new Text("Long-coat bath", "Banho pelo longo", "Bagno pelo lungo"), 75, 5500, 1.4),
             new ServiceDef("bath", new Text("Medicated bath", "Banho medicamentoso", "Bagno medicato"), 60, 6500, 1.35),
             new ServiceDef("bath", new Text("Flea bath", "Banho antipulgas", "Bagno antipulci"), 60, 6000, 1.35),
-            new ServiceDef("bath", new Text("Soaking tub bath", "Banho de ofurô", "Bagno in vasca ofurô"), 75, 8000, 1.3),
-            new ServiceDef("bath", new Text("Dry bath (cats)", "Banho a seco (gatos)", "Bagno a secco (gatti)"), 45, 5500, 1.2),
-            new ServiceDef("bath", new Text("Hypoallergenic bath", "Banho hipoalergênico", "Bagno ipoallergenico"), 60, 6000, 1.35),
+            new ServiceDef("bath", new Text("Soaking tub bath", "Banho de ofurô", "Bagno in vasca ofurô"), 75, 8000,
+                    1.3),
+            new ServiceDef("bath", new Text("Dry bath (cats)", "Banho a seco (gatos)", "Bagno a secco (gatti)"), 45,
+                    5500, 1.2),
+            new ServiceDef("bath", new Text("Hypoallergenic bath", "Banho hipoalergênico", "Bagno ipoallergenico"), 60,
+                    6000, 1.35),
             new ServiceDef("grooming", new Text("Sanitary trim", "Tosa higiênica", "Tosatura igienica"), 30, 3500, 1.3),
-            new ServiceDef("grooming", new Text("Clipper cut", "Tosa na máquina", "Tosatura a macchinetta"), 60, 6000, 1.4),
+            new ServiceDef("grooming", new Text("Clipper cut", "Tosa na máquina", "Tosatura a macchinetta"), 60, 6000,
+                    1.4),
             new ServiceDef("grooming", new Text("Scissor cut", "Tosa na tesoura", "Tosatura a forbice"), 90, 8500, 1.4),
-            new ServiceDef("grooming", new Text("Breed-standard cut", "Tosa da raça", "Toelettatura di razza"), 90, 9500, 1.45),
+            new ServiceDef("grooming", new Text("Breed-standard cut", "Tosa da raça", "Toelettatura di razza"), 90,
+                    9500, 1.45),
             new ServiceDef("grooming", new Text("Puppy cut", "Tosa bebê", "Taglio cucciolo"), 60, 6500, 1.35),
             new ServiceDef("grooming", new Text("Summer cut", "Tosa de verão", "Tosatura estiva"), 60, 6000, 1.4),
             new ServiceDef("grooming", new Text("Dematting", "Desembolo", "Rimozione nodi"), 45, 5000, 1.4),
-            new ServiceDef("grooming", new Text("Lion cut (cats)", "Tosa de gatos (leão)", "Taglio leone (gatti)"), 60, 9000, 1.2),
-            new ServiceDef("bath_grooming", new Text("Bath and sanitary trim", "Banho e tosa higiênica", "Bagno e tosatura igienica"), 90, 7000, 1.35),
-            new ServiceDef("bath_grooming", new Text("Bath and clipper cut", "Banho e tosa na máquina", "Bagno e tosatura a macchinetta"), 105, 9500, 1.4),
-            new ServiceDef("bath_grooming", new Text("Bath and scissor cut", "Banho e tosa na tesoura", "Bagno e tosatura a forbice"), 120, 12000, 1.4),
-            new ServiceDef("bath_grooming", new Text("Bath and breed-standard cut", "Banho e tosa da raça", "Bagno e toelettatura di razza"), 120, 13500, 1.45),
-            new ServiceDef("bath_grooming", new Text("Monthly package (4 baths)", "Pacote mensal (4 banhos)", "Pacchetto mensile (4 bagni)"), 60, 16000, 1.35),
+            new ServiceDef("grooming", new Text("Lion cut (cats)", "Tosa de gatos (leão)", "Taglio leone (gatti)"), 60,
+                    9000, 1.2),
+            new ServiceDef("bath_grooming",
+                    new Text("Bath and sanitary trim", "Banho e tosa higiênica", "Bagno e tosatura igienica"), 90, 7000,
+                    1.35),
+            new ServiceDef("bath_grooming",
+                    new Text("Bath and clipper cut", "Banho e tosa na máquina", "Bagno e tosatura a macchinetta"), 105,
+                    9500, 1.4),
+            new ServiceDef("bath_grooming",
+                    new Text("Bath and scissor cut", "Banho e tosa na tesoura", "Bagno e tosatura a forbice"), 120,
+                    12000, 1.4),
+            new ServiceDef("bath_grooming",
+                    new Text("Bath and breed-standard cut", "Banho e tosa da raça", "Bagno e toelettatura di razza"),
+                    120, 13500, 1.45),
+            new ServiceDef("bath_grooming",
+                    new Text("Monthly package (4 baths)", "Pacote mensal (4 banhos)", "Pacchetto mensile (4 bagni)"),
+                    60, 16000, 1.35),
             new ServiceDef("bath_grooming", new Text("Full spa", "Spa completo", "Spa completa"), 150, 18000, 1.35),
             new ServiceDef("beauty_care", new Text("Nail trim", "Corte de unhas", "Taglio unghie"), 15, 2000, 1.2),
-            new ServiceDef("beauty_care", new Text("Teeth brushing", "Escovação dental", "Pulizia dei denti"), 20, 2500, 1.2),
-            new ServiceDef("beauty_care", new Text("Coat conditioning", "Hidratação de pelos", "Trattamento idratante del pelo"), 30, 4000, 1.3),
-            new ServiceDef("consultation", new Text("Wellness exam", "Consulta clínica", "Visita clinica"), 30, 15000, 1),
+            new ServiceDef("beauty_care", new Text("Teeth brushing", "Escovação dental", "Pulizia dei denti"), 20, 2500,
+                    1.2),
+            new ServiceDef("beauty_care",
+                    new Text("Coat conditioning", "Hidratação de pelos", "Trattamento idratante del pelo"), 30, 4000,
+                    1.3),
+            new ServiceDef("consultation", new Text("Wellness exam", "Consulta clínica", "Visita clinica"), 30, 15000,
+                    1),
             new ServiceDef("consultation", new Text("Follow-up visit", "Retorno", "Controllo"), 20, 0, 1),
-            new ServiceDef("consultation", new Text("Emergency visit", "Consulta de emergência", "Visita d'urgenza"), 40, 25000, 1),
-            new ServiceDef("consultation", new Text("Dermatology consultation", "Consulta dermatológica", "Visita dermatologica"), 40, 22000, 1),
-            new ServiceDef("consultation", new Text("Annual checkup", "Check-up anual", "Check-up annuale"), 40, 28000, 1.1),
-            new ServiceDef("consultation", new Text("Exotic animal consultation", "Consulta de animais silvestres", "Visita animali esotici"), 40, 24000, 1),
+            new ServiceDef("consultation", new Text("Emergency visit", "Consulta de emergência", "Visita d'urgenza"),
+                    40, 25000, 1),
+            new ServiceDef("consultation",
+                    new Text("Dermatology consultation", "Consulta dermatológica", "Visita dermatologica"), 40, 22000,
+                    1),
+            new ServiceDef("consultation", new Text("Annual checkup", "Check-up anual", "Check-up annuale"), 40, 28000,
+                    1.1),
+            new ServiceDef("consultation",
+                    new Text("Exotic animal consultation", "Consulta de animais silvestres", "Visita animali esotici"),
+                    40, 24000, 1),
             new ServiceDef("vaccination", new Text("DHPP+L vaccine (V10)", "Vacina V10", "Vaccino V10"), 15, 12000, 1),
-            new ServiceDef("vaccination", new Text("Rabies vaccine", "Vacina antirrábica", "Vaccino antirabbico"), 15, 8000, 1),
-            new ServiceDef("vaccination", new Text("Feline FVRCP vaccine (V5)", "Vacina V5 felina", "Vaccino felino V5"), 15, 14000, 1),
-            new ServiceDef("vaccination", new Text("Canine flu vaccine", "Vacina gripe canina", "Vaccino influenza canina"), 15, 11000, 1),
-            new ServiceDef("vaccination", new Text("Giardia vaccine", "Vacina giárdia", "Vaccino giardia"), 15, 10000, 1),
+            new ServiceDef("vaccination", new Text("Rabies vaccine", "Vacina antirrábica", "Vaccino antirabbico"), 15,
+                    8000, 1),
+            new ServiceDef("vaccination",
+                    new Text("Feline FVRCP vaccine (V5)", "Vacina V5 felina", "Vaccino felino V5"), 15, 14000, 1),
+            new ServiceDef("vaccination",
+                    new Text("Canine flu vaccine", "Vacina gripe canina", "Vaccino influenza canina"), 15, 11000, 1),
+            new ServiceDef("vaccination", new Text("Giardia vaccine", "Vacina giárdia", "Vaccino giardia"), 15, 10000,
+                    1),
             new ServiceDef("vaccination", new Text("FeLV vaccine", "Vacina FeLV", "Vaccino FeLV"), 15, 15000, 1),
-            new ServiceDef("boarding", new Text("Daycare (day)", "Creche (diária)", "Asilo diurno (giornata)"), 600, 7000, 1.25),
-            new ServiceDef("boarding", new Text("Hotel (overnight)", "Hotel (pernoite)", "Hotel (pernottamento)"), 600, 11000, 1.25),
-            new ServiceDef("boarding", new Text("Day pass with playtime", "Day use com recreação", "Day use con attività ricreative"), 360, 5500, 1.25));
+            new ServiceDef("boarding", new Text("Daycare (day)", "Creche (diária)", "Asilo diurno (giornata)"), 600,
+                    7000, 1.25),
+            new ServiceDef("boarding", new Text("Hotel (overnight)", "Hotel (pernoite)", "Hotel (pernottamento)"), 600,
+                    11000, 1.25),
+            new ServiceDef("boarding",
+                    new Text("Day pass with playtime", "Day use com recreação", "Day use con attività ricreative"), 360,
+                    5500, 1.25));
 
     /** The service categories' colors on the schedule (the domain's {@code SERVICE_CATEGORIES}). */
     static final Map<String, String> CATEGORY_COLORS = Map.of("bath", "#4f9bd9", "grooming", "#8c6bc8",
@@ -219,12 +254,15 @@ final class SeedSchedule {
     private static final Text EMPTY = new Text("", "", "");
 
     private static final List<Text> NOTES = List.of(
-            new Text("Owner asked us to be careful with the ears.", "Tutor pediu cuidado com as orelhas.", "Il proprietario chiede attenzione alle orecchie."),
+            new Text("Owner asked us to be careful with the ears.", "Tutor pediu cuidado com as orelhas.",
+                    "Il proprietario chiede attenzione alle orecchie."),
             new Text("Pet gets nervous with the dryer.", "Pet agitado com secador.", "Animale agitato con il phon."),
             new Text("Use hypoallergenic shampoo.", "Usar shampoo hipoalergênico.", "Usare shampoo ipoallergenico."),
             new Text("First visit.", "Primeira visita.", "Prima visita."),
-            new Text("Bring vaccination record.", "Trazer carteira de vacinação.", "Portare il libretto delle vaccinazioni."),
-            new Text("Pick-up and drop-off (pet taxi).", "Levar e buscar (táxi dog).", "Ritiro e consegna (taxi per animali)."),
+            new Text("Bring vaccination record.", "Trazer carteira de vacinação.",
+                    "Portare il libretto delle vaccinazioni."),
+            new Text("Pick-up and drop-off (pet taxi).", "Levar e buscar (táxi dog).",
+                    "Ritiro e consegna (taxi per animali)."),
             EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY);
 
     private static final Text CANCELLED_BY_OWNER = new Text("Cancelled by the owner.", "Cancelado pelo tutor.",
@@ -429,8 +467,10 @@ final class SeedSchedule {
             return "<p><strong>" + label("complaint", language) + ":</strong> " + complaint + ".</p>"
                     + "<p><strong>" + label("exam", language) + ":</strong> " + label("temperature", language) + " "
                     + number(language, celsius) + " °C"
-                    + (weight != null ? ", " + label("weight", language) + " " + number(language, weight.grams() / 1000.0)
-                            + " kg" : "")
+                    + (weight != null
+                            ? ", " + label("weight", language) + " " + number(language, weight.grams() / 1000.0)
+                                    + " kg"
+                            : "")
                     + "; " + label("mucosa", language) + ".</p>"
                     + "<p><strong>" + label("conduct", language) + ":</strong> " + conduct + "</p>";
         }
@@ -445,7 +485,8 @@ final class SeedSchedule {
         }
 
         /** One decimal, as JavaScript's {@code toFixed(1)}; a decimal comma in Portuguese and Italian. */
-        // the double's exact value, as toFixed rounds it (0.15 is 0.1): BigDecimal.valueOf would round its shortest text
+        // the double's exact value, as toFixed rounds it (0.15 is 0.1): BigDecimal.valueOf would round its
+        // shortest text
         @SuppressWarnings("java:S2111")
         private static String number(String language, double value) {
             var text = new BigDecimal(value).setScale(1, RoundingMode.HALF_UP)
@@ -509,8 +550,10 @@ final class SeedSchedule {
         }
         SeedLoad.rows(dsl, sp, List.of(sp.SERVICE_ID, sp.SIZE, sp.CENTS), prices, java.util.Arrays::asList);
         SeedLoad.rows(dsl, v, List.of(v.ID, v.UNIT_ID, v.PET_ID, v.PROFESSIONAL_ID, v.STARTS_AT, v.ENDS_AT, v.STATUS,
-                v.NOTES, v.NOTES_PT, v.NOTES_IT), schedule.visits(), row -> java.util.Arrays.asList(row.id(), row
-                        .unitId(), row.petId(), row.professionalId(), row.start(), row.end(), row.status()
+                v.NOTES, v.NOTES_PT, v.NOTES_IT), schedule.visits(),
+                row -> java.util.Arrays.asList(row.id(), row
+                        .unitId(), row.petId(), row.professionalId(), row.start(), row.end(),
+                        row.status()
                                 .toUpperCase(java.util.Locale.ROOT),
                         row.notes()
                                 .en(),
@@ -596,13 +639,18 @@ final class SeedSchedule {
             new Text("skin sores", "feridas na pele", "ferite sulla pelle"));
 
     private static final List<Text> CONDUCTS = List.of(
-            new Text("Antihistamine prescribed for 7 days.", "Prescrito antialérgico por 7 dias.", "Prescritto antistaminico per 7 giorni."),
+            new Text("Antihistamine prescribed for 7 days.", "Prescrito antialérgico por 7 dias.",
+                    "Prescritto antistaminico per 7 giorni."),
             new Text("Complete blood count ordered.", "Solicitado hemograma completo.", "Richiesto emocromo completo."),
-            new Text("Ear cleaning and ear drops.", "Limpeza auricular e gotas otológicas.", "Pulizia auricolare e gocce otologiche."),
+            new Text("Ear cleaning and ear drops.", "Limpeza auricular e gotas otológicas.",
+                    "Pulizia auricolare e gocce otologiche."),
             new Text("Bland diet for 3 days.", "Dieta leve por 3 dias.", "Dieta leggera per 3 giorni."),
-            new Text("No abnormalities; keep routine.", "Sem alterações; manter rotina.", "Nessuna alterazione; mantenere la routine."),
-            new Text("Follow-up scheduled in 15 days.", "Agendado retorno em 15 dias.", "Controllo fissato tra 15 giorni."),
-            new Text("Weekly medicated bath recommended.", "Indicado banho medicamentoso semanal.", "Consigliato bagno medicato settimanale."));
+            new Text("No abnormalities; keep routine.", "Sem alterações; manter rotina.",
+                    "Nessuna alterazione; mantenere la routine."),
+            new Text("Follow-up scheduled in 15 days.", "Agendado retorno em 15 dias.",
+                    "Controllo fissato tra 15 giorni."),
+            new Text("Weekly medicated bath recommended.", "Indicado banho medicamentoso semanal.",
+                    "Consigliato bagno medicato settimanale."));
 
     private static final Map<String, Text> NOTE_LABELS = Map.of(
             "complaint", new Text("Complaint", "Queixa", "Motivo della visita"),

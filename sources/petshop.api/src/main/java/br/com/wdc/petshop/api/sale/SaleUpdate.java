@@ -24,8 +24,8 @@ import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
- * Changes a sale (profiles MANAGER, RECEPTIONIST or CASHIER): a draft's items and customer, or cancels it; a paid
- * sale, refunded by a manager alone, gives its products back to the stock and its store credit back to the customer.
+ * Changes a sale (profiles MANAGER, RECEPTIONIST or CASHIER): a draft's items and customer, or cancels it; a paid sale,
+ * refunded by a manager alone, gives its products back to the stock and its store credit back to the customer.
  */
 public final class SaleUpdate implements ApiAction<SaleUpdate.Outcome> {
 
@@ -74,7 +74,7 @@ public final class SaleUpdate implements ApiAction<SaleUpdate.Outcome> {
     /**
      * What it answers.
      *
-     * @param sale the sale as it now stands
+     * @param sale   the sale as it now stands
      * @param timing how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(SaleDetail sale, ApiTiming timing) {
@@ -83,17 +83,15 @@ public final class SaleUpdate implements ApiAction<SaleUpdate.Outcome> {
     /**
      * What a change of a sale writes; a field left null stays as it is
      *
-     * @param status cANCELLED: a draft discarded, or a paid sale refunded; null: no cancellation
-     * @param items A draft's items, the whole list; null: the same
+     * @param status   cANCELLED: a draft discarded, or a paid sale refunded; null: no cancellation
+     * @param items    A draft's items, the whole list; null: the same
      * @param customer A draft's customer; null: the same
      */
     @Schema(description = "What a change of a sale writes; a field left null stays as it is")
     @JsonRecord
     public record SaleChanges(
-            @Schema(description = "CANCELLED: a draft discarded, or a paid sale refunded; null: no cancellation")
-                    SaleStatus status,
-            @JsonField(nullable = true)
-            @Schema(description = "A draft's items, the whole list; null: the same") List<SaleItemInput> items,
+            @Schema(description = "CANCELLED: a draft discarded, or a paid sale refunded; null: no cancellation") SaleStatus status,
+            @JsonField(nullable = true) @Schema(description = "A draft's items, the whole list; null: the same") List<SaleItemInput> items,
             @Schema(description = "A draft's customer; null: the same") CustomerChoice customer) {
         public static final JsonCodec<SaleChanges> CODEC = SaleUpdateSaleChangesCodec.INSTANCE;
     }

@@ -7,8 +7,8 @@ import br.com.wdc.petshop.api.stock.StockStructs.StockGrouping;
 import br.com.wdc.petshop.api.stock.StockStructs.StockSort;
 
 /**
- * What the stock's list shows, as the address carries it: the grouping, the alerts alone, the search, the page and
- * the order (empty: the default).
+ * What the stock's list shows, as the address carries it: the grouping, the alerts alone, the search, the page and the
+ * order (empty: the default).
  */
 public record StockWhere(StockGrouping group, boolean alerts, String search, int page, List<SortTerm<StockSort>> sort) {
 

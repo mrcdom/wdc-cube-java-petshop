@@ -166,7 +166,7 @@ public final class ProductSuggest implements ApiAction<ProductSuggest.Outcome> {
      * What it answers.
      *
      * @param suggestions the suggestions
-     * @param timing how long the server took to carry it out, and the call as a whole
+     * @param timing      how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(List<Suggestion> suggestions, ApiTiming timing) {
     }
@@ -174,7 +174,7 @@ public final class ProductSuggest implements ApiAction<ProductSuggest.Outcome> {
     /**
      * What the search box suggests: a product's name or a SKU
      *
-     * @param kind what it matched
+     * @param kind  what it matched
      * @param value the name, in the request's language, or the SKU
      * @param count the products that hold it, under the filters
      */

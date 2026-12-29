@@ -44,7 +44,7 @@ public final class PetGet implements ApiAction<PetGet.Outcome> {
     /**
      * What it answers.
      *
-     * @param pet the pet
+     * @param pet    the pet
      * @param timing how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(PetRow pet, ApiTiming timing) {

@@ -102,7 +102,8 @@ public class ProductCategoriesPresenter extends AbstractCubePresenter<PetshopApp
             var profile = this.app.getProfile();
             this.scope.canWrite.set(profile != null && CatalogStructs.WRITERS.contains(profile.profile()));
             var store = this.app.clientPersistentStore();
-            this.scope.graphView.set(Objects.requireNonNullElse(Coded.of(GraphExtent.values(), store.get(StorageKeys.CATEGORY_GRAPH)), GraphExtent.BRANCH));
+            this.scope.graphView.set(Objects.requireNonNullElse(
+                    Coded.of(GraphExtent.values(), store.get(StorageKeys.CATEGORY_GRAPH)), GraphExtent.BRANCH));
             readPlaces(store.get(StorageKeys.CATEGORY_PLACES));
             reload();
         }
@@ -189,7 +190,8 @@ public class ProductCategoriesPresenter extends AbstractCubePresenter<PetshopApp
                 .relations()
                 .stream()
                 .filter(relation -> !(relation.kind()
-                        .equals(kind) && relation.targetId()
+                        .equals(kind)
+                        && relation.targetId()
                                 .equals(targetId)))
                 .toList()));
         changed();
@@ -224,7 +226,8 @@ public class ProductCategoriesPresenter extends AbstractCubePresenter<PetshopApp
 
     /** The whole catalog's arrangement is the user's: kept in the client; the branch's places are computed. */
     private void onMoveConcept(String conceptId, Integer x, Integer y) {
-        if (this.scope.graphView.get() != GraphExtent.ALL || categoryIdOf(conceptId) == null || x == null || y == null) {
+        if (this.scope.graphView.get() != GraphExtent.ALL || categoryIdOf(conceptId) == null || x == null
+                || y == null) {
             return;
         }
         this.places.put(conceptId, new double[] { x, y });
@@ -499,9 +502,9 @@ public class ProductCategoriesPresenter extends AbstractCubePresenter<PetshopApp
     }
 
     /**
-     * The graph: in the branch, the focus's parent, itself, its children and its relations' targets, at places
-     * computed here (the same focus, the same drawing); with no focus, the top level; in the whole catalog, the places
-     * the user arranged (or none, for the editor's tree layout).
+     * The graph: in the branch, the focus's parent, itself, its children and its relations' targets, at places computed
+     * here (the same focus, the same drawing); with no focus, the top level; in the whole catalog, the places the user
+     * arranged (or none, for the editor's tree layout).
      */
     private void showGraph() {
         var focus = find(this.scope.focus.get());

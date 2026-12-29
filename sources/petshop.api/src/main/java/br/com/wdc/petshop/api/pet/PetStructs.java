@@ -13,8 +13,8 @@ import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
- * What more than one action of the subject {@code pet} uses: who may do what, its errors,
-         the pet's row and what a registration writes.
+ * What more than one action of the subject {@code pet} uses: who may do what, its errors, the pet's row and what a
+ * registration writes.
  */
 public final class PetStructs {
 
@@ -25,7 +25,8 @@ public final class PetStructs {
     public static final Set<Profile> DELETERS = Set.of(Profile.MANAGER, Profile.RECEPTIONIST);
 
     /** Who adds photos of pets. */
-    public static final Set<Profile> PHOTOGRAPHERS = Set.of(Profile.MANAGER, Profile.RECEPTIONIST, Profile.VETERINARIAN, Profile.GROOMER);
+    public static final Set<Profile> PHOTOGRAPHERS = Set.of(Profile.MANAGER, Profile.RECEPTIONIST, Profile.VETERINARIAN,
+            Profile.GROOMER);
 
     /** Who writes in the medical notes. */
     public static final Set<Profile> NOTE_WRITERS = Set.of(Profile.MANAGER, Profile.VETERINARIAN);
@@ -130,8 +131,10 @@ public final class PetStructs {
         /** A birth that is no day, or in the future. */
         INVALID_BIRTH(400, "The birth is a day, not in the future."),
 
-        /** A parent that is no pet of the species and of its sex,
-                or the pet itself (its params {@code parent} and {@code sex}). */
+        /**
+         * A parent that is no pet of the species and of its sex, or the pet itself (its params {@code parent} and
+         * {@code sex}).
+         */
         PARENT_INVALID(400, "A parent is a pet of the same species and of the parent's sex."),
 
         /** A weighing without a day or out of range. */
@@ -183,27 +186,27 @@ public final class PetStructs {
     /**
      * A pet, with its customer's, species' and breed's names
      *
-     * @param id the pet's key
-     * @param customerId its customer
+     * @param id           the pet's key
+     * @param customerId   its customer
      * @param customerName its customer's name
-     * @param name the name
-     * @param speciesId the species (dog, cat...)
-     * @param speciesName the species' name, in the request's language
-     * @param breedId the breed; null when none
-     * @param breedName the breed's name, in the request's language; empty when none
-     * @param size its size
-     * @param sex its sex
-     * @param coat the coat, in the request's language
-     * @param birth the birth day, YYYY-MM-DD; null when unknown
-     * @param neutered whether it is neutered
-     * @param allergies the allergies, in the request's language
-     * @param weights the weighings, the oldest first
-     * @param photos the photos, in their order
-     * @param mainPhotoId the main photo, one of the photos; null when none
-     * @param fatherId the father; null when unknown
-     * @param fatherName the father's name; empty when unknown
-     * @param motherId the mother; null when unknown
-     * @param motherName the mother's name; empty when unknown
+     * @param name         the name
+     * @param speciesId    the species (dog, cat...)
+     * @param speciesName  the species' name, in the request's language
+     * @param breedId      the breed; null when none
+     * @param breedName    the breed's name, in the request's language; empty when none
+     * @param size         its size
+     * @param sex          its sex
+     * @param coat         the coat, in the request's language
+     * @param birth        the birth day, YYYY-MM-DD; null when unknown
+     * @param neutered     whether it is neutered
+     * @param allergies    the allergies, in the request's language
+     * @param weights      the weighings, the oldest first
+     * @param photos       the photos, in their order
+     * @param mainPhotoId  the main photo, one of the photos; null when none
+     * @param fatherId     the father; null when unknown
+     * @param fatherName   the father's name; empty when unknown
+     * @param motherId     the mother; null when unknown
+     * @param motherName   the mother's name; empty when unknown
      */
     @Schema(description = "A pet, with its customer's, species' and breed's names")
     @JsonRecord
@@ -236,21 +239,21 @@ public final class PetStructs {
     /**
      * What a pet's registration writes: every field
      *
-     * @param customerId its customer
-     * @param name the name, 1 to 40 letters
-     * @param speciesId the species
-     * @param breedId the breed, of the species; null when none
-     * @param size its size
-     * @param sex its sex
-     * @param coat the coat, up to 40 letters, in the request's language
-     * @param birth the birth day, YYYY-MM-DD, not in the future; null when unknown
-     * @param neutered whether it is neutered
-     * @param allergies the allergies, up to 200 letters, in the request's language
-     * @param weights the weighings, each of 1 g to 200 kg
-     * @param photoIds the photos, in their order: of those the pet has (a new pet has none)
+     * @param customerId  its customer
+     * @param name        the name, 1 to 40 letters
+     * @param speciesId   the species
+     * @param breedId     the breed, of the species; null when none
+     * @param size        its size
+     * @param sex         its sex
+     * @param coat        the coat, up to 40 letters, in the request's language
+     * @param birth       the birth day, YYYY-MM-DD, not in the future; null when unknown
+     * @param neutered    whether it is neutered
+     * @param allergies   the allergies, up to 200 letters, in the request's language
+     * @param weights     the weighings, each of 1 g to 200 kg
+     * @param photoIds    the photos, in their order: of those the pet has (a new pet has none)
      * @param mainPhotoId the main photo, one of photoIds; null when none
-     * @param fatherId the father: a male of the species; null when unknown
-     * @param motherId the mother: a female of the species; null when unknown
+     * @param fatherId    the father: a male of the species; null when unknown
+     * @param motherId    the mother: a female of the species; null when unknown
      */
     @Schema(description = "What a pet's registration writes: every field")
     @JsonRecord
@@ -266,8 +269,7 @@ public final class PetStructs {
             @Schema(description = "Whether it is neutered") Boolean neutered,
             @Schema(description = "The allergies, up to 200 letters, in the request's language") String allergies,
             @Schema(description = "The weighings, each of 1 g to 200 kg") List<Weighing> weights,
-            @Schema(description = "The photos, in their order: of those the pet has (a new pet has none)")
-                    List<Long> photoIds,
+            @Schema(description = "The photos, in their order: of those the pet has (a new pet has none)") List<Long> photoIds,
             @Schema(description = "The main photo, one of photoIds; null when none") Long mainPhotoId,
             @Schema(description = "The father: a male of the species; null when unknown") Long fatherId,
             @Schema(description = "The mother: a female of the species; null when unknown") Long motherId) {
@@ -278,7 +280,7 @@ public final class PetStructs {
     /**
      * A weighing
      *
-     * @param date the day, YYYY-MM-DD
+     * @param date  the day, YYYY-MM-DD
      * @param grams the weight, in grams
      */
     @Schema(description = "A weighing")
@@ -293,12 +295,12 @@ public final class PetStructs {
     /**
      * A vaccine applied to a pet
      *
-     * @param id the vaccine's key
+     * @param id    the vaccine's key
      * @param petId the pet
-     * @param name the vaccine
-     * @param date when it was applied, YYYY-MM-DD
+     * @param name  the vaccine
+     * @param date  when it was applied, YYYY-MM-DD
      * @param batch the batch; empty when unknown
-     * @param next the next dose, YYYY-MM-DD; null when none
+     * @param next  the next dose, YYYY-MM-DD; null when none
      */
     @Schema(description = "A vaccine applied to a pet")
     @JsonRecord
@@ -316,11 +318,11 @@ public final class PetStructs {
     /**
      * A vaccine as the list writes it
      *
-     * @param id the vaccine's key, one of the pet's; null for a new one
-     * @param name the vaccine, 1 to 60 letters
-     * @param date when it was applied, YYYY-MM-DD
+     * @param id    the vaccine's key, one of the pet's; null for a new one
+     * @param name  the vaccine, 1 to 60 letters
+     * @param date  when it was applied, YYYY-MM-DD
      * @param batch the batch, up to 30 letters
-     * @param next the next dose, YYYY-MM-DD, not before the date; null when none
+     * @param next  the next dose, YYYY-MM-DD, not before the date; null when none
      */
     @Schema(description = "A vaccine as the list writes it")
     @JsonRecord

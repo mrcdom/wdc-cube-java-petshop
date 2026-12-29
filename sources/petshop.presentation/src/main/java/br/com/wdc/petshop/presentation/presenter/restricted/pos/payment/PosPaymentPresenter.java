@@ -239,7 +239,8 @@ public class PosPaymentPresenter extends AbstractCubePresenter<PetshopApplicatio
                 .sum());
         s.customerName.set(sale.customerName());
         // a sale below the least installment still has one: the lower bound wins, which Math.clamp refuses
-        s.maxInstallments.set(Math.max(1, Math.min(MAX_INSTALLMENTS, sale.total() / MIN_INSTALLMENT))); // NOSONAR java:S6885
+        var most = Math.max(1, Math.min(MAX_INSTALLMENTS, sale.total() / MIN_INSTALLMENT)); // NOSONAR java:S6885
+        s.maxInstallments.set(most);
         enable();
     }
 

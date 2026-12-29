@@ -15,8 +15,8 @@ import br.com.wdc.petshop.presentation.presenter.restricted.pets.PetLayout;
 import br.com.wdc.petshop.presentation.presenter.restricted.structs.PetCard;
 
 /**
- * The pets' list ({@link PetListPresenter}): the filters, the page and the view (the section's state), the page's
- * pets as cards or as a grid, and each filter's counts under the other filters.
+ * The pets' list ({@link PetListPresenter}): the filters, the page and the view (the section's state), the page's pets
+ * as cards or as a grid, and each filter's counts under the other filters.
  */
 public class PetListScope extends Scope {
 

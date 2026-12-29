@@ -4,11 +4,11 @@ import java.util.Locale;
 import java.util.regex.Pattern;
 
 /**
- * The Brazilian documents and contacts as the pet shop takes them, one rule for the screens, the actions and the
- * seed: a CPF, a CNPJ (numeric or, since July 2026, alphanumeric: IN RFB 2.229/2024), an EAN-13, a phone, a CEP and
- * an e-mail. Each has its reading of a text ({@code cnpjOf(...)}: what an action takes, the punctuation off), what a
- * field keeps of the keystrokes ({@code cnpj(...)}: the same, cut to the length) and its check ({@code validCnpj});
- * the check digits are computed once ({@code cnpjCheckDigits(...)}), and the seed draws by them.
+ * The Brazilian documents and contacts as the pet shop takes them, one rule for the screens, the actions and the seed:
+ * a CPF, a CNPJ (numeric or, since July 2026, alphanumeric: IN RFB 2.229/2024), an EAN-13, a phone, a CEP and an
+ * e-mail. Each has its reading of a text ({@code cnpjOf(...)}: what an action takes, the punctuation off), what a field
+ * keeps of the keystrokes ({@code cnpj(...)}: the same, cut to the length) and its check ({@code validCnpj}); the check
+ * digits are computed once ({@code cnpjCheckDigits(...)}), and the seed draws by them.
  */
 public final class BrDocuments {
 
@@ -29,7 +29,6 @@ public final class BrDocuments {
 
     private static final Pattern EAN13 = Pattern.compile("\\d{13}");
 
-
     private static final int[] CNPJ_WEIGHTS = { 6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2 };
 
     private BrDocuments() {
@@ -37,8 +36,9 @@ public final class BrDocuments {
 
     /** The digits of a text; empty for none. */
     public static String digits(String text) {
-        return text == null ? "" : NOT_DIGIT.matcher(text)
-                .replaceAll("");
+        return text == null ? ""
+                : NOT_DIGIT.matcher(text)
+                        .replaceAll("");
     }
 
     // :: CPF

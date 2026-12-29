@@ -30,7 +30,6 @@ public final class SupplierQuery implements ApiAction<SupplierQuery.Outcome> {
     /** The most rows a page has. */
     public static final int MAX_SIZE = 100;
 
-
     /** How it goes over REST. */
     public static final Contract CONTRACT = new Contract();
 
@@ -97,7 +96,7 @@ public final class SupplierQuery implements ApiAction<SupplierQuery.Outcome> {
     /**
      * What it answers.
      *
-     * @param page the page of suppliers
+     * @param page   the page of suppliers
      * @param timing how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(SupplierPage page, ApiTiming timing) {
@@ -106,8 +105,8 @@ public final class SupplierQuery implements ApiAction<SupplierQuery.Outcome> {
     /**
      * A page of suppliers
      *
-     * @param items the suppliers of the page
-     * @param page the page, from 0
+     * @param items      the suppliers of the page
+     * @param page       the page, from 0
      * @param totalPages how many pages there are
      * @param totalItems how many suppliers there are
      */
@@ -127,13 +126,14 @@ public final class SupplierQuery implements ApiAction<SupplierQuery.Outcome> {
 
         private final ActionParam<String> search = query("q", ParamType.STRING,
                 "The words to find, each in the name, the CNPJ or a contact, accents aside");
-        private final ActionParam<List<SortTerm<SupplierSort>>> sort = sortList("sort", SupplierSort.values(), 4, "The order; by name when none");
+        private final ActionParam<List<SortTerm<SupplierSort>>> sort = sortList("sort", SupplierSort.values(), 4,
+                "The order; by name when none");
         private final ActionParam<Integer> page = query("page", ParamType.INT,
                 "The page, from 0; past the last, the last; 0 when absent").atLeast(0);
         private final ActionParam<Integer> size = query("size", ParamType.INT,
                 "How many rows a page has, 1 to 100; 25 when absent")
-                .atLeast(1)
-                .atMost(MAX_SIZE);
+                        .atLeast(1)
+                        .atMost(MAX_SIZE);
 
         private Contract() {
             super(HttpMethod.GET, "/suppliers", "supplier",

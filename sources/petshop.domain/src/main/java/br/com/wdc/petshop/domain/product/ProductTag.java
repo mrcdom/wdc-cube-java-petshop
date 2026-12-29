@@ -1,7 +1,5 @@
 package br.com.wdc.petshop.domain.product;
 
-
-
 /** A tag of a product: a child of the product, written with it. */
 public class ProductTag {
 

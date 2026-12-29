@@ -21,8 +21,8 @@ import br.com.wdc.petshop.i18n.Messages;
 /**
  * The sales' CSV, as a spreadsheet in Portuguese reads it: a semicolon between the fields, the header in the user's
  * language, one line per sale with its raw values (the moment as {@code YYYY-MM-DD HH:MM}, the total in reais with a
- * decimal comma), a BOM for the UTF-8 and {@code \r\n} between the lines; written by FastCSV, which quotes a field
- * that needs it.
+ * decimal comma), a BOM for the UTF-8 and {@code \r\n} between the lines; written by FastCSV, which quotes a field that
+ * needs it.
  */
 public final class SalesCsv {
 
@@ -50,8 +50,10 @@ public final class SalesCsv {
                     .max()
                     .orElse(1);
             lines.add(List.of(String.valueOf(sale.id()), sale.at()
-                    .replace('T', ' '), inert(sale.unitName()), inert(sale.sellerName()), inert(sale
-                            .customerName()), String.valueOf(sale
+                    .replace('T', ' '), inert(sale.unitName()), inert(sale.sellerName()),
+                    inert(sale
+                            .customerName()),
+                    String.valueOf(sale
                             .itemCount()),
                     methodsOf(sale.methods(), installments, language), statusOf(sale.status()).in(language), money(sale
                             .total())));

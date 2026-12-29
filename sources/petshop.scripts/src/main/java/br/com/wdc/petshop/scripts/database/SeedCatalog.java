@@ -114,7 +114,8 @@ final class SeedCatalog {
         }
         var parent = json.get("parentId");
         return new Category(json.get("id")
-                .getAsLong(), parent == null || parent.isJsonNull() ? null : parent.getAsLong(), Text.of(json
+                .getAsLong(), parent == null || parent.isJsonNull() ? null : parent.getAsLong(),
+                Text.of(json
                         .getAsJsonObject("name")),
                 texts(json.getAsJsonArray("attributes")), List.copyOf(relations), leaf);
     }
@@ -383,8 +384,10 @@ final class SeedCatalog {
 
         var p = EN_PRODUCT;
         SeedLoad.rows(dsl, p, List.of(p.ID, p.SKU, p.EAN, p.NAME, p.NAME_PT, p.NAME_IT, p.LINE, p.LINE_PT, p.LINE_IT,
-                p.CATEGORY_ID, p.PRICE, p.COST, p.SUPPLIER_ID, p.ACTIVE), catalog.products(), row -> Arrays.asList(row
-                        .id(), row.sku(), row.ean(), row.name()
+                p.CATEGORY_ID, p.PRICE, p.COST, p.SUPPLIER_ID, p.ACTIVE), catalog.products(),
+                row -> Arrays.asList(row
+                        .id(), row.sku(), row.ean(),
+                        row.name()
                                 .en(),
                         row.name()
                                 .pt(),
@@ -410,7 +413,8 @@ final class SeedCatalog {
 
         var l = EN_STOCK_LEVEL;
         SeedLoad.rows(dsl, l, List.of(l.PRODUCT_ID, l.UNIT_ID, l.QUANTITY, l.MINIMUM, l.BATCH, l.EXPIRES), catalog
-                .stock(), row -> Arrays.asList(row.productId(), row.unitId(), row.quantity(), row.minimum(), row
+                .stock(),
+                row -> Arrays.asList(row.productId(), row.unitId(), row.quantity(), row.minimum(), row
                         .batch(), row.expires()));
         dsl.execute("""
                 UPDATE EN_PRODUCT p SET STOCK_TOTAL = s.QUANTITY, MINIMUM_TOTAL = s.MINIMUM

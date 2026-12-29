@@ -67,8 +67,10 @@ public class UsersSectionScope extends Scope {
         @Override
         public boolean equals(Object other) {
             return other instanceof UserItem that && Objects.equals(this.id, that.id) && Objects.equals(this.name,
-                    that.name) && Objects.equals(this.login, that.login) && Objects.equals(this.profile,
-                            that.profile) && Objects.equals(this.units, that.units);
+                    that.name) && Objects.equals(this.login, that.login)
+                    && Objects.equals(this.profile,
+                            that.profile)
+                    && Objects.equals(this.units, that.units);
         }
 
         @Override

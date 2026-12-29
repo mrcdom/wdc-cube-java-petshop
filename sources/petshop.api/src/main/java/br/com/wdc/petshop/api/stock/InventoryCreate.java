@@ -81,7 +81,7 @@ public final class InventoryCreate implements ApiAction<InventoryCreate.Outcome>
      * A product counted
      *
      * @param productId the product
-     * @param quantity how many were counted, 0 or more
+     * @param quantity  how many were counted, 0 or more
      */
     @Schema(description = "A product counted")
     @JsonRecord

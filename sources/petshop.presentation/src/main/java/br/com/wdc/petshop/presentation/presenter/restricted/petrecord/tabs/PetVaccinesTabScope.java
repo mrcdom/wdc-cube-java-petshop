@@ -119,7 +119,8 @@ public class PetVaccinesTabScope extends Scope {
         public VaccineLine() {
         }
 
-        public VaccineLine(String key, Long id, String name, String date, String batch, String next, VaccineStatus status) {
+        public VaccineLine(String key, Long id, String name, String date, String batch, String next,
+                VaccineStatus status) {
             this.key = key;
             this.id = id;
             this.name = name;

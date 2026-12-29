@@ -69,7 +69,7 @@ public final class PurchaseOrderCreate implements ApiAction<PurchaseOrderCreate.
     /**
      * What it answers.
      *
-     * @param order the order drafted
+     * @param order  the order drafted
      * @param timing how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(OrderRow order, ApiTiming timing) {
@@ -79,7 +79,7 @@ public final class PurchaseOrderCreate implements ApiAction<PurchaseOrderCreate.
      * What a new purchase order writes
      *
      * @param unitId the unit it is for: one of the user's
-     * @param items its items
+     * @param items  its items
      */
     @Schema(description = "What a new purchase order writes")
     @JsonRecord

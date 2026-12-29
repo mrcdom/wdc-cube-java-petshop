@@ -20,8 +20,8 @@ import br.com.wdc.petshop.domain.user.User;
  * {@code MOST_RECENT_FIRST}: by moment, descending. A delete needs a criterion.
  *
  * <p>
- * The aggregates are the reports' and the dashboard's reads: one statement each over the sales the criteria match
- * (its projection and order aside), without the row cap (one entry per group).
+ * The aggregates are the reports' and the dashboard's reads: one statement each over the sales the criteria match (its
+ * projection and order aside), without the row cap (one entry per group).
  * </p>
  */
 public interface SaleRepository extends Repository<Sale, SaleCriteria, Long>, AmbientRepository<SaleRepository> {
@@ -42,8 +42,8 @@ public interface SaleRepository extends Repository<Sale, SaleCriteria, Long>, Am
     }
 
     /**
-     * A sale's row (the list, the export): the fields, the names of the unit, the seller and the customer, the
-     * payments and the item count.
+     * A sale's row (the list, the export): the fields, the names of the unit, the seller and the customer, the payments
+     * and the item count.
      */
     default Sale rowProjection() {
         return newProjection()
@@ -81,15 +81,15 @@ public interface SaleRepository extends Repository<Sale, SaleCriteria, Long>, Am
     List<SalePaymentTotals> paymentTotals(SaleCriteria criteria);
 
     /**
-     * The product items per unit and product, by unit, then the product's first line in the unit. A product without
-     * its row still counts.
+     * The product items per unit and product, by unit, then the product's first line in the unit. A product without its
+     * row still counts.
      */
     List<SaleProductTotals> productTotals(SaleCriteria criteria);
 
     /**
      * The product items per top category of the product ({@code roots}: each category's top one,
-     * {@code CategoryRoots}); the most revenue first, then by category. The items of a product no longer there, or of
-     * a category {@code roots} does not have, are left out.
+     * {@code CategoryRoots}); the most revenue first, then by category. The items of a product no longer there, or of a
+     * category {@code roots} does not have, are left out.
      */
     List<SaleCategoryTotals> categoryTotals(SaleCriteria criteria, Map<Long, Long> roots);
 

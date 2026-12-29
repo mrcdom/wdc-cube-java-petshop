@@ -1,7 +1,5 @@
 package br.com.wdc.petshop.domain.category;
 
-
-
 /** A relation of a category with another: a child of the category, written with it. */
 public class CategoryRelation {
 

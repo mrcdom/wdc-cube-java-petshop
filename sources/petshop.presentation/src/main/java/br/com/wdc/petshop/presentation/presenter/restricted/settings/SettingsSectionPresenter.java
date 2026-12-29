@@ -14,8 +14,8 @@ import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 
 /**
- * A section of the settings: a child of {@link SettingsPresenter}, alive from its first visit on. It loads its data
- * off the turn when it comes on show and what it shows changed (the unit, by default).
+ * A section of the settings: a child of {@link SettingsPresenter}, alive from its first visit on. It loads its data off
+ * the turn when it comes on show and what it shows changed (the unit, by default).
  *
  * @param <S> its scope
  * @param <D> what its load brings

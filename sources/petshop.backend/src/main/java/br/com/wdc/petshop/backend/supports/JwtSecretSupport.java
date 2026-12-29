@@ -59,10 +59,10 @@ public final class JwtSecretSupport {
     }
 
     /**
-     * The secret {@code configDir}/{@value #FILE_NAME} holds; when there is no such file, a new one ({@link #newSecret})
-     * written there — on disk before it is used, readable by its owner only where the file system has POSIX
-     * permissions. The file appears at once, whole, and only if there was none: two starts at once keep the one written
-     * first.
+     * The secret {@code configDir}/{@value #FILE_NAME} holds; when there is no such file, a new one
+     * ({@link #newSecret}) written there — on disk before it is used, readable by its owner only where the file system
+     * has POSIX permissions. The file appears at once, whole, and only if there was none: two starts at once keep the
+     * one written first.
      *
      * @throws IllegalStateException when the name is taken by something that is not a file
      * @throws UncheckedIOException  when the file cannot be read or written
@@ -105,7 +105,10 @@ public final class JwtSecretSupport {
         }
     }
 
-    /** Leaves {@code path} readable and writable by its owner only; a file system without POSIX permissions keeps the folder's. */
+    /**
+     * Leaves {@code path} readable and writable by its owner only; a file system without POSIX permissions keeps the
+     * folder's.
+     */
     private static void ownerOnly(Path path) throws IOException {
         try {
             Files.setPosixFilePermissions(path, PosixFilePermissions.fromString("rw-------"));

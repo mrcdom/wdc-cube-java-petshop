@@ -14,8 +14,8 @@ import br.com.wdc.petshop.i18n.Message;
 
 /**
  * What the customer form draws ({@link CustomerFormPresenter}): the same in the new registration's dialog and in the
- * record's Data tab. Each field comes back as it is typed (a live form field, framework ADR 0126), which marks the form changed; the address and the referral are
- * components, drawn by their own views.
+ * record's Data tab. Each field comes back as it is typed (a live form field, framework ADR 0126), which marks the form
+ * changed; the address and the referral are components, drawn by their own views.
  */
 public class CustomerFormScope extends Scope {
 
@@ -57,7 +57,6 @@ public class CustomerFormScope extends Scope {
 
     /** Changed since it was shown or saved. */
     public final Prop<Boolean> dirty = prop(false);
-
 
     /** Why the last save was refused. */
     public final ErrorProp<Message> error = errorProp();

@@ -8,8 +8,8 @@ import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 
 /**
- * The section {@code services}: the category the price table shows, and the services themselves, the owner its
- * dialog tells of a change.
+ * The section {@code services}: the category the price table shows, and the services themselves, the owner its dialog
+ * tells of a change.
  */
 public class ServicesKeys extends RestrictedKeys {
 

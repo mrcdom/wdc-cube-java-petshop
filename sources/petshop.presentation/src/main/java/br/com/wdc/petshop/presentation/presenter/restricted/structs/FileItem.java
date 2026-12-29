@@ -34,7 +34,8 @@ public class FileItem {
     /** Equal by value (the file by identity: the same file is the same download). */
     @Override
     public boolean equals(Object other) {
-        return other instanceof FileItem that && Objects.equals(this.id, that.id) && Objects.equals(this.name, that.name)
+        return other instanceof FileItem that && Objects.equals(this.id, that.id)
+                && Objects.equals(this.name, that.name)
                 && Objects.equals(this.type, that.type) && this.file == that.file;
     }
 

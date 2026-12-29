@@ -42,12 +42,15 @@ public final class BreedQueryImpl implements ApiCall<BreedQuery, List<BreedRow>>
         return breeds.fetch(new BreedCriteria()
                 .withSpeciesId(speciesId)
                 .withProjection(breeds.newProjection()
-                        .withPetCount(PV.i32)), 0, MOST)
+                        .withPetCount(PV.i32)),
+                0, MOST)
                 .stream()
                 .sorted(Comparator.comparing((Breed each) -> each.name() == null ? "" : each.name(), collator)
                         .thenComparing(Breed::id))
-                .map(each -> new BreedRow(each.id(), each.species() == null ? "" : each.species()
-                        .id(), each.group() == null ? "" : each.group(), each.name() == null ? "" : each.name(), each
+                .map(each -> new BreedRow(each.id(), each.species() == null ? ""
+                        : each.species()
+                                .id(),
+                        each.group() == null ? "" : each.group(), each.name() == null ? "" : each.name(), each
                                 .size() == null ? null : Codes.as(PetStructs.AnimalSize.class, each.size()),
                         each.petCount() == null ? 0 : each.petCount()))
                 .toList();

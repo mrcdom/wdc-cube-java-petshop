@@ -17,8 +17,8 @@ import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerSituation;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
- * The counts of the customer list's panel under the list's filters: the total, each situation's today and each
- * unit's, every facet counted without its own filter.
+ * The counts of the customer list's panel under the list's filters: the total, each situation's today and each unit's,
+ * every facet counted without its own filter.
  */
 public final class CustomerFacetsGet implements ApiAction<CustomerFacetsGet.Outcome> {
 
@@ -85,9 +85,9 @@ public final class CustomerFacetsGet implements ApiAction<CustomerFacetsGet.Outc
     /**
      * The counts of the customer list's panel, each facet without its own filter
      *
-     * @param total the customers every filter selects
+     * @param total      the customers every filter selects
      * @param situations each situation's, today, in the situations' order
-     * @param units each unit's, every unit, by name
+     * @param units      each unit's, every unit, by name
      */
     @Schema(description = "The counts of the customer list's panel, each facet without its own filter")
     @JsonRecord
@@ -103,7 +103,7 @@ public final class CustomerFacetsGet implements ApiAction<CustomerFacetsGet.Outc
      * How many customers are in a situation
      *
      * @param situation the situation
-     * @param count how many customers
+     * @param count     how many customers
      */
     @Schema(description = "How many customers are in a situation")
     @JsonRecord
@@ -117,8 +117,8 @@ public final class CustomerFacetsGet implements ApiAction<CustomerFacetsGet.Outc
     /**
      * How many customers a unit has
      *
-     * @param id the unit's key
-     * @param name the unit's name
+     * @param id    the unit's key
+     * @param name  the unit's name
      * @param count how many customers
      */
     @Schema(description = "How many customers a unit has")

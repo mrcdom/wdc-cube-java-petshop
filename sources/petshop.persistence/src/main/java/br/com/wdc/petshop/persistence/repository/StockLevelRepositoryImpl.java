@@ -218,7 +218,8 @@ public class StockLevelRepositoryImpl extends AmbientRepositoryImpl implements S
         var queryLimit = RowCap.queryLimit(offset, limit);
         var projection = criteria != null && criteria.projection() != null ? criteria.projection() : newProjection();
         var counted = QUERY.withAmbient(ambient())
-                .fetchAndCount(projection, (t, ctx) -> new ApplyConditions(t, ctx).apply(criteria), (t, ctx) -> orderingOf(t, criteria, ctx), offset, queryLimit);
+                .fetchAndCount(projection, (t, ctx) -> new ApplyConditions(t, ctx).apply(criteria),
+                        (t, ctx) -> orderingOf(t, criteria, ctx), offset, queryLimit);
         RowCap.fetched(limit, counted.items());
         return counted;
     }
@@ -325,7 +326,8 @@ public class StockLevelRepositoryImpl extends AmbientRepositoryImpl implements S
                 .from(t)
                 .join(p)
                 .on(p.ID.eq(t.PRODUCT_ID))
-                .where(new ApplyConditions(t, queryContext()).apply(criteria), p.CATEGORY_ID.isNotNull(), p.COST.isNotNull())
+                .where(new ApplyConditions(t, queryContext()).apply(criteria), p.CATEGORY_ID.isNotNull(),
+                        p.COST.isNotNull())
                 .groupBy(p.CATEGORY_ID)
                 .orderBy(p.CATEGORY_ID.asc())
                 .fetch(row -> new StockCategoryValue(row.value1(), row.value2()

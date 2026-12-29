@@ -68,8 +68,10 @@ final class AuxPetRows {
         var weights = pet.weights() == null ? List.<PetWeight>of() : pet.weights();
         var photos = pet.photos() == null ? List.<PetPhoto>of() : pet.photos();
         return new PetRow(pet.id(), fieldOf(pet.customer(), Customer::id), text(fieldOf(pet.customer(),
-                Customer::name)), text(pet.name()), fieldOf(pet.species(), Species::id), text(fieldOf(pet.species(),
-                        Species::name)), fieldOf(pet.breed(), Breed::id), text(fieldOf(pet.breed(), Breed::name)),
+                Customer::name)), text(pet.name()), fieldOf(pet.species(), Species::id), text(
+                        fieldOf(pet.species(),
+                                Species::name)),
+                fieldOf(pet.breed(), Breed::id), text(fieldOf(pet.breed(), Breed::name)),
                 pet.size() == null ? PetStructs.AnimalSize.M : Codes.as(PetStructs.AnimalSize.class, pet.size()),
                 pet.sex() == null ? PetStructs.Sex.M : Codes.as(PetStructs.Sex.class, pet.sex()),
                 text(pet.coat()), fieldOf(pet.birth(), LocalDate::toString), Boolean.TRUE.equals(pet.neutered()),
@@ -82,7 +84,8 @@ final class AuxPetRows {
                         .map(photo -> AuxFileStorage.summaryOf(photo.file()))
                         .toList(),
                 fieldOf(pet.mainPhoto(), FileRecord::id), fieldOf(pet.father(), Pet::id), text(fieldOf(pet.father(),
-                        Pet::name)), fieldOf(pet.mother(), Pet::id), text(fieldOf(pet.mother(), Pet::name)));
+                        Pet::name)),
+                fieldOf(pet.mother(), Pet::id), text(fieldOf(pet.mother(), Pet::name)));
     }
 
     /** A field of {@code bean}; {@code null} when there is no bean. */

@@ -9,8 +9,8 @@ import br.com.wdc.petshop.domain.species.Species;
 import br.com.wdc.petshop.domain.unit.Unit;
 
 /**
- * Who a campaign goes to: a selection of the customers, each part narrowing it, none of them set reaching every one.
- * A campaign keeps it in its {@code audience*} fields ({@link #of}, {@link #applyTo}); the customers it reaches are a
+ * Who a campaign goes to: a selection of the customers, each part narrowing it, none of them set reaching every one. A
+ * campaign keeps it in its {@code audience*} fields ({@link #of}, {@link #applyTo}); the customers it reaches are a
  * criterion over them ({@link #customers}).
  *
  * @param speciesId of the customers with a pet of this species; {@code null}: of any
@@ -51,8 +51,7 @@ public record CampaignAudience(String speciesId, Long unitId, boolean marketing,
 
     /**
      * Whether a customer is in it, over the customer's own values: what {@link #customers} asks of the database, for
-     * the customers the database does not have yet (the seed's). The situation is asked only when the audience has
-     * one.
+     * the customers the database does not have yet (the seed's). The situation is asked only when the audience has one.
      */
     public boolean includes(long unitId, boolean marketing, List<String> petSpecies,
             Supplier<CustomerSituation> situation) {

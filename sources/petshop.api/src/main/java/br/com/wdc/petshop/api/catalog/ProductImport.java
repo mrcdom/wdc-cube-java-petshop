@@ -18,8 +18,8 @@ import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
- * Imports products from a spreadsheet (profile MANAGER): a line with a SKU changes that product, its empty
- * columns kept; one with none registers a product. A line's errors do not stop the others: they come in the result.
+ * Imports products from a spreadsheet (profile MANAGER): a line with a SKU changes that product, its empty columns
+ * kept; one with none registers a product. A line's errors do not stop the others: they come in the result.
  */
 public final class ProductImport
         implements ApiAction.Reporting<ProductImport.Outcome, ProductImport.ImportProgress> {
@@ -71,8 +71,7 @@ public final class ProductImport
     @Schema(description = "A spreadsheet of products")
     @JsonRecord
     public record ImportFile(
-            @Schema(description = "A header (sku;name;category;price;cost;supplier;ean;tags) and products")
-            String csv) {
+            @Schema(description = "A header (sku;name;category;price;cost;supplier;ean;tags) and products") String csv) {
 
         public static final JsonCodec<ImportFile> CODEC = ProductImportImportFileCodec.INSTANCE;
     }
@@ -82,7 +81,7 @@ public final class ProductImport
      *
      * @param created the products it registered
      * @param updated the products it changed
-     * @param errors the lines it did not take
+     * @param errors  the lines it did not take
      */
     @Schema(description = "What an import did")
     @JsonRecord
@@ -97,7 +96,7 @@ public final class ProductImport
     /**
      * A line the import did not take
      *
-     * @param line its number in the file, from 1
+     * @param line    its number in the file, from 1
      * @param message why, in the request's language
      */
     @Schema(description = "A line the import did not take")
@@ -112,7 +111,7 @@ public final class ProductImport
     /**
      * How far an import got: what it reports, line by line
      *
-     * @param rows the lines done
+     * @param rows  the lines done
      * @param total the lines there are
      */
     @Schema(description = "How far an import got: what it reports, line by line")

@@ -18,8 +18,8 @@ import br.com.wdc.petshop.domain.category.CategoryRelationKind;
 
 /**
  * The categories' tree, read whole (a few dozen; the repositories' cap guards it): each one's parent and name in the
- * request's language, its products (its own) and the relations. Shared on purpose: the stock's actions and the
- * reports' trees read the catalog by it.
+ * request's language, its products (its own) and the relations. Shared on purpose: the stock's actions and the reports'
+ * trees read the catalog by it.
  */
 public final class AuxCategoryTree {
 

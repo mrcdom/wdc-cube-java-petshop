@@ -10,7 +10,9 @@ import br.com.wdc.framework.cube.Scope;
 import br.com.wdc.petshop.api.cash.CashStructs.CashMovementKind;
 import br.com.wdc.petshop.i18n.Message;
 
-/** A withdrawal or a top-up of today's register ({@link CashWithdrawalPresenter}): the kind, the amount and the note. */
+/**
+ * A withdrawal or a top-up of today's register ({@link CashWithdrawalPresenter}): the kind, the amount and the note.
+ */
 public class CashWithdrawalScope extends Scope {
 
     public static final String CLASS_ID = "6d8bddd2c849";

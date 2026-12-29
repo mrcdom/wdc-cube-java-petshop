@@ -20,8 +20,8 @@ import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
- * Saves the whole category model (profile MANAGER): the list replaces the one before; no cycle, and no category
- * with products left out.
+ * Saves the whole category model (profile MANAGER): the list replaces the one before; no cycle, and no category with
+ * products left out.
  */
 public final class CategoryUpdate implements ApiAction<CategoryUpdate.Outcome> {
 
@@ -59,7 +59,7 @@ public final class CategoryUpdate implements ApiAction<CategoryUpdate.Outcome> {
      * What it answers.
      *
      * @param categories the categories as they now stand
-     * @param timing how long the server took to carry it out, and the call as a whole
+     * @param timing     how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(List<CategoryRow> categories, ApiTiming timing) {
     }

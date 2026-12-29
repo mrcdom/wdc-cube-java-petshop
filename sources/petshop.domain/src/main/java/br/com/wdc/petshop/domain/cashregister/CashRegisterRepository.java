@@ -10,10 +10,10 @@ import br.com.wdc.petshop.domain.AmbientRepository;
 import br.com.wdc.petshop.domain.unit.Unit;
 
 /**
- * The cash registers. The movements are owned, their note translated: an insert writes them; an update compares them
- * by position when projected and changed (a new one writes the note to the default column too; a changed one only to
- * the language's). By key; {@code MOST_RECENT_FIRST}: by day, descending. A delete needs a criterion, and keeps a
- * register with sales; the movements go along.
+ * The cash registers. The movements are owned, their note translated: an insert writes them; an update compares them by
+ * position when projected and changed (a new one writes the note to the default column too; a changed one only to the
+ * language's). By key; {@code MOST_RECENT_FIRST}: by day, descending. A delete needs a criterion, and keeps a register
+ * with sales; the movements go along.
  */
 public interface CashRegisterRepository
         extends Repository<CashRegister, CashRegisterCriteria, Long>, AmbientRepository<CashRegisterRepository> {

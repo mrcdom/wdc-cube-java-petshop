@@ -42,7 +42,8 @@ final class OwnedChildren<R extends Record> {
      * Inserts {@code items} of {@code parentId}, in their order, in one batch: {@code row} gives each one's other
      * columns. Nothing for none.
      */
-    <T> void insert(DSLContext dsl, long parentId, List<T> items, BiFunction<T, Integer, java.util.Map<Field<?>, Object>> row) {
+    <T> void insert(DSLContext dsl, long parentId, List<T> items,
+            BiFunction<T, Integer, java.util.Map<Field<?>, Object>> row) {
         if (items == null || items.isEmpty()) {
             return;
         }
@@ -63,7 +64,8 @@ final class OwnedChildren<R extends Record> {
     }
 
     /** Replaces the list of {@code parentId} with {@code items}. */
-    <T> void replace(DSLContext dsl, long parentId, List<T> items, BiFunction<T, Integer, java.util.Map<Field<?>, Object>> row) {
+    <T> void replace(DSLContext dsl, long parentId, List<T> items,
+            BiFunction<T, Integer, java.util.Map<Field<?>, Object>> row) {
         dsl.deleteFrom(this.table)
                 .where(this.parent.eq(parentId))
                 .execute();

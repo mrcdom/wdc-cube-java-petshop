@@ -84,7 +84,8 @@ public class CustomerHistoryTabScope extends Scope {
         }
 
         public HistoryEvent(String key, String at, HistoryKind kind, String petName, List<String> serviceNames,
-                String professionalName, Integer itemCount, List<PaymentMethod> methods, VisitStatus visitStatus, SaleStatus saleStatus,
+                String professionalName, Integer itemCount, List<PaymentMethod> methods, VisitStatus visitStatus,
+                SaleStatus saleStatus,
                 Integer amount) {
             this.key = key;
             this.at = at;
@@ -104,9 +105,11 @@ public class CustomerHistoryTabScope extends Scope {
             return other instanceof HistoryEvent that && Objects.equals(this.key, that.key) && Objects.equals(this.at,
                     that.at) && Objects.equals(this.kind, that.kind) && Objects.equals(this.petName, that.petName)
                     && Objects.equals(this.serviceNames, that.serviceNames) && Objects.equals(this.professionalName,
-                            that.professionalName) && Objects.equals(this.itemCount, that.itemCount) && Objects
-                                    .equals(this.methods, that.methods) && Objects.equals(this.visitStatus, that.visitStatus) && Objects.equals(this.saleStatus,
-                    that.saleStatus)
+                            that.professionalName)
+                    && Objects.equals(this.itemCount, that.itemCount) && Objects
+                            .equals(this.methods, that.methods)
+                    && Objects.equals(this.visitStatus, that.visitStatus) && Objects.equals(this.saleStatus,
+                            that.saleStatus)
                     && Objects.equals(this.amount, that.amount);
         }
 

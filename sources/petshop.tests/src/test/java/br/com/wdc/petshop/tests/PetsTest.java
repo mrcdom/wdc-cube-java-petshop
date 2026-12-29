@@ -451,9 +451,11 @@ public class PetsTest {
                 .items()
                 .get(0);
         return this.app.actions()
-                .run(new br.com.wdc.petshop.api.pet.PetCreate().withFields(new br.com.wdc.petshop.api.pet.PetStructs.PetFields(
-                        customerId, name, row.speciesId(), null, AnimalSize.M, Sex.F, "", null, false, "", List.of(), List.of(),
-                        null, null, null)))
+                .run(new br.com.wdc.petshop.api.pet.PetCreate()
+                        .withFields(new br.com.wdc.petshop.api.pet.PetStructs.PetFields(
+                                customerId, name, row.speciesId(), null, AnimalSize.M, Sex.F, "", null, false, "",
+                                List.of(), List.of(),
+                                null, null, null)))
                 .pet()
                 .id();
     }

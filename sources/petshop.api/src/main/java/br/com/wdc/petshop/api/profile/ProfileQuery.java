@@ -44,7 +44,7 @@ public final class ProfileQuery implements ApiAction<ProfileQuery.Outcome> {
      * @param id       the user's key
      * @param login    what they sign in with
      * @param name     their name
-     * @param profile what the user does
+     * @param profile  what the user does
      * @param initials the initials of the avatar
      * @param hue      the hue of the avatar, 0 to 359
      * @param units    the units they work in, by key

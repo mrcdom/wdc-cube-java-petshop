@@ -44,8 +44,8 @@ import br.com.wdc.petshop.persistence.scheme.tables.EnVisitEvent;
 import br.com.wdc.petshop.persistence.scheme.tables.EnVisitService;
 
 /**
- * The visits over jOOQ: the notes translated; the services and the timeline owned child lists; by key, or by start
- * then professional; the reports' aggregates as one statement each.
+ * The visits over jOOQ: the notes translated; the services and the timeline owned child lists; by key, or by start then
+ * professional; the reports' aggregates as one statement each.
  */
 public class VisitRepositoryImpl extends AmbientRepositoryImpl implements VisitRepository {
 
@@ -140,7 +140,8 @@ public class VisitRepositoryImpl extends AmbientRepositoryImpl implements VisitR
 
     /** By key; {@code BY_START}: by start, then by professional. */
     public static List<SortField<?>> orderingOf(EnVisit t, Object criteria) {
-        if (criteria instanceof VisitCriteria visitCriteria && visitCriteria.orderBy() == VisitCriteria.OrderBy.BY_START) {
+        if (criteria instanceof VisitCriteria visitCriteria
+                && visitCriteria.orderBy() == VisitCriteria.OrderBy.BY_START) {
             return List.of(t.STARTS_AT.asc(), t.PROFESSIONAL_ID.asc(), t.ID.asc());
         }
         return List.of(t.ID.asc());
@@ -198,16 +199,20 @@ public class VisitRepositoryImpl extends AmbientRepositoryImpl implements VisitR
         }
         var inserted = dsl.insertInto(EN_VISIT)
                 .set(EN_VISIT.ID, visit.id())
-                .set(EN_VISIT.UNIT_ID, visit.unit() == null ? null : visit.unit()
-                        .id())
-                .set(EN_VISIT.PET_ID, visit.pet() == null ? null : visit.pet()
-                        .id())
-                .set(EN_VISIT.PROFESSIONAL_ID, visit.professional() == null ? null : visit.professional()
-                        .id())
+                .set(EN_VISIT.UNIT_ID, visit.unit() == null ? null
+                        : visit.unit()
+                                .id())
+                .set(EN_VISIT.PET_ID, visit.pet() == null ? null
+                        : visit.pet()
+                                .id())
+                .set(EN_VISIT.PROFESSIONAL_ID, visit.professional() == null ? null
+                        : visit.professional()
+                                .id())
                 .set(EN_VISIT.STARTS_AT, visit.start())
                 .set(EN_VISIT.ENDS_AT, visit.end())
-                .set(EN_VISIT.STATUS, visit.status() == null ? null : visit.status()
-                        .name())
+                .set(EN_VISIT.STATUS, visit.status() == null ? null
+                        : visit.status()
+                                .name())
                 .set(notesOf(EN_VISIT).write(visit.notes() == null ? "" : visit.notes(), true, ambient()))
                 .execute() > 0;
         if (inserted) {
@@ -295,16 +300,18 @@ public class VisitRepositoryImpl extends AmbientRepositoryImpl implements VisitR
     private static Map<Field<?>, Object> eventColumns(VisitEvent event) {
         var columns = new LinkedHashMap<Field<?>, Object>();
         columns.put(EN_VISIT_EVENT.HAPPENED_AT, event.at());
-        columns.put(EN_VISIT_EVENT.STATUS, event.status() == null ? null : event.status()
-                .name());
-        columns.put(EN_VISIT_EVENT.USER_ID, event.user() == null ? null : event.user()
-                .id());
+        columns.put(EN_VISIT_EVENT.STATUS, event.status() == null ? null
+                : event.status()
+                        .name());
+        columns.put(EN_VISIT_EVENT.USER_ID, event.user() == null ? null
+                : event.user()
+                        .id());
         return columns;
     }
 
     /**
-     * Writes the timeline by position: a changed event is updated (its note in the ambient's language, when it changed),
-     * a new one inserted, a missing one deleted. Answers whether anything was written.
+     * Writes the timeline by position: a changed event is updated (its note in the ambient's language, when it
+     * changed), a new one inserted, a missing one deleted. Answers whether anything was written.
      */
     private boolean writeEvents(DSLContext dsl, long visitId, List<VisitEvent> events, List<VisitEvent> before) {
         var now = events == null ? List.<VisitEvent>of() : events;
@@ -323,8 +330,10 @@ public class VisitRepositoryImpl extends AmbientRepositoryImpl implements VisitR
     }
 
     private static List<Object> eventValue(VisitEvent event) {
-        return Arrays.asList(event.at(), event.status(), event.user() == null ? null : event.user()
-                .id(), event.note());
+        return Arrays.asList(event.at(), event.status(), event.user() == null ? null
+                : event.user()
+                        .id(),
+                event.note());
     }
 
     private static Map<Field<?>, Object> serviceRow(VisitService service, Integer position) {
@@ -333,25 +342,29 @@ public class VisitRepositoryImpl extends AmbientRepositoryImpl implements VisitR
     }
 
     private static Long unitIdOf(Visit visit) {
-        return visit.unit() == null ? null : visit.unit()
-                .id();
+        return visit.unit() == null ? null
+                : visit.unit()
+                        .id();
     }
 
     private static Long petIdOf(Visit visit) {
-        return visit.pet() == null ? null : visit.pet()
-                .id();
+        return visit.pet() == null ? null
+                : visit.pet()
+                        .id();
     }
 
     private static Long professionalIdOf(Visit visit) {
-        return visit.professional() == null ? null : visit.professional()
-                .id();
+        return visit.professional() == null ? null
+                : visit.professional()
+                        .id();
     }
 
     private static List<Long> serviceIdsOf(Visit visit) {
-        return visit.services() == null ? null : visit.services()
-                .stream()
-                .map(s -> idOf(s.service()))
-                .toList();
+        return visit.services() == null ? null
+                : visit.services()
+                        .stream()
+                        .map(s -> idOf(s.service()))
+                        .toList();
     }
 
     // :: The reports' aggregates

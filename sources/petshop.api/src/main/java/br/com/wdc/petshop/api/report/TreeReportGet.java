@@ -70,7 +70,7 @@ public final class TreeReportGet implements ApiAction<TreeReportGet.Outcome> {
     /**
      * What it answers.
      *
-     * @param tree the tree
+     * @param tree   the tree
      * @param timing how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(ReportNode tree, ApiTiming timing) {

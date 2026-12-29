@@ -167,7 +167,8 @@ public class CampaignRepositoryImpl extends AmbientRepositoryImpl implements Cam
         var queryLimit = RowCap.queryLimit(offset, limit);
         var projection = criteria != null && criteria.projection() != null ? criteria.projection() : newProjection();
         var counted = QUERY.withAmbient(ambient())
-                .fetchAndCount(projection, (t, _) -> new ApplyConditions(t).apply(criteria), (t, _) -> orderingOf(t, criteria), offset, queryLimit);
+                .fetchAndCount(projection, (t, _) -> new ApplyConditions(t).apply(criteria),
+                        (t, _) -> orderingOf(t, criteria), offset, queryLimit);
         RowCap.fetched(limit, counted.items());
         return counted;
     }
@@ -187,8 +188,9 @@ public class CampaignRepositoryImpl extends AmbientRepositoryImpl implements Cam
                 .set(EN_CAMPAIGN.AUDIENCE_UNIT_ID, audienceUnitIdOf(campaign))
                 .set(EN_CAMPAIGN.AUDIENCE_MARKETING, Boolean.TRUE.equals(campaign.audienceMarketing()))
                 .set(EN_CAMPAIGN.AUDIENCE_SITUATION, audienceSituationOf(campaign))
-                .set(EN_CAMPAIGN.STATUS, campaign.status() == null ? null : campaign.status()
-                        .name())
+                .set(EN_CAMPAIGN.STATUS, campaign.status() == null ? null
+                        : campaign.status()
+                                .name())
                 .execute() > 0;
         if (inserted) {
             OWNED_RECIPIENTS.insert(dsl, campaign.id(), campaign.recipients(), CampaignRepositoryImpl::recipientRow);
@@ -266,30 +268,35 @@ public class CampaignRepositoryImpl extends AmbientRepositoryImpl implements Cam
     }
 
     private static List<Long> recipientIdsOf(Campaign campaign) {
-        return campaign.recipients() == null ? null : campaign.recipients()
-                .stream()
-                .map(r -> idOf(r.customer()))
-                .toList();
+        return campaign.recipients() == null ? null
+                : campaign.recipients()
+                        .stream()
+                        .map(r -> idOf(r.customer()))
+                        .toList();
     }
 
     private static Long bannerIdOf(Campaign campaign) {
-        return campaign.banner() == null ? null : campaign.banner()
-                .id();
+        return campaign.banner() == null ? null
+                : campaign.banner()
+                        .id();
     }
 
     private static String audienceSpeciesIdOf(Campaign campaign) {
-        return campaign.audienceSpecies() == null ? null : campaign.audienceSpecies()
-                .id();
+        return campaign.audienceSpecies() == null ? null
+                : campaign.audienceSpecies()
+                        .id();
     }
 
     private static Long audienceUnitIdOf(Campaign campaign) {
-        return campaign.audienceUnit() == null ? null : campaign.audienceUnit()
-                .id();
+        return campaign.audienceUnit() == null ? null
+                : campaign.audienceUnit()
+                        .id();
     }
 
     private static String audienceSituationOf(Campaign campaign) {
-        return campaign.audienceSituation() == null ? null : campaign.audienceSituation()
-                .name();
+        return campaign.audienceSituation() == null ? null
+                : campaign.audienceSituation()
+                        .name();
     }
 
     static final class ApplyConditions {

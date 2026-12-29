@@ -1,6 +1,5 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.reports;
 
-
 import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.petshop.presentation.PetshopApplication;
@@ -10,9 +9,9 @@ import br.com.wdc.petshop.presentation.presenter.restricted.Section;
 import br.com.wdc.petshop.presentation.presenter.restricted.stock.StockPresenter;
 
 /**
- * The reports: a tab per report, children of this screen, one alive at a time. The tab and the period are this
- * screen's parameters; each tab's are its own, written while it is the one on show (a link opens the tab as it was).
- * Switching the tab makes no new place: the screen's state and its address.
+ * The reports: a tab per report, children of this screen, one alive at a time. The tab and the period are this screen's
+ * parameters; each tab's are its own, written while it is the one on show (a link opens the tab as it was). Switching
+ * the tab makes no new place: the screen's state and its address.
  */
 public class ReportsPresenter extends AbstractCubePresenter<PetshopApplication, ReportsScope> {
 

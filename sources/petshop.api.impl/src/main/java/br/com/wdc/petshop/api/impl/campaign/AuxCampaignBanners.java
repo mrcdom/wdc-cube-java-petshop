@@ -22,8 +22,8 @@ import br.com.wdc.petshop.domain.filerecord.FileRecordCriteria;
 
 /**
  * A campaign's banner: the file its key names, when there is one; else drawn (an 800 × 240 SVG), ported from the
- * TypeScript pet shop's {@code images/svg.ts}, by the campaign's key and its title: the same campaign, the same drawing.
- * The demonstration's campaigns name banners no file holds, as the TypeScript seed's, which drew them all.
+ * TypeScript pet shop's {@code images/svg.ts}, by the campaign's key and its title: the same campaign, the same
+ * drawing. The demonstration's campaigns name banners no file holds, as the TypeScript seed's, which drew them all.
  */
 // the drawing ported from svg.ts, its markup as written there: the attributes repeat as the SVG does
 @SuppressWarnings("java:S1192")
@@ -81,7 +81,8 @@ public final class AuxCampaignBanners {
                     .append("</text>");
         }
         var label = HtmlText.escaped(title == null ? "" : title);
-        var body = "<defs><linearGradient id=\"g" + campaignId + "\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\""
+        var body = "<defs><linearGradient id=\"g" + campaignId
+                + "\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\""
                 + " stop-color=\"" + hsl(hue, 70, 45) + "\"/><stop offset=\"1\" stop-color=\"" + hsl(hue + 40, 70, 60)
                 + "\"/></linearGradient></defs><rect width=\"800\" height=\"240\" fill=\"url(#g" + campaignId + ")\"/>"
                 + paw(660, 80, "2.2", "rgba(255,255,255,.25)") + paw(730, 170, "1.4", "rgba(255,255,255,.2)") + paw(590,

@@ -12,8 +12,8 @@ import br.com.wdc.petshop.i18n.Message;
 import br.com.wdc.petshop.presentation.presenter.restricted.cash.CashScope.MethodLine;
 
 /**
- * The closing of today's register ({@link CashClosingPresenter}), in steps: the count of the bills and coins, the
- * check against the expected, the discrepancy (acknowledged when there is one) and the confirmation.
+ * The closing of today's register ({@link CashClosingPresenter}), in steps: the count of the bills and coins, the check
+ * against the expected, the discrepancy (acknowledged when there is one) and the confirmation.
  */
 public class CashClosingScope extends Scope {
 

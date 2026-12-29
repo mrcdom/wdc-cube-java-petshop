@@ -13,8 +13,8 @@ import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
- * What more than one action of the subject {@code cash} uses: who operates a register,
-         its errors and a register's summary.
+ * What more than one action of the subject {@code cash} uses: who operates a register, its errors and a register's
+ * summary.
  */
 public final class CashStructs {
 
@@ -91,19 +91,19 @@ public final class CashStructs {
     /**
      * A unit's cash register of a day, with the day's totals
      *
-     * @param id the register's key
-     * @param unitId its unit
-     * @param unitName its unit's name
-     * @param date its day, YYYY-MM-DD
-     * @param opening the change it opened with, in cents
-     * @param movements its withdrawals and top-ups, in their order
-     * @param closing what was counted at the closing, in cents; null while open
+     * @param id         the register's key
+     * @param unitId     its unit
+     * @param unitName   its unit's name
+     * @param date       its day, YYYY-MM-DD
+     * @param opening    the change it opened with, in cents
+     * @param movements  its withdrawals and top-ups, in their order
+     * @param closing    what was counted at the closing, in cents; null while open
      * @param difference counted less expected, in cents; null while open
-     * @param saleCount the sales paid at it
-     * @param byMethod what each method brought in, in the methods' order
-     * @param cashSales what the sales brought in cash, in cents
-     * @param expected the cash the drawer should hold: the opening, plus the cash sales and the top-ups,
-             less the withdrawals
+     * @param saleCount  the sales paid at it
+     * @param byMethod   what each method brought in, in the methods' order
+     * @param cashSales  what the sales brought in cash, in cents
+     * @param expected   the cash the drawer should hold: the opening, plus the cash sales and the top-ups, less the
+     *                   withdrawals
      */
     @Schema(description = "A unit's cash register of a day, with the day's totals")
     @JsonRecord
@@ -127,10 +127,10 @@ public final class CashStructs {
     /**
      * A movement of a register's cash
      *
-     * @param kind taken out or put in
+     * @param kind   taken out or put in
      * @param amount in cents
-     * @param at when, YYYY-MM-DDTHH:MM
-     * @param note what it was for; empty for nothing said
+     * @param at     when, YYYY-MM-DDTHH:MM
+     * @param note   what it was for; empty for nothing said
      */
     @Schema(description = "A movement of a register's cash")
     @JsonRecord

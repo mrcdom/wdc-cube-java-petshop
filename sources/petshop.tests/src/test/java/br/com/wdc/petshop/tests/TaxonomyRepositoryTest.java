@@ -180,7 +180,8 @@ public class TaxonomyRepositoryTest {
                     .name());
             assertFalse("the same name again is no change", species(IT).update(new Species()
                     .withId("dog")
-                    .withName("Cagnolino"), new Species()
+                    .withName("Cagnolino"),
+                    new Species()
                             .withId("dog")
                             .withName("Cagnolino")));
         });

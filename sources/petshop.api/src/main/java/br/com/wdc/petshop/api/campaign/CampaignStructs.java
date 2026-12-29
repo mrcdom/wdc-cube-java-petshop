@@ -101,7 +101,7 @@ public final class CampaignStructs {
      * Who a campaign goes to: the customers each part narrows it to; none set, every customer
      *
      * @param speciesId of the customers with a pet of this species (SpeciesQuery); null: of any
-     * @param unitId of the customers of this unit; null: of any
+     * @param unitId    of the customers of this unit; null: of any
      * @param marketing only of the customers who opted in to the e-mails
      * @param situation of the customers in this situation on the day it is worked out; null: in any
      */
@@ -111,8 +111,7 @@ public final class CampaignStructs {
             @Schema(description = "Of the customers with a pet of this species (SpeciesQuery); null: of any") String speciesId,
             @Schema(description = "Of the customers of this unit; null: of any") Long unitId,
             @Schema(description = "Only of the customers who opted in to the e-mails") Boolean marketing,
-            @Schema(description = "Of the customers in this situation on the day it is worked out; null: in any")
-                    CustomerSituation situation) {
+            @Schema(description = "Of the customers in this situation on the day it is worked out; null: in any") CustomerSituation situation) {
 
         /** Every customer. */
         public static final Audience EVERYONE = new Audience(null, null, false, null);
@@ -123,13 +122,14 @@ public final class CampaignStructs {
     /**
      * A campaign of the list
      *
-     * @param id the campaign's key
-     * @param title its title, in the request's language
-     * @param status where it is
-     * @param audience its audience
+     * @param id             the campaign's key
+     * @param title          its title, in the request's language
+     * @param status         where it is
+     * @param audience       its audience
      * @param recipientCount its recipients, fixed once scheduled; 0 for a draft
-     * @param bannerId its banner's key; null for none
-     * @param banner its banner's file; null for none, or when the key names no file (the demonstration's: drawn)
+     * @param bannerId       its banner's key; null for none
+     * @param banner         its banner's file; null for none, or when the key names no file (the demonstration's:
+     *                       drawn)
      */
     @Schema(description = "A campaign of the list")
     @JsonRecord
@@ -148,14 +148,15 @@ public final class CampaignStructs {
     /**
      * A campaign, with its content
      *
-     * @param id the campaign's key
-     * @param title its title, in the request's language
-     * @param html its e-mail, HTML, in the request's language
-     * @param status where it is
-     * @param audience its audience
+     * @param id             the campaign's key
+     * @param title          its title, in the request's language
+     * @param html           its e-mail, HTML, in the request's language
+     * @param status         where it is
+     * @param audience       its audience
      * @param recipientCount its recipients; 0 for a draft
-     * @param bannerId its banner's key; null for none
-     * @param banner its banner's file; null for none, or when the key names no file (the demonstration's: drawn)
+     * @param bannerId       its banner's key; null for none
+     * @param banner         its banner's file; null for none, or when the key names no file (the demonstration's:
+     *                       drawn)
      */
     @Schema(description = "A campaign, with its content")
     @JsonRecord
@@ -175,10 +176,10 @@ public final class CampaignStructs {
     /**
      * What a campaign's save writes: every field
      *
-     * @param title its title, 3 to 120 letters, in the request's language
-     * @param html its e-mail, HTML, up to 200,000 letters; sanitized
+     * @param title    its title, 3 to 120 letters, in the request's language
+     * @param html     its e-mail, HTML, up to 200,000 letters; sanitized
      * @param audience its audience; null: every customer
-     * @param status dRAFT, or SCHEDULED, which fixes its recipients; DRAFT when absent
+     * @param status   dRAFT, or SCHEDULED, which fixes its recipients; DRAFT when absent
      * @param bannerId its banner, a stored file, or the key the campaign has; null for none
      */
     @Schema(description = "What a campaign's save writes: every field")

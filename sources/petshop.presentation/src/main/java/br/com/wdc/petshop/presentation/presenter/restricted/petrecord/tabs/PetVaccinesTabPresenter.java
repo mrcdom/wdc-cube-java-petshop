@@ -257,7 +257,6 @@ public class PetVaccinesTabPresenter
         return day.isAfter(today.plusDays(SOON_DAYS)) ? VaccineStatus.UP_TO_DATE : VaccineStatus.DUE_SOON;
     }
 
-
     private static String trimmed(String text) {
         return text == null ? "" : text.trim();
     }

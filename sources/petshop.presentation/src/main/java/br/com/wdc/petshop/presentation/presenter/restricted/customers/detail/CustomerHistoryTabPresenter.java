@@ -91,8 +91,7 @@ public class CustomerHistoryTabPresenter
     }
 
     /**
-     * The visits and the purchases in one list, the most recent first (a visit before a purchase of the same
-     * minute).
+     * The visits and the purchases in one list, the most recent first (a visit before a purchase of the same minute).
      */
     static List<HistoryEvent> eventsOf(CustomerHistory history) {
         var events = new ArrayList<HistoryEvent>();
@@ -101,8 +100,10 @@ public class CustomerHistoryTabPresenter
                     .serviceNames(), visit.professionalName(), 0, List.of(), visit.status(), null, visit.price()));
         }
         for (var sale : history.sales()) {
-            events.add(new HistoryEvent("v" + sale.id(), sale.at(), HistoryKind.SALE, "", List.of(), "", sale.itemCount(), sale
-                    .methods(), null, sale.status(), sale.total()));
+            events.add(new HistoryEvent("v" + sale.id(), sale.at(), HistoryKind.SALE, "", List.of(), "",
+                    sale.itemCount(), sale
+                            .methods(),
+                    null, sale.status(), sale.total()));
         }
         // stable: each list comes in its own order already
         events.sort(Comparator.comparing((HistoryEvent event) -> IsoTimes.moment(event.at))

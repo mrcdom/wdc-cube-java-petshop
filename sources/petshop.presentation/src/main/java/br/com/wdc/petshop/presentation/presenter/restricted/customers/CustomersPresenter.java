@@ -7,9 +7,9 @@ import br.com.wdc.petshop.presentation.presenter.restricted.Section;
 import br.com.wdc.petshop.presentation.presenter.restricted.customers.list.CustomerListKeys;
 
 /**
- * The section {@code customers}, which draws nothing: it asks the shell to enter, owns the list's state (read from
- * the address, published to it) and, alone on the path, goes on to the list. The list and the record are its
- * children: they find it in the keys ({@link CustomersKeys#concept}) and hand it the state they change.
+ * The section {@code customers}, which draws nothing: it asks the shell to enter, owns the list's state (read from the
+ * address, published to it) and, alone on the path, goes on to the list. The list and the record are its children: they
+ * find it in the keys ({@link CustomersKeys#concept}) and hand it the state they change.
  */
 public class CustomersPresenter extends AbstractCubePresenter<PetshopApplication, CustomersScope> {
 

@@ -2,8 +2,8 @@ package br.com.wdc.petshop.i18n;
 
 /**
  * The catalog key of an action's error: {@code apiError.<subject>.<name>}, the name in camelCase
- * ({@code catalog.EAN_TAKEN} → {@code apiError.catalog.eanTaken}). The presentation words a refusal by it, and an action
- * that answers an error as text (an import's line) too.
+ * ({@code catalog.EAN_TAKEN} → {@code apiError.catalog.eanTaken}). The presentation words a refusal by it, and an
+ * action that answers an error as text (an import's line) too.
  */
 public final class ApiErrorKeys {
 

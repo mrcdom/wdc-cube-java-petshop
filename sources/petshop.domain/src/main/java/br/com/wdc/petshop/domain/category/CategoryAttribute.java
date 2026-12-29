@@ -1,7 +1,5 @@
 package br.com.wdc.petshop.domain.category;
 
-
-
 /** An attribute of a category: a child of the category, written with it. */
 public class CategoryAttribute {
 

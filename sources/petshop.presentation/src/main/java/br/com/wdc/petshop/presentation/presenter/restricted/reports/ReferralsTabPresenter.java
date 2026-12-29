@@ -8,8 +8,8 @@ import br.com.wdc.petshop.presentation.presenter.restricted.reports.ReferralsRep
 import br.com.wdc.petshop.presentation.presenter.restricted.reports.ReferralsReportScope.TopReferrer;
 
 /**
- * The referrals' tab: the graph shows the networks the action picks ({@link ReferralsGet#SMALLEST} customers or more, the
- * largest first, up to {@link ReferralsGet#MOST}); the list, the {@link ReferralsGet#TOP} who referred the most.
+ * The referrals' tab: the graph shows the networks the action picks ({@link ReferralsGet#SMALLEST} customers or more,
+ * the largest first, up to {@link ReferralsGet#MOST}); the list, the {@link ReferralsGet#TOP} who referred the most.
  */
 class ReferralsTabPresenter extends ReportTabPresenter<ReferralsReportScope, ReferralGraph> {
 

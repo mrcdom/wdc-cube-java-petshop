@@ -48,7 +48,9 @@ import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
-/** The point of sale, its payment and receipt, and the cash register's day, on a test host over a server of their own. */
+/**
+ * The point of sale, its payment and receipt, and the cash register's day, on a test host over a server of their own.
+ */
 public class PosCashTest {
 
     private static TestServer server;
@@ -181,8 +183,9 @@ public class PosCashTest {
         var discount = (product.price() % 100 - 13 + 100) % 100;
         actions.run(new SaleUpdate()
                 .withSaleId(saleId)
-                .withChanges(new SaleChanges(null, List.of(new SaleItemInput(SaleItemKind.PRODUCT, product.id(), 1, discount,
-                        null)), null)));
+                .withChanges(
+                        new SaleChanges(null, List.of(new SaleItemInput(SaleItemKind.PRODUCT, product.id(), 1, discount,
+                                null)), null)));
         this.app.flip("pos?pv-sale=" + saleId);
         assertEquals(1, pos().lines.get()
                 .size());

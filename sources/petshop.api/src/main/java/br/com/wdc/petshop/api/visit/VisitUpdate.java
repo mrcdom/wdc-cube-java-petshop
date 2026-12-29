@@ -14,8 +14,8 @@ import br.com.wdc.petshop.api.visit.VisitStructs.VisitChanges;
 import br.com.wdc.petshop.api.visit.VisitStructs.VisitRow;
 
 /**
- * Reschedules a visit or saves its notes: only the fields given. A new start, professional or services are checked
- * as a booking's, and only a scheduled or confirmed visit moves; a new start goes into the timeline.
+ * Reschedules a visit or saves its notes: only the fields given. A new start, professional or services are checked as a
+ * booking's, and only a scheduled or confirmed visit moves; a new start goes into the timeline.
  */
 public final class VisitUpdate implements ApiAction<VisitUpdate.Outcome> {
 
@@ -61,7 +61,7 @@ public final class VisitUpdate implements ApiAction<VisitUpdate.Outcome> {
     /**
      * What it answers.
      *
-     * @param visit the visit as it now stands
+     * @param visit  the visit as it now stands
      * @param timing how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(VisitRow visit, ApiTiming timing) {

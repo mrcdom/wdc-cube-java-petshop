@@ -1,7 +1,5 @@
 package br.com.wdc.petshop.domain.customer;
 
-
-
 /** A phone of a customer: a child of the customer, written with them. */
 public class CustomerPhone {
 

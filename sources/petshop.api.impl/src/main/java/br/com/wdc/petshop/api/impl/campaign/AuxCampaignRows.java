@@ -55,15 +55,21 @@ final class AuxCampaignRows {
     }
 
     static CampaignSummary summaryOf(Campaign campaign, AuxCampaignBanners.Banner banner) {
-        return new CampaignSummary(campaign.id(), campaign.title(), Codes.as(CampaignStructs.CampaignStatus.class, campaign
-                .status()), audienceOf(CampaignAudience.of(campaign)), campaign.recipientCount() == null ? 0 : campaign.recipientCount(),
+        return new CampaignSummary(campaign.id(), campaign.title(),
+                Codes.as(CampaignStructs.CampaignStatus.class, campaign
+                        .status()),
+                audienceOf(CampaignAudience.of(campaign)),
+                campaign.recipientCount() == null ? 0 : campaign.recipientCount(),
                 banner.key(), banner.file());
     }
 
     /** The row of a campaign read with {@code projection(true)}. */
     static CampaignRow rowOf(Campaign campaign, AuxCampaignBanners.Banner banner) {
-        return new CampaignRow(campaign.id(), campaign.title(), campaign.html(), Codes.as(CampaignStructs.CampaignStatus.class, campaign
-                .status()), audienceOf(CampaignAudience.of(campaign)), campaign.recipientCount() == null ? 0 : campaign.recipientCount(),
+        return new CampaignRow(campaign.id(), campaign.title(), campaign.html(),
+                Codes.as(CampaignStructs.CampaignStatus.class, campaign
+                        .status()),
+                audienceOf(CampaignAudience.of(campaign)),
+                campaign.recipientCount() == null ? 0 : campaign.recipientCount(),
                 banner.key(), banner.file());
     }
 }

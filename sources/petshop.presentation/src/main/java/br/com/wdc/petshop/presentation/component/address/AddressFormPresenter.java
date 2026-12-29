@@ -222,8 +222,9 @@ public class AddressFormPresenter
     private FormChecks<Message> checksOf(AddressFormScope s) {
         return new FormChecks<Message>(s).atOnce(s.cep, _ -> this.cepUnknown ? Messages.componentsAddressCepNotFound()
                 : null)
-                .atOnce(s.cep, cep -> !cep.isEmpty() && !BrDocuments.validCep(cep) ? Messages.componentsAddressCepDigits()
-                        : null)
+                .atOnce(s.cep,
+                        cep -> !cep.isEmpty() && !BrDocuments.validCep(cep) ? Messages.componentsAddressCepDigits()
+                                : null)
                 .onSubmit(s.street, street -> !s.cep.get()
                         .isEmpty() && street.isBlank() ? Messages.componentsAddressStreetRequired() : null)
                 .onSubmit(s.number, number -> !s.street.get()

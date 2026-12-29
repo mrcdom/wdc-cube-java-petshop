@@ -12,8 +12,8 @@ import br.com.wdc.framework.domain.config.AppConfig;
 
 /**
  * Where the pet shop's server finds everything it uses: an explicit <b>work directory</b>, given by
- * {@code --workdir=<folder>} or the {@value #WORKDIR_ENV} variable. The folder must exist; there is no default
- * relative to the process, so the same binary behaves the same wherever it starts. Its subfolders are fixed:
+ * {@code --workdir=<folder>} or the {@value #WORKDIR_ENV} variable. The folder must exist; there is no default relative
+ * to the process, so the same binary behaves the same wherever it starts. Its subfolders are fixed:
  *
  * <ul>
  * <li>{@code config/}: {@code application.toml}, {@code application.local.toml} (local overrides, never committed),

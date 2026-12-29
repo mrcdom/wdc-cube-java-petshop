@@ -71,8 +71,10 @@ public class PetCard {
         return other instanceof PetCard that && Objects.equals(this.id, that.id) && Objects.equals(this.name, that.name)
                 && Objects.equals(this.speciesId, that.speciesId) && Objects.equals(this.speciesName, that.speciesName)
                 && Objects.equals(this.breedName, that.breedName) && Objects.equals(this.sex, that.sex) && Objects
-                        .equals(this.size, that.size) && Objects.equals(this.birth, that.birth) && Objects.equals(
-                                this.neutered, that.neutered) && Objects.equals(this.customerName, that.customerName)
+                        .equals(this.size, that.size)
+                && Objects.equals(this.birth, that.birth) && Objects.equals(
+                        this.neutered, that.neutered)
+                && Objects.equals(this.customerName, that.customerName)
                 && this.picture == that.picture;
     }
 

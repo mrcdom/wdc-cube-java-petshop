@@ -110,9 +110,12 @@ public class SaleDetailScope extends Scope {
         @Override
         public boolean equals(Object other) {
             return other instanceof ItemLine that && Objects.equals(this.kind, that.kind) && Objects.equals(
-                    this.refId, that.refId) && Objects.equals(this.name, that.name) && Objects.equals(this.quantity,
-                            that.quantity) && Objects.equals(this.price, that.price) && Objects.equals(
-                                    this.discount, that.discount) && Objects.equals(this.subtotal, that.subtotal);
+                    this.refId, that.refId) && Objects.equals(this.name, that.name)
+                    && Objects.equals(this.quantity,
+                            that.quantity)
+                    && Objects.equals(this.price, that.price) && Objects.equals(
+                            this.discount, that.discount)
+                    && Objects.equals(this.subtotal, that.subtotal);
         }
 
         @Override

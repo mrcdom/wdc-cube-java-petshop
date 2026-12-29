@@ -13,14 +13,14 @@ import br.com.wdc.petshop.domain.user.User;
 import br.com.wdc.petshop.persistence.PetshopRepositoryBootstrap;
 
 /**
- * The demonstration's data, the TypeScript pet shop's: the four units of the chain and its 24 staff members, each
- * unit with a manager, a receptionist, a cashier, a veterinarian and a groomer. Everyone signs in with the password
+ * The demonstration's data, the TypeScript pet shop's: the four units of the chain and its 24 staff members, each unit
+ * with a manager, a receptionist, a cashier, a veterinarian and a groomer. Everyone signs in with the password
  * {@value UserStructs#DEMO_PASSWORD}. Written through the repositories, over the connection it is given ({@link #run}).
  *
  * <p>
- * So far the units and the staff, the customers and their pets, the schedule, the catalog with its stock, the
- * purchase orders with the stock movements, the sales with the cash registers, and the campaigns. The seed stores no
- * file: the campaigns' banners are drawn from the campaign.
+ * So far the units and the staff, the customers and their pets, the schedule, the catalog with its stock, the purchase
+ * orders with the stock movements, the sales with the cash registers, and the campaigns. The seed stores no file: the
+ * campaigns' banners are drawn from the campaign.
  * </p>
  */
 public final class Seed {
@@ -121,7 +121,8 @@ public final class Seed {
             var catalog = SeedCatalog.load(dsl, generatedCatalog);
             var orders = SeedOrders.load(dsl, SeedOrders.generate(ctx, SeedSchedule.staff(), generatedCatalog));
             var generatedSales = SeedSales.generate(ctx, generatedSchedule.units(), SeedSchedule.staff(), generated
-                    .customers(), generatedCatalog.products(), generatedSchedule.services(), SeedCatalog.popularity(
+                    .customers(), generatedCatalog.products(), generatedSchedule.services(),
+                    SeedCatalog.popularity(
                             ctx, generatedCatalog.products()));
             var sales = SeedSales.load(dsl, generatedSales, generated.customers());
             var campaigns = SeedCampaigns.load(dsl, SeedCampaigns.generate(ctx, generated, generatedSchedule
@@ -131,12 +132,15 @@ public final class Seed {
                     .values(1, anchor, SeedContext.SEED_VERSION, (int) (System.currentTimeMillis() - started))
                     .execute();
             return new int[] { taxonomy[0], taxonomy[1], people[0], people[1], people[2], schedule[0], schedule[1],
-                    schedule[2], catalog[0], catalog[1], catalog[2], catalog[3], orders[0], orders[1], sales[0], sales[1], campaigns };
+                    schedule[2], catalog[0], catalog[1], catalog[2], catalog[3], orders[0], orders[1], sales[0],
+                    sales[1], campaigns };
         });
-        LOG.info("Seeded for {} in {} ms: {} units, {} users, {} species, {} breeds, {} customers, {} pets, {} vaccines, "
-                + "{} services, {} visits, {} medical notes, {} categories, {} suppliers, {} products, {} stock levels, "
-                + "{} purchase orders, {} stock movements, {} sales, {} cash registers, {} campaigns",
-                anchor, System.currentTimeMillis() - started, UNITS.size(), STAFF.size(), counts[0], counts[1], counts[2],
+        LOG.info(
+                "Seeded for {} in {} ms: {} units, {} users, {} species, {} breeds, {} customers, {} pets, {} vaccines, "
+                        + "{} services, {} visits, {} medical notes, {} categories, {} suppliers, {} products, {} stock levels, "
+                        + "{} purchase orders, {} stock movements, {} sales, {} cash registers, {} campaigns",
+                anchor, System.currentTimeMillis() - started, UNITS.size(), STAFF.size(), counts[0], counts[1],
+                counts[2],
                 counts[3], counts[4], counts[5], counts[6], counts[7], counts[8], counts[9], counts[10], counts[11],
                 counts[12], counts[13], counts[14], counts[15], counts[16]);
     }

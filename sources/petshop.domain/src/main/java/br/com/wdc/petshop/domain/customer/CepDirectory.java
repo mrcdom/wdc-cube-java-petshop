@@ -4,9 +4,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The chain's CEP directory (the TypeScript pet shop's {@code cep.ts}): each unit's city has a range of CEPs, and a
- * CEP in a range has a street and a district, drawn from the CEP itself, the same each time. A CEP outside the ranges
- * is unknown. The seed draws its customers' addresses from it; the CEP lookup answers with it.
+ * The chain's CEP directory (the TypeScript pet shop's {@code cep.ts}): each unit's city has a range of CEPs, and a CEP
+ * in a range has a street and a district, drawn from the CEP itself, the same each time. A CEP outside the ranges is
+ * unknown. The seed draws its customers' addresses from it; the CEP lookup answers with it.
  */
 public final class CepDirectory {
 
@@ -32,10 +32,17 @@ public final class CepDirectory {
 
     /** Each unit's districts. */
     public static final Map<Long, List<String>> DISTRICTS = Map.ofEntries(
-            Map.entry(1L, List.of("Vila Mariana", "Pinheiros", "Moema", "Perdizes", "Tatuapé", "Santana", "Butantã", "Ipiranga", "Lapa", "Saúde")),
-            Map.entry(2L, List.of("Cambuí", "Taquaral", "Barão Geraldo", "Castelo", "Guanabara", "Bonfim", "Botafogo", "Nova Campinas")),
-            Map.entry(3L, List.of("Batel", "Água Verde", "Bigorrilho", "Portão", "Juvevê", "Cabral", "Mercês", "Santa Felicidade", "Boa Vista")),
-            Map.entry(4L, List.of("Savassi", "Funcionários", "Lourdes", "Pampulha", "Buritis", "Sion", "Santo Antônio", "Floresta", "Gutierrez")));
+            Map.entry(1L,
+                    List.of("Vila Mariana", "Pinheiros", "Moema", "Perdizes", "Tatuapé", "Santana", "Butantã",
+                            "Ipiranga", "Lapa", "Saúde")),
+            Map.entry(2L,
+                    List.of("Cambuí", "Taquaral", "Barão Geraldo", "Castelo", "Guanabara", "Bonfim", "Botafogo",
+                            "Nova Campinas")),
+            Map.entry(3L,
+                    List.of("Batel", "Água Verde", "Bigorrilho", "Portão", "Juvevê", "Cabral", "Mercês",
+                            "Santa Felicidade", "Boa Vista")),
+            Map.entry(4L, List.of("Savassi", "Funcionários", "Lourdes", "Pampulha", "Buritis", "Sion", "Santo Antônio",
+                    "Floresta", "Gutierrez")));
 
     /** The streets. */
     public static final List<String> STREETS = List.of(

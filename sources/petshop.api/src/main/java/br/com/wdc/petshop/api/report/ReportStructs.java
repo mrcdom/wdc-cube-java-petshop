@@ -151,30 +151,26 @@ public final class ReportStructs {
         }
     }
 
-
     /**
      * A node of a report's tree: its value is its own, or its children's sum
      *
-     * @param id its id: root, c and a category's key, p and a product's, s and a service's...
-     * @param kind what it stands for
-     * @param name its name, in the request's language; the code for a service category and a size; empty for the root
-     * @param value in cents, or a count of pets
+     * @param id        its id: root, c and a category's key, p and a product's, s and a service's...
+     * @param kind      what it stands for
+     * @param name      its name, in the request's language; the code for a service category and a size; empty for the
+     *                  root
+     * @param value     in cents, or a count of pets
      * @param customers A top category's different customers (top-products); null otherwise
-     * @param children its children, the largest first; those of no value left out
+     * @param children  its children, the largest first; those of no value left out
      */
     @Schema(description = "A node of a report's tree: its value is its own, or its children's sum")
     @JsonRecord
     public record ReportNode(
-            @Schema(description = "Its id: root, c and a category's key, p and a product's, s and a service's...")
-                    String id,
-            @Schema(description = "What it stands for")
-                    ReportNodeKind kind,
-            @Schema(description = "Its name, in the request's language; the code for a service category and a size; empty for the root")
-                    String name,
+            @Schema(description = "Its id: root, c and a category's key, p and a product's, s and a service's...") String id,
+            @Schema(description = "What it stands for") ReportNodeKind kind,
+            @Schema(description = "Its name, in the request's language; the code for a service category and a size; empty for the root") String name,
             @Schema(description = "In cents, or a count of pets") Long value,
             @Schema(description = "A top category's different customers (top-products); null otherwise") Long customers,
-            @Schema(description = "Its children, the largest first; those of no value left out")
-                    List<ReportNode> children) {
+            @Schema(description = "Its children, the largest first; those of no value left out") List<ReportNode> children) {
 
         public static final JsonCodec<ReportNode> CODEC = ReportStructsReportNodeCodec.INSTANCE;
     }

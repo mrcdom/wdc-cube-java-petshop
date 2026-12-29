@@ -50,7 +50,7 @@ public final class ServiceQuery implements ApiAction<ServiceQuery.Outcome> {
      * What it answers.
      *
      * @param services the services
-     * @param timing how long the server took to carry it out, and the call as a whole
+     * @param timing   how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(List<ServiceRow> services, ApiTiming timing) {
     }
@@ -58,7 +58,8 @@ public final class ServiceQuery implements ApiAction<ServiceQuery.Outcome> {
     /** {@code GET /services}. */
     public static final class Contract extends ActionContract<ServiceQuery, List<ServiceRow>, Outcome> {
 
-        private final ActionParam<ServiceCategory> category = query("category", ServiceCategory.PARAM, "Only the category's");
+        private final ActionParam<ServiceCategory> category = query("category", ServiceCategory.PARAM,
+                "Only the category's");
 
         private Contract() {
             super(HttpMethod.GET, "/services", "service",

@@ -44,7 +44,7 @@ public final class UnitGet implements ApiAction<UnitGet.Outcome> {
     /**
      * What it answers.
      *
-     * @param unit the unit
+     * @param unit   the unit
      * @param timing how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(UnitDetail unit, ApiTiming timing) {

@@ -52,7 +52,7 @@ public final class ProductCreate implements ApiAction<ProductCreate.Outcome> {
      * What it answers.
      *
      * @param product the product registered
-     * @param timing how long the server took to carry it out, and the call as a whole
+     * @param timing  how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(ProductRow product, ApiTiming timing) {
     }

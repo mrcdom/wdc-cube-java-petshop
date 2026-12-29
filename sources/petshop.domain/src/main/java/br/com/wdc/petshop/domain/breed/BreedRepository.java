@@ -10,8 +10,8 @@ import br.com.wdc.petshop.domain.AnimalSize;
 import br.com.wdc.petshop.domain.species.Species;
 
 /**
- * The breeds. The group and the name are translated (read and written in the ambient's language). Without ordering,
- * by key. A delete names its breed by key.
+ * The breeds. The group and the name are translated (read and written in the ambient's language). Without ordering, by
+ * key. A delete names its breed by key.
  */
 public interface BreedRepository extends Repository<Breed, BreedCriteria, Long>, AmbientRepository<BreedRepository> {
 

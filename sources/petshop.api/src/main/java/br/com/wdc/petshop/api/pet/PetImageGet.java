@@ -11,8 +11,8 @@ import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.ParamType;
 
 /**
- * A pet's portrait, drawn for its species, coat and breed group (an SVG): the same pet and variant, the same
- * drawing (pet shop D36).
+ * A pet's portrait, drawn for its species, coat and breed group (an SVG): the same pet and variant, the same drawing
+ * (pet shop D36).
  */
 public final class PetImageGet implements ApiAction<PetImageGet.Outcome> {
 
@@ -58,7 +58,7 @@ public final class PetImageGet implements ApiAction<PetImageGet.Outcome> {
     /**
      * What it answers.
      *
-     * @param image the SVG
+     * @param image  the SVG
      * @param timing how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(byte[] image, ApiTiming timing) {

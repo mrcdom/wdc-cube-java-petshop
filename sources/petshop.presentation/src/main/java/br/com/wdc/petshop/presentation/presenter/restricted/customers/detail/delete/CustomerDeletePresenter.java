@@ -19,9 +19,9 @@ import br.com.wdc.petshop.presentation.presenter.restricted.customers.detail.Cus
 import br.com.wdc.petshop.presentation.presenter.restricted.customers.list.CustomerListKeys;
 
 /**
- * Confirms and deletes a customer, with their pets. The question names them from the record under the dialog, or,
- * on an address opened as it is, once the customer comes. A customer with visits or purchases does not go: the
- * refusal stays in the dialog.
+ * Confirms and deletes a customer, with their pets. The question names them from the record under the dialog, or, on an
+ * address opened as it is, once the customer comes. A customer with visits or purchases does not go: the refusal stays
+ * in the dialog.
  */
 public class CustomerDeletePresenter extends AbstractCubePresenter<PetshopApplication, CustomerDeleteScope> {
 
@@ -49,8 +49,9 @@ public class CustomerDeletePresenter extends AbstractCubePresenter<PetshopApplic
         if (!Objects.equals(id, this.customerId)) {
             this.customerId = id;
             this.scope.error.clear();
-            var known = keys.detail() == null ? null : keys.detail()
-                    .row();
+            var known = keys.detail() == null ? null
+                    : keys.detail()
+                            .row();
             if (known != null && Objects.equals(known.id(), id)) {
                 ask(known);
             } else if (id != null) {

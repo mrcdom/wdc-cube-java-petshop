@@ -89,10 +89,12 @@ public class ReportActionsTest {
         assertEquals(inEnglish.size(), inPortuguese.size());
         for (var i = 0; i < inEnglish.size(); i++) {
             assertEquals(inEnglish.get(i)
-                    .id(), inPortuguese.get(i)
+                    .id(),
+                    inPortuguese.get(i)
                             .id());
             assertNotEquals("the title translated", inEnglish.get(i)
-                    .title(), inPortuguese.get(i)
+                    .title(),
+                    inPortuguese.get(i)
                             .title());
         }
     }
@@ -176,7 +178,8 @@ public class ReportActionsTest {
         assertTrue(List.of("S", "M", "L", "XL")
                 .contains(size.name()));
         assertNull(services.customers());
-        assertFails(br.com.wdc.framework.api.Api.Error.INVALID_INPUT, () -> manager.run(new TreeReportGet().withName(null)));
+        assertFails(br.com.wdc.framework.api.Api.Error.INVALID_INPUT,
+                () -> manager.run(new TreeReportGet().withName(null)));
 
         var weeks = manager.run(new VisitWeeksGet().withUnitId(1L))
                 .weeks();
@@ -205,7 +208,8 @@ public class ReportActionsTest {
                 .stream()
                 .allMatch(link -> ids.contains(link.source()) && ids.contains(link.target())));
         assertEquals(graph.links()
-                .size(), graph.nodes()
+                .size(),
+                graph.nodes()
                         .stream()
                         .mapToLong(ReferralNode::referrals)
                         .sum());
@@ -265,11 +269,15 @@ public class ReportActionsTest {
                 .size());
         assertEquals(all.visits()
                 .total()
-                .longValue(), all.visits()
-                        .done() + all.visits()
-                                .inProgress() + all.visits()
-                                        .upcoming() + all.visits()
-                                                .cancelled());
+                .longValue(),
+                all.visits()
+                        .done()
+                        + all.visits()
+                                .inProgress()
+                        + all.visits()
+                                .upcoming()
+                        + all.visits()
+                                .cancelled());
         assertTrue(all.occupancy() >= 0 && all.occupancy() <= 1);
         assertTrue(all.goal()
                 .monthly() > 0);

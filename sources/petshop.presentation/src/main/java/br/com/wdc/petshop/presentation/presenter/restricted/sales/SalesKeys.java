@@ -12,8 +12,8 @@ import br.com.wdc.petshop.presentation.component.periodpicker.Period;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 
 /**
- * The section {@code sales}: the list of the unit's sales, its period, seller, method, page and order, and the
- * sales themselves, the owner the sale's dialog tells of a change.
+ * The section {@code sales}: the list of the unit's sales, its period, seller, method, page and order, and the sales
+ * themselves, the owner the sale's dialog tells of a change.
  */
 public class SalesKeys extends RestrictedKeys {
 
@@ -115,7 +115,10 @@ public class SalesKeys extends RestrictedKeys {
         return this;
     }
 
-    /** The terms of an order, a field once, at most {@link #MAX_SORT_TERMS}; the default order is empty (out of the address). */
+    /**
+     * The terms of an order, a field once, at most {@link #MAX_SORT_TERMS}; the default order is empty (out of the
+     * address).
+     */
     public static List<SortTerm<SaleSort>> sortOf(List<SortTerm<SaleSort>> terms) {
         var kept = sortOf(terms, MAX_SORT_TERMS);
         return kept.equals(DEFAULT_SORT) ? List.of() : kept;

@@ -44,7 +44,7 @@ public final class SaleReceiptGet implements ApiAction<SaleReceiptGet.Outcome> {
      * What it answers.
      *
      * @param receipt the HTML, in UTF-8
-     * @param timing how long the server took to carry it out, and the call as a whole
+     * @param timing  how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(byte[] receipt, ApiTiming timing) {
     }

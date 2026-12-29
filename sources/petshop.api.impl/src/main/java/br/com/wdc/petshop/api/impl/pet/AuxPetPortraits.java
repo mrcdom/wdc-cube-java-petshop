@@ -6,8 +6,8 @@ import java.util.Map;
 import br.com.wdc.petshop.api.impl.HtmlText;
 
 /**
- * A pet's drawn portrait (pet shop D36), ported from the TypeScript pet shop's {@code images/svg.ts}: a 240 × 240
- * SVG by species, coat color and breed group; the same pet and variant, the same drawing.
+ * A pet's drawn portrait (pet shop D36), ported from the TypeScript pet shop's {@code images/svg.ts}: a 240 × 240 SVG
+ * by species, coat color and breed group; the same pet and variant, the same drawing.
  */
 // the drawing ported from svg.ts, its markup as written there: the attributes repeat as the SVG does
 @SuppressWarnings("java:S1192")
@@ -18,15 +18,22 @@ final class AuxPetPortraits {
 
     /** The coats' colors, by the coat's name in English (its default text). */
     static final Map<String, String> COAT_COLORS = Map.ofEntries(Map.entry("Fawn", "#c98b4a"), Map.entry("Black",
-            "#2b2b2b"), Map.entry("White", "#f4f1ea"), Map.entry("Tricolor", "#8a5a33"), Map.entry("Brindle", "#7a5230"),
+            "#2b2b2b"), Map.entry("White", "#f4f1ea"), Map.entry("Tricolor", "#8a5a33"),
+            Map.entry("Brindle", "#7a5230"),
             Map.entry("Brown", "#6b4226"), Map.entry("Golden", "#d9a441"), Map.entry("Grey", "#8e9196"), Map.entry(
-                    "Beige", "#d8c3a0"), Map.entry("Black and white", "#3a3a3a"), Map.entry("Tabby", "#9a7a55"), Map
-                            .entry("Orange", "#e8892f"), Map.entry("Tuxedo", "#262626"), Map.entry("Tortoiseshell",
-                                    "#5a3b2a"), Map.entry("Colorpoint", "#e9dcc4"), Map.entry("Cream", "#efe0bf"), Map
-                                            .entry("Yellow", "#f2cf3a"), Map.entry("Green", "#5aa64b"), Map.entry("Blue",
-                                                    "#4f86c6"), Map.entry("Harlequin", "#c2563a"), Map.entry("Spotted",
-                                                            DEFAULT_COLOR), Map.entry("Red", "#cf3b33"), Map.entry(
-                                                                    "Silver", "#c8ccd2"));
+                    "Beige", "#d8c3a0"),
+            Map.entry("Black and white", "#3a3a3a"), Map.entry("Tabby", "#9a7a55"), Map
+                    .entry("Orange", "#e8892f"),
+            Map.entry("Tuxedo", "#262626"), Map.entry("Tortoiseshell",
+                    "#5a3b2a"),
+            Map.entry("Colorpoint", "#e9dcc4"), Map.entry("Cream", "#efe0bf"), Map
+                    .entry("Yellow", "#f2cf3a"),
+            Map.entry("Green", "#5aa64b"), Map.entry("Blue",
+                    "#4f86c6"),
+            Map.entry("Harlequin", "#c2563a"), Map.entry("Spotted",
+                    DEFAULT_COLOR),
+            Map.entry("Red", "#cf3b33"), Map.entry(
+                    "Silver", "#c8ccd2"));
 
     /** The breed groups that change the drawing, by their name in English. */
     static final String PARROTS = "Parrots";

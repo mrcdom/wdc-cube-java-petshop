@@ -44,7 +44,7 @@ public final class FileGet implements ApiAction<FileGet.Outcome> {
      * What it answers.
      *
      * @param content the bytes
-     * @param timing how long the server took to carry it out, and the call as a whole
+     * @param timing  how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(byte[] content, ApiTiming timing) {
     }

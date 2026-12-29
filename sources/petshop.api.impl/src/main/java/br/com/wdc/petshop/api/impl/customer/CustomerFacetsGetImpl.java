@@ -21,8 +21,8 @@ import br.com.wdc.petshop.domain.unit.UnitCriteria;
 import br.com.wdc.petshop.i18n.Collation;
 
 /**
- * The counts of the customer list's panel: the total under every filter; each situation's under the other filters;
- * each unit's, every unit by name, under the other filters.
+ * The counts of the customer list's panel: the total under every filter; each situation's under the other filters; each
+ * unit's, every unit by name, under the other filters.
  */
 public final class CustomerFacetsGetImpl implements ApiCall<CustomerFacetsGet, CustomerFacets> {
 

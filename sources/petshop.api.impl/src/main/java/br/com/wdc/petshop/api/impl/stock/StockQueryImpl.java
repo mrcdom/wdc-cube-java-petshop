@@ -28,8 +28,8 @@ import br.com.wdc.petshop.domain.stocklevel.StockNamedSums;
 import br.com.wdc.petshop.domain.stocklevel.StockSums;
 
 /**
- * A page of a unit's stock, for any member of the staff: the rows the filters pick, grouped and in the order asked,
- * all in the query; the sums of the rows listed and of the unit in one query, the groups' of the page in another.
+ * A page of a unit's stock, for any member of the staff: the rows the filters pick, grouped and in the order asked, all
+ * in the query; the sums of the rows listed and of the unit in one query, the groups' of the page in another.
  */
 public final class StockQueryImpl implements ApiCall<StockQuery, StockPage> {
 
@@ -86,8 +86,7 @@ public final class StockQueryImpl implements ApiCall<StockQuery, StockPage> {
     }
 
     /**
-     * The group's name first, then the order asked (the contract refused a term that does not read), by name when
-     * none.
+     * The group's name first, then the order asked (the contract refused a term that does not read), by name when none.
      */
     static List<SortTerm<Field>> orderOf(Field groupBy, List<SortTerm<StockSort>> sort) {
         var order = new ArrayList<SortTerm<Field>>();

@@ -1,7 +1,5 @@
 package br.com.wdc.petshop.domain.supplier;
 
-
-
 /** A contact of a supplier: a child of the supplier, written with it. */
 public class SupplierContact {
 

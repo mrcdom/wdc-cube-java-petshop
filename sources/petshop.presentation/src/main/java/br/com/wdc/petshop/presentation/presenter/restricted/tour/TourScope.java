@@ -7,8 +7,8 @@ import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
 
 /**
- * What the tour draws ({@link TourPresenter}): the page on show and how many there are. The view words each page by
- * its number ({@code tour.p<n>.title}, {@code tour.p<n>.a}, ...) and draws its icon and color.
+ * What the tour draws ({@link TourPresenter}): the page on show and how many there are. The view words each page by its
+ * number ({@code tour.p<n>.title}, {@code tour.p<n>.a}, ...) and draws its icon and color.
  */
 public class TourScope extends Scope {
 

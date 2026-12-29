@@ -39,8 +39,8 @@ public class SettingsUserScope extends Scope {
     public final Prop<List<UnitCheck>> units = prop(List.of());
 
     /**
-     * Counts the times the view is to clear the password it holds: a save that went through, another user. The
-     * password is never the scope's, which goes back to the client whole (framework ADR 0126): it goes with the save.
+     * Counts the times the view is to clear the password it holds: a save that went through, another user. The password
+     * is never the scope's, which goes back to the client whole (framework ADR 0126): it goes with the save.
      */
     public final Prop<Integer> passwordResets = prop(0);
 
@@ -52,7 +52,6 @@ public class SettingsUserScope extends Scope {
     public final Prop<Boolean> messageIsError = keptProp(false);
 
     public final Event onClose = event(1);
-
 
     public final EventOf<Profile> onProfile = eventOf(5, FormParam.asEnum("p.profile", Profile.class));
 

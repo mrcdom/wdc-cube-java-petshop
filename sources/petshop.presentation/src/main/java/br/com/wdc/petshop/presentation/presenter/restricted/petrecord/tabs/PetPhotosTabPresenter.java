@@ -123,7 +123,8 @@ public class PetPhotosTabPresenter extends ChildPresenter<PetshopApplication, Pe
                     .run(new PetUpdate()
                             .withPetId(row.id())
                             .withFields(new PetFields(row.customerId(), row.name(), row.speciesId(), row.breedId(), row
-                                    .size(), row.sex(), row.coat(), row.birth(), row.neutered(), row.allergies(), row
+                                    .size(), row.sex(), row.coat(), row.birth(), row.neutered(), row.allergies(),
+                                    row
                                             .weights(),
                                     photoIds, mainPhotoId, row.fatherId(), row.motherId())))
                     .pet());

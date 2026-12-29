@@ -52,7 +52,10 @@ import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
-/** The catalog's actions: the list with its filters, facets and suggestions, a product's registration, the import, and the categories. */
+/**
+ * The catalog's actions: the list with its filters, facets and suggestions, a product's registration, the import, and
+ * the categories.
+ */
 public class CatalogActionsTest {
 
     private static TestServer server;
@@ -166,8 +169,7 @@ public class CatalogActionsTest {
                 .page();
         assertTrue(alerts.items()
                 .stream()
-                .noneMatch(row -> row.stockStatus()
-                         == StockStatus.OK));
+                .noneMatch(row -> row.stockStatus() == StockStatus.OK));
 
         var tags = actions.run(new TagQuery())
                 .tags();
@@ -177,7 +179,8 @@ public class CatalogActionsTest {
             var before = tags.get(i - 1);
             var after = tags.get(i);
             assertTrue(before + " before " + after, before.count() > after.count() || before.count()
-                    .equals(after.count()) && before.tag()
+                    .equals(after.count())
+                    && before.tag()
                             .compareTo(after.tag()) < 0);
         }
         var tag = tags.get(0)
@@ -188,7 +191,8 @@ public class CatalogActionsTest {
                 .page();
         assertEquals(tags.get(0)
                 .count()
-                .intValue(), tagged.totalItems()
+                .intValue(),
+                tagged.totalItems()
                         .intValue());
         assertTrue(tagged.items()
                 .stream()
@@ -202,7 +206,8 @@ public class CatalogActionsTest {
         assertEquals(ofRoot.totalItems(), facets.total());
         assertEquals("the categories counted without their own filter", all.page()
                 .totalItems()
-                .intValue(), facets.categories()
+                .intValue(),
+                facets.categories()
                         .stream()
                         .mapToInt(CategoryCount::count)
                         .sum());
@@ -212,13 +217,17 @@ public class CatalogActionsTest {
                 .toList());
         var stock = facets.stock();
         assertEquals("ALERT is LOW and OUT_OF_STOCK", stock.get(1)
-                .count() + stock.get(2)
-                        .count(), stock.get(3)
-                                .count()
-                                .intValue());
+                .count()
+                + stock.get(2)
+                        .count(),
+                stock.get(3)
+                        .count()
+                        .intValue());
         assertEquals(facets.total()
-                .intValue(), stock.get(0)
-                        .count() + stock.get(3)
+                .intValue(),
+                stock.get(0)
+                        .count()
+                        + stock.get(3)
                                 .count());
         assertEquals(CatalogStructs.PRICE_BUCKETS.size(), facets.prices()
                 .size());
@@ -233,8 +242,7 @@ public class CatalogActionsTest {
         assertFalse(suggestions.isEmpty());
         assertTrue(suggestions.size() <= CatalogStructs.SUGGESTIONS_MAX);
         var first = suggestions.get(0);
-        if (first.kind()
-                 == SuggestionKind.NAME) {
+        if (first.kind() == SuggestionKind.NAME) {
             assertEquals("chosen, the list holds its count", first.count(), actions.run(new ProductQuery().withName(
                     first.value()))
                     .page()
@@ -351,7 +359,8 @@ public class CatalogActionsTest {
                 .toList());
         assertTrue(result.errors()
                 .get(0)
-                .message(), result.errors()
+                .message(),
+                result.errors()
                         .get(0)
                         .message()
                         .contains("PC-99999"));
@@ -463,8 +472,9 @@ public class CatalogActionsTest {
                 .filter(fields -> fields.id()
                         .equals(root.id()))
                 .findFirst()
-                .orElseThrow()), new CategoryFields(root.id(), newId, root.name(), root.attributes(), root
-                        .relations()));
+                .orElseThrow()), new CategoryFields(root.id(), newId, root.name(), root.attributes(),
+                        root
+                                .relations()));
         assertFails(CatalogStructs.Error.CYCLE, () -> manager.run(new CategoryUpdate().withModel(new CategoryModel(
                 cycled))));
         var orphan = new ArrayList<>(model);

@@ -10,7 +10,9 @@ import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.PetRecordK
 import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.PetRecordPresenter;
 import br.com.wdc.petshop.presentation.presenter.restricted.pets.list.PetListKeys;
 
-/** The pet record opened from the pets' list: a new pet's customer is chosen in it; it leads to the customer's record. */
+/**
+ * The pet record opened from the pets' list: a new pet's customer is chosen in it; it leads to the customer's record.
+ */
 public class PetDetailPresenter extends PetRecordPresenter {
 
     public PetDetailPresenter(PetshopApplication app) {

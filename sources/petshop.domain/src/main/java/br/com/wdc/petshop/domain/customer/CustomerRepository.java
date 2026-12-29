@@ -21,12 +21,14 @@ public interface CustomerRepository
 
     AtomicReference<CustomerRepository> BEAN = new AtomicReference<>();
 
-    /** How many each criteria picks, in their order, in one query: a filter panel's counts, the others' filters kept. */
+    /**
+     * How many each criteria picks, in their order, in one query: a filter panel's counts, the others' filters kept.
+     */
     List<Integer> countEach(List<CustomerCriteria> criteria);
 
     /**
-     * The referrals of the customers {@code criteria} picks (those referred by someone), by the customer's key: two keys
-     * each, for a network of every customer; not capped, as the other totals.
+     * The referrals of the customers {@code criteria} picks (those referred by someone), by the customer's key: two
+     * keys each, for a network of every customer; not capped, as the other totals.
      */
     List<CustomerReferral> referrals(CustomerCriteria criteria);
 

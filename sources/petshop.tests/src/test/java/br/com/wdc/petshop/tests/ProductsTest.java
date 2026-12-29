@@ -304,7 +304,8 @@ public class ProductsTest {
         assertNotNull(editor.deleteHint.get());
         assertTrue("the branch: the focus and its children", editor.graph.get().concepts.size() > 1);
         assertTrue(editor.graph.get().links.stream()
-                .allMatch(link -> link.kind == LinkKind.CONTAINS || link.kind == LinkKind.IS_A || link.kind == LinkKind.COMPATIBLE_WITH));
+                .allMatch(link -> link.kind == LinkKind.CONTAINS || link.kind == LinkKind.IS_A
+                        || link.kind == LinkKind.COMPATIBLE_WITH));
         assertTrue("never inside itself or its descendants", editor.parentOptions.get()
                 .stream()
                 .noneMatch(option -> root.id.equals(option.id)));

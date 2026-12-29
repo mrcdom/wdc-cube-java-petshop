@@ -75,7 +75,9 @@ public class ProductDetailScope extends Scope {
     /** Something changed since it came. */
     public final Prop<Boolean> dirty = prop(false);
 
-    /** What is wrong with the category and the supplier, which are chosen, not typed (a field's mark goes beside it). */
+    /**
+     * What is wrong with the category and the supplier, which are chosen, not typed (a field's mark goes beside it).
+     */
     public final Prop<Message> categoryError = prop();
 
     public final Prop<Message> supplierError = prop();
@@ -129,7 +131,8 @@ public class ProductDetailScope extends Scope {
 
         @Override
         public boolean equals(Object other) {
-            return other instanceof Choice that && Objects.equals(this.id, that.id) && Objects.equals(this.label, that.label);
+            return other instanceof Choice that && Objects.equals(this.id, that.id)
+                    && Objects.equals(this.label, that.label);
         }
 
         @Override
@@ -161,7 +164,8 @@ public class ProductDetailScope extends Scope {
         public Level() {
         }
 
-        public Level(Long unitId, String unitName, Integer quantity, Integer minimum, StockStatus status, String batch, String expires) {
+        public Level(Long unitId, String unitName, Integer quantity, Integer minimum, StockStatus status, String batch,
+                String expires) {
             this.unitId = unitId;
             this.unitName = unitName;
             this.quantity = quantity;
@@ -173,12 +177,16 @@ public class ProductDetailScope extends Scope {
 
         @Override
         public boolean equals(Object other) {
-            return other instanceof Level that && Objects.equals(this.unitId, that.unitId) && Objects.equals(this.unitName, that.unitName) && Objects.equals(this.quantity, that.quantity) && Objects.equals(this.minimum, that.minimum) && Objects.equals(this.status, that.status) && Objects.equals(this.batch, that.batch) && Objects.equals(this.expires, that.expires);
+            return other instanceof Level that && Objects.equals(this.unitId, that.unitId)
+                    && Objects.equals(this.unitName, that.unitName) && Objects.equals(this.quantity, that.quantity)
+                    && Objects.equals(this.minimum, that.minimum) && Objects.equals(this.status, that.status)
+                    && Objects.equals(this.batch, that.batch) && Objects.equals(this.expires, that.expires);
         }
 
         @Override
         public int hashCode() {
-            return Objects.hash(this.unitId, this.unitName, this.quantity, this.minimum, this.status, this.batch, this.expires);
+            return Objects.hash(this.unitId, this.unitName, this.quantity, this.minimum, this.status, this.batch,
+                    this.expires);
         }
     }
 }

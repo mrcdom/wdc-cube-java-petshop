@@ -332,10 +332,12 @@ public class VisitActionsTest {
         var row = desk.run(new VisitGet().withVisitId(id))
                 .visit();
         assertEquals(VisitStatus.IN_PROGRESS, row.status());
-        assertEquals(List.of(VisitStatus.SCHEDULED, VisitStatus.SCHEDULED, VisitStatus.CONFIRMED, VisitStatus.IN_PROGRESS), row.events()
-                .stream()
-                .map(VisitEventRow::status)
-                .toList());
+        assertEquals(
+                List.of(VisitStatus.SCHEDULED, VisitStatus.SCHEDULED, VisitStatus.CONFIRMED, VisitStatus.IN_PROGRESS),
+                row.events()
+                        .stream()
+                        .map(VisitEventRow::status)
+                        .toList());
         assertNotNull(row.customerName());
         assertFails(VisitStructs.Error.VISIT_NOT_FOUND, () -> desk.run(new VisitGet().withVisitId(999_999_999L)));
     }

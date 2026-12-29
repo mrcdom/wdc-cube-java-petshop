@@ -158,7 +158,9 @@ public final class CategoryUpdateImpl implements ApiCall<CategoryUpdate, List<Ca
         }
     }
 
-    /** A category among the others: its parent and its relations' targets are in the model, and no parent is its own. */
+    /**
+     * A category among the others: its parent and its relations' targets are in the model, and no parent is its own.
+     */
     private static void requireLinked(CategoryFields fields, Map<Long, CategoryFields> byId) {
         if (fields.parentId() != null && !byId.containsKey(fields.parentId())) {
             throw new ApiException(CatalogStructs.Error.PARENT_MISSING, Map.of("id", String.valueOf(fields

@@ -64,13 +64,15 @@ public class CustomerListScope extends Scope {
     public final EventOf<String> onSearch = eventOf(1, FormParam.asString("p.text"));
 
     /** Filters by a situation; empty for every one. */
-    public final EventOf<CustomerSituation> onSituation = eventOf(2, FormParam.asEnum("p.situation", CustomerSituation.class));
+    public final EventOf<CustomerSituation> onSituation = eventOf(2,
+            FormParam.asEnum("p.situation", CustomerSituation.class));
 
     /** Filters by a unit; none, or 0, for every unit. */
     public final EventOf<Long> onUnit = eventOf(3, FormParam.asLong("p.unitId"));
 
     /** Sorts by the terms, comma-separated ({@code balance:desc,name:asc}), from the first page. */
-    public final EventOf<List<SortTerm<CustomerSort>>> onSort = eventOf(4, FormParam.asSort("p.sort", CustomerSort.class));
+    public final EventOf<List<SortTerm<CustomerSort>>> onSort = eventOf(4,
+            FormParam.asSort("p.sort", CustomerSort.class));
 
     /** Goes to a page, from 1. */
     public final EventOf<Integer> onPage = eventOf(5, FormParam.asInt("p.page"));

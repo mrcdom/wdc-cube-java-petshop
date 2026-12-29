@@ -14,9 +14,9 @@ import br.com.wdc.petshop.domain.unit.Unit;
 
 /**
  * The stock levels: one per product in each unit (key: product and unit, both required by a write). Without ordering,
- * by product, then unit. An insert writes every column (quantity and minimum 0, batch empty when absent); an update
- * the projected fields that changed. Every write keeps the product's sums ({@code STOCK_TOTAL},
- * {@code MINIMUM_TOTAL}) in the same transaction. A delete needs a criterion.
+ * by product, then unit. An insert writes every column (quantity and minimum 0, batch empty when absent); an update the
+ * projected fields that changed. Every write keeps the product's sums ({@code STOCK_TOTAL}, {@code MINIMUM_TOTAL}) in
+ * the same transaction. A delete needs a criterion.
  */
 public interface StockLevelRepository
         extends Repository<StockLevel, StockLevelCriteria, StockLevelKey>, AmbientRepository<StockLevelRepository> {
@@ -26,14 +26,17 @@ public interface StockLevelRepository
     /** How many each criteria picks, in their order, in one query. */
     List<Integer> countEach(List<StockLevelCriteria> criteria);
 
-    /** The sums of the levels each criteria picks, in their order, in one query; the projection and the order ignored. */
+    /**
+     * The sums of the levels each criteria picks, in their order, in one query; the projection and the order ignored.
+     */
     List<StockSums> sumsEach(List<StockLevelCriteria> criteria);
 
     /**
      * The sums of the levels the criteria picks, by the name {@code field} reads ({@code CATEGORY_NAME} or
      * {@code SUPPLIER_NAME}; empty for none), only of the {@code names} asked: the groups of a page. In one query.
      */
-    List<StockNamedSums> sumsByName(StockLevelCriteria criteria, StockLevelCriteria.Field field, Collection<String> names);
+    List<StockNamedSums> sumsByName(StockLevelCriteria criteria, StockLevelCriteria.Field field,
+            Collection<String> names);
 
     @Override
     default StockLevel newProjection() {

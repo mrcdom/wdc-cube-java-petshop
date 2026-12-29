@@ -76,7 +76,7 @@ public final class BasketGet implements ApiAction<BasketGet.Outcome> {
     /**
      * What it answers.
      *
-     * @param graph the basket
+     * @param graph  the basket
      * @param timing how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(BasketGraph graph, ApiTiming timing) {
@@ -100,8 +100,8 @@ public final class BasketGet implements ApiAction<BasketGet.Outcome> {
     /**
      * A product of the basket
      *
-     * @param id the product
-     * @param name its name, in the request's language
+     * @param id     the product
+     * @param name   its name, in the request's language
      * @param center the product the others sell with
      */
     @Schema(description = "A product of the basket")

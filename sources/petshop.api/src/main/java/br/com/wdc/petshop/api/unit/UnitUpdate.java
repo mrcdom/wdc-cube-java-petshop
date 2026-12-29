@@ -65,7 +65,7 @@ public final class UnitUpdate implements ApiAction<UnitUpdate.Outcome> {
     /**
      * What it answers.
      *
-     * @param unit the unit as it now stands
+     * @param unit   the unit as it now stands
      * @param timing how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(UnitDetail unit, ApiTiming timing) {

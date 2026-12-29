@@ -41,10 +41,10 @@ import br.com.wdc.petshop.presentation.presenter.restricted.pos.PosScope.Shortcu
 import br.com.wdc.petshop.presentation.presenter.restricted.pos.payment.PosPaymentKeys;
 
 /**
- * The point of sale. The cart is a draft on the server, made with its first item; the address carries its number
- * alone, so a reload reopens the cart as it was. Each change sends the whole list of items (the price is the catalog's,
- * on the server), in the turn of the event, and shows the draft as it came back. The search finds products (with the
- * unit's stock) and counter services; the shortcuts are the counter services, one of each category first.
+ * The point of sale. The cart is a draft on the server, made with its first item; the address carries its number alone,
+ * so a reload reopens the cart as it was. Each change sends the whole list of items (the price is the catalog's, on the
+ * server), in the turn of the event, and shows the draft as it came back. The search finds products (with the unit's
+ * stock) and counter services; the shortcuts are the counter services, one of each category first.
  */
 public class PosPresenter extends AbstractCubePresenter<PetshopApplication, PosScope> {
 
@@ -60,7 +60,6 @@ public class PosPresenter extends AbstractCubePresenter<PetshopApplication, PosS
     /** The largest quantity of an item. */
     public static final int MAX_QUANTITY = 999;
 
-    
     /** The services' category sold elsewhere (boarding has its own flow). */
     static final ServiceCategory NOT_AT_THE_COUNTER = ServiceCategory.BOARDING;
 
@@ -220,10 +219,10 @@ public class PosPresenter extends AbstractCubePresenter<PetshopApplication, PosS
         this.scope.results.set(this.scope.results.get()
                 .stream()
                 .map(hit -> hit.kind == SaleItemKind.SERVICE ? this.services.stream()
-                                .filter(service -> Objects.equals(service.id(), hit.refId))
-                                .findFirst()
-                                .map(service -> serviceHitOf(service, size))
-                                .orElse(hit) : hit)
+                        .filter(service -> Objects.equals(service.id(), hit.refId))
+                        .findFirst()
+                        .map(service -> serviceHitOf(service, size))
+                        .orElse(hit) : hit)
                 .toList());
     }
 
@@ -299,8 +298,9 @@ public class PosPresenter extends AbstractCubePresenter<PetshopApplication, PosS
             items.set(index, new SaleItemInput(item.kind(), item.refId(), Math.min(item.quantity() + 1, MAX_QUANTITY),
                     item.discount(), null));
         } else {
-            items.add(new SaleItemInput(hit.kind, hit.refId, 1, 0, hit.kind == SaleItemKind.SERVICE ? this.scope.size.get()
-                    : null));
+            items.add(new SaleItemInput(hit.kind, hit.refId, 1, 0,
+                    hit.kind == SaleItemKind.SERVICE ? this.scope.size.get()
+                            : null));
         }
         save(items);
     }
@@ -417,7 +417,9 @@ public class PosPresenter extends AbstractCubePresenter<PetshopApplication, PosS
         }
     }
 
-    /** Saves the items; with no draft yet, opens it first (its number goes to the address, in place of the empty cart). */
+    /**
+     * Saves the items; with no draft yet, opens it first (its number goes to the address, in place of the empty cart).
+     */
     private void save(List<SaleItemInput> items) {
         change(() -> {
             var saleId = this.scope.sale.get();

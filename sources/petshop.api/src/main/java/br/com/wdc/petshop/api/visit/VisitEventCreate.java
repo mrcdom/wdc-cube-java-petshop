@@ -58,7 +58,7 @@ public final class VisitEventCreate implements ApiAction<VisitEventCreate.Outcom
     /**
      * What it answers.
      *
-     * @param visit the visit in its new status
+     * @param visit  the visit in its new status
      * @param timing how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(VisitRow visit, ApiTiming timing) {

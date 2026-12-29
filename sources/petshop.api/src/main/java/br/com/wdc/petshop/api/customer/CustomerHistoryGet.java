@@ -19,8 +19,8 @@ import br.com.wdc.petshop.api.visit.VisitStructs.VisitStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
- * The customer's history: up to 100 visits of their pets and 100 purchases, the most recent first (pet shop D32:
- * the tab's own records).
+ * The customer's history: up to 100 visits of their pets and 100 purchases, the most recent first (pet shop D32: the
+ * tab's own records).
  */
 public final class CustomerHistoryGet implements ApiAction<CustomerHistoryGet.Outcome> {
 
@@ -55,7 +55,7 @@ public final class CustomerHistoryGet implements ApiAction<CustomerHistoryGet.Ou
      * What it answers.
      *
      * @param history the visits and purchases
-     * @param timing how long the server took to carry it out, and the call as a whole
+     * @param timing  how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(CustomerHistory history, ApiTiming timing) {
     }
@@ -64,7 +64,7 @@ public final class CustomerHistoryGet implements ApiAction<CustomerHistoryGet.Ou
      * The customer's visits and purchases, the most recent first
      *
      * @param visits up to 100 visits of their pets
-     * @param sales up to 100 purchases
+     * @param sales  up to 100 purchases
      */
     @Schema(description = "The customer's visits and purchases, the most recent first")
     @JsonRecord
@@ -78,13 +78,13 @@ public final class CustomerHistoryGet implements ApiAction<CustomerHistoryGet.Ou
     /**
      * A visit of one of the customer's pets
      *
-     * @param id the visit's key
-     * @param start when it starts, YYYY-MM-DDTHH:MM
-     * @param petName the pet's name
-     * @param serviceNames its services' names, in the request's language
+     * @param id               the visit's key
+     * @param start            when it starts, YYYY-MM-DDTHH:MM
+     * @param petName          the pet's name
+     * @param serviceNames     its services' names, in the request's language
      * @param professionalName who serves it
-     * @param status where it is
-     * @param price its services' prices for the pet's size, in cents
+     * @param status           where it is
+     * @param price            its services' prices for the pet's size, in cents
      */
     @Schema(description = "A visit of one of the customer's pets")
     @JsonRecord
@@ -103,12 +103,12 @@ public final class CustomerHistoryGet implements ApiAction<CustomerHistoryGet.Ou
     /**
      * A purchase of the customer
      *
-     * @param id the sale's key
-     * @param at when it was made, YYYY-MM-DDTHH:MM
-     * @param status where it is
-     * @param total the total, in cents
+     * @param id        the sale's key
+     * @param at        when it was made, YYYY-MM-DDTHH:MM
+     * @param status    where it is
+     * @param total     the total, in cents
      * @param itemCount the sum of the items' quantities
-     * @param methods the payment methods used, each once
+     * @param methods   the payment methods used, each once
      */
     @Schema(description = "A purchase of the customer")
     @JsonRecord
@@ -118,8 +118,7 @@ public final class CustomerHistoryGet implements ApiAction<CustomerHistoryGet.Ou
             @Schema(description = "Where it is") SaleStatus status,
             @Schema(description = "The total, in cents") Integer total,
             @Schema(description = "The sum of the items' quantities") Integer itemCount,
-            @Schema(description = "The payment methods used, each once")
-                    List<PaymentMethod> methods) {
+            @Schema(description = "The payment methods used, each once") List<PaymentMethod> methods) {
 
         public static final JsonCodec<HistorySale> CODEC = CustomerHistoryGetHistorySaleCodec.INSTANCE;
     }

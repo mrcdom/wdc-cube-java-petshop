@@ -35,8 +35,8 @@ import br.com.wdc.petshop.presentation.presenter.restricted.sales.detail.SaleDet
 
 /**
  * The sales of the unit being worked in: the list on the server, its period, seller, method, page and order in the
- * address, a sale in a dialog over it, and the CSV export (the file built here, saved by the view). The sellers are
- * the staff of the unit who sell (managers, receptionists and cashiers), read once.
+ * address, a sale in a dialog over it, and the CSV export (the file built here, saved by the view). The sellers are the
+ * staff of the unit who sell (managers, receptionists and cashiers), read once.
  */
 public class SalesPresenter extends AbstractCubePresenter<PetshopApplication, SalesScope> {
 

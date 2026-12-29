@@ -19,9 +19,9 @@ import br.com.wdc.petshop.presentation.presenter.account.signin.SignInScope.Demo
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 
 /**
- * The sign-in: SCRAM through the application's session (framework ADR 0105), then the address the store's guard
- * refused ({@code next}), or the store's first screen. The credentials are right but that screen does not open: the
- * sign-in is undone, and the sign-in says so.
+ * The sign-in: SCRAM through the application's session (framework ADR 0105), then the address the store's guard refused
+ * ({@code next}), or the store's first screen. The credentials are right but that screen does not open: the sign-in is
+ * undone, and the sign-in says so.
  */
 public class SignInPresenter extends AbstractCubePresenter<PetshopApplication, SignInScope> {
 
@@ -36,8 +36,8 @@ public class SignInPresenter extends AbstractCubePresenter<PetshopApplication, S
             new DemoUser("elisa", Profile.CASHIER));
 
     /**
-     * Where to go once signed in: read from the address on every navigation (a reused presenter never keeps an
-     * earlier attempt's), and published back, so a reload keeps it.
+     * Where to go once signed in: read from the address on every navigation (a reused presenter never keeps an earlier
+     * attempt's), and published back, so a reload keeps it.
      */
     private String next;
 

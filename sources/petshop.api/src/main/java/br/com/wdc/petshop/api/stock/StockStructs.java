@@ -12,9 +12,8 @@ import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
- * What more than one action of the subject {@code stock} uses: who moves and counts the stock, its errors,
-         a level's and a
- * movement's rows.
+ * What more than one action of the subject {@code stock} uses: who moves and counts the stock, its errors, a level's
+ * and a movement's rows.
  */
 public final class StockStructs {
 
@@ -155,22 +154,22 @@ public final class StockStructs {
     /**
      * A product's stock at a unit, with the product's data
      *
-     * @param productId the product
-     * @param unitId the unit
-     * @param quantity how many there are
-     * @param minimum its minimum
-     * @param batch its batch; empty for none
-     * @param expires when it expires, YYYY-MM-DD; null for never
-     * @param sku the product's SKU
-     * @param productName its name, in the request's language
-     * @param categoryId its category
+     * @param productId    the product
+     * @param unitId       the unit
+     * @param quantity     how many there are
+     * @param minimum      its minimum
+     * @param batch        its batch; empty for none
+     * @param expires      when it expires, YYYY-MM-DD; null for never
+     * @param sku          the product's SKU
+     * @param productName  its name, in the request's language
+     * @param categoryId   its category
      * @param categoryName its category's name, in the request's language
-     * @param supplierId its supplier
+     * @param supplierId   its supplier
      * @param supplierName its supplier's name
-     * @param cost its cost, in cents
-     * @param price its price, in cents
-     * @param value the value tied up: quantity times cost, in cents
-     * @param status how it stands
+     * @param cost         its cost, in cents
+     * @param price        its price, in cents
+     * @param value        the value tied up: quantity times cost, in cents
+     * @param status       how it stands
      */
     @Schema(description = "A product's stock at a unit, with the product's data")
     @JsonRecord
@@ -199,11 +198,11 @@ public final class StockStructs {
      * A product's stock at a unit
      *
      * @param productId the product
-     * @param unitId the unit
-     * @param quantity how many there are
-     * @param minimum its minimum, under which it is low
-     * @param batch its batch; empty for none
-     * @param expires when it expires, YYYY-MM-DD; null for never
+     * @param unitId    the unit
+     * @param quantity  how many there are
+     * @param minimum   its minimum, under which it is low
+     * @param batch     its batch; empty for none
+     * @param expires   when it expires, YYYY-MM-DD; null for never
      */
     @Schema(description = "A product's stock at a unit")
     @JsonRecord
@@ -221,13 +220,13 @@ public final class StockStructs {
     /**
      * A movement of a product's stock at a unit
      *
-     * @param id the movement's key
+     * @param id        the movement's key
      * @param productId the product
-     * @param unitId the unit
-     * @param kind how it changed the stock
-     * @param quantity how many: negative leaves the stock
-     * @param at when, YYYY-MM-DDTHH:MM
-     * @param userId who moved it
+     * @param unitId    the unit
+     * @param kind      how it changed the stock
+     * @param quantity  how many: negative leaves the stock
+     * @param at        when, YYYY-MM-DDTHH:MM
+     * @param userId    who moved it
      */
     @Schema(description = "A movement of a product's stock at a unit")
     @JsonRecord

@@ -41,7 +41,8 @@ public class SortFieldsTest {
         var mapped = SortTerm.as(terms, criteria);
         assertEquals(Arrays.stream(fields)
                 .map(Enum::name)
-                .toList(), mapped.stream()
+                .toList(),
+                mapped.stream()
                         .map(term -> term.field()
                                 .name())
                         .toList());

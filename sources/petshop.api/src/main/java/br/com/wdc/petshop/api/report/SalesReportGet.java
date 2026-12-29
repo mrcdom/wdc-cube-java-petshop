@@ -74,8 +74,8 @@ public final class SalesReportGet implements ApiAction<SalesReportGet.Outcome> {
     /**
      * The paid sales: by unit and day, by payment method, by seller
      *
-     * @param units every unit of the user's
-     * @param days each day of the period, at every unit of the user's
+     * @param units   every unit of the user's
+     * @param days    each day of the period, at every unit of the user's
      * @param methods each method, at the unit asked (or every one)
      * @param sellers each seller, the largest first, at the unit asked (or every one)
      */
@@ -85,8 +85,7 @@ public final class SalesReportGet implements ApiAction<SalesReportGet.Outcome> {
             @Schema(description = "Every unit of the user's") List<UnitColumn> units,
             @Schema(description = "Each day of the period, at every unit of the user's") List<SalesDay> days,
             @Schema(description = "Each method, at the unit asked (or every one)") List<MethodTotal> methods,
-            @Schema(description = "Each seller, the largest first, at the unit asked (or every one)")
-                    List<SellerTotal> sellers) {
+            @Schema(description = "Each seller, the largest first, at the unit asked (or every one)") List<SellerTotal> sellers) {
 
         public static final JsonCodec<SalesReport> CODEC = SalesReportGetSalesReportCodec.INSTANCE;
     }
@@ -94,7 +93,7 @@ public final class SalesReportGet implements ApiAction<SalesReportGet.Outcome> {
     /**
      * A unit of the revenue by day
      *
-     * @param id the unit
+     * @param id   the unit
      * @param name its name
      */
     @Schema(description = "A unit of the revenue by day")
@@ -109,7 +108,7 @@ public final class SalesReportGet implements ApiAction<SalesReportGet.Outcome> {
     /**
      * A day's paid revenue at each unit
      *
-     * @param date the day, YYYY-MM-DD
+     * @param date   the day, YYYY-MM-DD
      * @param values in cents, a unit each, in the order of units
      */
     @Schema(description = "A day's paid revenue at each unit")
@@ -140,9 +139,9 @@ public final class SalesReportGet implements ApiAction<SalesReportGet.Outcome> {
      * A seller's paid sales
      *
      * @param sellerId the seller; 0 for none
-     * @param name their name
-     * @param amount in cents
-     * @param count how many sales
+     * @param name     their name
+     * @param amount   in cents
+     * @param count    how many sales
      */
     @Schema(description = "A seller's paid sales")
     @JsonRecord

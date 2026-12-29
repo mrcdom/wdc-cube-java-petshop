@@ -59,8 +59,10 @@ public final class ReferralsGetImpl implements ApiCall<ReferralsGet, ReferralGra
         var shownInOrder = people.stream()
                 .filter(shown::contains)
                 .toList();
-        return new ReferralGraph(nodesOf(shownInOrder, named, counts), links, nodesOf(top, named, counts), (long) referrals
-                .size(), (long) people.size());
+        return new ReferralGraph(nodesOf(shownInOrder, named, counts), links, nodesOf(top, named, counts),
+                (long) referrals
+                        .size(),
+                (long) people.size());
     }
 
     /** The customers of {@code shown} and of {@code top}, with their names and units, by key. */

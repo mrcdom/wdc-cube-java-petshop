@@ -51,7 +51,7 @@ public final class PetCreate implements ApiAction<PetCreate.Outcome> {
     /**
      * What it answers.
      *
-     * @param pet the pet registered
+     * @param pet    the pet registered
      * @param timing how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(PetRow pet, ApiTiming timing) {

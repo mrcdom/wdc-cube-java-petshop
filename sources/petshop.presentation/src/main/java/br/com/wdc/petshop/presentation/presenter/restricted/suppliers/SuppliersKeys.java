@@ -16,7 +16,6 @@ public class SuppliersKeys extends RestrictedKeys {
 
     public static final CubePlace PLACE = RestrictedKeys.PLACE.child("suppliers", SuppliersPresenter::new);
 
-
     private static final class P {
         static final String SEARCH = PREFIX + "-q";
         static final String PAGE = PREFIX + "-page";

@@ -16,8 +16,8 @@ import br.com.wdc.petshop.api.pet.PetStructs.Sex;
 import br.com.wdc.petshop.i18n.Message;
 
 /**
- * A pet's record ({@link PetRecordPresenter}), wherever it is mounted: the header, the tabs, and the tab on show,
- * whose scope its own presenter fills. Without a pet, the registration of a new one, on its Data tab alone.
+ * A pet's record ({@link PetRecordPresenter}), wherever it is mounted: the header, the tabs, and the tab on show, whose
+ * scope its own presenter fills. Without a pet, the registration of a new one, on its Data tab alone.
  */
 public class PetRecordScope extends Scope {
 
@@ -110,12 +110,17 @@ public class PetRecordScope extends Scope {
         @Override
         public boolean equals(Object other) {
             return other instanceof Header that && Objects.equals(this.id, that.id) && Objects.equals(this.name,
-                    that.name) && Objects.equals(this.speciesId, that.speciesId) && Objects.equals(this.speciesName,
-                            that.speciesName) && Objects.equals(this.breedName, that.breedName) && Objects.equals(
-                                    this.sex, that.sex) && Objects.equals(this.size, that.size) && Objects.equals(
-                                            this.birth, that.birth) && Objects.equals(this.neutered, that.neutered)
+                    that.name) && Objects.equals(this.speciesId, that.speciesId)
+                    && Objects.equals(this.speciesName,
+                            that.speciesName)
+                    && Objects.equals(this.breedName, that.breedName) && Objects.equals(
+                            this.sex, that.sex)
+                    && Objects.equals(this.size, that.size) && Objects.equals(
+                            this.birth, that.birth)
+                    && Objects.equals(this.neutered, that.neutered)
                     && Objects.equals(this.customerId, that.customerId) && Objects.equals(this.customerName,
-                            that.customerName) && this.picture == that.picture;
+                            that.customerName)
+                    && this.picture == that.picture;
         }
 
         @Override

@@ -21,10 +21,11 @@ import br.com.wdc.petshop.presentation.presenter.restricted.structs.UnitOption;
 import br.com.wdc.petshop.presentation.presenter.restricted.tour.TourPresenter;
 
 /**
- * The store's guard and shell. Without a session it sends to the sign-in, carrying where the user was going; with
- * one, it draws the header (who, the unit picker), the profile's menu, and offers its body to the sections' screens,
- * each of which asks it to enter ({@link #allowEntry}), which also marks the section in the menu. The unit is the context of everything open: switching it is a
- * trip to the same address with the new unit, so each presenter on the path reloads what depended on it.
+ * The store's guard and shell. Without a session it sends to the sign-in, carrying where the user was going; with one,
+ * it draws the header (who, the unit picker), the profile's menu, and offers its body to the sections' screens, each of
+ * which asks it to enter ({@link #allowEntry}), which also marks the section in the menu. The unit is the context of
+ * everything open: switching it is a trip to the same address with the new unit, so each presenter on the path reloads
+ * what depended on it.
  */
 public class RestrictedPresenter extends AbstractCubePresenter<PetshopApplication, RestrictedScope> {
 
@@ -120,8 +121,8 @@ public class RestrictedPresenter extends AbstractCubePresenter<PetshopApplicatio
     // :: Events
 
     /**
-     * Only the shell knows the unit changed, and everything open depends on it: a trip to the same address with the
-     * new unit, so each presenter on the path compares it with what it loaded. A failed trip gives the old unit back.
+     * Only the shell knows the unit changed, and everything open depends on it: a trip to the same address with the new
+     * unit, so each presenter on the path compares it with what it loaded. A failed trip gives the old unit back.
      */
     private void onSelectUnit(Long unitId) {
         var profile = this.app.getProfile();
@@ -182,8 +183,8 @@ public class RestrictedPresenter extends AbstractCubePresenter<PetshopApplicatio
     }
 
     /**
-     * The header and the menu of the profile. The units are set again only when they changed; the menu items that
-     * stay are the same scopes.
+     * The header and the menu of the profile. The units are set again only when they changed; the menu items that stay
+     * are the same scopes.
      */
     private void showProfile(Profile profile) {
         this.scope.userName.set(profile.name());

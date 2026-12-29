@@ -209,7 +209,8 @@ public class SupplierSaleActionsTest {
         }
         var anOrder = orders.get(0);
         assertEquals(anOrder.total()
-                .intValue(), anOrder.items()
+                .intValue(),
+                anOrder.items()
                         .stream()
                         .mapToInt(item -> item.quantity() * item.cost())
                         .sum());
@@ -350,7 +351,8 @@ public class SupplierSaleActionsTest {
         assertEquals(Math.min(export.total(), SaleExport.MOST), export.items()
                 .size());
         assertEquals(month.items()
-                .get(0), export.items()
+                .get(0),
+                export.items()
                         .get(0));
 
         var bruno = as("bruno");
@@ -387,7 +389,8 @@ public class SupplierSaleActionsTest {
                 .noneMatch(item -> item.name()
                         .isEmpty()));
         assertEquals(onAccount.itemCount()
-                .intValue(), detail.items()
+                .intValue(),
+                detail.items()
                         .stream()
                         .mapToInt(item -> item.quantity())
                         .sum());

@@ -169,7 +169,8 @@ public class SupplierRepositoryImpl extends AmbientRepositoryImpl implements Sup
         var queryLimit = RowCap.queryLimit(offset, limit);
         var projection = criteria != null && criteria.projection() != null ? criteria.projection() : newProjection();
         var counted = QUERY.withAmbient(ambient())
-                .fetchAndCount(projection, (t, _) -> new ApplyConditions(t).apply(criteria), (t, ctx) -> orderingOf(t, criteria, ctx), offset, queryLimit);
+                .fetchAndCount(projection, (t, _) -> new ApplyConditions(t).apply(criteria),
+                        (t, ctx) -> orderingOf(t, criteria, ctx), offset, queryLimit);
         RowCap.fetched(limit, counted.items());
         return counted;
     }
@@ -237,10 +238,11 @@ public class SupplierRepositoryImpl extends AmbientRepositoryImpl implements Sup
     }
 
     private static List<String> contactsOf(Supplier supplier) {
-        return supplier.contacts() == null ? null : supplier.contacts()
-                .stream()
-                .map(c -> c.name() + "~" + c.phone() + "~" + c.email())
-                .toList();
+        return supplier.contacts() == null ? null
+                : supplier.contacts()
+                        .stream()
+                        .map(c -> c.name() + "~" + c.phone() + "~" + c.email())
+                        .toList();
     }
 
     static final class ApplyConditions {

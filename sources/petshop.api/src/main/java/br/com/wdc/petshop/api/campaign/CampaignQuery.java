@@ -80,7 +80,7 @@ public final class CampaignQuery implements ApiAction<CampaignQuery.Outcome> {
     /**
      * What it answers.
      *
-     * @param page the page of campaigns
+     * @param page   the page of campaigns
      * @param timing how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(CampaignPage page, ApiTiming timing) {
@@ -89,8 +89,8 @@ public final class CampaignQuery implements ApiAction<CampaignQuery.Outcome> {
     /**
      * A page of campaigns
      *
-     * @param items the campaigns of the page
-     * @param page the page, from 0
+     * @param items      the campaigns of the page
+     * @param page       the page, from 0
      * @param totalPages how many pages there are
      * @param totalItems how many campaigns there are
      */
@@ -116,8 +116,8 @@ public final class CampaignQuery implements ApiAction<CampaignQuery.Outcome> {
 
         private final ActionParam<Integer> size = query("size", ParamType.INT,
                 "How many rows a page has, 1 to 100; 25 when absent")
-                .atLeast(1)
-                .atMost(MAX_SIZE);
+                        .atLeast(1)
+                        .atMost(MAX_SIZE);
 
         private Contract() {
             super(HttpMethod.GET, "/campaigns", "campaign",

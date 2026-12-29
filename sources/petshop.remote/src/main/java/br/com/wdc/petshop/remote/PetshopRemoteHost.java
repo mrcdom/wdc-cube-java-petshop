@@ -34,9 +34,9 @@ public final class PetshopRemoteHost {
     /**
      * Makes the host: the key from {@code jwtSecret} (the same on every instance), the limits from {@code config}
      * ({@code server.maxSessions}, {@code server.sessionTtlSeconds}; per client address
-     * {@code server.sessionsPerAddress} and {@code server.sessionInitsPerMinute}, 0 turning one off), the guards of
-     * the socket's upgrade ({@code server.requireTls}; {@code server.allowedOrigins}, the other sites whose pages may
-     * open one, a page of this host always may), the contexts from {@code frontendDir}.
+     * {@code server.sessionsPerAddress} and {@code server.sessionInitsPerMinute}, 0 turning one off), the guards of the
+     * socket's upgrade ({@code server.requireTls}; {@code server.allowedOrigins}, the other sites whose pages may open
+     * one, a page of this host always may), the contexts from {@code frontendDir}.
      */
     public static PetshopRemoteHost create(AppConfig config, String jwtSecret, Path frontendDir,
             TrustedProxies proxies) {
@@ -58,9 +58,9 @@ public final class PetshopRemoteHost {
     }
 
     /**
-     * Starts the sessions' registry on {@code scheduler} (its flush, its expiry, the notices to every view), and makes the remote views follow their user: when a user's sessions end, the
-     * views signed in as them are signed out if the user changed; when notices may have been missed, every view
-     * checks its user.
+     * Starts the sessions' registry on {@code scheduler} (its flush, its expiry, the notices to every view), and makes
+     * the remote views follow their user: when a user's sessions end, the views signed in as them are signed out if the
+     * user changed; when notices may have been missed, every view checks its user.
      */
     public void start(ScheduledExecutor scheduler, Defer cleanUp) {
         this.module.start(scheduler, cleanUp);

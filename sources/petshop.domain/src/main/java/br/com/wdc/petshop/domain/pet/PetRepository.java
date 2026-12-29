@@ -24,7 +24,9 @@ public interface PetRepository extends Repository<Pet, PetCriteria, Long>, Ambie
 
     AtomicReference<PetRepository> BEAN = new AtomicReference<>();
 
-    /** How many each criteria picks, in their order, in one query: a filter panel's counts, the others' filters kept. */
+    /**
+     * How many each criteria picks, in their order, in one query: a filter panel's counts, the others' filters kept.
+     */
     List<Integer> countEach(List<PetCriteria> criteria);
 
     /** What a read brings when the criteria does not say: the fields and the foreign keys, no lists. */

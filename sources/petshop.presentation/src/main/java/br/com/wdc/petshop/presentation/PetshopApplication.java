@@ -70,9 +70,9 @@ import br.com.wdc.petshop.presentation.presenter.restricted.suppliers.detail.ord
 import br.com.wdc.petshop.presentation.presenter.restricted.suppliers.list.SupplierListKeys;
 
 /**
- * The pet shop's application, wherever its presenters run: the places, the page's scope, the confirmations and
- * alerts, and the session's life (framework ADR 0105). Who is signed in, as the pet shop knows them (the profile, the
- * avatar, the units), comes from {@link ProfileQuery} when the session starts.
+ * The pet shop's application, wherever its presenters run: the places, the page's scope, the confirmations and alerts,
+ * and the session's life (framework ADR 0105). Who is signed in, as the pet shop knows them (the profile, the avatar,
+ * the units), comes from {@link ProfileQuery} when the session starts.
  */
 public abstract class PetshopApplication extends SessionApplication {
 
@@ -148,8 +148,8 @@ public abstract class PetshopApplication extends SessionApplication {
     private List<SpeciesRow> species = List.of();
 
     /**
-     * @param actionsOf what makes the runner of the application's actions: in the server's process (a remote view),
-     *                  or over REST (an application outside the server)
+     * @param actionsOf what makes the runner of the application's actions: in the server's process (a remote view), or
+     *                  over REST (an application outside the server)
      */
     protected PetshopApplication(ActionsOf actionsOf) {
         super(PLACES, StorageKeys.AUTH_TOKEN, actionsOf);
@@ -203,7 +203,9 @@ public abstract class PetshopApplication extends SessionApplication {
                 .orElse(null);
     }
 
-    /** Reads again who is signed in: after a save of what the profile shows (their name, a unit's name, their units). */
+    /**
+     * Reads again who is signed in: after a save of what the profile shows (their name, a unit's name, their units).
+     */
     public void refreshProfile() {
         if (this.profile != null) {
             this.profile = this.actions()

@@ -13,8 +13,8 @@ import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import br.com.wdc.petshop.i18n.Message;
 
 /**
- * What the sign-in draws ({@link SignInPresenter}): the login last tried, whether a try is on its way, the outcome,
- * and the demonstration's users (the view words the hint in its language).
+ * What the sign-in draws ({@link SignInPresenter}): the login last tried, whether a try is on its way, the outcome, and
+ * the demonstration's users (the view words the hint in its language).
  */
 public class SignInScope extends Scope {
 

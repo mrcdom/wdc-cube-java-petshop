@@ -75,7 +75,7 @@ public final class PaymentAuthorize
     /**
      * What it answers.
      *
-     * @param sale the sale paid
+     * @param sale   the sale paid
      * @param timing how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(SaleDetail sale, ApiTiming timing) {

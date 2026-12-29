@@ -103,9 +103,9 @@ public class CustomerRepositoryImpl extends AmbientRepositoryImpl implements Cus
             EN_CUSTOMER_PHONE.CUSTOMER_ID, EN_CUSTOMER_PHONE.POSITION);
 
     /**
-     * The situation of the customer in row {@code t} on {@code day} ({@link CustomerSituation}): a debtor with a negative
-     * balance; active when the most recent of the registration, the last visit of one of their pets that was not
-     * cancelled and the last paid sale to them (those two up to that day) is at most
+     * The situation of the customer in row {@code t} on {@code day} ({@link CustomerSituation}): a debtor with a
+     * negative balance; active when the most recent of the registration, the last visit of one of their pets that was
+     * not cancelled and the last paid sale to them (those two up to that day) is at most
      * {@link CustomerSituation#INACTIVE_AFTER_DAYS} days old; else inactive.
      */
     static Field<String> situationOf(EnCustomer t, LocalDate day) {
@@ -118,7 +118,8 @@ public class CustomerRepositoryImpl extends AmbientRepositoryImpl implements Cus
                 .from(v)
                 .join(p)
                 .on(p.ID.eq(v.PET_ID))
-                .where(p.CUSTOMER_ID.eq(t.ID), v.STATUS.ne(br.com.wdc.petshop.domain.visit.VisitStatus.CANCELLED.name()),
+                .where(p.CUSTOMER_ID.eq(t.ID),
+                        v.STATUS.ne(br.com.wdc.petshop.domain.visit.VisitStatus.CANCELLED.name()),
                         v.STARTS_AT.lt(next)));
         var s = EN_SALE.as("situation_s");
         var lastSale = DSL.field(DSL.select(DSL.max(s.HAPPENED_AT))
@@ -252,7 +253,8 @@ public class CustomerRepositoryImpl extends AmbientRepositoryImpl implements Cus
         var queryLimit = RowCap.queryLimit(offset, limit);
         var projection = criteria != null && criteria.projection() != null ? criteria.projection() : newProjection();
         var counted = QUERY.withAmbient(ambient())
-                .fetchAndCount(projection, (t, ctx) -> new ApplyConditions(t, ctx).apply(criteria), (t, ctx) -> orderingOf(t, criteria, ctx), offset, queryLimit);
+                .fetchAndCount(projection, (t, ctx) -> new ApplyConditions(t, ctx).apply(criteria),
+                        (t, ctx) -> orderingOf(t, criteria, ctx), offset, queryLimit);
         RowCap.fetched(limit, counted.items());
         return counted;
     }
@@ -334,10 +336,11 @@ public class CustomerRepositoryImpl extends AmbientRepositoryImpl implements Cus
     }
 
     private static List<String> phonesOf(Customer customer) {
-        return customer.phones() == null ? null : customer.phones()
-                .stream()
-                .map(CustomerPhone::phone)
-                .toList();
+        return customer.phones() == null ? null
+                : customer.phones()
+                        .stream()
+                        .map(CustomerPhone::phone)
+                        .toList();
     }
 
     private static Long keyOf(Customer customer) {

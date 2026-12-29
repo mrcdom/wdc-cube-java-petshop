@@ -54,7 +54,8 @@ public class ServicesScope extends Scope {
     public final ErrorProp<Message> error = errorProp();
 
     /** Shows a category's tab; empty for every one. */
-    public final EventOf<ServiceCategory> onCategory = eventOf(1, FormParam.asEnum("p.category", ServiceCategory.class));
+    public final EventOf<ServiceCategory> onCategory = eventOf(1,
+            FormParam.asEnum("p.category", ServiceCategory.class));
 
     /** A cell edited: the service, the field ({@code minutes} or a size) and the value typed (minutes, or reais). */
     public final EventOf3<Long, String, String> onEditCell = eventOf3(2, FormParam.asLong("p.serviceId"),
@@ -96,7 +97,8 @@ public class ServicesScope extends Scope {
 
         @Override
         public boolean equals(Object other) {
-            return other instanceof Tab that && Objects.equals(this.category, that.category) && Objects.equals(this.color, that.color) && Objects.equals(this.count, that.count);
+            return other instanceof Tab that && Objects.equals(this.category, that.category)
+                    && Objects.equals(this.color, that.color) && Objects.equals(this.count, that.count);
         }
 
         @Override
@@ -129,7 +131,8 @@ public class ServicesScope extends Scope {
         public Row() {
         }
 
-        public Row(Long id, String name, ServiceCategory category, String color, Integer minutes, List<Integer> prices, List<String> changed) {
+        public Row(Long id, String name, ServiceCategory category, String color, Integer minutes, List<Integer> prices,
+                List<String> changed) {
             this.id = id;
             this.name = name;
             this.category = category;
@@ -141,7 +144,10 @@ public class ServicesScope extends Scope {
 
         @Override
         public boolean equals(Object other) {
-            return other instanceof Row that && Objects.equals(this.id, that.id) && Objects.equals(this.name, that.name) && Objects.equals(this.category, that.category) && Objects.equals(this.color, that.color) && Objects.equals(this.minutes, that.minutes) && Objects.equals(this.prices, that.prices) && Objects.equals(this.changed, that.changed);
+            return other instanceof Row that && Objects.equals(this.id, that.id) && Objects.equals(this.name, that.name)
+                    && Objects.equals(this.category, that.category) && Objects.equals(this.color, that.color)
+                    && Objects.equals(this.minutes, that.minutes) && Objects.equals(this.prices, that.prices)
+                    && Objects.equals(this.changed, that.changed);
         }
 
         @Override

@@ -97,7 +97,8 @@ abstract class DashboardCard<S extends Scope> extends ChildPresenter<PetshopAppl
         }
 
         private Schedule(DashboardPresenter owner, ScheduleCardScope s) {
-            super(owner, DashboardCardKind.SCHEDULE, s, new Frame(s.first, s.last, s.loading, s.onMoveUp, s.onMoveDown, s.onRemove));
+            super(owner, DashboardCardKind.SCHEDULE, s,
+                    new Frame(s.first, s.last, s.loading, s.onMoveUp, s.onMoveDown, s.onRemove));
             s.onOpenSchedule.bind(this::onOpenSchedule);
             s.onOpenVisit.bind(this::onOpenVisit);
         }
@@ -111,7 +112,7 @@ abstract class DashboardCard<S extends Scope> extends ChildPresenter<PetshopAppl
                 new ScheduleVisitKeys(this.app).withVisit(visitId)
                         .flip();
             }
-            
+
         }
 
         @Override
@@ -145,7 +146,8 @@ abstract class DashboardCard<S extends Scope> extends ChildPresenter<PetshopAppl
         }
 
         private Sales(DashboardPresenter owner, SalesCardScope s) {
-            super(owner, DashboardCardKind.SALES, s, new Frame(s.first, s.last, s.loading, s.onMoveUp, s.onMoveDown, s.onRemove));
+            super(owner, DashboardCardKind.SALES, s,
+                    new Frame(s.first, s.last, s.loading, s.onMoveUp, s.onMoveDown, s.onRemove));
             s.onOpenSales.bind(this::onOpenSales);
         }
 
@@ -178,7 +180,8 @@ abstract class DashboardCard<S extends Scope> extends ChildPresenter<PetshopAppl
         }
 
         private Goal(DashboardPresenter owner, GoalCardScope s) {
-            super(owner, DashboardCardKind.GOALS, s, new Frame(s.first, s.last, s.loading, s.onMoveUp, s.onMoveDown, s.onRemove));
+            super(owner, DashboardCardKind.GOALS, s,
+                    new Frame(s.first, s.last, s.loading, s.onMoveUp, s.onMoveDown, s.onRemove));
         }
 
         @Override
@@ -198,7 +201,8 @@ abstract class DashboardCard<S extends Scope> extends ChildPresenter<PetshopAppl
         }
 
         private Campaigns(DashboardPresenter owner, CampaignsCardScope s) {
-            super(owner, DashboardCardKind.CAMPAIGNS, s, new Frame(s.first, s.last, s.loading, s.onMoveUp, s.onMoveDown, s.onRemove));
+            super(owner, DashboardCardKind.CAMPAIGNS, s,
+                    new Frame(s.first, s.last, s.loading, s.onMoveUp, s.onMoveDown, s.onRemove));
             s.onOpenCampaign.bind(this::onOpenCampaign);
         }
 
@@ -230,7 +234,8 @@ abstract class DashboardCard<S extends Scope> extends ChildPresenter<PetshopAppl
         }
 
         private Products(DashboardPresenter owner, ProductsCardScope s) {
-            super(owner, DashboardCardKind.PRODUCTS, s, new Frame(s.first, s.last, s.loading, s.onMoveUp, s.onMoveDown, s.onRemove));
+            super(owner, DashboardCardKind.PRODUCTS, s,
+                    new Frame(s.first, s.last, s.loading, s.onMoveUp, s.onMoveDown, s.onRemove));
             s.onOpenProduct.bind(this::onOpenProduct);
         }
 
@@ -239,7 +244,7 @@ abstract class DashboardCard<S extends Scope> extends ChildPresenter<PetshopAppl
                 new ProductDetailKeys(this.app).withProduct(productId)
                         .flip();
             }
-            
+
         }
 
         @Override
@@ -261,8 +266,9 @@ abstract class DashboardCard<S extends Scope> extends ChildPresenter<PetshopAppl
             top.forEach(product -> lines.merge(product.shortName(), 1, Integer::sum));
             List<ProductItem> items = top.stream()
                     .map(product -> new ProductItem(product.id(), product.name(), lines.get(product.shortName()) == 1
-                            ? product.shortName() : product.name(), product.quantity(), product.revenue(),
-                                    max == min ? 3
+                            ? product.shortName()
+                            : product.name(), product.quantity(), product.revenue(),
+                            max == min ? 3
                                     : 1 + (int) Math.round((product.quantity() - min) * 4.0 / (max - min))))
                     .toList();
             this.scope.products.set(items);
@@ -277,7 +283,8 @@ abstract class DashboardCard<S extends Scope> extends ChildPresenter<PetshopAppl
         }
 
         private Alerts(DashboardPresenter owner, AlertsCardScope s) {
-            super(owner, DashboardCardKind.ALERTS, s, new Frame(s.first, s.last, s.loading, s.onMoveUp, s.onMoveDown, s.onRemove));
+            super(owner, DashboardCardKind.ALERTS, s,
+                    new Frame(s.first, s.last, s.loading, s.onMoveUp, s.onMoveDown, s.onRemove));
             s.onOpenStock.bind(this::onOpenStock);
         }
 

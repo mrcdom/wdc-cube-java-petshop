@@ -16,8 +16,8 @@ import br.com.wdc.petshop.i18n.Message;
 
 /**
  * A supplier's record ({@link SupplierDetailPresenter}): the registration (the name, the CNPJ, the lead time, the
- * contacts) and the supplier's purchase orders. The registration's fields come back as they are typed (live form fields,
- * framework ADR 0126); a contact's field, when it is left.
+ * contacts) and the supplier's purchase orders. The registration's fields come back as they are typed (live form
+ * fields, framework ADR 0126); a contact's field, when it is left.
  */
 public class SupplierDetailScope extends Scope {
 
@@ -69,7 +69,9 @@ public class SupplierDetailScope extends Scope {
     /** Why the supplier did not come; the view offers to try again. */
     public final ErrorProp<Message> error = errorProp();
 
-    /** A contact's field left: the contact's key, the field ({@code name}, {@code phone} or {@code email}), the text. */
+    /**
+     * A contact's field left: the contact's key, the field ({@code name}, {@code phone} or {@code email}), the text.
+     */
     public final EventOf3<String, String, String> onEditContact = eventOf3(4, FormParam.asString("p.key"), FormParam
             .asString("p.field"), FormParam.asString("p.value"));
 
@@ -121,7 +123,8 @@ public class SupplierDetailScope extends Scope {
         @Override
         public boolean equals(Object other) {
             return other instanceof ContactLine that && Objects.equals(this.key, that.key) && Objects.equals(
-                    this.name, that.name) && Objects.equals(this.phone, that.phone) && Objects.equals(this.email,
+                    this.name, that.name) && Objects.equals(this.phone, that.phone)
+                    && Objects.equals(this.email,
                             that.email);
         }
 
@@ -162,8 +165,10 @@ public class SupplierDetailScope extends Scope {
         @Override
         public boolean equals(Object other) {
             return other instanceof OrderLine that && Objects.equals(this.id, that.id) && Objects.equals(
-                    this.createdAt, that.createdAt) && Objects.equals(this.status, that.status) && Objects.equals(
-                            this.units, that.units) && Objects.equals(this.total, that.total);
+                    this.createdAt, that.createdAt) && Objects.equals(this.status, that.status)
+                    && Objects.equals(
+                            this.units, that.units)
+                    && Objects.equals(this.total, that.total);
         }
 
         @Override

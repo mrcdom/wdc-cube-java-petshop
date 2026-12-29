@@ -92,20 +92,24 @@ public class UnitRepositoryImpl extends BaseRepositoryImpl implements UnitReposi
     }
 
     private static List<String> hoursOf(Unit unit) {
-        return unit.hours() == null ? null : unit.hours()
-                .stream()
-                .map(h -> h.weekday() + " " + h.opensAt() + " " + h.closesAt())
-                .toList();
+        return unit.hours() == null ? null
+                : unit.hours()
+                        .stream()
+                        .map(h -> h.weekday() + " " + h.opensAt() + " " + h.closesAt())
+                        .toList();
     }
 
     private static List<java.time.LocalDate> holidaysOf(Unit unit) {
-        return unit.holidays() == null ? null : unit.holidays()
-                .stream()
-                .map(UnitHoliday::day)
-                .toList();
+        return unit.holidays() == null ? null
+                : unit.holidays()
+                        .stream()
+                        .map(UnitHoliday::day)
+                        .toList();
     }
 
-    /** The ordering asked for, the tie broken by the key; by key when none is asked for (or the criteria is another's). */
+    /**
+     * The ordering asked for, the tie broken by the key; by key when none is asked for (or the criteria is another's).
+     */
     public static List<SortField<?>> orderingOf(EnUnit t, Object criteria) {
         if (!(criteria instanceof UnitCriteria unitCriteria) || unitCriteria.orderBy() == null) {
             return List.of(t.ID.asc());

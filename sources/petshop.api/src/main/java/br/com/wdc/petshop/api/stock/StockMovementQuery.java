@@ -59,7 +59,7 @@ public final class StockMovementQuery implements ApiAction<StockMovementQuery.Ou
      * What it answers.
      *
      * @param movements the movements
-     * @param timing how long the server took to carry it out, and the call as a whole
+     * @param timing    how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(List<MovementRow> movements, ApiTiming timing) {
     }

@@ -69,7 +69,7 @@ public final class ProductUpdate implements ApiAction<ProductUpdate.Outcome> {
      * What it answers.
      *
      * @param product the product as it now stands
-     * @param timing how long the server took to carry it out, and the call as a whole
+     * @param timing  how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(ProductRow product, ApiTiming timing) {
     }

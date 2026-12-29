@@ -18,8 +18,8 @@ import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
- * Opens a draft (the point of sale's cart) at one of the user's units (profiles MANAGER, RECEPTIONIST or
- * CASHIER), sold by the user, with no items.
+ * Opens a draft (the point of sale's cart) at one of the user's units (profiles MANAGER, RECEPTIONIST or CASHIER), sold
+ * by the user, with no items.
  */
 public final class SaleCreate implements ApiAction<SaleCreate.Outcome> {
 
@@ -56,7 +56,7 @@ public final class SaleCreate implements ApiAction<SaleCreate.Outcome> {
     /**
      * What it answers.
      *
-     * @param sale the draft
+     * @param sale   the draft
      * @param timing how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(SaleDetail sale, ApiTiming timing) {
@@ -65,7 +65,7 @@ public final class SaleCreate implements ApiAction<SaleCreate.Outcome> {
     /**
      * What a new draft writes
      *
-     * @param unitId the unit it is made at: one of the user's
+     * @param unitId     the unit it is made at: one of the user's
      * @param customerId its customer; null: none
      */
     @Schema(description = "What a new draft writes")

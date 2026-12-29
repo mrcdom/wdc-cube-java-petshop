@@ -16,10 +16,9 @@ import br.com.wdc.framework.api.ParamType;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
- * The free times for services on a day, every 15 minutes: of a professional, or of each one of the team that
- * provides them who works at the unit on the day; within its hours, after now,
-         and clear of their other visits (boarding
- * has no conflicts). None when the unit is closed.
+ * The free times for services on a day, every 15 minutes: of a professional, or of each one of the team that provides
+ * them who works at the unit on the day; within its hours, after now, and clear of their other visits (boarding has no
+ * conflicts). None when the unit is closed.
  */
 public final class FreeSlotQuery implements ApiAction<FreeSlotQuery.Outcome> {
 
@@ -89,7 +88,7 @@ public final class FreeSlotQuery implements ApiAction<FreeSlotQuery.Outcome> {
     /**
      * What it answers.
      *
-     * @param slots the free times, by professional, then start
+     * @param slots  the free times, by professional, then start
      * @param timing how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(List<FreeSlot> slots, ApiTiming timing) {
@@ -98,10 +97,10 @@ public final class FreeSlotQuery implements ApiAction<FreeSlotQuery.Outcome> {
     /**
      * A professional's free time
      *
-     * @param professionalId the professional
+     * @param professionalId   the professional
      * @param professionalName their name
-     * @param start when it starts, YYYY-MM-DDTHH:MM
-     * @param end when the services would end, likewise
+     * @param start            when it starts, YYYY-MM-DDTHH:MM
+     * @param end              when the services would end, likewise
      */
     @Schema(description = "A professional's free time")
     @JsonRecord

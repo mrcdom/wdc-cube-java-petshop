@@ -75,7 +75,8 @@ public class CampaignEditorScope extends Scope {
 
     public final Event onClose = event(1);
 
-    public final EventOf<CampaignEditorTab> onSelectTab = eventOf(2, FormParam.asEnum("p.tab", CampaignEditorTab.class));
+    public final EventOf<CampaignEditorTab> onSelectTab = eventOf(2,
+            FormParam.asEnum("p.tab", CampaignEditorTab.class));
 
     /** A species; empty: any. */
     public final EventOf<String> onSpecies = eventOf(5, FormParam.asString("p.species"));
@@ -84,7 +85,8 @@ public class CampaignEditorScope extends Scope {
     public final EventOf<Long> onUnit = eventOf(6, FormParam.asLong("p.unitId"));
 
     /** A situation; empty: any. */
-    public final EventOf<CustomerSituation> onSituation = eventOf(7, FormParam.asEnum("p.situation", CustomerSituation.class));
+    public final EventOf<CustomerSituation> onSituation = eventOf(7,
+            FormParam.asEnum("p.situation", CustomerSituation.class));
 
     /** 1: only who takes e-mail; 0: every one. */
     public final EventOf<Integer> onMarketing = eventOf(8, FormParam.asInt("p.on"));
@@ -121,7 +123,8 @@ public class CampaignEditorScope extends Scope {
         public Recipient() {
         }
 
-        public Recipient(Long id, String name, String email, String unitName, CustomerSituation situation, Integer petCount) {
+        public Recipient(Long id, String name, String email, String unitName, CustomerSituation situation,
+                Integer petCount) {
             this.id = id;
             this.name = name;
             this.email = email;
@@ -133,9 +136,12 @@ public class CampaignEditorScope extends Scope {
         @Override
         public boolean equals(Object other) {
             return other instanceof Recipient that && Objects.equals(this.id, that.id) && Objects.equals(this.name,
-                    that.name) && Objects.equals(this.email, that.email) && Objects.equals(this.unitName,
-                            that.unitName) && Objects.equals(this.situation,
-                                    that.situation) && Objects.equals(this.petCount, that.petCount);
+                    that.name) && Objects.equals(this.email, that.email)
+                    && Objects.equals(this.unitName,
+                            that.unitName)
+                    && Objects.equals(this.situation,
+                            that.situation)
+                    && Objects.equals(this.petCount, that.petCount);
         }
 
         @Override

@@ -28,8 +28,8 @@ import br.com.wdc.petshop.presentation.presenter.restricted.services.newservice.
 
 /**
  * A new service, in a dialog over the price table: the categories the table read (or read here, when an address opens
- * the dialog first), the fields checked as typed (the duration at once, the rest once a save is tried). Saved, it
- * tells the table and closes in place of itself; closed, it tells nobody.
+ * the dialog first), the fields checked as typed (the duration at once, the rest once a save is tried). Saved, it tells
+ * the table and closes in place of itself; closed, it tells nobody.
  */
 public class ServiceNewPresenter extends AbstractCubePresenter<PetshopApplication, ServiceNewScope> {
 

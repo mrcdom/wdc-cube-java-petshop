@@ -37,7 +37,8 @@ final class LogBootstrap {
             Files.createDirectories(configFile.getParent());
             Files.writeString(configFile, DEFAULT_LOGBACK_XML);
         } catch (IOException e) {
-            BOOTSTRAP_LOG.log(System.Logger.Level.ERROR, "[LogBootstrap] Failed to write default logback.xml: " + e.getMessage());
+            BOOTSTRAP_LOG.log(System.Logger.Level.ERROR,
+                    "[LogBootstrap] Failed to write default logback.xml: " + e.getMessage());
         }
     }
 
@@ -50,7 +51,8 @@ final class LogBootstrap {
             configurator.setContext(context);
             configurator.doConfigure(configFile.toFile());
         } catch (JoranException e) {
-            BOOTSTRAP_LOG.log(System.Logger.Level.ERROR, "[LogBootstrap] Failed to configure logback from " + configFile + ": " + e.getMessage());
+            BOOTSTRAP_LOG.log(System.Logger.Level.ERROR,
+                    "[LogBootstrap] Failed to configure logback from " + configFile + ": " + e.getMessage());
         }
     }
 

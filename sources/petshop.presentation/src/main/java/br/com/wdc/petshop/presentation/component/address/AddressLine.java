@@ -21,8 +21,9 @@ public record AddressLine(String street, String number, String complement, Strin
         var text = line == null ? "" : line;
         var cut = text.indexOf(SEPARATOR);
         var left = cut < 0 ? text : text.substring(0, cut);
-        var district = cut < 0 ? "" : text.substring(cut + SEPARATOR.length())
-                .trim();
+        var district = cut < 0 ? ""
+                : text.substring(cut + SEPARATOR.length())
+                        .trim();
         var parts = Arrays.stream(left.split(",", -1))
                 .map(String::trim)
                 .toList();

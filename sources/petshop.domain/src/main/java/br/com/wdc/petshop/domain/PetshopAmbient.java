@@ -18,8 +18,8 @@ import br.com.wdc.petshop.i18n.PetshopMessages.Language;
  * <li>{@code stockUnitId}: the unit whose stock a product's derived stock sums; {@code null} for every unit.</li>
  * </ul>
  *
- * A repository's {@code BEAN} answers in the catalog's default language ({@link Language#DEFAULT}); {@code with(ambient)}
- * binds a copy to a request's.
+ * A repository's {@code BEAN} answers in the catalog's default language ({@link Language#DEFAULT});
+ * {@code with(ambient)} binds a copy to a request's.
  */
 public record PetshopAmbient(Language language, LocalDate day, Long stockUnitId) implements QueryAmbient {
 

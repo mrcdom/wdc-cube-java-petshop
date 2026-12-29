@@ -66,7 +66,7 @@ public final class CampaignUpdate implements ApiAction<CampaignUpdate.Outcome> {
      * What it answers.
      *
      * @param campaign the campaign as it now stands
-     * @param timing how long the server took to carry it out, and the call as a whole
+     * @param timing   how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(CampaignRow campaign, ApiTiming timing) {
     }

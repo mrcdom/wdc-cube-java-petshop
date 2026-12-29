@@ -162,8 +162,10 @@ public class CashScope extends Scope {
         @Override
         public boolean equals(Object other) {
             return other instanceof MovementLine that && Objects.equals(this.key, that.key) && Objects.equals(
-                    this.at, that.at) && Objects.equals(this.kind, that.kind) && Objects.equals(this.amount,
-                            that.amount) && Objects.equals(this.note, that.note);
+                    this.at, that.at) && Objects.equals(this.kind, that.kind)
+                    && Objects.equals(this.amount,
+                            that.amount)
+                    && Objects.equals(this.note, that.note);
         }
 
         @Override
@@ -210,10 +212,13 @@ public class CashScope extends Scope {
         @Override
         public boolean equals(Object other) {
             return other instanceof HistoryLine that && Objects.equals(this.date, that.date) && Objects.equals(
-                    this.open, that.open) && Objects.equals(this.saleCount, that.saleCount) && Objects.equals(
-                            this.opening, that.opening) && Objects.equals(this.expected, that.expected) && Objects
-                                    .equals(this.closing, that.closing) && Objects.equals(this.difference,
-                                            that.difference);
+                    this.open, that.open) && Objects.equals(this.saleCount, that.saleCount)
+                    && Objects.equals(
+                            this.opening, that.opening)
+                    && Objects.equals(this.expected, that.expected) && Objects
+                            .equals(this.closing, that.closing)
+                    && Objects.equals(this.difference,
+                            that.difference);
         }
 
         @Override

@@ -71,7 +71,7 @@ public final class PetPhotoCreate implements ApiAction<PetPhotoCreate.Outcome> {
     /**
      * What it answers.
      *
-     * @param pet the pet with its new photos
+     * @param pet    the pet with its new photos
      * @param timing how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(PetRow pet, ApiTiming timing) {

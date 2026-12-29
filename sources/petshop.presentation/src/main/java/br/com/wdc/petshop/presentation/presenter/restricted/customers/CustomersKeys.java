@@ -24,7 +24,6 @@ public class CustomersKeys extends RestrictedKeys {
     /** The most terms an order takes. */
     public static final int MAX_SORT_TERMS = 4;
 
-
     private static final class P {
         static final String SEARCH = PREFIX + "-q";
         static final String SITUATION = PREFIX + "-situation";

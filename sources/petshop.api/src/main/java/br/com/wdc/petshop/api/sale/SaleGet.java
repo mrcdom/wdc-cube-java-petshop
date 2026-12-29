@@ -44,7 +44,7 @@ public final class SaleGet implements ApiAction<SaleGet.Outcome> {
     /**
      * What it answers.
      *
-     * @param sale the sale
+     * @param sale   the sale
      * @param timing how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(SaleDetail sale, ApiTiming timing) {

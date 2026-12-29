@@ -15,7 +15,8 @@ import br.com.wdc.petshop.domain.unit.Unit;
 import br.com.wdc.petshop.domain.unit.UnitRepository;
 
 /**
- * An audience sent, read into the domain's: a species and a unit the pet shop has; anything else refused ({@code INVALID_AUDIENCE}), none of it left out unsaid.
+ * An audience sent, read into the domain's: a species and a unit the pet shop has; anything else refused
+ * ({@code INVALID_AUDIENCE}), none of it left out unsaid.
  */
 final class AuxAudienceReader {
 

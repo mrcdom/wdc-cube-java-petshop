@@ -17,7 +17,6 @@ public class PetsKeys extends RestrictedKeys {
 
     public static final CubePlace PLACE = RestrictedKeys.PLACE.child("pets", PetsPresenter::new);
 
-
     private static final class P {
         static final String SEARCH = PREFIX + "-q";
         static final String SPECIES = PREFIX + "-species";

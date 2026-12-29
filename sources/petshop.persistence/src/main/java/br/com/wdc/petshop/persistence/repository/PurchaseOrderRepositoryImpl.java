@@ -144,8 +144,9 @@ public class PurchaseOrderRepositoryImpl extends AmbientRepositoryImpl implement
                 .set(EN_PURCHASE_ORDER.ID, order.id())
                 .set(EN_PURCHASE_ORDER.SUPPLIER_ID, supplierIdOf(order))
                 .set(EN_PURCHASE_ORDER.UNIT_ID, unitIdOf(order))
-                .set(EN_PURCHASE_ORDER.STATUS, order.status() == null ? null : order.status()
-                        .name())
+                .set(EN_PURCHASE_ORDER.STATUS, order.status() == null ? null
+                        : order.status()
+                                .name())
                 .set(EN_PURCHASE_ORDER.CREATED_AT, order.createdAt())
                 .execute() > 0;
         if (inserted) {
@@ -200,20 +201,23 @@ public class PurchaseOrderRepositoryImpl extends AmbientRepositoryImpl implement
     }
 
     private static List<String> itemsOf(PurchaseOrder order) {
-        return order.items() == null ? null : order.items()
-                .stream()
-                .map(i -> idOf(i.product()) + ":" + i.quantity() + ":" + i.cost())
-                .toList();
+        return order.items() == null ? null
+                : order.items()
+                        .stream()
+                        .map(i -> idOf(i.product()) + ":" + i.quantity() + ":" + i.cost())
+                        .toList();
     }
 
     private static Long supplierIdOf(PurchaseOrder order) {
-        return order.supplier() == null ? null : order.supplier()
-                .id();
+        return order.supplier() == null ? null
+                : order.supplier()
+                        .id();
     }
 
     private static Long unitIdOf(PurchaseOrder order) {
-        return order.unit() == null ? null : order.unit()
-                .id();
+        return order.unit() == null ? null
+                : order.unit()
+                        .id();
     }
 
     static final class ApplyConditions {

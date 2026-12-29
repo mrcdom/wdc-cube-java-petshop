@@ -27,7 +27,8 @@ public final class ChartNode {
     public ChartNode() {
     }
 
-    public ChartNode(String id, ReportNodeKind kind, String name, Long value, Long customers, List<ChartNode> children) {
+    public ChartNode(String id, ReportNodeKind kind, String name, Long value, Long customers,
+            List<ChartNode> children) {
         this.id = id;
         this.kind = kind;
         this.name = name;

@@ -39,7 +39,8 @@ import br.com.wdc.petshop.presentation.presenter.restricted.suppliers.SuppliersK
 public enum Section {
 
     DASHBOARD("dashboard", () -> DashboardKeys.PLACE, Messages::sectionsDashboard, MANAGER),
-    SCHEDULE("schedule", () -> ScheduleKeys.PLACE, Messages::sectionsSchedule, MANAGER, RECEPTIONIST, VETERINARIAN, GROOMER),
+    SCHEDULE("schedule", () -> ScheduleKeys.PLACE, Messages::sectionsSchedule, MANAGER, RECEPTIONIST, VETERINARIAN,
+            GROOMER),
     CUSTOMERS("customers", () -> CustomersKeys.PLACE, Messages::sectionsCustomers, MANAGER, RECEPTIONIST, VETERINARIAN),
     PETS("pets", () -> PetsKeys.PLACE, Messages::sectionsPets, MANAGER, RECEPTIONIST, VETERINARIAN, GROOMER),
     POS("pos", () -> PosKeys.PLACE, Messages::sectionsPos, MANAGER, RECEPTIONIST, CASHIER),

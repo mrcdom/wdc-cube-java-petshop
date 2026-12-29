@@ -13,8 +13,8 @@ import br.com.wdc.petshop.presentation.PetshopApplication;
 /**
  * The pictures the page shows (a pet's main photo, or its drawn portrait; a photo; an attachment), each a
  * {@link Download} read only when the browser fetches it, off the turn of the actions. The same picture is the same
- * download while the page keeps showing it, so a scope drawn again offers no new address; the least recently asked
- * for go first, within what a session keeps offered.
+ * download while the page keeps showing it, so a scope drawn again offers no new address; the least recently asked for
+ * go first, within what a session keeps offered.
  */
 public final class Pictures {
 

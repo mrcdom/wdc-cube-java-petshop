@@ -64,7 +64,9 @@ public class ProductSearchBoxScope extends Scope {
 
         @Override
         public boolean equals(Object other) {
-            return other instanceof Suggestion that && Objects.equals(this.id, that.id) && Objects.equals(this.kind, that.kind) && Objects.equals(this.value, that.value) && Objects.equals(this.count, that.count);
+            return other instanceof Suggestion that && Objects.equals(this.id, that.id)
+                    && Objects.equals(this.kind, that.kind) && Objects.equals(this.value, that.value)
+                    && Objects.equals(this.count, that.count);
         }
 
         @Override

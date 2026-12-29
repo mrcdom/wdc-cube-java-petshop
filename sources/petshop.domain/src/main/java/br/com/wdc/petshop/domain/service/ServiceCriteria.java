@@ -48,7 +48,8 @@ public class ServiceCriteria implements Criteria {
         return Criteria.with(this, serviceId, condition);
     }
 
-    private final ComparableCriterion<ServiceCriteria, ServiceCategory> category = new ComparableCriterion<>(this, "category");
+    private final ComparableCriterion<ServiceCriteria, ServiceCategory> category = new ComparableCriterion<>(this,
+            "category");
 
     public ComparableCriterion<ServiceCriteria, ServiceCategory> category() {
         return category;

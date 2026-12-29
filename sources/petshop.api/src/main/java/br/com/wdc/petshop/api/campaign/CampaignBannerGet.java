@@ -11,8 +11,8 @@ import br.com.wdc.framework.api.HttpMethod;
 import br.com.wdc.framework.api.ParamType;
 
 /**
- * A campaign's banner, drawn from its key and its title (an SVG), for a campaign whose banner's key names no file:
- * the demonstration's, as the TypeScript pet shop draws them. The same campaign, the same drawing.
+ * A campaign's banner, drawn from its key and its title (an SVG), for a campaign whose banner's key names no file: the
+ * demonstration's, as the TypeScript pet shop draws them. The same campaign, the same drawing.
  */
 public final class CampaignBannerGet implements ApiAction<CampaignBannerGet.Outcome> {
 
@@ -46,7 +46,7 @@ public final class CampaignBannerGet implements ApiAction<CampaignBannerGet.Outc
     /**
      * What it answers.
      *
-     * @param image the SVG
+     * @param image  the SVG
      * @param timing how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(byte[] image, ApiTiming timing) {

@@ -1,7 +1,5 @@
 package br.com.wdc.petshop.domain.sale;
 
-
-
 /** A payment of a sale: a child of the sale, written with it. */
 public class SalePayment {
 

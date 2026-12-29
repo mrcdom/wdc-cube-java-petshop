@@ -23,8 +23,8 @@ public final class UserStructs {
     public static final Set<Profile> WRITERS = Set.of(Profile.MANAGER);
 
     /**
-     * The demonstration's password: every seeded user's, a new user's when none is given, and the one the sign-in shows.
-     * Published on purpose (a demonstration), so no credential to hide.
+     * The demonstration's password: every seeded user's, a new user's when none is given, and the one the sign-in
+     * shows. Published on purpose (a demonstration), so no credential to hide.
      */
     @SuppressWarnings("java:S2068")
     public static final String DEMO_PASSWORD = "petshop";
@@ -135,22 +135,20 @@ public final class UserStructs {
     /**
      * What a user's save writes
      *
-     * @param name their name, 3 to 60 letters
-     * @param login what they sign in with, 3 to 20 of a-z, 0-9, . _ -: a new user's only
-     * @param profile what they do
-     * @param unitIds the units they work in: at least one
+     * @param name     their name, 3 to 60 letters
+     * @param login    what they sign in with, 3 to 20 of a-z, 0-9, . _ -: a new user's only
+     * @param profile  what they do
+     * @param unitIds  the units they work in: at least one
      * @param password A new password, 6 to 64 letters; null keeps it (a new user's, the demonstration's)
      */
     @Schema(description = "What a user's save writes")
     @JsonRecord
     public record UserFields(
             @Schema(description = "Their name, 3 to 60 letters") String name,
-            @Schema(description = "What they sign in with, 3 to 20 of a-z, 0-9, . _ -: a new user's only")
-                    String login,
+            @Schema(description = "What they sign in with, 3 to 20 of a-z, 0-9, . _ -: a new user's only") String login,
             @Schema(description = "What they do") Profile profile,
             @Schema(description = "The units they work in: at least one") List<Long> unitIds,
-            @Schema(description = "A new password, 6 to 64 letters; null keeps it (a new user's, the demonstration's)")
-                    String password) {
+            @Schema(description = "A new password, 6 to 64 letters; null keeps it (a new user's, the demonstration's)") String password) {
 
         public static final JsonCodec<UserFields> CODEC = UserStructsUserFieldsCodec.INSTANCE;
     }

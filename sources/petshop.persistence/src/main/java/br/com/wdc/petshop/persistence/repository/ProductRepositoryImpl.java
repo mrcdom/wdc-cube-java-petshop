@@ -239,7 +239,8 @@ public class ProductRepositoryImpl extends AmbientRepositoryImpl implements Prod
         var queryLimit = RowCap.queryLimit(offset, limit);
         var projection = criteria != null && criteria.projection() != null ? criteria.projection() : newProjection();
         var counted = QUERY.withAmbient(ambient())
-                .fetchAndCount(projection, (t, ctx) -> new ApplyConditions(t, ctx).apply(criteria), (t, ctx) -> orderingOf(t, criteria, ctx), offset, queryLimit);
+                .fetchAndCount(projection, (t, ctx) -> new ApplyConditions(t, ctx).apply(criteria),
+                        (t, ctx) -> orderingOf(t, criteria, ctx), offset, queryLimit);
         RowCap.fetched(limit, counted.items());
         return counted;
     }
@@ -374,20 +375,23 @@ public class ProductRepositoryImpl extends AmbientRepositoryImpl implements Prod
     }
 
     private static List<String> tagsOf(Product product) {
-        return product.tags() == null ? null : product.tags()
-                .stream()
-                .map(ProductTag::tag)
-                .toList();
+        return product.tags() == null ? null
+                : product.tags()
+                        .stream()
+                        .map(ProductTag::tag)
+                        .toList();
     }
 
     private static Long categoryIdOf(Product product) {
-        return product.category() == null ? null : product.category()
-                .id();
+        return product.category() == null ? null
+                : product.category()
+                        .id();
     }
 
     private static Long supplierIdOf(Product product) {
-        return product.supplier() == null ? null : product.supplier()
-                .id();
+        return product.supplier() == null ? null
+                : product.supplier()
+                        .id();
     }
 
     static final class ApplyConditions {

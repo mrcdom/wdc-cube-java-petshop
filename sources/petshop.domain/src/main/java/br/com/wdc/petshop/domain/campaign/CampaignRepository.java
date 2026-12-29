@@ -15,8 +15,8 @@ import br.com.wdc.petshop.domain.unit.Unit;
 /**
  * The campaigns. The title and the content are translated. The recipients are owned: an insert writes them, an update
  * rewrites them when projected and changed, {@link #writeRecipients} writes an audience's in the database, a delete
- * takes them along. The recipient count is derived (read-only). By
- * key. A delete needs a criterion; whether a sent campaign may go is the caller's rule.
+ * takes them along. The recipient count is derived (read-only). By key. A delete needs a criterion; whether a sent
+ * campaign may go is the caller's rule.
  */
 public interface CampaignRepository
         extends Repository<Campaign, CampaignCriteria, Long>, AmbientRepository<CampaignRepository> {

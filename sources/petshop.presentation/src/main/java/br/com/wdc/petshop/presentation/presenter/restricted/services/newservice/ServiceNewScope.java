@@ -16,8 +16,8 @@ import br.com.wdc.petshop.i18n.Message;
 import br.com.wdc.petshop.presentation.presenter.restricted.services.ServicesPresenter;
 
 /**
- * A new service ({@link ServiceNewPresenter}): its name, category, duration and price for each size, as typed, and
- * what is wrong with them. The view words the categories and the sizes.
+ * A new service ({@link ServiceNewPresenter}): its name, category, duration and price for each size, as typed, and what
+ * is wrong with them. The view words the categories and the sizes.
  */
 public class ServiceNewScope extends Scope {
 
@@ -49,11 +49,13 @@ public class ServiceNewScope extends Scope {
     /** Why the save was refused (kept: a failed navigation does not take it back). */
     public final Prop<Message> failure = keptProp(null);
 
-    public final EventOf<ServiceCategory> onCategory = eventOf(2, FormParam.asEnum("p.category", ServiceCategory.class));
+    public final EventOf<ServiceCategory> onCategory = eventOf(2,
+            FormParam.asEnum("p.category", ServiceCategory.class));
 
     /** A size's price typed: the size and the text. */
-    public final EventOf2<AnimalSize, String> onSyncPrice = silentEventOf2(4, FormParam.asEnum("p.size", AnimalSize.class), FormParam
-            .asString("p.price"));
+    public final EventOf2<AnimalSize, String> onSyncPrice = silentEventOf2(4,
+            FormParam.asEnum("p.size", AnimalSize.class), FormParam
+                    .asString("p.price"));
 
     public final Event onSave = event(5);
 
@@ -79,7 +81,8 @@ public class ServiceNewScope extends Scope {
 
         @Override
         public boolean equals(Object other) {
-            return other instanceof CategoryChoice that && Objects.equals(this.id, that.id) && Objects.equals(this.color, that.color);
+            return other instanceof CategoryChoice that && Objects.equals(this.id, that.id)
+                    && Objects.equals(this.color, that.color);
         }
 
         @Override

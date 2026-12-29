@@ -61,7 +61,7 @@ public final class VisitWeeksGet implements ApiAction<VisitWeeksGet.Outcome> {
     /**
      * What it answers.
      *
-     * @param weeks the weeks, the oldest first
+     * @param weeks  the weeks, the oldest first
      * @param timing how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(List<VisitWeek> weeks, ApiTiming timing) {
@@ -70,7 +70,7 @@ public final class VisitWeeksGet implements ApiAction<VisitWeeksGet.Outcome> {
     /**
      * A week's visits per category of their first service
      *
-     * @param week its Monday, YYYY-MM-DD
+     * @param week   its Monday, YYYY-MM-DD
      * @param counts A category each, in the services' categories' order
      */
     @Schema(description = "A week's visits per category of their first service")

@@ -31,8 +31,8 @@ import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.tabs.PetNo
 import br.com.wdc.petshop.presentation.presenter.restricted.structs.FileItem;
 
 /**
- * The pet record's Medical notes tab: the notes, and a new one with its attachments, each stored as the user chooses
- * it (read from the client and stored off the turn of the actions).
+ * The pet record's Medical notes tab: the notes, and a new one with its attachments, each stored as the user chooses it
+ * (read from the client and stored off the turn of the actions).
  */
 public class PetNotesTabPresenter extends ChildPresenter<PetshopApplication, PetRecordPresenter, PetNotesTabScope>
         implements PetRecordTab {
@@ -194,7 +194,9 @@ public class PetNotesTabPresenter extends ChildPresenter<PetshopApplication, Pet
         this.scope.error.set(1, Messages.petsNotesLoadFailed(ApiErrorMessages.reasonOf(caught)));
     }
 
-    /** Whether the editor holds text: its empty markup is none (every entity read, {@code &#160;} as {@code &nbsp;}). */
+    /**
+     * Whether the editor holds text: its empty markup is none (every entity read, {@code &#160;} as {@code &nbsp;}).
+     */
     static boolean hasText(String html) {
         // a no-break space is no text, which isBlank() does not know
         return !Encoding.decodeHtml(TEXT_ONLY.sanitize(html == null ? "" : html), false)

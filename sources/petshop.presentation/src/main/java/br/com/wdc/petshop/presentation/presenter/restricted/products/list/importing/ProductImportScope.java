@@ -34,7 +34,6 @@ public class ProductImportScope extends Scope {
         FAILED;
     }
 
-
     public static final String CLASS_ID = "256d54a00329";
 
     /** CHOOSING, IMPORTING, DONE or FAILED. */
@@ -97,7 +96,8 @@ public class ProductImportScope extends Scope {
 
         @Override
         public boolean equals(Object other) {
-            return other instanceof ErrorRow that && Objects.equals(this.line, that.line) && Objects.equals(this.message, that.message);
+            return other instanceof ErrorRow that && Objects.equals(this.line, that.line)
+                    && Objects.equals(this.message, that.message);
         }
 
         @Override

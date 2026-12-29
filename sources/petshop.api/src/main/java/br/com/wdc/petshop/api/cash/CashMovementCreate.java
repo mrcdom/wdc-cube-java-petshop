@@ -69,7 +69,7 @@ public final class CashMovementCreate implements ApiAction<CashMovementCreate.Ou
      * What it answers.
      *
      * @param register the register as it now stands
-     * @param timing how long the server took to carry it out, and the call as a whole
+     * @param timing   how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(CashSummary register, ApiTiming timing) {
     }
@@ -77,9 +77,9 @@ public final class CashMovementCreate implements ApiAction<CashMovementCreate.Ou
     /**
      * What a movement writes
      *
-     * @param kind taken out or put in
+     * @param kind   taken out or put in
      * @param amount in cents, 1 to R$ 100,000.00; a withdrawal, up to the cash expected
-     * @param note what it is for, up to 200 letters; null: nothing said
+     * @param note   what it is for, up to 200 letters; null: nothing said
      */
     @Schema(description = "What a movement writes")
     @JsonRecord

@@ -45,7 +45,7 @@ public final class CustomerGet implements ApiAction<CustomerGet.Outcome> {
      * What it answers.
      *
      * @param customer the customer
-     * @param timing how long the server took to carry it out, and the call as a whole
+     * @param timing   how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(CustomerRow customer, ApiTiming timing) {
     }

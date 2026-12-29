@@ -250,7 +250,8 @@ public class PetDataTabPresenter extends ChildPresenter<PetshopApplication, PetR
             Long motherId) {
         var s = this.scope;
         return new PetFields(this.customerId, s.name.get()
-                .trim(), s.speciesId.get(), s.breedId.get(), s.size.get(), s.sex.get(), s.coat.get()
+                .trim(), s.speciesId.get(), s.breedId.get(), s.size.get(), s.sex.get(),
+                s.coat.get()
                         .trim(),
                 s.birth.get() == null ? null
                         : s.birth.get()
@@ -270,16 +271,18 @@ public class PetDataTabPresenter extends ChildPresenter<PetshopApplication, PetR
 
     /** The owner, which is no field: required once the user tried to save. */
     private void markCustomer() {
-        this.scope.customerError.set(this.form.isSubmitted() && this.customerId == null ? Messages.petsDataOwnerRequired()
-                : null);
+        this.scope.customerError
+                .set(this.form.isSubmitted() && this.customerId == null ? Messages.petsDataOwnerRequired()
+                        : null);
     }
 
     /** The name's check (once submitted) and the birth's (at once: not in the future); the other fields tracked. */
     private FormChecks<Message> checksOf(PetDataTabScope s) {
         return new FormChecks<Message>(s).onSubmit(s.name, name -> name.isBlank() ? Messages.petsDataNameRequired()
                 : null)
-                .atOnce(s.birth, birth -> birth != null && birth.isAfter(this.app.today()) ? Messages.petsDataBirthFuture()
-                        : null)
+                .atOnce(s.birth,
+                        birth -> birth != null && birth.isAfter(this.app.today()) ? Messages.petsDataBirthFuture()
+                                : null)
                 .tracks(s.speciesId, s.breedId, s.size, s.sex, s.coat, s.neutered, s.allergies)
                 .changedIn(s.dirty);
     }

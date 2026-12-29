@@ -136,8 +136,8 @@ public final class PetshopRepositoryBootstrap {
             ScheduledExecutor scheduler, Defer cleanUp) {
         var auth = new AuthenticationServiceImpl(new AuthSettings(new PetshopAuthUsers(), jwtSecret,
                 PetshopDSLContext::current, scheduler)
-                .withTables(tables)
-                .withRefreshTokenTtl(refreshTokenTtl));
+                        .withTables(tables)
+                        .withRefreshTokenTtl(refreshTokenTtl));
         AuthenticationService.BEAN.set(auth);
         cleanUp.push(() -> AuthenticationService.BEAN.set(null));
         // cancels the hourly eviction of expired sessions, nonces and forgotten sign-in failures

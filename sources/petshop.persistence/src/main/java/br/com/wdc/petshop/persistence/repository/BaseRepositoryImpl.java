@@ -25,8 +25,8 @@ public abstract class BaseRepositoryImpl {
     }
 
     /**
-     * How many rows of {@code table} each condition picks, in one query: a count filtered by each, over the rows any
-     * of them picks. The same numbers as one count per condition, overlapping ones included.
+     * How many rows of {@code table} each condition picks, in one query: a count filtered by each, over the rows any of
+     * them picks. The same numbers as one count per condition, overlapping ones included.
      */
     protected static List<Integer> countEach(DSLContext dsl, Table<?> table, List<Condition> conditions) {
         if (conditions.isEmpty()) {

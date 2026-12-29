@@ -30,8 +30,8 @@ import br.com.wdc.petshop.presentation.presenter.restricted.structs.SpeciesOptio
 
 /**
  * A campaign's editor, in a dialog over the list. The campaign and the tab go in the address; what is half typed does
- * not (a reload drops it, as an unsaved e-mail draft). A save tells the list; closing does not. A sent campaign is
- * read only; the test is simulated (the demo sends no e-mail).
+ * not (a reload drops it, as an unsaved e-mail draft). A save tells the list; closing does not. A sent campaign is read
+ * only; the test is simulated (the demo sends no e-mail).
  */
 public class CampaignEditorPresenter extends AbstractCubePresenter<PetshopApplication, CampaignEditorScope> {
 

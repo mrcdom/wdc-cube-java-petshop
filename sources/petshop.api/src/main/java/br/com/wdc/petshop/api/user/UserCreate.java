@@ -51,7 +51,7 @@ public final class UserCreate implements ApiAction<UserCreate.Outcome> {
     /**
      * What it answers.
      *
-     * @param user the user registered
+     * @param user   the user registered
      * @param timing how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(UserRow user, ApiTiming timing) {

@@ -419,7 +419,8 @@ public class ProductListPresenter extends AbstractCubePresenter<PetshopApplicati
         s.rows.set(page.items()
                 .stream()
                 .map(product -> new Row(product.id(), product.sku(), product.name(), product.categoryName(), product
-                        .categoryPath(), product.supplierName(), product.price(), product.stock(), product
+                        .categoryPath(), product.supplierName(), product.price(), product.stock(),
+                        product
                                 .stockStatus(),
                         product.active(), product.tags()))
                 .toList());

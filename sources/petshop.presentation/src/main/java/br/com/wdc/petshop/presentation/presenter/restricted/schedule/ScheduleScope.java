@@ -19,9 +19,9 @@ import br.com.wdc.petshop.api.visit.VisitStructs.VisitStatus;
 import br.com.wdc.petshop.i18n.Message;
 
 /**
- * The schedule ({@link SchedulePresenter}): a day, a column per professional, or a week, a column per day; the
- * visits as cards placed by their times, the boarding of the day apart, the reminders of the visits of today and
- * tomorrow not confirmed. The view words the dates, the statuses, the kinds and the profiles.
+ * The schedule ({@link SchedulePresenter}): a day, a column per professional, or a week, a column per day; the visits
+ * as cards placed by their times, the boarding of the day apart, the reminders of the visits of today and tomorrow not
+ * confirmed. The view words the dates, the statuses, the kinds and the profiles.
  */
 public class ScheduleScope extends Scope {
 
@@ -115,7 +115,8 @@ public class ScheduleScope extends Scope {
     /** A card dropped on a column, at a minute of the day (the view turns the place into it). */
     public final EventOf3<Long, String, Integer> onDrop = eventOf3(12, FormParam.asLong("p.visitId"),
             FormParam.asString(
-            "p.columnId"), FormParam.asInt("p.minute"));
+                    "p.columnId"),
+            FormParam.asInt("p.minute"));
 
     public final Event onDismissNotice = event(13);
 
@@ -176,8 +177,8 @@ public class ScheduleScope extends Scope {
 
         public Card(Long id, Long petId, String petName, String customerName, String professionalName,
                 List<String> serviceNames, String start, String end, Integer startMinute, Integer endMinute,
-                        Integer lane, Integer lanes, VisitStatus status, String color, Integer price, String notes,
-                                Download picture, Boolean movable, List<VisitStatus> steps) {
+                Integer lane, Integer lanes, VisitStatus status, String color, Integer price, String notes,
+                Download picture, Boolean movable, List<VisitStatus> steps) {
             this.id = id;
             this.petId = petId;
             this.petName = petName;
@@ -226,7 +227,7 @@ public class ScheduleScope extends Scope {
         public int hashCode() {
             return Objects.hash(this.id, this.petId, this.petName, this.customerName, this.professionalName,
                     this.serviceNames, this.start, this.end, this.startMinute, this.endMinute, this.lane, this.lanes,
-                            this.status, this.color, this.price, this.notes, this.picture, this.movable, this.steps);
+                    this.status, this.color, this.price, this.notes, this.picture, this.movable, this.steps);
         }
     }
 
@@ -278,12 +279,18 @@ public class ScheduleScope extends Scope {
         @Override
         public boolean equals(Object other) {
             return other instanceof Column that && Objects.equals(this.id, that.id) && Objects.equals(this.title,
-                    that.title) && Objects.equals(this.profile, that.profile) && Objects.equals(this.day,
-                            that.day) && Objects.equals(this.professionalId,
-                                    that.professionalId) && Objects.equals(this.today,
-                                            that.today) && Objects.equals(this.closed,
-                                                    that.closed) && Objects.equals(this.guests,
-                                                            that.guests) && Objects.equals(this.cards, that.cards);
+                    that.title) && Objects.equals(this.profile, that.profile)
+                    && Objects.equals(this.day,
+                            that.day)
+                    && Objects.equals(this.professionalId,
+                            that.professionalId)
+                    && Objects.equals(this.today,
+                            that.today)
+                    && Objects.equals(this.closed,
+                            that.closed)
+                    && Objects.equals(this.guests,
+                            that.guests)
+                    && Objects.equals(this.cards, that.cards);
         }
 
         @Override

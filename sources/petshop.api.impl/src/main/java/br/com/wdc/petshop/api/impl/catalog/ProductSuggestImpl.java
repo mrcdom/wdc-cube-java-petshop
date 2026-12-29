@@ -17,8 +17,8 @@ import br.com.wdc.petshop.api.impl.catalog.AuxProductFilters.Filters;
 
 /**
  * What the product search box suggests, for any member of the staff: the names in the request's language and the SKUs
- * that have the text, accents and case aside, under the list's other filters; those that start with it first, the
- * names before the SKUs of the same rank, cut to the most.
+ * that have the text, accents and case aside, under the list's other filters; those that start with it first, the names
+ * before the SKUs of the same rank, cut to the most.
  */
 public final class ProductSuggestImpl implements ApiCall<ProductSuggest, List<Suggestion>> {
 

@@ -39,9 +39,9 @@ import br.com.wdc.petshop.domain.PetshopTransactions;
 import br.com.wdc.petshop.i18n.PetshopMessages;
 
 /**
- * The pet shop's actions on the server: each one's implementation, registered with the session's (framework ADR
- * 0105). The web server publishes them; a presentation running in this process runs them through {@link #actions},
- * with no network between.
+ * The pet shop's actions on the server: each one's implementation, registered with the session's (framework ADR 0105).
+ * The web server publishes them; a presentation running in this process runs them through {@link #actions}, with no
+ * network between.
  */
 public final class PetshopApiImpls {
 
@@ -93,9 +93,9 @@ public final class PetshopApiImpls {
     }
 
     /**
-     * The actions of a presentation in this process for the user of {@code session}: counted per
-     * {@code clientAddress} (the sign-in's limit), read in {@code locale} and run at the presentation's {@code clock}
-     * (framework ADR 0128), each asked at each call.
+     * The actions of a presentation in this process for the user of {@code session}: counted per {@code clientAddress}
+     * (the sign-in's limit), read in {@code locale} and run at the presentation's {@code clock} (framework ADR 0128),
+     * each asked at each call.
      */
     public static ActionRunner actions(ApiSession session, Supplier<String> clientAddress,
             Supplier<ClientLocale> locale, Supplier<Clock> clock) {
@@ -103,8 +103,8 @@ public final class PetshopApiImpls {
     }
 
     /**
-     * As {@link #actions(ApiSession, Supplier, Supplier, Supplier)}, the action and its answer going through the contract's
-     * codecs as over REST: a test runs in the process and still proves the contracts.
+     * As {@link #actions(ApiSession, Supplier, Supplier, Supplier)}, the action and its answer going through the
+     * contract's codecs as over REST: a test runs in the process and still proves the contracts.
      */
     public static ActionRunner actionsThroughCodecs(ApiSession session, Supplier<String> clientAddress,
             Supplier<ClientLocale> locale, Supplier<Clock> clock) {

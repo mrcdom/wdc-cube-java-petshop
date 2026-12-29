@@ -123,7 +123,8 @@ public class ProductListScope extends Scope {
     public final Event onClearFilters = event(7);
 
     /** Sorts by the terms, comma-separated ({@code price:desc}), from the first page. */
-    public final EventOf<List<SortTerm<ProductSort>>> onSort = eventOf(8, FormParam.asSort("p.sort", ProductSort.class));
+    public final EventOf<List<SortTerm<ProductSort>>> onSort = eventOf(8,
+            FormParam.asSort("p.sort", ProductSort.class));
 
     /** Goes to a page, from 1. */
     public final EventOf<Integer> onPage = eventOf(9, FormParam.asInt("p.page"));
@@ -179,7 +180,9 @@ public class ProductListScope extends Scope {
         public Row() {
         }
 
-        public Row(Long id, String sku, String name, String categoryName, List<String> categoryPath, String supplierName, Integer price, Integer stock, StockStatus stockStatus, Boolean active, List<String> tags) {
+        public Row(Long id, String sku, String name, String categoryName, List<String> categoryPath,
+                String supplierName, Integer price, Integer stock, StockStatus stockStatus, Boolean active,
+                List<String> tags) {
             this.id = id;
             this.sku = sku;
             this.name = name;
@@ -195,12 +198,18 @@ public class ProductListScope extends Scope {
 
         @Override
         public boolean equals(Object other) {
-            return other instanceof Row that && Objects.equals(this.id, that.id) && Objects.equals(this.sku, that.sku) && Objects.equals(this.name, that.name) && Objects.equals(this.categoryName, that.categoryName) && Objects.equals(this.categoryPath, that.categoryPath) && Objects.equals(this.supplierName, that.supplierName) && Objects.equals(this.price, that.price) && Objects.equals(this.stock, that.stock) && Objects.equals(this.stockStatus, that.stockStatus) && Objects.equals(this.active, that.active) && Objects.equals(this.tags, that.tags);
+            return other instanceof Row that && Objects.equals(this.id, that.id) && Objects.equals(this.sku, that.sku)
+                    && Objects.equals(this.name, that.name) && Objects.equals(this.categoryName, that.categoryName)
+                    && Objects.equals(this.categoryPath, that.categoryPath)
+                    && Objects.equals(this.supplierName, that.supplierName) && Objects.equals(this.price, that.price)
+                    && Objects.equals(this.stock, that.stock) && Objects.equals(this.stockStatus, that.stockStatus)
+                    && Objects.equals(this.active, that.active) && Objects.equals(this.tags, that.tags);
         }
 
         @Override
         public int hashCode() {
-            return Objects.hash(this.id, this.sku, this.name, this.categoryName, this.categoryPath, this.supplierName, this.price, this.stock, this.stockStatus, this.active, this.tags);
+            return Objects.hash(this.id, this.sku, this.name, this.categoryName, this.categoryPath, this.supplierName,
+                    this.price, this.stock, this.stockStatus, this.active, this.tags);
         }
     }
 
@@ -229,7 +238,9 @@ public class ProductListScope extends Scope {
 
         @Override
         public boolean equals(Object other) {
-            return other instanceof CategoryOption that && Objects.equals(this.id, that.id) && Objects.equals(this.parentId, that.parentId) && Objects.equals(this.name, that.name) && Objects.equals(this.count, that.count);
+            return other instanceof CategoryOption that && Objects.equals(this.id, that.id)
+                    && Objects.equals(this.parentId, that.parentId) && Objects.equals(this.name, that.name)
+                    && Objects.equals(this.count, that.count);
         }
 
         @Override
@@ -265,7 +276,9 @@ public class ProductListScope extends Scope {
 
         @Override
         public boolean equals(Object other) {
-            return other instanceof TagOption that && Objects.equals(this.tag, that.tag) && Objects.equals(this.count, that.count) && Objects.equals(this.selected, that.selected) && Objects.equals(this.empty, that.empty);
+            return other instanceof TagOption that && Objects.equals(this.tag, that.tag)
+                    && Objects.equals(this.count, that.count) && Objects.equals(this.selected, that.selected)
+                    && Objects.equals(this.empty, that.empty);
         }
 
         @Override
@@ -292,7 +305,8 @@ public class ProductListScope extends Scope {
 
         @Override
         public boolean equals(Object other) {
-            return other instanceof StockCount that && Objects.equals(this.status, that.status) && Objects.equals(this.count, that.count);
+            return other instanceof StockCount that && Objects.equals(this.status, that.status)
+                    && Objects.equals(this.count, that.count);
         }
 
         @Override
@@ -332,7 +346,9 @@ public class ProductListScope extends Scope {
 
         @Override
         public boolean equals(Object other) {
-            return other instanceof PriceBucket that && Objects.equals(this.index, that.index) && Objects.equals(this.min, that.min) && Objects.equals(this.max, that.max) && Objects.equals(this.count, that.count) && Objects.equals(this.selected, that.selected);
+            return other instanceof PriceBucket that && Objects.equals(this.index, that.index)
+                    && Objects.equals(this.min, that.min) && Objects.equals(this.max, that.max)
+                    && Objects.equals(this.count, that.count) && Objects.equals(this.selected, that.selected);
         }
 
         @Override

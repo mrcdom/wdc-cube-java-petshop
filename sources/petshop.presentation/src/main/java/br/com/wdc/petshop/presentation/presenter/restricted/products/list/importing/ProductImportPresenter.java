@@ -25,9 +25,9 @@ import br.com.wdc.petshop.presentation.presenter.restricted.products.list.import
 import br.com.wdc.petshop.presentation.presenter.restricted.products.list.importing.ProductImportScope.ImportPhase;
 
 /**
- * The import of a spreadsheet, in a dialog over the list: the file read from the client and imported off the turn,
- * the action's reports of its lines coming to the scope as they go (framework ADR 0116); done, what it did, and the
- * list told when it changed the catalog. Stopping it, or closing the dialog while it goes, leaves nothing it wrote.
+ * The import of a spreadsheet, in a dialog over the list: the file read from the client and imported off the turn, the
+ * action's reports of its lines coming to the scope as they go (framework ADR 0116); done, what it did, and the list
+ * told when it changed the catalog. Stopping it, or closing the dialog while it goes, leaves nothing it wrote.
  */
 public class ProductImportPresenter extends AbstractCubePresenter<PetshopApplication, ProductImportScope> {
 
@@ -146,8 +146,9 @@ public class ProductImportPresenter extends AbstractCubePresenter<PetshopApplica
         var s = this.scope;
         s.rows.set(progress.rows());
         s.total.set(progress.total());
-        s.progress.set(progress.total() == null || progress.total() == 0 ? 0 : 100 * progress.rows() / progress
-                .total());
+        s.progress.set(progress.total() == null || progress.total() == 0 ? 0
+                : 100 * progress.rows() / progress
+                        .total());
     }
 
     private void imported(ImportResult result) {

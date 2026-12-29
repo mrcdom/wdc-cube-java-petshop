@@ -62,7 +62,7 @@ public final class MedicalNoteCreate implements ApiAction<MedicalNoteCreate.Outc
     /**
      * What it answers.
      *
-     * @param note the note written
+     * @param note   the note written
      * @param timing how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(MedicalNoteRow note, ApiTiming timing) {
@@ -71,7 +71,7 @@ public final class MedicalNoteCreate implements ApiAction<MedicalNoteCreate.Outc
     /**
      * What a note writes
      *
-     * @param html the note, HTML (sanitized when written), 1 to 50,000 characters
+     * @param html          the note, HTML (sanitized when written), 1 to 50,000 characters
      * @param attachmentIds its attachments, stored files
      */
     @Schema(description = "What a note writes")

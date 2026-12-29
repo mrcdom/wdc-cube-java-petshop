@@ -91,7 +91,8 @@ public class CatalogRepositoryTest {
                         .withKind(CategoryRelationKind.IS_A)
                         .withTarget(new Category()
                                 .withId(PV.i64)
-                                .withName(PV.str)), null))
+                                .withName(PV.str)),
+                        null))
                 .withChildren(PV.singletonList(new Category()
                         .withId(PV.i64)
                         .withName(PV.str), null));
@@ -121,7 +122,8 @@ public class CatalogRepositoryTest {
                 .get(0)
                 .kind());
         assertEquals(ProductRepository.BEAN.get()
-                .count(new ProductCriteria().withCategoryId(3L)), puppy.productCount()
+                .count(new ProductCriteria().withCategoryId(3L)),
+                puppy.productCount()
                         .intValue());
     }
 
@@ -132,7 +134,8 @@ public class CatalogRepositoryTest {
             var before = pt.fetchById(1L, treeProjection());
             var renamed = pt.fetchById(1L, treeProjection());
             renamed.withAttributes(List.of(new CategoryAttribute().withName("Espécie animal"), before.attributes()
-                    .get(1), new CategoryAttribute().withName("Peso"), before.attributes()
+                    .get(1), new CategoryAttribute().withName("Peso"),
+                    before.attributes()
                             .get(3),
                     new CategoryAttribute().withName("Marca")));
             assertTrue(pt.update(renamed, before, treeProjection()));
@@ -143,7 +146,8 @@ public class CatalogRepositoryTest {
                     .map(CategoryAttribute::name)
                     .toList());
             assertEquals("the default stays, a new one fills it", List.of("Species", "Life Stage", "Net Weight",
-                    "Flavor", "Marca"), categories(Language.EN_US).fetchById(1L, treeProjection())
+                    "Flavor", "Marca"),
+                    categories(Language.EN_US).fetchById(1L, treeProjection())
                             .attributes()
                             .stream()
                             .map(CategoryAttribute::name)
@@ -184,7 +188,8 @@ public class CatalogRepositoryTest {
         assertTrue(found.stream()
                 .anyMatch(s -> s.id() == 1L));
         assertEquals(ProductRepository.BEAN.get()
-                .count(new ProductCriteria().withSupplierId(1L)), first.productCount()
+                .count(new ProductCriteria().withSupplierId(1L)),
+                first.productCount()
                         .intValue());
     }
 
@@ -242,7 +247,8 @@ public class CatalogRepositoryTest {
         assertEquals(4, levels.size());
         assertEquals("every unit's", levels.stream()
                 .mapToInt(StockLevel::quantity)
-                .sum(), first.stock()
+                .sum(),
+                first.stock()
                         .intValue());
         var ofUnit2 = products(in(Language.PT_BR).withStockUnit(2L)).fetchById(1L, projection);
         assertEquals("the unit's", levels.get(1)
@@ -268,8 +274,9 @@ public class CatalogRepositoryTest {
             assertTrue(text, text.contains("ração") && text.contains("filhote"));
         }
         assertTrue(repo.count(new ProductCriteria().withSearch("PC-00001")) >= 1);
-        assertEquals("in English, the English names", 0, products(in(Language.EN_US)).count(new ProductCriteria().withSearch(
-                "ração filhotes")));
+        assertEquals("in English, the English names", 0,
+                products(in(Language.EN_US)).count(new ProductCriteria().withSearch(
+                        "ração filhotes")));
     }
 
     @Test
@@ -385,11 +392,13 @@ public class CatalogRepositoryTest {
         for (var i = 0; i < 50; i++) {
             assertEquals(products.get(i)
                     .stock()
-                    .longValue(), totals.get(i)
+                    .longValue(),
+                    totals.get(i)
                             .quantity());
             assertEquals(products.get(i)
                     .minimum()
-                    .longValue(), totals.get(i)
+                    .longValue(),
+                    totals.get(i)
                             .minimum());
             assertTrue(totals.get(i)
                     .positive() >= totals.get(i)

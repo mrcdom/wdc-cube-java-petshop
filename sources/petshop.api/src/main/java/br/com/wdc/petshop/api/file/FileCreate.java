@@ -47,7 +47,7 @@ public final class FileCreate implements ApiAction<FileCreate.Outcome> {
     /**
      * What it answers.
      *
-     * @param files the files stored, in the order sent
+     * @param files  the files stored, in the order sent
      * @param timing how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(List<FileSummary> files, ApiTiming timing) {

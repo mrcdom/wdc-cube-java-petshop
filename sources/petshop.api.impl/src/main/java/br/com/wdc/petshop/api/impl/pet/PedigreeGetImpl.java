@@ -22,8 +22,8 @@ import br.com.wdc.petshop.domain.pet.PetSex;
 import br.com.wdc.petshop.i18n.Collation;
 
 /**
- * A pet's pedigree: the pet and three generations of ancestors in one read (a projection nested through the father
- * and the mother), and its offspring, by name in the request's language.
+ * A pet's pedigree: the pet and three generations of ancestors in one read (a projection nested through the father and
+ * the mother), and its offspring, by name in the request's language.
  */
 public final class PedigreeGetImpl implements ApiCall<PedigreeGet, Pedigree> {
 

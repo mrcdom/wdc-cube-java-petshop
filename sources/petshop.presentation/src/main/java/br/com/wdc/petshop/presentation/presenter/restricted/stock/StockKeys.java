@@ -119,7 +119,10 @@ public class StockKeys extends RestrictedKeys {
         return search == null ? "" : search;
     }
 
-    /** The terms of an order, a field once, at most {@link #MAX_SORT_TERMS}; the default order is empty (out of the address). */
+    /**
+     * The terms of an order, a field once, at most {@link #MAX_SORT_TERMS}; the default order is empty (out of the
+     * address).
+     */
     public static List<SortTerm<StockSort>> sortOf(List<SortTerm<StockSort>> terms) {
         var kept = sortOf(terms, MAX_SORT_TERMS);
         return kept.equals(DEFAULT_SORT) ? List.of() : kept;

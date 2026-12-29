@@ -77,7 +77,10 @@ public class VisitEvent {
         return this;
     }
 
-    /** Write only: a note the application wrote in every language (a rescheduling's). A new event with it writes the three columns, and ignores {@code note}; it is never read back. */
+    /**
+     * Write only: a note the application wrote in every language (a rescheduling's). A new event with it writes the
+     * three columns, and ignores {@code note}; it is never read back.
+     */
     private TranslatedText noteTexts;
 
     public TranslatedText noteTexts() {

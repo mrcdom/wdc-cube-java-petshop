@@ -57,9 +57,9 @@ public final class StateReportGet implements ApiAction<StateReportGet.Outcome> {
     /**
      * A state's customers and paid revenue
      *
-     * @param state its two letters
+     * @param state     its two letters
      * @param customers the customers of its units
-     * @param revenue in cents, in the period
+     * @param revenue   in cents, in the period
      */
     @Schema(description = "A state's customers and paid revenue")
     @JsonRecord

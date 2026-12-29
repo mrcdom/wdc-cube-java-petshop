@@ -92,8 +92,9 @@ public class FileRecordRepositoryImpl extends BaseRepositoryImpl implements File
                 .set(EN_FILE.TYPE, file.type())
                 .set(EN_FILE.SIZE, file.size())
                 .set(EN_FILE.CREATED_AT, file.createdAt())
-                .set(EN_FILE.USER_ID, file.user() == null ? null : file.user()
-                        .id())
+                .set(EN_FILE.USER_ID, file.user() == null ? null
+                        : file.user()
+                                .id())
                 .execute() > 0;
     }
 

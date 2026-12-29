@@ -13,8 +13,8 @@ import br.com.wdc.framework.migration.Migration;
  * which runs before this migration).
  *
  * <p>
- * The foreign keys guard what the application checks before deleting (a pet's customer, a vaccine's pet). A
- * reference that may outlive its record has none: the customer who referred another, the author of a note, a file.
+ * The foreign keys guard what the application checks before deleting (a pet's customer, a vaccine's pet). A reference
+ * that may outlive its record has none: the customer who referred another, the author of a note, a file.
  * </p>
  */
 public final class Migration0003People implements Migration {

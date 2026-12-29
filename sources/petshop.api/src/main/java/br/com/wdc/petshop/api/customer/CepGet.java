@@ -55,12 +55,12 @@ public final class CepGet implements ApiAction<CepGet.Outcome> {
     /**
      * The address of a CEP, and the chain's unit in its city
      *
-     * @param cep the CEP, eight digits
-     * @param street the street
+     * @param cep      the CEP, eight digits
+     * @param street   the street
      * @param district the district
-     * @param city the city
-     * @param state the state, two letters
-     * @param unitId the chain's unit in the city
+     * @param city     the city
+     * @param state    the state, two letters
+     * @param unitId   the chain's unit in the city
      */
     @Schema(description = "The address of a CEP, and the chain's unit in its city")
     @JsonRecord

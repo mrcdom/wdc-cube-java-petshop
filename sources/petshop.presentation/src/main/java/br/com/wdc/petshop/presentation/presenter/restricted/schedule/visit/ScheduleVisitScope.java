@@ -14,8 +14,8 @@ import br.com.wdc.petshop.api.visit.VisitStructs.VisitStatus;
 import br.com.wdc.petshop.i18n.Message;
 
 /**
- * A visit, in a dialog over the schedule ({@link ScheduleVisitPresenter}): the pet, the services, the time, the
- * status with the ones it goes to next, the timeline, the notes. The view words the dates and the statuses.
+ * A visit, in a dialog over the schedule ({@link ScheduleVisitPresenter}): the pet, the services, the time, the status
+ * with the ones it goes to next, the timeline, the notes. The view words the dates and the statuses.
  */
 public class ScheduleVisitScope extends Scope {
 
@@ -104,8 +104,10 @@ public class ScheduleVisitScope extends Scope {
         @Override
         public boolean equals(Object other) {
             return other instanceof TimelineItem that && Objects.equals(this.status,
-                    that.status) && Objects.equals(this.at, that.at) && Objects.equals(this.who,
-                            that.who) && Objects.equals(this.note, that.note);
+                    that.status) && Objects.equals(this.at, that.at)
+                    && Objects.equals(this.who,
+                            that.who)
+                    && Objects.equals(this.note, that.note);
         }
 
         @Override

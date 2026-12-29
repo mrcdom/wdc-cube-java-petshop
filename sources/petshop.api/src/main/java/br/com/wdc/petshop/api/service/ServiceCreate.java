@@ -52,7 +52,7 @@ public final class ServiceCreate implements ApiAction<ServiceCreate.Outcome> {
      * What it answers.
      *
      * @param service the service registered
-     * @param timing how long the server took to carry it out, and the call as a whole
+     * @param timing  how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(ServiceRow service, ApiTiming timing) {
     }

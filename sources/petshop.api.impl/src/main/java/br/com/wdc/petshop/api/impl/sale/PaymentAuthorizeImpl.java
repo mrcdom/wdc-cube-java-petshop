@@ -207,7 +207,10 @@ public final class PaymentAuthorizeImpl implements ApiCall<PaymentAuthorize, Sal
         return payments;
     }
 
-    /** A payment: a method, at least a cent, 1 to {@value #MAX_INSTALLMENTS} installments (on credit alone, more than one). */
+    /**
+     * A payment: a method, at least a cent, 1 to {@value #MAX_INSTALLMENTS} installments (on credit alone, more than
+     * one).
+     */
     private static SalePayment paymentOf(Payment payment) {
         if (payment.method() == null) {
             throw new InvalidRequestException("method: one of " + List.of(SaleStructs.PaymentMethod.values()));

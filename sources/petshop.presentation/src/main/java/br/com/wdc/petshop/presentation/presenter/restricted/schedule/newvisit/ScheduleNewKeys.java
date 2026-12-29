@@ -13,9 +13,9 @@ import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.schedule.ScheduleKeys;
 
 /**
- * A new booking, in a dialog over the schedule: the wizard's step and what it chose so far (the customer, the pet,
- * the services, the time and its professional; the day of the times before one is chosen). The notes are a draft: they
- * stay out of the address.
+ * A new booking, in a dialog over the schedule: the wizard's step and what it chose so far (the customer, the pet, the
+ * services, the time and its professional; the day of the times before one is chosen). The notes are a draft: they stay
+ * out of the address.
  */
 public class ScheduleNewKeys extends ScheduleKeys {
 

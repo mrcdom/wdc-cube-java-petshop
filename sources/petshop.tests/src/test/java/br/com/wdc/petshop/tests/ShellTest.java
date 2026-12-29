@@ -162,7 +162,8 @@ public class ShellTest {
                 .current());
         assertTrue(shell.menu.get()
                 .getFirst().current.get());
-        assertTrue("the dashboard's screen", shell().content.get() instanceof br.com.wdc.petshop.presentation.presenter.restricted.dashboard.DashboardScope);
+        assertTrue("the dashboard's screen", shell().content
+                .get() instanceof br.com.wdc.petshop.presentation.presenter.restricted.dashboard.DashboardScope);
     }
 
     @Test

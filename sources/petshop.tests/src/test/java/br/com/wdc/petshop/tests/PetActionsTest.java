@@ -108,7 +108,8 @@ public class PetActionsTest {
     /** The fields of {@code row}, as a change that keeps everything writes them. */
     static PetFields fieldsOf(PetRow row) {
         return new PetFields(row.customerId(), row.name(), row.speciesId(), row.breedId(), row.size(), row.sex(), row
-                .coat(), row.birth(), row.neutered(), row.allergies(), row.weights(), row.photos()
+                .coat(), row.birth(), row.neutered(), row.allergies(), row.weights(),
+                row.photos()
                         .stream()
                         .map(FileSummary::id)
                         .toList(),
@@ -116,8 +117,10 @@ public class PetActionsTest {
     }
 
     private static PetFields newPet(long customerId, String name) {
-        return new PetFields(customerId, name, "dog", null, AnimalSize.M, Sex.F, "Fawn", "2024-03-10", false, "", List.of(
-                new Weighing("2025-01-10", 12_000), new Weighing("2024-06-01", 8_000)), List.of(), null, null, null);
+        return new PetFields(customerId, name, "dog", null, AnimalSize.M, Sex.F, "Fawn", "2024-03-10", false, "",
+                List.of(
+                        new Weighing("2025-01-10", 12_000), new Weighing("2024-06-01", 8_000)),
+                List.of(), null, null, null);
     }
 
     // :: The list
@@ -195,7 +198,8 @@ public class PetActionsTest {
                 .withSize(1))
                 .page()
                 .totalItems()
-                .intValue(), facets.sizes()
+                .intValue(),
+                facets.sizes()
                         .stream()
                         .mapToInt(SizeCount::count)
                         .sum());
@@ -206,7 +210,8 @@ public class PetActionsTest {
                 .withSize(1))
                 .page()
                 .totalItems()
-                .intValue(), facets.species()
+                .intValue(),
+                facets.species()
                         .stream()
                         .mapToInt(SpeciesCount::count)
                         .sum());
@@ -237,7 +242,8 @@ public class PetActionsTest {
         var fields = fieldsOf(pet);
         var changed = vet.run(new PetUpdate()
                 .withPetId(pet.id())
-                .withFields(new PetFields(fields.customerId(), "Pipoca Doce", fields.speciesId(), breed.id(), AnimalSize.S,
+                .withFields(new PetFields(fields.customerId(), "Pipoca Doce", fields.speciesId(), breed.id(),
+                        AnimalSize.S,
                         fields.sex(), fields.coat(), fields.birth(), true, "Frango", List.of(), List.of(), null, null,
                         null)))
                 .pet();
@@ -298,20 +304,27 @@ public class PetActionsTest {
     private static PetFields with(PetFields f, String field, Object value) {
         return new PetFields(field.equals("customerId") ? (Long) value : f.customerId(), field.equals("name")
                 ? (String) value
-                : f.name(), field.equals("speciesId") ? (String) value : f.speciesId(), field.equals("breedId")
+                : f.name(), field.equals("speciesId") ? (String) value : f.speciesId(),
+                field.equals("breedId")
                         ? (Long) value
-                        : f.breedId(), field.equals("size") ? (AnimalSize) value : f.size(), field.equals("sex")
-                                ? (Sex) value
-                                : f.sex(), field.equals("coat") ? (String) value : f.coat(), field.equals("birth")
-                                        ? (String) value
-                                        : f.birth(), f.neutered(), f.allergies(), field.equals("weights")
-                                                ? (List<Weighing>) value
-                                                : f.weights(), field.equals("photoIds") ? (List<Long>) value
-                                                        : f.photoIds(), f.mainPhotoId(), field.equals("fatherId")
-                                                                ? (Long) value
-                                                                : f.fatherId(), field.equals("motherId")
-                                                                        ? (Long) value
-                                                                        : f.motherId());
+                        : f.breedId(),
+                field.equals("size") ? (AnimalSize) value : f.size(), field.equals("sex")
+                        ? (Sex) value
+                        : f.sex(),
+                field.equals("coat") ? (String) value : f.coat(), field.equals("birth")
+                        ? (String) value
+                        : f.birth(),
+                f.neutered(), f.allergies(), field.equals("weights")
+                        ? (List<Weighing>) value
+                        : f.weights(),
+                field.equals("photoIds") ? (List<Long>) value
+                        : f.photoIds(),
+                f.mainPhotoId(), field.equals("fatherId")
+                        ? (Long) value
+                        : f.fatherId(),
+                field.equals("motherId")
+                        ? (Long) value
+                        : f.motherId());
     }
 
     @Test

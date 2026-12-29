@@ -18,9 +18,9 @@ public final class Appearances {
     /** In pixels; 0, the first, the theme's. */
     public static final List<Integer> FONT_SIZES = List.of(0, 12, 13, 14, 15, 16);
 
-
     /** Who never chose: the light theme, comfortable, the theme's font, the browser's language. */
-    public static final Appearance DEFAULT = new Appearance(Theme.LIGHT, Density.COMFORTABLE, 0, FontFamily.THEME, null);
+    public static final Appearance DEFAULT = new Appearance(Theme.LIGHT, Density.COMFORTABLE, 0, FontFamily.THEME,
+            null);
 
     private Appearances() {
     }
@@ -85,7 +85,8 @@ public final class Appearances {
             case "theme" -> theme = orElse(Coded.of(Theme.values(), value), theme);
             case "density" -> density = orElse(Coded.of(Density.values(), value), density);
             case "size" -> fontSize = value.matches("\\d{1,2}") && FONT_SIZES.contains(Integer.valueOf(value))
-                    ? Integer.valueOf(value) : fontSize;
+                    ? Integer.valueOf(value)
+                    : fontSize;
             case "family" -> fontFamily = orElse(Coded.of(FontFamily.values(), value), fontFamily);
             case "language" -> language = Language.of(value) != null ? value : null;
             default -> {

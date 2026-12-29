@@ -14,8 +14,8 @@ import br.com.wdc.petshop.presentation.PetshopApplication;
 
 /**
  * The names a place reads from and writes to the intent, typed (framework {@code CubeKeys}). Each place has one keys
- * class, which declares the place and alone knows its names; a name starts with the class's two-letter prefix,
- * unique in the application. Navigating starts from the state ({@code new XxxKeys(app).flip()}); redirecting inside
+ * class, which declares the place and alone knows its names; a name starts with the class's two-letter prefix, unique
+ * in the application. Navigating starts from the state ({@code new XxxKeys(app).flip()}); redirecting inside
  * {@code applyParameters} uses the intent in transit ({@code new XxxKeys(app, intent).flip()}).
  *
  * <p>
@@ -70,7 +70,6 @@ public class RootKeys extends CubeKeys<PetshopApplication> {
         intent().setScopeSlot(A.MODAL_SLOT, slot);
         return this;
     }
-
 
     /**
      * The terms of an order a screen was handed, as the address reads them ({@code CubeIntent.getParameterAsSort}): a

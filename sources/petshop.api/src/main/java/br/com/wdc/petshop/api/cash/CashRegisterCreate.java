@@ -54,7 +54,7 @@ public final class CashRegisterCreate implements ApiAction<CashRegisterCreate.Ou
      * What it answers.
      *
      * @param register the register opened
-     * @param timing how long the server took to carry it out, and the call as a whole
+     * @param timing   how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(CashSummary register, ApiTiming timing) {
     }
@@ -62,7 +62,7 @@ public final class CashRegisterCreate implements ApiAction<CashRegisterCreate.Ou
     /**
      * What opening a register writes
      *
-     * @param unitId the unit: one of the user's
+     * @param unitId  the unit: one of the user's
      * @param opening the change, 0 to R$ 100,000.00, in cents
      */
     @Schema(description = "What opening a register writes")

@@ -44,7 +44,7 @@ public final class VisitGet implements ApiAction<VisitGet.Outcome> {
     /**
      * What it answers.
      *
-     * @param visit the visit
+     * @param visit  the visit
      * @param timing how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(VisitRow visit, ApiTiming timing) {

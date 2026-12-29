@@ -75,6 +75,7 @@ public class ReferralsReportScope extends Scope {
             return Objects.hash(this.id, this.name, this.referrals, this.targets);
         }
     }
+
     /** One who referred the most */
     public static final class TopReferrer {
 

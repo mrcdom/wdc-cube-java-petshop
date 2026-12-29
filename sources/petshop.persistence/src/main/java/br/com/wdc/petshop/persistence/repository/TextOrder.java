@@ -9,8 +9,8 @@ import org.jooq.impl.DSL;
 
 /**
  * The sort fields of a term of an ordering ({@code SortTerm}). A text sorts in the ambient's language (pet shop D31),
- * by the language's ICU collation with the numbers in their value ({@code PETSHOP_PT}, ...; migration 10): "1 kg" before
- * "10,1 kg", accents and case only breaking ties; an empty text last, whichever the direction.
+ * by the language's ICU collation with the numbers in their value ({@code PETSHOP_PT}, ...; migration 10): "1 kg"
+ * before "10,1 kg", accents and case only breaking ties; an empty text last, whichever the direction.
  */
 final class TextOrder {
 

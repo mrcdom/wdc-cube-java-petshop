@@ -47,7 +47,7 @@ public final class VaccineQuery implements ApiAction<VaccineQuery.Outcome> {
      * What it answers.
      *
      * @param vaccines the vaccines
-     * @param timing how long the server took to carry it out, and the call as a whole
+     * @param timing   how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(List<VaccineRow> vaccines, ApiTiming timing) {
     }

@@ -6,8 +6,8 @@ import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 
 /**
- * The section {@code settings}: the section on show, and the settings themselves, the owner a user's dialog tells
- * of a change.
+ * The section {@code settings}: the section on show, and the settings themselves, the owner a user's dialog tells of a
+ * change.
  */
 public class SettingsKeys extends RestrictedKeys {
 

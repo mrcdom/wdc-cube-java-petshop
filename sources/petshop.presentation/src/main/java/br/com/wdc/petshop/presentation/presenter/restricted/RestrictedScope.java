@@ -59,8 +59,8 @@ public class RestrictedScope extends Scope {
     public final Prop<Boolean> menuExpanded = prop(true);
 
     /**
-     * The open tour: control state of the shell, in a prop so a failed navigation brings it back (framework ADR
-     * 0037); {@code transient}, so it does not go to the view.
+     * The open tour: control state of the shell, in a prop so a failed navigation brings it back (framework ADR 0037);
+     * {@code transient}, so it does not go to the view.
      */
     public final transient Prop<TourPresenter> tour = prop();
 

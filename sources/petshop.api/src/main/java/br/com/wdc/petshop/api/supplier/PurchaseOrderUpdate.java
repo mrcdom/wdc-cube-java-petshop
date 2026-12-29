@@ -86,7 +86,7 @@ public final class PurchaseOrderUpdate implements ApiAction<PurchaseOrderUpdate.
     /**
      * What it answers.
      *
-     * @param order the order as it now stands
+     * @param order  the order as it now stands
      * @param timing how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(OrderRow order, ApiTiming timing) {
@@ -96,15 +96,13 @@ public final class PurchaseOrderUpdate implements ApiAction<PurchaseOrderUpdate.
      * What a purchase order's change writes
      *
      * @param status the new status, not before the order's; null: the same
-     * @param items the items, a draft's only; null: the same
+     * @param items  the items, a draft's only; null: the same
      */
     @Schema(description = "What a purchase order's change writes")
     @JsonRecord
     public record OrderChanges(
-            @Schema(description = "The new status, not before the order's; null: the same")
-                    PurchaseOrderStatus status,
-            @JsonField(nullable = true)
-            @Schema(description = "The items, a draft's only; null: the same") List<OrderItemFields> items) {
+            @Schema(description = "The new status, not before the order's; null: the same") PurchaseOrderStatus status,
+            @JsonField(nullable = true) @Schema(description = "The items, a draft's only; null: the same") List<OrderItemFields> items) {
         public static final JsonCodec<OrderChanges> CODEC = PurchaseOrderUpdateOrderChangesCodec.INSTANCE;
     }
 

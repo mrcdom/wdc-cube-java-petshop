@@ -36,9 +36,9 @@ import br.com.wdc.petshop.domain.visit.VisitStatus;
 
 /**
  * A report's tree, as the TypeScript pet shop's {@code catalog_reports} and {@code care_reports}: the paid revenue over
- * the category tree (the first products of each leaf), the top categories with their first products, the stock's
- * value over the category tree, the visited pets by species and breed, the done services' revenue by category,
- * service and the pet's size. Each sum comes from a repository's aggregate.
+ * the category tree (the first products of each leaf), the top categories with their first products, the stock's value
+ * over the category tree, the visited pets by species and breed, the done services' revenue by category, service and
+ * the pet's size. Each sum comes from a repository's aggregate.
  */
 public final class TreeReportGetImpl implements ApiCall<TreeReportGet, ReportNode> {
 
@@ -115,8 +115,10 @@ public final class TreeReportGetImpl implements ApiCall<TreeReportGet, ReportNod
         var children = new ArrayList<ReportNode>();
         for (var category : top) {
             var of = categories.of(category.categoryId());
-            children.add(new ReportNode("c" + category.categoryId(), ReportNodeKind.CATEGORY, of == null ? "" : of.name(), category
-                    .revenue(), category.customers(),
+            children.add(new ReportNode("c" + category.categoryId(), ReportNodeKind.CATEGORY,
+                    of == null ? "" : of.name(), category
+                            .revenue(),
+                    category.customers(),
                     products.stream()
                             .filter(each -> each.categoryId() == category.categoryId())
                             .map(each -> node("p" + each.productId(), ReportNodeKind.PRODUCT, names.getOrDefault(each

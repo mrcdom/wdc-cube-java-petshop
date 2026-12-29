@@ -138,7 +138,8 @@ public class ProductPickerPresenter
     }
 
     private void onPick(Long productId) throws Exception {
-        if (productId == null || !this.offered.containsKey(productId) || !Boolean.TRUE.equals(this.scope.enabled.get())) {
+        if (productId == null || !this.offered.containsKey(productId)
+                || !Boolean.TRUE.equals(this.scope.enabled.get())) {
             return;
         }
         this.onChange.acceptThrows(productId);

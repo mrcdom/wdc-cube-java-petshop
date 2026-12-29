@@ -109,8 +109,11 @@ public class ServiceStockActionsTest {
     public void theServicesCategories_inTheirOrder() {
         var categories = as("bruno").run(new ServiceCategoryQuery())
                 .categories();
-        assertEquals(List.of(ServiceCategory.BATH, ServiceCategory.GROOMING, ServiceCategory.BATH_GROOMING, ServiceCategory.BEAUTY_CARE, ServiceCategory.CONSULTATION, ServiceCategory.VACCINATION,
-                ServiceCategory.BOARDING), categories.stream()
+        assertEquals(
+                List.of(ServiceCategory.BATH, ServiceCategory.GROOMING, ServiceCategory.BATH_GROOMING,
+                        ServiceCategory.BEAUTY_CARE, ServiceCategory.CONSULTATION, ServiceCategory.VACCINATION,
+                        ServiceCategory.BOARDING),
+                categories.stream()
                         .map(ServiceStructs.CategoryRow::id)
                         .toList());
         assertTrue(categories.stream()
@@ -129,13 +132,15 @@ public class ServiceStockActionsTest {
         assertEquals("as the TypeScript pet shop lists them: the POS's shortcuts and an appointment's services follow",
                 ids.stream()
                         .sorted()
-                        .toList(), ids);
+                        .toList(),
+                ids);
     }
 
     @Test
     public void aService_registeredChangedAndPriced_byAManager() {
         var manager = as("ana");
-        var fields = new ServiceFields(ServiceCategory.BATH, "Banho de teste", 45, prices(5000, 6000, 7000, 8000), null);
+        var fields = new ServiceFields(ServiceCategory.BATH, "Banho de teste", 45, prices(5000, 6000, 7000, 8000),
+                null);
         var created = manager.run(new ServiceCreate().withFields(fields))
                 .service();
         assertEquals("Banho de teste", created.name());
@@ -146,8 +151,7 @@ public class ServiceStockActionsTest {
         assertTrue(manager.run(new ServiceQuery().withCategory(ServiceCategory.BATH))
                 .services()
                 .stream()
-                .allMatch(service -> service.category()
-                         == ServiceCategory.BATH));
+                .allMatch(service -> service.category() == ServiceCategory.BATH));
         assertTrue(manager.run(new ServiceQuery().withCategory(ServiceCategory.BATH))
                 .services()
                 .stream()
@@ -156,7 +160,8 @@ public class ServiceStockActionsTest {
 
         var changed = manager.run(new ServiceUpdate()
                 .withServiceId(created.id())
-                .withFields(new ServiceFields(ServiceCategory.GROOMING, "Tosa de teste", 60, prices(1, 2, 3, 4), "#123abc")))
+                .withFields(new ServiceFields(ServiceCategory.GROOMING, "Tosa de teste", 60, prices(1, 2, 3, 4),
+                        "#123abc")))
                 .service();
         assertEquals(ServiceCategory.GROOMING, changed.category());
         assertEquals(60, changed.minutes()
@@ -233,7 +238,8 @@ public class ServiceStockActionsTest {
                 .stream()
                 .noneMatch(row -> row.status() == StockStatus.OK));
         assertEquals(all.unit()
-                .alerts(), alerts.listed()
+                .alerts(),
+                alerts.listed()
                         .count());
         assertEquals(all.unit(), alerts.unit());
         assertFails(StockStructs.Error.UNIT_NOT_YOURS, () -> actions.run(new StockQuery().withUnitId(1L)));
@@ -278,19 +284,23 @@ public class ServiceStockActionsTest {
                 .count(), items.size());
         assertEquals(items.stream()
                 .mapToLong(StockRow::quantity)
-                .sum(), (long) ofLeaf.listed()
+                .sum(),
+                (long) ofLeaf.listed()
                         .quantity());
         assertEquals(items.stream()
                 .mapToLong(row -> Math.max(0, row.minimum() - row.quantity()))
-                .sum(), (long) ofLeaf.listed()
+                .sum(),
+                (long) ofLeaf.listed()
                         .shortage());
         assertEquals(items.stream()
                 .mapToLong(StockRow::value)
-                .sum(), (long) ofLeaf.listed()
+                .sum(),
+                (long) ofLeaf.listed()
                         .value());
         assertEquals(items.stream()
                 .filter(row -> row.status() != StockStatus.OK)
-                .count(), (long) ofLeaf.listed()
+                .count(),
+                (long) ofLeaf.listed()
                         .alerts());
 
         // grouped: the groups first in the order, each with the sums of all its rows
@@ -366,7 +376,8 @@ public class ServiceStockActionsTest {
         assertEquals(product.levels()
                 .stream()
                 .mapToInt(ProductLevel::quantity)
-                .sum(), product.stock()
+                .sum(),
+                product.stock()
                         .intValue());
         assertFails(CatalogStructs.Error.PRODUCT_NOT_FOUND, () -> actions.run(new ProductGet().withProductId(
                 999_999L)));
@@ -387,21 +398,24 @@ public class ServiceStockActionsTest {
                 .level();
         assertEquals(row.quantity() + 5, in.quantity()
                 .intValue());
-        var out = cashier.run(new StockMovementCreate().withMovement(new NewMovement(UNIT, id, StockMovementKind.OUT, 2)))
+        var out = cashier
+                .run(new StockMovementCreate().withMovement(new NewMovement(UNIT, id, StockMovementKind.OUT, 2)))
                 .level();
         assertEquals(row.quantity() + 3, out.quantity()
                 .intValue());
-        var adjusted = cashier.run(new StockMovementCreate().withMovement(new NewMovement(UNIT, id, StockMovementKind.ADJUSTMENT,
-                -3)))
+        var adjusted = cashier
+                .run(new StockMovementCreate().withMovement(new NewMovement(UNIT, id, StockMovementKind.ADJUSTMENT,
+                        -3)))
                 .level();
         assertEquals(row.quantity(), adjusted.quantity());
         var last = cashier.run(new StockMovementQuery().withProductId(id))
                 .movements();
         // the same second: by key
-        assertEquals(Set.of(StockMovementKind.ADJUSTMENT, StockMovementKind.OUT, StockMovementKind.IN), last.subList(0, 3)
-                .stream()
-                .map(MovementRow::kind)
-                .collect(Collectors.toSet()));
+        assertEquals(Set.of(StockMovementKind.ADJUSTMENT, StockMovementKind.OUT, StockMovementKind.IN),
+                last.subList(0, 3)
+                        .stream()
+                        .map(MovementRow::kind)
+                        .collect(Collectors.toSet()));
         assertTrue(last.subList(0, 3)
                 .stream()
                 .anyMatch(movement -> movement.quantity() == -2));

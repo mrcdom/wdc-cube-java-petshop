@@ -89,7 +89,8 @@ public class MedicalNoteCriteria implements Criteria {
         return Criteria.with(this, vetId, condition);
     }
 
-    private final ComparableCriterion<MedicalNoteCriteria, LocalDateTime> date = new ComparableCriterion<>(this, "date");
+    private final ComparableCriterion<MedicalNoteCriteria, LocalDateTime> date = new ComparableCriterion<>(this,
+            "date");
 
     public ComparableCriterion<MedicalNoteCriteria, LocalDateTime> date() {
         return date;

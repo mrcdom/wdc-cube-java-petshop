@@ -42,8 +42,8 @@ import br.com.wdc.petshop.persistence.scheme.tables.EnPetPhoto;
 import br.com.wdc.petshop.persistence.scheme.tables.EnPetWeight;
 
 /**
- * The pets over jOOQ: the coat and the allergies translated, the weighings an owned child list; by key (the list
- * orders in the service).
+ * The pets over jOOQ: the coat and the allergies translated, the weighings an owned child list; by key (the list orders
+ * in the service).
  */
 public class PetRepositoryImpl extends AmbientRepositoryImpl implements PetRepository {
 
@@ -156,10 +156,11 @@ public class PetRepositoryImpl extends AmbientRepositoryImpl implements PetRepos
     }
 
     private static List<Long> photoIdsOf(Pet pet) {
-        return pet.photos() == null ? null : pet.photos()
-                .stream()
-                .map(f -> idOf(f.file()))
-                .toList();
+        return pet.photos() == null ? null
+                : pet.photos()
+                        .stream()
+                        .map(f -> idOf(f.file()))
+                        .toList();
     }
 
     /** The weighings a pet owns. */
@@ -284,7 +285,8 @@ public class PetRepositoryImpl extends AmbientRepositoryImpl implements PetRepos
         var queryLimit = RowCap.queryLimit(offset, limit);
         var projection = criteria != null && criteria.projection() != null ? criteria.projection() : newProjection();
         var counted = QUERY.withAmbient(ambient())
-                .fetchAndCount(projection, (t, ctx) -> new ApplyConditions(t, ctx).apply(criteria), (t, ctx) -> orderingOf(t, criteria, ctx), offset, queryLimit);
+                .fetchAndCount(projection, (t, ctx) -> new ApplyConditions(t, ctx).apply(criteria),
+                        (t, ctx) -> orderingOf(t, criteria, ctx), offset, queryLimit);
         RowCap.fetched(limit, counted.items());
         return counted;
     }
@@ -297,24 +299,30 @@ public class PetRepositoryImpl extends AmbientRepositoryImpl implements PetRepos
         }
         var inserted = dsl.insertInto(EN_PET)
                 .set(EN_PET.ID, pet.id())
-                .set(EN_PET.CUSTOMER_ID, pet.customer() == null ? null : pet.customer()
-                        .id())
+                .set(EN_PET.CUSTOMER_ID, pet.customer() == null ? null
+                        : pet.customer()
+                                .id())
                 .set(EN_PET.NAME, pet.name())
-                .set(EN_PET.SPECIES_ID, pet.species() == null ? null : pet.species()
-                        .id())
-                .set(EN_PET.BREED_ID, pet.breed() == null ? null : pet.breed()
-                        .id())
-                .set(EN_PET.SIZE, pet.size() == null ? null : pet.size()
-                        .name())
-                .set(EN_PET.SEX, pet.sex() == null ? null : pet.sex()
-                        .name())
+                .set(EN_PET.SPECIES_ID, pet.species() == null ? null
+                        : pet.species()
+                                .id())
+                .set(EN_PET.BREED_ID, pet.breed() == null ? null
+                        : pet.breed()
+                                .id())
+                .set(EN_PET.SIZE, pet.size() == null ? null
+                        : pet.size()
+                                .name())
+                .set(EN_PET.SEX, pet.sex() == null ? null
+                        : pet.sex()
+                                .name())
                 .set(coatOf(EN_PET).write(pet.coat(), true, ambient()))
                 .set(EN_PET.BIRTH, pet.birth())
                 .set(EN_PET.NEUTERED, Boolean.TRUE.equals(pet.neutered()))
                 .set(EN_PET.FATHER_ID, keyOf(pet.father()))
                 .set(EN_PET.MOTHER_ID, keyOf(pet.mother()))
-                .set(EN_PET.MAIN_PHOTO_ID, pet.mainPhoto() == null ? null : pet.mainPhoto()
-                        .id())
+                .set(EN_PET.MAIN_PHOTO_ID, pet.mainPhoto() == null ? null
+                        : pet.mainPhoto()
+                                .id())
                 .set(allergiesOf(EN_PET).write(pet.allergies() == null ? "" : pet.allergies(), true, ambient()))
                 .execute() > 0;
         if (inserted) {
@@ -407,18 +415,21 @@ public class PetRepositoryImpl extends AmbientRepositoryImpl implements PetRepos
     }
 
     private static String speciesIdOf(Pet pet) {
-        return pet.species() == null ? null : pet.species()
-                .id();
+        return pet.species() == null ? null
+                : pet.species()
+                        .id();
     }
 
     private static Long breedIdOf(Pet pet) {
-        return pet.breed() == null ? null : pet.breed()
-                .id();
+        return pet.breed() == null ? null
+                : pet.breed()
+                        .id();
     }
 
     private static Long mainPhotoIdOf(Pet pet) {
-        return pet.mainPhoto() == null ? null : pet.mainPhoto()
-                .id();
+        return pet.mainPhoto() == null ? null
+                : pet.mainPhoto()
+                        .id();
     }
 
     private static Long keyOf(Pet pet) {
@@ -470,8 +481,9 @@ public class PetRepositoryImpl extends AmbientRepositoryImpl implements PetRepos
                                 .where(c.ID.eq(this.t.CUSTOMER_ID), FoldedWords.containsFolded(c.NAME, word))),
                         DSL.exists(DSL.selectOne()
                                 .from(b)
-                                .where(b.ID.eq(this.t.BREED_ID), FoldedWords.containsFolded(BreedRepositoryImpl.nameOf(b)
-                                        .read(this.ctx), word))),
+                                .where(b.ID.eq(this.t.BREED_ID),
+                                        FoldedWords.containsFolded(BreedRepositoryImpl.nameOf(b)
+                                                .read(this.ctx), word))),
                         DSL.exists(DSL.selectOne()
                                 .from(s)
                                 .where(s.ID.eq(this.t.SPECIES_ID), FoldedWords.containsFolded(SpeciesRepositoryImpl

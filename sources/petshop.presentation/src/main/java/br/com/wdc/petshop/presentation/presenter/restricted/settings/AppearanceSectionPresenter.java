@@ -10,8 +10,8 @@ import br.com.wdc.petshop.presentation.Appearances.Theme;
 import br.com.wdc.petshop.presentation.presenter.RootScope.Appearance;
 
 /**
- * The reader's appearance: no action, the choice is kept in their browser and the page applies it ({@link
- * Appearances}). The form shows the one applied; a choice waits for "Apply".
+ * The reader's appearance: no action, the choice is kept in their browser and the page applies it
+ * ({@link Appearances}). The form shows the one applied; a choice waits for "Apply".
  */
 final class AppearanceSectionPresenter extends SettingsSectionPresenter<AppearanceSectionScope, Appearance> {
 

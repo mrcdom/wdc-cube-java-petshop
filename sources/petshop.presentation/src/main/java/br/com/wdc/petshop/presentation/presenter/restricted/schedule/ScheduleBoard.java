@@ -30,9 +30,9 @@ import br.com.wdc.petshop.presentation.presenter.restricted.schedule.ScheduleSco
 import br.com.wdc.petshop.presentation.presenter.restricted.schedule.ScheduleScope.ProfessionalOption;
 
 /**
- * The schedule's grid, with no state and no actions: the days a view shows, the columns with their cards in lanes,
- * the boarding apart, the reminders, the grid's hours and the filters' options; and a visit moved by a drop. The
- * presenter writes what it answers into the scope.
+ * The schedule's grid, with no state and no actions: the days a view shows, the columns with their cards in lanes, the
+ * boarding apart, the reminders, the grid's hours and the filters' options; and a visit moved by a drop. The presenter
+ * writes what it answers into the scope.
  */
 final class ScheduleBoard {
 
@@ -54,7 +54,8 @@ final class ScheduleBoard {
     }
 
     /** What the schedule asks: the unit, the days, the filters, and today (the reminders' days). */
-    record Query(long unitId, LocalDate from, LocalDate to, Long professionalId, ServiceCategory kind, LocalDate today) {
+    record Query(long unitId, LocalDate from, LocalDate to, Long professionalId, ServiceCategory kind,
+            LocalDate today) {
     }
 
     /** What a load brings: the visits asked for, the reminders, the days' hours. */
@@ -115,11 +116,9 @@ final class ScheduleBoard {
                         .toLocalDate()) ? IsoTimes.minuteOf(end.toLocalTime()) : 24 * 60;
     }
 
-
     /**
-     * The lane of each interval, and how many lanes its group takes,
-             as calendars place them: each goes to the first free
-     * lane; a group chained by overlaps splits the width by the lanes it used. In the order given: {lane, lanes}.
+     * The lane of each interval, and how many lanes its group takes, as calendars place them: each goes to the first
+     * free lane; a group chained by overlaps splits the width by the lanes it used. In the order given: {lane, lanes}.
      */
     static int[][] lanesOf(List<int[]> items) {
         var order = IntStream.range(0, items.size())
@@ -165,7 +164,8 @@ final class ScheduleBoard {
     }
 
     /** The grid with the data at hand. */
-    static Board boardOf(Loaded loaded, ScheduleSpan view, List<UserRow> users, Me me, Function<VisitRow, Card> cardOf) {
+    static Board boardOf(Loaded loaded, ScheduleSpan view, List<UserRow> users, Me me,
+            Function<VisitRow, Card> cardOf) {
         var query = loaded.query();
         var days = daysOf(query.from(), view);
         var shown = loaded.visits()
@@ -265,8 +265,8 @@ final class ScheduleBoard {
     }
 
     /**
-     * The day's columns: who works at the unit alone (and who has a visit there that day), or the professional
-     * filtered by; a groomer, their own.
+     * The day's columns: who works at the unit alone (and who has a visit there that day), or the professional filtered
+     * by; a groomer, their own.
      */
     static List<UserRow> staffOf(List<UserRow> users, Query query, List<VisitRow> visits, Me me) {
         if (me.profile() == Profile.GROOMER) {
@@ -298,17 +298,19 @@ final class ScheduleBoard {
     /** The kind filter's options: the categories, in their order. */
     static List<KindOption> kindsOf(List<CategoryRow> categories) {
         return categories.stream()
-                                .map(category -> new KindOption(category.id(), category.color()))
+                .map(category -> new KindOption(category.id(), category.color()))
                 .toList();
     }
 
     /** A card of a visit, without its lane. */
     static Card cardOf(VisitRow visit, Download picture, boolean canMove) {
         return new Card(visit.id(), visit.petId(), visit.petName(), visit.customerName(), visit.professionalName(),
-                visit.serviceNames(), visit.start(), visit.end(), IsoTimes.minuteOf(visit.start()), endMinuteOf(visit), 0, 1,
+                visit.serviceNames(), visit.start(), visit.end(), IsoTimes.minuteOf(visit.start()), endMinuteOf(visit),
+                0, 1,
                 visit.status(), visit.color(), visit.price(), visit.notes(), picture, canMove && visit.status()
-                        .movable(), visit.status()
-                                .next());
+                        .movable(),
+                visit.status()
+                        .next());
     }
 
     /**

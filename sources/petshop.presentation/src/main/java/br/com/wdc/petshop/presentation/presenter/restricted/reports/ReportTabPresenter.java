@@ -18,8 +18,8 @@ import br.com.wdc.petshop.presentation.component.periodpicker.Period;
 
 /**
  * A tab of the reports: a child of {@link ReportsPresenter}, one alive at a time. It loads its own report off the turn,
- * and loads again only when the unit, the period, the day or its own parameters change; each tab has its own
- * parameters in the address, written while it is the one on show.
+ * and loads again only when the unit, the period, the day or its own parameters change; each tab has its own parameters
+ * in the address, written while it is the one on show.
  *
  * @param <S> its scope
  * @param <D> what its load brings

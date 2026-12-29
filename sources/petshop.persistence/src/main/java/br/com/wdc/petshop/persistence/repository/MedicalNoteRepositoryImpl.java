@@ -89,10 +89,11 @@ public class MedicalNoteRepositoryImpl extends AmbientRepositoryImpl implements 
     }
 
     private static List<Long> attachmentIdsOf(MedicalNote note) {
-        return note.attachments() == null ? null : note.attachments()
-                .stream()
-                .map(a -> idOf(a.file()))
-                .toList();
+        return note.attachments() == null ? null
+                : note.attachments()
+                        .stream()
+                        .map(a -> idOf(a.file()))
+                        .toList();
     }
 
     public static List<SortField<?>> orderingOf(EnMedicalNote t, Object criteria) {
@@ -157,8 +158,9 @@ public class MedicalNoteRepositoryImpl extends AmbientRepositoryImpl implements 
                 .set(EN_MEDICAL_NOTE.ID, note.id())
                 .set(EN_MEDICAL_NOTE.PET_ID, petIdOf(note))
                 .set(EN_MEDICAL_NOTE.WRITTEN_AT, note.date())
-                .set(EN_MEDICAL_NOTE.VET_ID, note.vet() == null ? null : note.vet()
-                        .id())
+                .set(EN_MEDICAL_NOTE.VET_ID, note.vet() == null ? null
+                        : note.vet()
+                                .id())
                 .set(htmlOf(EN_MEDICAL_NOTE).write(note.html(), true, ambient()))
                 .execute() > 0;
         if (inserted) {
@@ -207,8 +209,9 @@ public class MedicalNoteRepositoryImpl extends AmbientRepositoryImpl implements 
     }
 
     private static Long vetIdOf(MedicalNote note) {
-        return note.vet() == null ? null : note.vet()
-                .id();
+        return note.vet() == null ? null
+                : note.vet()
+                        .id();
     }
 
     private static Long petIdOf(MedicalNote note) {

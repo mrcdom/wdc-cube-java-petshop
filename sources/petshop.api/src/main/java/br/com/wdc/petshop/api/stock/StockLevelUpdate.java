@@ -79,7 +79,7 @@ public final class StockLevelUpdate implements ApiAction<StockLevelUpdate.Outcom
     /**
      * What it answers.
      *
-     * @param level the level as it now stands
+     * @param level  the level as it now stands
      * @param timing how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(LevelRow level, ApiTiming timing) {
@@ -89,7 +89,7 @@ public final class StockLevelUpdate implements ApiAction<StockLevelUpdate.Outcom
      * What a level's change writes: every field
      *
      * @param minimum its minimum, 0 or more
-     * @param batch its batch, up to 20 letters; empty for none
+     * @param batch   its batch, up to 20 letters; empty for none
      * @param expires when it expires, YYYY-MM-DD; null for never
      */
     @Schema(description = "What a level's change writes: every field")

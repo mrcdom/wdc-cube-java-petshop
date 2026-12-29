@@ -62,7 +62,7 @@ public final class CashRegisterQuery implements ApiAction<CashRegisterQuery.Outc
      * What it answers.
      *
      * @param registers the registers
-     * @param timing how long the server took to carry it out, and the call as a whole
+     * @param timing    how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(List<CashSummary> registers, ApiTiming timing) {
     }

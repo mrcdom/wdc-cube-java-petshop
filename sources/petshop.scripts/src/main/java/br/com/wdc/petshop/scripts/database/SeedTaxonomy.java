@@ -39,7 +39,8 @@ final class SeedTaxonomy {
                     row.getAsJsonArray("coats")
                             .forEach(coat -> coats.add(Text.of(coat.getAsJsonObject())));
                     species.add(new Species(row.get("id")
-                            .getAsString(), Text.of(row.getAsJsonObject("name")), row.get("share")
+                            .getAsString(), Text.of(row.getAsJsonObject("name")),
+                            row.get("share")
                                     .getAsInt(),
                             List.copyOf(coats)));
                 }
@@ -75,7 +76,8 @@ final class SeedTaxonomy {
     static int[] load(DSLContext dsl) {
         var taxonomy = Taxonomy.get();
 
-        var species = dsl.insertInto(EN_SPECIES, EN_SPECIES.ID, EN_SPECIES.NAME, EN_SPECIES.NAME_PT, EN_SPECIES.NAME_IT);
+        var species = dsl.insertInto(EN_SPECIES, EN_SPECIES.ID, EN_SPECIES.NAME, EN_SPECIES.NAME_PT,
+                EN_SPECIES.NAME_IT);
         for (var row : taxonomy.species()) {
             species = species.values(row.id(), row.name()
                     .en(),

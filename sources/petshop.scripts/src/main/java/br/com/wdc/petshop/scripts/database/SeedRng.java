@@ -5,9 +5,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The seed's deterministic pseudo-random numbers: mulberry32, exactly as the TypeScript seed's {@code rng.ts} (the
- * same 32-bit integer arithmetic, so the same draws). Each domain of the seed has its own generator, seeded with the
- * hash of its name: changing how one domain draws does not shift the others.
+ * The seed's deterministic pseudo-random numbers: mulberry32, exactly as the TypeScript seed's {@code rng.ts} (the same
+ * 32-bit integer arithmetic, so the same draws). Each domain of the seed has its own generator, seeded with the hash of
+ * its name: changing how one domain draws does not shift the others.
  */
 final class SeedRng {
 

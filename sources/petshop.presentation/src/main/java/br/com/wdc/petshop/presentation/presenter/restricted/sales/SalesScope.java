@@ -169,9 +169,12 @@ public class SalesScope extends Scope {
         public boolean equals(Object other) {
             return other instanceof Row that && Objects.equals(this.id, that.id) && Objects.equals(this.at, that.at)
                     && Objects.equals(this.customerName, that.customerName) && Objects.equals(this.sellerName,
-                            that.sellerName) && Objects.equals(this.itemCount, that.itemCount) && Objects.equals(
-                                    this.methods, that.methods) && Objects.equals(this.installments,
-                                            that.installments) && Objects.equals(this.status, that.status)
+                            that.sellerName)
+                    && Objects.equals(this.itemCount, that.itemCount) && Objects.equals(
+                            this.methods, that.methods)
+                    && Objects.equals(this.installments,
+                            that.installments)
+                    && Objects.equals(this.status, that.status)
                     && Objects.equals(this.total, that.total);
         }
 

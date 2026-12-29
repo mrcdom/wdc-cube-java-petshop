@@ -35,8 +35,9 @@ public final class UnitStructs {
         /** A goal missing or negative. */
         INVALID_GOAL(400, "A goal is not negative."),
 
-        /** Hours that are not the seven weekdays,
-                or a day that does not open before it closes (its param {@code day}). */
+        /**
+         * Hours that are not the seven weekdays, or a day that does not open before it closes (its param {@code day}).
+         */
         INVALID_HOURS(400, "Each weekday is closed, or opens before it closes."),
 
         /** A holiday that is no day. */
@@ -67,17 +68,16 @@ public final class UnitStructs {
         }
     }
 
-
     /**
      * A unit of the chain, with its hours and holidays
      *
-     * @param id the unit's key
-     * @param name its name
-     * @param city its city
-     * @param state its state's two letters
+     * @param id          the unit's key
+     * @param name        its name
+     * @param city        its city
+     * @param state       its state's two letters
      * @param monthlyGoal its sales goal for a month, in cents
-     * @param hours its hours, a weekday each from Sunday
-     * @param holidays its holidays, YYYY-MM-DD, in order
+     * @param hours       its hours, a weekday each from Sunday
+     * @param holidays    its holidays, YYYY-MM-DD, in order
      */
     @Schema(description = "A unit of the chain, with its hours and holidays")
     @JsonRecord
@@ -96,8 +96,8 @@ public final class UnitStructs {
     /**
      * A weekday's hours
      *
-     * @param weekday 0 is Sunday
-     * @param opensAt HH:MM; null when it is closed
+     * @param weekday  0 is Sunday
+     * @param opensAt  HH:MM; null when it is closed
      * @param closesAt HH:MM; null when it is closed
      */
     @Schema(description = "A weekday's hours")
@@ -113,18 +113,17 @@ public final class UnitStructs {
     /**
      * What a unit's save writes: every field
      *
-     * @param name its name, 2 to 40 letters
+     * @param name        its name, 2 to 40 letters
      * @param monthlyGoal its goal, in cents, not negative
-     * @param hours its hours: the seven weekdays, each closed or opening before it closes
-     * @param holidays its holidays, YYYY-MM-DD
+     * @param hours       its hours: the seven weekdays, each closed or opening before it closes
+     * @param holidays    its holidays, YYYY-MM-DD
      */
     @Schema(description = "What a unit's save writes: every field")
     @JsonRecord
     public record UnitFields(
             @Schema(description = "Its name, 2 to 40 letters") String name,
             @Schema(description = "Its goal, in cents, not negative") Long monthlyGoal,
-            @Schema(description = "Its hours: the seven weekdays, each closed or opening before it closes")
-                    List<DayHours> hours,
+            @Schema(description = "Its hours: the seven weekdays, each closed or opening before it closes") List<DayHours> hours,
             @Schema(description = "Its holidays, YYYY-MM-DD") List<String> holidays) {
 
         public static final JsonCodec<UnitFields> CODEC = UnitStructsUnitFieldsCodec.INSTANCE;

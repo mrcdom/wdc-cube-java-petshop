@@ -171,7 +171,8 @@ public class CampaignActionsTest {
         // scheduled: the recipients fixed
         var scheduled = manager.run(new CampaignUpdate()
                 .withCampaignId(draft.id())
-                .withFields(new CampaignFields("Banho de verão", draft.html(), DOG_OWNERS_BY_EMAIL, CampaignStatus.SCHEDULED,
+                .withFields(new CampaignFields("Banho de verão", draft.html(), DOG_OWNERS_BY_EMAIL,
+                        CampaignStatus.SCHEDULED,
                         sent.banner() == null ? null
                                 : sent.banner()
                                         .id())))

@@ -108,7 +108,9 @@ public class BreedsScope extends Scope {
 
         @Override
         public boolean equals(Object other) {
-            return other instanceof TaxonNode that && Objects.equals(this.id, that.id) && Objects.equals(this.name, that.name) && Objects.equals(this.pets, that.pets) && Objects.equals(this.kind, that.kind) && Objects.equals(this.children, that.children);
+            return other instanceof TaxonNode that && Objects.equals(this.id, that.id)
+                    && Objects.equals(this.name, that.name) && Objects.equals(this.pets, that.pets)
+                    && Objects.equals(this.kind, that.kind) && Objects.equals(this.children, that.children);
         }
 
         @Override

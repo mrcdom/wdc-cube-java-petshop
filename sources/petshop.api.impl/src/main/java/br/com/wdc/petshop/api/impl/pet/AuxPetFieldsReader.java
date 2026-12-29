@@ -31,9 +31,9 @@ import br.com.wdc.petshop.domain.species.SpeciesCriteria;
 
 /**
  * Reads what a registration writes into a pet, checking each field as the TypeScript pet shop does: a customer and a
- * species that exist, a breed of the species, the name 1 to 40 letters, the coat up to 40 and the allergies up to
- * 200, a birth not in the future, parents of the species and of their sex, weighings of 1 g to 200 kg, and photos only
- * of those the pet has.
+ * species that exist, a breed of the species, the name 1 to 40 letters, the coat up to 40 and the allergies up to 200,
+ * a birth not in the future, parents of the species and of their sex, weighings of 1 g to 200 kg, and photos only of
+ * those the pet has.
  */
 final class AuxPetFieldsReader {
 

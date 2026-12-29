@@ -25,8 +25,6 @@ final class HoursSectionPresenter extends SettingsSectionPresenter<HoursSectionS
 
     private static final String TIME = "([01]\\d|2[0-3]):[0-5]\\d";
 
-
-
     HoursSectionPresenter(SettingsPresenter owner) {
         this(owner, new HoursSectionScope());
     }
@@ -48,7 +46,8 @@ final class HoursSectionPresenter extends SettingsSectionPresenter<HoursSectionS
 
     private void onSyncStart(Integer weekday, String time) {
         change(weekday, day -> new DayRow(day.weekday, day.open, time == null
-                ? "" : time, day.end), true);
+                ? ""
+                : time, day.end), true);
     }
 
     private void onSyncEnd(Integer weekday, String time) {

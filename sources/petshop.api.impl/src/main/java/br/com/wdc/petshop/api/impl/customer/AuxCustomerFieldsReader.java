@@ -23,8 +23,8 @@ import br.com.wdc.petshop.domain.user.User;
 
 /**
  * Reads what a registration writes into a customer, checking each field as the TypeScript pet shop does: the name 3 to
- * 80 letters, a valid CPF no other customer has, at least one phone of 10 or 11 digits, an e-mail in its form, a CEP
- * of 8 digits, a referrer that exists (not the customer), a unit that exists.
+ * 80 letters, a valid CPF no other customer has, at least one phone of 10 or 11 digits, an e-mail in its form, a CEP of
+ * 8 digits, a referrer that exists (not the customer), a unit that exists.
  */
 final class AuxCustomerFieldsReader {
 

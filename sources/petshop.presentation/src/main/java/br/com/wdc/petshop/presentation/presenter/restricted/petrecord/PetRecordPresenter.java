@@ -30,10 +30,10 @@ import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.tabs.PetVa
 import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.tabs.PetWeightTabPresenter;
 
 /**
- * A pet's record, mounted at more than one place: each mount extends this and says what is its own (its keys, where
- * the user came from, the way back, the customer of a new pet, who wants to know of a pet saved). The tabs are
- * children, kept while the pet stays; the tab on show is a parameter of the mount, and switching it makes no history
- * entry of its own. Without a pet, the record is the registration of a new one, on its Data tab alone.
+ * A pet's record, mounted at more than one place: each mount extends this and says what is its own (its keys, where the
+ * user came from, the way back, the customer of a new pet, who wants to know of a pet saved). The tabs are children,
+ * kept while the pet stays; the tab on show is a parameter of the mount, and switching it makes no history entry of its
+ * own. Without a pet, the record is the registration of a new one, on its Data tab alone.
  */
 public abstract class PetRecordPresenter extends AbstractCubePresenter<PetshopApplication, PetRecordScope> {
 

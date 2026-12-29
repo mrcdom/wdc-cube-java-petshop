@@ -7,8 +7,8 @@ import br.com.wdc.petshop.presentation.component.periodpicker.Period;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedKeys;
 
 /**
- * The section {@code reports}: the tab and the period, the owner's; each tab's own (the sellers' metric, the map's,
- * the basket's center product), written only by the tab while it is the one on show.
+ * The section {@code reports}: the tab and the period, the owner's; each tab's own (the sellers' metric, the map's, the
+ * basket's center product), written only by the tab while it is the one on show.
  */
 public class ReportsKeys extends RestrictedKeys {
 

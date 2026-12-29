@@ -134,8 +134,9 @@ public class ServiceRepositoryImpl extends AmbientRepositoryImpl implements Serv
         }
         var inserted = dsl.insertInto(EN_SERVICE)
                 .set(EN_SERVICE.ID, service.id())
-                .set(EN_SERVICE.CATEGORY, service.category() == null ? null : service.category()
-                        .name())
+                .set(EN_SERVICE.CATEGORY, service.category() == null ? null
+                        : service.category()
+                                .name())
                 .set(nameOf(EN_SERVICE).write(service.name(), true, ambient()))
                 .set(EN_SERVICE.MINUTES, service.minutes())
                 // its own color, else its category's
@@ -204,10 +205,11 @@ public class ServiceRepositoryImpl extends AmbientRepositoryImpl implements Serv
     }
 
     private static List<String> pricesOf(Service service) {
-        return service.prices() == null ? null : service.prices()
-                .stream()
-                .map(p -> p.size() + "=" + p.cents())
-                .toList();
+        return service.prices() == null ? null
+                : service.prices()
+                        .stream()
+                        .map(p -> p.size() + "=" + p.cents())
+                        .toList();
     }
 
     static final class ApplyConditions {

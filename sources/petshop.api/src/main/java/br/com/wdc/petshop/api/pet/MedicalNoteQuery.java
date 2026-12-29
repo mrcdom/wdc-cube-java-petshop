@@ -49,7 +49,7 @@ public final class MedicalNoteQuery implements ApiAction<MedicalNoteQuery.Outcom
     /**
      * What it answers.
      *
-     * @param notes the notes
+     * @param notes  the notes
      * @param timing how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(List<MedicalNoteRow> notes, ApiTiming timing) {
@@ -58,12 +58,12 @@ public final class MedicalNoteQuery implements ApiAction<MedicalNoteQuery.Outcom
     /**
      * A note of a pet's medical record
      *
-     * @param id the note's key
-     * @param petId the pet
-     * @param date when it was written, YYYY-MM-DDTHH:MM
-     * @param vetId who wrote it
-     * @param vetName their name
-     * @param html the note, sanitized HTML
+     * @param id          the note's key
+     * @param petId       the pet
+     * @param date        when it was written, YYYY-MM-DDTHH:MM
+     * @param vetId       who wrote it
+     * @param vetName     their name
+     * @param html        the note, sanitized HTML
      * @param attachments its attachments, in their order
      */
     @Schema(description = "A note of a pet's medical record")

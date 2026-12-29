@@ -50,7 +50,7 @@ public final class PedigreeGet implements ApiAction<PedigreeGet.Outcome> {
      * What it answers.
      *
      * @param pedigree the pedigree
-     * @param timing how long the server took to carry it out, and the call as a whole
+     * @param timing   how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(Pedigree pedigree, ApiTiming timing) {
     }
@@ -58,7 +58,7 @@ public final class PedigreeGet implements ApiAction<PedigreeGet.Outcome> {
     /**
      * A pet's pedigree
      *
-     * @param pet the pet, with three generations of ancestors
+     * @param pet      the pet, with three generations of ancestors
      * @param children its offspring, by name
      */
     @Schema(description = "A pet's pedigree")
@@ -73,14 +73,14 @@ public final class PedigreeGet implements ApiAction<PedigreeGet.Outcome> {
     /**
      * A pet in a pedigree, with its parents
      *
-     * @param id the pet's key
-     * @param name the name
-     * @param sex M or F
-     * @param breedName the breed's name, in the request's language; empty when none
-     * @param birth the birth day, YYYY-MM-DD; null when unknown
+     * @param id          the pet's key
+     * @param name        the name
+     * @param sex         M or F
+     * @param breedName   the breed's name, in the request's language; empty when none
+     * @param birth       the birth day, YYYY-MM-DD; null when unknown
      * @param mainPhotoId the main photo; null when none
-     * @param father the father; null when unknown or past the generations
-     * @param mother the mother; null when unknown or past the generations
+     * @param father      the father; null when unknown or past the generations
+     * @param mother      the mother; null when unknown or past the generations
      */
     @Schema(description = "A pet in a pedigree, with its parents")
     @JsonRecord
@@ -100,10 +100,10 @@ public final class PedigreeGet implements ApiAction<PedigreeGet.Outcome> {
     /**
      * An offspring of the pet
      *
-     * @param id the pet's key
-     * @param name the name
-     * @param sex M or F
-     * @param birth the birth day, YYYY-MM-DD; null when unknown
+     * @param id          the pet's key
+     * @param name        the name
+     * @param sex         M or F
+     * @param birth       the birth day, YYYY-MM-DD; null when unknown
      * @param mainPhotoId the main photo; null when none
      */
     @Schema(description = "An offspring of the pet")

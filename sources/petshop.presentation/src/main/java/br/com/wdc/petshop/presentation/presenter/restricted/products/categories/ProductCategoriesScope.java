@@ -119,8 +119,9 @@ public class ProductCategoriesScope extends Scope {
 
     /** A relation of the focus leaves: its kind and its target. */
     public final EventOf2<CategoryRelationKind, Long> onRemoveRelation = eventOf2(8, FormParam.asEnum("p.kind",
-            CategoryRelationKind.class), FormParam.asLong(
-            "p.targetId"));
+            CategoryRelationKind.class),
+            FormParam.asLong(
+                    "p.targetId"));
 
     /** Two concepts linked in the graph: the first becomes compatible with the second. */
     public final EventOf2<String, String> onConnect = eventOf2(9, FormParam.asString("p.from"), FormParam.asString(
@@ -135,8 +136,9 @@ public class ProductCategoriesScope extends Scope {
             FormParam.asInt("p.x"), FormParam.asInt("p.y"));
 
     /** An option of a concept's menu, and the concept. */
-    public final EventOf2<MenuOption, String> onMenu = eventOf2(12, FormParam.asEnum("p.option", MenuOption.class), FormParam.asString(
-            "p.concept"));
+    public final EventOf2<MenuOption, String> onMenu = eventOf2(12, FormParam.asEnum("p.option", MenuOption.class),
+            FormParam.asString(
+                    "p.concept"));
 
     public final EventOf<GraphExtent> onGraphView = eventOf(13, FormParam.asEnum("p.view", GraphExtent.class));
 
@@ -175,7 +177,9 @@ public class ProductCategoriesScope extends Scope {
 
         @Override
         public boolean equals(Object other) {
-            return other instanceof Item that && Objects.equals(this.id, that.id) && Objects.equals(this.parentId, that.parentId) && Objects.equals(this.name, that.name) && Objects.equals(this.count, that.count);
+            return other instanceof Item that && Objects.equals(this.id, that.id)
+                    && Objects.equals(this.parentId, that.parentId) && Objects.equals(this.name, that.name)
+                    && Objects.equals(this.count, that.count);
         }
 
         @Override
@@ -216,7 +220,10 @@ public class ProductCategoriesScope extends Scope {
 
         @Override
         public boolean equals(Object other) {
-            return other instanceof Concept that && Objects.equals(this.id, that.id) && Objects.equals(this.name, that.name) && Objects.equals(this.root, that.root) && Objects.equals(this.x, that.x) && Objects.equals(this.y, that.y) && Objects.equals(this.attributes, that.attributes);
+            return other instanceof Concept that && Objects.equals(this.id, that.id)
+                    && Objects.equals(this.name, that.name) && Objects.equals(this.root, that.root)
+                    && Objects.equals(this.x, that.x) && Objects.equals(this.y, that.y)
+                    && Objects.equals(this.attributes, that.attributes);
         }
 
         @Override
@@ -248,7 +255,8 @@ public class ProductCategoriesScope extends Scope {
 
         @Override
         public boolean equals(Object other) {
-            return other instanceof Link that && Objects.equals(this.from, that.from) && Objects.equals(this.to, that.to) && Objects.equals(this.kind, that.kind);
+            return other instanceof Link that && Objects.equals(this.from, that.from)
+                    && Objects.equals(this.to, that.to) && Objects.equals(this.kind, that.kind);
         }
 
         @Override
@@ -278,7 +286,8 @@ public class ProductCategoriesScope extends Scope {
 
         @Override
         public boolean equals(Object other) {
-            return other instanceof Graph that && Objects.equals(this.concepts, that.concepts) && Objects.equals(this.links, that.links) && Objects.equals(this.positioned, that.positioned);
+            return other instanceof Graph that && Objects.equals(this.concepts, that.concepts)
+                    && Objects.equals(this.links, that.links) && Objects.equals(this.positioned, that.positioned);
         }
 
         @Override
@@ -308,7 +317,8 @@ public class ProductCategoriesScope extends Scope {
 
         @Override
         public boolean equals(Object other) {
-            return other instanceof RelationItem that && Objects.equals(this.kind, that.kind) && Objects.equals(this.targetId, that.targetId) && Objects.equals(this.targetName, that.targetName);
+            return other instanceof RelationItem that && Objects.equals(this.kind, that.kind)
+                    && Objects.equals(this.targetId, that.targetId) && Objects.equals(this.targetName, that.targetName);
         }
 
         @Override
@@ -336,7 +346,8 @@ public class ProductCategoriesScope extends Scope {
 
         @Override
         public boolean equals(Object other) {
-            return other instanceof ParentOption that && Objects.equals(this.id, that.id) && Objects.equals(this.path, that.path);
+            return other instanceof ParentOption that && Objects.equals(this.id, that.id)
+                    && Objects.equals(this.path, that.path);
         }
 
         @Override

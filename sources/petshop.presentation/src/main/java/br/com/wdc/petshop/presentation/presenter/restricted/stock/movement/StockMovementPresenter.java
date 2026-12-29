@@ -29,10 +29,10 @@ import br.com.wdc.petshop.presentation.presenter.restricted.stock.StockPresenter
 import br.com.wdc.petshop.presentation.presenter.restricted.stock.movement.StockMovementScope.Recent;
 
 /**
- * A movement of a product's stock at the unit being worked in, in a dialog over the stock: in, out, or an adjustment
- * by a difference, never below zero. The product comes in the address or is picked here (the picker offers the
- * unit's, the inactive ones too), and with it its stock and last movements; a product that does not exist leaves the
- * address in place. Saved, it tells the stock and closes in place of itself; closed, it tells nobody.
+ * A movement of a product's stock at the unit being worked in, in a dialog over the stock: in, out, or an adjustment by
+ * a difference, never below zero. The product comes in the address or is picked here (the picker offers the unit's, the
+ * inactive ones too), and with it its stock and last movements; a product that does not exist leaves the address in
+ * place. Saved, it tells the stock and closes in place of itself; closed, it tells nobody.
  */
 public class StockMovementPresenter extends AbstractCubePresenter<PetshopApplication, StockMovementScope> {
 
@@ -218,7 +218,8 @@ public class StockMovementPresenter extends AbstractCubePresenter<PetshopApplica
         s.current.set(level == null ? 0 : level.quantity());
         s.minimum.set(level == null ? 0 : level.minimum());
         this.picker.show(new ProductOption(product.id(), product.sku(), product.name(), product.price(), level == null
-                ? 0 : level.quantity()));
+                ? 0
+                : level.quantity()));
         s.recent.set(loaded.movements()
                 .stream()
                 .limit(RECENT)

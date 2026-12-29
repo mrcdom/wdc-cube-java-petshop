@@ -79,7 +79,8 @@ public class CustomerPickerScope extends Scope {
         @Override
         public boolean equals(Object other) {
             return other instanceof CustomerOption that && Objects.equals(this.id, that.id) && Objects.equals(
-                    this.name, that.name) && Objects.equals(this.cpf, that.cpf) && Objects.equals(this.phone,
+                    this.name, that.name) && Objects.equals(this.cpf, that.cpf)
+                    && Objects.equals(this.phone,
                             that.phone);
         }
 

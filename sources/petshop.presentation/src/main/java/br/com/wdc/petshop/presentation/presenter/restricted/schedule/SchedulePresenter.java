@@ -149,7 +149,8 @@ public class SchedulePresenter extends AbstractCubePresenter<PetshopApplication,
             return null;
         }
         return java.util.stream.Stream.concat(this.data.visits()
-                .stream(), this.data.reminders()
+                .stream(),
+                this.data.reminders()
                         .stream())
                 .filter(visit -> visit.id()
                         .equals(visitId))
@@ -277,7 +278,7 @@ public class SchedulePresenter extends AbstractCubePresenter<PetshopApplication,
                 .orElse(null);
         if (visit == null || column == null || Boolean.TRUE.equals(column.closed) || !Boolean.TRUE.equals(
                 this.scope.canCreate.get()) || !visit.status()
-                .movable()) {
+                        .movable()) {
             return;
         }
         var start = ScheduleBoard.droppedStart(visit, LocalDate.parse(column.day), minute, column.professionalId);

@@ -22,8 +22,8 @@ import br.com.wdc.petshop.presentation.presenter.restricted.breeds.BreedsScope.T
 import br.com.wdc.petshop.presentation.presenter.restricted.breeds.BreedsScope.TaxonNode;
 
 /**
- * The breeds: the taxonomy (read once) as a tree species, group, breed, and the breed in focus, in the address.
- * Picking a breed, in the tree or in the chart, moves the focus; a species or a group only moves the chart.
+ * The breeds: the taxonomy (read once) as a tree species, group, breed, and the breed in focus, in the address. Picking
+ * a breed, in the tree or in the chart, moves the focus; a species or a group only moves the chart.
  */
 public class BreedsPresenter extends AbstractCubePresenter<PetshopApplication, BreedsScope> {
 
@@ -110,7 +110,8 @@ public class BreedsPresenter extends AbstractCubePresenter<PetshopApplication, B
         this.load.start(() -> {
             var actions = this.app.actions();
             return new Taxonomy(actions.run(new SpeciesQuery())
-                    .species(), actions.run(new BreedQuery())
+                    .species(),
+                    actions.run(new BreedQuery())
                             .breeds());
         });
     }
@@ -196,14 +197,16 @@ public class BreedsPresenter extends AbstractCubePresenter<PetshopApplication, B
             for (var group : names) {
                 var children = breeds.stream()
                         .filter(breed -> Objects.equals(breed.group(), group))
-                        .map(breed -> new TaxonNode("b:" + breed.id(), breed.name(), breed.petCount(), TaxonKind.BREED, List
-                                .of()))
+                        .map(breed -> new TaxonNode("b:" + breed.id(), breed.name(), breed.petCount(), TaxonKind.BREED,
+                                List
+                                        .of()))
                         .toList();
                 groups.add(new TaxonNode("g:" + each.id() + ":" + group, group, children.stream()
                         .mapToInt(child -> child.pets)
                         .sum(), TaxonKind.GROUP, children));
             }
-            species.add(new TaxonNode("s:" + each.id(), each.name(), each.petCount(), TaxonKind.SPECIES, List.copyOf(groups)));
+            species.add(new TaxonNode("s:" + each.id(), each.name(), each.petCount(), TaxonKind.SPECIES,
+                    List.copyOf(groups)));
         }
         return new TaxonNode("root", "", species.stream()
                 .mapToInt(each -> each.pets)

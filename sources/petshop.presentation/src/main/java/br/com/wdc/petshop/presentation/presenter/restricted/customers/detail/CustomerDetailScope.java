@@ -14,8 +14,8 @@ import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerSituation;
 import br.com.wdc.petshop.i18n.Message;
 
 /**
- * A customer's record ({@link CustomerDetailPresenter}): the header, the tabs, and the tab on show, whose scope its
- * own presenter fills.
+ * A customer's record ({@link CustomerDetailPresenter}): the header, the tabs, and the tab on show, whose scope its own
+ * presenter fills.
  */
 public class CustomerDetailScope extends Scope {
 
@@ -51,7 +51,8 @@ public class CustomerDetailScope extends Scope {
     public final transient Prop<CustomerRow> row = prop();
 
     /** Shows another tab: the same place, the same history entry. */
-    public final EventOf<CustomerDetailTab> onSelectTab = eventOf(1, FormParam.asEnum("p.tab", CustomerDetailTab.class));
+    public final EventOf<CustomerDetailTab> onSelectTab = eventOf(1,
+            FormParam.asEnum("p.tab", CustomerDetailTab.class));
 
     /** Back to the list, as it was. */
     public final Event onBack = event(2);
@@ -117,8 +118,10 @@ public class CustomerDetailScope extends Scope {
                     that.name) && Objects.equals(this.cpf, that.cpf) && Objects.equals(this.phone, that.phone)
                     && Objects.equals(this.email, that.email) && Objects.equals(this.unitName, that.unitName)
                     && Objects.equals(this.createdAt, that.createdAt) && Objects.equals(this.situation,
-                            that.situation) && Objects.equals(this.balance, that.balance) && Objects.equals(
-                                    this.petCount, that.petCount) && Objects.equals(this.marketing, that.marketing);
+                            that.situation)
+                    && Objects.equals(this.balance, that.balance) && Objects.equals(
+                            this.petCount, that.petCount)
+                    && Objects.equals(this.marketing, that.marketing);
         }
 
         @Override

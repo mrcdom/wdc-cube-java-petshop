@@ -19,8 +19,8 @@ public final class StorageKeys {
     public static final String CATEGORY_PLACES = "petshop.categories.places";
 
     /**
-     * The reader's appearance ({@code theme=dark;density=compact;size=14;family=arial;language=it-IT}), in the persistent
-     * storage; absent: the default. The page reads its language before it connects ({@code Appearances}).
+     * The reader's appearance ({@code theme=dark;density=compact;size=14;family=arial;language=it-IT}), in the
+     * persistent storage; absent: the default. The page reads its language before it connects ({@code Appearances}).
      */
     public static final String APPEARANCE = "petshop.appearance";
 

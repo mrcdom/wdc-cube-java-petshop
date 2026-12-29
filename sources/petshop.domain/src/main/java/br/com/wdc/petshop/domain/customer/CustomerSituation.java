@@ -15,8 +15,8 @@ public enum CustomerSituation {
     public static final int INACTIVE_AFTER_DAYS = 90;
 
     /**
-     * The situation from the balance and the days (counted from any fixed day) of the last activity ({@code null}: none),
-     * of today and of the registration. The registration counts as activity: a new customer is active.
+     * The situation from the balance and the days (counted from any fixed day) of the last activity ({@code null}:
+     * none), of today and of the registration. The registration counts as activity: a new customer is active.
      */
     public static CustomerSituation of(int balance, Long lastActivityDay, long today, long registeredDay) {
         if (balance < 0) {

@@ -36,7 +36,8 @@ class ServicesTabPresenter extends ReportTabPresenter<ServicesReportScope, Servi
                     .withName(ReportTree.SERVICE_REVENUE)
                     .withUnitId(context.unitId())
                     .withPeriod(period))
-                    .tree(), actions.run(new VisitWeeksGet()
+                    .tree(),
+                    actions.run(new VisitWeeksGet()
                             .withUnitId(context.unitId())
                             .withPeriod(period))
                             .weeks());

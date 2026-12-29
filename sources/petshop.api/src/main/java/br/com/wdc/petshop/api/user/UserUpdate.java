@@ -14,8 +14,8 @@ import br.com.wdc.petshop.api.user.UserQuery.UserRow;
 import br.com.wdc.petshop.api.user.UserStructs.UserFields;
 
 /**
- * Saves a user: a manager anyone's name, profile, units and password; the others, their own name and password.
- * Nobody changes their own profile; the login does not change.
+ * Saves a user: a manager anyone's name, profile, units and password; the others, their own name and password. Nobody
+ * changes their own profile; the login does not change.
  */
 public final class UserUpdate implements ApiAction<UserUpdate.Outcome> {
 
@@ -61,7 +61,7 @@ public final class UserUpdate implements ApiAction<UserUpdate.Outcome> {
     /**
      * What it answers.
      *
-     * @param user the user as they now stand
+     * @param user   the user as they now stand
      * @param timing how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(UserRow user, ApiTiming timing) {

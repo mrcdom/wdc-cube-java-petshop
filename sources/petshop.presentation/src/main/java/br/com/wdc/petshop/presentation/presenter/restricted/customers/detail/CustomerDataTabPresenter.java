@@ -9,8 +9,8 @@ import br.com.wdc.petshop.api.customer.CustomerUpdate;
 import br.com.wdc.petshop.presentation.presenter.restricted.customers.form.CustomerFormPresenter;
 
 /**
- * The record's Data tab: the customer form, saved in place (the record stays, its header follows). Shown with no way
- * to change it to a profile that may not.
+ * The record's Data tab: the customer form, saved in place (the record stays, its header follows). Shown with no way to
+ * change it to a profile that may not.
  */
 public class CustomerDataTabPresenter extends CustomerFormPresenter implements CustomerTab {
 

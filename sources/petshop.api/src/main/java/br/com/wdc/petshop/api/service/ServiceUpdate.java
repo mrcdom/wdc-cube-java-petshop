@@ -66,7 +66,7 @@ public final class ServiceUpdate implements ApiAction<ServiceUpdate.Outcome> {
      * What it answers.
      *
      * @param service the service as it now stands
-     * @param timing how long the server took to carry it out, and the call as a whole
+     * @param timing  how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(ServiceRow service, ApiTiming timing) {
     }

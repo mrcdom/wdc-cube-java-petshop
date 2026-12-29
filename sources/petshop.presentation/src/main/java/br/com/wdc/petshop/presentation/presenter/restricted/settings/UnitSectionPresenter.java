@@ -1,6 +1,5 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.settings;
 
-
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.commons.function.ThrowingSupplier;
 import br.com.wdc.petshop.api.unit.UnitGet;

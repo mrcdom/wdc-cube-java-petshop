@@ -59,7 +59,7 @@ public final class ServicePriceUpdate implements ApiAction<ServicePriceUpdate.Ou
      * What it answers.
      *
      * @param services the services changed, as they now stand
-     * @param timing how long the server took to carry it out, and the call as a whole
+     * @param timing   how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(List<ServiceRow> services, ApiTiming timing) {
     }

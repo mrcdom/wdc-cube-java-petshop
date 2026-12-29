@@ -66,7 +66,7 @@ public final class SupplierUpdate implements ApiAction<SupplierUpdate.Outcome> {
      * What it answers.
      *
      * @param supplier the supplier as it now stands
-     * @param timing how long the server took to carry it out, and the call as a whole
+     * @param timing   how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(SupplierRow supplier, ApiTiming timing) {
     }

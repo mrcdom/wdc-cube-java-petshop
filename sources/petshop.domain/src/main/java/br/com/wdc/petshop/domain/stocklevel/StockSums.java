@@ -1,7 +1,8 @@
 package br.com.wdc.petshop.domain.stocklevel;
 
 /**
- * The sums of the levels a criteria picks ({@link StockLevelRepository#sumsEach}, {@link StockLevelRepository#sumsByName}).
+ * The sums of the levels a criteria picks ({@link StockLevelRepository#sumsEach},
+ * {@link StockLevelRepository#sumsByName}).
  *
  * @param count      how many levels
  * @param quantity   the sum of their quantities (may be negative)

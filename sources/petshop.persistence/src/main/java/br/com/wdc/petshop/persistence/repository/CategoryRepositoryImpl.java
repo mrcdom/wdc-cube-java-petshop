@@ -252,12 +252,14 @@ public class CategoryRepositoryImpl extends AmbientRepositoryImpl implements Cat
      */
     private void writeAttributes(DSLContext dsl, long categoryId, List<CategoryAttribute> attributes,
             boolean inserting) {
-        var names = attributes == null ? List.<String>of() : attributes.stream()
-                .map(CategoryAttribute::name)
-                .toList();
+        var names = attributes == null ? List.<String>of()
+                : attributes.stream()
+                        .map(CategoryAttribute::name)
+                        .toList();
         var columns = attributeNameOf(EN_CATEGORY_ATTRIBUTE);
-        var existing = inserting ? 0 : dsl.fetchCount(EN_CATEGORY_ATTRIBUTE, EN_CATEGORY_ATTRIBUTE.CATEGORY_ID.eq(
-                categoryId));
+        var existing = inserting ? 0
+                : dsl.fetchCount(EN_CATEGORY_ATTRIBUTE, EN_CATEGORY_ATTRIBUTE.CATEGORY_ID.eq(
+                        categoryId));
         for (var i = 0; i < names.size(); i++) {
             var position = i + 1;
             if (position <= existing) {
@@ -283,28 +285,32 @@ public class CategoryRepositoryImpl extends AmbientRepositoryImpl implements Cat
     }
 
     private static List<String> attributeNamesOf(Category category) {
-        return category.attributes() == null ? null : category.attributes()
-                .stream()
-                .map(CategoryAttribute::name)
-                .toList();
+        return category.attributes() == null ? null
+                : category.attributes()
+                        .stream()
+                        .map(CategoryAttribute::name)
+                        .toList();
     }
 
     private static Map<Field<?>, Object> relationRow(CategoryRelation relation, Integer position) {
         return Map.of(EN_CATEGORY_RELATION.KIND, relation.kind()
-                .name(), EN_CATEGORY_RELATION.TARGET_ID, relation.target()
+                .name(), EN_CATEGORY_RELATION.TARGET_ID,
+                relation.target()
                         .id());
     }
 
     private static List<String> relationsOf(Category category) {
-        return category.relations() == null ? null : category.relations()
-                .stream()
-                .map(r -> r.kind() + ":" + idOf(r.target()))
-                .toList();
+        return category.relations() == null ? null
+                : category.relations()
+                        .stream()
+                        .map(r -> r.kind() + ":" + idOf(r.target()))
+                        .toList();
     }
 
     private static Long parentIdOf(Category category) {
-        return category.parent() == null ? null : category.parent()
-                .id();
+        return category.parent() == null ? null
+                : category.parent()
+                        .id();
     }
 
     static final class ApplyConditions {

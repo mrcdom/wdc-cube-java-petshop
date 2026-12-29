@@ -162,8 +162,8 @@ public class CashClosingPresenter extends AbstractCubePresenter<PetshopApplicati
     /** Closed: the count is forgotten, the screen told, and the dialog closes in place of itself. */
     private void onConfirm() {
         var s = this.scope;
-        if (this.register == null || !Boolean.TRUE.equals(s.canConfirm.get()) || s.draftsWarning.get() != null && !s
-                .force.get()) {
+        if (this.register == null || !Boolean.TRUE.equals(s.canConfirm.get())
+                || s.draftsWarning.get() != null && !s.force.get()) {
             return;
         }
         s.error.set(null);

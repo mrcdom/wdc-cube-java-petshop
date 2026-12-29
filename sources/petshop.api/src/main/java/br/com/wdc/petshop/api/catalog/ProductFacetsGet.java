@@ -17,8 +17,8 @@ import br.com.wdc.petshop.api.catalog.CatalogStructs.StockFilter;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
- * The facets of the product list under its filters: the total, each category's, tag's, stock filter's and price
- * range's products, each facet counted without its own filter.
+ * The facets of the product list under its filters: the total, each category's, tag's, stock filter's and price range's
+ * products, each facet counted without its own filter.
  */
 public final class ProductFacetsGet implements ApiAction<ProductFacetsGet.Outcome> {
 
@@ -193,18 +193,17 @@ public final class ProductFacetsGet implements ApiAction<ProductFacetsGet.Outcom
     /**
      * What each choice of the list's panel gives, each counted without its own filter
      *
-     * @param total the products every filter selects
+     * @param total      the products every filter selects
      * @param categories each category's own products; one with none is absent
-     * @param tags each tag's products, the most first; one with none is absent
-     * @param stock each stock filter's, in the order of STOCK_FILTERS
-     * @param prices each of the PRICE_BUCKETS, in its order
+     * @param tags       each tag's products, the most first; one with none is absent
+     * @param stock      each stock filter's, in the order of STOCK_FILTERS
+     * @param prices     each of the PRICE_BUCKETS, in its order
      */
     @Schema(description = "What each choice of the list's panel gives, each counted without its own filter")
     @JsonRecord
     public record ProductFacets(
             @Schema(description = "The products every filter selects") Integer total,
-            @Schema(description = "Each category's own products; one with none is absent")
-                    List<CategoryCount> categories,
+            @Schema(description = "Each category's own products; one with none is absent") List<CategoryCount> categories,
             @Schema(description = "Each tag's products, the most first; one with none is absent") List<TagCount> tags,
             @Schema(description = "Each stock filter's, in the order of STOCK_FILTERS") List<StockCount> stock,
             @Schema(description = "Each of the PRICE_BUCKETS, in its order") List<PriceCount> prices) {
@@ -215,7 +214,7 @@ public final class ProductFacetsGet implements ApiAction<ProductFacetsGet.Outcom
     /**
      * A category's own products
      *
-     * @param id the category
+     * @param id    the category
      * @param count its own products, not its descendants'
      */
     @Schema(description = "A category's own products")
@@ -230,7 +229,7 @@ public final class ProductFacetsGet implements ApiAction<ProductFacetsGet.Outcom
     /**
      * A tag's products
      *
-     * @param tag the tag
+     * @param tag   the tag
      * @param count its products
      */
     @Schema(description = "A tag's products")
@@ -246,7 +245,7 @@ public final class ProductFacetsGet implements ApiAction<ProductFacetsGet.Outcom
      * A stock filter's products
      *
      * @param status the stock
-     * @param count its products
+     * @param count  its products
      */
     @Schema(description = "A stock filter's products")
     @JsonRecord
@@ -260,8 +259,8 @@ public final class ProductFacetsGet implements ApiAction<ProductFacetsGet.Outcom
     /**
      * A price range's products
      *
-     * @param min from, in cents
-     * @param max to, in cents
+     * @param min   from, in cents
+     * @param max   to, in cents
      * @param count its products
      */
     @Schema(description = "A price range's products")

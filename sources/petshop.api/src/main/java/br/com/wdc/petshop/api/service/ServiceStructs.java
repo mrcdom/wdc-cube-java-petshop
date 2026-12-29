@@ -100,23 +100,21 @@ public final class ServiceStructs {
         }
     }
 
-
     /**
      * A service of the catalog
      *
-     * @param id the service's key
+     * @param id       the service's key
      * @param category its category
-     * @param name its name, in the request's language
-     * @param minutes how long it takes
-     * @param prices its price for each size, from the smallest
-     * @param color its color on the schedule, #rrggbb
+     * @param name     its name, in the request's language
+     * @param minutes  how long it takes
+     * @param prices   its price for each size, from the smallest
+     * @param color    its color on the schedule, #rrggbb
      */
     @Schema(description = "A service of the catalog")
     @JsonRecord
     public record ServiceRow(
             @Schema(description = "The service's key") Long id,
-            @Schema(description = "Its category")
-                    ServiceCategory category,
+            @Schema(description = "Its category") ServiceCategory category,
             @Schema(description = "Its name, in the request's language") String name,
             @Schema(description = "How long it takes") Integer minutes,
             @Schema(description = "Its price for each size, from the smallest") List<SizePrice> prices,
@@ -128,7 +126,7 @@ public final class ServiceStructs {
     /**
      * A service's price for a size
      *
-     * @param size the size
+     * @param size  the size
      * @param cents the price, in cents
      */
     @Schema(description = "A service's price for a size")
@@ -144,10 +142,10 @@ public final class ServiceStructs {
      * What a service's registration writes: every field
      *
      * @param category its category
-     * @param name its name, 1 to 60 letters, in the request's language
-     * @param minutes how long it takes, 5 to 720 minutes
-     * @param prices its price for each of the four sizes, 0 to R$ 100,000.00
-     * @param color its color on the schedule, #rrggbb; null: its category's
+     * @param name     its name, 1 to 60 letters, in the request's language
+     * @param minutes  how long it takes, 5 to 720 minutes
+     * @param prices   its price for each of the four sizes, 0 to R$ 100,000.00
+     * @param color    its color on the schedule, #rrggbb; null: its category's
      */
     @Schema(description = "What a service's registration writes: every field")
     @JsonRecord
@@ -164,8 +162,8 @@ public final class ServiceStructs {
     /**
      * A service's line of the table, as the table saves it
      *
-     * @param id the service
-     * @param prices its price for each of the four sizes
+     * @param id      the service
+     * @param prices  its price for each of the four sizes
      * @param minutes its minutes, 5 to 720; null: the same
      */
     @Schema(description = "A service's line of the table, as the table saves it")
@@ -181,8 +179,8 @@ public final class ServiceStructs {
     /**
      * A category of services
      *
-     * @param id the category
-     * @param color its color on the schedule, #rrggbb
+     * @param id        the category
+     * @param color     its color on the schedule, #rrggbb
      * @param handledBy the profile that handles it
      */
     @Schema(description = "A category of services")

@@ -82,7 +82,8 @@ public class HoursSectionScope extends Scope {
         @Override
         public boolean equals(Object other) {
             return other instanceof DayRow that && Objects.equals(this.weekday, that.weekday) && Objects.equals(
-                    this.open, that.open) && Objects.equals(this.start, that.start) && Objects.equals(this.end,
+                    this.open, that.open) && Objects.equals(this.start, that.start)
+                    && Objects.equals(this.end,
                             that.end);
         }
 

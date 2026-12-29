@@ -42,9 +42,9 @@ import io.javalin.Javalin;
  * <p>
  * At the start it reads the configuration, makes sure of the JWT secret (the configured one, or the work directory's
  * own, {@code config/jwt.secret}), opens the connection pool, brings the schema up to date ({@link DBCreate}), binds
- * the repositories and the sign-in, hosts the remote views (the WebSocket and {@code /api/session/init}), and serves the
- * web builds of {@code frontend/}, the actions at {@code /api} (described at {@code /openapi.json}) and the
- * health checks ({@link Health}). A database out of reach at the start stops it: an orchestrator starts it again.
+ * the repositories and the sign-in, hosts the remote views (the WebSocket and {@code /api/session/init}), and serves
+ * the web builds of {@code frontend/}, the actions at {@code /api} (described at {@code /openapi.json}) and the health
+ * checks ({@link Health}). A database out of reach at the start stops it: an orchestrator starts it again.
  * </p>
  */
 public final class BackendServer {

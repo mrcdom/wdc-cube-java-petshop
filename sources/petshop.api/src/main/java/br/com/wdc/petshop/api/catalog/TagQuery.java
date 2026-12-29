@@ -25,7 +25,7 @@ public final class TagQuery implements ApiAction<TagQuery.Outcome> {
     /**
      * What it answers.
      *
-     * @param tags the tags
+     * @param tags   the tags
      * @param timing how long the server took to carry it out, and the call as a whole
      */
     public record Outcome(List<TagCount> tags, ApiTiming timing) {
@@ -33,7 +33,6 @@ public final class TagQuery implements ApiAction<TagQuery.Outcome> {
 
     /** {@code GET /tags}. */
     public static final class Contract extends ActionContract<TagQuery, List<TagCount>, Outcome> {
-
 
         private Contract() {
             super(HttpMethod.GET, "/tags", "catalog",

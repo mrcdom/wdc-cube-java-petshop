@@ -13,8 +13,8 @@ import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
- * What more than one action of the subject {@code visit} uses: who books, the status machine, its errors, and a
- * visit's row.
+ * What more than one action of the subject {@code visit} uses: who books, the status machine, its errors, and a visit's
+ * row.
  */
 public final class VisitStructs {
 
@@ -139,8 +139,10 @@ public final class VisitStructs {
         /** A professional off the unit's roster on the day (its params {@code professional} and {@code date}). */
         NOT_WORKING(409, "The professional does not work at the unit on the day."),
 
-        /** A time the professional already has a visit at (its params {@code professional},
-                {@code start} and {@code end}). */
+        /**
+         * A time the professional already has a visit at (its params {@code professional}, {@code start} and
+         * {@code end}).
+         */
         OVERLAP(409, "The professional already has a visit then."),
 
         /** Moving a visit that has started or ended. */
@@ -177,25 +179,25 @@ public final class VisitStructs {
     /**
      * A visit of the schedule, with its pet, customer, services and professional
      *
-     * @param id the visit's key
-     * @param unitId its unit
-     * @param petId its pet
-     * @param serviceIds its services, in order
-     * @param professionalId who serves it
-     * @param start when it starts, YYYY-MM-DDTHH:MM
-     * @param end when it ends, likewise
-     * @param status where it is
-     * @param notes its notes, in the request's language
-     * @param events its timeline, in order
-     * @param petName the pet's name
-     * @param speciesId the pet's species
-     * @param customerId the pet's owner
-     * @param customerName their name
-     * @param serviceNames the services' names, in the request's language
-     * @param category the first service's category: the schedule's type
-     * @param color the first service's color, #rrggbb
+     * @param id               the visit's key
+     * @param unitId           its unit
+     * @param petId            its pet
+     * @param serviceIds       its services, in order
+     * @param professionalId   who serves it
+     * @param start            when it starts, YYYY-MM-DDTHH:MM
+     * @param end              when it ends, likewise
+     * @param status           where it is
+     * @param notes            its notes, in the request's language
+     * @param events           its timeline, in order
+     * @param petName          the pet's name
+     * @param speciesId        the pet's species
+     * @param customerId       the pet's owner
+     * @param customerName     their name
+     * @param serviceNames     the services' names, in the request's language
+     * @param category         the first service's category: the schedule's type
+     * @param color            the first service's color, #rrggbb
      * @param professionalName the professional's name
-     * @param price its price by the pet's size, in cents
+     * @param price            its price by the pet's size, in cents
      */
     @Schema(description = "A visit of the schedule, with its pet, customer, services and professional")
     @JsonRecord
@@ -226,11 +228,11 @@ public final class VisitStructs {
     /**
      * A change of a visit's status, in its timeline
      *
-     * @param at when, YYYY-MM-DDTHH:MM
-     * @param status the status it led to
-     * @param userId who recorded it
+     * @param at       when, YYYY-MM-DDTHH:MM
+     * @param status   the status it led to
+     * @param userId   who recorded it
      * @param userName their name
-     * @param note its note, in the request's language; empty for none
+     * @param note     its note, in the request's language; empty for none
      */
     @Schema(description = "A change of a visit's status, in its timeline")
     @JsonRecord
@@ -247,12 +249,12 @@ public final class VisitStructs {
     /**
      * What a booking writes
      *
-     * @param unitId the unit: one of the user's
-     * @param petId the pet
-     * @param serviceIds the services, in order: at least one, all of one team
+     * @param unitId         the unit: one of the user's
+     * @param petId          the pet
+     * @param serviceIds     the services, in order: at least one, all of one team
      * @param professionalId who serves it: one who provides the services and works at the unit on the day
-     * @param start when it starts, YYYY-MM-DDTHH:MM: not in the past, within the unit's hours
-     * @param notes its notes, up to 500 letters; empty for none
+     * @param start          when it starts, YYYY-MM-DDTHH:MM: not in the past, within the unit's hours
+     * @param notes          its notes, up to 500 letters; empty for none
      */
     @Schema(description = "What a booking writes")
     @JsonRecord
@@ -260,10 +262,8 @@ public final class VisitStructs {
             @Schema(description = "The unit: one of the user's") Long unitId,
             @Schema(description = "The pet") Long petId,
             @Schema(description = "The services, in order: at least one, all of one team") List<Long> serviceIds,
-            @Schema(description = "Who serves it: one who provides the services and works at the unit on the day")
-                    Long professionalId,
-            @Schema(description = "When it starts, YYYY-MM-DDTHH:MM: not in the past, within the unit's hours")
-                    String start,
+            @Schema(description = "Who serves it: one who provides the services and works at the unit on the day") Long professionalId,
+            @Schema(description = "When it starts, YYYY-MM-DDTHH:MM: not in the past, within the unit's hours") String start,
             @Schema(description = "Its notes, up to 500 letters; empty for none") String notes) {
 
         public static final JsonCodec<NewVisit> CODEC = VisitStructsNewVisitCodec.INSTANCE;
@@ -272,10 +272,10 @@ public final class VisitStructs {
     /**
      * What a change of a visit writes: the fields given, the others kept
      *
-     * @param start A new start, YYYY-MM-DDTHH:MM
+     * @param start          A new start, YYYY-MM-DDTHH:MM
      * @param professionalId another professional
-     * @param serviceIds other services; empty keeps them
-     * @param notes its notes, up to 500 letters
+     * @param serviceIds     other services; empty keeps them
+     * @param notes          its notes, up to 500 letters
      */
     @Schema(description = "What a change of a visit writes: the fields given, the others kept")
     @JsonRecord
@@ -292,7 +292,7 @@ public final class VisitStructs {
      * A change of a visit's status
      *
      * @param status the status it goes to: one the current one leads to
-     * @param note its note, up to 300 letters; empty for none
+     * @param note   its note, up to 300 letters; empty for none
      */
     @Schema(description = "A change of a visit's status")
     @JsonRecord

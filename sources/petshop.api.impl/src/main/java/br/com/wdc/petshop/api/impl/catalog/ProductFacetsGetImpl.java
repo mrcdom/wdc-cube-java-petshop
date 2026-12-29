@@ -82,7 +82,8 @@ public final class ProductFacetsGetImpl implements ApiCall<ProductFacetsGet, Pro
         for (var status : StockFilter.values()) {
             criteria.add(AuxProductFilters.criteriaOf(new Filters(withoutStock.categoryId(), withoutStock.tags(),
                     withoutStock.priceMin(), withoutStock.priceMax(), status, withoutStock.active(), withoutStock
-                            .supplierId(), withoutStock.search(), withoutStock.name(), withoutStock.sku()), categories));
+                            .supplierId(),
+                    withoutStock.search(), withoutStock.name(), withoutStock.sku()), categories));
         }
         var withoutPrice = filters.withoutPrice();
         for (var bucket : CatalogStructs.PRICE_BUCKETS) {

@@ -24,9 +24,9 @@ import br.com.wdc.petshop.presentation.presenter.restricted.sales.detail.SaleDet
 import br.com.wdc.petshop.presentation.presenter.restricted.sales.detail.SaleDetailScope.PaymentLine;
 
 /**
- * A sale, in a dialog over the sales' list: the sale of the address, its receipt (the server's HTML, in the scope)
- * and its cancellation (a manager refunds a paid sale). Whoever changes the sale tells the list ({@code refresh});
- * closing tells nobody.
+ * A sale, in a dialog over the sales' list: the sale of the address, its receipt (the server's HTML, in the scope) and
+ * its cancellation (a manager refunds a paid sale). Whoever changes the sale tells the list ({@code refresh}); closing
+ * tells nobody.
  */
 public class SaleDetailPresenter extends AbstractCubePresenter<PetshopApplication, SaleDetailScope> {
 

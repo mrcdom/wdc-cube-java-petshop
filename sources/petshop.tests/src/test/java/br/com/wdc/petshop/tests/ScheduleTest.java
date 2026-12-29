@@ -89,7 +89,8 @@ public class ScheduleTest {
                 .size());
         assertEquals(LocalDate.now()
                 .with(DayOfWeek.MONDAY)
-                .toString(), s.columns.get()
+                .toString(),
+                s.columns.get()
                         .get(0).day);
         assertTrue("closed on Sundays", s.columns.get()
                 .get(6).closed);
