@@ -7,7 +7,7 @@ import java.util.Map;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
-import br.com.wdc.framework.api.server.ApiImpl;
+import br.com.wdc.framework.api.server.ApiCall;
 import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.visit.VisitEventCreate;
@@ -18,13 +18,21 @@ import br.com.wdc.petshop.domain.visit.VisitEvent;
 import br.com.wdc.petshop.domain.visit.VisitStatus;
 
 /** Moves a visit to another status, as {@link VisitStructs#NEXT} allows, recording it in the timeline. */
-public final class VisitEventCreateImpl implements ApiImpl<VisitEventCreate, VisitRow> {
+public final class VisitEventCreateImpl implements ApiCall<VisitEventCreate, VisitRow> {
+
+    private final ApiContext context;
+
+    private final Repos repos;
+
+    VisitEventCreateImpl(ApiContext context) {
+        this.context = context;
+        this.repos = Repos.of(context);
+    }
 
     @Override
-    public VisitRow run(VisitEventCreate action, ApiContext context) {
-        var user = context.requireUser();
-        var repos = Repos.of(context);
-        var stored = new AuxVisitLookup(repos).find(action.visitId());
+    public VisitRow run(VisitEventCreate action) {
+        var user = this.context.requireUser();
+        var stored = new AuxVisitLookup(this.repos).find(action.visitId());
         var fields = action.event();
         var asked = fields == null ? null : fields.status();
         if (asked == null) {
@@ -39,13 +47,13 @@ public final class VisitEventCreateImpl implements ApiImpl<VisitEventCreate, Vis
         var status = Codes.as(VisitStatus.class, asked);
         var events = new ArrayList<>(stored.events());
         events.add(new VisitEvent()
-                .withAt(LocalDateTime.now(context.clock())
+                .withAt(LocalDateTime.now(this.context.clock())
                         .truncatedTo(ChronoUnit.MINUTES))
                 .withStatus(status)
                 .withUser(new User().withId(user.userId()))
                 .withNote(note));
         var projection = AuxVisitRows.recordProjection();
-        repos.visits()
+        this.repos.visits()
                 .update(AuxVisitRows.recordProjection()
                         .withId(stored.id())
                         .withUnit(stored.unit())
@@ -57,6 +65,6 @@ public final class VisitEventCreateImpl implements ApiImpl<VisitEventCreate, Vis
                         .withStatus(status)
                         .withNotes(stored.notes())
                         .withEvents(events), stored, projection);
-        return new AuxVisitLookup(repos).row(stored.id());
+        return new AuxVisitLookup(this.repos).row(stored.id());
     }
 }

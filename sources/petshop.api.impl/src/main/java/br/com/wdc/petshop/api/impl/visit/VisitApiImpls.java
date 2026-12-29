@@ -16,12 +16,12 @@ public final class VisitApiImpls {
     }
 
     public static ApiRegistry register(ApiRegistry registry) {
-        return registry.register(VisitQuery.CONTRACT, new VisitQueryImpl())
-                .register(VisitGet.CONTRACT, new VisitGetImpl())
-                .register(VisitCreate.CONTRACT, new VisitCreateImpl())
-                .register(VisitUpdate.CONTRACT, new VisitUpdateImpl())
-                .register(VisitEventCreate.CONTRACT, new VisitEventCreateImpl())
-                .register(FreeSlotQuery.CONTRACT, new FreeSlotQueryImpl())
-                .register(OpeningHoursQuery.CONTRACT, new OpeningHoursQueryImpl());
+        return registry.register(VisitQuery.CONTRACT, VisitQueryImpl::new)
+                .register(VisitGet.CONTRACT, VisitGetImpl::new)
+                .register(VisitCreate.CONTRACT, VisitCreateImpl::new)
+                .register(VisitUpdate.CONTRACT, VisitUpdateImpl::new)
+                .register(VisitEventCreate.CONTRACT, VisitEventCreateImpl::new)
+                .register(FreeSlotQuery.CONTRACT, FreeSlotQueryImpl::new)
+                .register(OpeningHoursQuery.CONTRACT, OpeningHoursQueryImpl::new);
     }
 }

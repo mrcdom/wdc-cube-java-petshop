@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 
 import br.com.wdc.framework.api.server.ApiContext;
-import br.com.wdc.framework.api.server.ApiImpl;
+import br.com.wdc.framework.api.server.ApiCall;
 import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.pet.PetFacetsGet.PetFacets;
@@ -24,17 +24,25 @@ import br.com.wdc.petshop.i18n.Collation;
  * The counts of the pet list's panel: the total under every filter, each species' under the others (every species, by
  * name in the request's language), each size's under the others (from the smallest).
  */
-public final class PetFacetsGetImpl implements ApiImpl<PetFacetsGet, PetFacets> {
+public final class PetFacetsGetImpl implements ApiCall<PetFacetsGet, PetFacets> {
+
+    private final ApiContext context;
+
+    private final Repos repos;
+
+    PetFacetsGetImpl(ApiContext context) {
+        this.context = context;
+        this.repos = Repos.of(context);
+    }
 
     @Override
-    public PetFacets run(PetFacetsGet action, ApiContext context) {
-        context.requireUser();
-        var repos = Repos.of(context);
-        var pets = repos.pets();
+    public PetFacets run(PetFacetsGet action) {
+        this.context.requireUser();
+        var pets = this.repos.pets();
         var size = AuxPetFilters.sizeOf(action.animalSize());
         var speciesId = action.speciesId();
-        var collator = Collation.of(context.language());
-        var species = repos.species()
+        var collator = Collation.of(this.context.language());
+        var species = this.repos.species()
                 .fetch(new SpeciesCriteria().withProjection(new Species()
                         .withId(PV.str)
                         .withName(PV.str)), 0, 100)

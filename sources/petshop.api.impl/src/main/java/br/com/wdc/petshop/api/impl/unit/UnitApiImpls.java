@@ -11,7 +11,7 @@ public final class UnitApiImpls {
     }
 
     public static ApiRegistry register(ApiRegistry registry) {
-        return registry.register(UnitGet.CONTRACT, new UnitGetImpl())
-                .register(UnitUpdate.CONTRACT, new UnitUpdateImpl());
+        return registry.register(UnitGet.CONTRACT, UnitGetImpl::new)
+                .register(UnitUpdate.CONTRACT, UnitUpdateImpl::new);
     }
 }

@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 
 import br.com.wdc.framework.api.server.ApiContext;
-import br.com.wdc.framework.api.server.ApiImpl;
+import br.com.wdc.framework.api.server.ApiCall;
 import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.report.ReportStructs;
@@ -31,14 +31,23 @@ import br.com.wdc.petshop.domain.user.UserCriteria;
  * The paid sales of a period: the revenue by day at each of the caller's units (the comparison between units is the
  * chain's), and by payment method and by seller at the unit asked, or every one.
  */
-public final class SalesReportGetImpl implements ApiImpl<SalesReportGet, SalesReport> {
+public final class SalesReportGetImpl implements ApiCall<SalesReportGet, SalesReport> {
+
+    private final ApiContext context;
+
+    private final Repos repos;
+
+    SalesReportGetImpl(ApiContext context) {
+        this.context = context;
+        this.repos = Repos.of(context);
+    }
 
     @Override
-    public SalesReport run(SalesReportGet action, ApiContext context) {
-        var chain = AuxReportScope.of(null, action.period(), ReportStructs.DEFAULT_PERIOD, context);
-        var scope = AuxReportScope.of(action.unitId(), action.period(), ReportStructs.DEFAULT_PERIOD, context);
-        var sales = scope.repos().sales();
-        var units = unitsOf(scope.repos(), chain.units());
+    public SalesReport run(SalesReportGet action) {
+        var chain = AuxReportScope.of(null, action.period(), ReportStructs.DEFAULT_PERIOD, this.context);
+        var scope = AuxReportScope.of(action.unitId(), action.period(), ReportStructs.DEFAULT_PERIOD, this.context);
+        var sales = this.repos.sales();
+        var units = unitsOf(chain.units());
         var index = new HashMap<Long, Integer>();
         for (var i = 0; i < units.size(); i++) {
             index.put(units.get(i)
@@ -72,7 +81,7 @@ public final class SalesReportGetImpl implements ApiImpl<SalesReportGet, SalesRe
             sum[0] += totals.total();
             sum[1] += totals.count();
         }
-        var names = sellerNames(scope.repos(), List.copyOf(sellers.keySet()));
+        var names = sellerNames(List.copyOf(sellers.keySet()));
         return new SalesReport(units, List.copyOf(days), methods.entrySet()
                 .stream()
                 .map(each -> new MethodTotal(Codes.as(SaleStructs.PaymentMethod.class, each.getKey()), each
@@ -88,8 +97,8 @@ public final class SalesReportGetImpl implements ApiImpl<SalesReportGet, SalesRe
     }
 
     /** The units, with their names, by key. */
-    static List<UnitColumn> unitsOf(Repos repos, List<Long> ids) {
-        return repos.units()
+    List<UnitColumn> unitsOf(List<Long> ids) {
+        return this.repos.units()
                 .fetch(new UnitCriteria()
                         .withUnitId(unitId -> unitId.in(ids))
                         .withProjection(new Unit()
@@ -101,10 +110,10 @@ public final class SalesReportGetImpl implements ApiImpl<SalesReportGet, SalesRe
                 .toList();
     }
 
-    private static Map<Long, String> sellerNames(Repos repos, List<Long> ids) {
+    private Map<Long, String> sellerNames(List<Long> ids) {
         var names = new HashMap<Long, String>();
         if (!ids.isEmpty()) {
-            repos.users()
+            this.repos.users()
                     .fetch(new UserCriteria()
                             .withUserId(userId -> userId.in(ids))
                             .withProjection(new User()

@@ -7,7 +7,7 @@ import java.time.format.DateTimeParseException;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
-import br.com.wdc.framework.api.server.ApiImpl;
+import br.com.wdc.framework.api.server.ApiCall;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.impl.UserUnits;
 import br.com.wdc.petshop.api.stock.StockLevelUpdate;
@@ -17,13 +17,22 @@ import br.com.wdc.petshop.domain.stocklevel.StockLevel;
 import br.com.wdc.petshop.domain.stocklevel.StockLevelKey;
 
 /** Changes a product's level at one of the caller's units: its minimum, batch and expiry. */
-public final class StockLevelUpdateImpl implements ApiImpl<StockLevelUpdate, LevelRow> {
+public final class StockLevelUpdateImpl implements ApiCall<StockLevelUpdate, LevelRow> {
+
+    private final ApiContext context;
+
+    private final Repos repos;
+
+    StockLevelUpdateImpl(ApiContext context) {
+        this.context = context;
+        this.repos = Repos.of(context);
+    }
 
     @Override
-    public LevelRow run(StockLevelUpdate action, ApiContext context) {
-        context.requireRole(StockLevelUpdate.ROLES);
-        var unitId = UserUnits.chosen(action.unitId(), context, StockStructs.Error.UNIT_NOT_YOURS);
-        var levels = Repos.of(context).stockLevels();
+    public LevelRow run(StockLevelUpdate action) {
+        this.context.requireRole(StockLevelUpdate.ROLES);
+        var unitId = UserUnits.chosen(action.unitId(), this.context, StockStructs.Error.UNIT_NOT_YOURS);
+        var levels = this.repos.stockLevels();
         var key = new StockLevelKey(action.productId(), unitId);
         var level = action.productId() == null ? null : levels.fetchById(key, null);
         if (level == null) {

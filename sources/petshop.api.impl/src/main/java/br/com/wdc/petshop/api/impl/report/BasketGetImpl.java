@@ -10,7 +10,8 @@ import java.util.Map;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
-import br.com.wdc.framework.api.server.ApiImpl;
+import br.com.wdc.framework.api.server.ApiCall;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.report.BasketGet;
 import br.com.wdc.petshop.api.report.BasketGet.BasketGraph;
 import br.com.wdc.petshop.api.report.BasketGet.BasketLink;
@@ -23,15 +24,24 @@ import br.com.wdc.petshop.domain.product.Product;
  * The products on the paid sales of one (by default, the one on the most item lines, the first to appear on a tie),
  * the 12 on the most lines.
  */
-public final class BasketGetImpl implements ApiImpl<BasketGet, BasketGraph> {
+public final class BasketGetImpl implements ApiCall<BasketGet, BasketGraph> {
 
     /** The products the basket shows besides the center. */
     static final int MOST = 12;
 
+    private final ApiContext context;
+
+    private final Repos repos;
+
+    BasketGetImpl(ApiContext context) {
+        this.context = context;
+        this.repos = Repos.of(context);
+    }
+
     @Override
-    public BasketGraph run(BasketGet action, ApiContext context) {
-        var scope = AuxReportScope.of(action.unitId(), action.period(), ReportPeriod.DAYS90, context);
-        var sales = scope.repos().sales();
+    public BasketGraph run(BasketGet action) {
+        var scope = AuxReportScope.of(action.unitId(), action.period(), ReportPeriod.DAYS90, this.context);
+        var sales = this.repos.sales();
         var productId = action.productId();
         if (productId == null) {
             productId = lines(sales.productTotals(scope.paidSales())).entrySet()
@@ -41,7 +51,7 @@ public final class BasketGetImpl implements ApiImpl<BasketGet, BasketGraph> {
                     .orElse(null);
         }
         var center = productId == null ? null
-                : scope.repos().products()
+                : this.repos.products()
                         .fetchById(productId, new Product()
                                 .withId(PV.i64)
                                 .withName(PV.str));

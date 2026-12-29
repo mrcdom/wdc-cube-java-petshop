@@ -3,7 +3,7 @@ package br.com.wdc.petshop.api.impl.catalog;
 import java.util.List;
 
 import br.com.wdc.framework.api.server.ApiContext;
-import br.com.wdc.framework.api.server.ApiImpl;
+import br.com.wdc.framework.api.server.ApiCall;
 import br.com.wdc.petshop.api.catalog.CatalogStructs;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.CategoryRow;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.Relation;
@@ -14,12 +14,21 @@ import br.com.wdc.petshop.domain.category.Category;
 import br.com.wdc.petshop.domain.category.CategoryAttribute;
 
 /** The categories of products, for any member of the staff, each with its products and its descendants'. */
-public final class CategoryQueryImpl implements ApiImpl<CategoryQuery, List<CategoryRow>> {
+public final class CategoryQueryImpl implements ApiCall<CategoryQuery, List<CategoryRow>> {
+
+    private final ApiContext context;
+
+    private final Repos repos;
+
+    CategoryQueryImpl(ApiContext context) {
+        this.context = context;
+        this.repos = Repos.of(context);
+    }
 
     @Override
-    public List<CategoryRow> run(CategoryQuery action, ApiContext context) {
-        context.requireUser();
-        var categories = AuxCategoryTree.read(Repos.of(context));
+    public List<CategoryRow> run(CategoryQuery action) {
+        this.context.requireUser();
+        var categories = AuxCategoryTree.read(this.repos);
         var counts = categories.productCounts();
         return categories.all()
                 .stream()

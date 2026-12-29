@@ -8,7 +8,7 @@ import java.util.Objects;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
-import br.com.wdc.framework.api.server.ApiImpl;
+import br.com.wdc.framework.api.server.ApiCall;
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.visit.VisitStructs;
@@ -30,21 +30,29 @@ import br.com.wdc.petshop.i18n.PetshopMessages.Language;
  * a booking's (the visit's own time aside), and only a scheduled or confirmed visit moves. A new start goes into the
  * timeline, its note written in the three languages.
  */
-public final class VisitUpdateImpl implements ApiImpl<VisitUpdate, VisitRow> {
+public final class VisitUpdateImpl implements ApiCall<VisitUpdate, VisitRow> {
+
+    private final ApiContext context;
+
+    private final Repos repos;
+
+    VisitUpdateImpl(ApiContext context) {
+        this.context = context;
+        this.repos = Repos.of(context);
+    }
 
     @Override
-    public VisitRow run(VisitUpdate action, ApiContext context) {
-        var user = context.requireUser();
+    public VisitRow run(VisitUpdate action) {
+        var user = this.context.requireUser();
         var changes = action.changes();
         if (changes == null) {
             throw new InvalidRequestException("changes: the start, the professional, the services or the notes");
         }
-        var repos = Repos.of(context);
-        var stored = new AuxVisitLookup(repos).find(action.visitId());
+        var stored = new AuxVisitLookup(this.repos).find(action.visitId());
         var serviceIds = changes.serviceIds() == null || changes.serviceIds()
                 .isEmpty() ? null : changes.serviceIds();
         var moving = changes.start() != null || changes.professionalId() != null || serviceIds != null;
-        var slot = moving ? moved(stored, changes, serviceIds, repos)
+        var slot = moving ? moved(stored, changes, serviceIds)
                 : new Slot(stored.start(), stored.end(), stored.professional()
                         .id(), stored.services());
         var start = slot.start();
@@ -56,13 +64,13 @@ public final class VisitUpdateImpl implements ApiImpl<VisitUpdate, VisitRow> {
         var events = new ArrayList<>(stored.events());
         if (!Objects.equals(start, stored.start())) {
             events.add(new VisitEvent()
-                    .withAt(LocalDateTime.now(context.clock())
+                    .withAt(LocalDateTime.now(this.context.clock())
                             .truncatedTo(ChronoUnit.MINUTES))
                     .withStatus(stored.status())
                     .withUser(new User().withId(user.userId()))
                     .withNoteTexts(movedNote(stored.start(), start)));
         }
-        repos.visits()
+        this.repos.visits()
                 .update(AuxVisitRows.recordProjection()
                         .withId(stored.id())
                         .withUnit(stored.unit())
@@ -74,7 +82,7 @@ public final class VisitUpdateImpl implements ApiImpl<VisitUpdate, VisitRow> {
                         .withStatus(stored.status())
                         .withNotes(notes)
                         .withEvents(events), stored, AuxVisitRows.recordProjection());
-        return new AuxVisitLookup(repos).row(stored.id());
+        return new AuxVisitLookup(this.repos).row(stored.id());
     }
 
     /** Where a visit is: when, with whom, doing what. */
@@ -85,7 +93,7 @@ public final class VisitUpdateImpl implements ApiImpl<VisitUpdate, VisitRow> {
      * The visit moved by the changes: a new start, professional or services, the slot checked free; only a visit not
      * started yet moves.
      */
-    private static Slot moved(Visit stored, VisitChanges changes, List<Long> serviceIds, Repos repos) {
+    private Slot moved(Visit stored, VisitChanges changes, List<Long> serviceIds) {
         if (stored.status() != VisitStatus.SCHEDULED && stored.status() != VisitStatus.CONFIRMED) {
             throw new ApiException(VisitStructs.Error.MOVE_STATUS);
         }
@@ -99,9 +107,9 @@ public final class VisitUpdateImpl implements ApiImpl<VisitUpdate, VisitRow> {
                         .map(line -> line.service()
                                 .id())
                         .toList();
-        var services = new AuxVisitFieldsReader(repos).services(ids);
-        var end = new AuxSlotCheck(repos).checkSlot(stored.unit()
-                .id(), services, new AuxVisitLookup(repos).professional(professionalId), start, stored.id());
+        var services = new AuxVisitFieldsReader(this.repos).services(ids);
+        var end = new AuxSlotCheck(this.repos).checkSlot(stored.unit()
+                .id(), services, new AuxVisitLookup(this.repos).professional(professionalId), start, stored.id());
         var lines = new ArrayList<VisitService>();
         for (var service : services) {
             lines.add(new VisitService().withService(new Service().withId(service.id())));

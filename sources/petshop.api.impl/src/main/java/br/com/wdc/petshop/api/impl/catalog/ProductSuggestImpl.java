@@ -5,7 +5,7 @@ import java.util.Comparator;
 import java.util.List;
 
 import br.com.wdc.framework.api.server.ApiContext;
-import br.com.wdc.framework.api.server.ApiImpl;
+import br.com.wdc.framework.api.server.ApiCall;
 import br.com.wdc.framework.domain.criteria.Words;
 import br.com.wdc.framework.domain.repository.DistinctValues;
 import br.com.wdc.petshop.api.catalog.CatalogStructs;
@@ -20,24 +20,32 @@ import br.com.wdc.petshop.api.impl.catalog.AuxProductFilters.Filters;
  * that have the text, accents and case aside, under the list's other filters; those that start with it first, the
  * names before the SKUs of the same rank, cut to the most.
  */
-public final class ProductSuggestImpl implements ApiImpl<ProductSuggest, List<Suggestion>> {
+public final class ProductSuggestImpl implements ApiCall<ProductSuggest, List<Suggestion>> {
+
+    private final ApiContext context;
+
+    private final Repos repos;
+
+    ProductSuggestImpl(ApiContext context) {
+        this.context = context;
+        this.repos = Repos.of(context);
+    }
 
     @Override
-    public List<Suggestion> run(ProductSuggest action, ApiContext context) {
-        context.requireUser();
+    public List<Suggestion> run(ProductSuggest action) {
+        this.context.requireUser();
         var text = action.search() == null ? ""
                 : action.search()
                         .strip();
         if (text.isEmpty()) {
             return List.of();
         }
-        var repos = Repos.of(context);
-        var products = repos.withStockUnit(action.unitId()).products();
+        var products = this.repos.withStockUnit(action.unitId()).products();
         var criteria = AuxProductFilters.criteriaOf(
                 new Filters(action.categoryId(), action.tags(), action.priceMin(), action
                         .priceMax(), action.stock(), action.active(), action.supplierId(), null, null, null),
                 AuxCategoryTree.read(
-                        repos));
+                        this.repos));
         var options = DistinctValues.Options.limit(CatalogStructs.SUGGESTIONS_MAX)
                 .withText(text);
         var folded = Words.fold(text);

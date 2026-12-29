@@ -3,7 +3,7 @@ package br.com.wdc.petshop.api.impl.visit;
 import java.util.List;
 
 import br.com.wdc.framework.api.server.ApiContext;
-import br.com.wdc.framework.api.server.ApiImpl;
+import br.com.wdc.framework.api.server.ApiCall;
 import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.impl.UserUnits;
@@ -17,13 +17,22 @@ import br.com.wdc.petshop.domain.visit.VisitStatus;
  * The visits of one of the caller's units in a range of days, by start, then professional. A groomer sees their own;
  * the category is the first service's, filtered on the rows.
  */
-public final class VisitQueryImpl implements ApiImpl<VisitQuery, List<VisitRow>> {
+public final class VisitQueryImpl implements ApiCall<VisitQuery, List<VisitRow>> {
+
+    private final ApiContext context;
+
+    private final Repos repos;
+
+    VisitQueryImpl(ApiContext context) {
+        this.context = context;
+        this.repos = Repos.of(context);
+    }
 
     @Override
-    public List<VisitRow> run(VisitQuery action, ApiContext context) {
-        var user = context.requireUser();
-        var unitId = UserUnits.chosen(action.unitId(), context, VisitStructs.Error.UNIT_NOT_YOURS);
-        var range = AuxVisitFieldsReader.range(action.from(), action.to(), VisitStructs.MAX_VISIT_DAYS, context);
+    public List<VisitRow> run(VisitQuery action) {
+        var user = this.context.requireUser();
+        var unitId = UserUnits.chosen(action.unitId(), this.context, VisitStructs.Error.UNIT_NOT_YOURS);
+        var range = AuxVisitFieldsReader.range(action.from(), action.to(), VisitStructs.MAX_VISIT_DAYS, this.context);
         var professionalId = user.roles()
                 .contains("GROOMER") ? user.userId() : action.professionalId();
         var criteria = new VisitCriteria()
@@ -37,7 +46,7 @@ public final class VisitQueryImpl implements ApiImpl<VisitQuery, List<VisitRow>>
         if (statuses != null && !statuses.isEmpty()) {
             criteria.withStatus(status -> status.in(Codes.as(VisitStatus.class, statuses)));
         }
-        var rows = new AuxVisitLookup(Repos.of(context)).rows(criteria);
+        var rows = new AuxVisitLookup(this.repos).rows(criteria);
         var category = action.category();
         return category == null ? rows
                 : rows.stream()

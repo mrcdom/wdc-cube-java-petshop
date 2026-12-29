@@ -21,16 +21,16 @@ public final class CatalogApiImpls {
     }
 
     public static ApiRegistry register(ApiRegistry registry) {
-        return registry.register(ProductQuery.CONTRACT, new ProductQueryImpl())
-                .register(CategoryQuery.CONTRACT, new CategoryQueryImpl())
-                .register(ProductGet.CONTRACT, new ProductGetImpl())
-                .register(ProductFacetsGet.CONTRACT, new ProductFacetsGetImpl())
-                .register(ProductSuggest.CONTRACT, new ProductSuggestImpl())
-                .register(TagQuery.CONTRACT, new TagQueryImpl())
-                .register(ProductCreate.CONTRACT, new ProductCreateImpl())
-                .register(ProductUpdate.CONTRACT, new ProductUpdateImpl())
-                .register(ProductDelete.CONTRACT, new ProductDeleteImpl())
-                .register(ProductImport.CONTRACT, new ProductImportImpl())
-                .register(CategoryUpdate.CONTRACT, new CategoryUpdateImpl());
+        return registry.register(ProductQuery.CONTRACT, ProductQueryImpl::new)
+                .register(CategoryQuery.CONTRACT, CategoryQueryImpl::new)
+                .register(ProductGet.CONTRACT, ProductGetImpl::new)
+                .register(ProductFacetsGet.CONTRACT, ProductFacetsGetImpl::new)
+                .register(ProductSuggest.CONTRACT, ProductSuggestImpl::new)
+                .register(TagQuery.CONTRACT, TagQueryImpl::new)
+                .register(ProductCreate.CONTRACT, ProductCreateImpl::new)
+                .register(ProductUpdate.CONTRACT, ProductUpdateImpl::new)
+                .register(ProductDelete.CONTRACT, ProductDeleteImpl::new)
+                .register(ProductImport.CONTRACT, ProductImportImpl::new)
+                .register(CategoryUpdate.CONTRACT, CategoryUpdateImpl::new);
     }
 }

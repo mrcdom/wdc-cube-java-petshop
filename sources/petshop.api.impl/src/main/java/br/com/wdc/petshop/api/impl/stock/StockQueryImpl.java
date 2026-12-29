@@ -9,7 +9,7 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 import br.com.wdc.framework.api.server.ApiContext;
-import br.com.wdc.framework.api.server.ApiImpl;
+import br.com.wdc.framework.api.server.ApiCall;
 import br.com.wdc.framework.commons.lang.SortTerm;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.impl.UserUnits;
@@ -31,16 +31,24 @@ import br.com.wdc.petshop.domain.stocklevel.StockSums;
  * A page of a unit's stock, for any member of the staff: the rows the filters pick, grouped and in the order asked,
  * all in the query; the sums of the rows listed and of the unit in one query, the groups' of the page in another.
  */
-public final class StockQueryImpl implements ApiImpl<StockQuery, StockPage> {
+public final class StockQueryImpl implements ApiCall<StockQuery, StockPage> {
+
+    private final ApiContext context;
+
+    private final Repos repos;
+
+    StockQueryImpl(ApiContext context) {
+        this.context = context;
+        this.repos = Repos.of(context);
+    }
 
     @Override
-    public StockPage run(StockQuery action, ApiContext context) {
-        context.requireUser();
-        var unitId = UserUnits.chosen(action.unitId(), context, StockStructs.Error.UNIT_NOT_YOURS);
-        var repos = Repos.of(context);
-        var levels = repos.stockLevels();
+    public StockPage run(StockQuery action) {
+        this.context.requireUser();
+        var unitId = UserUnits.chosen(action.unitId(), this.context, StockStructs.Error.UNIT_NOT_YOURS);
+        var levels = this.repos.stockLevels();
         Set<Long> inCategory = action.categoryId() == null ? null
-                : AuxCategoryTree.read(repos)
+                : AuxCategoryTree.read(this.repos)
                         .withDescendants(action.categoryId());
         Supplier<StockLevelCriteria> listed = () -> {
             var criteria = new StockLevelCriteria()

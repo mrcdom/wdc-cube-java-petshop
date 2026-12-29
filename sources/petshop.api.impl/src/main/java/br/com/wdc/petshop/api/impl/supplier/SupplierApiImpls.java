@@ -17,13 +17,13 @@ public final class SupplierApiImpls {
     }
 
     public static ApiRegistry register(ApiRegistry registry) {
-        return registry.register(SupplierQuery.CONTRACT, new SupplierQueryImpl())
-                .register(SupplierGet.CONTRACT, new SupplierGetImpl())
-                .register(SupplierCreate.CONTRACT, new SupplierCreateImpl())
-                .register(SupplierUpdate.CONTRACT, new SupplierUpdateImpl())
-                .register(SupplierDelete.CONTRACT, new SupplierDeleteImpl())
-                .register(PurchaseOrderQuery.CONTRACT, new PurchaseOrderQueryImpl())
-                .register(PurchaseOrderCreate.CONTRACT, new PurchaseOrderCreateImpl())
-                .register(PurchaseOrderUpdate.CONTRACT, new PurchaseOrderUpdateImpl());
+        return registry.register(SupplierQuery.CONTRACT, SupplierQueryImpl::new)
+                .register(SupplierGet.CONTRACT, SupplierGetImpl::new)
+                .register(SupplierCreate.CONTRACT, SupplierCreateImpl::new)
+                .register(SupplierUpdate.CONTRACT, SupplierUpdateImpl::new)
+                .register(SupplierDelete.CONTRACT, SupplierDeleteImpl::new)
+                .register(PurchaseOrderQuery.CONTRACT, PurchaseOrderQueryImpl::new)
+                .register(PurchaseOrderCreate.CONTRACT, PurchaseOrderCreateImpl::new)
+                .register(PurchaseOrderUpdate.CONTRACT, PurchaseOrderUpdateImpl::new);
     }
 }

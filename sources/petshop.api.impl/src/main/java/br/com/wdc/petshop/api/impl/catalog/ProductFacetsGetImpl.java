@@ -5,7 +5,7 @@ import java.util.Comparator;
 import java.util.List;
 
 import br.com.wdc.framework.api.server.ApiContext;
-import br.com.wdc.framework.api.server.ApiImpl;
+import br.com.wdc.framework.api.server.ApiCall;
 import br.com.wdc.framework.domain.repository.DistinctValues;
 import br.com.wdc.petshop.api.catalog.CatalogStructs;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.StockFilter;
@@ -24,14 +24,22 @@ import br.com.wdc.petshop.domain.product.ProductCriteria;
  * products and each tag's, without their own filter; each stock filter's and each price range's, the other filters
  * applied.
  */
-public final class ProductFacetsGetImpl implements ApiImpl<ProductFacetsGet, ProductFacets> {
+public final class ProductFacetsGetImpl implements ApiCall<ProductFacetsGet, ProductFacets> {
+
+    private final ApiContext context;
+
+    private final Repos repos;
+
+    ProductFacetsGetImpl(ApiContext context) {
+        this.context = context;
+        this.repos = Repos.of(context);
+    }
 
     @Override
-    public ProductFacets run(ProductFacetsGet action, ApiContext context) {
-        context.requireUser();
-        var repos = Repos.of(context);
-        var products = repos.withStockUnit(action.unitId()).products();
-        var categories = AuxCategoryTree.read(repos);
+    public ProductFacets run(ProductFacetsGet action) {
+        this.context.requireUser();
+        var products = this.repos.withStockUnit(action.unitId()).products();
+        var categories = AuxCategoryTree.read(this.repos);
         var filters = new Filters(action.categoryId(), action.tags(), action.priceMin(), action.priceMax(), action
                 .stock(), action.active(), action.supplierId(), action.search(), action.name(), action.sku());
         var every = DistinctValues.Options.limit(DistinctValues.MAX_LIMIT)

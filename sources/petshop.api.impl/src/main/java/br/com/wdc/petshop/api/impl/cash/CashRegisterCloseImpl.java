@@ -6,7 +6,7 @@ import java.util.Map;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
-import br.com.wdc.framework.api.server.ApiImpl;
+import br.com.wdc.framework.api.server.ApiCall;
 import br.com.wdc.petshop.api.cash.CashRegisterClose;
 import br.com.wdc.petshop.api.cash.CashStructs;
 import br.com.wdc.petshop.api.cash.CashStructs.CashSummary;
@@ -19,14 +19,22 @@ import br.com.wdc.petshop.domain.sale.SaleStatus;
  * Closes an open register with the cash counted and its difference from the expected. With draft sales on the day, only
  * when forced ({@code DRAFT_SALES}, with their count, otherwise).
  */
-public final class CashRegisterCloseImpl implements ApiImpl<CashRegisterClose, CashSummary> {
+public final class CashRegisterCloseImpl implements ApiCall<CashRegisterClose, CashSummary> {
+
+    private final ApiContext context;
+
+    private final Repos repos;
+
+    CashRegisterCloseImpl(ApiContext context) {
+        this.context = context;
+        this.repos = Repos.of(context);
+    }
 
     @Override
-    public CashSummary run(CashRegisterClose action, ApiContext context) {
-        context.requireRole(CashRegisterClose.ROLES);
-        var repos = Repos.of(context);
-        var registers = repos.cashRegisters();
-        var register = new AuxCashLookup(context).find(action.registerId());
+    public CashSummary run(CashRegisterClose action) {
+        this.context.requireRole(CashRegisterClose.ROLES);
+        var registers = this.repos.cashRegisters();
+        var register = new AuxCashLookup(this.context).find(action.registerId());
         if (register.closing() != null) {
             throw new ApiException(CashStructs.Error.ALREADY_CLOSED);
         }
@@ -44,7 +52,7 @@ public final class CashRegisterCloseImpl implements ApiImpl<CashRegisterClose, C
                 .withAt(at -> at.lt(register.date()
                         .plusDays(1)
                         .atStartOfDay()));
-        var count = repos.sales()
+        var count = this.repos.sales()
                 .count(drafts);
         if (count > 0 && !Boolean.TRUE.equals(fields.force())) {
             throw new ApiException(CashStructs.Error.DRAFT_SALES, Map.of("count", String.valueOf(count)));

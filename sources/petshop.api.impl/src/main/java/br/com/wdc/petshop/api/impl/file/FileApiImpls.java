@@ -11,7 +11,7 @@ public final class FileApiImpls {
     }
 
     public static ApiRegistry register(ApiRegistry registry) {
-        return registry.register(FileCreate.CONTRACT, new FileCreateImpl())
-                .register(FileGet.CONTRACT, new FileGetImpl());
+        return registry.register(FileCreate.CONTRACT, FileCreateImpl::new)
+                .register(FileGet.CONTRACT, FileGetImpl::new);
     }
 }

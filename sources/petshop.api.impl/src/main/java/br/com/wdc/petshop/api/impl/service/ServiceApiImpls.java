@@ -14,10 +14,10 @@ public final class ServiceApiImpls {
     }
 
     public static ApiRegistry register(ApiRegistry registry) {
-        return registry.register(ServiceQuery.CONTRACT, new ServiceQueryImpl())
-                .register(ServiceCategoryQuery.CONTRACT, new ServiceCategoryQueryImpl())
-                .register(ServiceCreate.CONTRACT, new ServiceCreateImpl())
-                .register(ServiceUpdate.CONTRACT, new ServiceUpdateImpl())
-                .register(ServicePriceUpdate.CONTRACT, new ServicePriceUpdateImpl());
+        return registry.register(ServiceQuery.CONTRACT, ServiceQueryImpl::new)
+                .register(ServiceCategoryQuery.CONTRACT, ServiceCategoryQueryImpl::new)
+                .register(ServiceCreate.CONTRACT, ServiceCreateImpl::new)
+                .register(ServiceUpdate.CONTRACT, ServiceUpdateImpl::new)
+                .register(ServicePriceUpdate.CONTRACT, ServicePriceUpdateImpl::new);
     }
 }

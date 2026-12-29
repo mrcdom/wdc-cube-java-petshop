@@ -14,10 +14,10 @@ public final class CashApiImpls {
     }
 
     public static ApiRegistry register(ApiRegistry registry) {
-        return registry.register(CashRegisterQuery.CONTRACT, new CashRegisterQueryImpl())
-                .register(CashRegisterGet.CONTRACT, new CashRegisterGetImpl())
-                .register(CashRegisterCreate.CONTRACT, new CashRegisterCreateImpl())
-                .register(CashMovementCreate.CONTRACT, new CashMovementCreateImpl())
-                .register(CashRegisterClose.CONTRACT, new CashRegisterCloseImpl());
+        return registry.register(CashRegisterQuery.CONTRACT, CashRegisterQueryImpl::new)
+                .register(CashRegisterGet.CONTRACT, CashRegisterGetImpl::new)
+                .register(CashRegisterCreate.CONTRACT, CashRegisterCreateImpl::new)
+                .register(CashMovementCreate.CONTRACT, CashMovementCreateImpl::new)
+                .register(CashRegisterClose.CONTRACT, CashRegisterCloseImpl::new);
     }
 }

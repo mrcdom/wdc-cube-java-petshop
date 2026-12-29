@@ -6,7 +6,7 @@ import java.time.LocalDate;
 import java.util.Comparator;
 
 import br.com.wdc.framework.api.server.ApiContext;
-import br.com.wdc.framework.api.server.ApiImpl;
+import br.com.wdc.framework.api.server.ApiCall;
 import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.pet.PedigreeGet.Pedigree;
@@ -25,19 +25,27 @@ import br.com.wdc.petshop.i18n.Collation;
  * A pet's pedigree: the pet and three generations of ancestors in one read (a projection nested through the father
  * and the mother), and its offspring, by name in the request's language.
  */
-public final class PedigreeGetImpl implements ApiImpl<PedigreeGet, Pedigree> {
+public final class PedigreeGetImpl implements ApiCall<PedigreeGet, Pedigree> {
 
     /** The generations above the pet. */
     static final int GENERATIONS = 3;
 
+    private final ApiContext context;
+
+    private final Repos repos;
+
+    PedigreeGetImpl(ApiContext context) {
+        this.context = context;
+        this.repos = Repos.of(context);
+    }
+
     @Override
-    public Pedigree run(PedigreeGet action, ApiContext context) {
-        var repos = Repos.of(context);
-        context.requireUser();
-        var pets = repos.pets();
-        var petId = new AuxPetLookup(repos).require(action.petId());
+    public Pedigree run(PedigreeGet action) {
+        this.context.requireUser();
+        var pets = this.repos.pets();
+        var petId = new AuxPetLookup(this.repos).require(action.petId());
         var pet = pets.fetchById(petId, ancestry(GENERATIONS));
-        var collator = Collation.of(context.language());
+        var collator = Collation.of(this.context.language());
         var children = pets.fetch(new PetCriteria()
                 .withAnyOf(new PetCriteria().withFatherId(petId),
                         new PetCriteria().withMotherId(petId))

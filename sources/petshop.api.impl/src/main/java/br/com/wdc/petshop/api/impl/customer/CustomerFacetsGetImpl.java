@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 
 import br.com.wdc.framework.api.server.ApiContext;
-import br.com.wdc.framework.api.server.ApiImpl;
+import br.com.wdc.framework.api.server.ApiCall;
 import br.com.wdc.petshop.api.customer.CustomerFacetsGet.CustomerFacets;
 import br.com.wdc.petshop.api.customer.CustomerFacetsGet.SituationCount;
 import br.com.wdc.petshop.api.customer.CustomerFacetsGet.UnitCount;
@@ -24,16 +24,24 @@ import br.com.wdc.petshop.i18n.Collation;
  * The counts of the customer list's panel: the total under every filter; each situation's under the other filters;
  * each unit's, every unit by name, under the other filters.
  */
-public final class CustomerFacetsGetImpl implements ApiImpl<CustomerFacetsGet, CustomerFacets> {
+public final class CustomerFacetsGetImpl implements ApiCall<CustomerFacetsGet, CustomerFacets> {
+
+    private final ApiContext context;
+
+    private final Repos repos;
+
+    CustomerFacetsGetImpl(ApiContext context) {
+        this.context = context;
+        this.repos = Repos.of(context);
+    }
 
     @Override
-    public CustomerFacets run(CustomerFacetsGet action, ApiContext context) {
-        var repos = Repos.of(context);
-        context.requireUser();
-        var customers = repos.customers();
+    public CustomerFacets run(CustomerFacetsGet action) {
+        this.context.requireUser();
+        var customers = this.repos.customers();
         var situation = AuxCustomerFilters.situationOf(action.situation());
-        var collator = Collation.of(context.language());
-        var units = repos.units()
+        var collator = Collation.of(this.context.language());
+        var units = this.repos.units()
                 .fetch(new UnitCriteria().withProjection(new Unit()
                         .withId(PV.i64)
                         .withName(PV.str)))

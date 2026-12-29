@@ -8,7 +8,7 @@ import java.util.List;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
-import br.com.wdc.framework.api.server.ApiImpl;
+import br.com.wdc.framework.api.server.ApiCall;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductDetail;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductLevel;
 import br.com.wdc.petshop.api.catalog.CatalogStructs;
@@ -25,19 +25,27 @@ import br.com.wdc.petshop.domain.unit.Unit;
 import br.com.wdc.petshop.i18n.Collation;
 
 /** A product, for any member of the staff: its category and path, its supplier, its stock at each unit. */
-public final class ProductGetImpl implements ApiImpl<ProductGet, ProductDetail> {
+public final class ProductGetImpl implements ApiCall<ProductGet, ProductDetail> {
+
+    private final ApiContext context;
+
+    private final Repos repos;
+
+    ProductGetImpl(ApiContext context) {
+        this.context = context;
+        this.repos = Repos.of(context);
+    }
 
     @Override
-    public ProductDetail run(ProductGet action, ApiContext context) {
-        context.requireUser();
-        var repos = Repos.of(context);
+    public ProductDetail run(ProductGet action) {
+        this.context.requireUser();
         var product = action.productId() == null ? null
-                : repos.products()
+                : this.repos.products()
                         .fetchById(action.productId(), detailProjection());
         if (product == null) {
             throw new ApiException(CatalogStructs.Error.PRODUCT_NOT_FOUND);
         }
-        var collator = Collation.of(context.language());
+        var collator = Collation.of(this.context.language());
         var categoryId = product.category() == null ? null
                 : product.category()
                         .id();
@@ -49,7 +57,7 @@ public final class ProductGetImpl implements ApiImpl<ProductGet, ProductDetail> 
                 product.category() == null ? ""
                         : text(product.category()
                                 .name()),
-                AuxCategoryTree.read(repos)
+                AuxCategoryTree.read(this.repos)
                         .pathOf(categoryId),
                 product.tags() == null ? List.of()
                         : product.tags()

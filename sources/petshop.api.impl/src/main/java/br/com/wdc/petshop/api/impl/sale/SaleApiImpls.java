@@ -16,12 +16,12 @@ public final class SaleApiImpls {
     }
 
     public static ApiRegistry register(ApiRegistry registry) {
-        return registry.register(SaleQuery.CONTRACT, new SaleQueryImpl())
-                .register(SaleExport.CONTRACT, new SaleExportImpl())
-                .register(SaleGet.CONTRACT, new SaleGetImpl())
-                .register(SaleUpdate.CONTRACT, new SaleUpdateImpl())
-                .register(SaleReceiptGet.CONTRACT, new SaleReceiptGetImpl())
-                .register(SaleCreate.CONTRACT, new SaleCreateImpl())
-                .register(PaymentAuthorize.CONTRACT, new PaymentAuthorizeImpl());
+        return registry.register(SaleQuery.CONTRACT, SaleQueryImpl::new)
+                .register(SaleExport.CONTRACT, SaleExportImpl::new)
+                .register(SaleGet.CONTRACT, SaleGetImpl::new)
+                .register(SaleUpdate.CONTRACT, SaleUpdateImpl::new)
+                .register(SaleReceiptGet.CONTRACT, SaleReceiptGetImpl::new)
+                .register(SaleCreate.CONTRACT, SaleCreateImpl::new)
+                .register(PaymentAuthorize.CONTRACT, PaymentAuthorizeImpl::new);
     }
 }

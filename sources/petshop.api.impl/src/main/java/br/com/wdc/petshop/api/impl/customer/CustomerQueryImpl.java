@@ -3,18 +3,27 @@ package br.com.wdc.petshop.api.impl.customer;
 import java.util.Objects;
 
 import br.com.wdc.framework.api.server.ApiContext;
-import br.com.wdc.framework.api.server.ApiImpl;
+import br.com.wdc.framework.api.server.ApiCall;
 import br.com.wdc.petshop.api.customer.CustomerQuery;
 import br.com.wdc.petshop.api.customer.CustomerQuery.CustomerPage;
 import br.com.wdc.petshop.api.impl.Repos;
 
 /** A page of customers, for any member of the staff: every unit's customers are the chain's. */
-public final class CustomerQueryImpl implements ApiImpl<CustomerQuery, CustomerPage> {
+public final class CustomerQueryImpl implements ApiCall<CustomerQuery, CustomerPage> {
+
+    private final ApiContext context;
+
+    private final Repos repos;
+
+    CustomerQueryImpl(ApiContext context) {
+        this.context = context;
+        this.repos = Repos.of(context);
+    }
 
     @Override
-    public CustomerPage run(CustomerQuery action, ApiContext context) {
-        context.requireUser();
-        var customers = Repos.of(context).customers();
+    public CustomerPage run(CustomerQuery action) {
+        this.context.requireUser();
+        var customers = this.repos.customers();
         var criteria = AuxCustomerFilters
                 .filters(action.search(), AuxCustomerFilters.situationOf(action.situation()), action
                         .unitId())

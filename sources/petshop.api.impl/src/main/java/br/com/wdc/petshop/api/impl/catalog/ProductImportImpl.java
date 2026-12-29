@@ -13,7 +13,7 @@ import de.siegmar.fastcsv.reader.FieldMismatchStrategy;
 import br.com.wdc.framework.api.Api;
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
-import br.com.wdc.framework.api.server.ApiImpl;
+import br.com.wdc.framework.api.server.ApiCall;
 import br.com.wdc.petshop.api.catalog.CatalogStructs;
 import br.com.wdc.petshop.api.catalog.ProductImport;
 import br.com.wdc.petshop.api.catalog.ProductImport.ImportError;
@@ -39,7 +39,7 @@ import br.com.wdc.petshop.i18n.TypedNumbers;
  * It reports each line done, at the demo's pace (pet shop D42); a caller who no longer wants the answer stops it, and
  * nothing it wrote stays.
  */
-public final class ProductImportImpl implements ApiImpl<ProductImport, ImportResult> {
+public final class ProductImportImpl implements ApiCall<ProductImport, ImportResult> {
 
     /** How long a line takes at the demo's pace, in milliseconds. */
     static final int LINE_MILLIS = 40;
@@ -47,9 +47,18 @@ public final class ProductImportImpl implements ApiImpl<ProductImport, ImportRes
     /** The two ways of writing a number: a decimal comma, a decimal point. */
     private static final List<String> CONVENTIONS = List.of("pt-BR", "en-US");
 
+    private final ApiContext context;
+
+    private final Repos repos;
+
+    ProductImportImpl(ApiContext context) {
+        this.context = context;
+        this.repos = Repos.of(context);
+    }
+
     @Override
-    public ImportResult run(ProductImport action, ApiContext context) {
-        context.requireRole(ProductImport.ROLES);
+    public ImportResult run(ProductImport action) {
+        this.context.requireRole(ProductImport.ROLES);
         var text = action.file() == null || action.file()
                 .csv() == null ? ""
                         : action.file()
@@ -65,19 +74,18 @@ public final class ProductImportImpl implements ApiImpl<ProductImport, ImportRes
                 .map(cell -> cell.toLowerCase(Locale.ROOT))
                 .toList();
         requireColumns(header);
-        var repos = Repos.of(context);
-        var categories = AuxCategoryTree.read(repos);
-        var reader = new AuxProductFieldsReader(repos);
-        var registration = new AuxProductRegistration(repos);
-        var products = repos.products();
+        var categories = AuxCategoryTree.read(this.repos);
+        var reader = new AuxProductFieldsReader(this.repos);
+        var registration = new AuxProductRegistration(this.repos);
+        var products = this.repos.products();
         // the products of the SKUs the file names, not the catalog: what is read follows the file
         var bySku = new HashMap<String, Product>();
         Blocks.ofKeys(skusOf(records, header), block -> products.fetch(new ProductCriteria()
                 .withSku(sku -> sku.in(block))
                 .withProjection(AuxProductRows.recordProjection())))
                 .forEach(product -> bySku.put(product.sku(), product));
-        var language = PetshopMessages.language(context.language());
-        var progress = context.progress(action);
+        var language = PetshopMessages.language(this.context.language());
+        var progress = this.context.progress(action);
         var rows = records.size() - 1;
         var created = 0;
         var updated = 0;

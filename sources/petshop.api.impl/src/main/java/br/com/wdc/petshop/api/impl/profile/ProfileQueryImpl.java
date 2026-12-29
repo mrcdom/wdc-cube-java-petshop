@@ -7,7 +7,7 @@ import java.util.List;
 import br.com.wdc.framework.api.Api;
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
-import br.com.wdc.framework.api.server.ApiImpl;
+import br.com.wdc.framework.api.server.ApiCall;
 import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.profile.ProfileQuery.UnitSummary;
@@ -20,14 +20,22 @@ import br.com.wdc.petshop.domain.user.User;
 import br.com.wdc.petshop.domain.user.UserAvatar;
 
 /** Who is signed in: always the session's user, whatever else the request says. */
-public final class ProfileQueryImpl implements ApiImpl<ProfileQuery, ProfileQuery.Profile> {
+public final class ProfileQueryImpl implements ApiCall<ProfileQuery, ProfileQuery.Profile> {
+
+    private final ApiContext context;
+
+    private final Repos repos;
+
+    ProfileQueryImpl(ApiContext context) {
+        this.context = context;
+        this.repos = Repos.of(context);
+    }
 
     @Override
-    public ProfileQuery.Profile run(ProfileQuery action, ApiContext context) {
-        var repos = Repos.of(context);
-        var userId = context.requireUser()
+    public ProfileQuery.Profile run(ProfileQuery action) {
+        var userId = this.context.requireUser()
                 .userId();
-        var user = repos.users()
+        var user = this.repos.users()
                 .fetchById(userId, new User()
                         .withId(PV.i64)
                         .withLogin(PV.str)

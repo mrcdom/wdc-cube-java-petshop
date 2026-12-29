@@ -10,7 +10,7 @@ import java.util.Objects;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
-import br.com.wdc.framework.api.server.ApiImpl;
+import br.com.wdc.framework.api.server.ApiCall;
 import br.com.wdc.petshop.api.customer.CustomerHistoryGet;
 import br.com.wdc.petshop.api.customer.CustomerHistoryGet.CustomerHistory;
 import br.com.wdc.petshop.api.customer.CustomerHistoryGet.HistorySale;
@@ -41,7 +41,7 @@ import br.com.wdc.petshop.domain.visit.VisitStatus;
  * A customer's history: the visits of their pets (the most recent first; the same start in the pets' order, then by
  * key) and their purchases (the most recent first), up to {@link #LIMIT} of each.
  */
-public final class CustomerHistoryGetImpl implements ApiImpl<CustomerHistoryGet, CustomerHistory> {
+public final class CustomerHistoryGetImpl implements ApiCall<CustomerHistoryGet, CustomerHistory> {
 
     /** The most visits, and the most purchases, the history brings. */
     public static final int LIMIT = 100;
@@ -49,15 +49,23 @@ public final class CustomerHistoryGetImpl implements ApiImpl<CustomerHistoryGet,
     /** The most visits a customer's pets are read with. */
     private static final int MOST_VISITS = 1000;
 
+    private final ApiContext context;
+
+    private final Repos repos;
+
+    CustomerHistoryGetImpl(ApiContext context) {
+        this.context = context;
+        this.repos = Repos.of(context);
+    }
+
     @Override
-    public CustomerHistory run(CustomerHistoryGet action, ApiContext context) {
-        context.requireUser();
-        var repos = Repos.of(context);
+    public CustomerHistory run(CustomerHistoryGet action) {
+        this.context.requireUser();
         var customerId = action.customerId();
         if (customerId == null) {
             throw new ApiException(CustomerStructs.Error.CUSTOMER_NOT_FOUND);
         }
-        var pets = repos.pets()
+        var pets = this.repos.pets()
                 .fetch(new PetCriteria()
                         .withCustomerId(customerId)
                         .withProjection(new Pet().withId(PV.i64)), 0, MOST_VISITS)
@@ -65,18 +73,18 @@ public final class CustomerHistoryGetImpl implements ApiImpl<CustomerHistoryGet,
                 .map(Pet::id)
                 .toList();
         // a pet says its owner is there; only a customer with none is looked for
-        if (pets.isEmpty() && repos.customers()
+        if (pets.isEmpty() && this.repos.customers()
                 .count(new CustomerCriteria().withCustomerId(customerId)) == 0) {
             throw new ApiException(CustomerStructs.Error.CUSTOMER_NOT_FOUND);
         }
-        return new CustomerHistory(visitsOf(pets, repos), salesOf(customerId, repos));
+        return new CustomerHistory(visitsOf(pets), salesOf(customerId));
     }
 
-    private static List<HistoryVisit> visitsOf(List<Long> pets, Repos repos) {
+    private List<HistoryVisit> visitsOf(List<Long> pets) {
         if (pets.isEmpty()) {
             return List.of();
         }
-        var visits = repos.visits()
+        var visits = this.repos.visits()
                 .fetch(new VisitCriteria()
                         .withPetId(petId -> petId.in(pets))
                         .withProjection(visitProjection()), 0, MOST_VISITS);
@@ -150,8 +158,8 @@ public final class CustomerHistoryGetImpl implements ApiImpl<CustomerHistoryGet,
                 .orElse(0);
     }
 
-    private static List<HistorySale> salesOf(long customerId, Repos repos) {
-        return repos.sales()
+    private List<HistorySale> salesOf(long customerId) {
+        return this.repos.sales()
                 .fetch(new SaleCriteria()
                         .withCustomerId(customerId)
                         .withOrderBy(SaleCriteria.OrderBy.MOST_RECENT_FIRST)

@@ -12,7 +12,7 @@ import java.util.Objects;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
-import br.com.wdc.framework.api.server.ApiImpl;
+import br.com.wdc.framework.api.server.ApiCall;
 import br.com.wdc.petshop.api.catalog.CatalogStructs;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.CategoryFields;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.CategoryRow;
@@ -32,28 +32,36 @@ import br.com.wdc.petshop.domain.category.CategoryRelationKind;
  * cycle; no category with products left out. The new ones are written parents first, then every one's fields and
  * relations, then the ones left out go, the deepest first.
  */
-public final class CategoryUpdateImpl implements ApiImpl<CategoryUpdate, List<CategoryRow>> {
+public final class CategoryUpdateImpl implements ApiCall<CategoryUpdate, List<CategoryRow>> {
 
     /** The longest name. */
     static final int MAX_NAME = 60;
 
+    private final ApiContext context;
+
+    private final Repos repos;
+
+    CategoryUpdateImpl(ApiContext context) {
+        this.context = context;
+        this.repos = Repos.of(context);
+    }
+
     @Override
-    public List<CategoryRow> run(CategoryUpdate action, ApiContext context) {
-        context.requireRole(CategoryUpdate.ROLES);
-        var repos = Repos.of(context);
+    public List<CategoryRow> run(CategoryUpdate action) {
+        this.context.requireRole(CategoryUpdate.ROLES);
         var model = action.model() == null || action.model()
                 .categories() == null ? List.<CategoryFields>of()
                         : action.model()
                                 .categories();
         var byId = check(model);
-        var before = AuxCategoryTree.read(repos);
+        var before = AuxCategoryTree.read(this.repos);
         for (var category : before.all()) {
             if (!byId.containsKey(category.id()) && category.productCount() != null && category.productCount() > 0) {
                 throw new ApiException(CatalogStructs.Error.CATEGORY_IN_USE, Map.of("id", String.valueOf(category
                         .id())));
             }
         }
-        var repository = repos.categories();
+        var repository = this.repos.categories();
         var depth = new HashMap<Long, Integer>();
         model.forEach(fields -> depth.put(fields.id(), depthOf(fields.id(), byId)));
         // the new ones, parents first, with no relations yet: their targets may be new too
@@ -86,7 +94,7 @@ public final class CategoryUpdateImpl implements ApiImpl<CategoryUpdate, List<Ca
         for (var category : gone) {
             repository.delete(new CategoryCriteria().withCategoryId(category.id()));
         }
-        var saved = new CategoryQueryImpl().run(new CategoryQuery(), context);
+        var saved = new CategoryQueryImpl(this.context).run(new CategoryQuery());
         var order = new HashMap<Long, Integer>();
         for (var i = 0; i < model.size(); i++) {
             order.put(model.get(i)

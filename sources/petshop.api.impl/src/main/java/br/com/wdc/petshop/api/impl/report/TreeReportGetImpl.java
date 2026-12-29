@@ -13,8 +13,9 @@ import java.util.function.Function;
 import java.util.function.UnaryOperator;
 
 import br.com.wdc.framework.api.server.ApiContext;
-import br.com.wdc.framework.api.server.ApiImpl;
+import br.com.wdc.framework.api.server.ApiCall;
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.impl.catalog.AuxCategoryTree;
 import br.com.wdc.petshop.api.report.ReportStructs;
 import br.com.wdc.petshop.api.report.ReportStructs.ReportNode;
@@ -39,7 +40,7 @@ import br.com.wdc.petshop.domain.visit.VisitStatus;
  * value over the category tree, the visited pets by species and breed, the done services' revenue by category,
  * service and the pet's size. Each sum comes from a repository's aggregate.
  */
-public final class TreeReportGetImpl implements ApiImpl<TreeReportGet, ReportNode> {
+public final class TreeReportGetImpl implements ApiCall<TreeReportGet, ReportNode> {
 
     /** The products a leaf category of the catalog shows. */
     static final int LEAF_PRODUCTS = 8;
@@ -49,13 +50,22 @@ public final class TreeReportGetImpl implements ApiImpl<TreeReportGet, ReportNod
 
     static final int TOP_PRODUCTS = 5;
 
+    private final ApiContext context;
+
+    private final Repos repos;
+
+    TreeReportGetImpl(ApiContext context) {
+        this.context = context;
+        this.repos = Repos.of(context);
+    }
+
     @Override
-    public ReportNode run(TreeReportGet action, ApiContext context) {
+    public ReportNode run(TreeReportGet action) {
         var name = action.name();
         if (name == null) {
             throw new InvalidRequestException("name: the tree");
         }
-        var scope = AuxReportScope.of(action.unitId(), action.period(), ReportStructs.DEFAULT_PERIOD, context);
+        var scope = AuxReportScope.of(action.unitId(), action.period(), ReportStructs.DEFAULT_PERIOD, this.context);
         return switch (name) {
         case CATALOG -> catalog(scope);
         case TOP_PRODUCTS -> topProducts(scope);
@@ -66,13 +76,13 @@ public final class TreeReportGetImpl implements ApiImpl<TreeReportGet, ReportNod
     }
 
     /** The paid revenue over the category tree, the first products of each leaf. */
-    static ReportNode catalog(AuxReportScope scope) {
-        var categories = AuxCategoryTree.read(scope.repos());
+    ReportNode catalog(AuxReportScope scope) {
+        var categories = AuxCategoryTree.read(this.repos);
         // each category its own "root": the first products of each leaf, summed in the database
         var itself = new LinkedHashMap<Long, Long>();
         categories.all()
                 .forEach(category -> itself.put(category.id(), category.id()));
-        var products = scope.repos().sales()
+        var products = this.repos.sales()
                 .topProductsByCategory(scope.paidSales(), itself, LEAF_PRODUCTS);
         var names = scope.productNames(products.stream()
                 .map(each -> each.productId())
@@ -86,13 +96,13 @@ public final class TreeReportGetImpl implements ApiImpl<TreeReportGet, ReportNod
     }
 
     /** The top categories by revenue, with their customers, and the first products of each. */
-    static ReportNode topProducts(AuxReportScope scope) {
-        var categories = AuxCategoryTree.read(scope.repos());
+    ReportNode topProducts(AuxReportScope scope) {
+        var categories = AuxCategoryTree.read(this.repos);
         var parents = new LinkedHashMap<Long, Long>();
         categories.all()
                 .forEach(category -> parents.put(category.id(), categories.parentOf(category)));
         var roots = CategoryRoots.of(parents);
-        var sales = scope.repos().sales();
+        var sales = this.repos.sales();
         var top = sales.categoryTotals(scope.paidSales(), roots)
                 .stream()
                 .limit(TOP_CATEGORIES)
@@ -119,29 +129,29 @@ public final class TreeReportGetImpl implements ApiImpl<TreeReportGet, ReportNod
     }
 
     /** The stock's value (the positive quantities times the cost) over the category tree. */
-    static ReportNode stockValue(AuxReportScope scope) {
+    ReportNode stockValue(AuxReportScope scope) {
         var values = new HashMap<Long, Long>();
-        scope.repos().stockLevels()
+        this.repos.stockLevels()
                 .valueByCategory(new StockLevelCriteria().withUnitId(unitId -> unitId.in(scope.units())))
                 .forEach(each -> values.put(each.categoryId(), each.value()));
-        return categoryTree(AuxCategoryTree.read(scope.repos()), categoryId -> values.getOrDefault(categoryId, 0L),
+        return categoryTree(AuxCategoryTree.read(this.repos), categoryId -> values.getOrDefault(categoryId, 0L),
                 null);
     }
 
     /** The different pets the visits (not cancelled) saw, by species and breed. */
-    static ReportNode petsBySpecies(AuxReportScope scope) {
+    ReportNode petsBySpecies(AuxReportScope scope) {
         var counts = new HashMap<Long, Long>();
-        scope.repos().visits()
+        this.repos.visits()
                 .visitedPetsByBreed(scope.visits()
                         .withStatus(status -> status.ne(VisitStatus.CANCELLED)))
                 .forEach(each -> counts.put(each.breedId(), each.pets()));
-        var breeds = scope.repos().breeds()
+        var breeds = this.repos.breeds()
                 .fetch(new BreedCriteria().withProjection(new Breed()
                         .withId(PV.i64)
                         .withSpecies(new Species().withId(PV.str))
                         .withName(PV.str)));
         var children = new ArrayList<ReportNode>();
-        for (var species : scope.repos().species()
+        for (var species : this.repos.species()
                 .fetch(new SpeciesCriteria().withProjection(new Species()
                         .withId(PV.str)
                         .withName(PV.str)))) {
@@ -157,13 +167,13 @@ public final class TreeReportGetImpl implements ApiImpl<TreeReportGet, ReportNod
     }
 
     /** The done visits' service lines: their price by the pet's size, by category, service and size. */
-    static ReportNode serviceRevenue(AuxReportScope scope) {
-        var services = scope.repos().services();
+    ReportNode serviceRevenue(AuxReportScope scope) {
+        var services = this.repos.services();
         var all = services.fetch(new ServiceCriteria().withProjection(services.newProjection()));
         var byId = new HashMap<Long, Service>();
         all.forEach(service -> byId.put(service.id(), service));
         var bySize = new HashMap<Long, Map<AnimalSize, Long>>();
-        for (var line : scope.repos().visits()
+        for (var line : this.repos.visits()
                 .serviceLines(scope.visits()
                         .withStatus(status -> status.in(VisitStatus.PICKED_UP, VisitStatus.READY)))) {
             var service = byId.get(line.serviceId());

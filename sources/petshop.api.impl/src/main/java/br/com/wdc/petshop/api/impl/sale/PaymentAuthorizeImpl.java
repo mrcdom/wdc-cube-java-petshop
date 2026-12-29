@@ -14,7 +14,7 @@ import java.util.concurrent.ThreadLocalRandom;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
-import br.com.wdc.framework.api.server.ApiImpl;
+import br.com.wdc.framework.api.server.ApiCall;
 import br.com.wdc.framework.commons.concurrent.ProgressSink;
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
 import br.com.wdc.petshop.api.impl.Codes;
@@ -47,7 +47,7 @@ import br.com.wdc.petshop.domain.stockmovement.StockMovementKind;
  * the wait got, with nothing written yet; a caller who no longer wants the answer cuts the wait short, and the sale is
  * paid all the same, as the TypeScript pet shop's (pet shop D41).
  */
-public final class PaymentAuthorizeImpl implements ApiImpl<PaymentAuthorize, SaleDetail> {
+public final class PaymentAuthorizeImpl implements ApiCall<PaymentAuthorize, SaleDetail> {
 
     /** The most installments on credit. */
     static final int MAX_INSTALLMENTS = 12;
@@ -55,12 +55,20 @@ public final class PaymentAuthorizeImpl implements ApiImpl<PaymentAuthorize, Sal
     /** How often the wait reports, in milliseconds. */
     static final int STEP = 100;
 
+    private final ApiContext context;
+
+    private final Repos repos;
+
+    PaymentAuthorizeImpl(ApiContext context) {
+        this.context = context;
+        this.repos = Repos.of(context);
+    }
+
     @Override
-    public SaleDetail run(PaymentAuthorize action, ApiContext context) {
-        context.requireRole(PaymentAuthorize.ROLES);
-        var repos = Repos.of(context);
-        var sales = repos.sales();
-        var sale = new AuxSaleLookup(context).find(action.saleId(), AuxSaleRows.detailProjection(sales)
+    public SaleDetail run(PaymentAuthorize action) {
+        this.context.requireRole(PaymentAuthorize.ROLES);
+        var sales = this.repos.sales();
+        var sale = new AuxSaleLookup(this.context).find(action.saleId(), AuxSaleRows.detailProjection(sales)
                 .withCashRegister(new CashRegister().withId(PV.i64)));
         if (sale.status() != SaleStatus.DRAFT) {
             throw new ApiException(SaleStructs.Error.ALREADY_CLOSED);
@@ -74,10 +82,10 @@ public final class PaymentAuthorizeImpl implements ApiImpl<PaymentAuthorize, Sal
                 .mapToInt(SalePayment::amount)
                 .sum();
         if (paid != sale.total()) {
-            throw new ApiException(SaleStructs.Error.PAYMENT_SUM, Map.of("paid", money(paid, context), "total", money(
-                    sale.total(), context)));
+            throw new ApiException(SaleStructs.Error.PAYMENT_SUM, Map.of("paid", money(paid), "total", money(
+                    sale.total())));
         }
-        var customers = repos.customers();
+        var customers = this.repos.customers();
         var balance = new Customer()
                 .withId(PV.i64)
                 .withBalance(PV.i32);
@@ -94,12 +102,12 @@ public final class PaymentAuthorizeImpl implements ApiImpl<PaymentAuthorize, Sal
         }
         var unitId = sale.unit()
                 .id();
-        var registerId = new AuxCashLookup(context).openRegisterOf(unitId, context.today());
+        var registerId = new AuxCashLookup(this.context).openRegisterOf(unitId, this.context.today());
         if (registerId == null) {
             throw new ApiException(SaleStructs.Error.REGISTER_CLOSED);
         }
         // the levels of the sale's products, in one query, to check them
-        var stock = new AuxStockMovement(context);
+        var stock = new AuxStockMovement(this.context);
         var levels = stock.levelsAt(unitId, sale.items()
                 .stream()
                 .filter(item -> item.kind() == SaleItemKind.PRODUCT)
@@ -108,7 +116,7 @@ public final class PaymentAuthorizeImpl implements ApiImpl<PaymentAuthorize, Sal
         requireStock(sale, levels);
         var card = payments.stream()
                 .anyMatch(PaymentAuthorizeImpl::byCard);
-        awaitIssuer(card, context.progress(action));
+        awaitIssuer(card, this.context.progress(action));
         // the demo's issuer: a card whose amount ends in 13 cents is declined, and nothing is written
         if (payments.stream()
                 .anyMatch(payment -> byCard(payment) && payment.amount() % 100 == 13)) {
@@ -130,7 +138,7 @@ public final class PaymentAuthorizeImpl implements ApiImpl<PaymentAuthorize, Sal
                 .withStatus(SaleStatus.PAID)
                 .withPayments(java.util.List.copyOf(payments))
                 .withCashRegister(new CashRegister().withId(registerId))
-                .withAt(LocalDateTime.now(context.clock())
+                .withAt(LocalDateTime.now(this.context.clock())
                         .truncatedTo(ChronoUnit.SECONDS)),
                 sale, paymentProjection());
         return AuxSaleRows.detailOf(sales.fetchById(sale.id(), AuxSaleRows.detailProjection(sales)));
@@ -223,8 +231,8 @@ public final class PaymentAuthorizeImpl implements ApiImpl<PaymentAuthorize, Sal
     }
 
     /** An amount in reais, in the request's language: the text of an error's param. */
-    private static String money(int cents, ApiContext context) {
-        var format = NumberFormat.getCurrencyInstance(Locale.forLanguageTag(context.language()));
+    private String money(int cents) {
+        var format = NumberFormat.getCurrencyInstance(Locale.forLanguageTag(this.context.language()));
         format.setCurrency(Currency.getInstance("BRL"));
         return format.format(cents / 100.0);
     }

@@ -11,8 +11,9 @@ import java.util.List;
 import java.util.Map;
 
 import br.com.wdc.framework.api.server.ApiContext;
-import br.com.wdc.framework.api.server.ApiImpl;
+import br.com.wdc.framework.api.server.ApiCall;
 import br.com.wdc.petshop.api.impl.Blocks;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.report.ReferralsGet;
 import br.com.wdc.petshop.api.report.ReferralsGet.Link;
 import br.com.wdc.petshop.api.report.ReferralsGet.ReferralGraph;
@@ -24,12 +25,21 @@ import br.com.wdc.petshop.domain.customer.CustomerRepository;
 import br.com.wdc.petshop.domain.unit.Unit;
 
 /** Who referred whom, among the customers of the unit asked or of every one of the caller's. */
-public final class ReferralsGetImpl implements ApiImpl<ReferralsGet, ReferralGraph> {
+public final class ReferralsGetImpl implements ApiCall<ReferralsGet, ReferralGraph> {
+
+    private final ApiContext context;
+
+    private final Repos repos;
+
+    ReferralsGetImpl(ApiContext context) {
+        this.context = context;
+        this.repos = Repos.of(context);
+    }
 
     @Override
-    public ReferralGraph run(ReferralsGet action, ApiContext context) {
-        var scope = AuxReportScope.of(action.unitId(), null, ReportStructs.DEFAULT_PERIOD, context);
-        var customers = scope.repos().customers();
+    public ReferralGraph run(ReferralsGet action) {
+        var scope = AuxReportScope.of(action.unitId(), null, ReportStructs.DEFAULT_PERIOD, this.context);
+        var customers = this.repos.customers();
         // two keys a referral: the whole network, light; the names only of whom the graph and the list show
         var referrals = customers.referrals(new CustomerCriteria().withUnitId(unitId -> unitId.in(scope.units())));
         var counts = AuxReferralNetworks.counts(referrals);

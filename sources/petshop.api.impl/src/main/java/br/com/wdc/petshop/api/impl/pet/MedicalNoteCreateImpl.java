@@ -11,7 +11,7 @@ import java.util.Objects;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
-import br.com.wdc.framework.api.server.ApiImpl;
+import br.com.wdc.framework.api.server.ApiCall;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.pet.MedicalNoteCreate;
 import br.com.wdc.petshop.api.pet.MedicalNoteQuery.MedicalNoteRow;
@@ -29,25 +29,33 @@ import br.com.wdc.petshop.domain.user.User;
  * Writes in a pet's medical record: a veterinarian or a manager only (before anything else), the HTML sanitized, the
  * attachments stored files; written now, by the caller.
  */
-public final class MedicalNoteCreateImpl implements ApiImpl<MedicalNoteCreate, MedicalNoteRow> {
+public final class MedicalNoteCreateImpl implements ApiCall<MedicalNoteCreate, MedicalNoteRow> {
 
     /** The longest note, in characters. */
     static final int MAX_HTML = 50_000;
 
+    private final ApiContext context;
+
+    private final Repos repos;
+
+    MedicalNoteCreateImpl(ApiContext context) {
+        this.context = context;
+        this.repos = Repos.of(context);
+    }
+
     @Override
-    public MedicalNoteRow run(MedicalNoteCreate action, ApiContext context) {
-        var user = context.requireUser();
+    public MedicalNoteRow run(MedicalNoteCreate action) {
+        var user = this.context.requireUser();
         if (!Profile.holds(user.roles(), PetStructs.NOTE_WRITERS)) {
             throw new ApiException(PetStructs.Error.VET_ONLY);
         }
-        var repos = Repos.of(context);
-        var petId = new AuxPetLookup(repos).require(action.petId());
+        var petId = new AuxPetLookup(this.repos).require(action.petId());
         var note = action.note();
         var html = AuxNoteHtml.sanitized(note == null ? "" : note.html());
         if (html.isBlank() || html.length() > MAX_HTML) {
             throw new ApiException(PetStructs.Error.INVALID_NOTE);
         }
-        var files = repos.files();
+        var files = this.repos.files();
         var attachments = note.attachmentIds() == null ? List.<Long>of() : note.attachmentIds();
         // every attachment there, in one query; the first missing one named
         var asked = attachments.stream()
@@ -60,10 +68,10 @@ public final class MedicalNoteCreateImpl implements ApiImpl<MedicalNoteCreate, M
                     Map.of("id", String.valueOf(missingOf(attachments,
                             files))));
         }
-        var notes = repos.medicalNotes();
+        var notes = this.repos.medicalNotes();
         var written = new MedicalNote()
                 .withPet(new Pet().withId(petId))
-                .withDate(LocalDateTime.now(context.clock())
+                .withDate(LocalDateTime.now(this.context.clock())
                         .truncatedTo(ChronoUnit.SECONDS))
                 .withVet(new User().withId(user.userId()))
                 .withHtml(html)

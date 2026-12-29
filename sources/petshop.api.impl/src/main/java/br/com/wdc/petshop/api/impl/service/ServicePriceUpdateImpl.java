@@ -9,7 +9,7 @@ import java.util.Map;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
-import br.com.wdc.framework.api.server.ApiImpl;
+import br.com.wdc.framework.api.server.ApiCall;
 import br.com.wdc.petshop.api.impl.Blocks;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.service.ServicePriceUpdate;
@@ -22,12 +22,21 @@ import br.com.wdc.petshop.domain.service.ServicePrice;
 import br.com.wdc.petshop.domain.service.ServiceRepository;
 
 /** Saves the services' table: each service's four prices and, when given, its minutes, every line checked before any is written. */
-public final class ServicePriceUpdateImpl implements ApiImpl<ServicePriceUpdate, List<ServiceRow>> {
+public final class ServicePriceUpdateImpl implements ApiCall<ServicePriceUpdate, List<ServiceRow>> {
+
+    private final ApiContext context;
+
+    private final Repos repos;
+
+    ServicePriceUpdateImpl(ApiContext context) {
+        this.context = context;
+        this.repos = Repos.of(context);
+    }
 
     @Override
-    public List<ServiceRow> run(ServicePriceUpdate action, ApiContext context) {
-        context.requireRole(ServicePriceUpdate.ROLES);
-        var services = Repos.of(context).services();
+    public List<ServiceRow> run(ServicePriceUpdate action) {
+        this.context.requireRole(ServicePriceUpdate.ROLES);
+        var services = this.repos.services();
         var table = action.table() == null || action.table()
                 .services() == null ? List.<ServiceStructs.ServicePrices>of()
                         : action.table()

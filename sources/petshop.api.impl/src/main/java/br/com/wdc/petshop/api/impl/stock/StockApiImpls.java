@@ -14,10 +14,10 @@ public final class StockApiImpls {
     }
 
     public static ApiRegistry register(ApiRegistry registry) {
-        return registry.register(StockQuery.CONTRACT, new StockQueryImpl())
-                .register(StockMovementQuery.CONTRACT, new StockMovementQueryImpl())
-                .register(StockMovementCreate.CONTRACT, new StockMovementCreateImpl())
-                .register(InventoryCreate.CONTRACT, new InventoryCreateImpl())
-                .register(StockLevelUpdate.CONTRACT, new StockLevelUpdateImpl());
+        return registry.register(StockQuery.CONTRACT, StockQueryImpl::new)
+                .register(StockMovementQuery.CONTRACT, StockMovementQueryImpl::new)
+                .register(StockMovementCreate.CONTRACT, StockMovementCreateImpl::new)
+                .register(InventoryCreate.CONTRACT, InventoryCreateImpl::new)
+                .register(StockLevelUpdate.CONTRACT, StockLevelUpdateImpl::new);
     }
 }

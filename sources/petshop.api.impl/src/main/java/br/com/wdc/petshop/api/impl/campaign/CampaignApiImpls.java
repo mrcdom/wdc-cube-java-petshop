@@ -16,12 +16,12 @@ public final class CampaignApiImpls {
     }
 
     public static ApiRegistry register(ApiRegistry registry) {
-        return registry.register(CampaignQuery.CONTRACT, new CampaignQueryImpl())
-                .register(CampaignBannerGet.CONTRACT, new CampaignBannerGetImpl())
-                .register(CampaignGet.CONTRACT, new CampaignGetImpl())
-                .register(CampaignCreate.CONTRACT, new CampaignCreateImpl())
-                .register(CampaignUpdate.CONTRACT, new CampaignUpdateImpl())
-                .register(CampaignDelete.CONTRACT, new CampaignDeleteImpl())
-                .register(CampaignAudienceCount.CONTRACT, new CampaignAudienceCountImpl());
+        return registry.register(CampaignQuery.CONTRACT, CampaignQueryImpl::new)
+                .register(CampaignBannerGet.CONTRACT, CampaignBannerGetImpl::new)
+                .register(CampaignGet.CONTRACT, CampaignGetImpl::new)
+                .register(CampaignCreate.CONTRACT, CampaignCreateImpl::new)
+                .register(CampaignUpdate.CONTRACT, CampaignUpdateImpl::new)
+                .register(CampaignDelete.CONTRACT, CampaignDeleteImpl::new)
+                .register(CampaignAudienceCount.CONTRACT, CampaignAudienceCountImpl::new);
     }
 }

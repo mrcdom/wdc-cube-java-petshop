@@ -14,10 +14,10 @@ public final class UserApiImpls {
     }
 
     public static ApiRegistry register(ApiRegistry registry) {
-        return registry.register(UserQuery.CONTRACT, new UserQueryImpl())
-                .register(UserGet.CONTRACT, new UserGetImpl())
-                .register(UserCreate.CONTRACT, new UserCreateImpl())
-                .register(UserUpdate.CONTRACT, new UserUpdateImpl())
-                .register(UserDelete.CONTRACT, new UserDeleteImpl());
+        return registry.register(UserQuery.CONTRACT, UserQueryImpl::new)
+                .register(UserGet.CONTRACT, UserGetImpl::new)
+                .register(UserCreate.CONTRACT, UserCreateImpl::new)
+                .register(UserUpdate.CONTRACT, UserUpdateImpl::new)
+                .register(UserDelete.CONTRACT, UserDeleteImpl::new);
     }
 }

@@ -4,7 +4,7 @@ import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
-import br.com.wdc.framework.api.server.ApiImpl;
+import br.com.wdc.framework.api.server.ApiCall;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.pet.PetImageGet;
 import br.com.wdc.petshop.api.pet.PetStructs;
@@ -16,14 +16,22 @@ import br.com.wdc.petshop.domain.species.Species;
  * A pet's drawn portrait, for any member of the staff: drawn from the coat and the breed group in their default
  * (English) texts, whatever the request's language.
  */
-public final class PetImageGetImpl implements ApiImpl<PetImageGet, byte[]> {
+public final class PetImageGetImpl implements ApiCall<PetImageGet, byte[]> {
+
+    private final ApiContext context;
+
+    private final Repos repos;
+
+    PetImageGetImpl(ApiContext context) {
+        this.context = context;
+        this.repos = Repos.of(context);
+    }
 
     @Override
-    public byte[] run(PetImageGet action, ApiContext context) {
-        var repos = Repos.of(context);
-        context.requireUser();
+    public byte[] run(PetImageGet action) {
+        this.context.requireUser();
         var pet = action.petId() == null ? null
-                : repos.pets()
+                : this.repos.pets()
                         .fetchById(action.petId(), portraitProjection());
         if (pet == null) {
             throw new ApiException(PetStructs.Error.PET_NOT_FOUND);

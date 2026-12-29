@@ -24,20 +24,20 @@ public final class PetApiImpls {
     }
 
     public static ApiRegistry register(ApiRegistry registry) {
-        return registry.register(PetQuery.CONTRACT, new PetQueryImpl())
-                .register(PetFacetsGet.CONTRACT, new PetFacetsGetImpl())
-                .register(PetGet.CONTRACT, new PetGetImpl())
-                .register(PetCreate.CONTRACT, new PetCreateImpl())
-                .register(PetUpdate.CONTRACT, new PetUpdateImpl())
-                .register(PetDelete.CONTRACT, new PetDeleteImpl())
-                .register(PetPhotoCreate.CONTRACT, new PetPhotoCreateImpl())
-                .register(PetImageGet.CONTRACT, new PetImageGetImpl())
-                .register(SpeciesQuery.CONTRACT, new SpeciesQueryImpl())
-                .register(BreedQuery.CONTRACT, new BreedQueryImpl())
-                .register(VaccineQuery.CONTRACT, new VaccineQueryImpl())
-                .register(VaccineReplace.CONTRACT, new VaccineReplaceImpl())
-                .register(MedicalNoteQuery.CONTRACT, new MedicalNoteQueryImpl())
-                .register(MedicalNoteCreate.CONTRACT, new MedicalNoteCreateImpl())
-                .register(PedigreeGet.CONTRACT, new PedigreeGetImpl());
+        return registry.register(PetQuery.CONTRACT, PetQueryImpl::new)
+                .register(PetFacetsGet.CONTRACT, PetFacetsGetImpl::new)
+                .register(PetGet.CONTRACT, PetGetImpl::new)
+                .register(PetCreate.CONTRACT, PetCreateImpl::new)
+                .register(PetUpdate.CONTRACT, PetUpdateImpl::new)
+                .register(PetDelete.CONTRACT, PetDeleteImpl::new)
+                .register(PetPhotoCreate.CONTRACT, PetPhotoCreateImpl::new)
+                .register(PetImageGet.CONTRACT, PetImageGetImpl::new)
+                .register(SpeciesQuery.CONTRACT, SpeciesQueryImpl::new)
+                .register(BreedQuery.CONTRACT, BreedQueryImpl::new)
+                .register(VaccineQuery.CONTRACT, VaccineQueryImpl::new)
+                .register(VaccineReplace.CONTRACT, VaccineReplaceImpl::new)
+                .register(MedicalNoteQuery.CONTRACT, MedicalNoteQueryImpl::new)
+                .register(MedicalNoteCreate.CONTRACT, MedicalNoteCreateImpl::new)
+                .register(PedigreeGet.CONTRACT, PedigreeGetImpl::new);
     }
 }

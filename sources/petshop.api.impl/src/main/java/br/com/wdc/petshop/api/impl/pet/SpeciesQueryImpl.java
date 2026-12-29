@@ -6,7 +6,7 @@ import java.util.Comparator;
 import java.util.List;
 
 import br.com.wdc.framework.api.server.ApiContext;
-import br.com.wdc.framework.api.server.ApiImpl;
+import br.com.wdc.framework.api.server.ApiCall;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.pet.SpeciesQuery;
 import br.com.wdc.petshop.api.pet.SpeciesQuery.SpeciesRow;
@@ -15,14 +15,22 @@ import br.com.wdc.petshop.domain.species.SpeciesCriteria;
 import br.com.wdc.petshop.i18n.Collation;
 
 /** The species, by name in the request's language, with their breed and pet counts. */
-public final class SpeciesQueryImpl implements ApiImpl<SpeciesQuery, List<SpeciesRow>> {
+public final class SpeciesQueryImpl implements ApiCall<SpeciesQuery, List<SpeciesRow>> {
+
+    private final ApiContext context;
+
+    private final Repos repos;
+
+    SpeciesQueryImpl(ApiContext context) {
+        this.context = context;
+        this.repos = Repos.of(context);
+    }
 
     @Override
-    public List<SpeciesRow> run(SpeciesQuery action, ApiContext context) {
-        context.requireUser();
-        var repos = Repos.of(context);
-        var collator = Collation.of(context.language());
-        return repos.species()
+    public List<SpeciesRow> run(SpeciesQuery action) {
+        this.context.requireUser();
+        var collator = Collation.of(this.context.language());
+        return this.repos.species()
                 // each species' breeds and pets counted in the same query
                 .fetch(new SpeciesCriteria().withProjection(new Species()
                         .withId(PV.str)

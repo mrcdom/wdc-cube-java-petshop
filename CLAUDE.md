@@ -53,7 +53,11 @@ only what is the pet shop's own.
   `OrderChanges.items`).
 - **An action's implementation** follows the framework's ADR 0120: what several of a subject's implementations share
   is in package-private support classes prefixed `Aux`, one role each; what every subject needs is in `api.impl`
-  itself (`Blocks`, `UserUnits`).
+  itself (`Blocks`, `UserUnits`). It is made for each call (framework ADR 0137): an
+  `ApiCall`, registered by its factory (`register(Xxx.CONTRACT, XxxImpl::new)`), its `context` and `repos` final
+  fields set in its constructor, which reads nothing (the call's transaction is not open yet), and its steps instance
+  methods that read them, with no parameter to hand them on. One with nothing per call stays an `ApiImpl`, one
+  instance (`PasswordRecoverImpl`).
 - **A fluent bean reads as a list** (a projection, a criteria, an action, a record written): with two `withXxx` or
   more, `new Unit()` alone on its line and each call on one of its own below, the first too; with one, all on one line
   (`new Pet().withId(PV.i64)`), unless it passes 120 columns. A criteria declared so sets every field by its
@@ -72,8 +76,8 @@ only what is the pet shop's own.
   reaches such a field through a relation (an order's items reach the product's translated name). Its `BEAN` answers in the
   defaults, and `XxxRepository.BEAN.get().with(ambient)` is a copy bound to a request's. The impl extends
   `AmbientRepositoryImpl` and asks `QUERY.withAmbient(ambient())`. An action reaches every repository through the
-  request's `Repos` (`api.impl`, D76): `var repos = Repos.of(context)` where it starts, `repos.pets()` bound to the
-  ambient, and the `Aux` that help it take `repos`, never the ambient nor a `BEAN`.
+  request's `Repos` (`api.impl`, D76): the implementation's `this.repos`, made in its constructor, `this.repos.pets()`
+  bound to the ambient, and the `Aux` that help it take `repos`, never the ambient nor a `BEAN`.
 - **Reading many rows**: a set bounded by its nature (a customer's pets, the units, a week of a unit's visits) is one
   `fetch(criteria)`, the repositories' cap (`RowCap`, 1000) its guard: past it the fetch refuses, it never cuts. A set
   that is not bounded is not read whole: it is summed or picked in the database (a repository's totals, an

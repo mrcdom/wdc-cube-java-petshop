@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Objects;
 
 import br.com.wdc.framework.api.server.ApiContext;
-import br.com.wdc.framework.api.server.ApiImpl;
+import br.com.wdc.framework.api.server.ApiCall;
 import br.com.wdc.framework.commons.lang.SortTerm;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductSort;
 import br.com.wdc.petshop.api.catalog.ProductQuery;
@@ -17,14 +17,22 @@ import br.com.wdc.petshop.domain.product.ProductCriteria;
  * A page of products, for any member of the staff: the list's filters, the stock at a unit or at every unit, in the
  * order asked (by name in the request's language when none is); past the last page, the last.
  */
-public final class ProductQueryImpl implements ApiImpl<ProductQuery, ProductPage> {
+public final class ProductQueryImpl implements ApiCall<ProductQuery, ProductPage> {
+
+    private final ApiContext context;
+
+    private final Repos repos;
+
+    ProductQueryImpl(ApiContext context) {
+        this.context = context;
+        this.repos = Repos.of(context);
+    }
 
     @Override
-    public ProductPage run(ProductQuery action, ApiContext context) {
-        context.requireUser();
-        var repos = Repos.of(context);
-        var products = repos.withStockUnit(action.unitId()).products();
-        var categories = AuxCategoryTree.read(repos);
+    public ProductPage run(ProductQuery action) {
+        this.context.requireUser();
+        var products = this.repos.withStockUnit(action.unitId()).products();
+        var categories = AuxCategoryTree.read(this.repos);
         var criteria = AuxProductFilters.criteriaOf(filtersOf(action), categories)
                 .withOrderBy(orderOf(action.sort()));
         // past the last page, the last

@@ -6,7 +6,7 @@ import java.util.ArrayList;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
-import br.com.wdc.framework.api.server.ApiImpl;
+import br.com.wdc.framework.api.server.ApiCall;
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
 import br.com.wdc.petshop.api.cash.CashMovementCreate;
 import br.com.wdc.petshop.api.cash.CashStructs.CashSummary;
@@ -18,16 +18,25 @@ import br.com.wdc.petshop.domain.cashregister.CashMovementKind;
 import br.com.wdc.petshop.domain.cashregister.CashRegister;
 
 /** A withdrawal (up to the cash expected) or a top-up of an open register's cash. */
-public final class CashMovementCreateImpl implements ApiImpl<CashMovementCreate, CashSummary> {
+public final class CashMovementCreateImpl implements ApiCall<CashMovementCreate, CashSummary> {
 
     /** The longest note. */
     static final int MAX_NOTE = 200;
 
+    private final ApiContext context;
+
+    private final Repos repos;
+
+    CashMovementCreateImpl(ApiContext context) {
+        this.context = context;
+        this.repos = Repos.of(context);
+    }
+
     @Override
-    public CashSummary run(CashMovementCreate action, ApiContext context) {
-        context.requireRole(CashMovementCreate.ROLES);
-        var registers = Repos.of(context).cashRegisters();
-        var register = new AuxCashLookup(context).find(action.registerId());
+    public CashSummary run(CashMovementCreate action) {
+        this.context.requireRole(CashMovementCreate.ROLES);
+        var registers = this.repos.cashRegisters();
+        var register = new AuxCashLookup(this.context).find(action.registerId());
         if (register.closing() != null) {
             throw new ApiException(CashStructs.Error.ALREADY_CLOSED);
         }
@@ -61,7 +70,7 @@ public final class CashMovementCreateImpl implements ApiImpl<CashMovementCreate,
         movements.add(new CashMovement()
                 .withKind(kind)
                 .withAmount(amount)
-                .withAt(LocalDateTime.now(context.clock())
+                .withAt(LocalDateTime.now(this.context.clock())
                         .truncatedTo(ChronoUnit.SECONDS))
                 .withNote(note));
         registers.update(new CashRegister()

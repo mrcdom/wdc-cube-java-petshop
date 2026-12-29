@@ -4,7 +4,7 @@ import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
-import br.com.wdc.framework.api.server.ApiImpl;
+import br.com.wdc.framework.api.server.ApiCall;
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
 import br.com.wdc.framework.domain.security.SecurityContext;
 import br.com.wdc.petshop.api.impl.Repos;
@@ -28,14 +28,22 @@ import br.com.wdc.petshop.domain.stockmovement.StockMovementKind;
  * manager alone: its products go back to the stock of its unit (a movement in each) and its store credit back to the
  * customer's balance.
  */
-public final class SaleUpdateImpl implements ApiImpl<SaleUpdate, SaleDetail> {
+public final class SaleUpdateImpl implements ApiCall<SaleUpdate, SaleDetail> {
+
+    private final ApiContext context;
+
+    private final Repos repos;
+
+    SaleUpdateImpl(ApiContext context) {
+        this.context = context;
+        this.repos = Repos.of(context);
+    }
 
     @Override
-    public SaleDetail run(SaleUpdate action, ApiContext context) {
-        var user = context.requireRole(SaleUpdate.ROLES);
-        var repos = Repos.of(context);
-        var sales = repos.sales();
-        var sale = new AuxSaleLookup(context).find(action.saleId(), AuxSaleRows.detailProjection(sales));
+    public SaleDetail run(SaleUpdate action) {
+        var user = this.context.requireRole(SaleUpdate.ROLES);
+        var sales = this.repos.sales();
+        var sale = new AuxSaleLookup(this.context).find(action.saleId(), AuxSaleRows.detailProjection(sales));
         var changes = action.changes();
         if (changes == null || changes.status() == null && changes.items() == null && changes.customer() == null) {
             throw new InvalidRequestException("changes: the status, the items or the customer");
@@ -44,16 +52,16 @@ public final class SaleUpdateImpl implements ApiImpl<SaleUpdate, SaleDetail> {
             if (changes.status() != SaleStructs.SaleStatus.CANCELLED) {
                 throw new InvalidRequestException("status: CANCELLED");
             }
-            return cancel(sale, user, sales, context, repos);
+            return cancel(sale, user, sales);
         }
         if (sale.status() != SaleStatus.DRAFT) {
             throw new ApiException(SaleStructs.Error.DRAFT_ONLY);
         }
         var items = changes.items() == null ? sale.items()
-                : new AuxSaleFieldsReader(repos).itemsOf(changes.items(), sale.items());
+                : new AuxSaleFieldsReader(this.repos).itemsOf(changes.items(), sale.items());
         var customer = sale.customer();
         if (changes.customer() != null) {
-            var customerId = new AuxSaleFieldsReader(repos).customerOf(changes.customer()
+            var customerId = new AuxSaleFieldsReader(this.repos).customerOf(changes.customer()
                     .id());
             customer = customerId == null ? null : new Customer().withId(customerId);
         }
@@ -87,8 +95,7 @@ public final class SaleUpdateImpl implements ApiImpl<SaleUpdate, SaleDetail> {
     }
 
     /** Cancels: a draft discarded; a paid sale refunded, by a manager alone. */
-    private static SaleDetail cancel(Sale sale, SecurityContext user, SaleRepository sales, ApiContext context,
-            Repos repos) {
+    private SaleDetail cancel(Sale sale, SecurityContext user, SaleRepository sales) {
         if (sale.status() == SaleStatus.CANCELLED) {
             throw new ApiException(SaleStructs.Error.ALREADY_CANCELLED);
         }
@@ -98,7 +105,7 @@ public final class SaleUpdateImpl implements ApiImpl<SaleUpdate, SaleDetail> {
             }
             for (var item : sale.items()) {
                 if (item.kind() == SaleItemKind.PRODUCT) {
-                    new AuxStockMovement(context).move(item.refId(), sale.unit()
+                    new AuxStockMovement(this.context).move(item.refId(), sale.unit()
                             .id(), StockMovementKind.IN, item.quantity());
                 }
             }
@@ -109,7 +116,7 @@ public final class SaleUpdateImpl implements ApiImpl<SaleUpdate, SaleDetail> {
                     .sum();
             if (onAccount > 0 && sale.customer() != null && sale.customer()
                     .id() != null) {
-                var customers = repos.customers();
+                var customers = this.repos.customers();
                 var balance = new Customer()
                         .withId(PV.i64)
                         .withBalance(PV.i32);

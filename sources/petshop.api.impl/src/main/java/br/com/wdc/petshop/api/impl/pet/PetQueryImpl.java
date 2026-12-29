@@ -3,18 +3,27 @@ package br.com.wdc.petshop.api.impl.pet;
 import java.util.Objects;
 
 import br.com.wdc.framework.api.server.ApiContext;
-import br.com.wdc.framework.api.server.ApiImpl;
+import br.com.wdc.framework.api.server.ApiCall;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.pet.PetQuery;
 import br.com.wdc.petshop.api.pet.PetQuery.PetPage;
 
 /** A page of pets, for any member of the staff: every unit's pets are the chain's. */
-public final class PetQueryImpl implements ApiImpl<PetQuery, PetPage> {
+public final class PetQueryImpl implements ApiCall<PetQuery, PetPage> {
+
+    private final ApiContext context;
+
+    private final Repos repos;
+
+    PetQueryImpl(ApiContext context) {
+        this.context = context;
+        this.repos = Repos.of(context);
+    }
 
     @Override
-    public PetPage run(PetQuery action, ApiContext context) {
-        context.requireUser();
-        var pets = Repos.of(context).pets();
+    public PetPage run(PetQuery action) {
+        this.context.requireUser();
+        var pets = this.repos.pets();
         var criteria = AuxPetFilters
                 .filters(action.search(), action.speciesId(), AuxPetFilters.sizeOf(action.animalSize()), action
                         .customerId())

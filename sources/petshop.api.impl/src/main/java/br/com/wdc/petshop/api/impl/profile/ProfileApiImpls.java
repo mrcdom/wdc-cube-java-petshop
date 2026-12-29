@@ -10,6 +10,6 @@ public final class ProfileApiImpls {
     }
 
     public static ApiRegistry register(ApiRegistry registry) {
-        return registry.register(ProfileQuery.CONTRACT, new ProfileQueryImpl());
+        return registry.register(ProfileQuery.CONTRACT, ProfileQueryImpl::new);
     }
 }

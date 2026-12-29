@@ -6,7 +6,7 @@ import java.util.Objects;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
-import br.com.wdc.framework.api.server.ApiImpl;
+import br.com.wdc.framework.api.server.ApiCall;
 import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.impl.stock.AuxStockMovement;
@@ -23,14 +23,22 @@ import br.com.wdc.petshop.domain.stockmovement.StockMovementKind;
  * Changes a purchase order: its status only moves forward, its items change only in a draft; once received, its items
  * go into the stock of its unit (a movement in for each).
  */
-public final class PurchaseOrderUpdateImpl implements ApiImpl<PurchaseOrderUpdate, OrderRow> {
+public final class PurchaseOrderUpdateImpl implements ApiCall<PurchaseOrderUpdate, OrderRow> {
+
+    private final ApiContext context;
+
+    private final Repos repos;
+
+    PurchaseOrderUpdateImpl(ApiContext context) {
+        this.context = context;
+        this.repos = Repos.of(context);
+    }
 
     @Override
-    public OrderRow run(PurchaseOrderUpdate action, ApiContext context) {
-        context.requireRole(PurchaseOrderUpdate.ROLES);
-        var repos = Repos.of(context);
-        var supplierId = new AuxSupplierLookup(repos).require(action.supplierId());
-        var orders = repos.purchaseOrders();
+    public OrderRow run(PurchaseOrderUpdate action) {
+        this.context.requireRole(PurchaseOrderUpdate.ROLES);
+        var supplierId = new AuxSupplierLookup(this.repos).require(action.supplierId());
+        var orders = this.repos.purchaseOrders();
         var current = action.orderId() == null ? null
                 : orders.fetchById(action.orderId(), AuxPurchaseOrderRows.projection());
         if (current == null || !Objects.equals(current.supplier()
@@ -51,11 +59,11 @@ public final class PurchaseOrderUpdateImpl implements ApiImpl<PurchaseOrderUpdat
             if (current.status() != PurchaseOrderStatus.DRAFT) {
                 throw new ApiException(SupplierStructs.Error.ORDER_ITEMS);
             }
-            items = new AuxPurchaseOrderFieldsReader(repos).itemsOf(changes.items(), supplierId);
+            items = new AuxPurchaseOrderFieldsReader(this.repos).itemsOf(changes.items(), supplierId);
         }
         if (status == PurchaseOrderStatus.RECEIVED && current.status() != PurchaseOrderStatus.RECEIVED) {
             for (var item : items) {
-                new AuxStockMovement(context).move(item.product()
+                new AuxStockMovement(this.context).move(item.product()
                         .id(),
                         current.unit()
                                 .id(),

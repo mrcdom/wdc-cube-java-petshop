@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Objects;
 
 import br.com.wdc.framework.api.server.ApiContext;
-import br.com.wdc.framework.api.server.ApiImpl;
+import br.com.wdc.framework.api.server.ApiCall;
 import br.com.wdc.framework.commons.lang.SortTerm;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.supplier.SupplierQuery;
@@ -13,14 +13,23 @@ import br.com.wdc.petshop.api.supplier.SupplierStructs.SupplierSort;
 import br.com.wdc.petshop.domain.supplier.SupplierCriteria;
 
 /** A page of suppliers, for any member of the staff. */
-public final class SupplierQueryImpl implements ApiImpl<SupplierQuery, SupplierPage> {
+public final class SupplierQueryImpl implements ApiCall<SupplierQuery, SupplierPage> {
 
     /** The most terms an order takes. */
 
+    private final ApiContext context;
+
+    private final Repos repos;
+
+    SupplierQueryImpl(ApiContext context) {
+        this.context = context;
+        this.repos = Repos.of(context);
+    }
+
     @Override
-    public SupplierPage run(SupplierQuery action, ApiContext context) {
-        context.requireUser();
-        var suppliers = Repos.of(context).suppliers();
+    public SupplierPage run(SupplierQuery action) {
+        this.context.requireUser();
+        var suppliers = this.repos.suppliers();
         var criteria = new SupplierCriteria()
                 .withSearch(action.search())
                 .withOrderBy(orderOf(action.sort()));

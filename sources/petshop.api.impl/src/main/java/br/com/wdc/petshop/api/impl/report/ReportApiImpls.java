@@ -16,12 +16,12 @@ public final class ReportApiImpls {
     }
 
     public static ApiRegistry register(ApiRegistry registry) {
-        return registry.register(SalesReportGet.CONTRACT, new SalesReportGetImpl())
-                .register(StateReportGet.CONTRACT, new StateReportGetImpl())
-                .register(TreeReportGet.CONTRACT, new TreeReportGetImpl())
-                .register(VisitWeeksGet.CONTRACT, new VisitWeeksGetImpl())
-                .register(ReferralsGet.CONTRACT, new ReferralsGetImpl())
-                .register(BasketGet.CONTRACT, new BasketGetImpl())
-                .register(DashboardGet.CONTRACT, new DashboardGetImpl());
+        return registry.register(SalesReportGet.CONTRACT, SalesReportGetImpl::new)
+                .register(StateReportGet.CONTRACT, StateReportGetImpl::new)
+                .register(TreeReportGet.CONTRACT, TreeReportGetImpl::new)
+                .register(VisitWeeksGet.CONTRACT, VisitWeeksGetImpl::new)
+                .register(ReferralsGet.CONTRACT, ReferralsGetImpl::new)
+                .register(BasketGet.CONTRACT, BasketGetImpl::new)
+                .register(DashboardGet.CONTRACT, DashboardGetImpl::new);
     }
 }

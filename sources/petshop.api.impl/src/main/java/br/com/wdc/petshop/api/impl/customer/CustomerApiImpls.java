@@ -17,13 +17,13 @@ public final class CustomerApiImpls {
     }
 
     public static ApiRegistry register(ApiRegistry registry) {
-        return registry.register(CepGet.CONTRACT, new CepGetImpl())
-                .register(CustomerQuery.CONTRACT, new CustomerQueryImpl())
-                .register(CustomerFacetsGet.CONTRACT, new CustomerFacetsGetImpl())
-                .register(CustomerGet.CONTRACT, new CustomerGetImpl())
-                .register(CustomerCreate.CONTRACT, new CustomerCreateImpl())
-                .register(CustomerUpdate.CONTRACT, new CustomerUpdateImpl())
-                .register(CustomerDelete.CONTRACT, new CustomerDeleteImpl())
-                .register(CustomerHistoryGet.CONTRACT, new CustomerHistoryGetImpl());
+        return registry.register(CepGet.CONTRACT, CepGetImpl::new)
+                .register(CustomerQuery.CONTRACT, CustomerQueryImpl::new)
+                .register(CustomerFacetsGet.CONTRACT, CustomerFacetsGetImpl::new)
+                .register(CustomerGet.CONTRACT, CustomerGetImpl::new)
+                .register(CustomerCreate.CONTRACT, CustomerCreateImpl::new)
+                .register(CustomerUpdate.CONTRACT, CustomerUpdateImpl::new)
+                .register(CustomerDelete.CONTRACT, CustomerDeleteImpl::new)
+                .register(CustomerHistoryGet.CONTRACT, CustomerHistoryGetImpl::new);
     }
 }

@@ -8,7 +8,7 @@ import java.util.Map;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
-import br.com.wdc.framework.api.server.ApiImpl;
+import br.com.wdc.framework.api.server.ApiCall;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.pet.PetStructs;
 import br.com.wdc.petshop.api.pet.PetStructs.VaccineFields;
@@ -22,14 +22,22 @@ import br.com.wdc.petshop.domain.vaccine.VaccineCriteria;
  * Replaces a pet's vaccines: the whole list checked before anything is written (each of the pet's, a name, a day, a
  * next dose not before it); those without a key are new, the missing ones go.
  */
-public final class VaccineReplaceImpl implements ApiImpl<VaccineReplace, List<VaccineRow>> {
+public final class VaccineReplaceImpl implements ApiCall<VaccineReplace, List<VaccineRow>> {
+
+    private final ApiContext context;
+
+    private final Repos repos;
+
+    VaccineReplaceImpl(ApiContext context) {
+        this.context = context;
+        this.repos = Repos.of(context);
+    }
 
     @Override
-    public List<VaccineRow> run(VaccineReplace action, ApiContext context) {
-        context.requireRole(VaccineReplace.ROLES);
-        var repos = Repos.of(context);
-        var petId = new AuxPetLookup(repos).require(action.petId());
-        var vaccines = repos.vaccines();
+    public List<VaccineRow> run(VaccineReplace action) {
+        this.context.requireRole(VaccineReplace.ROLES);
+        var petId = new AuxPetLookup(this.repos).require(action.petId());
+        var vaccines = this.repos.vaccines();
         var current = new HashMap<Long, Vaccine>();
         for (var vaccine : vaccines.fetch(new VaccineCriteria().withPetId(petId), 0, AuxVaccineRows.MOST)) {
             current.put(vaccine.id(), vaccine);
@@ -58,7 +66,7 @@ public final class VaccineReplaceImpl implements ApiImpl<VaccineReplace, List<Va
                 vaccines.update(item, current.get(item.id()), vaccines.newProjection());
             }
         }
-        return new AuxVaccineLookup(repos).rowsOf(petId);
+        return new AuxVaccineLookup(this.repos).rowsOf(petId);
     }
 
     private static Vaccine read(VaccineFields fields, long petId, Map<Long, Vaccine> current) {

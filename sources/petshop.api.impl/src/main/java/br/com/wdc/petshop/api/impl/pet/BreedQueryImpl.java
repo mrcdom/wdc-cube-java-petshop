@@ -6,7 +6,7 @@ import java.util.Comparator;
 import java.util.List;
 
 import br.com.wdc.framework.api.server.ApiContext;
-import br.com.wdc.framework.api.server.ApiImpl;
+import br.com.wdc.framework.api.server.ApiCall;
 import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.pet.BreedQuery.BreedRow;
@@ -17,19 +17,27 @@ import br.com.wdc.petshop.domain.breed.BreedCriteria;
 import br.com.wdc.petshop.i18n.Collation;
 
 /** The breeds, of a species or all, by name in the request's language, with their pet counts. */
-public final class BreedQueryImpl implements ApiImpl<BreedQuery, List<BreedRow>> {
+public final class BreedQueryImpl implements ApiCall<BreedQuery, List<BreedRow>> {
 
     /** The most breeds the chain has. */
     private static final int MOST = 1000;
 
+    private final ApiContext context;
+
+    private final Repos repos;
+
+    BreedQueryImpl(ApiContext context) {
+        this.context = context;
+        this.repos = Repos.of(context);
+    }
+
     @Override
-    public List<BreedRow> run(BreedQuery action, ApiContext context) {
-        context.requireUser();
-        var repos = Repos.of(context);
-        var breeds = repos.breeds();
+    public List<BreedRow> run(BreedQuery action) {
+        this.context.requireUser();
+        var breeds = this.repos.breeds();
         var speciesId = action.speciesId() == null || action.speciesId()
                 .isEmpty() ? null : action.speciesId();
-        var collator = Collation.of(context.language());
+        var collator = Collation.of(this.context.language());
         // each breed's pets counted in the same query (a derived count of the projection)
         return breeds.fetch(new BreedCriteria()
                 .withSpeciesId(speciesId)

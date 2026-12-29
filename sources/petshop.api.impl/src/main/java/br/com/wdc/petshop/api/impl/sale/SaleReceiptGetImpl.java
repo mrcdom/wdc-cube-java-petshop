@@ -10,7 +10,7 @@ import java.util.Currency;
 import java.util.Locale;
 
 import br.com.wdc.framework.api.server.ApiContext;
-import br.com.wdc.framework.api.server.ApiImpl;
+import br.com.wdc.framework.api.server.ApiCall;
 import br.com.wdc.framework.commons.lang.Coded;
 import br.com.wdc.petshop.api.impl.HtmlText;
 import br.com.wdc.petshop.api.impl.Repos;
@@ -21,20 +21,29 @@ import br.com.wdc.petshop.domain.unit.Unit;
 import br.com.wdc.petshop.i18n.Message;
 
 /** A sale's receipt: a whole HTML document, in the request's language (the data stay as they are). */
-public final class SaleReceiptGetImpl implements ApiImpl<SaleReceiptGet, byte[]> {
+public final class SaleReceiptGetImpl implements ApiCall<SaleReceiptGet, byte[]> {
+
+    private final ApiContext context;
+
+    private final Repos repos;
+
+    SaleReceiptGetImpl(ApiContext context) {
+        this.context = context;
+        this.repos = Repos.of(context);
+    }
 
     @Override
-    public byte[] run(SaleReceiptGet action, ApiContext context) {
-        context.requireUser();
-        var sales = Repos.of(context).sales();
+    public byte[] run(SaleReceiptGet action) {
+        this.context.requireUser();
+        var sales = this.repos.sales();
         var projection = AuxSaleRows.detailProjection(sales)
                 .withUnit(new Unit()
                         .withId(PV.i64)
                         .withName(PV.str)
                         .withCity(PV.str)
                         .withState(PV.str));
-        var sale = new AuxSaleLookup(context).find(action.saleId(), projection);
-        return html(sale, context.language()).getBytes(StandardCharsets.UTF_8);
+        var sale = new AuxSaleLookup(this.context).find(action.saleId(), projection);
+        return html(sale, this.context.language()).getBytes(StandardCharsets.UTF_8);
     }
 
     static String html(Sale sale, String language) {

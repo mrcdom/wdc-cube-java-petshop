@@ -7,7 +7,8 @@ import java.util.Map;
 import java.util.TreeMap;
 
 import br.com.wdc.framework.api.server.ApiContext;
-import br.com.wdc.framework.api.server.ApiImpl;
+import br.com.wdc.framework.api.server.ApiCall;
+import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.report.ReportStructs;
 import br.com.wdc.petshop.api.report.StateReportGet;
 import br.com.wdc.petshop.api.report.StateReportGet.StateRow;
@@ -16,13 +17,22 @@ import br.com.wdc.petshop.domain.unit.Unit;
 import br.com.wdc.petshop.domain.unit.UnitCriteria;
 
 /** The customers and the paid revenue of a period per state of the caller's units, by state. */
-public final class StateReportGetImpl implements ApiImpl<StateReportGet, List<StateRow>> {
+public final class StateReportGetImpl implements ApiCall<StateReportGet, List<StateRow>> {
+
+    private final ApiContext context;
+
+    private final Repos repos;
+
+    StateReportGetImpl(ApiContext context) {
+        this.context = context;
+        this.repos = Repos.of(context);
+    }
 
     @Override
-    public List<StateRow> run(StateReportGet action, ApiContext context) {
-        var scope = AuxReportScope.of(null, action.period(), ReportStructs.DEFAULT_PERIOD, context);
+    public List<StateRow> run(StateReportGet action) {
+        var scope = AuxReportScope.of(null, action.period(), ReportStructs.DEFAULT_PERIOD, this.context);
         var stateOf = new java.util.HashMap<Long, String>();
-        scope.repos().units()
+        this.repos.units()
                 .fetch(new UnitCriteria()
                         .withUnitId(unitId -> unitId.in(scope.units()))
                         .withProjection(new Unit()
@@ -30,7 +40,7 @@ public final class StateReportGetImpl implements ApiImpl<StateReportGet, List<St
                                 .withState(PV.str)))
                 .forEach(unit -> stateOf.put(unit.id(), unit.state()));
         Map<String, long[]> byState = new TreeMap<>();
-        var customers = scope.repos().customers();
+        var customers = this.repos.customers();
         // each unit's customers, in one query
         var units = List.copyOf(scope.units());
         var counts = customers.countEach(units.stream()
@@ -41,7 +51,7 @@ public final class StateReportGetImpl implements ApiImpl<StateReportGet, List<St
                 byState.computeIfAbsent(stateOf.get(units.get(i)), _ -> new long[2])[0] += counts.get(i);
             }
         }
-        for (var totals : scope.repos().sales()
+        for (var totals : this.repos.sales()
                 .totalsByDay(scope.paidSales())) {
             byState.computeIfAbsent(stateOf.get(totals.unitId()), _ -> new long[2])[1] += totals.total();
         }
