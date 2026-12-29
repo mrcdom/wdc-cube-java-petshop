@@ -1,8 +1,8 @@
 // The categories' tree of the products' panel: each with its products and its descendants'. What is open is the
 // view's; the category chosen is the address's.
-import { For, Show, createMemo, createSignal, type Element } from "solid-js"
+import { createMemo, createSignal, type Element } from "solid-js"
 import type { CategoryOption } from "@root/generated/contract/presenter/restricted/products/list/CategoryOption"
-import { Icon } from "@root/components/ui"
+import { Tree, toggled } from "@root/components/ui"
 import { formatNumber } from "@root/format"
 import { LANGUAGE, t } from "@root/i18n"
 import Sel from "./products-sel"
@@ -33,10 +33,11 @@ export function CategoryTree(props: {
   onSelect: (id: number | undefined) => void
 }): Element {
   const tree = createMemo(() => buildTree(props.categories))
-  const [open, setOpen] = createSignal<ReadonlySet<number>>(new Set())
-  /** Open: the ones opened by hand and the path to the category chosen. */
-  const isOpen = (id: number) => {
-    if (open().has(id)) return true
+  // opened and closed by hand: the path to the category chosen is open until it is closed
+  const [opened, setOpened] = createSignal<ReadonlySet<number>>(new Set())
+  const [closed, setClosed] = createSignal<ReadonlySet<number>>(new Set())
+  /** Whether the chosen category is below `id`. */
+  const onPath = (id: number) => {
     let current = props.categories.find((c) => c.id === props.selected)
     for (let guard = 0; current && current.parentId !== undefined && current.parentId !== null && guard < 10; guard++) {
       if (current.parentId === id) return true
@@ -45,46 +46,10 @@ export function CategoryTree(props: {
     }
     return false
   }
-  const toggle = (id: number) => {
-    const next = new Set(open())
-    if (!next.delete(id)) next.add(id)
-    setOpen(next)
-  }
-  const Node = (nodeProps: { node: TreeNode; depth: number }): Element => {
-    const c = () => nodeProps.node.category
-    const id = () => c().id ?? 0
-    const branch = () => nodeProps.node.children.length > 0
-    return (
-      <li
-        role="treeitem"
-        aria-expanded={branch() ? (isOpen(id()) ? "true" : "false") : undefined}
-        aria-selected={props.selected === id() ? "true" : "false"}
-      >
-        <div class={[Sel.treeRow, props.selected === id() && Sel.treeRowOn]} style={{ "padding-left": `${nodeProps.depth * 14 + 4}px` }}>
-          <button
-            type="button"
-            class={Sel.treeTwist}
-            tabindex={-1}
-            aria-hidden="true"
-            style={{ visibility: branch() ? "visible" : "hidden" }}
-            onClick={() => toggle(id())}
-          >
-            <Icon name={isOpen(id()) ? "chevron-down" : "chevron-right"} size={14} />
-          </button>
-          <button type="button" class={Sel.treeLabel} onClick={() => props.onSelect(props.selected === id() ? undefined : id())}>
-            <span>{c().name}</span>
-            <span class={Sel.treeCount}>{formatNumber(c().count)}</span>
-          </button>
-        </div>
-        <Show when={branch() && isOpen(id())}>
-          <ul role="group">
-            <For each={nodeProps.node.children} keyed={(child: TreeNode) => child.category.id}>
-              {(child) => <Node node={child()} depth={nodeProps.depth + 1} />}
-            </For>
-          </ul>
-        </Show>
-      </li>
-    )
+  const isOpen = (id: number) => !closed().has(id) && (opened().has(id) || onPath(id))
+  const setNodeOpen = (id: number, value: boolean) => {
+    setOpened(toggled(opened(), id, value))
+    setClosed(toggled(closed(), id, !value))
   }
   return (
     <div class={Sel.tree}>
@@ -96,11 +61,23 @@ export function CategoryTree(props: {
         <span>{t("products.list.allCategories")}</span>
         <span class={Sel.treeCount}>{formatNumber(tree().reduce((sum, node) => sum + (node.category.count ?? 0), 0))}</span>
       </button>
-      <ul role="tree" aria-label={t("products.list.categories")}>
-        <For each={tree()} keyed={(node: TreeNode) => node.category.id}>
-          {(node) => <Node node={node()} depth={0} />}
-        </For>
-      </ul>
+      <Tree<TreeNode>
+        label={t("products.list.categories")}
+        nodes={tree()}
+        keyOf={(node) => String(node.category.id)}
+        childrenOf={(node) => node.children}
+        isOpen={(node) => isOpen(node.category.id ?? 0)}
+        onOpenChange={(node, value) => setNodeOpen(node.category.id ?? 0, value)}
+        isSelected={(node) => props.selected === node.category.id}
+        onActivate={(node) => props.onSelect(props.selected === node.category.id ? undefined : node.category.id)}
+      >
+        {(node) => (
+          <>
+            <span>{node.category.name}</span>
+            <span class={Sel.treeCount}>{formatNumber(node.category.count)}</span>
+          </>
+        )}
+      </Tree>
     </div>
   )
 }

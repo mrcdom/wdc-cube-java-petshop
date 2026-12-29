@@ -1,14 +1,14 @@
 // The category model's editor: the tree on the left, the graph (the branch of the category in focus or the whole
 // catalog; dragging from one concept to another relates them, a double click renames, the right button opens the menu,
 // "Arrange as a tree"), and the category in focus on the right. Discard, or save the whole model.
-import { For, Show, createEffect, createSignal, type Element } from "solid-js"
+import { For, Show, createEffect, createMemo, createSignal, type Element } from "solid-js"
 import bridge, { type ViewProps } from "@root/bridge"
 import {
   ProductCategoriesEmitter,
   type ProductCategoriesState,
 } from "@root/generated/contract/presenter/restricted/products/categories/ProductCategoriesScope"
 import type { Item } from "@root/generated/contract/presenter/restricted/products/categories/Item"
-import { Button, Card, GraphEditor, PageHeader, Segmented, Select, TextField } from "@root/components/ui"
+import { Button, Card, GraphEditor, PageHeader, Segmented, Select, TextField, Tree, toggled } from "@root/components/ui"
 import { formatNumber } from "@root/format"
 import { type MessageKey, segmentOf, t, tm } from "@root/i18n"
 import Sel from "./categories-sel"
@@ -47,16 +47,19 @@ const MENU = Object.values(MenuOption)
 export const kindLabel = (kind: string | undefined) =>
   kind === "CONTAINS" ? t("products.categories.contains") : t(`products.categories.relations.${segmentOf(kind ?? "")}` as MessageKey)
 
-/** The depth of a category in the tree. */
-export function depthOf(items: readonly Item[], id: number | undefined): number {
-  let depth = 0
-  let current = items.find((item) => item.id === id)
-  while (current && current.parentId !== undefined && current.parentId !== null && depth < 10) {
-    const parentId = current.parentId
-    current = items.find((item) => item.id === parentId)
-    depth++
+/** A category with its children, in the order the model lists them. */
+export type ItemNode = { item: Item; children: ItemNode[] }
+
+/** The model's categories as a tree, by their parents; one whose parent is not listed is a root. */
+export function itemTree(items: readonly Item[]): ItemNode[] {
+  const nodes = new Map(items.map((item) => [item.id, { item, children: [] as ItemNode[] }]))
+  const roots: ItemNode[] = []
+  for (const node of nodes.values()) {
+    const parentId = node.item.parentId
+    const parent = parentId === undefined || parentId === null ? undefined : nodes.get(parentId)
+    ;(parent && parent !== node ? parent.children : roots).push(node)
   }
-  return depth
+  return roots
 }
 
 export function ProductCategoriesScreen(props: { scope: ProductCategoriesState; send: ProductCategoriesEvents }): Element {
@@ -71,6 +74,9 @@ export function ProductCategoriesScreen(props: { scope: ProductCategoriesState; 
     },
   )
   const items = () => s.items ?? []
+  const tree = createMemo(() => itemTree(items()))
+  // the whole model is open but for what the user closed
+  const [closed, setClosed] = createSignal<ReadonlySet<number>>(new Set())
   const hasFocus = () => s.focus !== undefined && s.focus !== null && items().some((item) => item.id === s.focus)
   const focusLabel = () => {
     if (!hasFocus()) return t("products.categories.noFocus")
@@ -125,23 +131,24 @@ export function ProductCategoriesScreen(props: { scope: ProductCategoriesState; 
       </Show>
       <div class={[Sel.layout, s.loading && ProductsSel.loading]} aria-busy={s.loading ? "true" : "false"}>
         <Card class={Sel.categoriesTree} title={t("products.categories.tree")}>
-          <ul class={Sel.catList} role="tree" aria-label={t("products.categories.title")}>
-            <For each={items()} keyed={(item: Item) => item.id}>
-              {(item) => (
-                <li role="treeitem" aria-selected={item().id === s.focus ? "true" : "false"}>
-                  <button
-                    type="button"
-                    class={[Sel.treeRow, Sel.treeAll, item().id === s.focus && Sel.treeRowOn]}
-                    style={{ "padding-left": `${8 + depthOf(items(), item().id) * 14}px` }}
-                    onClick={() => send.onSelect(item().id ?? 0)}
-                  >
-                    <span>{item().name}</span>
-                    <span class={Sel.treeCount}>{formatNumber(item().count)}</span>
-                  </button>
-                </li>
-              )}
-            </For>
-          </ul>
+          <Tree<ItemNode>
+            class={Sel.catList}
+            label={t("products.categories.title")}
+            nodes={tree()}
+            keyOf={(node) => String(node.item.id)}
+            childrenOf={(node) => node.children}
+            isOpen={(node) => !closed().has(node.item.id ?? 0)}
+            onOpenChange={(node, value) => setClosed(toggled(closed(), node.item.id ?? 0, !value))}
+            isSelected={(node) => node.item.id === s.focus}
+            onActivate={(node) => send.onSelect(node.item.id ?? 0)}
+          >
+            {(node) => (
+              <>
+                <span>{node.item.name}</span>
+                <span class={Sel.treeCount}>{formatNumber(node.item.count)}</span>
+              </>
+            )}
+          </Tree>
           <Show when={s.canWrite}>
             <Button size="sm" variant="ghost" onClick={() => send.onAddRoot()}>
               {t("products.categories.addRoot")}

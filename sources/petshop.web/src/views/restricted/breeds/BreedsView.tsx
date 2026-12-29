@@ -4,7 +4,7 @@ import { For, Show, createMemo, createSignal, type Element } from "solid-js"
 import bridge, { type ViewProps } from "@root/bridge"
 import { BreedsEmitter, type BreedsState } from "@root/generated/contract/presenter/restricted/breeds/BreedsScope"
 import type { TaxonNode } from "@root/generated/contract/presenter/restricted/breeds/TaxonNode"
-import { Button, Card, Chart, CHART_COLORS, cssVar, Icon, PageHeader, type ChartOption } from "@root/components/ui"
+import { Button, Card, Chart, CHART_COLORS, cssVar, Icon, PageHeader, Tree, toggled, type ChartOption } from "@root/components/ui"
 import { formatNumber } from "@root/format"
 import { LANGUAGE, t, tm } from "@root/i18n"
 import Sel from "./breeds-sel"
@@ -32,56 +32,32 @@ export function findNode(root: TaxonNode, id: string): TaxonNode | undefined {
 
 const share = new Intl.NumberFormat(LANGUAGE, { maximumFractionDigits: 1 })
 
-/** The list's tree: the branches opened by hand, and the path to the node picked. */
+/** The list's tree: the branches opened and closed by hand, and the path to the node picked (open until closed). */
 function TaxonTree(props: { root: TaxonNode; selected: string; openPath: TaxonNode[]; onPick: (node: TaxonNode) => void }): Element {
-  const [open, setOpen] = createSignal<ReadonlySet<string>>(new Set())
-  const isOpen = (id: string) => open().has(id) || props.openPath.some((node) => node.id === id)
-  const toggle = (id: string) => {
-    const next = new Set(open())
-    if (!next.delete(id)) next.add(id)
-    setOpen(next)
-  }
-  const Node = (nodeProps: { node: TaxonNode; depth: number }): Element => {
-    const n = () => nodeProps.node
-    const branch = () => (n().children ?? []).length > 0
-    const id = () => n().id ?? ""
-    return (
-      <li
-        role="treeitem"
-        aria-expanded={branch() ? (isOpen(id()) ? "true" : "false") : undefined}
-        aria-selected={props.selected === id() ? "true" : "false"}
-      >
-        <div
-          class={[Sel.treeRow, props.selected === id() && Sel.treeRowOn]}
-          style={{ "padding-left": `${nodeProps.depth * 14 + 4}px` }}
-        >
-          <button
-            type="button"
-            class={Sel.treeTwist}
-            tabindex={-1}
-            aria-hidden="true"
-            style={{ visibility: branch() ? "visible" : "hidden" }}
-            onClick={() => toggle(id())}
-          >
-            <Icon name={isOpen(id()) ? "chevron-down" : "chevron-right"} size={14} />
-          </button>
-          <button type="button" class={Sel.treeLabel} onClick={() => props.onPick(n())}>
-            <span>{nameOf(n())}</span>
-            <span class={Sel.treeCount}>{formatNumber(n().pets)}</span>
-          </button>
-        </div>
-        <Show when={branch() && isOpen(id())}>
-          <ul role="group">
-            <For each={n().children ?? []}>{(child) => <Node node={child} depth={nodeProps.depth + 1} />}</For>
-          </ul>
-        </Show>
-      </li>
-    )
-  }
+  const [opened, setOpened] = createSignal<ReadonlySet<string>>(new Set())
+  const [closed, setClosed] = createSignal<ReadonlySet<string>>(new Set())
+  const isOpen = (id: string) => !closed().has(id) && (opened().has(id) || props.openPath.some((node) => node.id === id))
   return (
-    <ul class={Sel.tree} role="tree" aria-label={t("breeds.tree")}>
-      <Node node={props.root} depth={0} />
-    </ul>
+    <Tree<TaxonNode>
+      label={t("breeds.tree")}
+      nodes={[props.root]}
+      keyOf={(node) => node.id ?? ""}
+      childrenOf={(node) => node.children ?? []}
+      isOpen={(node) => isOpen(node.id ?? "")}
+      onOpenChange={(node, value) => {
+        setOpened(toggled(opened(), node.id ?? "", value))
+        setClosed(toggled(closed(), node.id ?? "", !value))
+      }}
+      isSelected={(node) => props.selected === node.id}
+      onActivate={props.onPick}
+    >
+      {(node) => (
+        <>
+          <span>{nameOf(node)}</span>
+          <span class={Sel.treeCount}>{formatNumber(node.pets)}</span>
+        </>
+      )}
+    </Tree>
   )
 }
 

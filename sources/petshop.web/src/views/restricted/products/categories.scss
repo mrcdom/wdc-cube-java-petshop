@@ -23,18 +23,7 @@
   }
 
   &__cat-list {
-    list-style: none;
-    margin: 0 0 8px;
-    padding: 0;
-  }
-
-  &__cat-list .ps-tree__row {
-    width: 100%;
-    text-align: left;
-    gap: 8px;
-    justify-content: space-between;
-    padding-top: 5px;
-    padding-bottom: 5px;
+    margin-bottom: 8px;
   }
 
   &__graph {

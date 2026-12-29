@@ -27,3 +27,4 @@ export { MenuButton, type MenuAction } from './menu/menu-button';
 export { RangeSlider, type RangeSliderProps } from './form/range-slider';
 export { GraphEditor, type GraphEditorProps, type GraphEdge, type GraphMenuItem, type GraphNode } from './graph-editor/graph-editor';
 export { MiniCalendar, type CalendarProps } from "./calendar/mini-calendar"
+export { Tree, toggled, type TreeProps } from './tree/tree';

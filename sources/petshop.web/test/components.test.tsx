@@ -8,7 +8,7 @@ import { type PeriodPickerEvents, PeriodPickerScreen, periodLabel } from "@root/
 import { type CustomerPickerEvents, CustomerPickerScreen } from "@root/views/component/CustomerPickerView"
 import { type ProductPickerEvents, ProductPickerScreen } from "@root/views/component/ProductPickerView"
 import { type AddressFormEvents, AddressFormScreen } from "@root/views/component/AddressFormView"
-import { Segmented } from "@root/components/ui"
+import { Segmented, Tree } from "@root/components/ui"
 import { formatMoney } from "@root/format"
 import { t } from "@root/i18n"
 import { click, draw, field, recorder, type } from "./support"
@@ -310,5 +310,95 @@ describe("the kit's segmented toggle", () => {
     click(radios[0])
     click(radios[1])
     expect(changes).toEqual(["GRID"])
+  })
+})
+
+describe("the kit's tree", () => {
+  type N = { id: string; children?: N[] }
+  const NODES: N[] = [
+    { id: "a", children: [{ id: "a1" }, { id: "a2", children: [{ id: "a2x" }] }] },
+    { id: "b" },
+  ]
+
+  function drawTree() {
+    const [open, setOpen] = createStore<Record<string, boolean>>({ a: true })
+    const activated: string[] = []
+    const host = draw(() => (
+      <Tree<N>
+        label="Nodes"
+        nodes={NODES}
+        keyOf={(node) => node.id}
+        childrenOf={(node) => node.children ?? []}
+        isOpen={(node) => !!open[node.id]}
+        onOpenChange={(node, value) =>
+          setOpen((draft) => {
+            draft[node.id] = value
+          })
+        }
+        isSelected={(node) => node.id === "a1"}
+        onActivate={(node) => activated.push(node.id)}
+      >
+        {(node) => <span>{node.id}</span>}
+      </Tree>
+    ))
+    const item = (id: string) => host.querySelector<HTMLElement>(`[role=treeitem][data-key="${id}"]`)
+    const press = (key: string) => {
+      ;(document.activeElement as HTMLElement).dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }))
+      flush()
+    }
+    return { host, item, press, activated }
+  }
+
+  test("is one tab stop, on the node selected; each node says its level, place, state and selection", () => {
+    const { host, item } = drawTree()
+    expect(host.querySelector("[role=tree]")?.getAttribute("aria-label")).toBe("Nodes")
+    expect([...host.querySelectorAll("[role=treeitem]")].filter((each) => each.getAttribute("tabindex") === "0")).toEqual([item("a1")])
+    expect(item("a")?.getAttribute("aria-expanded")).toBe("true")
+    expect(item("a2")?.getAttribute("aria-expanded")).toBe("false")
+    expect(item("a1")?.getAttribute("aria-expanded")).toBeNull()
+    expect(item("a1")?.getAttribute("aria-selected")).toBe("true")
+    expect([item("a2")?.getAttribute("aria-level"), item("a2")?.getAttribute("aria-posinset"), item("a2")?.getAttribute("aria-setsize")]).toEqual(["2", "2", "2"])
+    expect(item("a1")?.parentElement?.getAttribute("role")).toBe("group")
+    expect(item("a2x")).toBeNull()
+  })
+
+  test("moves by the arrows, opens and enters by the right, closes and goes up by the left, Home and End", () => {
+    const { item, press, activated } = drawTree()
+    item("a1")!.focus()
+    press("ArrowDown")
+    expect(document.activeElement).toBe(item("a2"))
+    press("ArrowRight")
+    expect(item("a2")?.getAttribute("aria-expanded")).toBe("true")
+    expect(document.activeElement).toBe(item("a2"))
+    press("ArrowRight")
+    expect(document.activeElement).toBe(item("a2x"))
+    expect(item("a2x")?.getAttribute("tabindex")).toBe("0")
+    press("ArrowLeft")
+    expect(document.activeElement).toBe(item("a2"))
+    press("ArrowLeft")
+    expect(item("a2")?.getAttribute("aria-expanded")).toBe("false")
+    press("ArrowLeft")
+    expect(document.activeElement).toBe(item("a"))
+    press("End")
+    expect(document.activeElement).toBe(item("b"))
+    press("ArrowDown")
+    expect(document.activeElement).toBe(item("b"))
+    press("Home")
+    expect(document.activeElement).toBe(item("a"))
+    press("ArrowUp")
+    expect(document.activeElement).toBe(item("a"))
+    press("Enter")
+    press("End")
+    press(" ")
+    expect(activated).toEqual(["a", "b"])
+  })
+
+  test("a click activates the node; its twist opens or closes it", () => {
+    const { host, item, activated } = drawTree()
+    click(item("b")?.querySelector(`.${GlobalSel.treeRow}`))
+    click(item("a")?.querySelector(`.${GlobalSel.treeTwist}`))
+    expect(activated).toEqual(["b"])
+    expect(item("a")?.getAttribute("aria-expanded")).toBe("false")
+    expect(host.querySelectorAll("[role=treeitem]").length).toBe(2)
   })
 })

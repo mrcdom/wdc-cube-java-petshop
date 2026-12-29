@@ -9,7 +9,7 @@ import { type ProductSearchBoxEvents, ProductSearchBoxScreen, SUGGEST_DELAY } fr
 import { type ProductImportEvents, ProductImportScreen } from "@root/views/restricted/products/ProductImportView"
 import { type ProductDetailEvents, ProductDetailScreen, marginLabel } from "@root/views/restricted/products/ProductDetailView"
 import { buildTree } from "@root/views/restricted/products/CategoryTree"
-import { type ProductCategoriesEvents, ProductCategoriesScreen, depthOf, kindLabel } from "@root/views/restricted/products/ProductCategoriesView"
+import { type ProductCategoriesEvents, ProductCategoriesScreen, itemTree, kindLabel } from "@root/views/restricted/products/ProductCategoriesView"
 import type { ProductCategoriesState } from "@root/generated/contract/presenter/restricted/products/categories/ProductCategoriesScope"
 import { tagLabel } from "@root/views/restricted/products/labels"
 import { formatMoney } from "@root/format"
@@ -81,7 +81,7 @@ describe("the products' list", () => {
     expect(host.textContent).toContain(`#${t("products.tags.caes")}`)
     const empty = [...host.querySelectorAll(`button.${ProductsSel.tag}`)].find((each) => each.textContent?.includes(t("products.tags.superPremium"))) as HTMLButtonElement
     expect(empty.disabled).toBe(true)
-    click([...host.querySelectorAll(`button.${GlobalSel.treeLabel}`)][0])
+    click(host.querySelector(`[role=treeitem] .${GlobalSel.treeRow}`))
     click(host.querySelector(`button.${ProductsSel.tagOn}`))
     click(host.querySelector(`button.${ProductsSel.priceBucket}`))
     click(host.querySelector(`button.${GlobalSel.chipRemove}`))
@@ -243,7 +243,7 @@ describe("the category model's editor", () => {
       { id: 1, name: "Cães", count: 30 },
       { id: 2, parentId: 1, name: "Brinquedos", count: 0 },
     ]
-    expect(depthOf(items, 2)).toBe(1)
+    expect(itemTree(items).map((node) => [node.item.id, node.children.map((child) => child.item.id)])).toEqual([[1, [2]]])
     const { send, sent } = recorder<ProductCategoriesEvents>()
     const state: ProductCategoriesState = {
       canWrite: true,
@@ -262,7 +262,7 @@ describe("the category model's editor", () => {
     }
     const host = draw(() => <ProductCategoriesScreen scope={state} send={send} />)
     expect(host.textContent).toContain(`${t("products.categories.relations.compatibleWith")} Cães`)
-    click(host.querySelector(`.${CategoriesSel.catList} button`))
+    click(host.querySelector(`.${CategoriesSel.catList} .${GlobalSel.treeRow}`))
     type(field(host, t("products.categories.name")), "Bolas")
     click(host.querySelector(`.${CategoriesSel.relations} .${GlobalSel.chipRemove}`))
     click(button(host, t("products.categories.addChild")))
