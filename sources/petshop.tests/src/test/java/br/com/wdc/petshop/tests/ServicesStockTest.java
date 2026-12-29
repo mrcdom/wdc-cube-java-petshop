@@ -90,7 +90,7 @@ public class ServicesStockTest {
         assertNotNull("out of range", table.notice.get());
         assertEquals(0, table.pendingCount.get()
                 .intValue());
-        table.onEditCell.run(row.id, "S", "123,40");
+        table.onEditCell.run(row.id, "S", "123.40"); // as the cell sends it
         table.onEditCell.run(row.id, "minutes", String.valueOf(row.minutes + 5));
         var edited = table.rows.get()
                 .get(0);
@@ -125,7 +125,7 @@ public class ServicesStockTest {
         assertEquals(row, table.rows.get()
                 .get(0));
 
-        table.onEditCell.run(row.id, "XL", "999,90");
+        table.onEditCell.run(row.id, "XL", "999.90");
         table.onEditCell.run(row.id, "minutes", String.valueOf(row.minutes + 5));
         table.onSave.run();
         assertEquals(0, table.pendingCount.get()

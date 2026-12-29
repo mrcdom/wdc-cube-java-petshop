@@ -10,7 +10,8 @@ export function CellNumber(props: {
   onCommit: (value: number) => void
 }): Element {
   const commit = (input: HTMLInputElement) => {
-    const value = Number(input.value.replace(",", "."))
+    // a number input: the browser reads it in its own language
+    const value = input.valueAsNumber
     if (!Number.isFinite(value) || value < props.min) {
       input.value = String(props.value)
       return

@@ -4,6 +4,7 @@ import { Show, type Element } from "solid-js"
 import bridge, { type ViewProps } from "@root/bridge"
 import { ServicesEmitter, type ServicesState } from "@root/generated/contract/presenter/restricted/services/ServicesScope"
 import type { Row } from "@root/generated/contract/presenter/restricted/services/Row"
+import { typedNumber } from "@root/numbers"
 import { Button, DataGrid, EditCell, PageHeader, TabBar, TextField, type GridColumn } from "@root/components/ui"
 import { formatMoney } from "@root/format"
 import { t, tm } from "@root/i18n"
@@ -24,8 +25,8 @@ const SIZES = Object.values(AnimalSize)
 
 /** An adjustment the presentation takes: -50% to 100%, not 0. */
 export function adjustValid(text: string): boolean {
-  const value = Number(text.trim().replace(",", "."))
-  return text.trim() !== "" && Number.isFinite(value) && value !== 0 && value >= -50 && value <= 100
+  const value = typedNumber(text.trim().replace(/%$/, ""))
+  return value !== undefined && value !== 0 && value >= -50 && value <= 100
 }
 
 export function ServicesScreen(props: { scope: ServicesState; send: ServicesEvents }): Element {

@@ -1,7 +1,5 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.products.detail;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.text.Collator;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -27,8 +25,8 @@ import br.com.wdc.petshop.api.catalog.ProductGet;
 import br.com.wdc.petshop.api.catalog.ProductUpdate;
 import br.com.wdc.petshop.api.stock.StockStructs.StockMovementKind;
 import br.com.wdc.petshop.i18n.Messages;
+import br.com.wdc.petshop.i18n.TypedNumbers;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
-import br.com.wdc.petshop.presentation.MoneyText;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.ProductsPresenter;
 import br.com.wdc.petshop.presentation.presenter.restricted.products.ProductsPresenter.Lookups;
@@ -371,8 +369,8 @@ public class ProductDetailPresenter extends AbstractCubePresenter<PetshopApplica
                 .strip();
         var ean = s.ean.get()
                 .strip();
-        var price = MoneyText.centsOf(s.price.get());
-        var cost = MoneyText.centsOf(s.cost.get());
+        var price = TypedNumbers.cents(s.price.get(), this.app.language());
+        var cost = TypedNumbers.cents(s.cost.get(), this.app.language());
         var eanWrong = !ean.isEmpty() && !validEan(ean);
         s.nameError.set(submitted && name.isEmpty() ? Messages.productsDetailNameRequired() : null);
         s.eanError.set(eanWrong ? Messages.productsDetailEanInvalid() : null);
@@ -432,10 +430,9 @@ public class ProductDetailPresenter extends AbstractCubePresenter<PetshopApplica
         return List.copyOf(choices);
     }
 
-    private static String reais(Integer cents) {
-        return cents == null ? "" : BigDecimal.valueOf(cents, 2)
-                .setScale(2, RoundingMode.UNNECESSARY)
-                .toPlainString();
+    /** An amount as its field shows it, in the page's language. */
+    private String reais(Integer cents) {
+        return cents == null ? "" : TypedNumbers.reais(cents, this.app.language());
     }
 
     /** An EAN-13 whose check digit holds. */

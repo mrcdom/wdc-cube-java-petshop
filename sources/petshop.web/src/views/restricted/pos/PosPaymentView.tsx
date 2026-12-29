@@ -10,7 +10,7 @@ import { Button, DialogFrame, RadioGroup, Select, TextField } from "@root/compon
 import { formatMoney } from "@root/format"
 import { t, tm } from "@root/i18n"
 import { methodLabel } from "../sales/labels"
-import { centsOf } from "./money"
+import { typedCents } from "@root/numbers"
 import Sel from "./pos-sel"
 
 export type PosPaymentEvents = Pick<PosPaymentEmitter, "onMethod" | "onInstallments" | "received" | "onConfirm" | "onClose">
@@ -27,7 +27,7 @@ export function PosPaymentScreen(props: { scope: PosPaymentState; send: PosPayme
   const send = props.send
   const total = () => s.total ?? 0
   const change = () => {
-    const cents = centsOf((s.received ?? ""))
+    const cents = typedCents(s.received)
     if (cents === undefined) return ""
     return cents < total()
       ? t("pos.payment.missing", { amount: formatMoney(total() - cents) })

@@ -157,6 +157,11 @@ curl localhost:8080/health/ready
   - the period codes get names: `7d` → `days7`, `30d` → `days30`, `90d` → `days90`, `6m` → `months6`.
 
   The view or presenter that builds a key from a code applies the same rule.
+- **Typed numbers** have one rule (`TypedNumbers` in `petshop.i18n`, `numbers.ts` in the web client, the same
+  cases tested on both sides): the page's language's separators (`app.language()`), a single separator that groups
+  nothing read as the other convention's decimal, no exponent or `NaN`; an amount in cents is never negative nor
+  rounded. What a view's event carries as a program writes it (a grid's cell) is read `plain`; a field shows an amount
+  with `reais(cents, language)`.
 - **Plural.** pt-BR writes one as `=1 {…}`, because CLDR puts 0 in Portuguese's `one`. Inside a plural, the number is
   `#`.
 - **Who a place talks to** (in its keys, attributes of the intent): `shell()` is the store's shell, which a section

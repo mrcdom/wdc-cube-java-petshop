@@ -17,6 +17,7 @@ import br.com.wdc.petshop.api.stock.StockMovementQuery;
 import br.com.wdc.petshop.api.stock.StockStructs.MovementRow;
 import br.com.wdc.petshop.api.stock.StockStructs.StockMovementKind;
 import br.com.wdc.petshop.i18n.Messages;
+import br.com.wdc.petshop.i18n.TypedNumbers;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.component.productpicker.ProductPickerPresenter;
@@ -242,14 +243,9 @@ public class StockMovementPresenter extends AbstractCubePresenter<PetshopApplica
 
     /** The quantity typed, with the kind's sign (an adjustment's may be negative); {@code null}: none valid. */
     private Integer delta() {
-        var text = this.scope.quantity.get()
-                .trim();
-        if (!text.matches("-?\\d{1,6}")) {
-            return null;
-        }
-        var value = Integer.parseInt(text);
+        var value = TypedNumbers.whole(this.scope.quantity.get(), -MAX_QUANTITY, MAX_QUANTITY);
         var kind = this.scope.kind.get();
-        if (value == 0 || Math.abs(value) > MAX_QUANTITY || kind != StockMovementKind.ADJUSTMENT && value < 0) {
+        if (value == null || value == 0 || kind != StockMovementKind.ADJUSTMENT && value < 0) {
             return null;
         }
         return kind == StockMovementKind.OUT ? -value : value;

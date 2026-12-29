@@ -8,7 +8,6 @@ import type { CashClosingState } from "@root/generated/contract/presenter/restri
 import { type PosEvents, PosScreen, SEARCH_DELAY } from "@root/views/restricted/pos/PosView"
 import { type PosPaymentEvents, PosPaymentScreen, authStatus } from "@root/views/restricted/pos/PosPaymentView"
 import { type PosReceiptEvents, PosReceiptScreen } from "@root/views/restricted/pos/PosReceiptView"
-import { centsOf } from "@root/views/restricted/pos/money"
 import { type CashEvents, CashScreen } from "@root/views/restricted/cash/CashView"
 import { type CashWithdrawalEvents, CashWithdrawalScreen } from "@root/views/restricted/cash/CashWithdrawalView"
 import { type CashClosingEvents, CashClosingScreen } from "@root/views/restricted/cash/CashClosingView"
@@ -19,16 +18,6 @@ import { button, childViews, click, draw, field, recorder, scoped, type } from "
 import GlobalSel from "@root/global-sel"
 import CashSel from "@root/views/restricted/cash/cash-sel"
 import PosSel from "@root/views/restricted/pos/pos-sel"
-
-describe("the amounts typed", () => {
-  test("in reais, with a mask or by hand", () => {
-    expect(centsOf("1234.56")).toBe(123456)
-    expect(centsOf("1.234,56")).toBe(123456)
-    expect(centsOf("R$ 12,5")).toBe(1250)
-    expect(centsOf("")).toBeUndefined()
-    expect(centsOf("abc")).toBeUndefined()
-  })
-})
 
 describe("the point of sale", () => {
   beforeEach(() => vi.useFakeTimers())
@@ -76,7 +65,7 @@ describe("the point of sale", () => {
     expect(host.textContent).toContain(`− ${formatMoney(200)}`)
     const discount = host.querySelector(`input[aria-label="${t("pos.discountOf", { name: "Osso" })}"]`) as HTMLInputElement
     expect(discount.value).toBe("2")
-    discount.value = "3,5"
+    discount.value = "3.5" // a number input's value, whatever the language the person typed it in
     discount.dispatchEvent(new Event("change", { bubbles: true }))
     click(host.querySelector(`.${PosSel.shortcut}`))
     click(button(host, t("pos.checkout")))

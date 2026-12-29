@@ -77,7 +77,7 @@ public class SettingsTest {
         unit.goal.input("abc");
         unit.onSave.run();
         assertTrue(unit.messageIsError.get());
-        unit.goal.input("200.000,50");
+        unit.goal.input("200,000.50"); // in the page's language, en-US
         unit.onSave.run();
         assertFalse(String.valueOf(unit.message.get()), unit.messageIsError.get());
         assertEquals("20000050", String.valueOf(this.app.actions()

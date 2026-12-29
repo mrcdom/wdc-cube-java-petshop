@@ -1,7 +1,5 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.services.newservice;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -18,8 +16,8 @@ import br.com.wdc.petshop.api.service.ServiceStructs.ServiceCategory;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServiceFields;
 import br.com.wdc.petshop.api.service.ServiceStructs.SizePrice;
 import br.com.wdc.petshop.i18n.Messages;
+import br.com.wdc.petshop.i18n.TypedNumbers;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
-import br.com.wdc.petshop.presentation.MoneyText;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.services.ServicesKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.services.ServicesPresenter;
@@ -124,8 +122,8 @@ public class ServiceNewPresenter extends AbstractCubePresenter<PetshopApplicatio
         s.failure.set(null);
         var prices = new ArrayList<SizePrice>();
         for (var i = 0; i < ServicesPresenter.SIZES.size(); i++) {
-            prices.add(new SizePrice(ServicesPresenter.SIZES.get(i), MoneyText.centsOf(s.prices.get()
-                    .get(i))));
+            prices.add(new SizePrice(ServicesPresenter.SIZES.get(i), TypedNumbers.cents(s.prices.get()
+                    .get(i), this.app.language())));
         }
         try {
             this.app.actions()
@@ -172,8 +170,8 @@ public class ServiceNewPresenter extends AbstractCubePresenter<PetshopApplicatio
                 || minutes > ServicesPresenter.MAX_MINUTES;
         var wrongPrices = new ArrayList<AnimalSize>();
         for (var i = 0; i < ServicesPresenter.SIZES.size(); i++) {
-            var cents = MoneyText.centsOf(s.prices.get()
-                    .get(i));
+            var cents = TypedNumbers.cents(s.prices.get()
+                    .get(i), this.app.language());
             if (cents == null || cents < 0) {
                 wrongPrices.add(ServicesPresenter.SIZES.get(i));
             }
@@ -187,11 +185,6 @@ public class ServiceNewPresenter extends AbstractCubePresenter<PetshopApplicatio
 
     /** The whole minutes typed; {@code null} when not a number. */
     static Integer minutesOf(String typed) {
-        try {
-            return new BigDecimal(typed == null ? "" : typed.trim()).setScale(0, RoundingMode.UNNECESSARY)
-                    .intValueExact();
-        } catch (ArithmeticException | NumberFormatException wrong) {
-            return null;
-        }
+        return TypedNumbers.whole(typed, Integer.MIN_VALUE, Integer.MAX_VALUE);
     }
 }

@@ -28,6 +28,7 @@ import br.com.wdc.petshop.domain.product.ProductRepository;
 import br.com.wdc.petshop.i18n.ApiErrorKeys;
 import br.com.wdc.petshop.i18n.Message;
 import br.com.wdc.petshop.i18n.PetshopMessages;
+import br.com.wdc.petshop.i18n.TypedNumbers;
 
 /**
  * Imports products from a spreadsheet, as the TypeScript pet shop does: a header ({@code sku;name;category;price;cost;
@@ -42,6 +43,9 @@ public final class ProductImportImpl implements ApiImpl<ProductImport, ImportRes
 
     /** How long a line takes at the demo's pace, in milliseconds. */
     static final int LINE_MILLIS = 40;
+
+    /** The two ways of writing a number: a decimal comma, a decimal point. */
+    private static final List<String> CONVENTIONS = List.of("pt-BR", "en-US");
 
     @Override
     public ImportResult run(ProductImport action, ApiContext context) {
@@ -100,7 +104,7 @@ public final class ProductImportImpl implements ApiImpl<ProductImport, ImportRes
                 if (!sku.isEmpty() && current == null) {
                     throw new ApiException(CatalogStructs.Error.SKU_MISSING, Map.of("sku", sku));
                 }
-                var fields = fieldsOf(line, current);
+                var fields = fieldsOf(line, current, language);
                 if (current != null) {
                     var next = reader.read(fields, current.id(), categories);
                     registration.update(current, next);
@@ -119,7 +123,7 @@ public final class ProductImportImpl implements ApiImpl<ProductImport, ImportRes
     }
 
     /** A line's fields: a new product's, or the current one's with the columns the line fills. */
-    private static Fields fieldsOf(Map<String, String> line, Product current) {
+    private static Fields fieldsOf(Map<String, String> line, Product current, String language) {
         var name = line.getOrDefault("name", "");
         var category = line.getOrDefault("category", "");
         var price = line.getOrDefault("price", "");
@@ -137,13 +141,13 @@ public final class ProductImportImpl implements ApiImpl<ProductImport, ImportRes
             throw new ApiException(CatalogStructs.Error.CATEGORY_EMPTY);
         }
         var base = current == null ? new Fields(null, "", null, 1L, List.of(), null, null, true) : Fields.of(current);
-        var cents = price.isEmpty() ? base.price() : money(price);
+        var cents = price.isEmpty() ? base.price() : money(price, language);
         return new Fields(name.isEmpty() ? base.name() : name, ean.isEmpty() ? base.ean() : ean,
                 category.isEmpty() ? base.categoryId() : key(category, CatalogStructs.Error.CATEGORY_MISSING), supplier
                         .isEmpty() ? base.supplierId() : key(supplier, CatalogStructs.Error.SUPPLIER_MISSING),
                 tags.isEmpty() ? base.tags() : List.of(tags.split("\\|")), cents, cost.isEmpty() ? current == null
                         ? (int) Math.round(cents * 0.6)
-                        : base.cost() : money(cost),
+                        : base.cost() : money(cost, language),
                 base.active());
     }
 
@@ -153,16 +157,19 @@ public final class ProductImportImpl implements ApiImpl<ProductImport, ImportRes
                 language);
     }
 
-    /** Reais, with a comma or a dot for the cents: {@code 1.234,56}, {@code 12.5}. */
-    static int money(String text) {
-        var clean = text.strip();
-        var normalized = clean.contains(",") ? clean.replace(".", "")
-                .replace(',', '.') : clean;
-        try {
-            return (int) Math.round(Double.parseDouble(normalized) * 100);
-        } catch (NumberFormatException wrong) {
+    /**
+     * Reais, as the request's language types them ({@link TypedNumbers}), else in either convention: a spreadsheet is
+     * in its author's ({@code 1.234,56} and {@code 1,234.56} both read; {@code 1.234} as the request's language does).
+     */
+    static int money(String text, String language) {
+        var cents = TypedNumbers.cents(text, language);
+        for (var other = CONVENTIONS.iterator(); cents == null && other.hasNext();) {
+            cents = TypedNumbers.cents(text, other.next());
+        }
+        if (cents == null) {
             throw new ApiException(CatalogStructs.Error.PRICE_INVALID);
         }
+        return cents;
     }
 
     /** A key the line names, or the refusal of a record it cannot be. */

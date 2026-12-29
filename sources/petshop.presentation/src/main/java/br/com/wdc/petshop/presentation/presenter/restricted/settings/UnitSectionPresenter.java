@@ -1,7 +1,5 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.settings;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.commons.function.ThrowingSupplier;
@@ -10,6 +8,7 @@ import br.com.wdc.petshop.api.unit.UnitStructs.UnitDetail;
 import br.com.wdc.petshop.api.unit.UnitStructs.UnitFields;
 import br.com.wdc.petshop.api.unit.UnitUpdate;
 import br.com.wdc.petshop.i18n.Messages;
+import br.com.wdc.petshop.i18n.TypedNumbers;
 
 /** The store's details: its name and monthly goal. A save writes every field, the hours and holidays as they stand. */
 final class UnitSectionPresenter extends SettingsSectionPresenter<UnitSectionScope, UnitDetail> {
@@ -39,8 +38,7 @@ final class UnitSectionPresenter extends SettingsSectionPresenter<UnitSectionSco
         s.name.set(data.name());
         s.city.set(data.city());
         s.state.set(data.state());
-        s.goal.set(BigDecimal.valueOf(data.monthlyGoal() == null ? 0 : data.monthlyGoal(), 2)
-                .toPlainString());
+        s.goal.set(TypedNumbers.reais(data.monthlyGoal() == null ? 0 : data.monthlyGoal(), this.app.language()));
     }
 
     private void onSave() {
@@ -55,7 +53,7 @@ final class UnitSectionPresenter extends SettingsSectionPresenter<UnitSectionSco
             say(Messages.settingsUnitNameRequired(), true);
             return;
         }
-        var goal = cents(s.goal.get());
+        var goal = TypedNumbers.longCents(s.goal.get(), this.app.language());
         if (goal == null) {
             say(Messages.settingsUnitGoalInvalid(), true);
             return;
@@ -78,21 +76,5 @@ final class UnitSectionPresenter extends SettingsSectionPresenter<UnitSectionSco
         // the unit's name is in the profile (the shell's picker, this screen's title)
         this.owner.profileChanged();
         new SettingsKeys(this.app).flipReplacing();
-    }
-
-    /** Reais as typed ({@code 180000.00}, {@code 180.000,00}), in cents; {@code null}: no amount, or a negative one. */
-    static Long cents(String text) {
-        var typed = text == null ? "" : text.strip()
-                .replace(" ", "");
-        if (typed.contains(",")) {
-            typed = typed.replace(".", "")
-                    .replace(',', '.');
-        }
-        if (!typed.matches("\\d{1,10}(\\.\\d{1,2})?")) {
-            return null;
-        }
-        return new BigDecimal(typed).movePointRight(2)
-                .setScale(0, RoundingMode.UNNECESSARY)
-                .longValueExact();
     }
 }

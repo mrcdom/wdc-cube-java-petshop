@@ -17,8 +17,8 @@ import br.com.wdc.petshop.api.sale.SaleStructs.PaymentMethod;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleDetail;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleStatus;
 import br.com.wdc.petshop.i18n.Messages;
+import br.com.wdc.petshop.i18n.TypedNumbers;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
-import br.com.wdc.petshop.presentation.MoneyText;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.pos.PosKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.pos.PosPresenter;
@@ -261,7 +261,7 @@ public class PosPaymentPresenter extends AbstractCubePresenter<PetshopApplicatio
                     .isEmpty()) {
                 blocker = Messages.posPaymentNeedsCustomer();
             } else if (method == PaymentMethod.CASH) {
-                var received = MoneyText.centsOf(s.received.get());
+                var received = TypedNumbers.cents(s.received.get(), this.app.language());
                 if (received == null) {
                     blocker = Messages.posPaymentInformReceived();
                 } else if (received < total) {

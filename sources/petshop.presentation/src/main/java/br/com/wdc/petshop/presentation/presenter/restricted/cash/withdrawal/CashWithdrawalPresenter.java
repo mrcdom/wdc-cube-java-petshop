@@ -12,8 +12,8 @@ import br.com.wdc.petshop.api.cash.CashMovementCreate.NewMovement;
 import br.com.wdc.petshop.api.cash.CashStructs.CashMovementKind;
 import br.com.wdc.petshop.api.cash.CashStructs.CashSummary;
 import br.com.wdc.petshop.i18n.Messages;
+import br.com.wdc.petshop.i18n.TypedNumbers;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
-import br.com.wdc.petshop.presentation.MoneyText;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.cash.CashKeys;
 import br.com.wdc.petshop.presentation.presenter.restricted.cash.CashPresenter;
@@ -101,7 +101,7 @@ public class CashWithdrawalPresenter extends AbstractCubePresenter<PetshopApplic
     /** Saved: the screen is told, and the dialog closes in place of itself. */
     private void onSave() {
         var s = this.scope;
-        var amount = MoneyText.centsOf(s.amount.get());
+        var amount = TypedNumbers.cents(s.amount.get(), this.app.language());
         if (this.register == null || amount == null || !Boolean.TRUE.equals(s.canSave.get())) {
             return;
         }
@@ -145,7 +145,7 @@ public class CashWithdrawalPresenter extends AbstractCubePresenter<PetshopApplic
 
     private void enable() {
         var s = this.scope;
-        var amount = MoneyText.centsOf(s.amount.get());
+        var amount = TypedNumbers.cents(s.amount.get(), this.app.language());
         var drawer = s.drawer.get();
         var withdrawal = s.kind.get() == CashMovementKind.WITHDRAWAL;
         var tooBig = withdrawal && amount != null && drawer != null && amount > drawer;

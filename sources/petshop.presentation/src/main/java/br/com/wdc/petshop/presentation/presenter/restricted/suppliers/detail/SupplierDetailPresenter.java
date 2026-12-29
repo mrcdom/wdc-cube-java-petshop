@@ -21,6 +21,7 @@ import br.com.wdc.petshop.api.supplier.SupplierStructs.SupplierRow;
 import br.com.wdc.petshop.api.supplier.SupplierUpdate;
 import br.com.wdc.petshop.i18n.Message;
 import br.com.wdc.petshop.i18n.Messages;
+import br.com.wdc.petshop.i18n.TypedNumbers;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.suppliers.detail.SupplierDetailScope.ContactLine;
@@ -410,7 +411,7 @@ public class SupplierDetailPresenter extends AbstractCubePresenter<PetshopApplic
         out.add(strict && s.name.get()
                 .isBlank() ? Messages.suppliersDetailNameRequired() : null);
         out.add(!strict && cnpj.length() < 14 || validCnpj(cnpj) ? null : Messages.suppliersDetailCnpjInvalid());
-        out.add(!strict && lead.isEmpty() || lead.matches("\\d{1,3}") && Integer.parseInt(lead) <= 120 ? null
+        out.add(!strict && lead.isEmpty() || TypedNumbers.whole(lead, 0, 120) != null ? null
                 : Messages.suppliersDetailLeadRange());
         out.add(s.contacts.get()
                 .stream()

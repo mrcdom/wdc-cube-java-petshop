@@ -17,6 +17,7 @@ import br.com.wdc.petshop.api.profile.ProfileQuery.Profile;
 import br.com.wdc.petshop.api.user.UserStructs;
 import br.com.wdc.petshop.i18n.Message;
 import br.com.wdc.petshop.i18n.Messages;
+import br.com.wdc.petshop.i18n.PetshopMessages;
 import br.com.wdc.petshop.presentation.component.picture.Pictures;
 import br.com.wdc.petshop.presentation.presenter.RootKeys;
 import br.com.wdc.petshop.presentation.presenter.RootPresenter;
@@ -175,6 +176,11 @@ public abstract class PetshopApplication extends SessionApplication {
     /** Who is signed in: their profile, avatar and units; {@code null} without a session. */
     public Profile getProfile() {
         return this.profile;
+    }
+
+    /** The page's language, one of the catalog's: the client's, else the catalog's default. */
+    public String language() {
+        return PetshopMessages.language(clientLocale().language());
     }
 
     /** The species the pet shop has, in the page's language; none without a session (pet shop D62). */

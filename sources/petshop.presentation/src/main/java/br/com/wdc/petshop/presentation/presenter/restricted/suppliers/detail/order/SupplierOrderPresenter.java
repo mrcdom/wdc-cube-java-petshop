@@ -21,6 +21,7 @@ import br.com.wdc.petshop.api.supplier.SupplierStructs.PurchaseOrderStatus;
 import br.com.wdc.petshop.api.supplier.SupplierStructs.SupplierRow;
 import br.com.wdc.petshop.i18n.Message;
 import br.com.wdc.petshop.i18n.Messages;
+import br.com.wdc.petshop.i18n.TypedNumbers;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.component.productpicker.ProductPickerPresenter;
@@ -385,12 +386,7 @@ public class SupplierOrderPresenter extends AbstractCubePresenter<PetshopApplica
 
     /** The quantity typed, when it is 1 to {@link #MAX_QUANTITY}. */
     private Integer quantity() {
-        var text = this.scope.quantity.get();
-        if (text == null || !text.matches("\\d{1,6}")) {
-            return null;
-        }
-        var value = Integer.parseInt(text);
-        return value > 0 && value <= MAX_QUANTITY ? value : null;
+        return TypedNumbers.whole(this.scope.quantity.get(), 1, MAX_QUANTITY);
     }
 
     private static int indexOf(List<ItemLine> items, Long productId) {

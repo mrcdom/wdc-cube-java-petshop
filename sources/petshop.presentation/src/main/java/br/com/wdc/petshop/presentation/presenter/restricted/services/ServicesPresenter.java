@@ -24,8 +24,8 @@ import br.com.wdc.petshop.api.service.ServiceStructs.ServiceRow;
 import br.com.wdc.petshop.api.service.ServiceStructs.SizePrice;
 import br.com.wdc.petshop.api.service.ServiceUpdate;
 import br.com.wdc.petshop.i18n.Messages;
+import br.com.wdc.petshop.i18n.TypedNumbers;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
-import br.com.wdc.petshop.presentation.MoneyText;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.Section;
 import br.com.wdc.petshop.presentation.presenter.restricted.services.ServicesScope.Row;
@@ -149,12 +149,9 @@ public class ServicesPresenter extends AbstractCubePresenter<PetshopApplication,
         }
         var edit = this.edits.getOrDefault(service.id(), new Edit(null, Map.of()));
         if (MINUTES.equals(field)) {
-            Integer minutes;
-            try {
-                minutes = new BigDecimal(value == null ? "" : value.trim()
-                        .replace(',', '.')).setScale(0, RoundingMode.HALF_UP)
-                        .intValueExact();
-            } catch (ArithmeticException | NumberFormatException wrong) {
+            // the cell sends the whole minutes as a program writes them
+            var minutes = TypedNumbers.whole(value, Integer.MIN_VALUE, Integer.MAX_VALUE);
+            if (minutes == null) {
                 return;
             }
             if (minutes < MIN_MINUTES || minutes > MAX_MINUTES) {
@@ -164,7 +161,7 @@ public class ServicesPresenter extends AbstractCubePresenter<PetshopApplication,
             edit = new Edit(minutes.equals(service.minutes()) ? null : minutes, edit.prices());
         } else if (sizeOf(field) != null) {
             var size = sizeOf(field);
-            var cents = MoneyText.centsOf(value);
+            var cents = TypedNumbers.plainCents(value);
             if (cents == null || cents < 0 || cents > MAX_CENTS) {
                 return;
             }
@@ -184,7 +181,7 @@ public class ServicesPresenter extends AbstractCubePresenter<PetshopApplication,
     }
 
     private void onAdjust() {
-        var percent = adjustPercent(this.scope.adjust.get());
+        var percent = adjustPercent(this.scope.adjust.get(), this.app.language());
         if (percent == null) {
             this.scope.notice.set(Messages.servicesAdjustInvalid());
             return;
@@ -309,15 +306,11 @@ public class ServicesPresenter extends AbstractCubePresenter<PetshopApplication,
     static final int MAX_CENTS = 10_000_000;
 
     /** The percentage typed, when it is one: {@value #MIN_ADJUST} to {@value #MAX_ADJUST}, not 0. */
-    static BigDecimal adjustPercent(String typed) {
-        try {
-            var percent = new BigDecimal(typed == null ? "" : typed.trim()
-                    .replace(',', '.'));
-            return percent.signum() != 0 && percent.compareTo(BigDecimal.valueOf(MIN_ADJUST)) >= 0 && percent
-                    .compareTo(BigDecimal.valueOf(MAX_ADJUST)) <= 0 ? percent : null;
-        } catch (NumberFormatException wrong) {
-            return null;
-        }
+    static BigDecimal adjustPercent(String typed, String language) {
+        var percent = TypedNumbers.of(typed == null ? null : typed.strip()
+                .replaceFirst("%$", ""), language);
+        return percent != null && percent.signum() != 0 && percent.compareTo(BigDecimal.valueOf(MIN_ADJUST)) >= 0
+                && percent.compareTo(BigDecimal.valueOf(MAX_ADJUST)) <= 0 ? percent : null;
     }
 
     private ServiceRow serviceOf(Long serviceId) {

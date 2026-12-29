@@ -1,5 +1,7 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.petrecord.tabs;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
@@ -14,6 +16,7 @@ import br.com.wdc.petshop.api.pet.PetStructs.PetRow;
 import br.com.wdc.petshop.api.pet.PetStructs.Weighing;
 import br.com.wdc.petshop.api.pet.PetUpdate;
 import br.com.wdc.petshop.i18n.Messages;
+import br.com.wdc.petshop.i18n.TypedNumbers;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.PetRecordPresenter;
@@ -145,21 +148,10 @@ public class PetWeightTabPresenter extends ChildPresenter<PetshopApplication, Pe
      * when it is no weight from 0 to 200 kg.
      */
     Integer gramsOf(String typed) {
-        var text = typed == null ? "" : typed.trim();
-        if (text.isEmpty()) {
-            return null;
-        }
-        var language = this.app.clientLocale()
-                .language();
-        var comma = language != null && !language.startsWith("en");
-        var normalized = comma ? text.replace(".", "")
-                .replace(',', '.') : text.replace(",", "");
-        try {
-            var kg = Double.parseDouble(normalized);
-            return kg > 0 && kg <= MAX_KG ? (int) Math.round(kg * 1000) : null;
-        } catch (NumberFormatException wrong) {
-            return null;
-        }
+        var kg = TypedNumbers.of(typed, this.app.language());
+        return kg != null && kg.signum() > 0 && kg.compareTo(BigDecimal.valueOf(MAX_KG)) <= 0 ? kg.movePointRight(3)
+                .setScale(0, RoundingMode.HALF_UP)
+                .intValueExact() : null;
     }
 
     private static LocalDate dayOf(String text) {

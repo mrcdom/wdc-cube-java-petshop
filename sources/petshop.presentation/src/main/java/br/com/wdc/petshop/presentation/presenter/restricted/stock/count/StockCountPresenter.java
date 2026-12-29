@@ -22,6 +22,7 @@ import br.com.wdc.petshop.api.stock.InventoryCreate.Inventory;
 import br.com.wdc.petshop.api.stock.StockQuery;
 import br.com.wdc.petshop.api.stock.StockStructs.StockRow;
 import br.com.wdc.petshop.i18n.Messages;
+import br.com.wdc.petshop.i18n.TypedNumbers;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.stock.StockKeys;
@@ -137,11 +138,11 @@ public class StockCountPresenter extends AbstractCubePresenter<PetshopApplicatio
                         .equals(productId))) {
             return;
         }
-        var text = typed == null ? "" : typed.trim();
-        if (text.isEmpty()) {
+        var count = TypedNumbers.whole(typed, 0, MAX_COUNT);
+        if (typed == null || typed.isBlank()) {
             this.counts.remove(productId);
-        } else if (text.matches("\\d{1,7}") && Integer.parseInt(text) <= MAX_COUNT) {
-            this.counts.put(productId, Integer.parseInt(text));
+        } else if (count != null) {
+            this.counts.put(productId, count);
         }
         showRows();
     }

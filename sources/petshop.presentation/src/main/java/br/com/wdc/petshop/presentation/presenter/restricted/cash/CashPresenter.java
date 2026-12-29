@@ -17,8 +17,8 @@ import br.com.wdc.petshop.api.cash.CashStructs;
 import br.com.wdc.petshop.api.cash.CashStructs.CashMovementKind;
 import br.com.wdc.petshop.api.cash.CashStructs.CashSummary;
 import br.com.wdc.petshop.i18n.Messages;
+import br.com.wdc.petshop.i18n.TypedNumbers;
 import br.com.wdc.petshop.presentation.ApiErrorMessages;
-import br.com.wdc.petshop.presentation.MoneyText;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedPresenter;
 import br.com.wdc.petshop.presentation.presenter.restricted.Section;
@@ -128,7 +128,7 @@ public class CashPresenter extends AbstractCubePresenter<PetshopApplication, Cas
         if (!canOpen()) {
             return;
         }
-        var opening = MoneyText.centsOf(s.openingText.get());
+        var opening = TypedNumbers.cents(s.openingText.get(), this.app.language());
         if (opening == null) {
             s.openError.set(Messages.cashOpeningRequired());
             return;
