@@ -1,10 +1,10 @@
-// The address: the CEP (which looks the city up), street, number, district and complement. Each field is the view's
-// while the user types, and goes to the presentation as it is typed; what the presentation writes (a CEP looked up, an
-// address shown) comes back into the field.
-import { Show, createEffect, createSignal, type Element } from "solid-js"
+// The address: the CEP (which looks the city up), street, number, district and complement. Each field shows the
+// scope's value and goes to the presentation as it is typed (framework ADR 0127); what the presentation writes (a CEP
+// cut to its digits, an address looked up) is what it shows.
+import { Show, type Element } from "solid-js"
 import bridge, { type ViewProps } from "@root/bridge"
 import { AddressFormEmitter, type AddressFormState } from "@root/generated/contract/component/address/AddressFormScope"
-import { createTyped, TextField } from "@root/components/ui"
+import { TextField } from "@root/components/ui"
 import { formatCep } from "@root/format"
 import { t, tm } from "@root/i18n"
 import Sel from "./component-sel"
@@ -14,23 +14,17 @@ export type AddressFormEvents = Pick<
   "cep" | "street" | "number" | "complement" | "district" | "onLookup"
 >
 
-
 export function AddressFormScreen(props: { scope: AddressFormState; send: AddressFormEvents }): Element {
   const s = props.scope
   const send = props.send
-  const [cep, inputCep] = createTyped(() => formatCep(s.cep), send.cep)
-  const [street, inputStreet] = createTyped(() => s.street, send.street)
-  const [number, inputNumber] = createTyped(() => s.number, send.number)
-  const [district, inputDistrict] = createTyped(() => s.district, send.district)
-  const [complement, inputComplement] = createTyped(() => s.complement, send.complement)
   const city = () => (s.city ? `${s.city}/${s.state ?? ""}` : "")
   return (
     <div class={Sel.formGrid}>
       <TextField
         class={Sel.formSpan3}
         label={t("components.address.cep")}
-        value={cep()}
-        onInput={inputCep}
+        value={formatCep(s.cep)}
+        onInput={send.cep}
         onEnter={() => send.onLookup()}
         readOnly={s.readOnly}
         error={s.cepError ? tm(s.cepError) : undefined}
@@ -44,34 +38,34 @@ export function AddressFormScreen(props: { scope: AddressFormState; send: Addres
       <TextField
         class={Sel.formSpan9}
         label={t("components.address.street")}
-        value={street()}
-        onInput={inputStreet}
+        value={s.street ?? ""}
+        onInput={send.street}
         readOnly={s.readOnly}
         error={s.streetError ? tm(s.streetError) : undefined}
       />
       <TextField
         class={Sel.formSpan3}
         label={t("components.address.number")}
-        value={number()}
-        onInput={inputNumber}
+        value={s.number ?? ""}
+        onInput={send.number}
         readOnly={s.readOnly}
         error={s.numberError ? tm(s.numberError) : undefined}
       />
       <TextField
         class={Sel.formSpan6}
         label={t("components.address.district")}
-        value={district()}
-        onInput={inputDistrict}
+        value={s.district ?? ""}
+        onInput={send.district}
         readOnly={s.readOnly}
       />
       <TextField
         class={Sel.formSpan6}
         label={t("components.address.complement", {
-          length: String(complement().length),
+          length: String((s.complement ?? "").length),
           max: String(s.complementMax ?? 80),
         })}
-        value={complement()}
-        onInput={inputComplement}
+        value={s.complement ?? ""}
+        onInput={send.complement}
         readOnly={s.readOnly}
         placeholder={t("components.address.complementHint")}
       />

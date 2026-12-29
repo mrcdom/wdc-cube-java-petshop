@@ -53,31 +53,31 @@ export class ProductDetailEmitter {
 
   readonly name = (name: string): void => {
     const { vsid } = this.view
-    bridge.setFormField(vsid, "p.name", name)
+    bridge.setField(vsid, "name", name)
     bridge.submitSilent(vsid, 1)
   }
 
   readonly ean = (ean: string): void => {
     const { vsid } = this.view
-    bridge.setFormField(vsid, "p.ean", ean)
+    bridge.setField(vsid, "ean", ean)
     bridge.submitSilent(vsid, 2)
   }
 
   readonly price = (price: string): void => {
     const { vsid } = this.view
-    bridge.setFormField(vsid, "p.price", price)
+    bridge.setField(vsid, "price", price)
     bridge.submitSilent(vsid, 3)
   }
 
   readonly cost = (cost: string): void => {
     const { vsid } = this.view
-    bridge.setFormField(vsid, "p.cost", cost)
+    bridge.setField(vsid, "cost", cost)
     bridge.submitSilent(vsid, 4)
   }
 
   readonly tags = (tags: string): void => {
     const { vsid } = this.view
-    bridge.setFormField(vsid, "p.tags", tags)
+    bridge.setField(vsid, "tags", tags)
     bridge.submitSilent(vsid, 5)
   }
 

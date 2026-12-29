@@ -55,7 +55,7 @@ public class ScheduleVisitScope extends Scope {
     /** The notes saved, and the draft as typed. */
     public final Prop<String> notes = prop("");
 
-    public final FieldProp<String> notesDraft = field(FormParam.asString("p.text"), "");
+    public final FieldProp<String> notesDraft = field(FormParam.asString("notesDraft"), "");
 
     public final Prop<List<TimelineItem>> timeline = prop(List.of());
 

@@ -1,6 +1,6 @@
 // A purchase order, in a dialog over the supplier's record: the items (the picker offers the supplier's products), the
 // quantities while it is a draft, the total, and the steps forward (save, send, receive).
-import { Show, createEffect, createSignal, type Element } from "solid-js"
+import { Show, type Element } from "solid-js"
 import bridge, { type ViewProps } from "@root/bridge"
 import {
   SupplierOrderEmitter,
@@ -22,14 +22,6 @@ export type SupplierOrderEvents = Pick<
 export function SupplierOrderScreen(props: { scope: SupplierOrderState; send: SupplierOrderEvents; draw: Draw }): Element {
   const s = props.scope
   const send = props.send
-  // the quantity is the view's while the user types it; what the presentation keeps comes back into it
-  const [quantity, setQuantity] = createSignal(s.quantity ?? "")
-  createEffect(
-    () => s.quantity ?? "",
-    (value) => {
-      setQuantity(value)
-    },
-  )
   const isNew = () => s.order === undefined || s.order === null
   const items = () => s.items ?? []
   const units = () => items().reduce((sum, item) => sum + (item.quantity ?? 0), 0)
@@ -94,11 +86,8 @@ export function SupplierOrderScreen(props: { scope: SupplierOrderState; send: Su
             <TextField
               class={Sel.orderAddQty}
               label={t("suppliers.order.quantity")}
-              value={quantity()}
-              onInput={(value) => {
-                setQuantity(value)
-                send.quantity(value)
-              }}
+              value={s.quantity ?? ""}
+              onInput={send.quantity}
               onEnter={() => s.canAdd && send.onAddItem()}
             />
             <Button variant="secondary" disabled={!s.canAdd} onClick={() => send.onAddItem()}>

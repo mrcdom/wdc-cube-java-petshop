@@ -15,7 +15,7 @@ import { type CashClosingEvents, CashClosingScreen } from "@root/views/restricte
 import { differenceLabel } from "@root/views/restricted/cash/labels"
 import { formatMoney } from "@root/format"
 import { t } from "@root/i18n"
-import { button, childViews, click, draw, field, recorder, type } from "./support"
+import { button, childViews, click, draw, field, recorder, scoped, type } from "./support"
 import GlobalSel from "@root/global-sel"
 import CashSel from "@root/views/restricted/cash/cash-sel"
 import PosSel from "@root/views/restricted/pos/pos-sel"
@@ -114,8 +114,8 @@ describe("the payment", () => {
   }
 
   test("words the change as the cash is typed, and sends it", () => {
-    const { send, sent } = recorder<PosPaymentEvents>()
-    draw(() => <PosPaymentScreen scope={PAYMENT} send={send} />)
+    const { scope, send, sent } = scoped<PosPaymentState, PosPaymentEvents>(PAYMENT)
+    draw(() => <PosPaymentScreen scope={scope} send={send} />)
     const dialog = document.querySelector("[role=dialog]") as HTMLElement
     expect(dialog.textContent).toContain(t("pos.payment.informReceived"))
     type(field(dialog, t("pos.payment.received")), "50,00")

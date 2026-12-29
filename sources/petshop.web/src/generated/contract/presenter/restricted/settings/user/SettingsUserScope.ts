@@ -57,13 +57,13 @@ export class SettingsUserEmitter {
     bridge.submit(vsid, 8)
   }
 
-  readonly name = (text: string): void => {
+  readonly name = (name: string): void => {
     const { vsid } = this.view
-    bridge.setFormField(vsid, "p.text", text)
+    bridge.setField(vsid, "name", name)
   }
 
-  readonly login = (text: string): void => {
+  readonly login = (login: string): void => {
     const { vsid } = this.view
-    bridge.setFormField(vsid, "p.text", text)
+    bridge.setField(vsid, "login", login)
   }
 }

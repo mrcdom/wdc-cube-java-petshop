@@ -1,14 +1,14 @@
 // The customer form, in the registration's dialog and on the record's Data tab: identification, the address (a
-// component), the unit, who referred them (a component) and the offers. Each field is the view's while the user
-// types and goes to the presentation as it is typed; what the presentation writes back (cleaned, shown again) comes
-// into the field.
-import { Show, createEffect, createSignal, type Element } from "solid-js"
+// component), the unit, who referred them (a component) and the offers. Each field shows the scope's value and
+// goes to the presentation as it is typed (framework ADR 0127); what the presentation writes back (cleaned, shown
+// again) is what it shows.
+import { Show, type Element } from "solid-js"
 import bridge, { type ViewProps } from "@root/bridge"
 import {
   CustomerFormEmitter,
   type CustomerFormState,
 } from "@root/generated/contract/presenter/restricted/customers/form/CustomerFormScope"
-import { Button, Checkbox, createTyped, Fieldset, Select, TextField } from "@root/components/ui"
+import { Button, Checkbox, Fieldset, Select, TextField } from "@root/components/ui"
 import { formatCpf, formatPhone } from "@root/format"
 import { t, tm } from "@root/i18n"
 import { type Draw, drawView } from "../../draw"
@@ -27,15 +27,9 @@ export type CustomerFormEvents = Pick<
   | "onCancel"
 >
 
-
 export function CustomerFormScreen(props: { scope: CustomerFormState; send: CustomerFormEvents; draw: Draw }): Element {
   const s = props.scope
   const send = props.send
-  const [name, inputName] = createTyped(() => s.name ?? "", send.name)
-  const [cpf, inputCpf] = createTyped(() => formatCpf(s.cpf), send.cpf)
-  const [email, inputEmail] = createTyped(() => s.email ?? "", send.email)
-  const [phone, inputPhone] = createTyped(() => formatPhone(s.phone), send.phone)
-  const [phone2, inputPhone2] = createTyped(() => formatPhone(s.phone2), send.phone2)
   const units = () => (s.units ?? []).map((unit) => ({ value: String(unit.id), label: `${unit.name} (${unit.state})` }))
   const error = (message: CustomerFormState["nameError"]) => (message ? tm(message) : undefined)
   return (
@@ -51,16 +45,16 @@ export function CustomerFormScreen(props: { scope: CustomerFormState; send: Cust
           <TextField
             class={Sel.formSpan6}
             label={t("customers.form.fullName")}
-            value={name()}
-            onInput={inputName}
+            value={s.name ?? ""}
+            onInput={send.name}
             readOnly={s.readOnly}
             error={error(s.nameError)}
           />
           <TextField
             class={Sel.formSpan3}
             label={t("customers.form.cpf")}
-            value={cpf()}
-            onInput={inputCpf}
+            value={formatCpf(s.cpf)}
+            onInput={send.cpf}
             readOnly={s.readOnly}
             error={error(s.cpfError)}
           />
@@ -68,8 +62,8 @@ export function CustomerFormScreen(props: { scope: CustomerFormState; send: Cust
             class={Sel.formSpan3}
             label={t("customers.form.email")}
             type="email"
-            value={email()}
-            onInput={inputEmail}
+            value={s.email ?? ""}
+            onInput={send.email}
             readOnly={s.readOnly}
             error={error(s.emailError)}
           />
@@ -77,8 +71,8 @@ export function CustomerFormScreen(props: { scope: CustomerFormState; send: Cust
             class={Sel.formSpan3}
             label={t("customers.form.phone")}
             type="tel"
-            value={phone()}
-            onInput={inputPhone}
+            value={formatPhone(s.phone)}
+            onInput={send.phone}
             readOnly={s.readOnly}
             error={error(s.phoneError)}
           />
@@ -86,8 +80,8 @@ export function CustomerFormScreen(props: { scope: CustomerFormState; send: Cust
             class={Sel.formSpan3}
             label={t("customers.form.phone2")}
             type="tel"
-            value={phone2()}
-            onInput={inputPhone2}
+            value={formatPhone(s.phone2)}
+            onInput={send.phone2}
             readOnly={s.readOnly}
             error={error(s.phone2Error)}
           />

@@ -2,7 +2,7 @@
 import { type Element } from "solid-js"
 import bridge, { type ViewProps } from "@root/bridge"
 import { UnitSectionEmitter, type UnitSectionState } from "@root/generated/contract/presenter/restricted/settings/UnitSectionScope"
-import { Button, Card, createTyped, TextField } from "@root/components/ui"
+import { Button, Card, TextField } from "@root/components/ui"
 import { t } from "@root/i18n"
 import { SectionFrame } from "./SectionFrame"
 import Sel from "./settings-sel"
@@ -12,8 +12,6 @@ export type UnitSectionEvents = Pick<UnitSectionEmitter, "onRetry" | "name" | "g
 export function UnitSectionScreen(props: { scope: UnitSectionState; send: UnitSectionEvents }): Element {
   const s = props.scope
   const send = props.send
-  const [name, inputName] = createTyped(() => s.name ?? "", send.name)
-  const [goal, inputGoal] = createTyped(() => s.goal ?? "", send.goal)
   return (
     <SectionFrame scope={s} onRetry={() => send.onRetry()}>
       <Card>
@@ -28,16 +26,16 @@ export function UnitSectionScreen(props: { scope: UnitSectionState; send: UnitSe
             <TextField
               class={Sel.formSpan6}
               label={t("settings.unit.name")}
-              value={name()}
-              onInput={inputName}
+              value={s.name ?? ""}
+              onInput={send.name}
             />
             <TextField class={Sel.formSpan4} label={t("settings.unit.city")} value={s.city ?? ""} readOnly />
             <TextField class={Sel.formSpan2} label={t("settings.unit.state")} value={s.state ?? ""} readOnly />
             <TextField
               class={Sel.formSpan4}
               label={t("settings.unit.goal")}
-              value={goal()}
-              onInput={inputGoal}
+              value={s.goal ?? ""}
+              onInput={send.goal}
             />
           </div>
           <div class={Sel.formActions}>

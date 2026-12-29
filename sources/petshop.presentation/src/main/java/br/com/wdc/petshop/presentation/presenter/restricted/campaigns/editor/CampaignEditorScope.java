@@ -33,9 +33,9 @@ public class CampaignEditorScope extends Scope {
     public final Prop<Boolean> loading = prop(false);
 
     /** The title and the e-mail, as typed. */
-    public final FieldProp<String> subject = field(FormParam.asString("p.text"), "");
+    public final FieldProp<String> subject = field(FormParam.asString("subject"), "");
 
-    public final FieldProp<String> html = field(FormParam.asString("p.html"), "");
+    public final FieldProp<String> html = field(FormParam.asString("html"), "");
 
     /** DRAFT, SCHEDULED or SENT: a sent one is read only. */
     public final Prop<CampaignStatus> status = prop(CampaignStatus.DRAFT);

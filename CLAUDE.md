@@ -74,7 +74,10 @@ only what is the pet shop's own.
   only to the next event (a save), `liveField(code, param, initial)` when the presenter follows the typing, with its
   reaction `scope.xxx.onInput(this::onXxx)` (`EventBindingTest`). The value is the field's before the reaction runs:
   the reaction writes back only a normalized value (it goes out only when it differs) and marks the form changed. A
-  view writes with the emitter's `send.xxx(value)`; a test with `scope.xxx.input(value)`. A secret is never a field
+  field goes in the form data under its own name (`FormParam.asString("street")`, framework ADR 0127), and its writer
+  keeps the view's state too: a view binds it directly, `value={s.street ?? ""} onInput={send.street}`, with no state
+  of its own. A view test that types into a field takes its scope from `scoped(...)` (`test/support.tsx`), which writes
+  a field back as the bridge does; a presenter test writes with `scope.xxx.input(value)`. A secret is never a field
   nor a prop: it goes ciphered as the value of the event that uses it (`FormParam.ciphered`). An event of several
   values (a row's) stays an event.
 - **The species are data** (D62): the rows of `EN_SPECIES`, with their translated names, the one source. The

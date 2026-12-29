@@ -50,17 +50,17 @@ public class ProductDetailScope extends Scope {
 
     public final Prop<StockStatus> stockStatus = prop(StockStatus.OK);
 
-    public final FieldProp<String> name = liveField(1, FormParam.asString("p.name"), "");
+    public final FieldProp<String> name = liveField(1, FormParam.asString("name"), "");
 
-    public final FieldProp<String> ean = liveField(2, FormParam.asString("p.ean"), "");
+    public final FieldProp<String> ean = liveField(2, FormParam.asString("ean"), "");
 
     /** The price and the cost, in reais, as typed. */
-    public final FieldProp<String> price = liveField(3, FormParam.asString("p.price"), "");
+    public final FieldProp<String> price = liveField(3, FormParam.asString("price"), "");
 
-    public final FieldProp<String> cost = liveField(4, FormParam.asString("p.cost"), "");
+    public final FieldProp<String> cost = liveField(4, FormParam.asString("cost"), "");
 
     /** The tags, comma-separated, as typed. */
-    public final FieldProp<String> tags = liveField(5, FormParam.asString("p.tags"), "");
+    public final FieldProp<String> tags = liveField(5, FormParam.asString("tags"), "");
 
     public final Prop<Boolean> active = prop(true);
 

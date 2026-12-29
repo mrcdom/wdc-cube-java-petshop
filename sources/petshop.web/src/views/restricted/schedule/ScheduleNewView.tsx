@@ -1,6 +1,6 @@
 // A new booking, in a dialog: the wizard customer (the picker), pet, services, a free time, and the confirmation, the
 // steps not reached locked. What is typed is the view's (the "from" filter and the notes go as typed).
-import { For, Show, createSignal, type Element } from "solid-js"
+import { For, Show, type Element } from "solid-js"
 import bridge, { type ViewProps } from "@root/bridge"
 import {
   ScheduleNewEmitter,
@@ -82,9 +82,7 @@ export function ScheduleNewScreen(props: { scope: ScheduleNewState; send: Schedu
   const send = props.send
   const step = () => s.step ?? 1
   const reachable = () => s.reachable ?? 1
-  const [fromTime, setFromTime] = createSignal(s.fromTime ?? "")
-  const [notes, setNotes] = createSignal(s.notes ?? "")
-  const tooLong = () => notes().length > NOTES_MAX
+  const tooLong = () => (s.notes ?? "").length > NOTES_MAX
   return (
     <DialogFrame title={t("schedule.new.title")} size="lg" onClose={() => send.onClose()}>
       <div class={Sel.wizard}>
@@ -190,11 +188,8 @@ export function ScheduleNewScreen(props: { scope: ScheduleNewState; send: Schedu
                 class={Sel.slotFrom}
                 label={t("schedule.new.from")}
                 placeholder={t("schedule.new.fromPlaceholder")}
-                value={fromTime()}
-                onInput={(value) => {
-                  setFromTime(value)
-                  send.fromTime(value)
-                }}
+                value={s.fromTime ?? ""}
+                onInput={send.fromTime}
               />
             </div>
             <span class={Sel.textSecondary}>{s.date ? longDateLabel(s.date) : ""}</span>
@@ -243,12 +238,9 @@ export function ScheduleNewScreen(props: { scope: ScheduleNewState; send: Schedu
             <TextField
               label={t("schedule.new.notes")}
               multiline
-              value={notes()}
-              onInput={(value) => {
-                setNotes(value)
-                send.notes(value)
-              }}
-              description={`${notes().length}/${NOTES_MAX}`}
+              value={s.notes ?? ""}
+              onInput={send.notes}
+              description={`${(s.notes ?? "").length}/${NOTES_MAX}`}
               error={tooLong() ? t("schedule.new.tooLong") : undefined}
             />
           </Show>

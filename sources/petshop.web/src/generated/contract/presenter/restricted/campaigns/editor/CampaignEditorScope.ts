@@ -108,13 +108,13 @@ export class CampaignEditorEmitter {
     bridge.submit(vsid, 14)
   }
 
-  readonly subject = (text: string): void => {
+  readonly subject = (subject: string): void => {
     const { vsid } = this.view
-    bridge.setFormField(vsid, "p.text", text)
+    bridge.setField(vsid, "subject", subject)
   }
 
   readonly html = (html: string): void => {
     const { vsid } = this.view
-    bridge.setFormField(vsid, "p.html", html)
+    bridge.setField(vsid, "html", html)
   }
 }

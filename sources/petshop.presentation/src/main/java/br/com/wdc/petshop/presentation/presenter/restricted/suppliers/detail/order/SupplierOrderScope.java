@@ -39,7 +39,7 @@ public class SupplierOrderScope extends Scope {
     public final Prop<List<ItemLine>> items = prop(List.of());
 
     /** The quantity of the item to add, as typed. */
-    public final FieldProp<String> quantity = liveField(1, FormParam.asString("p.toAdd"), "1");
+    public final FieldProp<String> quantity = liveField(1, FormParam.asString("quantity"), "1");
 
     /** The product chosen to add; {@code null}: none. */
     public final Prop<Long> pickedId = prop();

@@ -18,10 +18,10 @@ public class CashWithdrawalScope extends Scope {
     public final Prop<CashMovementKind> kind = prop(CashMovementKind.WITHDRAWAL);
 
     /** The amount, as typed. */
-    public final FieldProp<String> amount = liveField(2, FormParam.asString("p.amount"), "");
+    public final FieldProp<String> amount = liveField(2, FormParam.asString("amount"), "");
 
     /** The note, as typed, up to 200 letters. */
-    public final FieldProp<String> note = liveField(3, FormParam.asString("p.note"), "");
+    public final FieldProp<String> note = liveField(3, FormParam.asString("note"), "");
 
     /** The cash the drawer holds now (a withdrawal's ceiling), in cents; {@code null}: no register open today. */
     public final Prop<Integer> drawer = prop();

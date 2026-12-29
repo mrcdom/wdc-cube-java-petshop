@@ -44,7 +44,7 @@ public class StockMovementScope extends Scope {
     public final Prop<StockMovementKind> kind = prop(StockMovementKind.IN);
 
     /** The quantity (an adjustment's difference), as typed. */
-    public final FieldProp<String> quantity = liveField(2, FormParam.asString("p.quantity"), "");
+    public final FieldProp<String> quantity = liveField(2, FormParam.asString("quantity"), "");
 
     /** What the stock becomes; {@code null}: no quantity yet. */
     public final Prop<Integer> after = prop();

@@ -30,31 +30,31 @@ export class AddressFormEmitter {
 
   readonly cep = (cep: string): void => {
     const { vsid } = this.view
-    bridge.setFormField(vsid, "p.cep", cep)
+    bridge.setField(vsid, "cep", cep)
     bridge.submitSilent(vsid, 1)
   }
 
   readonly street = (street: string): void => {
     const { vsid } = this.view
-    bridge.setFormField(vsid, "p.street", street)
+    bridge.setField(vsid, "street", street)
     bridge.submitSilent(vsid, 2)
   }
 
   readonly number = (number: string): void => {
     const { vsid } = this.view
-    bridge.setFormField(vsid, "p.number", number)
+    bridge.setField(vsid, "number", number)
     bridge.submitSilent(vsid, 3)
   }
 
   readonly complement = (complement: string): void => {
     const { vsid } = this.view
-    bridge.setFormField(vsid, "p.complement", complement)
+    bridge.setField(vsid, "complement", complement)
     bridge.submitSilent(vsid, 4)
   }
 
   readonly district = (district: string): void => {
     const { vsid } = this.view
-    bridge.setFormField(vsid, "p.district", district)
+    bridge.setField(vsid, "district", district)
     bridge.submitSilent(vsid, 5)
   }
 

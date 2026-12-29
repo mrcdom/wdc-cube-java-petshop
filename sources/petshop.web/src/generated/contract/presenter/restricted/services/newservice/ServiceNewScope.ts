@@ -32,7 +32,7 @@ export class ServiceNewEmitter {
 
   readonly name = (name: string): void => {
     const { vsid } = this.view
-    bridge.setFormField(vsid, "p.name", name)
+    bridge.setField(vsid, "name", name)
     bridge.submitSilent(vsid, 1)
   }
 
@@ -44,7 +44,7 @@ export class ServiceNewEmitter {
 
   readonly minutes = (minutes: string): void => {
     const { vsid } = this.view
-    bridge.setFormField(vsid, "p.minutes", minutes)
+    bridge.setField(vsid, "minutes", minutes)
     bridge.submitSilent(vsid, 3)
   }
 

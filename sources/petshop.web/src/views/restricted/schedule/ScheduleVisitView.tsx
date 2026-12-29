@@ -1,6 +1,6 @@
 // A visit, in a dialog over the schedule: the pet, the time, the services and the price, the statuses it goes to next,
 // its timeline (the most recent first) and its notes.
-import { For, Show, createEffect, createSignal, type Element } from "solid-js"
+import { For, Show, type Element } from "solid-js"
 import bridge, { type ViewProps } from "@root/bridge"
 import {
   ScheduleVisitEmitter,
@@ -31,16 +31,8 @@ export function whenLabelOf(start: string | undefined, end: string | undefined):
 export function ScheduleVisitScreen(props: { scope: ScheduleVisitState; send: ScheduleVisitEvents }): Element {
   const s = props.scope
   const send = props.send
-  // the draft is the view's while typed; a visit saved or read again brings the presentation's
-  const [notes, setNotes] = createSignal(s.notesDraft ?? "")
-  createEffect(
-    () => s.notesDraft ?? "",
-    (draft) => {
-      setNotes(draft)
-    },
-  )
-  const changed = () => notes().trim() !== (s.notes ?? "").trim()
-  const tooLong = () => notes().length > NOTES_MAX
+  const changed = () => (s.notesDraft ?? "").trim() !== (s.notes ?? "").trim()
+  const tooLong = () => (s.notesDraft ?? "").length > NOTES_MAX
   return (
     <DialogFrame title={t("schedule.visit.titleId", { id: String(s.visit ?? "") })} size="md" onClose={() => send.onClose()}>
       <div class={[Sel.flexCol, Sel.gap12]}>
@@ -110,12 +102,9 @@ export function ScheduleVisitScreen(props: { scope: ScheduleVisitState; send: Sc
             label={t("schedule.visit.notes")}
             multiline
             readOnly={!s.canEdit}
-            value={notes()}
-            onInput={(value) => {
-              setNotes(value)
-              send.notesDraft(value)
-            }}
-            description={`${notes().length}/${NOTES_MAX}`}
+            value={s.notesDraft ?? ""}
+            onInput={send.notesDraft}
+            description={`${(s.notesDraft ?? "").length}/${NOTES_MAX}`}
             error={tooLong() ? t("schedule.new.tooLong") : undefined}
           />
           <div class={Sel.formActions}>

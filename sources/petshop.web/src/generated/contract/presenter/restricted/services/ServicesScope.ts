@@ -71,6 +71,6 @@ export class ServicesEmitter {
 
   readonly adjust = (adjust: string): void => {
     const { vsid } = this.view
-    bridge.setFormField(vsid, "p.adjust", adjust)
+    bridge.setField(vsid, "adjust", adjust)
   }
 }

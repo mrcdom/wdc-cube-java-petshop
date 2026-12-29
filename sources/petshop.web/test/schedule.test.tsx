@@ -14,7 +14,7 @@ import { type ScheduleVisitEvents, ScheduleVisitScreen, whenLabelOf } from "@roo
 import { addDays, statusLabel, weekDays } from "@root/views/restricted/schedule/labels"
 import { formatMoney } from "@root/format"
 import { t } from "@root/i18n"
-import { button, childViews, click, draw, field, recorder, type } from "./support"
+import { button, childViews, click, draw, field, recorder, scoped, type } from "./support"
 import ScheduleSel from "@root/views/restricted/schedule/schedule-sel"
 import GlobalSel from "@root/global-sel"
 import { ScheduleSpan } from "@root/generated/contract/presenter/restricted/schedule/ScheduleSpan"
@@ -229,8 +229,8 @@ const VISIT: ScheduleVisitState = {
 describe("the visit's dialog", () => {
   test("shows the visit, moves its status and saves its notes", () => {
     expect(whenLabelOf("2027-01-11T09:00", "2027-01-11T10:30")).toContain("09:00 – 10:30")
-    const { send, sent } = recorder<ScheduleVisitEvents>()
-    draw(() => <ScheduleVisitScreen scope={VISIT} send={send} />)
+    const { scope, send, sent } = scoped<ScheduleVisitState, ScheduleVisitEvents>(VISIT)
+    draw(() => <ScheduleVisitScreen scope={scope} send={send} />)
     const host = document.querySelector("[role=dialog]") as HTMLElement
     expect(host.querySelector(`.${ScheduleSel.timeline}`)?.textContent).toContain("Bruno Carvalho")
     expect(button(host, t("schedule.visit.saveNotes")).disabled).toBe(true)

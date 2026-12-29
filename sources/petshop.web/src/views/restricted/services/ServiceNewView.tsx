@@ -16,9 +16,6 @@ const SIZES = Object.values(AnimalSize)
 export function ServiceNewScreen(props: { scope: ServiceNewState; send: ServiceNewEvents }): Element {
   const s = props.scope
   const send = props.send
-  // what the user types is the view's; the presentation's checks come back as errors
-  const [name, setName] = createSignal(s.name ?? "")
-  const [minutes, setMinutes] = createSignal(s.minutes ?? "60")
   const [prices, setPrices] = createSignal<string[]>([...(s.prices ?? ["", "", "", ""])])
   const sizes = () => s.sizes ?? SIZES
   return (
@@ -33,11 +30,8 @@ export function ServiceNewScreen(props: { scope: ServiceNewState; send: ServiceN
           <TextField
             class={Sel.formSpan12}
             label={t("services.form.name")}
-            value={name()}
-            onInput={(value) => {
-              setName(value)
-              send.name(value)
-            }}
+            value={s.name ?? ""}
+            onInput={send.name}
             error={s.nameError ? tm(s.nameError) : undefined}
             autofocus
           />
@@ -55,11 +49,8 @@ export function ServiceNewScreen(props: { scope: ServiceNewState; send: ServiceN
           <TextField
             class={Sel.formSpan4}
             label={t("services.form.minutes")}
-            value={minutes()}
-            onInput={(value) => {
-              setMinutes(value)
-              send.minutes(value)
-            }}
+            value={s.minutes ?? "60"}
+            onInput={send.minutes}
             error={s.minutesError ? tm(s.minutesError) : undefined}
           />
           <For each={sizes()}>

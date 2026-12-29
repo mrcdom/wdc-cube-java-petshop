@@ -52,8 +52,8 @@ export class PetNotesTabEmitter {
     bridge.submit(vsid, 6)
   }
 
-  readonly draft = (html: string): void => {
+  readonly draft = (draft: string): void => {
     const { vsid } = this.view
-    bridge.setFormField(vsid, "p.html", html)
+    bridge.setField(vsid, "draft", draft)
   }
 }

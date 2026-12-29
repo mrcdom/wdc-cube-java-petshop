@@ -44,55 +44,55 @@ export class PetDataTabEmitter {
 
   readonly name = (name: string): void => {
     const { vsid } = this.view
-    bridge.setFormField(vsid, "p.name", name)
+    bridge.setField(vsid, "name", name)
     bridge.submitSilent(vsid, 1)
   }
 
   readonly speciesId = (speciesId: string): void => {
     const { vsid } = this.view
-    bridge.setFormField(vsid, "p.speciesId", speciesId)
+    bridge.setField(vsid, "speciesId", speciesId)
     bridge.submitSilent(vsid, 2)
   }
 
   readonly breedId = (breedId: number): void => {
     const { vsid } = this.view
-    bridge.setFormField(vsid, "p.breedId", breedId)
+    bridge.setField(vsid, "breedId", breedId)
     bridge.submitSilent(vsid, 3)
   }
 
   readonly size = (size: AnimalSize | null): void => {
     const { vsid } = this.view
-    bridge.setFormField(vsid, "p.size", size)
+    bridge.setField(vsid, "size", size)
     bridge.submitSilent(vsid, 4)
   }
 
   readonly sex = (sex: Sex | null): void => {
     const { vsid } = this.view
-    bridge.setFormField(vsid, "p.sex", sex)
+    bridge.setField(vsid, "sex", sex)
     bridge.submitSilent(vsid, 5)
   }
 
   readonly coat = (coat: string): void => {
     const { vsid } = this.view
-    bridge.setFormField(vsid, "p.coat", coat)
+    bridge.setField(vsid, "coat", coat)
     bridge.submitSilent(vsid, 6)
   }
 
   readonly birth = (birth: string): void => {
     const { vsid } = this.view
-    bridge.setFormField(vsid, "p.birth", birth)
+    bridge.setField(vsid, "birth", birth)
     bridge.submitSilent(vsid, 7)
   }
 
   readonly neutered = (neutered: boolean): void => {
     const { vsid } = this.view
-    bridge.setFormField(vsid, "p.neutered", neutered)
+    bridge.setField(vsid, "neutered", neutered)
     bridge.submitSilent(vsid, 8)
   }
 
   readonly allergies = (allergies: string): void => {
     const { vsid } = this.view
-    bridge.setFormField(vsid, "p.allergies", allergies)
+    bridge.setField(vsid, "allergies", allergies)
     bridge.submitSilent(vsid, 9)
   }
 

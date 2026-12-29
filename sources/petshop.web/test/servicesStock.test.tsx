@@ -13,7 +13,7 @@ import { type StockMovementEvents, StockMovementScreen } from "@root/views/restr
 import { type StockCountEvents, StockCountScreen } from "@root/views/restricted/stock/StockCountView"
 import { formatMoney } from "@root/format"
 import { t } from "@root/i18n"
-import { button, childViews, click, draw, field, recorder, type } from "./support"
+import { button, childViews, click, draw, field, recorder, scoped, type } from "./support"
 import GlobalSel from "@root/global-sel"
 import StockSel from "@root/views/restricted/stock/stock-sel"
 import { StockGrouping } from "@root/generated/contract/presenter/restricted/stock/StockGrouping"
@@ -69,8 +69,8 @@ describe("the services' price table", () => {
   })
 
   test("adjusts the tab on show, and the new service opens a dialog", () => {
-    const { send, sent } = recorder<ServicesEvents>()
-    const host = draw(() => <ServicesScreen scope={{ ...TABLE, pendingCount: 0, pendingServices: 0 }} send={send} />)
+    const { scope, send, sent } = scoped<ServicesState, ServicesEvents>({ ...TABLE, pendingCount: 0, pendingServices: 0 })
+    const host = draw(() => <ServicesScreen scope={scope} send={send} />)
     expect(button(host, t("services.save")).disabled).toBe(true)
     type(field(host, t("services.adjust")), "200")
     expect(button(host, t("services.adjustApply")).disabled).toBe(true)

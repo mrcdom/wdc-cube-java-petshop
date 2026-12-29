@@ -1,6 +1,6 @@
 // The payment of the cart, in a dialog: the method, the installments on credit, the cash received and its change;
 // while the issuer authorizes, its wait and how far it got.
-import { Show, createEffect, createSignal, type Element } from "solid-js"
+import { Show, type Element } from "solid-js"
 import bridge, { type ViewProps } from "@root/bridge"
 import {
   PosPaymentEmitter,
@@ -25,17 +25,9 @@ export function authStatus(progress: number): string {
 export function PosPaymentScreen(props: { scope: PosPaymentState; send: PosPaymentEvents }): Element {
   const s = props.scope
   const send = props.send
-  // the cash received is the view's while the user types it; what the presentation keeps comes back into it
-  const [received, setReceived] = createSignal(s.received ?? "")
-  createEffect(
-    () => s.received ?? "",
-    (value) => {
-      setReceived(value)
-    },
-  )
   const total = () => s.total ?? 0
   const change = () => {
-    const cents = centsOf(received())
+    const cents = centsOf((s.received ?? ""))
     if (cents === undefined) return ""
     return cents < total()
       ? t("pos.payment.missing", { amount: formatMoney(total() - cents) })
@@ -107,11 +99,8 @@ export function PosPaymentScreen(props: { scope: PosPaymentState; send: PosPayme
           <Show when={s.method === "CASH"}>
             <TextField
               label={t("pos.payment.received")}
-              value={received()}
-              onInput={(value) => {
-                setReceived(value)
-                send.received(value)
-              }}
+              value={s.received ?? ""}
+              onInput={send.received}
               placeholder={t("pos.payment.receivedPlaceholder")}
               description={change()}
               autofocus

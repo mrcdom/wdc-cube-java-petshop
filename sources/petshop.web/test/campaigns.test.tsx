@@ -1,9 +1,10 @@
 import { describe, expect, test } from "vitest"
 import { type CampaignsEvents, CampaignsScreen } from "@root/views/restricted/campaigns/CampaignsView"
 import { type CampaignEditorEvents, CampaignEditorScreen, previewHtml } from "@root/views/restricted/campaigns/CampaignEditorView"
+import type { CampaignEditorState } from "@root/generated/contract/presenter/restricted/campaigns/editor/CampaignEditorScope"
 import { describeAudience, statusLabel } from "@root/views/restricted/campaigns/labels"
 import { t } from "@root/i18n"
-import { button, click, draw, field, recorder, type } from "./support"
+import { button, click, draw, field, recorder, scoped, type } from "./support"
 import CampaignsSel from "@root/views/restricted/campaigns/campaigns-sel"
 import { CampaignEditorTab } from "@root/generated/contract/presenter/restricted/campaigns/editor/CampaignEditorTab"
 
@@ -60,9 +61,9 @@ describe("the campaign's editor", () => {
   })
 
   test("a campaign just saved is titled by what was typed", () => {
-    const { send } = recorder<CampaignEditorEvents>()
-    // the typing is silent: the scope's title may still be the one before it
-    draw(() => <CampaignEditorScreen scope={{ campaignId: 9, tab: CampaignEditorTab.CONTENT, status: "DRAFT", subject: "" }} send={send} />)
+    // the field's writer keeps what is typed in the state, so the title follows it
+    const { scope, send } = scoped<CampaignEditorState, CampaignEditorEvents>({ campaignId: 9, tab: CampaignEditorTab.CONTENT, status: "DRAFT", subject: "" })
+    draw(() => <CampaignEditorScreen scope={scope} send={send} />)
     const dialog = document.querySelector("[role=dialog]") as HTMLElement
     type(field(dialog, t("campaigns.editor.subject")), "Tosa de inverno")
     expect(dialog.querySelector("h2")?.textContent).toBe(t("campaigns.editor.titleOf", { title: "Tosa de inverno" }))

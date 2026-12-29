@@ -70,8 +70,8 @@ export class CashEmitter {
     bridge.submit(vsid, 7)
   }
 
-  readonly openingText = (opening: string): void => {
+  readonly openingText = (openingText: string): void => {
     const { vsid } = this.view
-    bridge.setFormField(vsid, "p.opening", opening)
+    bridge.setField(vsid, "openingText", openingText)
   }
 }

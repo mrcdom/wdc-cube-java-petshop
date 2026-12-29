@@ -1,6 +1,6 @@
 // A movement of a product's stock, in a dialog: the product (picked here when none came), the kind, the quantity
 // and what the stock becomes, and the product's last movements at the unit.
-import { For, Show, createEffect, createSignal, type Element } from "solid-js"
+import { For, Show, type Element } from "solid-js"
 import bridge, { type ViewProps } from "@root/bridge"
 import {
   StockMovementEmitter,
@@ -18,13 +18,6 @@ export type StockMovementEvents = Pick<StockMovementEmitter, "onKind" | "quantit
 export function StockMovementScreen(props: { scope: StockMovementState; send: StockMovementEvents; draw: Draw }): Element {
   const s = props.scope
   const send = props.send
-  const [amount, setAmount] = createSignal(s.quantity ?? "")
-  createEffect(
-    () => s.quantity ?? "",
-    (value) => {
-      setAmount(value)
-    },
-  )
   const adjustment = () => s.kind === "ADJUSTMENT"
   const result = () =>
     s.after === undefined || s.after === null
@@ -60,11 +53,8 @@ export function StockMovementScreen(props: { scope: StockMovementState; send: St
         />
         <TextField
           label={adjustment() ? t("stock.movement.diffCaption") : t("stock.movement.quantityCaption")}
-          value={amount()}
-          onInput={(value) => {
-            setAmount(value)
-            send.quantity(value)
-          }}
+          value={s.quantity ?? ""}
+          onInput={send.quantity}
           error={s.quantityError ? tm(s.quantityError) : undefined}
           description={result()}
           onEnter={() => s.canSave && send.onSave()}

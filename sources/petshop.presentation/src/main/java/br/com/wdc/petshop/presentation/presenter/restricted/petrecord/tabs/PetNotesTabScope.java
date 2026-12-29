@@ -32,7 +32,7 @@ public class PetNotesTabScope extends Scope {
     public final Prop<Boolean> canWrite = prop(false);
 
     /** The note being written: the editor's HTML. */
-    public final FieldProp<String> draft = field(FormParam.asString("p.html"), "");
+    public final FieldProp<String> draft = field(FormParam.asString("draft"), "");
 
     /** The attachments already stored for the note being written. */
     public final Prop<List<FileItem>> draftAttachments = prop(List.of());

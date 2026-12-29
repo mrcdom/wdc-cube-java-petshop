@@ -79,9 +79,9 @@ public class ProductCategoriesScope extends Scope {
     public final Prop<Graph> graph = prop(new Graph(List.of(), List.of(), true));
 
     /** The focus's name and attributes (one per line), as typed. */
-    public final FieldProp<String> name = liveField(2, FormParam.asString("p.name"), "");
+    public final FieldProp<String> name = liveField(2, FormParam.asString("name"), "");
 
-    public final FieldProp<String> attributes = liveField(3, FormParam.asString("p.attributes"), "");
+    public final FieldProp<String> attributes = liveField(3, FormParam.asString("attributes"), "");
 
     /** The focus's parent; {@code null}: the top level. */
     public final Prop<Long> parentId = prop();

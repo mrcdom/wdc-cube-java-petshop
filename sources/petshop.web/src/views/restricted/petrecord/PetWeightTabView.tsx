@@ -1,5 +1,5 @@
 // The record's Weight tab: the current weight, the curve (a chart), a new weighing, and the weighings.
-import { Show, createEffect, createSignal, type Element } from "solid-js"
+import { Show, type Element } from "solid-js"
 import bridge, { type ViewProps } from "@root/bridge"
 import { PetWeightTabEmitter, type PetWeightTabState } from "@root/generated/contract/presenter/restricted/petrecord/tabs/PetWeightTabScope"
 import type { WeightPoint } from "@root/generated/contract/presenter/restricted/petrecord/tabs/WeightPoint"
@@ -27,13 +27,6 @@ export function PetWeightTabScreen(props: { scope: PetWeightTabState; send: PetW
   const s = props.scope
   const send = props.send
   const points = () => s.points ?? []
-  const [kg, setKg] = createSignal(s.newKg ?? "")
-  createEffect(
-    () => s.newKg ?? "",
-    (next) => {
-      setKg(next)
-    },
-  )
   const current = () => {
     const rows = weightRows(points())
     const last = rows[0]
@@ -115,11 +108,8 @@ export function PetWeightTabScreen(props: { scope: PetWeightTabState; send: PetW
             <TextField
               label={t("pets.weight.kg")}
               placeholder={t("pets.weight.kgPlaceholder")}
-              value={kg()}
-              onInput={(value) => {
-                setKg(value)
-                send.newKg(value)
-              }}
+              value={s.newKg ?? ""}
+              onInput={send.newKg}
               error={s.kgError ? tm(s.kgError) : undefined}
             />
             <Show when={s.error}>

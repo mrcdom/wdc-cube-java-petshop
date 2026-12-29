@@ -1,5 +1,5 @@
 // The record's Vaccines tab: the vaccination card (each dose's status), the row editor, and saving the card whole.
-import { Show, createEffect, createSignal, type Element } from "solid-js"
+import { Show, type Element } from "solid-js"
 import bridge, { type ViewProps } from "@root/bridge"
 import { PetVaccinesTabEmitter, type PetVaccinesTabState } from "@root/generated/contract/presenter/restricted/petrecord/tabs/PetVaccinesTabScope"
 import type { VaccineLine } from "@root/generated/contract/presenter/restricted/petrecord/tabs/VaccineLine"
@@ -41,15 +41,6 @@ export function PetVaccinesTabScreen(props: { scope: PetVaccinesTabState; send: 
   const s = props.scope
   const send = props.send
   const rows = () => s.rows ?? []
-  const [name, setName] = createSignal(s.editName ?? "")
-  const [batch, setBatch] = createSignal(s.editBatch ?? "")
-  createEffect(
-    () => [s.editing, s.editName, s.editBatch] as const,
-    ([, nextName, nextBatch]) => {
-      setName(nextName ?? "")
-      setBatch(nextBatch ?? "")
-    },
-  )
   const overdue = () => rows().filter((row) => row.status === VaccineStatus.OVERDUE).length
   const count = () => {
     const all = t("pets.vaccines.count", { count: String(rows().length) })
@@ -105,11 +96,8 @@ export function PetVaccinesTabScreen(props: { scope: PetVaccinesTabState; send: 
           <TextField
             class={Sel.formSpan3}
             label={t("pets.vaccines.columns.name")}
-            value={name()}
-            onInput={(value) => {
-              setName(value)
-              send.editName(value)
-            }}
+            value={s.editName ?? ""}
+            onInput={send.editName}
             autofocus
           />
           <DateField
@@ -121,11 +109,8 @@ export function PetVaccinesTabScreen(props: { scope: PetVaccinesTabState; send: 
           <TextField
             class={Sel.formSpan2}
             label={t("pets.vaccines.columns.batch")}
-            value={batch()}
-            onInput={(value) => {
-              setBatch(value)
-              send.editBatch(value)
-            }}
+            value={s.editBatch ?? ""}
+            onInput={send.editBatch}
           />
           <DateField
             class={Sel.formSpan3}

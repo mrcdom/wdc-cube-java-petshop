@@ -1,6 +1,6 @@
 // A campaign's editor, in a dialog: Content (the title and the e-mail in the rich editor), Audience (the filters, the
 // total, the sample and who gets the test) and Preview (the e-mail with its banner, in a sandboxed frame).
-import { Show, createEffect, createSignal, type Element } from "solid-js"
+import { Show, type Element } from "solid-js"
 import bridge, { type ViewProps } from "@root/bridge"
 import { CampaignEditorEmitter, type CampaignEditorState } from "@root/generated/contract/presenter/restricted/campaigns/editor/CampaignEditorScope"
 import type { Recipient } from "@root/generated/contract/presenter/restricted/campaigns/editor/Recipient"
@@ -55,13 +55,6 @@ export function CampaignEditorScreen(props: { scope: CampaignEditorState; send: 
   const readOnly = () => s.status === "SENT"
   const isNew = () => s.campaignId == null
   // what is typed is the view's; a campaign read or saved brings the presentation's
-  const [subject, setSubject] = createSignal(s.subject ?? "")
-  createEffect(
-    () => s.subject ?? "",
-    (value) => {
-      setSubject(value)
-    },
-  )
   const audienceLabel = () =>
     isNew()
       ? t("campaigns.editor.saveFirst")
@@ -91,7 +84,7 @@ export function CampaignEditorScreen(props: { scope: CampaignEditorState; send: 
     { id: "pets", header: t("campaigns.editor.colPets"), width: "64px", align: "right", cell: (r) => <span>{r.petCount}</span> },
   ]
   // the title as typed: a save sends back no title it already has
-  const title = () => (isNew() ? t("campaigns.editor.newTitle") : t("campaigns.editor.titleOf", { title: subject() }))
+  const title = () => (isNew() ? t("campaigns.editor.newTitle") : t("campaigns.editor.titleOf", { title: (s.subject ?? "") }))
   return (
     <DialogFrame title={title()} size="lg" onClose={() => send.onClose()}>
       <div class={[Sel.flexCol, Sel.gap12, Sel.editor]}>
@@ -120,11 +113,8 @@ export function CampaignEditorScreen(props: { scope: CampaignEditorState; send: 
           <Show when={(s.tab ?? CampaignEditorTab.CONTENT) === CampaignEditorTab.CONTENT}>
             <TextField
               label={t("campaigns.editor.subject")}
-              value={subject()}
-              onInput={(value) => {
-                setSubject(value)
-                send.subject(value)
-              }}
+              value={s.subject ?? ""}
+              onInput={send.subject}
               readOnly={readOnly()}
             />
             <div class={Sel.field}>

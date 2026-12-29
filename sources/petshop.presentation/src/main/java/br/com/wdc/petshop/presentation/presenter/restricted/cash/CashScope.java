@@ -81,7 +81,7 @@ public class CashScope extends Scope {
     public final Prop<Boolean> canOperate = prop(false);
 
     /** The opening amount, as typed. */
-    public final FieldProp<String> openingText = field(FormParam.asString("p.opening"), "200.00");
+    public final FieldProp<String> openingText = field(FormParam.asString("openingText"), "200.00");
 
     /** Why the register did not open. */
     public final Prop<Message> openError = prop();

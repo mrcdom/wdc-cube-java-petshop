@@ -64,8 +64,8 @@ export class ScheduleVisitEmitter {
     bridge.submit(vsid, 6)
   }
 
-  readonly notesDraft = (text: string): void => {
+  readonly notesDraft = (notesDraft: string): void => {
     const { vsid } = this.view
-    bridge.setFormField(vsid, "p.text", text)
+    bridge.setField(vsid, "notesDraft", notesDraft)
   }
 }

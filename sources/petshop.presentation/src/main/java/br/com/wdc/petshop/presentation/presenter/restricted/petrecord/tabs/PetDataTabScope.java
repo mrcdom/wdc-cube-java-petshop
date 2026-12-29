@@ -28,16 +28,16 @@ public class PetDataTabScope extends Scope {
     /** Shown, with no way to change it (a profile that may not). */
     public final Prop<Boolean> readOnly = prop(false);
 
-    public final FieldProp<String> name = liveField(1, FormParam.asString("p.name"), "");
+    public final FieldProp<String> name = liveField(1, FormParam.asString("name"), "");
 
     /** One of {@link #speciesOptions}. */
-    public final FieldProp<String> speciesId = liveField(2, FormParam.asString("p.speciesId"), null);
+    public final FieldProp<String> speciesId = liveField(2, FormParam.asString("speciesId"), null);
 
     /** The species the pet shop has. */
     public final Prop<List<SpeciesOption>> speciesOptions = prop(List.of());
 
     /** The breed, one of {@link #breeds}; {@code null}: mixed breed. */
-    public final FieldProp<Long> breedId = liveField(3, FormParam.asLong("p.breedId"), null);
+    public final FieldProp<Long> breedId = liveField(3, FormParam.asLong("breedId"), null);
 
     /** The species' breeds, by name. */
     public final Prop<List<BreedChoice>> breeds = prop(List.of());
@@ -45,20 +45,20 @@ public class PetDataTabScope extends Scope {
     public final Prop<Boolean> loadingBreeds = prop(false);
 
     /** S, M, L or XL. */
-    public final FieldProp<AnimalSize> size = liveField(4, FormParam.asEnum("p.size", AnimalSize.class), AnimalSize.M);
+    public final FieldProp<AnimalSize> size = liveField(4, FormParam.asEnum("size", AnimalSize.class), AnimalSize.M);
 
     /** M or F. */
-    public final FieldProp<Sex> sex = liveField(5, FormParam.asEnum("p.sex", Sex.class), Sex.M);
+    public final FieldProp<Sex> sex = liveField(5, FormParam.asEnum("sex", Sex.class), Sex.M);
 
-    public final FieldProp<String> coat = liveField(6, FormParam.asString("p.coat"), "");
+    public final FieldProp<String> coat = liveField(6, FormParam.asString("coat"), "");
 
     /** {@code YYYY-MM-DD}; empty when unknown. */
-    public final FieldProp<String> birth = liveField(7, FormParam.asString("p.birth"), "");
+    public final FieldProp<String> birth = liveField(7, FormParam.asString("birth"), "");
 
-    public final FieldProp<Boolean> neutered = liveField(8, FormParam.of("p.neutered",
+    public final FieldProp<Boolean> neutered = liveField(8, FormParam.of("neutered",
             value -> Boolean.TRUE.equals(value) || "true".equals(String.valueOf(value))), false);
 
-    public final FieldProp<String> allergies = liveField(9, FormParam.asString("p.allergies"), "");
+    public final FieldProp<String> allergies = liveField(9, FormParam.asString("allergies"), "");
 
     /** The customer, when fixed (the customer record, or a pet that exists); empty while it is chosen. */
     public final Prop<String> customerName = prop("");

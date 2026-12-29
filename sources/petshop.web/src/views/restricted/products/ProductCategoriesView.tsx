@@ -64,17 +64,10 @@ export function ProductCategoriesScreen(props: { scope: ProductCategoriesState; 
   const send = props.send
   const [arrangeRequest, setArrangeRequest] = createSignal(0)
   const [name, setName] = createSignal(s.name ?? "")
-  const [attributes, setAttributes] = createSignal(s.attributes ?? "")
   createEffect(
     () => s.name ?? "",
     (value) => {
       setName(value)
-    },
-  )
-  createEffect(
-    () => s.attributes ?? "",
-    (value) => {
-      setAttributes(value)
     },
   )
   const items = () => s.items ?? []
@@ -217,11 +210,8 @@ export function ProductCategoriesScreen(props: { scope: ProductCategoriesState; 
               <TextField
                 label={t("products.categories.attributes")}
                 multiline
-                value={attributes()}
-                onInput={(value) => {
-                  setAttributes(value)
-                  send.attributes(value)
-                }}
+                value={s.attributes ?? ""}
+                onInput={send.attributes}
                 description={t("products.categories.attributesHint")}
               />
               <div>

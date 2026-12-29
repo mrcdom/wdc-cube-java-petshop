@@ -29,14 +29,14 @@ public class UnitSectionScope extends Scope {
     public final Prop<Boolean> saving = prop(false);
 
     /** As typed. */
-    public final FieldProp<String> name = field(FormParam.asString("p.text"), "");
+    public final FieldProp<String> name = field(FormParam.asString("name"), "");
 
     public final Prop<String> city = prop("");
 
     public final Prop<String> state = prop("");
 
     /** The monthly goal in reais, as typed ({@code 180000.00}). */
-    public final FieldProp<String> goal = field(FormParam.asString("p.text"), "");
+    public final FieldProp<String> goal = field(FormParam.asString("goal"), "");
 
     public final Event onSave = event(4);
 }

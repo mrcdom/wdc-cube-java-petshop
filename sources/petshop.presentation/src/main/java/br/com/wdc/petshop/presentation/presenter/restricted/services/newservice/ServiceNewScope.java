@@ -23,13 +23,13 @@ public class ServiceNewScope extends Scope {
 
     public static final String CLASS_ID = "6b5b509c226c";
 
-    public final FieldProp<String> name = liveField(1, FormParam.asString("p.name"), "");
+    public final FieldProp<String> name = liveField(1, FormParam.asString("name"), "");
 
     /** The category's code; {@code null}: none chosen. */
     public final Prop<ServiceCategory> category = prop();
 
     /** The duration, in minutes, as typed. */
-    public final FieldProp<String> minutes = liveField(3, FormParam.asString("p.minutes"), "60");
+    public final FieldProp<String> minutes = liveField(3, FormParam.asString("minutes"), "60");
 
     /** The sizes, from the smallest. */
     public final Prop<List<AnimalSize>> sizes = prop(ServicesPresenter.SIZES);

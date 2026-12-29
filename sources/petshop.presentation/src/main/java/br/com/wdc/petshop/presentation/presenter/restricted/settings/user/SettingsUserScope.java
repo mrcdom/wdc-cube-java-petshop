@@ -27,10 +27,10 @@ public class SettingsUserScope extends Scope {
     public final Prop<Boolean> loading = prop(false);
 
     /** As typed. */
-    public final FieldProp<String> name = field(FormParam.asString("p.text"), "");
+    public final FieldProp<String> name = field(FormParam.asString("name"), "");
 
     /** A new user's only: the others' does not change. */
-    public final FieldProp<String> login = field(FormParam.asString("p.text"), "");
+    public final FieldProp<String> login = field(FormParam.asString("login"), "");
 
     /** MANAGER, RECEPTIONIST, VETERINARIAN, GROOMER or CASHIER. */
     public final Prop<Profile> profile = prop(Profile.RECEPTIONIST);

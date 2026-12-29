@@ -62,7 +62,7 @@ public class ScheduleNewScope extends Scope {
     public final Prop<Long> professionalFilter = prop();
 
     /** From when, as typed: HH:MM, or empty. */
-    public final FieldProp<String> fromTime = liveField(7, FormParam.asString("p.text"), "");
+    public final FieldProp<String> fromTime = liveField(7, FormParam.asString("fromTime"), "");
 
     public final Prop<List<SlotGroup>> slotGroups = prop(List.of());
 
@@ -81,7 +81,7 @@ public class ScheduleNewScope extends Scope {
     public final Prop<String> professionalName = prop("");
 
     /** The notes, as typed (a draft). */
-    public final FieldProp<String> notes = field(FormParam.asString("p.text"), "");
+    public final FieldProp<String> notes = field(FormParam.asString("notes"), "");
 
     public final Prop<Boolean> saving = prop(false);
 

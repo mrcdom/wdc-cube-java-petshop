@@ -40,19 +40,19 @@ export class SupplierDetailEmitter {
 
   readonly name = (name: string): void => {
     const { vsid } = this.view
-    bridge.setFormField(vsid, "p.name", name)
+    bridge.setField(vsid, "name", name)
     bridge.submitSilent(vsid, 1)
   }
 
   readonly cnpj = (cnpj: string): void => {
     const { vsid } = this.view
-    bridge.setFormField(vsid, "p.cnpj", cnpj)
+    bridge.setField(vsid, "cnpj", cnpj)
     bridge.submitSilent(vsid, 2)
   }
 
   readonly leadDays = (leadDays: string): void => {
     const { vsid } = this.view
-    bridge.setFormField(vsid, "p.leadDays", leadDays)
+    bridge.setField(vsid, "leadDays", leadDays)
     bridge.submitSilent(vsid, 3)
   }
 

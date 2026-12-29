@@ -1,6 +1,6 @@
 // A withdrawal or a top-up of today's register, in a dialog: the kind, the amount (up to the drawer, for a
 // withdrawal), what the drawer holds after it, and the note.
-import { Show, createEffect, createSignal, type Element } from "solid-js"
+import { Show, type Element } from "solid-js"
 import bridge, { type ViewProps } from "@root/bridge"
 import {
   CashWithdrawalEmitter,
@@ -19,14 +19,6 @@ const MAX_NOTE = 200
 export function CashWithdrawalScreen(props: { scope: CashWithdrawalState; send: CashWithdrawalEvents }): Element {
   const s = props.scope
   const send = props.send
-  const [amount, setAmount] = createSignal(s.amount ?? "")
-  const [note, setNote] = createSignal(s.note ?? "")
-  createEffect(
-    () => s.note ?? "",
-    (value) => {
-      setNote(value)
-    },
-  )
   return (
     <DialogFrame title={t("cash.withdrawal.title")} size="sm" onClose={() => send.onClose()}>
       <div class={[Sel.flexCol, Sel.gap12]}>
@@ -51,11 +43,8 @@ export function CashWithdrawalScreen(props: { scope: CashWithdrawalState; send: 
         </p>
         <TextField
           label={t("cash.withdrawal.amount")}
-          value={amount()}
-          onInput={(value) => {
-            setAmount(value)
-            send.amount(value)
-          }}
+          value={s.amount ?? ""}
+          onInput={send.amount}
           placeholder={t("cash.withdrawal.amountPlaceholder")}
           error={s.amountError ? tm(s.amountError) : undefined}
           description={s.after === null || s.after === undefined ? "" : t("cash.withdrawal.after", { amount: formatMoney(s.after) })}
@@ -64,12 +53,9 @@ export function CashWithdrawalScreen(props: { scope: CashWithdrawalState; send: 
         <TextField
           label={t("cash.withdrawal.note")}
           multiline
-          value={note()}
-          onInput={(value) => {
-            setNote(value)
-            send.note(value)
-          }}
-          description={`${note().length}/${MAX_NOTE}`}
+          value={s.note ?? ""}
+          onInput={send.note}
+          description={`${(s.note ?? "").length}/${MAX_NOTE}`}
         />
         <div class={Sel.formActions}>
           <Button onClick={() => send.onClose()}>{t("common.cancel")}</Button>

@@ -2,7 +2,7 @@
 // test drew is checked for accessibility when it ends (axe, WCAG 2.1 AA), as it was drawn for the state the test gave.
 import { render } from "@solidjs/web"
 import axe from "axe-core"
-import { flush, type Element } from "solid-js"
+import { createStore, type Element, flush } from "solid-js"
 import { afterEach, expect } from "vitest"
 import type { Draw } from "@root/views/draw"
 
@@ -65,6 +65,28 @@ export function recorder<E extends object>(): { send: E; sent: Sent[] } {
     },
   })
   return { send, sent }
+}
+
+/**
+ * A scope's state in a store, and a recorder that writes back each field it is sent, as the bridge's field writer
+ * does (framework ADR 0127): a writer that is no event (`send.street`, not `send.onSave`) keeps the value in the state,
+ * so the view shows what was typed. The events (`onXxx`, framework ADR 0045) are only recorded.
+ */
+export function scoped<S extends object, E extends object>(initial: S): { scope: S; send: E; sent: Sent[] } {
+  const [state, setScope] = createStore<Record<string, unknown>>(structuredClone(initial) as Record<string, unknown>)
+  const sent: Sent[] = []
+  const send = new Proxy({} as E, {
+    get: (_target, name) => (...args: unknown[]) => {
+      sent.push({ event: String(name), args })
+      if (!String(name).startsWith("on")) {
+        setScope((draft) => {
+          draft[String(name)] = args[0]
+        })
+        flush()
+      }
+    },
+  })
+  return { scope: state as S, send, sent }
 }
 
 /** Child views drawn as markers (`<i data-vsid="...">`), recording the props each was given. */

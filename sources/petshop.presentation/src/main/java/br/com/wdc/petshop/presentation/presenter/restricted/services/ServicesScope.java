@@ -43,7 +43,7 @@ public class ServicesScope extends Scope {
     public final Prop<Integer> pendingServices = prop(0);
 
     /** The percentage of the adjustment, as typed. */
-    public final FieldProp<String> adjust = field(FormParam.asString("p.adjust"), "5");
+    public final FieldProp<String> adjust = field(FormParam.asString("adjust"), "5");
 
     /** How the last edit, adjustment or save went (kept: a failed navigation does not take it back). */
     public final Prop<Message> notice = keptProp(null);

@@ -48,7 +48,7 @@ public class PosPaymentScope extends Scope {
     public final Prop<Integer> maxInstallments = prop(1);
 
     /** The cash received, as typed. */
-    public final FieldProp<String> received = liveField(3, FormParam.asString("p.received"), "");
+    public final FieldProp<String> received = liveField(3, FormParam.asString("received"), "");
 
     /** What still keeps it from being confirmed; {@code null}: nothing. */
     public final Prop<Message> blocker = prop();

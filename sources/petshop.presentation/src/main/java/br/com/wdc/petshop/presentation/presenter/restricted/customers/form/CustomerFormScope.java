@@ -20,24 +20,24 @@ public class CustomerFormScope extends Scope {
 
     public static final String CLASS_ID = "f3a7e1c09d24";
 
-    public final FieldProp<String> name = liveField(1, FormParam.asString("p.name"), "");
+    public final FieldProp<String> name = liveField(1, FormParam.asString("name"), "");
 
     /** Digits only. */
-    public final FieldProp<String> cpf = liveField(2, FormParam.asString("p.cpf"), "");
+    public final FieldProp<String> cpf = liveField(2, FormParam.asString("cpf"), "");
 
     /** The main phone, digits only. */
-    public final FieldProp<String> phone = liveField(3, FormParam.asString("p.phone"), "");
+    public final FieldProp<String> phone = liveField(3, FormParam.asString("phone"), "");
 
     /** Another phone, digits only; empty when none. */
-    public final FieldProp<String> phone2 = liveField(4, FormParam.asString("p.phone2"), "");
+    public final FieldProp<String> phone2 = liveField(4, FormParam.asString("phone2"), "");
 
-    public final FieldProp<String> email = liveField(5, FormParam.asString("p.email"), "");
+    public final FieldProp<String> email = liveField(5, FormParam.asString("email"), "");
 
-    public final FieldProp<Boolean> marketing = liveField(6, FormParam.of("p.marketing",
+    public final FieldProp<Boolean> marketing = liveField(6, FormParam.of("marketing",
             value -> Boolean.TRUE.equals(value) || "true".equals(String.valueOf(value))), false);
 
     /** The unit they register at: one of {@link #units}. */
-    public final FieldProp<Long> unitId = liveField(7, FormParam.asLong("p.unitId"), null);
+    public final FieldProp<Long> unitId = liveField(7, FormParam.asLong("unitId"), null);
 
     /** The units to choose from: the user's. */
     public final Prop<List<UnitChoice>> units = prop(List.of());

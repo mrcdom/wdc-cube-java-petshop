@@ -1,9 +1,9 @@
 // The record's Data tab: a new pet's registration (its owner chosen, unless the record fixes one) or the pet's,
-// changed in place. Each field is the view's while the user types and goes to the presentation as it is typed.
-import { Show, createEffect, createSignal, type Element } from "solid-js"
+// changed in place. Each field shows the scope's value and goes to the presentation as it is typed (framework ADR 0127).
+import { Show, type Element } from "solid-js"
 import bridge, { type ViewProps } from "@root/bridge"
 import { PetDataTabEmitter, type PetDataTabState } from "@root/generated/contract/presenter/restricted/petrecord/tabs/PetDataTabScope"
-import { Button, Checkbox, createTyped, DateField, Fieldset, RadioGroup, Select, TextField } from "@root/components/ui"
+import { Button, Checkbox, DateField, Fieldset, RadioGroup, Select, TextField } from "@root/components/ui"
 import { t, tm } from "@root/i18n"
 import { type Draw, drawView } from "../../draw"
 import { SIZES, sexLabel, sizeCodeLabel, sizeLabel } from "../pets/labels"
@@ -30,16 +30,12 @@ const MAX_ALLERGIES = 200
 /** "No breed" in the breed's choices. */
 const NONE = "0"
 
-
 const isoOf = (date: Date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`
 
 export function PetDataTabScreen(props: { scope: PetDataTabState; send: PetDataTabEvents; draw: Draw }): Element {
   const s = props.scope
   const send = props.send
-  const [name, inputName] = createTyped(() => s.name ?? "", send.name)
-  const [coat, inputCoat] = createTyped(() => s.coat ?? "", send.coat)
-  const [allergies, inputAllergies] = createTyped(() => s.allergies ?? "", send.allergies)
   const error = (message: PetDataTabState["nameError"]) => (message ? tm(message) : undefined)
   const breeds = () => [
     { value: NONE, label: t("pets.data.noBreed") },
@@ -72,8 +68,8 @@ export function PetDataTabScreen(props: { scope: PetDataTabState; send: PetDataT
           <TextField
             class={Sel.formSpan4}
             label={t("pets.data.name")}
-            value={name()}
-            onInput={inputName}
+            value={s.name ?? ""}
+            onInput={send.name}
             readOnly={s.readOnly}
             error={error(s.nameError)}
           />
@@ -123,8 +119,8 @@ export function PetDataTabScreen(props: { scope: PetDataTabState; send: PetDataT
           <TextField
             class={Sel.formSpan4}
             label={t("pets.data.coat")}
-            value={coat()}
-            onInput={inputCoat}
+            value={s.coat ?? ""}
+            onInput={send.coat}
             readOnly={s.readOnly}
           />
           <Checkbox
@@ -136,10 +132,10 @@ export function PetDataTabScreen(props: { scope: PetDataTabState; send: PetDataT
           />
           <TextField
             class={Sel.formSpan12}
-            label={t("pets.data.allergies", { count: String(allergies().length), max: String(MAX_ALLERGIES) })}
+            label={t("pets.data.allergies", { count: String((s.allergies ?? "").length), max: String(MAX_ALLERGIES) })}
             multiline
-            value={allergies()}
-            onInput={inputAllergies}
+            value={s.allergies ?? ""}
+            onInput={send.allergies}
             readOnly={s.readOnly}
           />
         </div>

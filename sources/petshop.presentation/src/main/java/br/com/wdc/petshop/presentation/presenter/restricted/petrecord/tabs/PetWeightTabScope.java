@@ -23,10 +23,10 @@ public class PetWeightTabScope extends Scope {
     public final Prop<Boolean> readOnly = prop(false);
 
     /** The new weighing's day, {@code YYYY-MM-DD}. */
-    public final FieldProp<String> newDate = liveField(1, FormParam.asString("p.date"), "");
+    public final FieldProp<String> newDate = liveField(1, FormParam.asString("newDate"), "");
 
     /** The new weighing's kilos, as typed ("12,5"). */
-    public final FieldProp<String> newKg = liveField(2, FormParam.asString("p.kg"), "");
+    public final FieldProp<String> newKg = liveField(2, FormParam.asString("newKg"), "");
 
     public final Prop<Message> kgError = prop();
 

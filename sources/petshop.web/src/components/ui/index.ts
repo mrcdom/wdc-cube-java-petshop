@@ -6,7 +6,6 @@ export { Autocomplete, type AutocompleteOption, type AutocompleteProps } from '.
 export { Button, type ButtonProps, type ButtonVariant } from './form/button';
 export { Select, type SelectOption, type SelectProps } from './form/select';
 export { TextField, type TextFieldProps } from './form/text-field';
-export { createTyped } from './form/typed';
 export { Icon, type IconProps } from './icon/icon';
 export { DialogFrame, type DialogFrameProps } from './layout/dialog-frame';
 export { Checkbox, type CheckboxProps } from './form/checkbox';

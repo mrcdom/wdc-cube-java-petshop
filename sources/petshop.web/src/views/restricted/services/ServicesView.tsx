@@ -1,6 +1,6 @@
 // The services' price table: a tab per category, the durations and the prices for each size edited cell by cell
 // (double-click), the changes pending until saved, and the adjustment of the tab on show by a percentage.
-import { Show, createEffect, createSignal, type Element } from "solid-js"
+import { Show, type Element } from "solid-js"
 import bridge, { type ViewProps } from "@root/bridge"
 import { ServicesEmitter, type ServicesState } from "@root/generated/contract/presenter/restricted/services/ServicesScope"
 import type { Row } from "@root/generated/contract/presenter/restricted/services/Row"
@@ -31,13 +31,6 @@ export function adjustValid(text: string): boolean {
 export function ServicesScreen(props: { scope: ServicesState; send: ServicesEvents }): Element {
   const s = props.scope
   const send = props.send
-  const [adjust, setAdjust] = createSignal(s.adjust ?? "5")
-  createEffect(
-    () => s.adjust ?? "5",
-    (value) => {
-      setAdjust(value)
-    },
-  )
   const sizes = () => s.sizes ?? SIZES
   const pending = () => (s.pendingCount ?? 0) > 0
   const summary = () => {
@@ -121,14 +114,11 @@ export function ServicesScreen(props: { scope: ServicesState; send: ServicesEven
         <TextField
           class={Sel.adjust}
           label={t("services.adjust")}
-          value={adjust()}
-          onInput={(value) => {
-            setAdjust(value)
-            send.adjust(value)
-          }}
-          onEnter={() => adjustValid(adjust()) && send.onAdjust()}
+          value={s.adjust ?? "5"}
+          onInput={send.adjust}
+          onEnter={() => adjustValid((s.adjust ?? "5")) && send.onAdjust()}
         />
-        <Button disabled={!adjustValid(adjust()) || s.loading} onClick={() => send.onAdjust()}>
+        <Button disabled={!adjustValid((s.adjust ?? "5")) || s.loading} onClick={() => send.onAdjust()}>
           {t("services.adjustApply")}
         </Button>
         <span class={Sel.toolbarNote}>{t("services.hint")}</span>

@@ -72,23 +72,23 @@ export class PetVaccinesTabEmitter {
     bridge.submit(vsid, 12)
   }
 
-  readonly editName = (name: string): void => {
+  readonly editName = (editName: string): void => {
     const { vsid } = this.view
-    bridge.setFormField(vsid, "p.name", name)
+    bridge.setField(vsid, "editName", editName)
   }
 
-  readonly editDate = (date: string): void => {
+  readonly editDate = (editDate: string): void => {
     const { vsid } = this.view
-    bridge.setFormField(vsid, "p.date", date)
+    bridge.setField(vsid, "editDate", editDate)
   }
 
-  readonly editBatch = (batch: string): void => {
+  readonly editBatch = (editBatch: string): void => {
     const { vsid } = this.view
-    bridge.setFormField(vsid, "p.batch", batch)
+    bridge.setField(vsid, "editBatch", editBatch)
   }
 
-  readonly editNext = (next: string): void => {
+  readonly editNext = (editNext: string): void => {
     const { vsid } = this.view
-    bridge.setFormField(vsid, "p.next", next)
+    bridge.setField(vsid, "editNext", editNext)
   }
 }

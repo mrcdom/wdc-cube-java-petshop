@@ -42,15 +42,15 @@ public class PetVaccinesTabScope extends Scope {
     /** The row being edited: its key, {@code new} for one being added; {@code null} when none. */
     public final Prop<String> editing = prop();
 
-    public final FieldProp<String> editName = field(FormParam.asString("p.name"), "");
+    public final FieldProp<String> editName = field(FormParam.asString("editName"), "");
 
     /** {@code YYYY-MM-DD}. */
-    public final FieldProp<String> editDate = field(FormParam.asString("p.date"), "");
+    public final FieldProp<String> editDate = field(FormParam.asString("editDate"), "");
 
-    public final FieldProp<String> editBatch = field(FormParam.asString("p.batch"), "");
+    public final FieldProp<String> editBatch = field(FormParam.asString("editBatch"), "");
 
     /** {@code YYYY-MM-DD}; empty for none. */
-    public final FieldProp<String> editNext = field(FormParam.asString("p.next"), "");
+    public final FieldProp<String> editNext = field(FormParam.asString("editNext"), "");
 
     /** What is wrong with the row being edited. */
     public final Prop<Message> editError = prop();

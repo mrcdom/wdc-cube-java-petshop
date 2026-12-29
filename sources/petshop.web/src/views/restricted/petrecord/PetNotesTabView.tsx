@@ -1,6 +1,6 @@
 // The record's Medical notes tab: a new note (the rich editor, its attachments sent as they are chosen) for a
 // veterinarian or a manager, and the notes, the most recent first.
-import { For, Show, createEffect, createSignal, type Element } from "solid-js"
+import { For, Show, type Element } from "solid-js"
 import bridge, { type ViewProps } from "@root/bridge"
 import { PetNotesTabEmitter, type PetNotesTabState } from "@root/generated/contract/presenter/restricted/petrecord/tabs/PetNotesTabScope"
 import { Button, Dropzone, Fieldset, Icon, RichEditor } from "@root/components/ui"
@@ -25,26 +25,14 @@ export function PetNotesTabScreen(props: { scope: PetNotesTabState; send: PetNot
   const send = props.send
   const notes = () => s.notes ?? []
   const attachments = () => s.draftAttachments ?? []
-  // the editor's text is the view's while the user types (it goes silently); what the presentation writes (a note
-  // saved, discarded) comes back into it
-  const [draft, setDraft] = createSignal(s.draft ?? "")
-  createEffect(
-    () => s.draft ?? "",
-    (next) => {
-      setDraft(next)
-    },
-  )
   return (
     <div class={[Sel.flexCol, Sel.gap12]}>
       <Show when={s.canWrite}>
         <Fieldset legend={t("pets.notes.newNote")}>
           <div class={[Sel.flexCol, Sel.gap12]}>
             <RichEditor
-              value={draft()}
-              onChange={(html) => {
-                setDraft(html)
-                send.draft(html)
-              }}
+              value={s.draft ?? ""}
+              onChange={send.draft}
               placeholder={t("pets.notes.placeholder")}
               ariaLabel={t("pets.notes.aria")}
             />
@@ -83,10 +71,10 @@ export function PetNotesTabScreen(props: { scope: PetNotesTabState; send: PetNot
               </p>
             </Show>
             <div class={Sel.formActions}>
-              <Button disabled={!hasText(draft()) && !attachments().length} onClick={() => send.onDiscard()}>
+              <Button disabled={!hasText((s.draft ?? "")) && !attachments().length} onClick={() => send.onDiscard()}>
                 {t("pets.discard")}
               </Button>
-              <Button variant="primary" disabled={!hasText(draft()) || s.uploading} onClick={() => send.onSave()}>
+              <Button variant="primary" disabled={!hasText((s.draft ?? "")) || s.uploading} onClick={() => send.onSave()}>
                 {t("pets.notes.save")}
               </Button>
             </div>

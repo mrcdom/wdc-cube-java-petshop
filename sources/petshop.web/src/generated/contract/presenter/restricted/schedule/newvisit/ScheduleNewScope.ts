@@ -82,9 +82,9 @@ export class ScheduleNewEmitter {
     bridge.submit(vsid, 6)
   }
 
-  readonly fromTime = (text: string): void => {
+  readonly fromTime = (fromTime: string): void => {
     const { vsid } = this.view
-    bridge.setFormField(vsid, "p.text", text)
+    bridge.setField(vsid, "fromTime", fromTime)
     bridge.submitSilent(vsid, 7)
   }
 
@@ -100,8 +100,8 @@ export class ScheduleNewEmitter {
     bridge.submit(vsid, 10)
   }
 
-  readonly notes = (text: string): void => {
+  readonly notes = (notes: string): void => {
     const { vsid } = this.view
-    bridge.setFormField(vsid, "p.text", text)
+    bridge.setField(vsid, "notes", notes)
   }
 }

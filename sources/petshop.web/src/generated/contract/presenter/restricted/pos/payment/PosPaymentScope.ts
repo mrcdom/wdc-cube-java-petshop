@@ -45,7 +45,7 @@ export class PosPaymentEmitter {
 
   readonly received = (received: string): void => {
     const { vsid } = this.view
-    bridge.setFormField(vsid, "p.received", received)
+    bridge.setField(vsid, "received", received)
     bridge.submitSilent(vsid, 3)
   }
 

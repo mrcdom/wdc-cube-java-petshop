@@ -29,13 +29,13 @@ public class SupplierDetailScope extends Scope {
     /** The name the record is under: the one saved. */
     public final Prop<String> title = prop("");
 
-    public final FieldProp<String> name = liveField(1, FormParam.asString("p.name"), "");
+    public final FieldProp<String> name = liveField(1, FormParam.asString("name"), "");
 
     /** Digits only (the field has a mask). */
-    public final FieldProp<String> cnpj = liveField(2, FormParam.asString("p.cnpj"), "");
+    public final FieldProp<String> cnpj = liveField(2, FormParam.asString("cnpj"), "");
 
     /** The lead time, in days, as typed. */
-    public final FieldProp<String> leadDays = liveField(3, FormParam.asString("p.leadDays"), "");
+    public final FieldProp<String> leadDays = liveField(3, FormParam.asString("leadDays"), "");
 
     public final Prop<List<ContactLine>> contacts = prop(List.of());
 

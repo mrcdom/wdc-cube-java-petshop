@@ -20,15 +20,15 @@ public class AddressFormScope extends Scope {
     public static final int COMPLEMENT_MAX = 80;
 
     /** The CEP, digits only. */
-    public final FieldProp<String> cep = liveField(1, FormParam.asString("p.cep"), "");
+    public final FieldProp<String> cep = liveField(1, FormParam.asString("cep"), "");
 
-    public final FieldProp<String> street = liveField(2, FormParam.asString("p.street"), "");
+    public final FieldProp<String> street = liveField(2, FormParam.asString("street"), "");
 
-    public final FieldProp<String> number = liveField(3, FormParam.asString("p.number"), "");
+    public final FieldProp<String> number = liveField(3, FormParam.asString("number"), "");
 
-    public final FieldProp<String> complement = liveField(4, FormParam.asString("p.complement"), "");
+    public final FieldProp<String> complement = liveField(4, FormParam.asString("complement"), "");
 
-    public final FieldProp<String> district = liveField(5, FormParam.asString("p.district"), "");
+    public final FieldProp<String> district = liveField(5, FormParam.asString("district"), "");
 
     /** The city and the state the CEP gives (read only). */
     public final Prop<String> city = prop("");

@@ -49,13 +49,13 @@ export class ProductCategoriesEmitter {
 
   readonly name = (name: string): void => {
     const { vsid } = this.view
-    bridge.setFormField(vsid, "p.name", name)
+    bridge.setField(vsid, "name", name)
     bridge.submitSilent(vsid, 2)
   }
 
   readonly attributes = (attributes: string): void => {
     const { vsid } = this.view
-    bridge.setFormField(vsid, "p.attributes", attributes)
+    bridge.setField(vsid, "attributes", attributes)
     bridge.submitSilent(vsid, 3)
   }
 

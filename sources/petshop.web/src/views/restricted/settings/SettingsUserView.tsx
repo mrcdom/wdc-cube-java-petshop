@@ -2,7 +2,7 @@
 import { createEffect, createSignal, For, Show, type Element } from "solid-js"
 import bridge, { type ViewProps } from "@root/bridge"
 import { SettingsUserEmitter, type SettingsUserState } from "@root/generated/contract/presenter/restricted/settings/user/SettingsUserScope"
-import { Button, Checkbox, createTyped, DialogFrame, Select, TextField } from "@root/components/ui"
+import { Button, Checkbox, DialogFrame, Select, TextField } from "@root/components/ui"
 import { t, tm } from "@root/i18n"
 import { profileLabel } from "../schedule/labels"
 import Sel from "./settings-sel"
@@ -19,8 +19,6 @@ export function SettingsUserScreen(props: { scope: SettingsUserState; send: Sett
   const s = props.scope
   const send = props.send
   const isNew = () => s.userId == null
-  const [name, inputName] = createTyped(() => s.name ?? "", send.name)
-  const [login, inputLogin] = createTyped(() => s.login ?? "", send.login)
   // the password is the view's alone, sent with the save, ciphered; the scope says when to clear it
   const [password, setPassword] = createSignal("")
   createEffect(
@@ -49,15 +47,15 @@ export function SettingsUserScreen(props: { scope: SettingsUserState; send: Sett
             <TextField
               class={Sel.formSpan8}
               label={t("settings.user.name")}
-              value={name()}
-              onInput={inputName}
+              value={s.name ?? ""}
+              onInput={send.name}
             />
             <TextField
               class={Sel.formSpan4}
               label={t("settings.user.login")}
-              value={login()}
+              value={s.login ?? ""}
               readOnly={!isNew()}
-              onInput={inputLogin}
+              onInput={send.login}
             />
             <Select
               class={Sel.formSpan6}

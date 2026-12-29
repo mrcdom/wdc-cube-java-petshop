@@ -38,43 +38,43 @@ export class CustomerFormEmitter {
 
   readonly name = (name: string): void => {
     const { vsid } = this.view
-    bridge.setFormField(vsid, "p.name", name)
+    bridge.setField(vsid, "name", name)
     bridge.submitSilent(vsid, 1)
   }
 
   readonly cpf = (cpf: string): void => {
     const { vsid } = this.view
-    bridge.setFormField(vsid, "p.cpf", cpf)
+    bridge.setField(vsid, "cpf", cpf)
     bridge.submitSilent(vsid, 2)
   }
 
   readonly phone = (phone: string): void => {
     const { vsid } = this.view
-    bridge.setFormField(vsid, "p.phone", phone)
+    bridge.setField(vsid, "phone", phone)
     bridge.submitSilent(vsid, 3)
   }
 
   readonly phone2 = (phone2: string): void => {
     const { vsid } = this.view
-    bridge.setFormField(vsid, "p.phone2", phone2)
+    bridge.setField(vsid, "phone2", phone2)
     bridge.submitSilent(vsid, 4)
   }
 
   readonly email = (email: string): void => {
     const { vsid } = this.view
-    bridge.setFormField(vsid, "p.email", email)
+    bridge.setField(vsid, "email", email)
     bridge.submitSilent(vsid, 5)
   }
 
   readonly marketing = (marketing: boolean): void => {
     const { vsid } = this.view
-    bridge.setFormField(vsid, "p.marketing", marketing)
+    bridge.setField(vsid, "marketing", marketing)
     bridge.submitSilent(vsid, 6)
   }
 
   readonly unitId = (unitId: number): void => {
     const { vsid } = this.view
-    bridge.setFormField(vsid, "p.unitId", unitId)
+    bridge.setField(vsid, "unitId", unitId)
     bridge.submitSilent(vsid, 7)
   }
 
