@@ -120,7 +120,8 @@ describe("the products' search box", () => {
     type(input, "ra")
     expect(sent).toEqual([])
     vi.advanceTimersByTime(SUGGEST_DELAY)
-    expect(host.querySelectorAll("[role=option]")).toHaveLength(2)
+    // the list is portalled to the body
+    expect(document.querySelectorAll("[role=option]")).toHaveLength(2)
     for (const key of ["ArrowDown", "ArrowDown", "Enter"]) {
       input.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }))
       flush()
@@ -130,6 +131,35 @@ describe("the products' search box", () => {
       { event: "onSuggest", args: ["ra"] },
       { event: "onPick", args: ["SKU:PC-1"] },
       { event: "onSearch", args: ["ra"] },
+    ])
+  })
+})
+
+describe("the products' search box, by the keyboard", () => {
+  beforeEach(() => vi.useFakeTimers())
+  afterEach(() => vi.useRealTimers())
+
+  const press = (input: HTMLInputElement, key: string) => {
+    input.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }))
+    flush()
+  }
+
+  test("shows the search applied; Enter with none highlighted searches the words, Escape dismisses the list", () => {
+    const { send, sent } = recorder<ProductSearchBoxEvents>()
+    const state: ProductSearchBoxState = {
+      search: "ração",
+      suggestions: [{ id: "NAME:Ração", kind: "NAME", value: "Ração", count: 3 }],
+    }
+    const host = draw(() => <ProductSearchBoxScreen scope={state} send={send} />)
+    const input = host.querySelector("input[role=combobox]") as HTMLInputElement
+    expect(input.value).toBe("ração")
+    expect(input.getAttribute("aria-expanded")).toBe("true")
+    press(input, "Enter")
+    press(input, "Escape")
+    vi.advanceTimersByTime(SUGGEST_DELAY)
+    expect(sent).toEqual([
+      { event: "onSearch", args: ["ração"] },
+      { event: "onDismiss", args: [] },
     ])
   })
 })

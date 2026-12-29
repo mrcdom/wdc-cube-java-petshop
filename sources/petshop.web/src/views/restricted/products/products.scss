@@ -165,29 +165,13 @@
   }
 
   &__search-list {
-    position: absolute;
-    top: calc(100% + 4px);
-    left: 0;
-    min-width: 100%;
     width: max-content;
     max-width: min(560px, 90vw);
     max-height: 340px;
-    margin: 0;
-    padding: 4px;
-    overflow-y: auto;
-    list-style: none;
-  }
-
-  &__search-list[hidden] {
-    display: none;
   }
 
   &__search-option {
     gap: 16px;
-  }
-
-  &__search-option--active {
-    background: var(--brand-50);
   }
 
   &__search-value {

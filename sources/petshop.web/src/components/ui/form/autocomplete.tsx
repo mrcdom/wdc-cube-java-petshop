@@ -3,12 +3,16 @@
  *
  * A search field with suggestions, over a presentation on the server: what is typed goes as a search (`onSearch`,
  * 250 ms after the last key, two letters at least), and the suggestions come back in the scope (`options`, with the
- * text they were found for). Ported from the TypeScript pet shop's, whose search answered a promise.
+ * text they were found for). On top of Kobalte's Combobox, which keeps the ARIA combobox pattern (the label, the
+ * active descendant, the arrows, Enter, Escape, the list dismissed outside); its filter is off: the server's options
+ * are what it found.
  */
 import type { JSX } from "@solidjs/web"
-import { createSignal, createUniqueId, For, onCleanup, Show, type Element } from "solid-js"
+import { Combobox, useComboboxContext } from "@kobalte/core/combobox"
+import { createSignal, createUniqueId, onCleanup, Show, type Element } from "solid-js"
 import { t } from "@root/i18n"
 import { Icon } from "../icon/icon"
+import { dialogOf } from "./portal-mount"
 import Sel from "@root/global-sel"
 
 export type AutocompleteOption = { id: number; label: string }
@@ -36,57 +40,67 @@ export type AutocompleteProps = {
 }
 
 /**
+ * What a field reaches of Kobalte's combobox state, which only its context has: the input's text (Kobalte keeps it,
+ * with no prop to drive it), and whether an option is highlighted.
+ */
+export type ComboboxReach = { setText: (value: string) => void; highlighted: () => boolean }
+
+/** Hands the combobox's reach to the field that draws it; rendered inside the Combobox. */
+export function ComboboxReachOf(props: { ref: (reach: ComboboxReach) => void }): Element {
+  const context = useComboboxContext()
+  props.ref({
+    setText: (value) => context.setInputValue(value),
+    highlighted: () => context.listState().selectionManager().focusedKey() != null,
+  })
+  return null
+}
+
+/**
  * With a choice, its text and an "x" to clear it; without one, a field that searches as the user types. The text
- * typed, the open list and the highlighted item are the view's.
+ * typed and the highlighted item are the view's; the list opens once the scope's options are for what was typed.
  */
 export function Autocomplete(props: AutocompleteProps): Element {
   const [text, setText] = createSignal("")
-  const [open, setOpen] = createSignal(false)
-  const [active, setActive] = createSignal(0)
+  const [wanted, setWanted] = createSignal(false)
   let timer: ReturnType<typeof setTimeout> | undefined
   onCleanup(() => clearTimeout(timer))
+  let combobox: ComboboxReach | undefined
+  let control: HTMLElement | undefined
 
+  const minLetters = () => props.minLetters ?? 2
   const typed = () => text().trim()
-  const enough = () => typed().length >= (props.minLetters ?? 2)
+  const ready = () => typed().length >= minLetters() && props.searched === typed()
   /** The suggestions of what was typed: the scope's, once they are for it. */
-  const options = () => (enough() && props.searched === typed() ? props.options : [])
-  const showing = () => open() && enough() && props.searched === typed()
+  const options = () => (ready() ? (props.options as AutocompleteOption[]) : [])
 
   const search = (value: string) => {
     setText(value)
     clearTimeout(timer)
-    setActive(0)
-    if (value.trim().length < (props.minLetters ?? 2)) {
-      setOpen(false)
-      return
-    }
-    setOpen(true)
+    if (value.trim().length < minLetters()) return
     timer = setTimeout(() => props.onSearch(value.trim()), props.delay ?? 250)
   }
 
-  const pick = (option: AutocompleteOption) => {
-    setOpen(false)
-    setText("")
+  const pick = (option: AutocompleteOption | null) => {
+    if (!option) return
+    clearTimeout(timer)
+    setWanted(false)
+    combobox?.setText("")
     props.onPick(option.id)
   }
 
-  // the label names the field and its list; the list's options are the field's active descendant (WCAG 1.3.1, 4.1.2)
-  const id = createUniqueId()
-  const inputId = `${id}-input`
-  const listId = `${id}-list`
-  const optionId = (index: number) => `${id}-option-${index}`
+  const labelId = `${createUniqueId()}-label`
 
   return (
-    <div class={[Sel.field, props.class]}>
-      <Show when={props.label}>
-        <label class={Sel.fieldLabel} id={`${id}-label`} for={inputId}>
-          {props.label}
-        </label>
-      </Show>
-      <Show
-        when={props.selectedLabel === undefined}
-        fallback={
-          <div class={[Sel.input, Sel.autocompleteChosen]}>
+    <Show
+      when={props.selectedLabel === undefined}
+      fallback={
+        <div class={[Sel.field, props.class]}>
+          <Show when={props.label}>
+            <span class={Sel.fieldLabel} id={labelId}>
+              {props.label}
+            </span>
+          </Show>
+          <div class={[Sel.input, Sel.autocompleteChosen]} role="group" aria-labelledby={props.label ? labelId : undefined}>
             <span class={Sel.selectValue}>{props.selectedLabel}</span>
             <Show when={!props.readOnly}>
               <button
@@ -99,83 +113,61 @@ export function Autocomplete(props: AutocompleteProps): Element {
               </button>
             </Show>
           </div>
-        }
+          <Show when={props.error}>
+            <span class={Sel.fieldError}>{props.error}</span>
+          </Show>
+        </div>
+      }
+    >
+      <Combobox<AutocompleteOption>
+        class={[Sel.field, props.class]}
+        options={options()}
+        optionValue="id"
+        optionTextValue="label"
+        optionLabel="label"
+        value={null}
+        onChange={pick}
+        defaultFilter={() => true}
+        allowsEmptyCollection
+        noResetInputOnBlur
+        open={wanted() && ready()}
+        onOpenChange={(isOpen) => setWanted(isOpen)}
+        onInputChange={search}
+        placeholder={props.placeholder}
+        readOnly={props.readOnly}
+        validationState={props.error ? "invalid" : "valid"}
+        itemComponent={(itemProps) => (
+          <Combobox.Item item={itemProps.item} class={Sel.selectItem}>
+            <Combobox.ItemLabel>{itemProps.item.rawValue.label}</Combobox.ItemLabel>
+          </Combobox.Item>
+        )}
       >
-        <div class={Sel.autocompleteBox}>
-          <input
-            id={inputId}
+        <ComboboxReachOf ref={(reach) => (combobox = reach)} />
+        <Show when={props.label}>
+          <Combobox.Label class={Sel.fieldLabel}>{props.label}</Combobox.Label>
+        </Show>
+        <Combobox.Control<AutocompleteOption, "div"> ref={(el: HTMLDivElement) => (control = el)} class={Sel.autocompleteBox}>
+          <Combobox.Input
             class={Sel.input}
-            role="combobox"
-            aria-expanded={showing() ? "true" : "false"}
-            aria-autocomplete="list"
-            aria-controls={listId}
-            aria-activedescendant={showing() && options()[active()] ? optionId(active()) : undefined}
             aria-label={props.label ? undefined : props.placeholder}
-            placeholder={props.placeholder}
-            value={text()}
-            readonly={props.readOnly}
-            onInput={(event) => search(event.currentTarget.value)}
-            onFocus={() => enough() && setOpen(true)}
-            onBlur={() => setTimeout(() => setOpen(false), 150)}
-            onKeyDown={(event) => {
-              const list = options()
-              if (event.key === "ArrowDown") {
-                event.preventDefault()
-                setOpen(true)
-                setActive((i) => Math.min(list.length - 1, i + 1))
-              } else if (event.key === "ArrowUp") {
-                event.preventDefault()
-                setActive((i) => Math.max(0, i - 1))
-              } else if (event.key === "Enter" && showing() && list[active()]) {
-                event.preventDefault()
-                pick(list[active()]!)
-              } else if (event.key === "Escape") {
-                setOpen(false)
-              }
-            }}
+            onFocus={() => typed().length >= minLetters() && setWanted(true)}
           />
           <Show when={props.loading}>
             <span class={Sel.autocompleteSpinner} aria-hidden="true" />
           </Show>
-          <Show when={showing()}>
-            <ul
-              id={listId}
-              class={[Sel.popover, Sel.autocompleteList]}
-              role="listbox"
-              aria-labelledby={props.label ? `${id}-label` : undefined}
-              aria-label={props.label ? undefined : props.placeholder}
-            >
-              <For
-                each={options()}
-                fallback={
-                  <li class={Sel.autocompleteNone} role="option" aria-disabled="true" aria-selected="false">
-                    {t("components.ui.notFound")}
-                  </li>
-                }
-              >
-                {(option, index) => (
-                  <li
-                    id={optionId(index())}
-                    role="option"
-                    aria-selected={index() === active() ? "true" : "false"}
-                    class={[Sel.selectItem, index() === active() && Sel.autocompleteOptionActive]}
-                    onMouseDown={(event) => {
-                      event.preventDefault()
-                      pick(option)
-                    }}
-                    onMouseEnter={() => setActive(index())}
-                  >
-                    {option.label}
-                  </li>
-                )}
-              </For>
-            </ul>
-          </Show>
-        </div>
-      </Show>
-      <Show when={props.error}>
-        <span class={Sel.fieldError}>{props.error}</span>
-      </Show>
-    </div>
+        </Combobox.Control>
+        <Combobox.Portal mount={dialogOf(control)}>
+          <Combobox.Content class={Sel.popover}>
+            <Combobox.Listbox class={Sel.selectListbox} aria-label={props.label ? undefined : props.placeholder} />
+            <Show when={options().length === 0}>
+              <div class={Sel.autocompleteNone} role="status">
+                {t("components.ui.notFound")}
+              </div>
+            </Show>
+          </Combobox.Content>
+        </Combobox.Portal>
+        <Combobox.ErrorMessage class={Sel.fieldError}>{props.error}</Combobox.ErrorMessage>
+      </Combobox>
+    </Show>
   )
 }

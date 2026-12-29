@@ -6,6 +6,7 @@
 import type { JSX } from '@solidjs/web';
 import { DropdownMenu } from '@kobalte/core/dropdown-menu';
 import { For, type Element } from 'solid-js';
+import { dialogOf } from '../form/portal-mount';
 import Sel from '@root/global-sel';
 
 export type MenuAction = { label: string; onSelect: () => void; danger?: boolean; disabled?: boolean };
@@ -13,8 +14,6 @@ export type MenuAction = { label: string; onSelect: () => void; danger?: boolean
 /** Menu button ("Actions ▾") with the actions. */
 export function MenuButton(props: { label: string; actions: readonly MenuAction[]; ariaLabel?: string; class?: JSX.ClassValue }): Element {
   let trigger: HTMLButtonElement | undefined;
-  // inside a dialog, the menu opens in it: a modal dialog hides from assistive technologies whatever is outside it
-  const mount = () => trigger?.closest<HTMLElement>('[role="dialog"], [role="alertdialog"]') ?? undefined;
   return (
     // not modal: a modal menu hides the page from assistive technologies (`aria-hidden` on the root) while its buttons
     // stay focusable (axe aria-hidden-focus); the menu still takes the focus, the arrows and Escape
@@ -26,7 +25,7 @@ export function MenuButton(props: { label: string; actions: readonly MenuAction[
       >
         {props.label} <span aria-hidden="true">▾</span>
       </DropdownMenu.Trigger>
-      <DropdownMenu.Portal mount={mount()}>
+      <DropdownMenu.Portal mount={dialogOf(trigger)}>
         <DropdownMenu.Content class={[Sel.popover, Sel.menu]}>
           <For each={props.actions}>
             {(action) => (

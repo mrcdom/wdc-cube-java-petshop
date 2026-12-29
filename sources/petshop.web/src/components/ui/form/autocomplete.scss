@@ -19,22 +19,6 @@
     height: 28px;
   }
 
-  &__list {
-    position: absolute;
-    top: calc(100% + 4px);
-    left: 0;
-    right: 0;
-    max-height: 280px;
-    margin: 0;
-    padding: 4px;
-    overflow: auto;
-    list-style: none;
-  }
-
-  &__option--active {
-    background: var(--brand-50);
-  }
-
   &__none {
     padding: 8px 10px;
     color: var(--ink-mute);

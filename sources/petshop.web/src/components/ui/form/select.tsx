@@ -7,6 +7,7 @@ import type { JSX } from '@solidjs/web';
 import { Select as KSelect } from '@kobalte/core/select';
 import { Show, type Element } from 'solid-js';
 import { Icon } from '../icon/icon';
+import { dialogOf } from './portal-mount';
 import Sel from '@root/global-sel';
 
 /** An option; its value is the code it stands for (an enum's name, an id). */
@@ -29,9 +30,6 @@ export type SelectProps<T extends string = string> = {
 export function Select<T extends string = string>(props: SelectProps<T>): Element {
   const selected = () => props.options.find((option) => option.value === props.value) ?? null;
   let trigger: HTMLButtonElement | undefined;
-  // inside a dialog, the list opens in it: a modal dialog hides from assistive technologies whatever is outside it
-  // (`aria-hidden`), a list portalled to the body included (its options would be read as nothing)
-  const mount = () => trigger?.closest<HTMLElement>('[role="dialog"], [role="alertdialog"]') ?? undefined;
   return (
     <KSelect<SelectOption<T>>
       class={[Sel.field, props.class]}
@@ -62,7 +60,7 @@ export function Select<T extends string = string>(props: SelectProps<T>): Elemen
           <Icon name="chevron-down" size={16} />
         </KSelect.Icon>
       </KSelect.Trigger>
-      <KSelect.Portal mount={mount()}>
+      <KSelect.Portal mount={dialogOf(trigger)}>
         <KSelect.Content class={Sel.popover}>
           <KSelect.Listbox class={Sel.selectListbox} />
         </KSelect.Content>

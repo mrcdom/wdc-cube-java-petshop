@@ -60,6 +60,13 @@ describe("the period picker", () => {
   })
 })
 
+/** Picks an option of Kobalte's list as a mouse does: it selects on the pointer's release. */
+function choose(option: globalThis.Element): void {
+  option.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0, pointerType: "mouse" }))
+  option.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, button: 0, pointerType: "mouse" }))
+  flush()
+}
+
 describe("the customer picker", () => {
   beforeEach(() => vi.useFakeTimers())
   afterEach(() => vi.useRealTimers())
@@ -103,14 +110,14 @@ describe("the customer picker", () => {
       ]
     })
     flush()
-    const options = [...host.querySelectorAll("[role=option]")]
+    // the list is portalled to the body
+    const options = [...document.querySelectorAll("[role=option]")]
     expect(options.map((option) => option.textContent)).toEqual([
       "Ana Silva · 529.982.247-25",
       "Bia Silva · (11) 91234-5678",
     ])
 
-    options[1]!.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }))
-    flush()
+    choose(options[1]!)
     expect(sent.at(-1)).toEqual({ event: "onPick", args: [9] })
   })
 
@@ -119,7 +126,7 @@ describe("the customer picker", () => {
     const scope: CustomerPickerState = { ...EMPTY, searched: "sil", options: [{ id: 7, name: "Ana Silva", cpf: "" }] }
     const host = draw(() => <CustomerPickerScreen scope={scope} send={send} />)
     type(input(host), "silva")
-    expect(host.querySelectorAll("[role=option]").length).toBe(0)
+    expect(document.querySelectorAll("[role=option]").length).toBe(0)
   })
 
   test("shows the customer chosen, and clears the choice", () => {
@@ -165,13 +172,40 @@ describe("the product picker", () => {
       s.options = [BONE]
     })
     flush()
-    const option = host.querySelector("[role=option]")!
+    const option = document.querySelector("[role=option]")!
     expect(option.textContent).toBe(
       t("components.productPicker.option", { sku: "PC-00001", name: "Osso Nó", price: formatMoney(590), stock: "12" }),
     )
-    option.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }))
-    flush()
+    choose(option)
     expect(sent.at(-1)).toEqual({ event: "onPick", args: [1] })
+  })
+
+  test("picks by the keyboard, clears what was typed, and says when nothing was found", () => {
+    const [scope, setScope] = createStore<ProductPickerState>({ searched: "", options: [], enabled: true })
+    const { send, sent } = recorder<ProductPickerEvents>()
+    const host = draw(() => <ProductPickerScreen scope={scope} send={send} />)
+    const input = host.querySelector("input[role=combobox]") as HTMLInputElement
+    type(input, "xyz")
+    setScope((s) => {
+      s.searched = "xyz"
+    })
+    flush()
+    expect(input.getAttribute("aria-expanded")).toBe("true")
+    expect(document.querySelector("[role=status]")?.textContent).toBe(t("components.ui.notFound"))
+
+    type(input, "osso")
+    setScope((s) => {
+      s.searched = "osso"
+      s.options = [BONE]
+    })
+    flush()
+    for (const key of ["ArrowDown", "Enter"]) {
+      input.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }))
+      flush()
+    }
+    expect(sent.at(-1)).toEqual({ event: "onPick", args: [1] })
+    expect(input.value).toBe("")
+    expect(input.getAttribute("aria-expanded")).toBe("false")
   })
 
   test("says which product is chosen; turned off, takes no search", () => {

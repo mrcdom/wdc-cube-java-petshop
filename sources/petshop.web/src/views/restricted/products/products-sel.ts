@@ -30,7 +30,6 @@ const ProductsSel = moduleSel({
   searchList: "ps-products__search-list",
   searchMeta: "ps-products__search-meta",
   searchOption: "ps-products__search-option",
-  searchOptionActive: "ps-products__search-option--active",
   searchValue: "ps-products__search-value",
   tag: "ps-products__tag",
   tagEmpty: "ps-products__tag--empty",
