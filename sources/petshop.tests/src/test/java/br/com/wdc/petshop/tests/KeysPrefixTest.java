@@ -40,6 +40,8 @@ public class KeysPrefixTest {
     }
 
     @Test
+    // the names' holders are the nested classes each keys names P and A: known only by their names
+    @SuppressWarnings("java:S1872")
     public void everyNameOfAKeysClass_startsWithItsPrefix() throws Exception {
         var wrong = new ArrayList<String>();
         for (var keys : keysClasses()) {

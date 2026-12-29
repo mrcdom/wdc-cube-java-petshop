@@ -10,6 +10,7 @@ import br.com.wdc.framework.commons.lang.Spaces;
 import br.com.wdc.framework.commons.log.Log;
 import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
+import br.com.wdc.petshop.api.user.UserStructs;
 import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import br.com.wdc.petshop.i18n.Messages;
 import br.com.wdc.petshop.presentation.PetshopApplication;
@@ -34,9 +35,6 @@ public class SignInPresenter extends AbstractCubePresenter<PetshopApplication, S
             new DemoUser("davi", Profile.GROOMER),
             new DemoUser("elisa", Profile.CASHIER));
 
-    /** The demonstration's password, everyone's (the seed's). */
-    static final String DEMO_PASSWORD = "petshop";
-
     /**
      * Where to go once signed in: read from the address on every navigation (a reused presenter never keeps an
      * earlier attempt's), and published back, so a reload keeps it.
@@ -45,7 +43,7 @@ public class SignInPresenter extends AbstractCubePresenter<PetshopApplication, S
 
     public SignInPresenter(PetshopApplication app) {
         super(app, new SignInScope());
-        this.scope.demoPassword.set(DEMO_PASSWORD);
+        this.scope.demoPassword.set(UserStructs.DEMO_PASSWORD);
         this.scope.demoUsers.set(DEMO_USERS);
         this.scope.onSignIn.bind(this::onSignIn);
         this.scope.onForgot.bind(this::onForgot);

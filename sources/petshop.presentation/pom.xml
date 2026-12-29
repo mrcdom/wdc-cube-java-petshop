@@ -39,5 +39,10 @@
             <groupId>de.siegmar</groupId>
             <artifactId>fastcsv</artifactId>
         </dependency>
+        <!-- whether a note's editor holds text: its markup read by an HTML parser, not a pattern -->
+        <dependency>
+            <groupId>com.googlecode.owasp-java-html-sanitizer</groupId>
+            <artifactId>owasp-java-html-sanitizer</artifactId>
+        </dependency>
     </dependencies>
 </project>

@@ -1,5 +1,6 @@
 package br.com.wdc.petshop.api.impl.catalog;
 
+import java.util.Comparator;
 import java.util.List;
 
 import br.com.wdc.framework.api.server.ApiContext;
@@ -24,8 +25,9 @@ public final class TagQueryImpl implements ApiImpl<TagQuery, List<TagCount>> {
                 .values()
                 .stream()
                 .map(value -> new TagCount(String.valueOf(value.value()), (int) value.count()))
-                .sorted((a, b) -> a.count() != b.count() ? b.count() - a.count() : a.tag()
-                        .compareTo(b.tag()))
+                // the most used first, then by name (the counts compared as numbers, never as boxes)
+                .sorted(Comparator.comparing(TagCount::count, Comparator.reverseOrder())
+                        .thenComparing(TagCount::tag))
                 .toList();
     }
 }

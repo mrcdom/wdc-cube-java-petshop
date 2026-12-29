@@ -67,7 +67,7 @@ public final class FreeSlotQueryImpl implements ApiImpl<FreeSlotQuery, List<Free
             }
             var busy = team != Profile.RECEPTIONIST ? new AuxSlotCheck(ambient).busyOf(user.id(), date)
                     : List.<AuxSlotCheck.Busy>of();
-            for (var t = hours[0]; t + minutes <= hours[1]; t += VisitStructs.SLOT_MINUTES) {
+            for (var t = hours.opens(); t + minutes <= hours.closes(); t += VisitStructs.SLOT_MINUTES) {
                 var start = date.atStartOfDay()
                         .plusMinutes(t);
                 var end = start.plusMinutes(minutes);

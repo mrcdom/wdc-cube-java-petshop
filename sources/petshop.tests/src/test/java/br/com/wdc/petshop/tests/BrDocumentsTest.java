@@ -62,5 +62,13 @@ public class BrDocumentsTest {
         assertTrue(BrDocuments.validEmail("ana@patas.com.br"));
         assertFalse(BrDocuments.validEmail("ana@patas"));
         assertFalse(BrDocuments.validEmail("ana @patas.com"));
+        assertTrue(BrDocuments.validEmail("a@b.c"));
+        assertFalse(BrDocuments.validEmail("@patas.com"));
+        assertFalse(BrDocuments.validEmail("ana@@patas.com"));
+        assertFalse(BrDocuments.validEmail("ana@.com"));
+        assertFalse(BrDocuments.validEmail("ana@patas."));
+        assertFalse(BrDocuments.validEmail(null));
+        // read once: a long domain with no dot, which made the pattern backtrack, answers at once
+        assertFalse(BrDocuments.validEmail("a".repeat(50_000) + "@" + "b".repeat(50_000)));
     }
 }

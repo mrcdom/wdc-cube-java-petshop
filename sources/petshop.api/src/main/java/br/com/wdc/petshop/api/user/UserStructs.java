@@ -23,6 +23,13 @@ public final class UserStructs {
     /** Who registers and deletes users. */
     public static final Set<Profile> WRITERS = Set.of(Profile.MANAGER);
 
+    /**
+     * The demonstration's password: every seeded user's, a new user's when none is given, and the one the sign-in shows.
+     * Published on purpose (a demonstration), so no credential to hide.
+     */
+    @SuppressWarnings("java:S2068")
+    public static final String DEMO_PASSWORD = "petshop";
+
     private UserStructs() {
     }
 

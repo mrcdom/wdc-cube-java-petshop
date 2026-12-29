@@ -6,6 +6,7 @@ import java.util.List;
 
 import br.com.wdc.framework.api.security.PasswordVerifiers;
 import br.com.wdc.framework.commons.log.Log;
+import br.com.wdc.petshop.api.user.UserStructs;
 import br.com.wdc.petshop.domain.security.Profile;
 import br.com.wdc.petshop.domain.unit.Unit;
 import br.com.wdc.petshop.domain.user.User;
@@ -14,7 +15,7 @@ import br.com.wdc.petshop.persistence.PetshopRepositoryBootstrap;
 /**
  * The demonstration's data, the TypeScript pet shop's: the four units of the chain and its 24 staff members, each
  * unit with a manager, a receptionist, a cashier, a veterinarian and a groomer. Everyone signs in with the password
- * {@value #PASSWORD}. Written through the repositories, over the connection it is given ({@link #run}).
+ * {@value UserStructs#DEMO_PASSWORD}. Written through the repositories, over the connection it is given ({@link #run}).
  *
  * <p>
  * So far the units and the staff, the customers and their pets, the schedule, the catalog with its stock, the
@@ -25,9 +26,6 @@ import br.com.wdc.petshop.persistence.PetshopRepositoryBootstrap;
 public final class Seed {
 
     private static final Log LOG = Log.getLogger(Seed.class);
-
-    /** The demonstration's password, every user's. */
-    public static final String PASSWORD = "petshop";
 
     /** The units, ids 1 to 4. */
     static final List<Unit> UNITS = List.of(
@@ -87,7 +85,8 @@ public final class Seed {
 
     /** Writes the data over {@code connection}, which the caller commits; the sequences go on after the seed's keys. */
     public static void run(Connection connection) {
-        run(connection, java.time.LocalDate.now());
+        // the seed's "today" is the server's: the day in the zone the database and the server run in
+        run(connection, java.time.LocalDate.now(java.time.Clock.systemDefaultZone()));
     }
 
     /** The demonstration's data for {@code anchor}, the database's "today": the same anchor, the same data. */
@@ -106,7 +105,7 @@ public final class Seed {
                                 .withId(++id)
                                 .withLogin(member.login())
                                 .withName(member.name())
-                                .withPassword(PasswordVerifiers.fromPassword(PASSWORD))
+                                .withPassword(PasswordVerifiers.fromPassword(UserStructs.DEMO_PASSWORD))
                                 .withProfile(member.profile())
                                 .withUnits(units));
             }

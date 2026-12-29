@@ -1,5 +1,6 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.products.categories;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -364,15 +365,21 @@ public class ProductCategoriesPresenter extends AbstractCubePresenter<PetshopApp
                 .toList();
     }
 
+    /** The categories under {@code id}, at any depth: the model walked once, by its children, level by level. */
     private Set<Long> descendantsOf(long id) {
+        var children = new HashMap<Long, List<Long>>();
+        for (var category : this.model) {
+            if (category.parentId() != null) {
+                children.computeIfAbsent(category.parentId(), _ -> new ArrayList<>())
+                        .add(category.id());
+            }
+        }
         var ids = new HashSet<Long>();
-        for (var grew = true; grew;) {
-            grew = false;
-            for (var category : this.model) {
-                if (category.parentId() != null && (category.parentId() == id || ids.contains(category.parentId()))
-                        && ids.add(category.id())) {
-                    grew = true;
-                }
+        var next = new ArrayDeque<Long>(children.getOrDefault(id, List.of()));
+        while (!next.isEmpty()) {
+            var child = next.poll();
+            if (ids.add(child)) {
+                next.addAll(children.getOrDefault(child, List.of()));
             }
         }
         return ids;

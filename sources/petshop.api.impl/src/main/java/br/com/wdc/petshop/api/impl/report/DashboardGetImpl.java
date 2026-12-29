@@ -122,7 +122,7 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
                             0,
                             Blocks.SIZE)) {
                 if (AuxSlotCheck.workUnitOf(user, today) == unitId) {
-                    capacity += hours[1] - hours[0];
+                    capacity += hours.closes() - hours.opens();
                 }
             }
         }
@@ -135,7 +135,8 @@ public final class DashboardGetImpl implements ApiImpl<DashboardGet, Dashboard> 
                                     .service();
             if (visit.status() != VisitStatus.CANCELLED && (first == null || first.category()
                     .handledBy() != Profile.RECEPTIONIST)) {
-                booked += ChronoUnit.MINUTES.between(visit.start(), visit.end());
+                // a visit's minutes as the schedule shows them, wall-clock: what a professional is booked for
+                booked += ChronoUnit.MINUTES.between(visit.start(), visit.end()); // NOSONAR java:S8700
             }
         }
         var occupancy = capacity == 0 ? 0.0 : Math.min(1.0, booked / (double) capacity);

@@ -27,13 +27,17 @@ public final class ScratchDatabase implements AutoCloseable {
     private final String password = env(PASSWORD_ENV, "petshop");
 
     /** Makes a database named {@code <prefix>_<random>}. */
+    // the name is an identifier, which no parameter can bind: the code's prefix and a UUID's hex digits, checked
+    @SuppressWarnings("java:S2077")
     public ScratchDatabase(String prefix) throws SQLException {
+        if (prefix == null || !prefix.matches("[a-z_][a-z0-9_]{0,20}")) {
+            throw new IllegalArgumentException("Not a database prefix: " + prefix);
+        }
         this.name = prefix + "_" + UUID.randomUUID()
                 .toString()
                 .replace("-", "");
-        try (var admin = admin()) {
-            admin.createStatement()
-                    .execute("CREATE DATABASE " + this.name);
+        try (var admin = admin(); var statement = admin.createStatement()) {
+            statement.execute("CREATE DATABASE " + this.name);
         }
     }
 
@@ -54,10 +58,11 @@ public final class ScratchDatabase implements AutoCloseable {
     }
 
     @Override
+    // the name the constructor made and checked
+    @SuppressWarnings("java:S2077")
     public void close() throws SQLException {
-        try (var admin = admin()) {
-            admin.createStatement()
-                    .execute("DROP DATABASE IF EXISTS " + this.name + " WITH (FORCE)");
+        try (var admin = admin(); var statement = admin.createStatement()) {
+            statement.execute("DROP DATABASE IF EXISTS " + this.name + " WITH (FORCE)");
         }
     }
 

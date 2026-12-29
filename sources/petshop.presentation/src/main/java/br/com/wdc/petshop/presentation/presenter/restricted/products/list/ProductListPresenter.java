@@ -188,8 +188,8 @@ public class ProductListPresenter extends AbstractCubePresenter<PetshopApplicati
     private void onPriceRange(Integer min, Integer max) {
         var range = ProductsKeys.clamp(min, max);
         var where = where();
-        var low = range == null ? null : range[0];
-        var high = range == null ? null : range[1];
+        var low = range == null ? null : range.min();
+        var high = range == null ? null : range.max();
         if (!Objects.equals(low, where.priceMin()) || !Objects.equals(high, where.priceMax())) {
             moveTo(where.filtered(where.search(), where.name(), where.sku(), where.category(), where.tags(), low,
                     high, where.stock()));

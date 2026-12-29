@@ -1,19 +1,20 @@
 package br.com.wdc.petshop.api.impl.catalog;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.domain.repository.DistinctValues;
-import br.com.wdc.petshop.api.catalog.CatalogStructs.StockFilter;
 import br.com.wdc.petshop.api.catalog.CatalogStructs;
+import br.com.wdc.petshop.api.catalog.CatalogStructs.StockFilter;
+import br.com.wdc.petshop.api.catalog.ProductFacetsGet;
 import br.com.wdc.petshop.api.catalog.ProductFacetsGet.CategoryCount;
 import br.com.wdc.petshop.api.catalog.ProductFacetsGet.PriceCount;
 import br.com.wdc.petshop.api.catalog.ProductFacetsGet.ProductFacets;
 import br.com.wdc.petshop.api.catalog.ProductFacetsGet.StockCount;
 import br.com.wdc.petshop.api.catalog.ProductFacetsGet.TagCount;
-import br.com.wdc.petshop.api.catalog.ProductFacetsGet;
 import br.com.wdc.petshop.api.impl.PetshopAmbients;
 import br.com.wdc.petshop.api.impl.catalog.AuxProductFilters.Filters;
 import br.com.wdc.petshop.domain.product.ProductRepository;
@@ -48,7 +49,7 @@ public final class ProductFacetsGetImpl implements ApiImpl<ProductFacetsGet, Pro
                 .values()
                 .stream()
                 .map(value -> new TagCount(String.valueOf(value.value()), (int) value.count()))
-                .sorted((a, b) -> b.count() - a.count())
+                .sorted(Comparator.comparing(TagCount::count, Comparator.reverseOrder()))
                 .toList();
         var stock = new ArrayList<StockCount>();
         var withoutStock = filters.withoutStock();

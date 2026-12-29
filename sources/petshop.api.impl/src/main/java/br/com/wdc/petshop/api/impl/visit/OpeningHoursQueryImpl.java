@@ -24,7 +24,7 @@ public final class OpeningHoursQueryImpl implements ApiImpl<OpeningHoursQuery, L
         for (var day = range[0]; !day.isAfter(range[1]); day = day.plusDays(1)) {
             var hours = AuxSlotCheck.openHours(unit, day);
             days.add(hours == null ? new OpeningDay(day.toString(), null, null)
-                    : new OpeningDay(day.toString(), clock(hours[0]), clock(hours[1])));
+                    : new OpeningDay(day.toString(), clock(hours.opens()), clock(hours.closes())));
         }
         return days;
     }

@@ -5,6 +5,7 @@ import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.petshop.api.user.UserCreate;
 import br.com.wdc.petshop.api.user.UserQuery.UserRow;
+import br.com.wdc.petshop.api.user.UserStructs;
 import br.com.wdc.petshop.domain.user.User;
 import br.com.wdc.petshop.domain.user.UserRepository;
 
@@ -25,7 +26,7 @@ public final class UserCreateImpl implements ApiImpl<UserCreate, UserRow> {
                 .withProfile(profile)
                 .withUnits(units)
                 .withPassword(password != null ? password
-                        : PasswordVerifiers.fromPassword(AuxUserFieldsReader.DEMO_PASSWORD));
+                        : PasswordVerifiers.fromPassword(UserStructs.DEMO_PASSWORD));
         UserRepository.BEAN.get()
                 .insert(user);
         return AuxUserRows.rowOf(new AuxUserLookup().find(user.id()));

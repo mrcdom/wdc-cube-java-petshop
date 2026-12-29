@@ -13,6 +13,8 @@ import br.com.wdc.petshop.presentation.PetshopApplication;
  */
 public class PetshopRemoteApplication extends PetshopApplication implements RemoteApplication {
 
+    // made once at the start and never changed: volatile publishes it to every connection's thread
+    @SuppressWarnings("java:S3077")
     private static volatile RemoteHosting<PetshopRemoteApplication> hosting;
 
     /** Makes the hosting of the remote views, signed and ciphered with {@code security}. Once, at the start. */

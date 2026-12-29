@@ -4,6 +4,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+import org.owasp.html.Encoding;
+import org.owasp.html.HtmlPolicyBuilder;
+import org.owasp.html.PolicyFactory;
+
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.cube.ChildPresenter;
 import br.com.wdc.framework.cube.ChosenFile;
@@ -32,6 +36,9 @@ import br.com.wdc.petshop.presentation.presenter.restricted.structs.FileItem;
  */
 public class PetNotesTabPresenter extends ChildPresenter<PetshopApplication, PetRecordPresenter, PetNotesTabScope>
         implements PetRecordTab {
+
+    /** No markup: what is left of a note is its text. */
+    private static final PolicyFactory TEXT_ONLY = new HtmlPolicyBuilder().toFactory();
 
     /** The longest note the editor keeps. */
     static final int MAX_DRAFT = 50_000;
@@ -186,10 +193,11 @@ public class PetNotesTabPresenter extends ChildPresenter<PetshopApplication, Pet
         this.scope.error.set(1, Messages.petsNotesLoadFailed(ApiErrorMessages.reasonOf(caught)));
     }
 
-    /** The note has text: the editor's empty markup is none. */
+    /** Whether the editor holds text: its empty markup is none (every entity read, {@code &#160;} as {@code &nbsp;}). */
     static boolean hasText(String html) {
-        return !html.replaceAll("<[^>]*>", "")
-                .replace("&nbsp;", " ")
+        // a no-break space is no text, which isBlank() does not know
+        return !Encoding.decodeHtml(TEXT_ONLY.sanitize(html == null ? "" : html), false)
+                .replace('\u00A0', ' ')
                 .isBlank();
     }
 

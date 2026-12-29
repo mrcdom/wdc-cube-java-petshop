@@ -35,6 +35,8 @@ public class ProductsPresenter extends AbstractCubePresenter<PetshopApplication,
     public record Lookups(List<CategoryRow> categories, List<TagCount> tags, List<SupplierOption> suppliers) {
     }
 
+    // an immutable record, published whole: volatile is all its readers need
+    @SuppressWarnings("java:S3077")
     private volatile Lookups lookups;
 
     public ProductsPresenter(PetshopApplication app) {

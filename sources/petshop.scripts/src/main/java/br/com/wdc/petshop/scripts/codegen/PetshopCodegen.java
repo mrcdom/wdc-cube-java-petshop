@@ -12,9 +12,9 @@ import br.com.wdc.framework.codegen.GenerateJooqSchema;
 import br.com.wdc.framework.codegen.GenerateMessages;
 import br.com.wdc.framework.codegen.GenerateOpenApi;
 import br.com.wdc.framework.codegen.GenerateViewContract;
+import br.com.wdc.petshop.api.PetshopApi;
 import br.com.wdc.petshop.i18n.Message;
 import br.com.wdc.petshop.presentation.PetshopApplication;
-import br.com.wdc.petshop.api.PetshopApi;
 import br.com.wdc.petshop.scripts.database.DBCreate;
 import br.com.wdc.petshop.scripts.database.ScratchDatabase;
 
@@ -52,6 +52,8 @@ public final class PetshopCodegen {
     private PetshopCodegen() {
     }
 
+    // a command line's report is its standard output
+    @SuppressWarnings("java:S106")
     public static void main(String[] args) throws Exception {
         var all = args.length == 0;
         var asked = List.of(args);

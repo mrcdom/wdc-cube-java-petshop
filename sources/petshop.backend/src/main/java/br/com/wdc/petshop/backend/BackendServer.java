@@ -15,15 +15,15 @@ import br.com.wdc.framework.commons.concurrent.ScheduledExecutor;
 import br.com.wdc.framework.commons.concurrent.ThreadScheduledExecutor;
 import br.com.wdc.framework.commons.lang.Words;
 import br.com.wdc.framework.commons.log.Log;
-import br.com.wdc.framework.commons.net.TrustedProxies;
 import br.com.wdc.framework.commons.log.Slf4jLogFactory;
+import br.com.wdc.framework.commons.net.TrustedProxies;
 import br.com.wdc.framework.commons.util.Defer;
 import br.com.wdc.framework.domain.config.AppConfig;
 import br.com.wdc.framework.domain.criteria.NormalizerDecomposer;
 import br.com.wdc.petshop.api.impl.PetshopApiImpls;
 import br.com.wdc.petshop.backend.supports.DataSourceSupport;
-import br.com.wdc.petshop.backend.web.Frontends;
 import br.com.wdc.petshop.backend.supports.JwtSecretSupport;
+import br.com.wdc.petshop.backend.web.Frontends;
 import br.com.wdc.petshop.domain.PetshopConfig;
 import br.com.wdc.petshop.persistence.PetshopRepositoryBootstrap;
 import br.com.wdc.petshop.remote.PetshopRemoteHost;
@@ -66,12 +66,16 @@ public final class BackendServer {
      */
     public static BackendServer start(int port) throws Exception {
         var server = new BackendServer();
+        var started = false;
         try {
             server.run(port);
+            started = true;
             return server;
-        } catch (Exception | Error failed) {
-            server.stop();
-            throw failed;
+        } finally {
+            // whatever stopped the start, what it opened is closed
+            if (!started) {
+                server.stop();
+            }
         }
     }
 
@@ -136,12 +140,16 @@ public final class BackendServer {
         this.cleanUp.run();
     }
 
+    // the process's last word: a server that did not start, an error included, is logged before it exits (the
+    // threads it opened would keep it alive)
+    @SuppressWarnings("java:S1181")
     public static void main(String[] args) {
         Path workDir;
         try {
             workDir = PetshopConfig.resolveWorkDir(args, System.getenv());
         } catch (IllegalStateException e) {
-            System.err.println(e.getMessage());
+            // no work folder, so no log yet: the command line's error output says why
+            System.err.println(e.getMessage()); // NOSONAR java:S106
             System.exit(2);
             return;
         }
@@ -184,6 +192,8 @@ public final class BackendServer {
     public static final String RESTORE_DATA_ARG = "--restore-data";
 
     /** Restores the database the configuration names to the demonstration's data; the server is not running. */
+    // a command's last word: any failure, an error included, is logged before the process ends with its status
+    @SuppressWarnings("java:S1181")
     static boolean restoreData(AppConfig config) {
         var cleanUp = new Defer();
         try {

@@ -125,15 +125,19 @@ final class SeedSchedule {
         return List.copyOf(holidays);
     }
 
-    /** The unit's opening hours on {@code date}, in minutes; {@code null} when closed (a holiday, or its weekday). */
-    static int[] openHours(Unit unit, LocalDate date) {
+    /** A day's hours: when the unit opens and closes, in minutes from midnight. */
+    record OpenHours(int opens, int closes) {
+    }
+
+    /** The unit's opening hours on {@code date}; {@code null} when closed (a holiday, or its weekday). */
+    static OpenHours openHours(Unit unit, LocalDate date) {
         if (unit.holidays()
                 .contains(date)) {
             return null;
         }
         var hours = unit.hours()
                 .get(weekday(date));
-        return hours == null ? null : new int[] { hours[0].toSecondOfDay() / 60, hours[1].toSecondOfDay() / 60 };
+        return hours == null ? null : new OpenHours(hours[0].toSecondOfDay() / 60, hours[1].toSecondOfDay() / 60);
     }
 
     /** 0 is Sunday. */
@@ -362,8 +366,8 @@ final class SeedSchedule {
                 if (hours == null) {
                     continue;
                 }
-                var open = hours[0];
-                var close = hours[1];
+                var open = hours.opens();
+                var close = hours.closes();
                 var base = day * 1440;
                 for (var user : users) {
                     if (user.profile() != Profile.VETERINARIAN && user.profile() != Profile.GROOMER) {
@@ -566,6 +570,8 @@ final class SeedSchedule {
     }
 
     /** One decimal, as JavaScript's {@code toFixed(1)}; a decimal comma in Portuguese and Italian. */
+    // the double's exact value, as toFixed rounds it (0.15 is 0.1): BigDecimal.valueOf would round its shortest text
+    @SuppressWarnings("java:S2111")
     private static String number(String language, double value) {
         var text = new BigDecimal(value).setScale(1, RoundingMode.HALF_UP)
                 .toPlainString();

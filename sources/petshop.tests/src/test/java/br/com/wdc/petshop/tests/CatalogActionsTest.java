@@ -164,9 +164,14 @@ public class CatalogActionsTest {
         var tags = actions.run(new TagQuery())
                 .tags();
         assertFalse(tags.isEmpty());
-        assertTrue("the most used first", tags.get(0)
-                .count() >= tags.get(tags.size() - 1)
-                        .count());
+        // the most used first, then by name: the counts compared as numbers (two boxes of 300 are not the same box)
+        for (var i = 1; i < tags.size(); i++) {
+            var before = tags.get(i - 1);
+            var after = tags.get(i);
+            assertTrue(before + " before " + after, before.count() > after.count() || before.count()
+                    .equals(after.count()) && before.tag()
+                            .compareTo(after.tag()) < 0);
+        }
         var tag = tags.get(0)
                 .tag();
         var tagged = actions.run(new ProductQuery().withTags(List.of(tag))

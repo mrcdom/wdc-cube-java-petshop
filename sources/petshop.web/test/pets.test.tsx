@@ -313,6 +313,8 @@ describe("the record's tabs", () => {
     const { send } = recorder<PetNotesTabEvents>()
     expect(hasText("<p></p>")).toBe(false)
     expect(hasText("<p>Otite</p>")).toBe(true)
+    expect(hasText("<p>&nbsp;</p><p>&#160;</p>")).toBe(false)
+    expect(hasText("<p>&lt;b&gt;</p>")).toBe(true)
     const scope: PetNotesTabState = {
       canWrite: false,
       notes: [

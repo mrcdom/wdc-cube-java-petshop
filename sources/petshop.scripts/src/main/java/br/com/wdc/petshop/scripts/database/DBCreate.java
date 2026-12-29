@@ -10,9 +10,9 @@ import org.jooq.impl.DSL;
 
 import br.com.wdc.framework.auth.AuthTables;
 import br.com.wdc.framework.commons.log.Log;
+import br.com.wdc.framework.jooq.FoldedText;
 import br.com.wdc.framework.migration.Migration;
 import br.com.wdc.framework.migration.MigrationLog;
-import br.com.wdc.framework.jooq.FoldedText;
 import br.com.wdc.framework.migration.MigrationRunner;
 
 /**
@@ -85,18 +85,21 @@ public final class DBCreate {
             // an empty database gets the demonstration's data, in one transaction
             var autoCommit = this.connection.getAutoCommit();
             this.connection.setAutoCommit(false);
+            var committed = false;
             try {
                 Seed.run(this.connection);
                 this.connection.commit();
+                committed = true;
                 // the planner's statistics of what was just written: without them, until the autovacuum comes, a
                 // query over the seeded tables plans as over empty ones (a customer's situation, a few seconds)
                 try (var statement = this.connection.createStatement()) {
                     statement.execute("ANALYZE");
                 }
-            } catch (RuntimeException | Error failed) {
-                this.connection.rollback();
-                throw failed;
             } finally {
+                // whatever stopped the seed, nothing of it stays (giving autocommit back would commit it)
+                if (!committed) {
+                    this.connection.rollback();
+                }
                 this.connection.setAutoCommit(autoCommit);
             }
         }

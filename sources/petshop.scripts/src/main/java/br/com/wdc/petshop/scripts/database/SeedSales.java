@@ -148,8 +148,8 @@ final class SeedSales {
                 if (hours == null) {
                     continue;
                 }
-                var open = hours[0];
-                var closeTime = hours[1];
+                var open = hours.opens();
+                var closeTime = hours.closes();
                 var close = today ? Math.min(closeTime, nowMinutes) : closeTime;
                 var register = new CashRegister(cash.size() + 1L, unit.id(), date, CASH_OPENING, null, null, null);
                 cash.add(register);
@@ -235,12 +235,12 @@ final class SeedSales {
             var hours = SeedSchedule.openHours(unitsById.get(register.unitId()), register.date());
             var movements = new ArrayList<Movement>();
             if (rng.chance(0.05)) {
-                movements.add(new Movement("top_up", 5000, at(register.date(), hours[0] + 30), CHANGE_FUND));
+                movements.add(new Movement("top_up", 5000, at(register.date(), hours.opens() + 30), CHANGE_FUND));
             }
             var drawer = register.opening() + cashIn;
             for (var k = 0; drawer > 60_000 && k < 2; k++) {
                 var amount = (int) (Math.round(drawer * 0.6 / 1000) * 1000);
-                var minute = Math.min(hours[0] + 240 + k * 120, today ? nowMinutes - 5 : hours[1] - 10);
+                var minute = Math.min(hours.opens() + 240 + k * 120, today ? nowMinutes - 5 : hours.closes() - 10);
                 movements.add(new Movement("withdrawal", amount, at(register.date(), minute), SAFE_DEPOSIT));
                 drawer -= amount;
             }

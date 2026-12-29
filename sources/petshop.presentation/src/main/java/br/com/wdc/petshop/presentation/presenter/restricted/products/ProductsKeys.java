@@ -80,7 +80,7 @@ public class ProductsKeys extends RestrictedKeys {
                 .getParameterAsString(P.NAME, null), MAX_EXACT),
                 TypedText.trimmed(intent().getParameterAsString(P.SKU, null), MAX_EXACT), category(), tagsOf(intent()
                         .getParameterAsString(P.TAGS, null)),
-                price == null ? null : price[0], price == null ? null : price[1], intent().getParameterAsEnum(P.STOCK, StockFilter.class, null),
+                price == null ? null : price.min(), price == null ? null : price.max(), intent().getParameterAsEnum(P.STOCK, StockFilter.class, null),
                 page(), size(), sortOf(intent().getParameterAsSort(P.SORT, ProductSort.class, MAX_SORT_TERMS)));
     }
 
@@ -137,8 +137,12 @@ public class ProductsKeys extends RestrictedKeys {
         return List.copyOf(tags);
     }
 
+    /** A price range within the bounds, in cents. */
+    public record PriceRange(int min, int max) {
+    }
+
     /** The price range {@code a..b} in reais, within the bounds, in cents; the whole range, or none, is {@code null}. */
-    public static int[] priceOf(String text) {
+    public static PriceRange priceOf(String text) {
         if (text == null) {
             return null;
         }
@@ -154,7 +158,7 @@ public class ProductsKeys extends RestrictedKeys {
     }
 
     /** The range within the bounds; {@code null} for the whole range, an empty one or one out of them. */
-    public static int[] clamp(Integer min, Integer max) {
+    public static PriceRange clamp(Integer min, Integer max) {
         if (min == null && max == null) {
             return null;
         }
@@ -163,7 +167,7 @@ public class ProductsKeys extends RestrictedKeys {
         if (low > high || low <= PRICE_MIN && high >= PRICE_MAX) {
             return null;
         }
-        return new int[] { low, high };
+        return new PriceRange(low, high);
     }
 
     private static int centsOf(String reais) {

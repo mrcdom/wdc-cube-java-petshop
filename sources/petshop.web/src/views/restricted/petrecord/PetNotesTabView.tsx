@@ -16,9 +16,9 @@ export type PetNotesTabEvents = Pick<
 /** The largest attachment, in bytes. */
 export const MAX_ATTACHMENT = 5 * 1024 * 1024
 
-/** Whether the editor holds text: its empty markup is none. */
+/** Whether the editor holds text: its empty markup is none (read by the browser's parser, every entity included). */
 export const hasText = (html: string | undefined) =>
-  (html ?? "").replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").trim().length > 0
+  (new DOMParser().parseFromString(html ?? "", "text/html").body.textContent ?? "").trim().length > 0
 
 export function PetNotesTabScreen(props: { scope: PetNotesTabState; send: PetNotesTabEvents }): Element {
   const s = props.scope

@@ -41,8 +41,12 @@ public final class AuxSlotCheck {
         this.lookup = new AuxVisitLookup(ambient);
     }
 
-    /** The unit's hours on the day, in minutes; {@code null} when it is closed (a holiday, or its weekday). */
-    public static int[] openHours(Unit unit, LocalDate date) {
+    /** A day's hours: when the unit opens and closes, in minutes from midnight. */
+    public record OpenHours(int opens, int closes) {
+    }
+
+    /** The unit's hours on the day; {@code null} when it is closed (a holiday, or its weekday). */
+    public static OpenHours openHours(Unit unit, LocalDate date) {
         if (unit == null || unit.holidays() != null && unit.holidays()
                 .stream()
                 .anyMatch(holiday -> date.equals(holiday.day()))) {
@@ -58,10 +62,9 @@ public final class AuxSlotCheck {
                 .stream()
                 .filter(hours -> hours.weekday() == weekday)
                 .findFirst()
-                .map(hours -> new int[] { hours.opensAt()
-                        .toSecondOfDay() / 60,
-                        hours.closesAt()
-                                .toSecondOfDay() / 60 })
+                .map(hours -> new OpenHours(hours.opensAt()
+                        .toSecondOfDay() / 60, hours.closesAt()
+                                .toSecondOfDay() / 60))
                 .orElse(null);
     }
 
@@ -159,9 +162,9 @@ public final class AuxSlotCheck {
                 .mapToInt(Service::minutes)
                 .sum();
         var opens = date.atStartOfDay()
-                .plusMinutes(hours[0]);
+                .plusMinutes(hours.opens());
         var closes = date.atStartOfDay()
-                .plusMinutes(hours[1]);
+                .plusMinutes(hours.closes());
         var end = start.plusMinutes(minutes);
         if (team == Profile.RECEPTIONIST && end.isAfter(closes)) {
             end = closes;

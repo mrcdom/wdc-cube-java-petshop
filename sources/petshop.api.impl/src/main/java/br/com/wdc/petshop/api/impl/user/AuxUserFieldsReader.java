@@ -23,9 +23,6 @@ import br.com.wdc.petshop.domain.user.UserRepository;
  */
 final class AuxUserFieldsReader {
 
-    /** A new user's password when none is given: the demonstration's. */
-    static final String DEMO_PASSWORD = "petshop";
-
     private static final Pattern LOGIN = Pattern.compile("[a-z0-9._-]{3,20}");
 
     private final UserRepository users = UserRepository.BEAN.get();

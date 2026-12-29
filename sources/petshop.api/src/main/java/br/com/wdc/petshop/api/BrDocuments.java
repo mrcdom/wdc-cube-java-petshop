@@ -29,8 +29,6 @@ public final class BrDocuments {
 
     private static final Pattern EAN13 = Pattern.compile("\\d{13}");
 
-    /** An e-mail in its form: something, an at sign, a domain with a dot; no space. */
-    private static final Pattern EMAIL = Pattern.compile("[^\\s@]+@[^\\s@]+\\.[^\\s@]+");
 
     private static final int[] CNPJ_WEIGHTS = { 6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2 };
 
@@ -155,8 +153,17 @@ public final class BrDocuments {
 
     /** An e-mail in its form (whether it exists is the mail's to say). */
     public static boolean validEmail(String email) {
-        return email != null && EMAIL.matcher(email)
-                .matches();
+        // something, one at sign, a domain with a dot inside it; no space (read once, with no backtracking)
+        if (email == null || email.chars()
+                .anyMatch(Character::isWhitespace)) {
+            return false;
+        }
+        var at = email.indexOf('@');
+        if (at <= 0 || at != email.lastIndexOf('@')) {
+            return false;
+        }
+        var dot = email.indexOf('.', at + 2);
+        return dot > 0 && dot < email.length() - 1;
     }
 
     private static boolean same(String text) {

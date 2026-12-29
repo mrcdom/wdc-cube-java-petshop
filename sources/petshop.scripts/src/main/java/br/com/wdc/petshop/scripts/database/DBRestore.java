@@ -37,6 +37,8 @@ public final class DBRestore {
         return this;
     }
 
+    // the schema is an identifier, which no parameter can bind, checked by withSchema
+    @SuppressWarnings("java:S2077")
     public void run() throws SQLException {
         if (this.connection == null) {
             throw new IllegalStateException("DBRestore needs a connection (withConnection)");
@@ -44,14 +46,17 @@ public final class DBRestore {
         var started = System.currentTimeMillis();
         var autoCommit = this.connection.getAutoCommit();
         this.connection.setAutoCommit(false);
+        var committed = false;
         try (var statement = this.connection.createStatement()) {
             statement.execute("DROP SCHEMA IF EXISTS " + this.schema + " CASCADE");
             statement.execute("CREATE SCHEMA " + this.schema);
             this.connection.commit();
-        } catch (SQLException | RuntimeException failed) {
-            this.connection.rollback();
-            throw failed;
+            committed = true;
         } finally {
+            // whatever stopped it, the schema stays as it was (giving autocommit back would commit a dropped one)
+            if (!committed) {
+                this.connection.rollback();
+            }
             this.connection.setAutoCommit(autoCommit);
         }
         new DBCreate().withConnection(this.connection)
