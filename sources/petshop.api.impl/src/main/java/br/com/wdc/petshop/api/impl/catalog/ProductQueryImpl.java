@@ -1,6 +1,7 @@
 package br.com.wdc.petshop.api.impl.catalog;
 
 import java.util.List;
+import java.util.Objects;
 
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
@@ -8,7 +9,6 @@ import br.com.wdc.framework.commons.lang.SortTerm;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductSort;
 import br.com.wdc.petshop.api.catalog.ProductQuery;
 import br.com.wdc.petshop.api.catalog.ProductQuery.ProductPage;
-import br.com.wdc.petshop.api.impl.Pages;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.impl.catalog.AuxProductFilters.Filters;
 import br.com.wdc.petshop.domain.product.ProductCriteria;
@@ -27,13 +27,15 @@ public final class ProductQueryImpl implements ApiImpl<ProductQuery, ProductPage
         var categories = AuxCategoryTree.read(repos);
         var criteria = AuxProductFilters.criteriaOf(filtersOf(action), categories)
                 .withOrderBy(orderOf(action.sort()));
-        var total = products.count(criteria);
-        var pages = Pages.of(action.page(), action.size(), ProductQuery.DEFAULT_SIZE, total);
-        var rows = products.fetch(criteria.withProjection(AuxProductRows.rowProjection()), pages.offset(), pages.size())
+        // past the last page, the last
+        var asked = Objects.requireNonNullElse(action.page(), 0);
+        var size = Objects.requireNonNullElse(action.size(), ProductQuery.DEFAULT_SIZE);
+        var page = products.fetchPage(criteria.withProjection(AuxProductRows.rowProjection()), asked, size);
+        var rows = page.items()
                 .stream()
                 .map(product -> AuxProductRows.rowOf(product, categories))
                 .toList();
-        return new ProductPage(rows, pages.page(), pages.totalPages(), total);
+        return new ProductPage(rows, page.page(), page.totalPages(), page.totalItems());
     }
 
     static Filters filtersOf(ProductQuery action) {

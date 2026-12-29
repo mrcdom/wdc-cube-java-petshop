@@ -46,16 +46,16 @@ public class ScreensTest {
     public void eachSection_asksWhatItShows_once() {
         signIn();
         opens("schedule", 6, "UserQuery", "ServiceCategoryQuery", "VisitQuery", "OpeningHoursQuery");
-        opens("customers", 4, "CustomerFacetsGet", "CustomerQuery");
-        opens("pets", 4, "PetFacetsGet", "PetQuery");
+        opens("customers", 3, "CustomerFacetsGet", "CustomerQuery");
+        opens("pets", 3, "PetFacetsGet", "PetQuery");
         opens("pos", 1, "ServiceQuery");
-        opens("sales", 5, "SaleQuery", "UserQuery");
+        opens("sales", 4, "SaleQuery", "UserQuery");
         opens("cash", 2, "CashRegisterQuery");
         opens("services", 1, "ServiceQuery", "ServiceCategoryQuery");
-        opens("products", 11, "CategoryQuery", "TagQuery", "SupplierQuery", "ProductFacetsGet", "ProductQuery");
+        opens("products", 10, "CategoryQuery", "TagQuery", "SupplierQuery", "ProductFacetsGet", "ProductQuery");
         opens("stock", 3, "StockQuery");
-        opens("suppliers", 2, "SupplierQuery");
-        opens("campaigns", 3, "CampaignQuery");
+        opens("suppliers", 1, "SupplierQuery");
+        opens("campaigns", 2, "CampaignQuery");
         opens("reports", 7, "SalesReportGet");
         opens("breeds", 2, "SpeciesQuery", "BreedQuery");
         opens("settings", 2, "UnitGet");
@@ -66,7 +66,7 @@ public class ScreensTest {
     public void theRecords_tabByTab_askWhatTheTabShows() {
         signIn();
         opens("customers-detail?cf-customer=1", 1, "CustomerGet", "CepGet");
-        opens("customers-detail?cf-customer=1&cf-tab=pets", 2, "PetQuery");
+        opens("customers-detail?cf-customer=1&cf-tab=pets", 1, "PetQuery");
         opens("customers-detail?cf-customer=1&cf-tab=history", 3, "CustomerHistoryGet");
         opens("pets-detail?pf-pet=5&pf-tab=data", 2, "PetGet", "BreedQuery");
         // the record at hand: its weights and photos came with it
@@ -93,7 +93,14 @@ public class ScreensTest {
         var signIn = (SignInScope) this.app.content();
         signIn.onSignIn.run("ana", "petshop");
         assertEquals(0, signIn.error.code());
-        this.log.drain();
+        // the challenge and the sign-in, kept signed in (framework FR-44): 2 and 7
+        var signedIn = this.log.drain()
+                .stream()
+                .filter(run -> run.action()
+                        .startsWith("SignIn"))
+                .mapToInt(ActionLog.Run::statements)
+                .sum();
+        assertTrue("sign-in: " + signedIn + " statements, at most 9", signedIn <= 9);
     }
 
     /** {@code address} opened asks for {@code actions}, in their order, in {@code most} statements at most. */

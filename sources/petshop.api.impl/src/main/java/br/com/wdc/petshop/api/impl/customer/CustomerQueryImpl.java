@@ -1,10 +1,11 @@
 package br.com.wdc.petshop.api.impl.customer;
 
+import java.util.Objects;
+
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.petshop.api.customer.CustomerQuery;
 import br.com.wdc.petshop.api.customer.CustomerQuery.CustomerPage;
-import br.com.wdc.petshop.api.impl.Pages;
 import br.com.wdc.petshop.api.impl.Repos;
 
 /** A page of customers, for any member of the staff: every unit's customers are the chain's. */
@@ -18,12 +19,14 @@ public final class CustomerQueryImpl implements ApiImpl<CustomerQuery, CustomerP
                 .filters(action.search(), AuxCustomerFilters.situationOf(action.situation()), action
                         .unitId())
                 .withOrderBy(AuxCustomerFilters.orderOf(action.sort()));
-        var total = customers.count(criteria);
-        var pages = Pages.of(action.page(), action.size(), CustomerQuery.DEFAULT_SIZE, total);
-        var rows = customers.fetch(criteria.withProjection(AuxCustomerRows.projection()), pages.offset(), pages.size())
+        // past the last page, the last
+        var asked = Objects.requireNonNullElse(action.page(), 0);
+        var size = Objects.requireNonNullElse(action.size(), CustomerQuery.DEFAULT_SIZE);
+        var page = customers.fetchPage(criteria.withProjection(AuxCustomerRows.projection()), asked, size);
+        var rows = page.items()
                 .stream()
                 .map(AuxCustomerRows::rowOf)
                 .toList();
-        return new CustomerPage(rows, pages.page(), pages.totalPages(), total);
+        return new CustomerPage(rows, page.page(), page.totalPages(), page.totalItems());
     }
 }

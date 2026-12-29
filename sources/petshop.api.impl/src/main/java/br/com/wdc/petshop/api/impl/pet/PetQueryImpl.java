@@ -1,8 +1,9 @@
 package br.com.wdc.petshop.api.impl.pet;
 
+import java.util.Objects;
+
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
-import br.com.wdc.petshop.api.impl.Pages;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.pet.PetQuery;
 import br.com.wdc.petshop.api.pet.PetQuery.PetPage;
@@ -18,12 +19,14 @@ public final class PetQueryImpl implements ApiImpl<PetQuery, PetPage> {
                 .filters(action.search(), action.speciesId(), AuxPetFilters.sizeOf(action.animalSize()), action
                         .customerId())
                 .withOrderBy(AuxPetFilters.orderOf(action.sort()));
-        var total = pets.count(criteria);
-        var pages = Pages.of(action.page(), action.size(), PetQuery.DEFAULT_SIZE, total);
-        var rows = pets.fetch(criteria.withProjection(AuxPetRows.projection()), pages.offset(), pages.size())
+        // past the last page, the last
+        var asked = Objects.requireNonNullElse(action.page(), 0);
+        var size = Objects.requireNonNullElse(action.size(), PetQuery.DEFAULT_SIZE);
+        var page = pets.fetchPage(criteria.withProjection(AuxPetRows.projection()), asked, size);
+        var rows = page.items()
                 .stream()
                 .map(AuxPetRows::rowOf)
                 .toList();
-        return new PetPage(rows, pages.page(), pages.totalPages(), total);
+        return new PetPage(rows, page.page(), page.totalPages(), page.totalItems());
     }
 }

@@ -1,8 +1,9 @@
 package br.com.wdc.petshop.api.impl.sale;
 
+import java.util.Objects;
+
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
-import br.com.wdc.petshop.api.impl.Pages;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.sale.SaleQuery;
 import br.com.wdc.petshop.api.sale.SaleQuery.SalesPage;
@@ -20,14 +21,16 @@ public final class SaleQueryImpl implements ApiImpl<SaleQuery, SalesPage> {
                         action
                                 .sort()),
                 context);
-        var total = sales.count(query.withSearch());
-        var pages = Pages.of(action.page(), action.size(), SaleQuery.DEFAULT_SIZE, total);
-        var rows = sales.fetch(query.withSearch()
-                .withProjection(sales.rowProjection()), pages.offset(), pages.size())
+        // past the last page, the last
+        var asked = Objects.requireNonNullElse(action.page(), 0);
+        var size = Objects.requireNonNullElse(action.size(), SaleQuery.DEFAULT_SIZE);
+        var page = sales.fetchPage(query.withSearch()
+                .withProjection(sales.rowProjection()), asked, size);
+        var rows = page.items()
                 .stream()
                 .map(AuxSaleRows::summaryOf)
                 .toList();
-        return new SalesPage(rows, pages.page(), pages.totalPages(), total, AuxSaleFilters.paidSum(sales, query
-                .paidBeforeSearch()));
+        var paid = AuxSaleFilters.paidSum(sales, query.paidBeforeSearch());
+        return new SalesPage(rows, page.page(), page.totalPages(), page.totalItems(), paid);
     }
 }

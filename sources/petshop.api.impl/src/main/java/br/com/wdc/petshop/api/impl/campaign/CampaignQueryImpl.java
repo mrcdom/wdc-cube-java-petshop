@@ -1,11 +1,12 @@
 package br.com.wdc.petshop.api.impl.campaign;
 
+import java.util.Objects;
+
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.petshop.api.campaign.CampaignQuery;
 import br.com.wdc.petshop.api.campaign.CampaignQuery.CampaignPage;
 import br.com.wdc.petshop.api.impl.Codes;
-import br.com.wdc.petshop.api.impl.Pages;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.domain.campaign.CampaignCriteria;
 import br.com.wdc.petshop.domain.campaign.CampaignStatus;
@@ -20,14 +21,15 @@ public final class CampaignQueryImpl implements ApiImpl<CampaignQuery, CampaignP
         criteria.withStatus(Codes.as(CampaignStatus.class, action.status()));
         var repos = Repos.of(context);
         var campaigns = repos.campaigns();
-        var total = campaigns.count(criteria);
-        var pages = Pages.of(action.page(), action.size(), CampaignQuery.DEFAULT_SIZE, total);
-        var read = campaigns.fetch(criteria.withProjection(AuxCampaignRows.projection(false)), pages.offset(), pages
-                .size());
+        // past the last page, the last
+        var asked = Objects.requireNonNullElse(action.page(), 0);
+        var size = Objects.requireNonNullElse(action.size(), CampaignQuery.DEFAULT_SIZE);
+        var page = campaigns.fetchPage(criteria.withProjection(AuxCampaignRows.projection(false)), asked, size);
+        var read = page.items();
         var banners = AuxCampaignBanners.bannersOf(repos, read);
         var rows = read.stream()
                 .map(campaign -> AuxCampaignRows.summaryOf(campaign, banners.get(campaign.id())))
                 .toList();
-        return new CampaignPage(rows, pages.page(), pages.totalPages(), total);
+        return new CampaignPage(rows, page.page(), page.totalPages(), page.totalItems());
     }
 }

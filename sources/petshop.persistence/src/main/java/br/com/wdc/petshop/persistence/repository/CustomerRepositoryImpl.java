@@ -21,6 +21,7 @@ import org.jooq.impl.DSL;
 import org.jooq.impl.SQLDataType;
 
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
+import br.com.wdc.framework.domain.pagination.Counted;
 import br.com.wdc.framework.domain.repository.RowCap;
 import br.com.wdc.framework.jooq.ChangedColumns;
 import br.com.wdc.framework.jooq.CriterionTranslator;
@@ -243,6 +244,17 @@ public class CustomerRepositoryImpl extends AmbientRepositoryImpl implements Cus
                         step.offset(offset);
                     }
                 }));
+    }
+
+    /** The slice and the total the criteria picks, in one statement (framework ADR 0111). */
+    @Override
+    public Counted<Customer> fetchAndCount(CustomerCriteria criteria, int offset, int limit) {
+        var queryLimit = RowCap.queryLimit(offset, limit);
+        var projection = criteria != null && criteria.projection() != null ? criteria.projection() : newProjection();
+        var counted = QUERY.withAmbient(ambient())
+                .fetchAndCount(projection, (t, ctx) -> new ApplyConditions(t, ctx).apply(criteria), (t, ctx) -> orderingOf(t, criteria, ctx), offset, queryLimit);
+        RowCap.fetched(limit, counted.items());
+        return counted;
     }
 
     @Override

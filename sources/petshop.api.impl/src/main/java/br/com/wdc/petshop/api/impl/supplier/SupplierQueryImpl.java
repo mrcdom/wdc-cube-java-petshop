@@ -1,11 +1,11 @@
 package br.com.wdc.petshop.api.impl.supplier;
 
 import java.util.List;
+import java.util.Objects;
 
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.commons.lang.SortTerm;
-import br.com.wdc.petshop.api.impl.Pages;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.supplier.SupplierQuery;
 import br.com.wdc.petshop.api.supplier.SupplierQuery.SupplierPage;
@@ -23,13 +23,15 @@ public final class SupplierQueryImpl implements ApiImpl<SupplierQuery, SupplierP
         var suppliers = Repos.of(context).suppliers();
         var criteria = new SupplierCriteria().withSearch(action.search())
                 .withOrderBy(orderOf(action.sort()));
-        var total = suppliers.count(criteria);
-        var pages = Pages.of(action.page(), action.size(), SupplierQuery.DEFAULT_SIZE, total);
-        var rows = suppliers.fetch(criteria.withProjection(AuxSupplierRows.projection()), pages.offset(), pages.size())
+        // past the last page, the last
+        var asked = Objects.requireNonNullElse(action.page(), 0);
+        var size = Objects.requireNonNullElse(action.size(), SupplierQuery.DEFAULT_SIZE);
+        var page = suppliers.fetchPage(criteria.withProjection(AuxSupplierRows.projection()), asked, size);
+        var rows = page.items()
                 .stream()
                 .map(AuxSupplierRows::rowOf)
                 .toList();
-        return new SupplierPage(rows, pages.page(), pages.totalPages(), total);
+        return new SupplierPage(rows, page.page(), page.totalPages(), page.totalItems());
     }
 
     /** The order asked, by name when none: the contract refused a term that does not read. */

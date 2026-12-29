@@ -3,6 +3,7 @@ package br.com.wdc.petshop.api.impl.stock;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -10,7 +11,6 @@ import java.util.stream.Collectors;
 import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiImpl;
 import br.com.wdc.framework.commons.lang.SortTerm;
-import br.com.wdc.petshop.api.impl.Pages;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.impl.UserUnits;
 import br.com.wdc.petshop.api.impl.catalog.AuxCategoryTree;
@@ -50,17 +50,20 @@ public final class StockQueryImpl implements ApiImpl<StockQuery, StockPage> {
                     .in(inCategory);
         };
         var sums = levels.sumsEach(List.of(listed.get(), new StockLevelCriteria().withUnitId(unitId)));
-        var pages = Pages.of(action.page(), action.size(), StockQuery.DEFAULT_SIZE, sums.get(0)
-                .count());
         var groupBy = nameOf(action.group());
-        var rows = levels.fetch(listed.get()
+        // past the last page, the last
+        var asked = Objects.requireNonNullElse(action.page(), 0);
+        var size = Objects.requireNonNullElse(action.size(), StockQuery.DEFAULT_SIZE);
+        var page = levels.fetchPage(listed.get()
                 .withOrderBy(orderOf(groupBy, action.sort()))
-                .withProjection(AuxStockRows.rowProjection()), pages.offset(), pages.size())
+                .withProjection(AuxStockRows.rowProjection()), asked, size);
+        var rows = page.items()
                 .stream()
                 .map(AuxStockRows::rowOf)
                 .toList();
-        return new StockPage(rows, pages.page(), pages.totalPages(), sumsOf(sums.get(0)), groupsOf(levels, listed.get(),
-                groupBy, rows), sumsOf(sums.get(1)));
+        var groups = groupsOf(levels, listed.get(), groupBy, rows);
+        var listedSums = sumsOf(sums.get(0));
+        return new StockPage(rows, page.page(), page.totalPages(), listedSums, groups, sumsOf(sums.get(1)));
     }
 
     /** The name a grouping groups by; {@code null}: none. */
@@ -74,7 +77,10 @@ public final class StockQueryImpl implements ApiImpl<StockQuery, StockPage> {
         };
     }
 
-    /** The group's name first, then the order asked (the contract refused a term that does not read), by name when none. */
+    /**
+     * The group's name first, then the order asked (the contract refused a term that does not read), by name when
+     * none.
+     */
     static List<SortTerm<Field>> orderOf(Field groupBy, List<SortTerm<StockSort>> sort) {
         var order = new ArrayList<SortTerm<Field>>();
         if (groupBy != null) {
@@ -102,7 +108,7 @@ public final class StockQueryImpl implements ApiImpl<StockQuery, StockPage> {
     }
 
     private static StockQuery.StockSums sumsOf(StockSums sums) {
-        return new StockQuery.StockSums(sums.count(), sums.quantity(), sums.shortage(), sums.value(), sums.alerts(), sums
-                .outOfStock());
+        return new StockQuery.StockSums(sums.count(), sums.quantity(), sums.shortage(), sums.value(), sums.alerts(),
+                sums.outOfStock());
     }
 }

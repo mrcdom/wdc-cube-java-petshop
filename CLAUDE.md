@@ -65,7 +65,8 @@ only what is the pet shop's own.
 - **Reading many rows**: a set bounded by its nature (a customer's pets, the units, a week of a unit's visits) is one
   `fetch(criteria)`, the repositories' cap (`RowCap`, 1000) its guard: past it the fetch refuses, it never cuts. A set
   that is not bounded is not read whole: it is summed or picked in the database (a repository's totals, an
-  `INSERT … SELECT`), read by the keys at hand (`Blocks.ofKeys`), or paged in the contract (`Pages`, a `XxxPage`). A
+  `INSERT … SELECT`), read by the keys at hand (`Blocks.ofKeys`), or paged in the contract (`fetchPage`, a
+  `XxxPage`; the repository's `fetchAndCount` over its `QUERY`, the page and its total in one statement). A
   limit is a choice of the screen ("the 5 newest"), never the cap.
 - **No read per row**: what a row needs of another table comes in the same query, the projection's (a related bean, a
   list, a derived count: `Breed.petCount`, `Category.productCount`); what many lines name is read by keys at once
