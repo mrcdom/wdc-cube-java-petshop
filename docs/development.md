@@ -89,3 +89,21 @@ The quality gate "Patas & Cia" is the server's default, rebuilt on each run from
 over the whole code. There is no coverage condition: no coverage report is sent. The script prints each project's
 verdict, with the conditions that failed, and puts it at the top of `work/temp/sonar/issues.md`; a gate that failed
 fails nothing else.
+
+### In the IDE
+
+SonarQube for IDE (once SonarLint) shows the same findings while one edits, in its connected mode: it takes the
+profiles "Patas & Cia" from the local server. In Eclipse:
+
+1. Install "SonarQube for IDE" from the Eclipse Marketplace.
+2. Have the server up (`./work/bin/sonar.sh`, or `docker compose --profile quality up -d sonarqube`).
+3. Make a user token of its own: `http://127.0.0.1:9010` as `admin` (the password in `work/config/sonar.admin`),
+   *My Account → Security*, a *User token*.
+4. *SonarQube Bindings* view → *Connect to SonarQube* → *SonarQube Server*, `http://127.0.0.1:9010` and the token.
+5. Bind every `petshop.*` Maven project, and the root one, to `petshop`; `petshop.web`, when it is imported, to
+   `petshop-web` (its TypeScript needs Node, in *Preferences → SonarQube → Node.js*).
+
+The IDE reads a project's settings on the server, not the analysis' parameters, so `sonar.sh` writes the analysis'
+exclusions there too: the pom's `sonar.exclusions` and `sonar.issue.ignore.multicriteria`, and the web's generated
+files. A finding of a rule the profile does not have (`java:S1845`, say) is an unbound project's: the IDE's own
+defaults. After `sonar.sh` rebuilds the profiles, *Update all project bindings* takes them at once.

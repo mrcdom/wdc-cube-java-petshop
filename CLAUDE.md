@@ -173,8 +173,9 @@ curl localhost:8080/health/ready
   It reports, it fails no build. The gate fails on any issue, a security hotspot not reviewed, or more than 3%
   duplicated lines, over the whole code: the project is at zero, so the analysis stays there. A rule the project
   disagrees with is changed in `quality/sonar-rules.json`, with why; one place where a rule does not hold gets an
-  exception there, `@SuppressWarnings("java:Sxxx")` or `// NOSONAR`, with why. The IDE's SonarLint can bind to it
-  (connected mode, the projects `petshop` and `petshop-web`) to show the same rules.
+  exception there, `@SuppressWarnings("java:Sxxx")` or `// NOSONAR`, with why. The IDE's SonarQube for IDE binds to it
+  (connected mode, the projects `petshop` and `petshop-web`; `docs/development.md`), and the exclusions are on the
+  server too, so it shows what the analysis does.
 - **Generated files** are committed. `GeneratedFilesTest` fails while one is stale. To write them again:
   `cd sources && mvn -q install -DskipTests && mvn -q -pl petshop.scripts exec:java` (or `-Dexec.args="messages"`,
   `"tokens"`, `"openapi"`, `"contract"`). The jOOQ classes, after a schema change: `-Dexec.args="jooq"` (a scratch database on the

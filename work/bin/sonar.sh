@@ -5,7 +5,8 @@
 # sonar.admin and sonar.token, never committed), rebuilds the profiles "Patas & Cia" from quality/sonar-rules.json
 # (the Sonar way, with the project's changes) and the quality gate "Patas & Cia" from the same file, analyses the Java
 # (Maven) and the web client (@sonar/scan), and writes what it found and the gate's verdict to work/temp/sonar/
-# (issues.json, issues.md). It reports; it fails no build, a gate that failed included.
+# (issues.json, issues.md). The analysis' exclusions go into the projects' settings on the server too, for the IDE's
+# connected mode. It reports; it fails no build, a gate that failed included.
 #
 # Needs Docker, a Java 25 JDK (JAVA25_HOME, or JAVA_HOME), Node (npx), python3 and curl.
 set -euo pipefail
@@ -162,6 +163,46 @@ for task in "${TASKS[@]}"; do
         sleep 2
     done
 done
+
+# :: The exclusions, kept on the server too: the IDE's connected mode (SonarQube for IDE) reads a project's settings
+# there, not the analysis' parameters, so it leaves out what the analysis leaves out
+
+python3 - "$URL" "$ADMIN" "$PROJECT_ROOT/sources/pom.xml" "$PROJECT_ROOT/sources/petshop.web/sonar-project.properties" <<'EOF2'
+import base64, json, re, sys, urllib.parse, urllib.request
+import xml.etree.ElementTree as ET
+
+url, admin, pom, web = sys.argv[1:5]
+auth = "Basic " + base64.b64encode(admin.encode()).decode()
+
+def call(path, pairs):
+    request = urllib.request.Request(url + path, data=urllib.parse.urlencode(pairs).encode(), method="POST",
+                                     headers={"Authorization": auth})
+    urllib.request.urlopen(request).read()
+
+ns = {"m": "http://maven.apache.org/POM/4.0.0"}
+props = {child.tag.split("}")[1]: (child.text or "").strip()
+         for child in ET.parse(pom).getroot().find("m:properties", ns)}
+web_exclusions = [line.split("=", 1)[1].strip() for line in open(web) if line.startswith("sonar.exclusions=")]
+web_exclusions = [each for line in web_exclusions for each in line.split(",") if each]
+
+# the Java project: the pom's, and the web's generated files the IDE's root project holds
+java_exclusions = [each for each in props.get("sonar.exclusions", "").split(",") if each]
+java_exclusions += ["**/petshop.web/" + each for each in web_exclusions]
+criteria = []
+for name in [each for each in props.get("sonar.issue.ignore.multicriteria", "").split(",") if each]:
+    prefix = "sonar.issue.ignore.multicriteria." + name + "."
+    criteria.append(json.dumps({"ruleKey": props[prefix + "ruleKey"], "resourceKey": props[prefix + "resourceKey"]}))
+
+projects = [("petshop", java_exclusions, criteria), ("petshop-web", web_exclusions, [])]
+for project, exclusions, multicriteria in projects:
+    if exclusions:
+        call("/api/settings/set", [("component", project), ("key", "sonar.exclusions")]
+             + [("values", each) for each in exclusions])
+    if multicriteria:
+        call("/api/settings/set", [("component", project), ("key", "sonar.issue.ignore.multicriteria")]
+             + [("fieldValues", each) for each in multicriteria])
+    print(f"  {project}: {len(exclusions)} exclusions, {len(multicriteria)} exceptions by kind of file, on the server")
+EOF2
 
 # :: What it found
 
