@@ -23,12 +23,12 @@ export function BasketReportScreen(props: { scope: BasketReportState; send: Bask
     const R = 180
     return {
       tooltip: {
-        formatter: (p: { dataType: string; data: { name?: string; weight?: number; center?: boolean } }) =>
-          p.dataType === "node"
-            ? p.data.center
-              ? (p.data.name ?? "")
-              : t("reports.basket.together", { name: p.data.name ?? "", count: String(p.data.weight ?? 0) })
-            : "",
+        formatter: (p: { dataType: string; data: { name?: string; weight?: number; center?: boolean } }) => {
+          if (p.dataType !== "node") return ""
+          return p.data.center
+            ? (p.data.name ?? "")
+            : t("reports.basket.together", { name: p.data.name ?? "", count: String(p.data.weight ?? 0) })
+        },
       },
       series: [
         {

@@ -123,13 +123,13 @@ export function DataGrid<T extends RowData, F extends string = string>(props: Da
                     <div
                       class={[Sel.gridCell, ALIGNS[column()?.align ?? 'left']]}
                       role="columnheader"
-                      aria-sort={term() ? (term()!.descending ? 'descending' : 'ascending') : 'none'}
+                      aria-sort={ariaSortOf(term())}
                     >
                       <Show when={header().column.getCanSort() && props.onSort} fallback={render(header().column.columnDef.header, header().getContext())}>
                         <button type="button" class={Sel.gridSort} onClick={() => props.onSort!(nextSort(props.sort ?? [], column()!.sortBy!))}>
                           {render(header().column.columnDef.header, header().getContext())}
                           <span class={[Sel.gridSortMark, term() && Sel.gridSortOn]} aria-hidden="true">
-                            {term() ? (term()!.descending ? '↓' : '↑') : '↕'}
+                            {arrowOf(term())}
                           </span>
                         </button>
                       </Show>
@@ -188,4 +188,16 @@ export function DataGrid<T extends RowData, F extends string = string>(props: Da
       </Show>
     </div>
   );
+}
+
+/** A column's order as WAI-ARIA names it. */
+function ariaSortOf(term: { descending?: boolean } | undefined): "ascending" | "descending" | "none" {
+  if (!term) return "none"
+  return term.descending ? "descending" : "ascending"
+}
+
+/** A column's order as its header draws it. */
+function arrowOf(term: { descending?: boolean } | undefined): string {
+  if (!term) return "↕"
+  return term.descending ? "↓" : "↑"
 }

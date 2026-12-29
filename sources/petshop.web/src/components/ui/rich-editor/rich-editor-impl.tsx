@@ -16,6 +16,7 @@ import { t } from '@root/i18n';
 
 import type { RichEditorProps } from './rich-editor';
 import Sel from '@root/global-sel';
+import { ariaFlag } from '../aria';
 
 /** A tool: its drawing (the catalog's `Icon`; no text on the button, so its name is the title alone: WCAG 2.5.3). */
 type Tool = { icon: string; title: string; run: (e: Editor) => void; active?: (e: Editor) => boolean };
@@ -123,7 +124,7 @@ export default function RichEditor(props: RichEditorProps): Element {
                       class={[Sel.richTool, isActive(tool) && Sel.richToolOn]}
                       title={tool.title}
                       aria-label={tool.title}
-                      aria-pressed={tool.active ? (isActive(tool) ? 'true' : 'false') : undefined}
+                      aria-pressed={tool.active ? ariaFlag(isActive(tool)) : undefined}
                       disabled={source()}
                       onMouseDown={(event) => event.preventDefault()}
                       onClick={() => editor && tool.run(editor)}

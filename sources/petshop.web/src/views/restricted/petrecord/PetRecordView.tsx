@@ -20,7 +20,10 @@ export function PetRecordScreen(props: { scope: PetRecordState; send: PetRecordE
   const send = props.send
   const header = () => s.header
   const isNew = () => s.petId === undefined || s.petId === null
-  const title = () => (isNew() ? t("pets.record.newPet") : (header()?.name ?? (s.loading ? t("pets.loading") : t("pets.record.pet"))))
+  const title = () => {
+    if (isNew()) return t("pets.record.newPet")
+    return header()?.name ?? (s.loading ? t("pets.loading") : t("pets.record.pet"))
+  }
   const detail = () => {
     const h = header()
     if (!h) return ""

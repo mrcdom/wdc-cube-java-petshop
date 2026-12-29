@@ -108,7 +108,7 @@ final class AuxVisitRows {
                         .stream()
                         .map(event -> new VisitEventRow(MINUTE.format(event.at()), Codes.as(
                                 VisitStructs.VisitStatus.class, event.status()),
-                                event.user() == null ? null : event.user().id(),
+                                idOf(event.user()),
                                 nameOf(event.user()),
                                 Objects.requireNonNullElse(event.note(), "")))
                         .toList();
@@ -156,5 +156,9 @@ final class AuxVisitRows {
 
     private static String nameOf(User user) {
         return user == null ? "" : Objects.requireNonNullElse(user.name(), "");
+    }
+
+    private static Long idOf(User user) {
+        return user == null ? null : user.id();
     }
 }

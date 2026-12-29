@@ -43,12 +43,10 @@ export function hitDetail(hit: Hit, size: string): string {
 }
 
 function HitRow(props: { hit: Hit; size: string; disabled: boolean; onAdd: () => void }): Element {
-  const stock = () =>
-    props.hit.kind === "PRODUCT"
-      ? (props.hit.stock ?? 0) > 0
-        ? t("pos.inStock", { count: String(props.hit.stock) })
-        : t("pos.noStock")
-      : ""
+  const stock = () => {
+    if (props.hit.kind !== "PRODUCT") return ""
+    return (props.hit.stock ?? 0) > 0 ? t("pos.inStock", { count: String(props.hit.stock) }) : t("pos.noStock")
+  }
   return (
     <li class={[Sel.hit, !props.hit.available && Sel.hitOff]}>
       <div class={Sel.hitText}>

@@ -47,12 +47,12 @@ export function CashClosingScreen(props: { scope: CashClosingState; send: CashCl
     t("cash.closing.stepDifference"),
     t("cash.closing.stepConfirm"),
   ]
-  const differenceText = () =>
-    difference() === 0
-      ? t("cash.closing.matches")
-      : difference() < 0
-        ? t("cash.closing.missing", { amount: formatMoney(-difference()) })
-        : t("cash.closing.surplus", { amount: formatMoney(difference()) })
+  const differenceText = () => {
+    if (difference() === 0) return t("cash.closing.matches")
+    return difference() < 0
+      ? t("cash.closing.missing", { amount: formatMoney(-difference()) })
+      : t("cash.closing.surplus", { amount: formatMoney(difference()) })
+  }
   const checkLines = (): [string, string][] => [
     [t("cash.openingChange"), formatMoney(s.opening)],
     [t("cash.cashSales"), formatMoney(s.cashSales)],

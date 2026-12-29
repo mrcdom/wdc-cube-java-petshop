@@ -88,14 +88,7 @@ export function StockScreen(props: { scope: StockState; send: StockEvents }): El
       sortBy: StockSort.PRODUCT_NAME,
       header: t("stock.col.product"),
       width: "minmax(220px, 3fr)",
-      cell: (entry) =>
-        entry.row ? (
-          <span>{entry.row.productName}</span>
-        ) : entry.group ? (
-          <span>{`${entry.group.name || "—"} (${quantity(entry.group.count)})`}</span>
-        ) : (
-          <span>{t("components.ui.total", { count: quantity(entry.totals?.count) })}</span>
-        ),
+      cell: (entry) => <span>{entryName(entry)}</span>,
     },
     { id: "categoryName", sortBy: StockSort.CATEGORY_NAME, header: t("stock.col.category"), width: "minmax(140px, 1.4fr)", cell: cell((r) => <span>{r.categoryName}</span>) },
     { id: "supplierName", sortBy: StockSort.SUPPLIER_NAME, header: t("stock.col.supplier"), width: "minmax(140px, 1.4fr)", cell: cell((r) => <span>{r.supplierName}</span>) },
@@ -225,7 +218,7 @@ export function StockScreen(props: { scope: StockState; send: StockEvents }): El
         columns={columns()}
         rows={entriesOf(s)}
         rowKey={(entry) => entry.key}
-        rowClass={(entry) => (entry.group ? Sel.group : entry.totals ? Sel.totals : undefined)}
+        rowClass={(entry) => rowClassOf(entry)}
         sort={s.sort}
         onSort={(sort) => send.onSort(sort)}
         loading={s.loading}
@@ -240,4 +233,17 @@ export function StockScreen(props: { scope: StockState; send: StockEvents }): El
 
 export function StockView(props: ViewProps): Element {
   return <StockScreen {...bridge.bindView(props, StockEmitter)} />
+}
+
+/** An entry's name in the first column: the product, the group with its count, or the totals. */
+function entryName(entry: Entry): string {
+  if (entry.row) return entry.row.productName ?? ""
+  if (entry.group) return `${entry.group.name || "—"} (${quantity(entry.group.count)})`
+  return t("components.ui.total", { count: quantity(entry.totals?.count) })
+}
+
+/** An entry's row: a group's heading, the totals, or a plain product. */
+function rowClassOf(entry: Entry) {
+  if (entry.group) return Sel.group
+  return entry.totals ? Sel.totals : undefined
 }

@@ -119,7 +119,7 @@ export function Icicle(props: { root: DrawnNode; height?: number }): Element {
                 if (box.depth === 0) setFocus(undefined)
                 else if (box.data.children.length) setFocus(box.data)
               }}
-              style={{ cursor: box.depth === 0 && focus() ? "zoom-out" : box.data.children.length ? "zoom-in" : "default" }}
+              style={{ cursor: cursorOf(box.depth === 0 && !!focus(), box.data.children.length > 0) }}
             >
               <title>{box.data.hint}</title>
               <rect
@@ -141,4 +141,10 @@ export function Icicle(props: { root: DrawnNode; height?: number }): Element {
       </For>
     </svg>
   )
+}
+
+/** The pointer over a box: out of the zoom at the top, into it over a box with children. */
+function cursorOf(zoomedTop: boolean, hasChildren: boolean): string {
+  if (zoomedTop) return "zoom-out"
+  return hasChildren ? "zoom-in" : "default"
 }

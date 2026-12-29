@@ -15,14 +15,18 @@ export type SettingsEvents = Pick<SettingsEmitter, "onSelectSection">
 export function SettingsScreen(props: { scope: SettingsState; send: SettingsEvents; draw: Draw }): Element {
   const s = props.scope
   const current = () => s.section ?? SettingsSection.UNIT
-  const viewIdOf = (id: SettingsSection) =>
-    id === SettingsSection.HOURS
-      ? s.hoursViewId
-      : id === SettingsSection.USERS
-        ? s.usersViewId
-        : id === SettingsSection.APPEARANCE
-          ? s.appearanceViewId
-          : s.unitViewId
+  const viewIdOf = (id: SettingsSection) => {
+    switch (id) {
+      case SettingsSection.HOURS:
+        return s.hoursViewId
+      case SettingsSection.USERS:
+        return s.usersViewId
+      case SettingsSection.APPEARANCE:
+        return s.appearanceViewId
+      default:
+        return s.unitViewId
+    }
+  }
   return (
     <div>
       <PageHeader title={t("sections.settings")} subtitle={s.unitName} />

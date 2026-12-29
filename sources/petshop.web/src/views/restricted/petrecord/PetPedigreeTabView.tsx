@@ -38,7 +38,7 @@ function PedigreeNode(props: { item: PedigreeItem; onOpen: (id: number) => void 
     <div class={Sel.pedBranch}>
       <button
         type="button"
-        class={[Sel.pedNode, item().sex === "F" ? Sel.pedNodeF : item().sex === "M" ? Sel.pedNodeM : undefined]}
+        class={[Sel.pedNode, item().sex === "F" && Sel.pedNodeF, item().sex === "M" && Sel.pedNodeM]}
         disabled={!known()}
         onClick={() => known() && props.onOpen(item().petId ?? 0)}
       >
@@ -64,16 +64,16 @@ export function PetPedigreeTabScreen(props: { scope: PetPedigreeTabState; send: 
   const s = props.scope
   const send = props.send
   const offspring = () => s.offspring ?? []
+  const knownLabel = () => {
+    if (s.loading) return t("pets.loading")
+    return s.knownCount ? t("pets.pedigree.known", { count: String(s.knownCount) }) : t("pets.pedigree.noneKnown")
+  }
   return (
     <div class={[Sel.flexCol, Sel.gap12]}>
       <div class={[Sel.flexItemsCenter, Sel.gap8]}>
         <h2 class={Sel.cardTitle}>{t("pets.pedigree.title")}</h2>
         <span class={Sel.textSecondary}>
-          {s.loading
-            ? t("pets.loading")
-            : s.knownCount
-              ? t("pets.pedigree.known", { count: String(s.knownCount) })
-              : t("pets.pedigree.noneKnown")}
+          {knownLabel()}
         </span>
       </div>
       <Show when={s.error}>

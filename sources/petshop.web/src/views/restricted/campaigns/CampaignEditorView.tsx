@@ -65,12 +65,11 @@ export function CampaignEditorScreen(props: { scope: CampaignEditorState; send: 
   const readOnly = () => s.status === "SENT"
   const isNew = () => s.campaignId == null
   // what is typed is the view's; a campaign read or saved brings the presentation's
-  const audienceLabel = () =>
-    isNew()
-      ? t("campaigns.editor.saveFirst")
-      : s.audienceTotal == null
-        ? t("campaigns.editor.chooseAudience")
-        : t("campaigns.editor.audienceTotal", { count: String(s.audienceTotal), total: formatNumber(s.audienceTotal) })
+  const audienceLabel = () => {
+    if (isNew()) return t("campaigns.editor.saveFirst")
+    if (s.audienceTotal == null) return t("campaigns.editor.chooseAudience")
+    return t("campaigns.editor.audienceTotal", { count: String(s.audienceTotal), total: formatNumber(s.audienceTotal) })
+  }
   const columns = (): GridColumn<Recipient>[] => [
     {
       id: "test",

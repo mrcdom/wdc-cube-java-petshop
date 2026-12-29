@@ -5,6 +5,7 @@ import bridge, { type ViewProps } from "@root/bridge"
 import { CashEmitter, type CashState } from "@root/generated/contract/presenter/restricted/cash/CashScope"
 import type { HistoryLine } from "@root/generated/contract/presenter/restricted/cash/HistoryLine"
 import type { MovementLine } from "@root/generated/contract/presenter/restricted/cash/MovementLine"
+import type { RegisterStatus } from "@root/generated/contract/presenter/restricted/cash/RegisterStatus"
 import { Badge, Button, Card, DataGrid, DateField, PageHeader, TextField, type GridColumn, type Tone } from "@root/components/ui"
 import { formatDateTime, formatMoney } from "@root/format"
 import { t, tm, type MessageKey } from "@root/i18n"
@@ -20,6 +21,10 @@ export type CashEvents = Pick<
 >
 
 const STEPS = ["open", "receive", "close"] as const
+
+/** The step of the day each status is at, and its badge's tone. */
+const STEP_OF: Record<RegisterStatus, number> = { NO_REGISTER: 0, OPEN: 1, CLOSED: 2 }
+const TONE_OF: Record<RegisterStatus, Tone> = { NO_REGISTER: "warn", OPEN: "ok", CLOSED: "neutral" }
 
 
 const movementColumns = (): GridColumn<MovementLine>[] => [
@@ -75,18 +80,15 @@ export function CashScreen(props: { scope: CashState; send: CashEvents }): Eleme
   const s = props.scope
   const send = props.send
   const isToday = () => !!s.day && s.day === s.today
-  const stepIndex = () => (s.status === "OPEN" ? 1 : s.status === "CLOSED" ? 2 : 0)
+  const stepIndex = () => STEP_OF[s.status ?? "NO_REGISTER"]
   const canMove = () => !!s.canOperate && isToday() && s.status === "OPEN"
   const canOpen = () => !!s.canOperate && isToday() && s.status === "NO_REGISTER" && !s.loading && !s.error
-  const statusLabel = () =>
-    s.status === "OPEN"
-      ? t("cash.status.open")
-      : s.status === "CLOSED"
-        ? t("cash.status.closed")
-        : isToday()
-          ? t("cash.status.notOpenToday")
-          : t("cash.status.noneThisDay")
-  const statusTone = (): Tone => (s.status === "OPEN" ? "ok" : s.status === "CLOSED" ? "neutral" : "warn")
+  const statusLabel = () => {
+    if (s.status === "OPEN") return t("cash.status.open")
+    if (s.status === "CLOSED") return t("cash.status.closed")
+    return isToday() ? t("cash.status.notOpenToday") : t("cash.status.noneThisDay")
+  }
+  const statusTone = (): Tone => TONE_OF[s.status ?? "NO_REGISTER"]
   const received = () => (s.methods ?? []).reduce((sum, line) => sum + (line.amount ?? 0), 0)
   return (
     <div class={Sel.cash}>

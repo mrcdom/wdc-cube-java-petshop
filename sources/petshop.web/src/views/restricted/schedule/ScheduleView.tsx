@@ -166,6 +166,10 @@ export function ScheduleScreen(props: { scope: ScheduleState; send: ScheduleEven
   const dayStart = () => s.dayStart ?? 8 * 60
   const dayEnd = () => s.dayEnd ?? 18 * 60
   const shownDate = () => s.date ?? s.today ?? ""
+  const title = () => {
+    if (!shownDate()) return ""
+    return week() ? weekLabel(shownDate()) : longDateLabel(shownDate())
+  }
   const week = () => s.view === ScheduleSpan.WEEK
   const hours = () => {
     const list: number[] = []
@@ -197,7 +201,7 @@ export function ScheduleScreen(props: { scope: ScheduleState; send: ScheduleEven
             onClick={() => send.onShift(1)}
           />
           <div class={Sel.title}>
-            <h1 class={Sel.pageTitle}>{shownDate() ? (week() ? weekLabel(shownDate()) : longDateLabel(shownDate())) : ""}</h1>
+            <h1 class={Sel.pageTitle}>{title()}</h1>
             <span class={Sel.pageSubtitle}>{summaryOf(s)}</span>
           </div>
         </div>

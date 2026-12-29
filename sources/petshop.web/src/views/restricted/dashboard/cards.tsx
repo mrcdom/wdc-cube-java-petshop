@@ -22,8 +22,11 @@ import { dayMonth } from "@root/dates"
 
 
 /** A next visit's time: the hour today, the day and the hour otherwise. */
-export const whenOf = (start: string | undefined, today: string | undefined) =>
-  !start ? "" : start.startsWith(today ?? "-") ? start.slice(11, 16) : `${dayMonth(start)} ${start.slice(11, 16)}`
+export function whenOf(start: string | undefined, today: string | undefined): string {
+  if (!start) return ""
+  const hour = start.slice(11, 16)
+  return start.startsWith(today ?? "-") ? hour : `${dayMonth(start)} ${hour}`
+}
 
 export type ScheduleCardEvents = Pick<ScheduleCardEmitter, keyof FrameEvents | "onOpenSchedule" | "onOpenVisit">
 

@@ -469,11 +469,7 @@ public class ProductCategoriesPresenter extends AbstractCubePresenter<PetshopApp
         s.relations.set(category == null ? List.of()
                 : category.relations()
                         .stream()
-                        .map(relation -> {
-                            var target = find(relation.targetId());
-                            var name = target == null ? "#" + relation.targetId() : target.name();
-                            return new RelationItem(relation.kind(), relation.targetId(), name);
-                        })
+                        .map(this::relationItemOf)
                         .toList());
         s.parentOptions.set(parentOptions(category));
         showGraph();
@@ -634,6 +630,13 @@ public class ProductCategoriesPresenter extends AbstractCubePresenter<PetshopApp
         case IS_A -> LinkKind.IS_A;
         case COMPATIBLE_WITH -> LinkKind.COMPATIBLE_WITH;
         };
+    }
+
+    /** A relation as the panel lists it: the target's name, or its key when it is gone. */
+    private RelationItem relationItemOf(Relation relation) {
+        var target = find(relation.targetId());
+        var name = target == null ? "#" + relation.targetId() : target.name();
+        return new RelationItem(relation.kind(), relation.targetId(), name);
     }
 
     /** Why a category cannot go: its products, or its children; none when it may. */

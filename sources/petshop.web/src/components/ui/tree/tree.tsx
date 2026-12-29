@@ -11,6 +11,7 @@ import type { JSX } from '@solidjs/web';
 import { For, Show, createMemo, createSignal, type Element } from 'solid-js';
 import { Icon } from '../icon/icon';
 import Sel from '@root/global-sel';
+import { ariaFlag } from '../aria';
 
 export type TreeProps<N> = {
   /** The tree's accessible name. */
@@ -130,7 +131,7 @@ export function Tree<N>(props: TreeProps<N>): Element {
         aria-level={nodeProps.depth + 1}
         aria-posinset={nodeProps.position}
         aria-setsize={nodeProps.size}
-        aria-expanded={branch() ? (open() ? 'true' : 'false') : undefined}
+        aria-expanded={branch() ? ariaFlag(open()) : undefined}
         aria-selected={selected() ? 'true' : 'false'}
         onFocus={(event: FocusEvent) => event.target === event.currentTarget && setFocused(key())}
       >

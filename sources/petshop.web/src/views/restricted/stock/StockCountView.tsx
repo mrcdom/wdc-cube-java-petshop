@@ -66,7 +66,7 @@ export function StockCountScreen(props: { scope: StockCountState; send: StockCou
         r.diff === undefined || r.diff === null ? (
           ""
         ) : (
-          <strong class={r.diff ? (r.diff < 0 ? Sel.statusOutOfStock : Sel.statusOk) : undefined}>{signed(r.diff)}</strong>
+          <strong class={[!!r.diff && r.diff < 0 && Sel.statusOutOfStock, !!r.diff && r.diff > 0 && Sel.statusOk]}>{signed(r.diff)}</strong>
         ),
     },
   ]

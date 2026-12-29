@@ -55,12 +55,11 @@ export function SupplierDetailScreen(props: { scope: SupplierDetailState; send: 
   const isNew = () => s.supplier === undefined || s.supplier === null
   const heading = () => (isNew() ? t("suppliers.newSupplier") : s.title || t("suppliers.supplier"))
   const openOrders = () => (s.orders ?? []).filter((order) => order.status !== "RECEIVED").length
-  const summary = () =>
-    s.loading
-      ? t("suppliers.detail.loading")
-      : isNew()
-        ? t("suppliers.detail.newRecord")
-        : t("suppliers.detail.summary", { products: String(s.productCount ?? 0), open: String(openOrders()) })
+  const summary = () => {
+    if (s.loading) return t("suppliers.detail.loading")
+    if (isNew()) return t("suppliers.detail.newRecord")
+    return t("suppliers.detail.summary", { products: String(s.productCount ?? 0), open: String(openOrders()) })
+  }
   const edit = (row: ContactLine, field: "name" | "phone" | "email") => (event: Event) =>
     send.onEditContact(row.key ?? "", field, (event.currentTarget as HTMLInputElement).value)
   return (
