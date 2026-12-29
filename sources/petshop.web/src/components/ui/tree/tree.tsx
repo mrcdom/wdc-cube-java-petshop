@@ -134,7 +134,8 @@ export function Tree<N>(props: TreeProps<N>): Element {
         aria-selected={selected() ? 'true' : 'false'}
         onFocus={(event: FocusEvent) => event.target === event.currentTarget && setFocused(key())}
       >
-        <div
+        {/* the pointer's way to pick; the keyboard's is the treeitem's, which holds the focus (WAI-ARIA tree) */}
+        <div // NOSONAR typescript:S1082 typescript:S6848
           class={[Sel.treeRow, selected() && Sel.treeRowOn]}
           style={{ 'padding-left': `${indentOf(nodeProps.depth)}px` }}
           onClick={() => {
@@ -158,7 +159,8 @@ export function Tree<N>(props: TreeProps<N>): Element {
           <span class={Sel.treeLabel}>{props.children(nodeProps.node)}</span>
         </div>
         <Show when={open()}>
-          <ul role="group">
+          {/* WAI-ARIA's tree: a treeitem's children are its group */}
+          <ul role="group">{/* NOSONAR typescript:S6819 */}
             <For each={kids()} keyed={(child: N) => props.keyOf(child)}>
               {(child, index) => <Node node={child()} depth={nodeProps.depth + 1} position={index() + 1} size={kids().length} />}
             </For>

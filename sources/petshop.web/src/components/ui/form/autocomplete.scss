@@ -8,6 +8,9 @@
   }
 
   &__chosen {
+    // a fieldset: the browser's margin and minimum width off
+    margin: 0;
+    min-inline-size: 0;
     display: flex;
     align-items: center;
     gap: 6px;

@@ -69,7 +69,8 @@
   &--on-brand {
     background: rgb(255 255 255 / 0.08);
     border-color: rgb(255 255 255 / 0.28);
-    color: #fff;
+    // over the brand bar, which the rule cannot see behind the translucent tint (test/tokens.test.ts checks it)
+    color: #fff; // NOSONAR css:S7924
   }
 
   &--on-brand:hover:not(:disabled) {

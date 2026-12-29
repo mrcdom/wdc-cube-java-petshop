@@ -50,10 +50,9 @@ export function EditCell(props: EditCellProps): Element {
     <Show
       when={editing()}
       fallback={
-        <span
+        <button
+          type="button"
           class={[Sel.editCell, props.changed && Sel.editCellChanged]}
-          tabindex={0}
-          role="button"
           aria-label={t('components.ui.editCell', { label: props.label, display: props.display })}
           onDblClick={start}
           onKeyDown={(event: KeyboardEvent) => {
@@ -64,7 +63,7 @@ export function EditCell(props: EditCellProps): Element {
           }}
         >
           {props.display}
-        </span>
+        </button>
       }
     >
       <input

@@ -72,7 +72,9 @@ export function RestrictedScreen(props: { scope: RestrictedState; send: Restrict
 export function NavItemScreen(props: { scope: NavItemState; send: NavItemEvents; collapsed?: boolean }): Element {
   const s = props.scope
   return (
-    <a
+    // a link to a section (aria-current marks the one shown); the section is entered by its event, the address
+    // following, so its href is none of its own yet
+    <a // NOSONAR typescript:S6844
       href="#"
       class={[Sel.navItem, s.current && Sel.navItemCurrent]}
       aria-current={s.current ? "page" : undefined}

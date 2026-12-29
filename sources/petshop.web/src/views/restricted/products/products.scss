@@ -97,6 +97,11 @@
   }
 
   &__price-buckets {
+    // a fieldset: the browser's frame off
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-inline-size: 0;
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
@@ -142,9 +147,7 @@
     color: inherit;
     opacity: 0.85;
   }
-}
 
-.ps-products {
   &__thumb {
     width: 30px;
     height: 30px;
@@ -155,11 +158,7 @@
   &__page-size .ps-select__trigger {
     min-width: 140px;
   }
-}
 
-// the search box and its suggestions
-
-.ps-products {
   &__search-box {
     position: relative;
   }
@@ -291,3 +290,5 @@
     color: var(--danger);
   }
 }
+
+// the search box and its suggestions

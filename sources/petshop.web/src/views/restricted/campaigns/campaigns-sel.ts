@@ -12,7 +12,7 @@ const CampaignsSel = moduleSel({
   campaignsGrid: "ps-campaigns__grid",
   preview: "ps-campaigns__preview",
   recipients: "ps-campaigns__recipients",
-  campaignsRecipients: "ps-campaigns__recipients",
+  recipientGrid: "ps-campaigns__recipient-grid",
   testCheck: "ps-campaigns__test-check",
   title: "ps-campaigns__title",
 })

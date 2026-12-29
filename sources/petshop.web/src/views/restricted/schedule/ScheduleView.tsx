@@ -78,7 +78,8 @@ function VisitCard(props: { card: Card; dayStart: number; send: ScheduleEvents }
   )
   const services = () => (v().serviceNames ?? []).join(" + ")
   return (
-    <div
+    // an item of the column's list (role="list", which a <ul> cannot be)
+    <div // NOSONAR typescript:S6819
       ref={drag.attach}
       role="listitem"
       class={[
@@ -137,7 +138,8 @@ function ScheduleColumn(props: {
     (visitId, minutesFromTop) => props.send.onDrop(visitId, c().id ?? "", Math.round(props.dayStart + minutesFromTop)),
   )
   return (
-    <div
+    // a positioned column whose hour lines are drawn inside it: no <ul> could hold them, so the roles
+    <div // NOSONAR typescript:S6819
       ref={drop.attach}
       class={[Sel.agendaCol, c().today && Sel.agendaToday, c().closed && Sel.agendaClosed, drop.over() && Sel.agendaOver]}
       style={{ height: `${props.height}px` }}
@@ -146,7 +148,7 @@ function ScheduleColumn(props: {
       aria-label={`${c().title}: ${captionOf(c())}`}
     >
       <For each={props.hours}>
-        {(minute) => <div class={Sel.agendaLine} style={{ top: `${(minute - props.dayStart) * PX_PER_MIN}px` }} />}
+        {(minute) => <div class={Sel.agendaLine} aria-hidden="true" style={{ top: `${(minute - props.dayStart) * PX_PER_MIN}px` }} />}
       </For>
       <For each={c().cards ?? []}>{(card) => <VisitCard card={card} dayStart={props.dayStart} send={props.send} />}</For>
     </div>
@@ -277,7 +279,7 @@ export function ScheduleScreen(props: { scope: ScheduleState; send: ScheduleEven
         </aside>
         <div class={Sel.main}>
           <Show when={!week() && s.lodging?.length}>
-            <div class={Sel.lodging} role="group" aria-label={t("schedule.lodging.aria")}>
+            <fieldset class={Sel.lodging} aria-label={t("schedule.lodging.aria")}>
               <span class={Sel.lodgingTitle}>{t("schedule.lodging.title")}</span>
               <For each={s.lodging ?? []}>
                 {(card) => (
@@ -292,7 +294,7 @@ export function ScheduleScreen(props: { scope: ScheduleState; send: ScheduleEven
                   </button>
                 )}
               </For>
-            </div>
+            </fieldset>
           </Show>
           <Show
             when={!s.error}

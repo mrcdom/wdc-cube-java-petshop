@@ -192,7 +192,7 @@ describe("the product picker", () => {
     })
     flush()
     expect(input.getAttribute("aria-expanded")).toBe("true")
-    expect(document.querySelector("[role=status]")?.textContent).toBe(t("components.ui.notFound"))
+    expect(document.querySelector("output")?.textContent).toBe(t("components.ui.notFound"))
 
     type(input, "osso")
     setScope((s) => {

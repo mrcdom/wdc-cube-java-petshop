@@ -131,6 +131,10 @@
   // boarding strip
 
   &__lodging {
+    // a fieldset: the browser's margin, frame and minimum width off
+    margin: 0;
+    border: 0;
+    min-inline-size: 0;
     display: flex;
     flex-wrap: wrap;
     align-items: center;

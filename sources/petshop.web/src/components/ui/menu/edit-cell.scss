@@ -5,6 +5,12 @@
 .ps-edit-cell {
   display: block;
   width: 100%;
+  // a button that looks like the cell's text
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
   margin: 0 -6px;
   padding: 4px 6px;
   border-radius: var(--radius-sm);

@@ -117,7 +117,8 @@ export type IconProps = {
 export function Icon(props: IconProps): Element {
   const node = () => ICONS[props.name] ?? Circle;
   return (
-    <svg
+    // a drawn icon is an <svg>: with a label, an image (WAI-ARIA's own advice for an inline SVG)
+    <svg // NOSONAR typescript:S6819
       class={[Sel.icon, props.class]}
       width={props.size ?? 18}
       height={props.size ?? 18}

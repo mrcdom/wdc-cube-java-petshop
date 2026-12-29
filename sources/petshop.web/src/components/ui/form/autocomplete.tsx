@@ -99,7 +99,7 @@ export function Autocomplete(props: AutocompleteProps): Element {
               {props.label}
             </span>
           </Show>
-          <div class={[Sel.input, Sel.autocompleteChosen]} role="group" aria-labelledby={props.label ? labelId : undefined}>
+          <fieldset class={[Sel.input, Sel.autocompleteChosen]} aria-labelledby={props.label ? labelId : undefined}>
             <span class={Sel.selectValue}>{props.selectedLabel}</span>
             <Show when={!props.readOnly}>
               <button
@@ -111,7 +111,7 @@ export function Autocomplete(props: AutocompleteProps): Element {
                 <Icon name="close" size={14} />
               </button>
             </Show>
-          </div>
+          </fieldset>
           <Show when={props.error}>
             <span class={Sel.fieldError}>{props.error}</span>
           </Show>
@@ -159,9 +159,7 @@ export function Autocomplete(props: AutocompleteProps): Element {
           <Combobox.Content class={Sel.popover}>
             <Combobox.Listbox class={Sel.selectListbox} aria-label={props.label ? undefined : props.placeholder} />
             <Show when={options().length === 0}>
-              <div class={Sel.autocompleteNone} role="status">
-                {t("components.ui.notFound")}
-              </div>
+              <output class={Sel.autocompleteNone}>{t("components.ui.notFound")}</output>
             </Show>
           </Combobox.Content>
         </Combobox.Portal>

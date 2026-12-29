@@ -187,7 +187,7 @@ export function CampaignEditorScreen(props: { scope: CampaignEditorState; send: 
             <Show when={s.recipients?.length}>
               <span class={Sel.textSecondary}>{t("campaigns.editor.sampleHint")}</span>
               <DataGrid
-                class={Sel.campaignsRecipients}
+                class={Sel.recipientGrid}
                 ariaLabel={t("campaigns.editor.sample")}
                 rowKey={(r) => r.id ?? 0}
                 columns={columns()}

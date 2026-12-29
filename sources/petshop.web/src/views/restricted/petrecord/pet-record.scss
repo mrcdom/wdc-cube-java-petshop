@@ -134,11 +134,7 @@
     margin-bottom: 8px;
     color: var(--brand-800);
   }
-}
 
-// weight
-
-.ps-pet-record {
   &__weight-bottom {
     display: grid;
     grid-template-columns: 260px minmax(0, 1fr);
@@ -296,3 +292,5 @@
     }
   }
 }
+
+// weight

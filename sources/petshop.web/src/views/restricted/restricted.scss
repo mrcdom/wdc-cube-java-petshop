@@ -27,9 +27,7 @@
     background: var(--brand-700);
     color: #fff;
   }
-}
 
-.ps-restricted {
   :root[data-theme='dark'] &__topbar {
     background: #0f2a27;
   }
@@ -42,7 +40,8 @@
     border: 0;
     border-radius: var(--radius-sm);
     background: rgb(255 255 255 / 0.12);
-    color: #fff;
+    // over the brand bar, which the rule cannot see behind the translucent tint (test/tokens.test.ts checks it)
+    color: #fff; // NOSONAR css:S7924
     cursor: pointer;
   }
 

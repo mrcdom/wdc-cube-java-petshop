@@ -18,12 +18,22 @@
     box-shadow: var(--shadow-1);
     text-align: left;
     cursor: pointer;
-    transition: transform 120ms, box-shadow 120ms;
+    transition: box-shadow 120ms;
   }
 
   &__card:hover {
-    transform: translateY(-2px);
     box-shadow: var(--shadow-2);
+  }
+
+  // the card lifts only for a reader who does not ask for less motion
+  @media (prefers-reduced-motion: no-preference) {
+    &__card {
+      transition: transform 120ms, box-shadow 120ms;
+    }
+
+    &__card:hover {
+      transform: translateY(-2px);
+    }
   }
 
   &__card-photo {

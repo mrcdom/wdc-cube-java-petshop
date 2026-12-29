@@ -83,5 +83,6 @@ export default function Chart(props: ChartProps): Element {
   onCleanup(() => chart?.dispose());
 
   const height = () => (typeof props.height === 'number' ? `${props.height}px` : (props.height ?? '280px'));
-  return <div ref={(el) => (host = el)} class={[Sel.chart, props.class]} style={{ height: height() }} role="img" aria-label={props.ariaLabel} />;
+  // the chart's canvas is drawn inside: no <img> can be it, so the host is the image, named
+  return <div ref={(el) => (host = el)} class={[Sel.chart, props.class]} style={{ height: height() }} role="img" aria-label={props.ariaLabel} />; // NOSONAR typescript:S6819
 }

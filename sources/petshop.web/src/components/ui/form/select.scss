@@ -26,18 +26,7 @@
     display: grid;
     color: var(--ink-mute);
   }
-}
 
-.ps-popover {
-  z-index: 60;
-  min-width: var(--kb-popper-anchor-width);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: var(--shadow-2);
-}
-
-.ps-select {
   &__listbox {
     max-height: 320px;
     margin: 0;
@@ -69,4 +58,13 @@
   &__item[data-disabled] {
     opacity: 0.45;
   }
+}
+
+.ps-popover {
+  z-index: 60;
+  min-width: var(--kb-popper-anchor-width);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-2);
 }

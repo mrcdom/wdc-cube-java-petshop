@@ -135,6 +135,11 @@
     background-repeat: no-repeat;
     animation: progress-slide 1s linear infinite;
   }
+
+  &__footer {
+    border-top: 1px solid var(--line-soft);
+    padding: 6px 12px;
+  }
 }
 
 @keyframes progress-slide {
@@ -143,12 +148,5 @@
   }
   to {
     background-position: 140% 0;
-  }
-}
-
-.ps-grid {
-  &__footer {
-    border-top: 1px solid var(--line-soft);
-    padding: 6px 12px;
   }
 }

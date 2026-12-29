@@ -185,7 +185,7 @@ export function ProductListScreen(props: { scope: ProductListState; send: Produc
               format={(cents) => formatMoney(cents)}
               onCommit={(range) => send.onPriceRange(range.min, range.max)}
             />
-            <div class={Sel.priceBuckets} role="group" aria-label={t("products.list.priceBuckets")}>
+            <fieldset class={Sel.priceBuckets} aria-label={t("products.list.priceBuckets")}>
               <For each={s.priceBuckets ?? []}>
                 {(bucket) => (
                   <button
@@ -202,7 +202,7 @@ export function ProductListScreen(props: { scope: ProductListState; send: Produc
                   </button>
                 )}
               </For>
-            </div>
+            </fieldset>
             <Select
               label={t("products.list.stock")}
               options={stockOptions()}
