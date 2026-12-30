@@ -17,9 +17,11 @@ import br.com.wdc.framework.jooq.CriterionTranslator;
 import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
 import br.com.wdc.framework.jooq.JsonQuery;
 import br.com.wdc.framework.jooq.JsonQueryBuilder;
+import br.com.wdc.framework.jooq.NewColumns;
 import br.com.wdc.petshop.domain.filerecord.FileRecord;
 import br.com.wdc.petshop.domain.filerecord.FileRecordCriteria;
 import br.com.wdc.petshop.domain.filerecord.FileRecordRepository;
+import br.com.wdc.petshop.domain.user.User;
 import br.com.wdc.petshop.persistence.scheme.tables.EnFile;
 
 /** The records of the stored files over jOOQ, by key. */
@@ -81,20 +83,18 @@ public class FileRecordRepositoryImpl extends BaseRepositoryImpl implements File
     }
 
     @Override
-    public boolean insert(FileRecord file) {
+    public boolean insert(FileRecord file, FileRecord projection) {
         var dsl = dsl();
         if (file.id() == null) {
             file.withId(dsl.nextval(SQ_FILE));
         }
-        return dsl.insertInto(EN_FILE)
-                .set(EN_FILE.ID, file.id())
-                .set(EN_FILE.NAME, file.name())
-                .set(EN_FILE.TYPE, file.type())
-                .set(EN_FILE.SIZE, file.size())
-                .set(EN_FILE.CREATED_AT, file.createdAt())
-                .set(EN_FILE.USER_ID, file.user() == null ? null
-                        : file.user()
-                                .id())
+        return NewColumns.of(dsl, EN_FILE, file, projection)
+                .put(EN_FILE.ID, file.id())
+                .set(FileRecord::name, EN_FILE.NAME)
+                .set(FileRecord::type, EN_FILE.TYPE)
+                .set(FileRecord::size, EN_FILE.SIZE)
+                .set(FileRecord::createdAt, EN_FILE.CREATED_AT)
+                .set(FileRecord::user, EN_FILE.USER_ID, User::id)
                 .execute() > 0;
     }
 

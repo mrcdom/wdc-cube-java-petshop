@@ -26,13 +26,16 @@ import br.com.wdc.framework.jooq.CriterionTranslator;
 import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
 import br.com.wdc.framework.jooq.JsonQuery;
 import br.com.wdc.framework.jooq.JsonQueryBuilder;
+import br.com.wdc.framework.jooq.NewColumns;
 import br.com.wdc.framework.jooq.QueryContext;
 import br.com.wdc.petshop.domain.PetshopAmbient;
+import br.com.wdc.petshop.domain.category.Category;
 import br.com.wdc.petshop.domain.product.Product;
 import br.com.wdc.petshop.domain.product.ProductCriteria;
 import br.com.wdc.petshop.domain.product.ProductRepository;
 import br.com.wdc.petshop.domain.product.ProductTag;
 import br.com.wdc.petshop.domain.stocklevel.StockStatus;
+import br.com.wdc.petshop.domain.supplier.Supplier;
 import br.com.wdc.petshop.persistence.scheme.tables.EnProduct;
 import br.com.wdc.petshop.persistence.scheme.tables.EnProductTag;
 
@@ -294,22 +297,23 @@ public class ProductRepositoryImpl extends AmbientRepositoryImpl implements Prod
     }
 
     @Override
-    public boolean insert(Product product) {
+    public boolean insert(Product product, Product projection) {
         var dsl = dsl();
         if (product.id() == null) {
             product.withId(dsl.nextval(SQ_PRODUCT));
         }
-        var inserted = dsl.insertInto(EN_PRODUCT)
-                .set(EN_PRODUCT.ID, product.id())
-                .set(EN_PRODUCT.SKU, product.sku())
-                .set(EN_PRODUCT.EAN, product.ean())
-                .set(nameOf(EN_PRODUCT).write(product.name(), true, ambient()))
-                .set(lineOf(EN_PRODUCT).write(product.line(), true, ambient()))
-                .set(EN_PRODUCT.CATEGORY_ID, categoryIdOf(product))
-                .set(EN_PRODUCT.PRICE, product.price())
-                .set(EN_PRODUCT.COST, product.cost())
-                .set(EN_PRODUCT.SUPPLIER_ID, supplierIdOf(product))
-                .set(EN_PRODUCT.ACTIVE, product.active() == null ? Boolean.TRUE : product.active())
+        var inserted = NewColumns.of(dsl, EN_PRODUCT, product, projection)
+                .put(EN_PRODUCT.ID, product.id())
+                .set(Product::sku, EN_PRODUCT.SKU)
+                .set(Product::ean, EN_PRODUCT.EAN)
+                .setAll(Product::name, name -> nameOf(EN_PRODUCT).write(name, true, ambient()))
+                .setAll(Product::line, line -> lineOf(EN_PRODUCT).write(line, true, ambient()))
+                .set(Product::category, EN_PRODUCT.CATEGORY_ID, Category::id)
+                .set(Product::price, EN_PRODUCT.PRICE)
+                .set(Product::cost, EN_PRODUCT.COST)
+                .set(Product::supplier, EN_PRODUCT.SUPPLIER_ID, Supplier::id)
+                // required, with no default of the column's: a new product is active unless it says otherwise
+                .put(EN_PRODUCT.ACTIVE, product.active() == null ? Boolean.TRUE : product.active())
                 .execute() > 0;
         if (inserted) {
             OWNED_TAGS.insert(dsl, product.id(), product.tags(), ProductRepositoryImpl::tagRow);

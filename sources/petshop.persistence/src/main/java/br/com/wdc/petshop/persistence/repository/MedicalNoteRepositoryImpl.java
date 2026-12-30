@@ -20,6 +20,7 @@ import br.com.wdc.framework.jooq.CriterionTranslator;
 import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
 import br.com.wdc.framework.jooq.JsonQuery;
 import br.com.wdc.framework.jooq.JsonQueryBuilder;
+import br.com.wdc.framework.jooq.NewColumns;
 import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.filerecord.FileRecord;
 import br.com.wdc.petshop.domain.medicalnote.MedicalNote;
@@ -27,6 +28,7 @@ import br.com.wdc.petshop.domain.medicalnote.MedicalNoteAttachment;
 import br.com.wdc.petshop.domain.medicalnote.MedicalNoteCriteria;
 import br.com.wdc.petshop.domain.medicalnote.MedicalNoteRepository;
 import br.com.wdc.petshop.domain.pet.Pet;
+import br.com.wdc.petshop.domain.user.User;
 import br.com.wdc.petshop.persistence.scheme.tables.EnMedicalNote;
 import br.com.wdc.petshop.persistence.scheme.tables.EnMedicalNoteAttachment;
 
@@ -149,19 +151,17 @@ public class MedicalNoteRepositoryImpl extends AmbientRepositoryImpl implements 
     }
 
     @Override
-    public boolean insert(MedicalNote note) {
+    public boolean insert(MedicalNote note, MedicalNote projection) {
         var dsl = dsl();
         if (note.id() == null) {
             note.withId(dsl.nextval(SQ_MEDICAL_NOTE));
         }
-        var inserted = dsl.insertInto(EN_MEDICAL_NOTE)
-                .set(EN_MEDICAL_NOTE.ID, note.id())
-                .set(EN_MEDICAL_NOTE.PET_ID, petIdOf(note))
-                .set(EN_MEDICAL_NOTE.WRITTEN_AT, note.date())
-                .set(EN_MEDICAL_NOTE.VET_ID, note.vet() == null ? null
-                        : note.vet()
-                                .id())
-                .set(htmlOf(EN_MEDICAL_NOTE).write(note.html(), true, ambient()))
+        var inserted = NewColumns.of(dsl, EN_MEDICAL_NOTE, note, projection)
+                .put(EN_MEDICAL_NOTE.ID, note.id())
+                .set(MedicalNote::pet, EN_MEDICAL_NOTE.PET_ID, Pet::id)
+                .set(MedicalNote::date, EN_MEDICAL_NOTE.WRITTEN_AT)
+                .set(MedicalNote::vet, EN_MEDICAL_NOTE.VET_ID, User::id)
+                .setAll(MedicalNote::html, html -> htmlOf(EN_MEDICAL_NOTE).write(html, true, ambient()))
                 .execute() > 0;
         if (inserted) {
             OWNED_ATTACHMENTS.insert(dsl, note.id(), note.attachments(), MedicalNoteRepositoryImpl::attachmentRow);

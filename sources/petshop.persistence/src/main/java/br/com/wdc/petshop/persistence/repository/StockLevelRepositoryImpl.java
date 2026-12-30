@@ -29,6 +29,7 @@ import br.com.wdc.framework.jooq.CriterionTranslator;
 import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
 import br.com.wdc.framework.jooq.JsonQuery;
 import br.com.wdc.framework.jooq.JsonQueryBuilder;
+import br.com.wdc.framework.jooq.NewColumns;
 import br.com.wdc.framework.jooq.QueryContext;
 import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.stocklevel.StockLevel;
@@ -225,16 +226,17 @@ public class StockLevelRepositoryImpl extends AmbientRepositoryImpl implements S
     }
 
     @Override
-    public boolean insert(StockLevel level) {
+    public boolean insert(StockLevel level, StockLevel projection) {
         var key = requireKey(level.key(), "insert of StockLevel");
         var dsl = dsl();
-        var inserted = dsl.insertInto(EN_STOCK_LEVEL)
-                .set(EN_STOCK_LEVEL.PRODUCT_ID, key.productId())
-                .set(EN_STOCK_LEVEL.UNIT_ID, key.unitId())
-                .set(EN_STOCK_LEVEL.QUANTITY, level.quantity() == null ? 0 : level.quantity())
-                .set(EN_STOCK_LEVEL.MINIMUM, level.minimum() == null ? 0 : level.minimum())
-                .set(EN_STOCK_LEVEL.BATCH, level.batch() == null ? "" : level.batch())
-                .set(EN_STOCK_LEVEL.EXPIRES, level.expires())
+        var inserted = NewColumns.of(dsl, EN_STOCK_LEVEL, level, projection)
+                .put(EN_STOCK_LEVEL.PRODUCT_ID, key.productId())
+                .put(EN_STOCK_LEVEL.UNIT_ID, key.unitId())
+                // required, with no default of the column's: none is 0, and no batch an empty text
+                .put(EN_STOCK_LEVEL.QUANTITY, level.quantity() == null ? 0 : level.quantity())
+                .put(EN_STOCK_LEVEL.MINIMUM, level.minimum() == null ? 0 : level.minimum())
+                .put(EN_STOCK_LEVEL.BATCH, level.batch() == null ? "" : level.batch())
+                .set(StockLevel::expires, EN_STOCK_LEVEL.EXPIRES)
                 .execute() > 0;
         if (inserted) {
             refreshTotals(dsl, DSL.select(DSL.val(key.productId())));

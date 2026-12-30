@@ -23,6 +23,7 @@ import br.com.wdc.framework.jooq.CriterionTranslator;
 import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
 import br.com.wdc.framework.jooq.JsonQuery;
 import br.com.wdc.framework.jooq.JsonQueryBuilder;
+import br.com.wdc.framework.jooq.NewColumns;
 import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.category.Category;
 import br.com.wdc.petshop.domain.category.CategoryAttribute;
@@ -166,15 +167,15 @@ public class CategoryRepositoryImpl extends AmbientRepositoryImpl implements Cat
     }
 
     @Override
-    public boolean insert(Category category) {
+    public boolean insert(Category category, Category projection) {
         var dsl = dsl();
         if (category.id() == null) {
             category.withId(dsl.nextval(SQ_CATEGORY));
         }
-        var inserted = dsl.insertInto(EN_CATEGORY)
-                .set(EN_CATEGORY.ID, category.id())
-                .set(EN_CATEGORY.PARENT_ID, parentIdOf(category))
-                .set(nameOf(EN_CATEGORY).write(category.name(), true, ambient()))
+        var inserted = NewColumns.of(dsl, EN_CATEGORY, category, projection)
+                .put(EN_CATEGORY.ID, category.id())
+                .set(Category::parent, EN_CATEGORY.PARENT_ID, Category::id)
+                .setAll(Category::name, name -> nameOf(EN_CATEGORY).write(name, true, ambient()))
                 .execute() > 0;
         if (inserted) {
             writeAttributes(dsl, category.id(), category.attributes(), true);

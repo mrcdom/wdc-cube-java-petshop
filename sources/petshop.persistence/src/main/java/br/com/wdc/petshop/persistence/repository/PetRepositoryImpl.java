@@ -27,9 +27,12 @@ import br.com.wdc.framework.jooq.CriterionTranslator;
 import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
 import br.com.wdc.framework.jooq.JsonQuery;
 import br.com.wdc.framework.jooq.JsonQueryBuilder;
+import br.com.wdc.framework.jooq.NewColumns;
 import br.com.wdc.framework.jooq.QueryContext;
 import br.com.wdc.petshop.domain.AnimalSize;
 import br.com.wdc.petshop.domain.PetshopAmbient;
+import br.com.wdc.petshop.domain.breed.Breed;
+import br.com.wdc.petshop.domain.customer.Customer;
 import br.com.wdc.petshop.domain.filerecord.FileRecord;
 import br.com.wdc.petshop.domain.pet.Pet;
 import br.com.wdc.petshop.domain.pet.PetCriteria;
@@ -37,6 +40,7 @@ import br.com.wdc.petshop.domain.pet.PetPhoto;
 import br.com.wdc.petshop.domain.pet.PetRepository;
 import br.com.wdc.petshop.domain.pet.PetSex;
 import br.com.wdc.petshop.domain.pet.PetWeight;
+import br.com.wdc.petshop.domain.species.Species;
 import br.com.wdc.petshop.persistence.scheme.tables.EnPet;
 import br.com.wdc.petshop.persistence.scheme.tables.EnPetPhoto;
 import br.com.wdc.petshop.persistence.scheme.tables.EnPetWeight;
@@ -292,38 +296,29 @@ public class PetRepositoryImpl extends AmbientRepositoryImpl implements PetRepos
     }
 
     @Override
-    public boolean insert(Pet pet) {
+    public boolean insert(Pet pet, Pet projection) {
         var dsl = dsl();
         if (pet.id() == null) {
             pet.withId(dsl.nextval(SQ_PET));
         }
-        var inserted = dsl.insertInto(EN_PET)
-                .set(EN_PET.ID, pet.id())
-                .set(EN_PET.CUSTOMER_ID, pet.customer() == null ? null
-                        : pet.customer()
-                                .id())
-                .set(EN_PET.NAME, pet.name())
-                .set(EN_PET.SPECIES_ID, pet.species() == null ? null
-                        : pet.species()
-                                .id())
-                .set(EN_PET.BREED_ID, pet.breed() == null ? null
-                        : pet.breed()
-                                .id())
-                .set(EN_PET.SIZE, pet.size() == null ? null
-                        : pet.size()
-                                .name())
-                .set(EN_PET.SEX, pet.sex() == null ? null
-                        : pet.sex()
-                                .name())
-                .set(coatOf(EN_PET).write(pet.coat(), true, ambient()))
-                .set(EN_PET.BIRTH, pet.birth())
-                .set(EN_PET.NEUTERED, Boolean.TRUE.equals(pet.neutered()))
-                .set(EN_PET.FATHER_ID, keyOf(pet.father()))
-                .set(EN_PET.MOTHER_ID, keyOf(pet.mother()))
-                .set(EN_PET.MAIN_PHOTO_ID, pet.mainPhoto() == null ? null
-                        : pet.mainPhoto()
-                                .id())
-                .set(allergiesOf(EN_PET).write(pet.allergies() == null ? "" : pet.allergies(), true, ambient()))
+        var inserted = NewColumns.of(dsl, EN_PET, pet, projection)
+                .put(EN_PET.ID, pet.id())
+                .set(Pet::customer, EN_PET.CUSTOMER_ID, Customer::id)
+                .set(Pet::name, EN_PET.NAME)
+                .set(Pet::species, EN_PET.SPECIES_ID, Species::id)
+                .set(Pet::breed, EN_PET.BREED_ID, Breed::id)
+                .set(Pet::size, EN_PET.SIZE, Enum::name)
+                .set(Pet::sex, EN_PET.SEX, Enum::name)
+                .setAll(Pet::coat, coat -> coatOf(EN_PET).write(coat, true, ambient()))
+                .set(Pet::birth, EN_PET.BIRTH)
+                // required, with no default of the column's: false when the bean has none
+                .put(EN_PET.NEUTERED, Boolean.TRUE.equals(pet.neutered()))
+                .set(Pet::father, EN_PET.FATHER_ID, Pet::id)
+                .set(Pet::mother, EN_PET.MOTHER_ID, Pet::id)
+                .set(Pet::mainPhoto, EN_PET.MAIN_PHOTO_ID, FileRecord::id)
+                // required: none is written as an empty text
+                .setAll(p -> Objects.requireNonNullElse(p.allergies(), ""), allergies -> allergiesOf(EN_PET).write(
+                        allergies, true, ambient()))
                 .execute() > 0;
         if (inserted) {
             OWNED_WEIGHTS.insert(dsl, pet.id(), pet.weights(), PetRepositoryImpl::weightRow);

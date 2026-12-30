@@ -27,6 +27,7 @@ import br.com.wdc.framework.jooq.CriterionTranslator;
 import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
 import br.com.wdc.framework.jooq.JsonQuery;
 import br.com.wdc.framework.jooq.JsonQueryBuilder;
+import br.com.wdc.framework.jooq.NewColumns;
 import br.com.wdc.petshop.domain.security.Profile;
 import br.com.wdc.petshop.domain.unit.Unit;
 import br.com.wdc.petshop.domain.user.User;
@@ -115,7 +116,7 @@ public class UserRepositoryImpl extends BaseRepositoryImpl implements UserReposi
     }
 
     @Override
-    public boolean insert(User user) {
+    public boolean insert(User user, User projection) {
         requireLogin(user.login());
         requireVerifier(user.password());
         if (user.name() == null || user.profile() == null) {
@@ -125,14 +126,12 @@ public class UserRepositoryImpl extends BaseRepositoryImpl implements UserReposi
         if (user.id() == null) {
             user.withId(dsl.nextval(SQ_USER));
         }
-        var inserted = dsl.insertInto(EN_USER)
-                .set(EN_USER.ID, user.id())
-                .set(EN_USER.LOGIN, user.login())
-                .set(EN_USER.LOGIN_KEY, LoginKey.of(user.login()))
-                .set(EN_USER.NAME, user.name())
-                .set(EN_USER.PASSWORD, user.password())
-                .set(EN_USER.PROFILE, user.profile()
-                        .name())
+        var inserted = NewColumns.of(dsl, EN_USER, user, projection)
+                .put(EN_USER.ID, user.id())
+                .setAll(User::login, login -> Map.of(EN_USER.LOGIN, login, EN_USER.LOGIN_KEY, LoginKey.of(login)))
+                .set(User::name, EN_USER.NAME)
+                .set(User::password, EN_USER.PASSWORD)
+                .set(User::profile, EN_USER.PROFILE, Enum::name)
                 .execute() > 0;
         if (inserted) {
             writeUnits(user.id(), user.units());

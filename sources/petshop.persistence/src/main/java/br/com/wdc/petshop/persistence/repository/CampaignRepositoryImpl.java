@@ -22,6 +22,7 @@ import br.com.wdc.framework.jooq.CriterionTranslator;
 import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
 import br.com.wdc.framework.jooq.JsonQuery;
 import br.com.wdc.framework.jooq.JsonQueryBuilder;
+import br.com.wdc.framework.jooq.NewColumns;
 import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.campaign.Campaign;
 import br.com.wdc.petshop.domain.campaign.CampaignCriteria;
@@ -31,6 +32,9 @@ import br.com.wdc.petshop.domain.campaign.CampaignStatus;
 import br.com.wdc.petshop.domain.customer.Customer;
 import br.com.wdc.petshop.domain.customer.CustomerCriteria;
 import br.com.wdc.petshop.domain.customer.CustomerSituation;
+import br.com.wdc.petshop.domain.filerecord.FileRecord;
+import br.com.wdc.petshop.domain.species.Species;
+import br.com.wdc.petshop.domain.unit.Unit;
 import br.com.wdc.petshop.persistence.scheme.tables.EnCampaign;
 import br.com.wdc.petshop.persistence.scheme.tables.EnCampaignRecipient;
 
@@ -174,23 +178,21 @@ public class CampaignRepositoryImpl extends AmbientRepositoryImpl implements Cam
     }
 
     @Override
-    public boolean insert(Campaign campaign) {
+    public boolean insert(Campaign campaign, Campaign projection) {
         var dsl = dsl();
         if (campaign.id() == null) {
             campaign.withId(dsl.nextval(SQ_CAMPAIGN));
         }
-        var inserted = dsl.insertInto(EN_CAMPAIGN)
-                .set(EN_CAMPAIGN.ID, campaign.id())
-                .set(titleOf(EN_CAMPAIGN).write(campaign.title(), true, ambient()))
-                .set(htmlOf(EN_CAMPAIGN).write(campaign.html(), true, ambient()))
-                .set(EN_CAMPAIGN.BANNER_ID, bannerIdOf(campaign))
-                .set(EN_CAMPAIGN.AUDIENCE_SPECIES_ID, audienceSpeciesIdOf(campaign))
-                .set(EN_CAMPAIGN.AUDIENCE_UNIT_ID, audienceUnitIdOf(campaign))
-                .set(EN_CAMPAIGN.AUDIENCE_MARKETING, Boolean.TRUE.equals(campaign.audienceMarketing()))
-                .set(EN_CAMPAIGN.AUDIENCE_SITUATION, audienceSituationOf(campaign))
-                .set(EN_CAMPAIGN.STATUS, campaign.status() == null ? null
-                        : campaign.status()
-                                .name())
+        var inserted = NewColumns.of(dsl, EN_CAMPAIGN, campaign, projection)
+                .put(EN_CAMPAIGN.ID, campaign.id())
+                .setAll(Campaign::title, title -> titleOf(EN_CAMPAIGN).write(title, true, ambient()))
+                .setAll(Campaign::html, html -> htmlOf(EN_CAMPAIGN).write(html, true, ambient()))
+                .set(Campaign::banner, EN_CAMPAIGN.BANNER_ID, FileRecord::id)
+                .set(Campaign::audienceSpecies, EN_CAMPAIGN.AUDIENCE_SPECIES_ID, Species::id)
+                .set(Campaign::audienceUnit, EN_CAMPAIGN.AUDIENCE_UNIT_ID, Unit::id)
+                .set(Campaign::audienceMarketing, EN_CAMPAIGN.AUDIENCE_MARKETING)
+                .set(Campaign::audienceSituation, EN_CAMPAIGN.AUDIENCE_SITUATION, Enum::name)
+                .set(Campaign::status, EN_CAMPAIGN.STATUS, Enum::name)
                 .execute() > 0;
         if (inserted) {
             OWNED_RECIPIENTS.insert(dsl, campaign.id(), campaign.recipients(), CampaignRepositoryImpl::recipientRow);
@@ -291,12 +293,6 @@ public class CampaignRepositoryImpl extends AmbientRepositoryImpl implements Cam
         return campaign.audienceUnit() == null ? null
                 : campaign.audienceUnit()
                         .id();
-    }
-
-    private static String audienceSituationOf(Campaign campaign) {
-        return campaign.audienceSituation() == null ? null
-                : campaign.audienceSituation()
-                        .name();
     }
 
     static final class ApplyConditions {

@@ -24,6 +24,7 @@ import br.com.wdc.framework.jooq.CriterionTranslator;
 import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
 import br.com.wdc.framework.jooq.JsonQuery;
 import br.com.wdc.framework.jooq.JsonQueryBuilder;
+import br.com.wdc.framework.jooq.NewColumns;
 import br.com.wdc.framework.jooq.QueryContext;
 import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.purchaseorder.PurchaseOrderStatus;
@@ -176,16 +177,16 @@ public class SupplierRepositoryImpl extends AmbientRepositoryImpl implements Sup
     }
 
     @Override
-    public boolean insert(Supplier supplier) {
+    public boolean insert(Supplier supplier, Supplier projection) {
         var dsl = dsl();
         if (supplier.id() == null) {
             supplier.withId(dsl.nextval(SQ_SUPPLIER));
         }
-        var inserted = dsl.insertInto(EN_SUPPLIER)
-                .set(EN_SUPPLIER.ID, supplier.id())
-                .set(EN_SUPPLIER.NAME, supplier.name())
-                .set(EN_SUPPLIER.CNPJ, supplier.cnpj())
-                .set(EN_SUPPLIER.LEAD_DAYS, supplier.leadDays())
+        var inserted = NewColumns.of(dsl, EN_SUPPLIER, supplier, projection)
+                .put(EN_SUPPLIER.ID, supplier.id())
+                .set(Supplier::name, EN_SUPPLIER.NAME)
+                .set(Supplier::cnpj, EN_SUPPLIER.CNPJ)
+                .set(Supplier::leadDays, EN_SUPPLIER.LEAD_DAYS)
                 .execute() > 0;
         if (inserted) {
             OWNED_CONTACTS.insert(dsl, supplier.id(), supplier.contacts(), SupplierRepositoryImpl::contactRow);

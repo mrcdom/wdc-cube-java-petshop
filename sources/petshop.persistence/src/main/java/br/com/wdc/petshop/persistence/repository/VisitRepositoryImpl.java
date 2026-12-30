@@ -24,12 +24,17 @@ import br.com.wdc.framework.domain.exception.InvalidRequestException;
 import br.com.wdc.framework.domain.repository.RowCap;
 import br.com.wdc.framework.jooq.ChangedColumns;
 import br.com.wdc.framework.jooq.CriterionTranslator;
+import br.com.wdc.framework.jooq.DataGuardListener;
 import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
 import br.com.wdc.framework.jooq.JsonQuery;
 import br.com.wdc.framework.jooq.JsonQueryBuilder;
+import br.com.wdc.framework.jooq.NewColumns;
 import br.com.wdc.petshop.domain.AnimalSize;
 import br.com.wdc.petshop.domain.PetshopAmbient;
+import br.com.wdc.petshop.domain.pet.Pet;
 import br.com.wdc.petshop.domain.service.Service;
+import br.com.wdc.petshop.domain.unit.Unit;
+import br.com.wdc.petshop.domain.user.User;
 import br.com.wdc.petshop.domain.visit.Visit;
 import br.com.wdc.petshop.domain.visit.VisitCriteria;
 import br.com.wdc.petshop.domain.visit.VisitDayCount;
@@ -192,28 +197,22 @@ public class VisitRepositoryImpl extends AmbientRepositoryImpl implements VisitR
     }
 
     @Override
-    public boolean insert(Visit visit) {
+    public boolean insert(Visit visit, Visit projection) {
         var dsl = dsl();
         if (visit.id() == null) {
             visit.withId(dsl.nextval(SQ_VISIT));
         }
-        var inserted = dsl.insertInto(EN_VISIT)
-                .set(EN_VISIT.ID, visit.id())
-                .set(EN_VISIT.UNIT_ID, visit.unit() == null ? null
-                        : visit.unit()
-                                .id())
-                .set(EN_VISIT.PET_ID, visit.pet() == null ? null
-                        : visit.pet()
-                                .id())
-                .set(EN_VISIT.PROFESSIONAL_ID, visit.professional() == null ? null
-                        : visit.professional()
-                                .id())
-                .set(EN_VISIT.STARTS_AT, visit.start())
-                .set(EN_VISIT.ENDS_AT, visit.end())
-                .set(EN_VISIT.STATUS, visit.status() == null ? null
-                        : visit.status()
-                                .name())
-                .set(notesOf(EN_VISIT).write(visit.notes() == null ? "" : visit.notes(), true, ambient()))
+        var inserted = NewColumns.of(dsl, EN_VISIT, visit, projection)
+                .put(EN_VISIT.ID, visit.id())
+                .set(Visit::unit, EN_VISIT.UNIT_ID, Unit::id)
+                .set(Visit::pet, EN_VISIT.PET_ID, Pet::id)
+                .set(Visit::professional, EN_VISIT.PROFESSIONAL_ID, User::id)
+                .set(Visit::start, EN_VISIT.STARTS_AT)
+                .set(Visit::end, EN_VISIT.ENDS_AT)
+                .set(Visit::status, EN_VISIT.STATUS, Enum::name)
+                // required: none is written as an empty text
+                .setAll(v -> Objects.requireNonNullElse(v.notes(), ""), notes -> notesOf(EN_VISIT).write(notes, true,
+                        ambient()))
                 .execute() > 0;
         if (inserted) {
             OWNED_SERVICES.insert(dsl, visit.id(), visit.services(), VisitRepositoryImpl::serviceRow);
@@ -299,7 +298,7 @@ public class VisitRepositoryImpl extends AmbientRepositoryImpl implements VisitR
 
     private static Map<Field<?>, Object> eventColumns(VisitEvent event) {
         var columns = new LinkedHashMap<Field<?>, Object>();
-        columns.put(EN_VISIT_EVENT.HAPPENED_AT, event.at());
+        columns.put(EN_VISIT_EVENT.HAPPENED_AT, DataGuardListener.cut(event.at(), EN_VISIT_EVENT.HAPPENED_AT));
         columns.put(EN_VISIT_EVENT.STATUS, event.status() == null ? null
                 : event.status()
                         .name());

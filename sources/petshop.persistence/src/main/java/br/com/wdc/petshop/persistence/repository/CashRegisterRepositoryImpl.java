@@ -21,15 +21,18 @@ import br.com.wdc.framework.domain.exception.InvalidRequestException;
 import br.com.wdc.framework.domain.repository.RowCap;
 import br.com.wdc.framework.jooq.ChangedColumns;
 import br.com.wdc.framework.jooq.CriterionTranslator;
+import br.com.wdc.framework.jooq.DataGuardListener;
 import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
 import br.com.wdc.framework.jooq.JsonQuery;
 import br.com.wdc.framework.jooq.JsonQueryBuilder;
+import br.com.wdc.framework.jooq.NewColumns;
 import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.cashregister.CashMovement;
 import br.com.wdc.petshop.domain.cashregister.CashMovementKind;
 import br.com.wdc.petshop.domain.cashregister.CashRegister;
 import br.com.wdc.petshop.domain.cashregister.CashRegisterCriteria;
 import br.com.wdc.petshop.domain.cashregister.CashRegisterRepository;
+import br.com.wdc.petshop.domain.unit.Unit;
 import br.com.wdc.petshop.persistence.scheme.tables.EnCashMovement;
 import br.com.wdc.petshop.persistence.scheme.tables.EnCashRegister;
 
@@ -139,20 +142,18 @@ public class CashRegisterRepositoryImpl extends AmbientRepositoryImpl implements
     }
 
     @Override
-    public boolean insert(CashRegister register) {
+    public boolean insert(CashRegister register, CashRegister projection) {
         var dsl = dsl();
         if (register.id() == null) {
             register.withId(dsl.nextval(SQ_CASH_REGISTER));
         }
-        var inserted = dsl.insertInto(EN_CASH_REGISTER)
-                .set(EN_CASH_REGISTER.ID, register.id())
-                .set(EN_CASH_REGISTER.UNIT_ID, register.unit() == null ? null
-                        : register.unit()
-                                .id())
-                .set(EN_CASH_REGISTER.DAY, register.date())
-                .set(EN_CASH_REGISTER.OPENING, register.opening())
-                .set(EN_CASH_REGISTER.CLOSING, register.closing())
-                .set(EN_CASH_REGISTER.DIFFERENCE, register.difference())
+        var inserted = NewColumns.of(dsl, EN_CASH_REGISTER, register, projection)
+                .put(EN_CASH_REGISTER.ID, register.id())
+                .set(CashRegister::unit, EN_CASH_REGISTER.UNIT_ID, Unit::id)
+                .set(CashRegister::date, EN_CASH_REGISTER.DAY)
+                .set(CashRegister::opening, EN_CASH_REGISTER.OPENING)
+                .set(CashRegister::closing, EN_CASH_REGISTER.CLOSING)
+                .set(CashRegister::difference, EN_CASH_REGISTER.DIFFERENCE)
                 .execute() > 0;
         if (inserted && register.movements() != null) {
             for (var i = 0; i < register.movements()
@@ -239,7 +240,7 @@ public class CashRegisterRepositoryImpl extends AmbientRepositoryImpl implements
                 : movement.kind()
                         .name());
         columns.put(EN_CASH_MOVEMENT.AMOUNT, movement.amount());
-        columns.put(EN_CASH_MOVEMENT.HAPPENED_AT, movement.at());
+        columns.put(EN_CASH_MOVEMENT.HAPPENED_AT, DataGuardListener.cut(movement.at(), EN_CASH_MOVEMENT.HAPPENED_AT));
         return columns;
     }
 

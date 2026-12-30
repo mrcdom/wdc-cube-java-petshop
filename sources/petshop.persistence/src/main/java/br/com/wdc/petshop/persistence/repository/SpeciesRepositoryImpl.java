@@ -19,6 +19,7 @@ import br.com.wdc.framework.jooq.CriterionTranslator;
 import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
 import br.com.wdc.framework.jooq.JsonQuery;
 import br.com.wdc.framework.jooq.JsonQueryBuilder;
+import br.com.wdc.framework.jooq.NewColumns;
 import br.com.wdc.framework.jooq.QueryContext;
 import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.species.Species;
@@ -121,11 +122,11 @@ public class SpeciesRepositoryImpl extends AmbientRepositoryImpl implements Spec
     }
 
     @Override
-    public boolean insert(Species species) {
+    public boolean insert(Species species, Species projection) {
         var id = requireKey(species.id(), "insert of Species");
-        return dsl().insertInto(EN_SPECIES)
-                .set(EN_SPECIES.ID, id)
-                .set(nameOf(EN_SPECIES).write(species.name(), true, ambient()))
+        return NewColumns.of(dsl(), EN_SPECIES, species, projection)
+                .put(EN_SPECIES.ID, id)
+                .setAll(Species::name, name -> nameOf(EN_SPECIES).write(name, true, ambient()))
                 .execute() > 0;
     }
 

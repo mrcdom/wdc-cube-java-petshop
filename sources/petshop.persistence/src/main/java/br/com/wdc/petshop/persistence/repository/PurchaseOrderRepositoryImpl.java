@@ -20,6 +20,7 @@ import br.com.wdc.framework.jooq.CriterionTranslator;
 import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
 import br.com.wdc.framework.jooq.JsonQuery;
 import br.com.wdc.framework.jooq.JsonQueryBuilder;
+import br.com.wdc.framework.jooq.NewColumns;
 import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.product.Product;
 import br.com.wdc.petshop.domain.purchaseorder.PurchaseOrder;
@@ -27,6 +28,8 @@ import br.com.wdc.petshop.domain.purchaseorder.PurchaseOrderCriteria;
 import br.com.wdc.petshop.domain.purchaseorder.PurchaseOrderItem;
 import br.com.wdc.petshop.domain.purchaseorder.PurchaseOrderRepository;
 import br.com.wdc.petshop.domain.purchaseorder.PurchaseOrderStatus;
+import br.com.wdc.petshop.domain.supplier.Supplier;
+import br.com.wdc.petshop.domain.unit.Unit;
 import br.com.wdc.petshop.persistence.scheme.tables.EnPurchaseOrder;
 import br.com.wdc.petshop.persistence.scheme.tables.EnPurchaseOrderItem;
 
@@ -135,19 +138,17 @@ public class PurchaseOrderRepositoryImpl extends AmbientRepositoryImpl implement
     }
 
     @Override
-    public boolean insert(PurchaseOrder order) {
+    public boolean insert(PurchaseOrder order, PurchaseOrder projection) {
         var dsl = dsl();
         if (order.id() == null) {
             order.withId(dsl.nextval(SQ_PURCHASE_ORDER));
         }
-        var inserted = dsl.insertInto(EN_PURCHASE_ORDER)
-                .set(EN_PURCHASE_ORDER.ID, order.id())
-                .set(EN_PURCHASE_ORDER.SUPPLIER_ID, supplierIdOf(order))
-                .set(EN_PURCHASE_ORDER.UNIT_ID, unitIdOf(order))
-                .set(EN_PURCHASE_ORDER.STATUS, order.status() == null ? null
-                        : order.status()
-                                .name())
-                .set(EN_PURCHASE_ORDER.CREATED_AT, order.createdAt())
+        var inserted = NewColumns.of(dsl, EN_PURCHASE_ORDER, order, projection)
+                .put(EN_PURCHASE_ORDER.ID, order.id())
+                .set(PurchaseOrder::supplier, EN_PURCHASE_ORDER.SUPPLIER_ID, Supplier::id)
+                .set(PurchaseOrder::unit, EN_PURCHASE_ORDER.UNIT_ID, Unit::id)
+                .set(PurchaseOrder::status, EN_PURCHASE_ORDER.STATUS, Enum::name)
+                .set(PurchaseOrder::createdAt, EN_PURCHASE_ORDER.CREATED_AT)
                 .execute() > 0;
         if (inserted) {
             OWNED_ITEMS.insert(dsl, order.id(), order.items(), PurchaseOrderRepositoryImpl::itemRow);

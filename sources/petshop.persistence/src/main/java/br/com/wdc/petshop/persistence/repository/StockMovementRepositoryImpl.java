@@ -17,11 +17,15 @@ import br.com.wdc.framework.jooq.CriterionTranslator;
 import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
 import br.com.wdc.framework.jooq.JsonQuery;
 import br.com.wdc.framework.jooq.JsonQueryBuilder;
+import br.com.wdc.framework.jooq.NewColumns;
 import br.com.wdc.petshop.domain.PetshopAmbient;
+import br.com.wdc.petshop.domain.product.Product;
 import br.com.wdc.petshop.domain.stockmovement.StockMovement;
 import br.com.wdc.petshop.domain.stockmovement.StockMovementCriteria;
 import br.com.wdc.petshop.domain.stockmovement.StockMovementKind;
 import br.com.wdc.petshop.domain.stockmovement.StockMovementRepository;
+import br.com.wdc.petshop.domain.unit.Unit;
+import br.com.wdc.petshop.domain.user.User;
 import br.com.wdc.petshop.persistence.scheme.tables.EnStockMovement;
 
 /** The stock movements over jOOQ: by key, or the most recent first. */
@@ -111,27 +115,19 @@ public class StockMovementRepositoryImpl extends AmbientRepositoryImpl implement
     }
 
     @Override
-    public boolean insert(StockMovement movement) {
+    public boolean insert(StockMovement movement, StockMovement projection) {
         var dsl = dsl();
         if (movement.id() == null) {
             movement.withId(dsl.nextval(SQ_STOCK_MOVEMENT));
         }
-        return dsl.insertInto(EN_STOCK_MOVEMENT)
-                .set(EN_STOCK_MOVEMENT.ID, movement.id())
-                .set(EN_STOCK_MOVEMENT.PRODUCT_ID, movement.product() == null ? null
-                        : movement.product()
-                                .id())
-                .set(EN_STOCK_MOVEMENT.UNIT_ID, movement.unit() == null ? null
-                        : movement.unit()
-                                .id())
-                .set(EN_STOCK_MOVEMENT.KIND, movement.kind() == null ? null
-                        : movement.kind()
-                                .name())
-                .set(EN_STOCK_MOVEMENT.QUANTITY, movement.quantity())
-                .set(EN_STOCK_MOVEMENT.HAPPENED_AT, movement.at())
-                .set(EN_STOCK_MOVEMENT.USER_ID, movement.user() == null ? null
-                        : movement.user()
-                                .id())
+        return NewColumns.of(dsl, EN_STOCK_MOVEMENT, movement, projection)
+                .put(EN_STOCK_MOVEMENT.ID, movement.id())
+                .set(StockMovement::product, EN_STOCK_MOVEMENT.PRODUCT_ID, Product::id)
+                .set(StockMovement::unit, EN_STOCK_MOVEMENT.UNIT_ID, Unit::id)
+                .set(StockMovement::kind, EN_STOCK_MOVEMENT.KIND, Enum::name)
+                .set(StockMovement::quantity, EN_STOCK_MOVEMENT.QUANTITY)
+                .set(StockMovement::at, EN_STOCK_MOVEMENT.HAPPENED_AT)
+                .set(StockMovement::user, EN_STOCK_MOVEMENT.USER_ID, User::id)
                 .execute() > 0;
     }
 

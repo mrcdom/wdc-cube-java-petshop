@@ -22,6 +22,7 @@ import br.com.wdc.framework.jooq.CriterionTranslator;
 import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
 import br.com.wdc.framework.jooq.JsonQuery;
 import br.com.wdc.framework.jooq.JsonQueryBuilder;
+import br.com.wdc.framework.jooq.NewColumns;
 import br.com.wdc.petshop.domain.AnimalSize;
 import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.service.Service;
@@ -127,20 +128,18 @@ public class ServiceRepositoryImpl extends AmbientRepositoryImpl implements Serv
     }
 
     @Override
-    public boolean insert(Service service) {
+    public boolean insert(Service service, Service projection) {
         var dsl = dsl();
         if (service.id() == null) {
             service.withId(dsl.nextval(SQ_SERVICE));
         }
-        var inserted = dsl.insertInto(EN_SERVICE)
-                .set(EN_SERVICE.ID, service.id())
-                .set(EN_SERVICE.CATEGORY, service.category() == null ? null
-                        : service.category()
-                                .name())
-                .set(nameOf(EN_SERVICE).write(service.name(), true, ambient()))
-                .set(EN_SERVICE.MINUTES, service.minutes())
+        var inserted = NewColumns.of(dsl, EN_SERVICE, service, projection)
+                .put(EN_SERVICE.ID, service.id())
+                .set(Service::category, EN_SERVICE.CATEGORY, Enum::name)
+                .setAll(Service::name, name -> nameOf(EN_SERVICE).write(name, true, ambient()))
+                .set(Service::minutes, EN_SERVICE.MINUTES)
                 // its own color, else its category's
-                .set(EN_SERVICE.COLOR, Objects.requireNonNullElseGet(service.color(), () -> service.category() == null
+                .put(EN_SERVICE.COLOR, Objects.requireNonNullElseGet(service.color(), () -> service.category() == null
                         ? null
                         : service.category()
                                 .color()))

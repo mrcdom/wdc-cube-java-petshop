@@ -17,6 +17,7 @@ import br.com.wdc.framework.jooq.CriterionTranslator;
 import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
 import br.com.wdc.framework.jooq.JsonQuery;
 import br.com.wdc.framework.jooq.JsonQueryBuilder;
+import br.com.wdc.framework.jooq.NewColumns;
 import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.pet.Pet;
 import br.com.wdc.petshop.domain.vaccine.Vaccine;
@@ -105,18 +106,18 @@ public class VaccineRepositoryImpl extends AmbientRepositoryImpl implements Vacc
     }
 
     @Override
-    public boolean insert(Vaccine vaccine) {
+    public boolean insert(Vaccine vaccine, Vaccine projection) {
         var dsl = dsl();
         if (vaccine.id() == null) {
             vaccine.withId(dsl.nextval(SQ_VACCINE));
         }
-        return dsl.insertInto(EN_VACCINE)
-                .set(EN_VACCINE.ID, vaccine.id())
-                .set(EN_VACCINE.PET_ID, petIdOf(vaccine))
-                .set(nameOf(EN_VACCINE).write(vaccine.name(), true, ambient()))
-                .set(EN_VACCINE.APPLIED_ON, vaccine.date())
-                .set(EN_VACCINE.BATCH, vaccine.batch())
-                .set(EN_VACCINE.NEXT_DOSE, vaccine.next())
+        return NewColumns.of(dsl, EN_VACCINE, vaccine, projection)
+                .put(EN_VACCINE.ID, vaccine.id())
+                .set(Vaccine::pet, EN_VACCINE.PET_ID, Pet::id)
+                .setAll(Vaccine::name, name -> nameOf(EN_VACCINE).write(name, true, ambient()))
+                .set(Vaccine::date, EN_VACCINE.APPLIED_ON)
+                .set(Vaccine::batch, EN_VACCINE.BATCH)
+                .set(Vaccine::next, EN_VACCINE.NEXT_DOSE)
                 .execute() > 0;
     }
 

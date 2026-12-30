@@ -19,6 +19,7 @@ import br.com.wdc.framework.jooq.CriterionTranslator;
 import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
 import br.com.wdc.framework.jooq.JsonQuery;
 import br.com.wdc.framework.jooq.JsonQueryBuilder;
+import br.com.wdc.framework.jooq.NewColumns;
 import br.com.wdc.petshop.domain.unit.Unit;
 import br.com.wdc.petshop.domain.unit.UnitCriteria;
 import br.com.wdc.petshop.domain.unit.UnitHoliday;
@@ -152,19 +153,19 @@ public class UnitRepositoryImpl extends BaseRepositoryImpl implements UnitReposi
     }
 
     @Override
-    public boolean insert(Unit unit) {
+    public boolean insert(Unit unit, Unit projection) {
         var dsl = dsl();
         if (unit.id() == null) {
             unit.withId(dsl.nextval(SQ_UNIT));
         }
-        var inserted = dsl.insertInto(EN_UNIT)
-                .set(EN_UNIT.ID, unit.id())
-                .set(EN_UNIT.NAME, unit.name())
-                .set(EN_UNIT.CITY, unit.city())
-                .set(EN_UNIT.STATE, unit.state())
-                .set(EN_UNIT.LATITUDE, unit.latitude())
-                .set(EN_UNIT.LONGITUDE, unit.longitude())
-                .set(EN_UNIT.MONTHLY_GOAL, unit.monthlyGoal() != null ? unit.monthlyGoal() : 0L)
+        var inserted = NewColumns.of(dsl, EN_UNIT, unit, projection)
+                .put(EN_UNIT.ID, unit.id())
+                .set(Unit::name, EN_UNIT.NAME)
+                .set(Unit::city, EN_UNIT.CITY)
+                .set(Unit::state, EN_UNIT.STATE)
+                .set(Unit::latitude, EN_UNIT.LATITUDE)
+                .set(Unit::longitude, EN_UNIT.LONGITUDE)
+                .set(Unit::monthlyGoal, EN_UNIT.MONTHLY_GOAL)
                 .execute() > 0;
         if (inserted) {
             OWNED_HOURS.insert(dsl, unit.id(), unit.hours(), UnitRepositoryImpl::hoursRow);

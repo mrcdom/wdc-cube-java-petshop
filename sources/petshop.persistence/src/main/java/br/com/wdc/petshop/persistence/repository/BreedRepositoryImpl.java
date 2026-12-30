@@ -19,6 +19,7 @@ import br.com.wdc.framework.jooq.CriterionTranslator;
 import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
 import br.com.wdc.framework.jooq.JsonQuery;
 import br.com.wdc.framework.jooq.JsonQueryBuilder;
+import br.com.wdc.framework.jooq.NewColumns;
 import br.com.wdc.framework.jooq.QueryContext;
 import br.com.wdc.petshop.domain.AnimalSize;
 import br.com.wdc.petshop.domain.PetshopAmbient;
@@ -121,19 +122,17 @@ public class BreedRepositoryImpl extends AmbientRepositoryImpl implements BreedR
     }
 
     @Override
-    public boolean insert(Breed breed) {
+    public boolean insert(Breed breed, Breed projection) {
         var dsl = dsl();
         if (breed.id() == null) {
             breed.withId(dsl.nextval(SQ_BREED));
         }
-        return dsl.insertInto(EN_BREED)
-                .set(EN_BREED.ID, breed.id())
-                .set(EN_BREED.SPECIES_ID, breed.species() != null ? breed.species()
-                        .id() : null)
-                .set(groupOf(EN_BREED).write(breed.group(), true, ambient()))
-                .set(nameOf(EN_BREED).write(breed.name(), true, ambient()))
-                .set(EN_BREED.SIZE, breed.size() != null ? breed.size()
-                        .name() : null)
+        return NewColumns.of(dsl, EN_BREED, breed, projection)
+                .put(EN_BREED.ID, breed.id())
+                .set(Breed::species, EN_BREED.SPECIES_ID, Species::id)
+                .setAll(Breed::group, group -> groupOf(EN_BREED).write(group, true, ambient()))
+                .setAll(Breed::name, name -> nameOf(EN_BREED).write(name, true, ambient()))
+                .set(Breed::size, EN_BREED.SIZE, Enum::name)
                 .execute() > 0;
     }
 

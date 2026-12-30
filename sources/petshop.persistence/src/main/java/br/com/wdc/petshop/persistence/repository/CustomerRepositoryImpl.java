@@ -28,6 +28,7 @@ import br.com.wdc.framework.jooq.CriterionTranslator;
 import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
 import br.com.wdc.framework.jooq.JsonQuery;
 import br.com.wdc.framework.jooq.JsonQueryBuilder;
+import br.com.wdc.framework.jooq.NewColumns;
 import br.com.wdc.framework.jooq.QueryContext;
 import br.com.wdc.framework.jooq.Zoneless;
 import br.com.wdc.petshop.domain.PetshopAmbient;
@@ -261,23 +262,24 @@ public class CustomerRepositoryImpl extends AmbientRepositoryImpl implements Cus
     }
 
     @Override
-    public boolean insert(Customer customer) {
+    public boolean insert(Customer customer, Customer projection) {
         var dsl = dsl();
         if (customer.id() == null) {
             customer.withId(dsl.nextval(SQ_CUSTOMER));
         }
-        var inserted = dsl.insertInto(EN_CUSTOMER)
-                .set(EN_CUSTOMER.ID, customer.id())
-                .set(EN_CUSTOMER.NAME, customer.name())
-                .set(EN_CUSTOMER.CPF, customer.cpf())
-                .set(EN_CUSTOMER.EMAIL, customer.email())
-                .set(EN_CUSTOMER.CEP, customer.cep())
-                .set(EN_CUSTOMER.ADDRESS, customer.address())
-                .set(EN_CUSTOMER.REFERRED_BY, keyOf(customer.referredBy()))
-                .set(EN_CUSTOMER.MARKETING, Boolean.TRUE.equals(customer.marketing()))
-                .set(EN_CUSTOMER.BALANCE, customer.balance() == null ? 0 : customer.balance())
-                .set(EN_CUSTOMER.CREATED_AT, customer.createdAt())
-                .set(EN_CUSTOMER.UNIT_ID, unitOf(customer))
+        var inserted = NewColumns.of(dsl, EN_CUSTOMER, customer, projection)
+                .put(EN_CUSTOMER.ID, customer.id())
+                .set(Customer::name, EN_CUSTOMER.NAME)
+                .set(Customer::cpf, EN_CUSTOMER.CPF)
+                .set(Customer::email, EN_CUSTOMER.EMAIL)
+                .set(Customer::cep, EN_CUSTOMER.CEP)
+                .set(Customer::address, EN_CUSTOMER.ADDRESS)
+                .set(Customer::referredBy, EN_CUSTOMER.REFERRED_BY, Customer::id)
+                // required, with no default of the column's: false and 0 when the bean has none
+                .put(EN_CUSTOMER.MARKETING, Boolean.TRUE.equals(customer.marketing()))
+                .put(EN_CUSTOMER.BALANCE, customer.balance() == null ? 0 : customer.balance())
+                .set(Customer::createdAt, EN_CUSTOMER.CREATED_AT)
+                .set(Customer::unit, EN_CUSTOMER.UNIT_ID, Unit::id)
                 .execute() > 0;
         if (inserted) {
             OWNED_PHONES.insert(dsl, customer.id(), customer.phones(), CustomerRepositoryImpl::phoneRow);

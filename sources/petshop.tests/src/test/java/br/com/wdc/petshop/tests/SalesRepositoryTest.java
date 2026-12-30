@@ -386,6 +386,49 @@ public class SalesRepositoryTest {
         });
     }
 
+    /**
+     * A moment is written as its {@code TIMESTAMP(0)} column keeps it, cut and never rounded into the next day
+     * (framework ADRs 0148, 0149): a sale's, inserted through {@code NewColumns}, and a cash movement's, a child row
+     * the repository writes by hand.
+     */
+    @Test
+    public void aMomentWritten_isCutAtTheSecond_neverRoundedIntoTheNextDay() {
+        var late = today.atTime(23, 59, 59, 700_000_000);
+        var kept = today.atTime(23, 59, 59);
+        rolledBack(_ -> {
+            var repo = sales(Language.EN_US);
+            var sale = new Sale()
+                    .withUnit(new Unit().withId(1L))
+                    .withSeller(new User().withId(3L))
+                    .withStatus(SaleStatus.DRAFT)
+                    .withItems(List.of())
+                    .withPayments(List.of())
+                    .withTotal(0)
+                    .withAt(late);
+            assertTrue(repo.insert(sale));
+            assertEquals(kept, repo.fetchById(sale.id(), new Sale().withAt(LocalDateTime.MIN))
+                    .at());
+
+            var registers = registers(Language.EN_US);
+            var register = new CashRegister()
+                    .withUnit(new Unit().withId(1L))
+                    .withDate(today.plusDays(1))
+                    .withOpening(0)
+                    .withMovements(List.of(new CashMovement()
+                            .withKind(CashMovementKind.TOP_UP)
+                            .withAmount(100)
+                            .withAt(late)
+                            .withNote("")));
+            assertTrue(registers.insert(register));
+            var projection = registers.newProjection()
+                    .withMovements(PV.singletonList(new CashMovement().withAt(LocalDateTime.MIN), null));
+            assertEquals(kept, registers.fetchById(register.id(), projection)
+                    .movements()
+                    .get(0)
+                    .at());
+        });
+    }
+
     // :: The customer's situation
 
     @Test
