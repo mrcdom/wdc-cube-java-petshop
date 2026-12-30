@@ -1,5 +1,6 @@
 package br.com.wdc.petshop.persistence.repository;
 
+import static br.com.wdc.framework.jooq.Columns.keyOf;
 import static br.com.wdc.petshop.persistence.scheme.Sequences.SQ_PRODUCT;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_CATEGORY;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_PRODUCT;
@@ -29,11 +30,13 @@ import br.com.wdc.framework.jooq.JsonQueryBuilder;
 import br.com.wdc.framework.jooq.NewColumns;
 import br.com.wdc.framework.jooq.QueryContext;
 import br.com.wdc.petshop.domain.PetshopAmbient;
+import br.com.wdc.petshop.domain.category.Category;
 import br.com.wdc.petshop.domain.product.Product;
 import br.com.wdc.petshop.domain.product.ProductCriteria;
 import br.com.wdc.petshop.domain.product.ProductRepository;
 import br.com.wdc.petshop.domain.product.ProductTag;
 import br.com.wdc.petshop.domain.stocklevel.StockStatus;
+import br.com.wdc.petshop.domain.supplier.Supplier;
 import br.com.wdc.petshop.persistence.scheme.tables.EnProduct;
 import br.com.wdc.petshop.persistence.scheme.tables.EnProductTag;
 
@@ -306,10 +309,10 @@ public class ProductRepositoryImpl extends AmbientRepositoryImpl implements Prod
                 .set(Product::ean, EN_PRODUCT.EAN)
                 .setAll(Product::name, v -> nameOf(EN_PRODUCT).write(v, true, ambient()))
                 .setAll(Product::line, v -> lineOf(EN_PRODUCT).write(v, true, ambient()))
-                .set(ProductRepositoryImpl::categoryIdOf, EN_PRODUCT.CATEGORY_ID)
+                .set(keyOf(Product::category, Category::id), EN_PRODUCT.CATEGORY_ID)
                 .set(Product::price, EN_PRODUCT.PRICE)
                 .set(Product::cost, EN_PRODUCT.COST)
-                .set(ProductRepositoryImpl::supplierIdOf, EN_PRODUCT.SUPPLIER_ID)
+                .set(keyOf(Product::supplier, Supplier::id), EN_PRODUCT.SUPPLIER_ID)
                 // a new product is active unless it says otherwise
                 .set(Product::active, EN_PRODUCT.ACTIVE, v -> v == null ? Boolean.TRUE : v)
                 .execute() > 0;
@@ -337,10 +340,10 @@ public class ProductRepositoryImpl extends AmbientRepositoryImpl implements Prod
         columns.set(Product::ean, EN_PRODUCT.EAN);
         columns.setAll(Product::name, v -> nameOf(EN_PRODUCT).write(v, false, ambient()));
         columns.setAll(Product::line, v -> lineOf(EN_PRODUCT).write(v, false, ambient()));
-        columns.set(ProductRepositoryImpl::categoryIdOf, EN_PRODUCT.CATEGORY_ID);
+        columns.set(keyOf(Product::category, Category::id), EN_PRODUCT.CATEGORY_ID);
         columns.set(Product::price, EN_PRODUCT.PRICE);
         columns.set(Product::cost, EN_PRODUCT.COST);
-        columns.set(ProductRepositoryImpl::supplierIdOf, EN_PRODUCT.SUPPLIER_ID);
+        columns.set(keyOf(Product::supplier, Supplier::id), EN_PRODUCT.SUPPLIER_ID);
         columns.set(Product::active, EN_PRODUCT.ACTIVE);
         var updated = columns.execute(EN_PRODUCT.ID.eq(id));
         if (columns.changed(ProductRepositoryImpl::tagsOf)) {
@@ -382,18 +385,6 @@ public class ProductRepositoryImpl extends AmbientRepositoryImpl implements Prod
                         .stream()
                         .map(ProductTag::tag)
                         .toList();
-    }
-
-    private static Long categoryIdOf(Product product) {
-        return product.category() == null ? null
-                : product.category()
-                        .id();
-    }
-
-    private static Long supplierIdOf(Product product) {
-        return product.supplier() == null ? null
-                : product.supplier()
-                        .id();
     }
 
     static final class ApplyConditions {

@@ -1,5 +1,7 @@
 package br.com.wdc.petshop.persistence.repository;
 
+import static br.com.wdc.framework.jooq.Columns.keyOf;
+import static br.com.wdc.framework.jooq.Columns.orNull;
 import static br.com.wdc.petshop.persistence.scheme.Sequences.SQ_SALE;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_CUSTOMER;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_PRODUCT;
@@ -30,6 +32,8 @@ import br.com.wdc.framework.jooq.JsonQueryBuilder;
 import br.com.wdc.framework.jooq.NewColumns;
 import br.com.wdc.framework.jooq.QueryContext;
 import br.com.wdc.petshop.domain.PetshopAmbient;
+import br.com.wdc.petshop.domain.cashregister.CashRegister;
+import br.com.wdc.petshop.domain.customer.Customer;
 import br.com.wdc.petshop.domain.sale.PaymentMethod;
 import br.com.wdc.petshop.domain.sale.Sale;
 import br.com.wdc.petshop.domain.sale.SaleCategoryProductTotals;
@@ -43,6 +47,8 @@ import br.com.wdc.petshop.domain.sale.SalePaymentTotals;
 import br.com.wdc.petshop.domain.sale.SaleProductTotals;
 import br.com.wdc.petshop.domain.sale.SaleRepository;
 import br.com.wdc.petshop.domain.sale.SaleStatus;
+import br.com.wdc.petshop.domain.unit.Unit;
+import br.com.wdc.petshop.domain.user.User;
 import br.com.wdc.petshop.persistence.scheme.tables.EnSale;
 import br.com.wdc.petshop.persistence.scheme.tables.EnSaleItem;
 import br.com.wdc.petshop.persistence.scheme.tables.EnSalePayment;
@@ -271,11 +277,11 @@ public class SaleRepositoryImpl extends AmbientRepositoryImpl implements SaleRep
         }
         var inserted = NewColumns.of(dsl, EN_SALE, sale, projection)
                 .put(EN_SALE.ID, sale.id())
-                .set(SaleRepositoryImpl::unitIdOf, EN_SALE.UNIT_ID)
-                .set(SaleRepositoryImpl::cashIdOf, EN_SALE.CASH_ID)
-                .set(SaleRepositoryImpl::sellerIdOf, EN_SALE.SELLER_ID)
-                .set(SaleRepositoryImpl::customerIdOf, EN_SALE.CUSTOMER_ID)
-                .set(Sale::status, EN_SALE.STATUS, v -> v == null ? null : v.name())
+                .set(keyOf(Sale::unit, Unit::id), EN_SALE.UNIT_ID)
+                .set(keyOf(Sale::cashRegister, CashRegister::id), EN_SALE.CASH_ID)
+                .set(keyOf(Sale::seller, User::id), EN_SALE.SELLER_ID)
+                .set(keyOf(Sale::customer, Customer::id), EN_SALE.CUSTOMER_ID)
+                .set(Sale::status, EN_SALE.STATUS, orNull(Enum::name))
                 .set(Sale::total, EN_SALE.TOTAL)
                 .set(Sale::at, EN_SALE.HAPPENED_AT)
                 .execute() > 0;
@@ -300,11 +306,11 @@ public class SaleRepositoryImpl extends AmbientRepositoryImpl implements SaleRep
         }
         var dsl = dsl();
         var columns = ChangedColumns.of(dsl, EN_SALE, newBean, oldBean, projection);
-        columns.set(SaleRepositoryImpl::unitIdOf, EN_SALE.UNIT_ID);
-        columns.set(SaleRepositoryImpl::cashIdOf, EN_SALE.CASH_ID);
-        columns.set(SaleRepositoryImpl::sellerIdOf, EN_SALE.SELLER_ID);
-        columns.set(SaleRepositoryImpl::customerIdOf, EN_SALE.CUSTOMER_ID);
-        columns.set(Sale::status, EN_SALE.STATUS, v -> v == null ? null : v.name());
+        columns.set(keyOf(Sale::unit, Unit::id), EN_SALE.UNIT_ID);
+        columns.set(keyOf(Sale::cashRegister, CashRegister::id), EN_SALE.CASH_ID);
+        columns.set(keyOf(Sale::seller, User::id), EN_SALE.SELLER_ID);
+        columns.set(keyOf(Sale::customer, Customer::id), EN_SALE.CUSTOMER_ID);
+        columns.set(Sale::status, EN_SALE.STATUS, orNull(Enum::name));
         columns.set(Sale::total, EN_SALE.TOTAL);
         columns.set(Sale::at, EN_SALE.HAPPENED_AT);
         var updated = columns.execute(EN_SALE.ID.eq(id));
@@ -362,30 +368,6 @@ public class SaleRepositoryImpl extends AmbientRepositoryImpl implements SaleRep
                         .stream()
                         .map(p -> Arrays.<Object>asList(p.method(), p.amount(), p.installments()))
                         .toList();
-    }
-
-    private static Long unitIdOf(Sale sale) {
-        return sale.unit() == null ? null
-                : sale.unit()
-                        .id();
-    }
-
-    private static Long cashIdOf(Sale sale) {
-        return sale.cashRegister() == null ? null
-                : sale.cashRegister()
-                        .id();
-    }
-
-    private static Long sellerIdOf(Sale sale) {
-        return sale.seller() == null ? null
-                : sale.seller()
-                        .id();
-    }
-
-    private static Long customerIdOf(Sale sale) {
-        return sale.customer() == null ? null
-                : sale.customer()
-                        .id();
     }
 
     // :: The reports' aggregates

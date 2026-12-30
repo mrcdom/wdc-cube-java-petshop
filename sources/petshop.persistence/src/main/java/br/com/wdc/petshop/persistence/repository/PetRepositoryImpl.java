@@ -1,5 +1,7 @@
 package br.com.wdc.petshop.persistence.repository;
 
+import static br.com.wdc.framework.jooq.Columns.keyOf;
+import static br.com.wdc.framework.jooq.Columns.orNull;
 import static br.com.wdc.petshop.persistence.scheme.Sequences.SQ_PET;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_BREED;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_CUSTOMER;
@@ -31,6 +33,7 @@ import br.com.wdc.framework.jooq.NewColumns;
 import br.com.wdc.framework.jooq.QueryContext;
 import br.com.wdc.petshop.domain.AnimalSize;
 import br.com.wdc.petshop.domain.PetshopAmbient;
+import br.com.wdc.petshop.domain.breed.Breed;
 import br.com.wdc.petshop.domain.customer.Customer;
 import br.com.wdc.petshop.domain.filerecord.FileRecord;
 import br.com.wdc.petshop.domain.pet.Pet;
@@ -39,6 +42,7 @@ import br.com.wdc.petshop.domain.pet.PetPhoto;
 import br.com.wdc.petshop.domain.pet.PetRepository;
 import br.com.wdc.petshop.domain.pet.PetSex;
 import br.com.wdc.petshop.domain.pet.PetWeight;
+import br.com.wdc.petshop.domain.species.Species;
 import br.com.wdc.petshop.persistence.scheme.tables.EnPet;
 import br.com.wdc.petshop.persistence.scheme.tables.EnPetPhoto;
 import br.com.wdc.petshop.persistence.scheme.tables.EnPetWeight;
@@ -301,18 +305,18 @@ public class PetRepositoryImpl extends AmbientRepositoryImpl implements PetRepos
         }
         var inserted = NewColumns.of(dsl, EN_PET, pet, projection)
                 .put(EN_PET.ID, pet.id())
-                .set(p -> keyOf(p.customer()), EN_PET.CUSTOMER_ID)
+                .set(keyOf(Pet::customer, Customer::id), EN_PET.CUSTOMER_ID)
                 .set(Pet::name, EN_PET.NAME)
-                .set(PetRepositoryImpl::speciesIdOf, EN_PET.SPECIES_ID)
-                .set(PetRepositoryImpl::breedIdOf, EN_PET.BREED_ID)
-                .set(Pet::size, EN_PET.SIZE, v -> v == null ? null : v.name())
-                .set(Pet::sex, EN_PET.SEX, v -> v == null ? null : v.name())
+                .set(keyOf(Pet::species, Species::id), EN_PET.SPECIES_ID)
+                .set(keyOf(Pet::breed, Breed::id), EN_PET.BREED_ID)
+                .set(Pet::size, EN_PET.SIZE, orNull(Enum::name))
+                .set(Pet::sex, EN_PET.SEX, orNull(Enum::name))
                 .setAll(Pet::coat, v -> coatOf(EN_PET).write(v, true, ambient()))
                 .set(Pet::birth, EN_PET.BIRTH)
                 .set(Pet::neutered, EN_PET.NEUTERED, v -> Boolean.TRUE.equals(v))
-                .set(p -> keyOf(p.father()), EN_PET.FATHER_ID)
-                .set(p -> keyOf(p.mother()), EN_PET.MOTHER_ID)
-                .set(PetRepositoryImpl::mainPhotoIdOf, EN_PET.MAIN_PHOTO_ID)
+                .set(keyOf(Pet::father, Pet::id), EN_PET.FATHER_ID)
+                .set(keyOf(Pet::mother, Pet::id), EN_PET.MOTHER_ID)
+                .set(keyOf(Pet::mainPhoto, FileRecord::id), EN_PET.MAIN_PHOTO_ID)
                 .setAll(Pet::allergies, v -> allergiesOf(EN_PET).write(v == null ? "" : v, true, ambient()))
                 .execute() > 0;
         if (inserted) {
@@ -336,18 +340,18 @@ public class PetRepositoryImpl extends AmbientRepositoryImpl implements PetRepos
         }
         var dsl = dsl();
         var columns = ChangedColumns.of(dsl, EN_PET, newBean, oldBean, projection);
-        columns.set(p -> keyOf(p.customer()), EN_PET.CUSTOMER_ID);
+        columns.set(keyOf(Pet::customer, Customer::id), EN_PET.CUSTOMER_ID);
         columns.set(Pet::name, EN_PET.NAME);
-        columns.set(PetRepositoryImpl::speciesIdOf, EN_PET.SPECIES_ID);
-        columns.set(PetRepositoryImpl::breedIdOf, EN_PET.BREED_ID);
-        columns.set(Pet::size, EN_PET.SIZE, v -> v == null ? null : v.name());
-        columns.set(Pet::sex, EN_PET.SEX, v -> v == null ? null : v.name());
+        columns.set(keyOf(Pet::species, Species::id), EN_PET.SPECIES_ID);
+        columns.set(keyOf(Pet::breed, Breed::id), EN_PET.BREED_ID);
+        columns.set(Pet::size, EN_PET.SIZE, orNull(Enum::name));
+        columns.set(Pet::sex, EN_PET.SEX, orNull(Enum::name));
         columns.setAll(Pet::coat, v -> coatOf(EN_PET).write(v, false, ambient()));
         columns.set(Pet::birth, EN_PET.BIRTH);
         columns.set(Pet::neutered, EN_PET.NEUTERED, v -> Boolean.TRUE.equals(v));
-        columns.set(p -> keyOf(p.father()), EN_PET.FATHER_ID);
-        columns.set(p -> keyOf(p.mother()), EN_PET.MOTHER_ID);
-        columns.set(PetRepositoryImpl::mainPhotoIdOf, EN_PET.MAIN_PHOTO_ID);
+        columns.set(keyOf(Pet::father, Pet::id), EN_PET.FATHER_ID);
+        columns.set(keyOf(Pet::mother, Pet::id), EN_PET.MOTHER_ID);
+        columns.set(keyOf(Pet::mainPhoto, FileRecord::id), EN_PET.MAIN_PHOTO_ID);
         columns.setAll(Pet::allergies, v -> allergiesOf(EN_PET).write(v == null ? "" : v, false, ambient()));
         var updated = columns.execute(EN_PET.ID.eq(id));
         // the weighings: rewritten when projected and changed
@@ -402,32 +406,6 @@ public class PetRepositoryImpl extends AmbientRepositoryImpl implements PetRepos
             }
         }
         return true;
-    }
-
-    private static String speciesIdOf(Pet pet) {
-        return pet.species() == null ? null
-                : pet.species()
-                        .id();
-    }
-
-    private static Long breedIdOf(Pet pet) {
-        return pet.breed() == null ? null
-                : pet.breed()
-                        .id();
-    }
-
-    private static Long mainPhotoIdOf(Pet pet) {
-        return pet.mainPhoto() == null ? null
-                : pet.mainPhoto()
-                        .id();
-    }
-
-    private static Long keyOf(Pet pet) {
-        return pet == null ? null : pet.id();
-    }
-
-    private static Long keyOf(br.com.wdc.petshop.domain.customer.Customer customer) {
-        return customer == null ? null : customer.id();
     }
 
     static final class ApplyConditions {

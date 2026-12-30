@@ -1,5 +1,6 @@
 package br.com.wdc.petshop.persistence.repository;
 
+import static br.com.wdc.framework.jooq.Columns.keyOf;
 import static br.com.wdc.petshop.persistence.scheme.Sequences.SQ_CASH_REGISTER;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_CASH_MOVEMENT;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_CASH_REGISTER;
@@ -32,6 +33,7 @@ import br.com.wdc.petshop.domain.cashregister.CashMovementKind;
 import br.com.wdc.petshop.domain.cashregister.CashRegister;
 import br.com.wdc.petshop.domain.cashregister.CashRegisterCriteria;
 import br.com.wdc.petshop.domain.cashregister.CashRegisterRepository;
+import br.com.wdc.petshop.domain.unit.Unit;
 import br.com.wdc.petshop.persistence.scheme.tables.EnCashMovement;
 import br.com.wdc.petshop.persistence.scheme.tables.EnCashRegister;
 
@@ -148,7 +150,7 @@ public class CashRegisterRepositoryImpl extends AmbientRepositoryImpl implements
         }
         var inserted = NewColumns.of(dsl, EN_CASH_REGISTER, register, projection)
                 .put(EN_CASH_REGISTER.ID, register.id())
-                .set(c -> c.unit() == null ? null : c.unit().id(), EN_CASH_REGISTER.UNIT_ID)
+                .set(keyOf(CashRegister::unit, Unit::id), EN_CASH_REGISTER.UNIT_ID)
                 .set(CashRegister::date, EN_CASH_REGISTER.DAY)
                 .set(CashRegister::opening, EN_CASH_REGISTER.OPENING)
                 .set(CashRegister::closing, EN_CASH_REGISTER.CLOSING)
@@ -178,7 +180,7 @@ public class CashRegisterRepositoryImpl extends AmbientRepositoryImpl implements
         }
         var dsl = dsl();
         var columns = ChangedColumns.of(dsl, EN_CASH_REGISTER, newBean, oldBean, projection);
-        columns.set(c -> c.unit() == null ? null : c.unit().id(), EN_CASH_REGISTER.UNIT_ID);
+        columns.set(keyOf(CashRegister::unit, Unit::id), EN_CASH_REGISTER.UNIT_ID);
         columns.set(CashRegister::date, EN_CASH_REGISTER.DAY);
         columns.set(CashRegister::opening, EN_CASH_REGISTER.OPENING);
         columns.set(CashRegister::closing, EN_CASH_REGISTER.CLOSING);

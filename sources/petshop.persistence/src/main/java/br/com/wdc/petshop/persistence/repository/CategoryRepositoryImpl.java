@@ -1,5 +1,6 @@
 package br.com.wdc.petshop.persistence.repository;
 
+import static br.com.wdc.framework.jooq.Columns.keyOf;
 import static br.com.wdc.petshop.persistence.scheme.Sequences.SQ_CATEGORY;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_CATEGORY;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_CATEGORY_ATTRIBUTE;
@@ -174,7 +175,7 @@ public class CategoryRepositoryImpl extends AmbientRepositoryImpl implements Cat
         }
         var inserted = NewColumns.of(dsl, EN_CATEGORY, category, projection)
                 .put(EN_CATEGORY.ID, category.id())
-                .set(CategoryRepositoryImpl::parentIdOf, EN_CATEGORY.PARENT_ID)
+                .set(keyOf(Category::parent, Category::id), EN_CATEGORY.PARENT_ID)
                 .setAll(Category::name, v -> nameOf(EN_CATEGORY).write(v, true, ambient()))
                 .execute() > 0;
         if (inserted) {
@@ -198,7 +199,7 @@ public class CategoryRepositoryImpl extends AmbientRepositoryImpl implements Cat
         }
         var dsl = dsl();
         var columns = ChangedColumns.of(dsl, EN_CATEGORY, newBean, oldBean, projection);
-        columns.set(CategoryRepositoryImpl::parentIdOf, EN_CATEGORY.PARENT_ID);
+        columns.set(keyOf(Category::parent, Category::id), EN_CATEGORY.PARENT_ID);
         columns.setAll(Category::name, v -> nameOf(EN_CATEGORY).write(v, false, ambient()));
         var updated = columns.execute(EN_CATEGORY.ID.eq(id));
         if (columns.changed(CategoryRepositoryImpl::attributeNamesOf)) {
@@ -306,12 +307,6 @@ public class CategoryRepositoryImpl extends AmbientRepositoryImpl implements Cat
                         .stream()
                         .map(r -> r.kind() + ":" + idOf(r.target()))
                         .toList();
-    }
-
-    private static Long parentIdOf(Category category) {
-        return category.parent() == null ? null
-                : category.parent()
-                        .id();
     }
 
     static final class ApplyConditions {

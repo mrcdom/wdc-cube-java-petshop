@@ -1,5 +1,6 @@
 package br.com.wdc.petshop.persistence.repository;
 
+import static br.com.wdc.framework.jooq.Columns.keyOf;
 import static br.com.wdc.petshop.persistence.scheme.Sequences.SQ_CUSTOMER;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_CUSTOMER;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_CUSTOMER_PHONE;
@@ -274,11 +275,11 @@ public class CustomerRepositoryImpl extends AmbientRepositoryImpl implements Cus
                 .set(Customer::email, EN_CUSTOMER.EMAIL)
                 .set(Customer::cep, EN_CUSTOMER.CEP)
                 .set(Customer::address, EN_CUSTOMER.ADDRESS)
-                .set(c -> keyOf(c.referredBy()), EN_CUSTOMER.REFERRED_BY)
+                .set(keyOf(Customer::referredBy, Customer::id), EN_CUSTOMER.REFERRED_BY)
                 .set(Customer::marketing, EN_CUSTOMER.MARKETING, v -> Boolean.TRUE.equals(v))
                 .set(Customer::balance, EN_CUSTOMER.BALANCE, v -> v == null ? 0 : v)
                 .set(Customer::createdAt, EN_CUSTOMER.CREATED_AT)
-                .set(CustomerRepositoryImpl::unitOf, EN_CUSTOMER.UNIT_ID)
+                .set(keyOf(Customer::unit, Unit::id), EN_CUSTOMER.UNIT_ID)
                 .execute() > 0;
         if (inserted) {
             OWNED_PHONES.insert(dsl, customer.id(), customer.phones(), CustomerRepositoryImpl::phoneRow);
@@ -305,11 +306,11 @@ public class CustomerRepositoryImpl extends AmbientRepositoryImpl implements Cus
         columns.set(Customer::email, EN_CUSTOMER.EMAIL);
         columns.set(Customer::cep, EN_CUSTOMER.CEP);
         columns.set(Customer::address, EN_CUSTOMER.ADDRESS);
-        columns.set(c -> keyOf(c.referredBy()), EN_CUSTOMER.REFERRED_BY);
+        columns.set(keyOf(Customer::referredBy, Customer::id), EN_CUSTOMER.REFERRED_BY);
         columns.set(Customer::marketing, EN_CUSTOMER.MARKETING, v -> Boolean.TRUE.equals(v));
         columns.set(Customer::balance, EN_CUSTOMER.BALANCE, v -> v == null ? 0 : v);
         columns.set(Customer::createdAt, EN_CUSTOMER.CREATED_AT);
-        columns.set(CustomerRepositoryImpl::unitOf, EN_CUSTOMER.UNIT_ID);
+        columns.set(keyOf(Customer::unit, Unit::id), EN_CUSTOMER.UNIT_ID);
         var updated = columns.execute(EN_CUSTOMER.ID.eq(id));
         // the phones: rewritten when projected and changed
         if (columns.changed(CustomerRepositoryImpl::phonesOf)) {
@@ -343,15 +344,6 @@ public class CustomerRepositoryImpl extends AmbientRepositoryImpl implements Cus
                         .stream()
                         .map(CustomerPhone::phone)
                         .toList();
-    }
-
-    private static Long keyOf(Customer customer) {
-        return customer == null ? null : customer.id();
-    }
-
-    private static Long unitOf(Customer customer) {
-        Unit unit = customer.unit();
-        return unit == null ? null : unit.id();
     }
 
     static final class ApplyConditions {

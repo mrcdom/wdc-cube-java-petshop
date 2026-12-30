@@ -106,7 +106,10 @@ only what is the pet shop's own.
 - **An update sets what changed** (framework ADR 0133): a repository's `update` lists its columns on one
   `ChangedColumns` (`set`, `setIf` for an extra condition, `setAll` for a translated text's columns), with no `if` per
   column, and `execute(where)`; an owned part is rewritten when `columns.changed(XxxRepositoryImpl::partOf)`, by
-  `OwnedChildren`.
+  `OwnedChildren`. An insert lists them the same on one `NewColumns` (framework ADRs 0149 to 0151), with the update's
+  lines: the key by `put`, a related key by `keyOf(Pet::breed, Breed::id)`, a code by `orNull(Enum::name)`, a value
+  for none by a plain conversion (`v -> Boolean.TRUE.equals(v)`), a translated text by `setAll` with
+  `write(v, true, ambient())`. A child row written by hand cuts its moment with `DataGuardListener.cut`.
 - **Codes are enums** (ADR 0009, framework ADR 0123). The actions' contract has its own, nested in the subject's
   `XxxStructs` (`SaleStructs.PaymentMethod`: `CODEC = Codecs.enumOf`, `PARAM = ParamType.enumOf`), and an
   implementation translates the domain's by name (`Codes.as`). An action's `ROLES` is `Profile.roles(...)`; the

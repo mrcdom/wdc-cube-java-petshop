@@ -1,5 +1,7 @@
 package br.com.wdc.petshop.persistence.repository;
 
+import static br.com.wdc.framework.jooq.Columns.keyOf;
+import static br.com.wdc.framework.jooq.Columns.orNull;
 import static br.com.wdc.petshop.persistence.scheme.Sequences.SQ_PURCHASE_ORDER;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_PURCHASE_ORDER;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_PURCHASE_ORDER_ITEM;
@@ -28,6 +30,8 @@ import br.com.wdc.petshop.domain.purchaseorder.PurchaseOrderCriteria;
 import br.com.wdc.petshop.domain.purchaseorder.PurchaseOrderItem;
 import br.com.wdc.petshop.domain.purchaseorder.PurchaseOrderRepository;
 import br.com.wdc.petshop.domain.purchaseorder.PurchaseOrderStatus;
+import br.com.wdc.petshop.domain.supplier.Supplier;
+import br.com.wdc.petshop.domain.unit.Unit;
 import br.com.wdc.petshop.persistence.scheme.tables.EnPurchaseOrder;
 import br.com.wdc.petshop.persistence.scheme.tables.EnPurchaseOrderItem;
 
@@ -143,9 +147,9 @@ public class PurchaseOrderRepositoryImpl extends AmbientRepositoryImpl implement
         }
         var inserted = NewColumns.of(dsl, EN_PURCHASE_ORDER, order, projection)
                 .put(EN_PURCHASE_ORDER.ID, order.id())
-                .set(PurchaseOrderRepositoryImpl::supplierIdOf, EN_PURCHASE_ORDER.SUPPLIER_ID)
-                .set(PurchaseOrderRepositoryImpl::unitIdOf, EN_PURCHASE_ORDER.UNIT_ID)
-                .set(PurchaseOrder::status, EN_PURCHASE_ORDER.STATUS, v -> v == null ? null : v.name())
+                .set(keyOf(PurchaseOrder::supplier, Supplier::id), EN_PURCHASE_ORDER.SUPPLIER_ID)
+                .set(keyOf(PurchaseOrder::unit, Unit::id), EN_PURCHASE_ORDER.UNIT_ID)
+                .set(PurchaseOrder::status, EN_PURCHASE_ORDER.STATUS, orNull(Enum::name))
                 .set(PurchaseOrder::createdAt, EN_PURCHASE_ORDER.CREATED_AT)
                 .execute() > 0;
         if (inserted) {
@@ -168,9 +172,9 @@ public class PurchaseOrderRepositoryImpl extends AmbientRepositoryImpl implement
         }
         var dsl = dsl();
         var columns = ChangedColumns.of(dsl, EN_PURCHASE_ORDER, newBean, oldBean, projection);
-        columns.set(PurchaseOrderRepositoryImpl::supplierIdOf, EN_PURCHASE_ORDER.SUPPLIER_ID);
-        columns.set(PurchaseOrderRepositoryImpl::unitIdOf, EN_PURCHASE_ORDER.UNIT_ID);
-        columns.set(PurchaseOrder::status, EN_PURCHASE_ORDER.STATUS, v -> v == null ? null : v.name());
+        columns.set(keyOf(PurchaseOrder::supplier, Supplier::id), EN_PURCHASE_ORDER.SUPPLIER_ID);
+        columns.set(keyOf(PurchaseOrder::unit, Unit::id), EN_PURCHASE_ORDER.UNIT_ID);
+        columns.set(PurchaseOrder::status, EN_PURCHASE_ORDER.STATUS, orNull(Enum::name));
         columns.set(PurchaseOrder::createdAt, EN_PURCHASE_ORDER.CREATED_AT);
         var updated = columns.execute(EN_PURCHASE_ORDER.ID.eq(id));
         if (columns.changed(PurchaseOrderRepositoryImpl::itemsOf)) {
@@ -205,18 +209,6 @@ public class PurchaseOrderRepositoryImpl extends AmbientRepositoryImpl implement
                         .stream()
                         .map(i -> idOf(i.product()) + ":" + i.quantity() + ":" + i.cost())
                         .toList();
-    }
-
-    private static Long supplierIdOf(PurchaseOrder order) {
-        return order.supplier() == null ? null
-                : order.supplier()
-                        .id();
-    }
-
-    private static Long unitIdOf(PurchaseOrder order) {
-        return order.unit() == null ? null
-                : order.unit()
-                        .id();
     }
 
     static final class ApplyConditions {

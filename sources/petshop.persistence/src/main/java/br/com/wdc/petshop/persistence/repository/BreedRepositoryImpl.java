@@ -1,5 +1,7 @@
 package br.com.wdc.petshop.persistence.repository;
 
+import static br.com.wdc.framework.jooq.Columns.keyOf;
+import static br.com.wdc.framework.jooq.Columns.orNull;
 import static br.com.wdc.petshop.persistence.scheme.Sequences.SQ_BREED;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_BREED;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_PET;
@@ -129,10 +131,10 @@ public class BreedRepositoryImpl extends AmbientRepositoryImpl implements BreedR
         }
         return NewColumns.of(dsl, EN_BREED, breed, projection)
                 .put(EN_BREED.ID, breed.id())
-                .set(BreedRepositoryImpl::speciesIdOf, EN_BREED.SPECIES_ID)
+                .set(keyOf(Breed::species, Species::id), EN_BREED.SPECIES_ID)
                 .setAll(Breed::group, v -> groupOf(EN_BREED).write(v, true, ambient()))
                 .setAll(Breed::name, v -> nameOf(EN_BREED).write(v, true, ambient()))
-                .set(Breed::size, EN_BREED.SIZE, v -> v != null ? v.name() : null)
+                .set(Breed::size, EN_BREED.SIZE, orNull(Enum::name))
                 .execute() > 0;
     }
 
@@ -149,10 +151,10 @@ public class BreedRepositoryImpl extends AmbientRepositoryImpl implements BreedR
             }
         }
         var columns = ChangedColumns.of(dsl(), EN_BREED, newBean, oldBean, projection);
-        columns.set(BreedRepositoryImpl::speciesIdOf, EN_BREED.SPECIES_ID);
+        columns.set(keyOf(Breed::species, Species::id), EN_BREED.SPECIES_ID);
         columns.setAll(Breed::group, v -> groupOf(EN_BREED).write(v, false, ambient()));
         columns.setAll(Breed::name, v -> nameOf(EN_BREED).write(v, false, ambient()));
-        columns.set(Breed::size, EN_BREED.SIZE, v -> v != null ? v.name() : null);
+        columns.set(Breed::size, EN_BREED.SIZE, orNull(Enum::name));
         return columns.execute(EN_BREED.ID.eq(id));
     }
 
@@ -165,11 +167,6 @@ public class BreedRepositoryImpl extends AmbientRepositoryImpl implements BreedR
         return dsl().deleteFrom(EN_BREED)
                 .where(new ApplyConditions(EN_BREED, queryContext()).apply(criteria))
                 .execute();
-    }
-
-    private static String speciesIdOf(Breed breed) {
-        Species species = breed.species();
-        return species == null ? null : species.id();
     }
 
     static final class ApplyConditions {

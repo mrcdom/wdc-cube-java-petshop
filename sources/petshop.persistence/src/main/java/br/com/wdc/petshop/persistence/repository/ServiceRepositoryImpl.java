@@ -1,5 +1,6 @@
 package br.com.wdc.petshop.persistence.repository;
 
+import static br.com.wdc.framework.jooq.Columns.orNull;
 import static br.com.wdc.petshop.persistence.scheme.Sequences.SQ_SERVICE;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_SERVICE;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_SERVICE_PRICE;
@@ -135,7 +136,7 @@ public class ServiceRepositoryImpl extends AmbientRepositoryImpl implements Serv
         }
         var inserted = NewColumns.of(dsl, EN_SERVICE, service, projection)
                 .put(EN_SERVICE.ID, service.id())
-                .set(Service::category, EN_SERVICE.CATEGORY, v -> v == null ? null : v.name())
+                .set(Service::category, EN_SERVICE.CATEGORY, orNull(Enum::name))
                 .setAll(Service::name, v -> nameOf(EN_SERVICE).write(v, true, ambient()))
                 .set(Service::minutes, EN_SERVICE.MINUTES)
                 // its own color, else its category's
@@ -164,7 +165,7 @@ public class ServiceRepositoryImpl extends AmbientRepositoryImpl implements Serv
         }
         var dsl = dsl();
         var columns = ChangedColumns.of(dsl, EN_SERVICE, newBean, oldBean, projection);
-        columns.set(Service::category, EN_SERVICE.CATEGORY, v -> v == null ? null : v.name());
+        columns.set(Service::category, EN_SERVICE.CATEGORY, orNull(Enum::name));
         columns.setAll(Service::name, v -> nameOf(EN_SERVICE).write(v, false, ambient()));
         columns.set(Service::minutes, EN_SERVICE.MINUTES);
         columns.set(Service::color, EN_SERVICE.COLOR);

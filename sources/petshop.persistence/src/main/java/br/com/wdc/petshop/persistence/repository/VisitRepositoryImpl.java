@@ -1,5 +1,7 @@
 package br.com.wdc.petshop.persistence.repository;
 
+import static br.com.wdc.framework.jooq.Columns.keyOf;
+import static br.com.wdc.framework.jooq.Columns.orNull;
 import static br.com.wdc.petshop.persistence.scheme.Sequences.SQ_VISIT;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_PET;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_VISIT;
@@ -31,7 +33,10 @@ import br.com.wdc.framework.jooq.JsonQueryBuilder;
 import br.com.wdc.framework.jooq.NewColumns;
 import br.com.wdc.petshop.domain.AnimalSize;
 import br.com.wdc.petshop.domain.PetshopAmbient;
+import br.com.wdc.petshop.domain.pet.Pet;
 import br.com.wdc.petshop.domain.service.Service;
+import br.com.wdc.petshop.domain.unit.Unit;
+import br.com.wdc.petshop.domain.user.User;
 import br.com.wdc.petshop.domain.visit.Visit;
 import br.com.wdc.petshop.domain.visit.VisitCriteria;
 import br.com.wdc.petshop.domain.visit.VisitDayCount;
@@ -201,12 +206,12 @@ public class VisitRepositoryImpl extends AmbientRepositoryImpl implements VisitR
         }
         var inserted = NewColumns.of(dsl, EN_VISIT, visit, projection)
                 .put(EN_VISIT.ID, visit.id())
-                .set(VisitRepositoryImpl::unitIdOf, EN_VISIT.UNIT_ID)
-                .set(VisitRepositoryImpl::petIdOf, EN_VISIT.PET_ID)
-                .set(VisitRepositoryImpl::professionalIdOf, EN_VISIT.PROFESSIONAL_ID)
+                .set(keyOf(Visit::unit, Unit::id), EN_VISIT.UNIT_ID)
+                .set(keyOf(Visit::pet, Pet::id), EN_VISIT.PET_ID)
+                .set(keyOf(Visit::professional, User::id), EN_VISIT.PROFESSIONAL_ID)
                 .set(Visit::start, EN_VISIT.STARTS_AT)
                 .set(Visit::end, EN_VISIT.ENDS_AT)
-                .set(Visit::status, EN_VISIT.STATUS, v -> v == null ? null : v.name())
+                .set(Visit::status, EN_VISIT.STATUS, orNull(Enum::name))
                 .setAll(Visit::notes, v -> notesOf(EN_VISIT).write(v == null ? "" : v, true, ambient()))
                 .execute() > 0;
         if (inserted) {
@@ -236,12 +241,12 @@ public class VisitRepositoryImpl extends AmbientRepositoryImpl implements VisitR
         }
         var dsl = dsl();
         var columns = ChangedColumns.of(dsl, EN_VISIT, newBean, oldBean, projection);
-        columns.set(VisitRepositoryImpl::unitIdOf, EN_VISIT.UNIT_ID);
-        columns.set(VisitRepositoryImpl::petIdOf, EN_VISIT.PET_ID);
-        columns.set(VisitRepositoryImpl::professionalIdOf, EN_VISIT.PROFESSIONAL_ID);
+        columns.set(keyOf(Visit::unit, Unit::id), EN_VISIT.UNIT_ID);
+        columns.set(keyOf(Visit::pet, Pet::id), EN_VISIT.PET_ID);
+        columns.set(keyOf(Visit::professional, User::id), EN_VISIT.PROFESSIONAL_ID);
         columns.set(Visit::start, EN_VISIT.STARTS_AT);
         columns.set(Visit::end, EN_VISIT.ENDS_AT);
-        columns.set(Visit::status, EN_VISIT.STATUS, v -> v == null ? null : v.name());
+        columns.set(Visit::status, EN_VISIT.STATUS, orNull(Enum::name));
         columns.setAll(Visit::notes, v -> notesOf(EN_VISIT).write(v == null ? "" : v, false, ambient()));
         var updated = columns.execute(EN_VISIT.ID.eq(id));
         // the services: rewritten when projected and changed
@@ -333,24 +338,6 @@ public class VisitRepositoryImpl extends AmbientRepositoryImpl implements VisitR
     private static Map<Field<?>, Object> serviceRow(VisitService service, Integer position) {
         return Map.of(EN_VISIT_SERVICE.SERVICE_ID, service.service()
                 .id());
-    }
-
-    private static Long unitIdOf(Visit visit) {
-        return visit.unit() == null ? null
-                : visit.unit()
-                        .id();
-    }
-
-    private static Long petIdOf(Visit visit) {
-        return visit.pet() == null ? null
-                : visit.pet()
-                        .id();
-    }
-
-    private static Long professionalIdOf(Visit visit) {
-        return visit.professional() == null ? null
-                : visit.professional()
-                        .id();
     }
 
     private static List<Long> serviceIdsOf(Visit visit) {

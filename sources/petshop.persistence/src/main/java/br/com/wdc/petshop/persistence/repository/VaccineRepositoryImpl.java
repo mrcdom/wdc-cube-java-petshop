@@ -1,5 +1,6 @@
 package br.com.wdc.petshop.persistence.repository;
 
+import static br.com.wdc.framework.jooq.Columns.keyOf;
 import static br.com.wdc.petshop.persistence.scheme.Sequences.SQ_VACCINE;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_VACCINE;
 
@@ -113,7 +114,7 @@ public class VaccineRepositoryImpl extends AmbientRepositoryImpl implements Vacc
         }
         return NewColumns.of(dsl, EN_VACCINE, vaccine, projection)
                 .put(EN_VACCINE.ID, vaccine.id())
-                .set(VaccineRepositoryImpl::petIdOf, EN_VACCINE.PET_ID)
+                .set(keyOf(Vaccine::pet, Pet::id), EN_VACCINE.PET_ID)
                 .setAll(Vaccine::name, v -> nameOf(EN_VACCINE).write(v, true, ambient()))
                 .set(Vaccine::date, EN_VACCINE.APPLIED_ON)
                 .set(Vaccine::batch, EN_VACCINE.BATCH)
@@ -134,7 +135,7 @@ public class VaccineRepositoryImpl extends AmbientRepositoryImpl implements Vacc
             }
         }
         var columns = ChangedColumns.of(dsl(), EN_VACCINE, newBean, oldBean, projection);
-        columns.set(VaccineRepositoryImpl::petIdOf, EN_VACCINE.PET_ID);
+        columns.set(keyOf(Vaccine::pet, Pet::id), EN_VACCINE.PET_ID);
         columns.setAll(Vaccine::name, v -> nameOf(EN_VACCINE).write(v, false, ambient()));
         columns.set(Vaccine::date, EN_VACCINE.APPLIED_ON);
         columns.set(Vaccine::batch, EN_VACCINE.BATCH);
@@ -148,11 +149,6 @@ public class VaccineRepositoryImpl extends AmbientRepositoryImpl implements Vacc
         return dsl().deleteFrom(EN_VACCINE)
                 .where(new ApplyConditions(EN_VACCINE).apply(criteria))
                 .execute();
-    }
-
-    private static Long petIdOf(Vaccine vaccine) {
-        Pet pet = vaccine.pet();
-        return pet == null ? null : pet.id();
     }
 
     static final class ApplyConditions {

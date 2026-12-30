@@ -1,6 +1,7 @@
 package br.com.wdc.petshop.persistence.repository;
 
 import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
+import static br.com.wdc.framework.jooq.Columns.orNull;
 import static br.com.wdc.petshop.persistence.scheme.Sequences.SQ_USER;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_USER;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_USER_UNIT;
@@ -131,7 +132,7 @@ public class UserRepositoryImpl extends BaseRepositoryImpl implements UserReposi
                 .setAll(User::login, UserRepositoryImpl::loginColumns)
                 .set(User::name, EN_USER.NAME)
                 .set(User::password, EN_USER.PASSWORD)
-                .set(User::profile, EN_USER.PROFILE, v -> v == null ? null : v.name())
+                .set(User::profile, EN_USER.PROFILE, orNull(Enum::name))
                 .execute() > 0;
         if (inserted) {
             writeUnits(user.id(), user.units());

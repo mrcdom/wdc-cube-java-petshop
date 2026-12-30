@@ -1,5 +1,7 @@
 package br.com.wdc.petshop.persistence.repository;
 
+import static br.com.wdc.framework.jooq.Columns.keyOf;
+import static br.com.wdc.framework.jooq.Columns.orNull;
 import static br.com.wdc.petshop.persistence.scheme.Sequences.SQ_CAMPAIGN;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_CAMPAIGN;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_CAMPAIGN_RECIPIENT;
@@ -32,6 +34,9 @@ import br.com.wdc.petshop.domain.campaign.CampaignStatus;
 import br.com.wdc.petshop.domain.customer.Customer;
 import br.com.wdc.petshop.domain.customer.CustomerCriteria;
 import br.com.wdc.petshop.domain.customer.CustomerSituation;
+import br.com.wdc.petshop.domain.filerecord.FileRecord;
+import br.com.wdc.petshop.domain.species.Species;
+import br.com.wdc.petshop.domain.unit.Unit;
 import br.com.wdc.petshop.persistence.scheme.tables.EnCampaign;
 import br.com.wdc.petshop.persistence.scheme.tables.EnCampaignRecipient;
 
@@ -184,12 +189,12 @@ public class CampaignRepositoryImpl extends AmbientRepositoryImpl implements Cam
                 .put(EN_CAMPAIGN.ID, campaign.id())
                 .setAll(Campaign::title, v -> titleOf(EN_CAMPAIGN).write(v, true, ambient()))
                 .setAll(Campaign::html, v -> htmlOf(EN_CAMPAIGN).write(v, true, ambient()))
-                .set(CampaignRepositoryImpl::bannerIdOf, EN_CAMPAIGN.BANNER_ID)
-                .set(CampaignRepositoryImpl::audienceSpeciesIdOf, EN_CAMPAIGN.AUDIENCE_SPECIES_ID)
-                .set(CampaignRepositoryImpl::audienceUnitIdOf, EN_CAMPAIGN.AUDIENCE_UNIT_ID)
+                .set(keyOf(Campaign::banner, FileRecord::id), EN_CAMPAIGN.BANNER_ID)
+                .set(keyOf(Campaign::audienceSpecies, Species::id), EN_CAMPAIGN.AUDIENCE_SPECIES_ID)
+                .set(keyOf(Campaign::audienceUnit, Unit::id), EN_CAMPAIGN.AUDIENCE_UNIT_ID)
                 .set(Campaign::audienceMarketing, EN_CAMPAIGN.AUDIENCE_MARKETING, v -> Boolean.TRUE.equals(v))
-                .set(Campaign::audienceSituation, EN_CAMPAIGN.AUDIENCE_SITUATION, v -> v == null ? null : v.name())
-                .set(Campaign::status, EN_CAMPAIGN.STATUS, v -> v == null ? null : v.name())
+                .set(Campaign::audienceSituation, EN_CAMPAIGN.AUDIENCE_SITUATION, orNull(Enum::name))
+                .set(Campaign::status, EN_CAMPAIGN.STATUS, orNull(Enum::name))
                 .execute() > 0;
         if (inserted) {
             OWNED_RECIPIENTS.insert(dsl, campaign.id(), campaign.recipients(), CampaignRepositoryImpl::recipientRow);
@@ -213,12 +218,12 @@ public class CampaignRepositoryImpl extends AmbientRepositoryImpl implements Cam
         var columns = ChangedColumns.of(dsl, EN_CAMPAIGN, newBean, oldBean, projection);
         columns.setAll(Campaign::title, v -> titleOf(EN_CAMPAIGN).write(v, false, ambient()));
         columns.setAll(Campaign::html, v -> htmlOf(EN_CAMPAIGN).write(v, false, ambient()));
-        columns.set(CampaignRepositoryImpl::bannerIdOf, EN_CAMPAIGN.BANNER_ID);
-        columns.set(CampaignRepositoryImpl::audienceSpeciesIdOf, EN_CAMPAIGN.AUDIENCE_SPECIES_ID);
-        columns.set(CampaignRepositoryImpl::audienceUnitIdOf, EN_CAMPAIGN.AUDIENCE_UNIT_ID);
+        columns.set(keyOf(Campaign::banner, FileRecord::id), EN_CAMPAIGN.BANNER_ID);
+        columns.set(keyOf(Campaign::audienceSpecies, Species::id), EN_CAMPAIGN.AUDIENCE_SPECIES_ID);
+        columns.set(keyOf(Campaign::audienceUnit, Unit::id), EN_CAMPAIGN.AUDIENCE_UNIT_ID);
         columns.set(Campaign::audienceMarketing, EN_CAMPAIGN.AUDIENCE_MARKETING, v -> Boolean.TRUE.equals(v));
-        columns.set(Campaign::audienceSituation, EN_CAMPAIGN.AUDIENCE_SITUATION, v -> v == null ? null : v.name());
-        columns.set(Campaign::status, EN_CAMPAIGN.STATUS, v -> v == null ? null : v.name());
+        columns.set(Campaign::audienceSituation, EN_CAMPAIGN.AUDIENCE_SITUATION, orNull(Enum::name));
+        columns.set(Campaign::status, EN_CAMPAIGN.STATUS, orNull(Enum::name));
         var updated = columns.execute(EN_CAMPAIGN.ID.eq(id));
         if (columns.changed(CampaignRepositoryImpl::recipientIdsOf)) {
             OWNED_RECIPIENTS.replace(dsl, id, newBean.recipients(), CampaignRepositoryImpl::recipientRow);
@@ -272,24 +277,6 @@ public class CampaignRepositoryImpl extends AmbientRepositoryImpl implements Cam
                         .stream()
                         .map(r -> idOf(r.customer()))
                         .toList();
-    }
-
-    private static Long bannerIdOf(Campaign campaign) {
-        return campaign.banner() == null ? null
-                : campaign.banner()
-                        .id();
-    }
-
-    private static String audienceSpeciesIdOf(Campaign campaign) {
-        return campaign.audienceSpecies() == null ? null
-                : campaign.audienceSpecies()
-                        .id();
-    }
-
-    private static Long audienceUnitIdOf(Campaign campaign) {
-        return campaign.audienceUnit() == null ? null
-                : campaign.audienceUnit()
-                        .id();
     }
 
     static final class ApplyConditions {

@@ -1,5 +1,6 @@
 package br.com.wdc.petshop.persistence.repository;
 
+import static br.com.wdc.framework.jooq.Columns.keyOf;
 import static br.com.wdc.petshop.persistence.scheme.Sequences.SQ_MEDICAL_NOTE;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_MEDICAL_NOTE;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_MEDICAL_NOTE_ATTACHMENT;
@@ -28,6 +29,7 @@ import br.com.wdc.petshop.domain.medicalnote.MedicalNoteAttachment;
 import br.com.wdc.petshop.domain.medicalnote.MedicalNoteCriteria;
 import br.com.wdc.petshop.domain.medicalnote.MedicalNoteRepository;
 import br.com.wdc.petshop.domain.pet.Pet;
+import br.com.wdc.petshop.domain.user.User;
 import br.com.wdc.petshop.persistence.scheme.tables.EnMedicalNote;
 import br.com.wdc.petshop.persistence.scheme.tables.EnMedicalNoteAttachment;
 
@@ -157,9 +159,9 @@ public class MedicalNoteRepositoryImpl extends AmbientRepositoryImpl implements 
         }
         var inserted = NewColumns.of(dsl, EN_MEDICAL_NOTE, note, projection)
                 .put(EN_MEDICAL_NOTE.ID, note.id())
-                .set(MedicalNoteRepositoryImpl::petIdOf, EN_MEDICAL_NOTE.PET_ID)
+                .set(keyOf(MedicalNote::pet, Pet::id), EN_MEDICAL_NOTE.PET_ID)
                 .set(MedicalNote::date, EN_MEDICAL_NOTE.WRITTEN_AT)
-                .set(MedicalNoteRepositoryImpl::vetIdOf, EN_MEDICAL_NOTE.VET_ID)
+                .set(keyOf(MedicalNote::vet, User::id), EN_MEDICAL_NOTE.VET_ID)
                 .setAll(MedicalNote::html, v -> htmlOf(EN_MEDICAL_NOTE).write(v, true, ambient()))
                 .execute() > 0;
         if (inserted) {
@@ -182,9 +184,9 @@ public class MedicalNoteRepositoryImpl extends AmbientRepositoryImpl implements 
         }
         var dsl = dsl();
         var columns = ChangedColumns.of(dsl, EN_MEDICAL_NOTE, newBean, oldBean, projection);
-        columns.set(MedicalNoteRepositoryImpl::petIdOf, EN_MEDICAL_NOTE.PET_ID);
+        columns.set(keyOf(MedicalNote::pet, Pet::id), EN_MEDICAL_NOTE.PET_ID);
         columns.set(MedicalNote::date, EN_MEDICAL_NOTE.WRITTEN_AT);
-        columns.set(MedicalNoteRepositoryImpl::vetIdOf, EN_MEDICAL_NOTE.VET_ID);
+        columns.set(keyOf(MedicalNote::vet, User::id), EN_MEDICAL_NOTE.VET_ID);
         columns.setAll(MedicalNote::html, v -> htmlOf(EN_MEDICAL_NOTE).write(v, false, ambient()));
         var updated = columns.execute(EN_MEDICAL_NOTE.ID.eq(id));
         if (columns.changed(MedicalNoteRepositoryImpl::attachmentIdsOf)) {
@@ -205,17 +207,6 @@ public class MedicalNoteRepositoryImpl extends AmbientRepositoryImpl implements 
         return dsl.deleteFrom(EN_MEDICAL_NOTE)
                 .where(where)
                 .execute();
-    }
-
-    private static Long vetIdOf(MedicalNote note) {
-        return note.vet() == null ? null
-                : note.vet()
-                        .id();
-    }
-
-    private static Long petIdOf(MedicalNote note) {
-        Pet pet = note.pet();
-        return pet == null ? null : pet.id();
     }
 
     static final class ApplyConditions {

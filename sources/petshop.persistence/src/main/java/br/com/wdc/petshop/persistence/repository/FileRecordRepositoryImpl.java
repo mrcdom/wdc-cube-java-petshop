@@ -1,5 +1,6 @@
 package br.com.wdc.petshop.persistence.repository;
 
+import static br.com.wdc.framework.jooq.Columns.keyOf;
 import static br.com.wdc.petshop.persistence.scheme.Sequences.SQ_FILE;
 import static br.com.wdc.petshop.persistence.scheme.Tables.EN_FILE;
 
@@ -21,6 +22,7 @@ import br.com.wdc.framework.jooq.NewColumns;
 import br.com.wdc.petshop.domain.filerecord.FileRecord;
 import br.com.wdc.petshop.domain.filerecord.FileRecordCriteria;
 import br.com.wdc.petshop.domain.filerecord.FileRecordRepository;
+import br.com.wdc.petshop.domain.user.User;
 import br.com.wdc.petshop.persistence.scheme.tables.EnFile;
 
 /** The records of the stored files over jOOQ, by key. */
@@ -93,7 +95,7 @@ public class FileRecordRepositoryImpl extends BaseRepositoryImpl implements File
                 .set(FileRecord::type, EN_FILE.TYPE)
                 .set(FileRecord::size, EN_FILE.SIZE)
                 .set(FileRecord::createdAt, EN_FILE.CREATED_AT)
-                .set(f -> f.user() == null ? null : f.user().id(), EN_FILE.USER_ID)
+                .set(keyOf(FileRecord::user, User::id), EN_FILE.USER_ID)
                 .execute() > 0;
     }
 
@@ -114,7 +116,7 @@ public class FileRecordRepositoryImpl extends BaseRepositoryImpl implements File
         columns.set(FileRecord::type, EN_FILE.TYPE);
         columns.set(FileRecord::size, EN_FILE.SIZE);
         columns.set(FileRecord::createdAt, EN_FILE.CREATED_AT);
-        columns.set(f -> f.user() == null ? null : f.user().id(), EN_FILE.USER_ID);
+        columns.set(keyOf(FileRecord::user, User::id), EN_FILE.USER_ID);
         return columns.execute(EN_FILE.ID.eq(id));
     }
 
