@@ -97,6 +97,8 @@ Nothing generated is written by hand, and every generated file is committed and 
 ## Where to go next
 
 - [A feature, end to end](walkthrough.md): the suppliers' list, from the address to the SQL, with its tests.
+- [Places, keys and packages](places-and-keys.md): the tree of screens, the class that owns each one's address, and
+  the packages that follow it.
 - [The practices](practices.md): the conventions that keep a large application readable.
 - The framework's [tutorial](https://github.com/mrcdom/wdc-cube-java/blob/main/fontes/br.com.wdc.framework/docs/tutorial.md),
   [glossary](https://github.com/mrcdom/wdc-cube-java/blob/main/fontes/br.com.wdc.framework/docs/glossary.md),

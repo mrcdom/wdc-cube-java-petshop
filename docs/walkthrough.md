@@ -51,7 +51,8 @@ public class SupplierListKeys extends SuppliersKeys {
 }
 ```
 
-So `#suppliers-list?fo-q=sabiá&fo-page=2` is a screen anyone can bookmark, share or reload. The section's presenter
+So `#suppliers-list?fo-q=sabiá&fo-page=2` is a screen anyone can bookmark, share or reload ([why, and how a keys
+class is written](places-and-keys.md)). The section's presenter
 reads the search and the page, and the list and the supplier's record, its children, both read them from it: back from
 a record, the list is where it was.
 

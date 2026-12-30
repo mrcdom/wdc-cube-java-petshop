@@ -10,9 +10,11 @@ from a Java developer's side, with the pet shop's own code.
    layers as modules, what is generated.
 2. **[A feature, end to end](walkthrough.md):** the suppliers' list followed through every layer, from its address to
    its SQL, its view and its tests.
-3. **[The practices](practices.md):** the conventions that keep a large application readable and fast, each with
+3. **[Places, keys and packages](places-and-keys.md):** why each screen has a keys class, how to write one, and how
+   the packages follow the tree of places.
+4. **[The practices](practices.md):** the conventions that keep a large application readable and fast, each with
    what guards it.
-4. **[Running it](running.md):** build, run, test, restore the demonstration's data, the API, production settings,
+5. **[Running it](running.md):** build, run, test, restore the demonstration's data, the API, production settings,
    the modules.
 
 ## Reference
