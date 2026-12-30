@@ -43,8 +43,8 @@ only what is the pet shop's own.
   | `petshop.web/` | the web client: Solid 2 + Kobalte views of the remote presentation (`src/views`, the UI kit in `src/components/ui`, the styles' selectors in `global-sel.ts` and each module's `xxx-sel.ts`), the bridges from the vendor clone's sources (Vite aliases), the generated contract (`src/generated/contract`), texts and tokens; built into `work/frontend/remote.web` |
 
   The rule `no-server-code` (enforcer) keeps the server's code out of a module that sets
-  `petshop.serverCodeAllowed` to `false` (`petshop.design`, `petshop.i18n`; later the actions' contract and the
-  presentation).
+  `petshop.serverCodeAllowed` to `false` (`petshop.design`, `petshop.i18n`, the actions' contract `petshop.api` and
+  `petshop.presentation`).
 - **An action's members** follow the framework's ADR 0119.
 - **An action's records are `@JsonRecord`** (framework ADR 0134): their `CODEC` is the generated one
   (`<EnclosingTypes><Name>Codec.INSTANCE`, written into `target/generated-sources` while `petshop.api` compiles), its

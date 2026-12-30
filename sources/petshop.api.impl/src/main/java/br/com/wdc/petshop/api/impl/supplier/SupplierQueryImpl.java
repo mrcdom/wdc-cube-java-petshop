@@ -15,8 +15,6 @@ import br.com.wdc.petshop.domain.supplier.SupplierCriteria;
 /** A page of suppliers, for any member of the staff. */
 public final class SupplierQueryImpl implements ApiCall<SupplierQuery, SupplierPage> {
 
-    /** The most terms an order takes. */
-
     private final ApiContext context;
 
     private final Repos repos;
