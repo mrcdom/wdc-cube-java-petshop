@@ -113,5 +113,7 @@ describe("the reports' screen", () => {
     expect(summaryOf(state)).toContain(count(3, "referrals"))
     const host = draw(() => <ReferralsReportScreen scope={state} send={recorder<ReferralsReportEvents>().send} />)
     expect(host.querySelector(`.${ReportsSel.top}`)?.textContent).toBe(`Ana Souza: ${count(2, "referrals")}`)
+    // no one in the network: no graph
+    expect(host.querySelector(`[aria-label="${t("reports.referrals.graphAria", { summary: summaryOf(state) })}"]`)).toBeNull()
   })
 })

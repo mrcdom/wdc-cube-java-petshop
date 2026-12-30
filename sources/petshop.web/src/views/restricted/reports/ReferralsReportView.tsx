@@ -1,5 +1,6 @@
-// The referrals' tab: the networks of customers as a force graph, and those who referred the most.
-import { For, type Element } from "solid-js"
+// The referrals' tab: the networks of customers as a force graph (none drawn for no one: a force layout over no node
+// is ECharts' fragile case), and those who referred the most.
+import { For, Show, type Element } from "solid-js"
 import bridge, { type ViewProps } from "@root/bridge"
 import { ReferralsReportEmitter, type ReferralsReportState } from "@root/generated/contract/presenter/restricted/reports/ReferralsReportScope"
 import { Card, Chart, cssVar, type ChartOption } from "@root/components/ui"
@@ -58,7 +59,9 @@ export function ReferralsReportScreen(props: { scope: ReferralsReportState; send
     <TabFrame tab={s} onRetry={() => props.send.onRetry()}>
       <div class={Sel.reportsGraph}>
         <Card title={t("reports.referrals.who")} actions={<span class={Sel.textSecondary}>{summaryOf(s)}</span>}>
-          <Chart option={option()} height={520} ariaLabel={t("reports.referrals.graphAria", { summary: summaryOf(s) })} />
+          <Show when={(s.nodes ?? []).length > 0}>
+            <Chart option={option()} height={520} ariaLabel={t("reports.referrals.graphAria", { summary: summaryOf(s) })} />
+          </Show>
         </Card>
         <Card title={t("reports.referrals.top")}>
           <ol class={Sel.top}>
