@@ -1,0 +1,11 @@
+# What the dependencies may do on install (pnpm 12 asks it of a clean install, as the CI's): no build script, no
+# agent skills. @parcel/watcher compiles only the native watcher of sass's watch mode, which the build does not use.
+allowBuilds:
+  '@parcel/watcher': false
+permissions:
+  '@solidjs/web':
+    skills: false
+  '@tanstack/table-core':
+    skills: false
+  solid-js:
+    skills: false
