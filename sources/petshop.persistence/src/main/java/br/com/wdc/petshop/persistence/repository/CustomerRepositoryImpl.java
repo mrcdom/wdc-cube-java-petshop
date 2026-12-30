@@ -274,12 +274,11 @@ public class CustomerRepositoryImpl extends AmbientRepositoryImpl implements Cus
                 .set(Customer::email, EN_CUSTOMER.EMAIL)
                 .set(Customer::cep, EN_CUSTOMER.CEP)
                 .set(Customer::address, EN_CUSTOMER.ADDRESS)
-                .set(Customer::referredBy, EN_CUSTOMER.REFERRED_BY, Customer::id)
-                // required, with no default of the column's: false and 0 when the bean has none
-                .put(EN_CUSTOMER.MARKETING, Boolean.TRUE.equals(customer.marketing()))
-                .put(EN_CUSTOMER.BALANCE, customer.balance() == null ? 0 : customer.balance())
+                .set(c -> keyOf(c.referredBy()), EN_CUSTOMER.REFERRED_BY)
+                .set(Customer::marketing, EN_CUSTOMER.MARKETING, v -> Boolean.TRUE.equals(v))
+                .set(Customer::balance, EN_CUSTOMER.BALANCE, v -> v == null ? 0 : v)
                 .set(Customer::createdAt, EN_CUSTOMER.CREATED_AT)
-                .set(Customer::unit, EN_CUSTOMER.UNIT_ID, Unit::id)
+                .set(CustomerRepositoryImpl::unitOf, EN_CUSTOMER.UNIT_ID)
                 .execute() > 0;
         if (inserted) {
             OWNED_PHONES.insert(dsl, customer.id(), customer.phones(), CustomerRepositoryImpl::phoneRow);

@@ -28,8 +28,6 @@ import br.com.wdc.petshop.domain.purchaseorder.PurchaseOrderCriteria;
 import br.com.wdc.petshop.domain.purchaseorder.PurchaseOrderItem;
 import br.com.wdc.petshop.domain.purchaseorder.PurchaseOrderRepository;
 import br.com.wdc.petshop.domain.purchaseorder.PurchaseOrderStatus;
-import br.com.wdc.petshop.domain.supplier.Supplier;
-import br.com.wdc.petshop.domain.unit.Unit;
 import br.com.wdc.petshop.persistence.scheme.tables.EnPurchaseOrder;
 import br.com.wdc.petshop.persistence.scheme.tables.EnPurchaseOrderItem;
 
@@ -145,9 +143,9 @@ public class PurchaseOrderRepositoryImpl extends AmbientRepositoryImpl implement
         }
         var inserted = NewColumns.of(dsl, EN_PURCHASE_ORDER, order, projection)
                 .put(EN_PURCHASE_ORDER.ID, order.id())
-                .set(PurchaseOrder::supplier, EN_PURCHASE_ORDER.SUPPLIER_ID, Supplier::id)
-                .set(PurchaseOrder::unit, EN_PURCHASE_ORDER.UNIT_ID, Unit::id)
-                .set(PurchaseOrder::status, EN_PURCHASE_ORDER.STATUS, Enum::name)
+                .set(PurchaseOrderRepositoryImpl::supplierIdOf, EN_PURCHASE_ORDER.SUPPLIER_ID)
+                .set(PurchaseOrderRepositoryImpl::unitIdOf, EN_PURCHASE_ORDER.UNIT_ID)
+                .set(PurchaseOrder::status, EN_PURCHASE_ORDER.STATUS, v -> v == null ? null : v.name())
                 .set(PurchaseOrder::createdAt, EN_PURCHASE_ORDER.CREATED_AT)
                 .execute() > 0;
         if (inserted) {

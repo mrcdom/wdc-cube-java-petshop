@@ -32,7 +32,6 @@ import br.com.wdc.petshop.domain.cashregister.CashMovementKind;
 import br.com.wdc.petshop.domain.cashregister.CashRegister;
 import br.com.wdc.petshop.domain.cashregister.CashRegisterCriteria;
 import br.com.wdc.petshop.domain.cashregister.CashRegisterRepository;
-import br.com.wdc.petshop.domain.unit.Unit;
 import br.com.wdc.petshop.persistence.scheme.tables.EnCashMovement;
 import br.com.wdc.petshop.persistence.scheme.tables.EnCashRegister;
 
@@ -149,7 +148,7 @@ public class CashRegisterRepositoryImpl extends AmbientRepositoryImpl implements
         }
         var inserted = NewColumns.of(dsl, EN_CASH_REGISTER, register, projection)
                 .put(EN_CASH_REGISTER.ID, register.id())
-                .set(CashRegister::unit, EN_CASH_REGISTER.UNIT_ID, Unit::id)
+                .set(c -> c.unit() == null ? null : c.unit().id(), EN_CASH_REGISTER.UNIT_ID)
                 .set(CashRegister::date, EN_CASH_REGISTER.DAY)
                 .set(CashRegister::opening, EN_CASH_REGISTER.OPENING)
                 .set(CashRegister::closing, EN_CASH_REGISTER.CLOSING)

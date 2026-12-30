@@ -113,8 +113,8 @@ public class VaccineRepositoryImpl extends AmbientRepositoryImpl implements Vacc
         }
         return NewColumns.of(dsl, EN_VACCINE, vaccine, projection)
                 .put(EN_VACCINE.ID, vaccine.id())
-                .set(Vaccine::pet, EN_VACCINE.PET_ID, Pet::id)
-                .setAll(Vaccine::name, name -> nameOf(EN_VACCINE).write(name, true, ambient()))
+                .set(VaccineRepositoryImpl::petIdOf, EN_VACCINE.PET_ID)
+                .setAll(Vaccine::name, v -> nameOf(EN_VACCINE).write(v, true, ambient()))
                 .set(Vaccine::date, EN_VACCINE.APPLIED_ON)
                 .set(Vaccine::batch, EN_VACCINE.BATCH)
                 .set(Vaccine::next, EN_VACCINE.NEXT_DOSE)

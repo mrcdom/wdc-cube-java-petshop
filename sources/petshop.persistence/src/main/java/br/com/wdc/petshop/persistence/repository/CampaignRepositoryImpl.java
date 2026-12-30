@@ -32,9 +32,6 @@ import br.com.wdc.petshop.domain.campaign.CampaignStatus;
 import br.com.wdc.petshop.domain.customer.Customer;
 import br.com.wdc.petshop.domain.customer.CustomerCriteria;
 import br.com.wdc.petshop.domain.customer.CustomerSituation;
-import br.com.wdc.petshop.domain.filerecord.FileRecord;
-import br.com.wdc.petshop.domain.species.Species;
-import br.com.wdc.petshop.domain.unit.Unit;
 import br.com.wdc.petshop.persistence.scheme.tables.EnCampaign;
 import br.com.wdc.petshop.persistence.scheme.tables.EnCampaignRecipient;
 
@@ -185,14 +182,14 @@ public class CampaignRepositoryImpl extends AmbientRepositoryImpl implements Cam
         }
         var inserted = NewColumns.of(dsl, EN_CAMPAIGN, campaign, projection)
                 .put(EN_CAMPAIGN.ID, campaign.id())
-                .setAll(Campaign::title, title -> titleOf(EN_CAMPAIGN).write(title, true, ambient()))
-                .setAll(Campaign::html, html -> htmlOf(EN_CAMPAIGN).write(html, true, ambient()))
-                .set(Campaign::banner, EN_CAMPAIGN.BANNER_ID, FileRecord::id)
-                .set(Campaign::audienceSpecies, EN_CAMPAIGN.AUDIENCE_SPECIES_ID, Species::id)
-                .set(Campaign::audienceUnit, EN_CAMPAIGN.AUDIENCE_UNIT_ID, Unit::id)
-                .set(Campaign::audienceMarketing, EN_CAMPAIGN.AUDIENCE_MARKETING)
-                .set(Campaign::audienceSituation, EN_CAMPAIGN.AUDIENCE_SITUATION, Enum::name)
-                .set(Campaign::status, EN_CAMPAIGN.STATUS, Enum::name)
+                .setAll(Campaign::title, v -> titleOf(EN_CAMPAIGN).write(v, true, ambient()))
+                .setAll(Campaign::html, v -> htmlOf(EN_CAMPAIGN).write(v, true, ambient()))
+                .set(CampaignRepositoryImpl::bannerIdOf, EN_CAMPAIGN.BANNER_ID)
+                .set(CampaignRepositoryImpl::audienceSpeciesIdOf, EN_CAMPAIGN.AUDIENCE_SPECIES_ID)
+                .set(CampaignRepositoryImpl::audienceUnitIdOf, EN_CAMPAIGN.AUDIENCE_UNIT_ID)
+                .set(Campaign::audienceMarketing, EN_CAMPAIGN.AUDIENCE_MARKETING, v -> Boolean.TRUE.equals(v))
+                .set(Campaign::audienceSituation, EN_CAMPAIGN.AUDIENCE_SITUATION, v -> v == null ? null : v.name())
+                .set(Campaign::status, EN_CAMPAIGN.STATUS, v -> v == null ? null : v.name())
                 .execute() > 0;
         if (inserted) {
             OWNED_RECIPIENTS.insert(dsl, campaign.id(), campaign.recipients(), CampaignRepositoryImpl::recipientRow);

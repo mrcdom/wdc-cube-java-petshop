@@ -126,7 +126,7 @@ public class SpeciesRepositoryImpl extends AmbientRepositoryImpl implements Spec
         var id = requireKey(species.id(), "insert of Species");
         return NewColumns.of(dsl(), EN_SPECIES, species, projection)
                 .put(EN_SPECIES.ID, id)
-                .setAll(Species::name, name -> nameOf(EN_SPECIES).write(name, true, ambient()))
+                .setAll(Species::name, v -> nameOf(EN_SPECIES).write(v, true, ambient()))
                 .execute() > 0;
     }
 

@@ -232,10 +232,9 @@ public class StockLevelRepositoryImpl extends AmbientRepositoryImpl implements S
         var inserted = NewColumns.of(dsl, EN_STOCK_LEVEL, level, projection)
                 .put(EN_STOCK_LEVEL.PRODUCT_ID, key.productId())
                 .put(EN_STOCK_LEVEL.UNIT_ID, key.unitId())
-                // required, with no default of the column's: none is 0, and no batch an empty text
-                .put(EN_STOCK_LEVEL.QUANTITY, level.quantity() == null ? 0 : level.quantity())
-                .put(EN_STOCK_LEVEL.MINIMUM, level.minimum() == null ? 0 : level.minimum())
-                .put(EN_STOCK_LEVEL.BATCH, level.batch() == null ? "" : level.batch())
+                .set(StockLevel::quantity, EN_STOCK_LEVEL.QUANTITY, v -> v == null ? 0 : v)
+                .set(StockLevel::minimum, EN_STOCK_LEVEL.MINIMUM, v -> v == null ? 0 : v)
+                .set(StockLevel::batch, EN_STOCK_LEVEL.BATCH, v -> v == null ? "" : v)
                 .set(StockLevel::expires, EN_STOCK_LEVEL.EXPIRES)
                 .execute() > 0;
         if (inserted) {

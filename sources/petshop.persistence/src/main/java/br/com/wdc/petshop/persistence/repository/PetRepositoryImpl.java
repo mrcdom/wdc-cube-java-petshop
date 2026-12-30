@@ -31,7 +31,6 @@ import br.com.wdc.framework.jooq.NewColumns;
 import br.com.wdc.framework.jooq.QueryContext;
 import br.com.wdc.petshop.domain.AnimalSize;
 import br.com.wdc.petshop.domain.PetshopAmbient;
-import br.com.wdc.petshop.domain.breed.Breed;
 import br.com.wdc.petshop.domain.customer.Customer;
 import br.com.wdc.petshop.domain.filerecord.FileRecord;
 import br.com.wdc.petshop.domain.pet.Pet;
@@ -40,7 +39,6 @@ import br.com.wdc.petshop.domain.pet.PetPhoto;
 import br.com.wdc.petshop.domain.pet.PetRepository;
 import br.com.wdc.petshop.domain.pet.PetSex;
 import br.com.wdc.petshop.domain.pet.PetWeight;
-import br.com.wdc.petshop.domain.species.Species;
 import br.com.wdc.petshop.persistence.scheme.tables.EnPet;
 import br.com.wdc.petshop.persistence.scheme.tables.EnPetPhoto;
 import br.com.wdc.petshop.persistence.scheme.tables.EnPetWeight;
@@ -303,22 +301,19 @@ public class PetRepositoryImpl extends AmbientRepositoryImpl implements PetRepos
         }
         var inserted = NewColumns.of(dsl, EN_PET, pet, projection)
                 .put(EN_PET.ID, pet.id())
-                .set(Pet::customer, EN_PET.CUSTOMER_ID, Customer::id)
+                .set(p -> keyOf(p.customer()), EN_PET.CUSTOMER_ID)
                 .set(Pet::name, EN_PET.NAME)
-                .set(Pet::species, EN_PET.SPECIES_ID, Species::id)
-                .set(Pet::breed, EN_PET.BREED_ID, Breed::id)
-                .set(Pet::size, EN_PET.SIZE, Enum::name)
-                .set(Pet::sex, EN_PET.SEX, Enum::name)
-                .setAll(Pet::coat, coat -> coatOf(EN_PET).write(coat, true, ambient()))
+                .set(PetRepositoryImpl::speciesIdOf, EN_PET.SPECIES_ID)
+                .set(PetRepositoryImpl::breedIdOf, EN_PET.BREED_ID)
+                .set(Pet::size, EN_PET.SIZE, v -> v == null ? null : v.name())
+                .set(Pet::sex, EN_PET.SEX, v -> v == null ? null : v.name())
+                .setAll(Pet::coat, v -> coatOf(EN_PET).write(v, true, ambient()))
                 .set(Pet::birth, EN_PET.BIRTH)
-                // required, with no default of the column's: false when the bean has none
-                .put(EN_PET.NEUTERED, Boolean.TRUE.equals(pet.neutered()))
-                .set(Pet::father, EN_PET.FATHER_ID, Pet::id)
-                .set(Pet::mother, EN_PET.MOTHER_ID, Pet::id)
-                .set(Pet::mainPhoto, EN_PET.MAIN_PHOTO_ID, FileRecord::id)
-                // required: none is written as an empty text
-                .setAll(p -> Objects.requireNonNullElse(p.allergies(), ""), allergies -> allergiesOf(EN_PET).write(
-                        allergies, true, ambient()))
+                .set(Pet::neutered, EN_PET.NEUTERED, v -> Boolean.TRUE.equals(v))
+                .set(p -> keyOf(p.father()), EN_PET.FATHER_ID)
+                .set(p -> keyOf(p.mother()), EN_PET.MOTHER_ID)
+                .set(PetRepositoryImpl::mainPhotoIdOf, EN_PET.MAIN_PHOTO_ID)
+                .setAll(Pet::allergies, v -> allergiesOf(EN_PET).write(v == null ? "" : v, true, ambient()))
                 .execute() > 0;
         if (inserted) {
             OWNED_WEIGHTS.insert(dsl, pet.id(), pet.weights(), PetRepositoryImpl::weightRow);

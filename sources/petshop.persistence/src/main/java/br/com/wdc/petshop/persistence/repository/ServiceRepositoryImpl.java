@@ -135,8 +135,8 @@ public class ServiceRepositoryImpl extends AmbientRepositoryImpl implements Serv
         }
         var inserted = NewColumns.of(dsl, EN_SERVICE, service, projection)
                 .put(EN_SERVICE.ID, service.id())
-                .set(Service::category, EN_SERVICE.CATEGORY, Enum::name)
-                .setAll(Service::name, name -> nameOf(EN_SERVICE).write(name, true, ambient()))
+                .set(Service::category, EN_SERVICE.CATEGORY, v -> v == null ? null : v.name())
+                .setAll(Service::name, v -> nameOf(EN_SERVICE).write(v, true, ambient()))
                 .set(Service::minutes, EN_SERVICE.MINUTES)
                 // its own color, else its category's
                 .put(EN_SERVICE.COLOR, Objects.requireNonNullElseGet(service.color(), () -> service.category() == null

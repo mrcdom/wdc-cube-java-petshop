@@ -28,7 +28,6 @@ import br.com.wdc.petshop.domain.medicalnote.MedicalNoteAttachment;
 import br.com.wdc.petshop.domain.medicalnote.MedicalNoteCriteria;
 import br.com.wdc.petshop.domain.medicalnote.MedicalNoteRepository;
 import br.com.wdc.petshop.domain.pet.Pet;
-import br.com.wdc.petshop.domain.user.User;
 import br.com.wdc.petshop.persistence.scheme.tables.EnMedicalNote;
 import br.com.wdc.petshop.persistence.scheme.tables.EnMedicalNoteAttachment;
 
@@ -158,10 +157,10 @@ public class MedicalNoteRepositoryImpl extends AmbientRepositoryImpl implements 
         }
         var inserted = NewColumns.of(dsl, EN_MEDICAL_NOTE, note, projection)
                 .put(EN_MEDICAL_NOTE.ID, note.id())
-                .set(MedicalNote::pet, EN_MEDICAL_NOTE.PET_ID, Pet::id)
+                .set(MedicalNoteRepositoryImpl::petIdOf, EN_MEDICAL_NOTE.PET_ID)
                 .set(MedicalNote::date, EN_MEDICAL_NOTE.WRITTEN_AT)
-                .set(MedicalNote::vet, EN_MEDICAL_NOTE.VET_ID, User::id)
-                .setAll(MedicalNote::html, html -> htmlOf(EN_MEDICAL_NOTE).write(html, true, ambient()))
+                .set(MedicalNoteRepositoryImpl::vetIdOf, EN_MEDICAL_NOTE.VET_ID)
+                .setAll(MedicalNote::html, v -> htmlOf(EN_MEDICAL_NOTE).write(v, true, ambient()))
                 .execute() > 0;
         if (inserted) {
             OWNED_ATTACHMENTS.insert(dsl, note.id(), note.attachments(), MedicalNoteRepositoryImpl::attachmentRow);

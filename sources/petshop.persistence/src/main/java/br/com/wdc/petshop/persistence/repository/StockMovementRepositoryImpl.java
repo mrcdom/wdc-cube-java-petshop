@@ -19,13 +19,10 @@ import br.com.wdc.framework.jooq.JsonQuery;
 import br.com.wdc.framework.jooq.JsonQueryBuilder;
 import br.com.wdc.framework.jooq.NewColumns;
 import br.com.wdc.petshop.domain.PetshopAmbient;
-import br.com.wdc.petshop.domain.product.Product;
 import br.com.wdc.petshop.domain.stockmovement.StockMovement;
 import br.com.wdc.petshop.domain.stockmovement.StockMovementCriteria;
 import br.com.wdc.petshop.domain.stockmovement.StockMovementKind;
 import br.com.wdc.petshop.domain.stockmovement.StockMovementRepository;
-import br.com.wdc.petshop.domain.unit.Unit;
-import br.com.wdc.petshop.domain.user.User;
 import br.com.wdc.petshop.persistence.scheme.tables.EnStockMovement;
 
 /** The stock movements over jOOQ: by key, or the most recent first. */
@@ -122,12 +119,12 @@ public class StockMovementRepositoryImpl extends AmbientRepositoryImpl implement
         }
         return NewColumns.of(dsl, EN_STOCK_MOVEMENT, movement, projection)
                 .put(EN_STOCK_MOVEMENT.ID, movement.id())
-                .set(StockMovement::product, EN_STOCK_MOVEMENT.PRODUCT_ID, Product::id)
-                .set(StockMovement::unit, EN_STOCK_MOVEMENT.UNIT_ID, Unit::id)
-                .set(StockMovement::kind, EN_STOCK_MOVEMENT.KIND, Enum::name)
+                .set(m -> m.product() == null ? null : m.product().id(), EN_STOCK_MOVEMENT.PRODUCT_ID)
+                .set(m -> m.unit() == null ? null : m.unit().id(), EN_STOCK_MOVEMENT.UNIT_ID)
+                .set(StockMovement::kind, EN_STOCK_MOVEMENT.KIND, v -> v == null ? null : v.name())
                 .set(StockMovement::quantity, EN_STOCK_MOVEMENT.QUANTITY)
                 .set(StockMovement::at, EN_STOCK_MOVEMENT.HAPPENED_AT)
-                .set(StockMovement::user, EN_STOCK_MOVEMENT.USER_ID, User::id)
+                .set(m -> m.user() == null ? null : m.user().id(), EN_STOCK_MOVEMENT.USER_ID)
                 .execute() > 0;
     }
 

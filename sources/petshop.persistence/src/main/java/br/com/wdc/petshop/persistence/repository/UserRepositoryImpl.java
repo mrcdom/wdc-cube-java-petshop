@@ -128,10 +128,10 @@ public class UserRepositoryImpl extends BaseRepositoryImpl implements UserReposi
         }
         var inserted = NewColumns.of(dsl, EN_USER, user, projection)
                 .put(EN_USER.ID, user.id())
-                .setAll(User::login, login -> Map.of(EN_USER.LOGIN, login, EN_USER.LOGIN_KEY, LoginKey.of(login)))
+                .setAll(User::login, UserRepositoryImpl::loginColumns)
                 .set(User::name, EN_USER.NAME)
                 .set(User::password, EN_USER.PASSWORD)
-                .set(User::profile, EN_USER.PROFILE, Enum::name)
+                .set(User::profile, EN_USER.PROFILE, v -> v == null ? null : v.name())
                 .execute() > 0;
         if (inserted) {
             writeUnits(user.id(), user.units());

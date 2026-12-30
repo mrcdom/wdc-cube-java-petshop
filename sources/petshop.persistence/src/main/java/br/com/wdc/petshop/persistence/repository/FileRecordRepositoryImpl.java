@@ -21,7 +21,6 @@ import br.com.wdc.framework.jooq.NewColumns;
 import br.com.wdc.petshop.domain.filerecord.FileRecord;
 import br.com.wdc.petshop.domain.filerecord.FileRecordCriteria;
 import br.com.wdc.petshop.domain.filerecord.FileRecordRepository;
-import br.com.wdc.petshop.domain.user.User;
 import br.com.wdc.petshop.persistence.scheme.tables.EnFile;
 
 /** The records of the stored files over jOOQ, by key. */
@@ -94,7 +93,7 @@ public class FileRecordRepositoryImpl extends BaseRepositoryImpl implements File
                 .set(FileRecord::type, EN_FILE.TYPE)
                 .set(FileRecord::size, EN_FILE.SIZE)
                 .set(FileRecord::createdAt, EN_FILE.CREATED_AT)
-                .set(FileRecord::user, EN_FILE.USER_ID, User::id)
+                .set(f -> f.user() == null ? null : f.user().id(), EN_FILE.USER_ID)
                 .execute() > 0;
     }
 

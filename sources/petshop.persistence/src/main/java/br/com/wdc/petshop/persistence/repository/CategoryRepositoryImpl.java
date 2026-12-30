@@ -174,8 +174,8 @@ public class CategoryRepositoryImpl extends AmbientRepositoryImpl implements Cat
         }
         var inserted = NewColumns.of(dsl, EN_CATEGORY, category, projection)
                 .put(EN_CATEGORY.ID, category.id())
-                .set(Category::parent, EN_CATEGORY.PARENT_ID, Category::id)
-                .setAll(Category::name, name -> nameOf(EN_CATEGORY).write(name, true, ambient()))
+                .set(CategoryRepositoryImpl::parentIdOf, EN_CATEGORY.PARENT_ID)
+                .setAll(Category::name, v -> nameOf(EN_CATEGORY).write(v, true, ambient()))
                 .execute() > 0;
         if (inserted) {
             writeAttributes(dsl, category.id(), category.attributes(), true);

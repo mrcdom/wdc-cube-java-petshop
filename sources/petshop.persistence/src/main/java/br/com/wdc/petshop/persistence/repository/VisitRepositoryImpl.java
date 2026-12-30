@@ -31,10 +31,7 @@ import br.com.wdc.framework.jooq.JsonQueryBuilder;
 import br.com.wdc.framework.jooq.NewColumns;
 import br.com.wdc.petshop.domain.AnimalSize;
 import br.com.wdc.petshop.domain.PetshopAmbient;
-import br.com.wdc.petshop.domain.pet.Pet;
 import br.com.wdc.petshop.domain.service.Service;
-import br.com.wdc.petshop.domain.unit.Unit;
-import br.com.wdc.petshop.domain.user.User;
 import br.com.wdc.petshop.domain.visit.Visit;
 import br.com.wdc.petshop.domain.visit.VisitCriteria;
 import br.com.wdc.petshop.domain.visit.VisitDayCount;
@@ -204,15 +201,13 @@ public class VisitRepositoryImpl extends AmbientRepositoryImpl implements VisitR
         }
         var inserted = NewColumns.of(dsl, EN_VISIT, visit, projection)
                 .put(EN_VISIT.ID, visit.id())
-                .set(Visit::unit, EN_VISIT.UNIT_ID, Unit::id)
-                .set(Visit::pet, EN_VISIT.PET_ID, Pet::id)
-                .set(Visit::professional, EN_VISIT.PROFESSIONAL_ID, User::id)
+                .set(VisitRepositoryImpl::unitIdOf, EN_VISIT.UNIT_ID)
+                .set(VisitRepositoryImpl::petIdOf, EN_VISIT.PET_ID)
+                .set(VisitRepositoryImpl::professionalIdOf, EN_VISIT.PROFESSIONAL_ID)
                 .set(Visit::start, EN_VISIT.STARTS_AT)
                 .set(Visit::end, EN_VISIT.ENDS_AT)
-                .set(Visit::status, EN_VISIT.STATUS, Enum::name)
-                // required: none is written as an empty text
-                .setAll(v -> Objects.requireNonNullElse(v.notes(), ""), notes -> notesOf(EN_VISIT).write(notes, true,
-                        ambient()))
+                .set(Visit::status, EN_VISIT.STATUS, v -> v == null ? null : v.name())
+                .setAll(Visit::notes, v -> notesOf(EN_VISIT).write(v == null ? "" : v, true, ambient()))
                 .execute() > 0;
         if (inserted) {
             OWNED_SERVICES.insert(dsl, visit.id(), visit.services(), VisitRepositoryImpl::serviceRow);

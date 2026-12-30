@@ -129,10 +129,10 @@ public class BreedRepositoryImpl extends AmbientRepositoryImpl implements BreedR
         }
         return NewColumns.of(dsl, EN_BREED, breed, projection)
                 .put(EN_BREED.ID, breed.id())
-                .set(Breed::species, EN_BREED.SPECIES_ID, Species::id)
-                .setAll(Breed::group, group -> groupOf(EN_BREED).write(group, true, ambient()))
-                .setAll(Breed::name, name -> nameOf(EN_BREED).write(name, true, ambient()))
-                .set(Breed::size, EN_BREED.SIZE, Enum::name)
+                .set(BreedRepositoryImpl::speciesIdOf, EN_BREED.SPECIES_ID)
+                .setAll(Breed::group, v -> groupOf(EN_BREED).write(v, true, ambient()))
+                .setAll(Breed::name, v -> nameOf(EN_BREED).write(v, true, ambient()))
+                .set(Breed::size, EN_BREED.SIZE, v -> v != null ? v.name() : null)
                 .execute() > 0;
     }
 

@@ -30,8 +30,6 @@ import br.com.wdc.framework.jooq.JsonQueryBuilder;
 import br.com.wdc.framework.jooq.NewColumns;
 import br.com.wdc.framework.jooq.QueryContext;
 import br.com.wdc.petshop.domain.PetshopAmbient;
-import br.com.wdc.petshop.domain.cashregister.CashRegister;
-import br.com.wdc.petshop.domain.customer.Customer;
 import br.com.wdc.petshop.domain.sale.PaymentMethod;
 import br.com.wdc.petshop.domain.sale.Sale;
 import br.com.wdc.petshop.domain.sale.SaleCategoryProductTotals;
@@ -45,8 +43,6 @@ import br.com.wdc.petshop.domain.sale.SalePaymentTotals;
 import br.com.wdc.petshop.domain.sale.SaleProductTotals;
 import br.com.wdc.petshop.domain.sale.SaleRepository;
 import br.com.wdc.petshop.domain.sale.SaleStatus;
-import br.com.wdc.petshop.domain.unit.Unit;
-import br.com.wdc.petshop.domain.user.User;
 import br.com.wdc.petshop.persistence.scheme.tables.EnSale;
 import br.com.wdc.petshop.persistence.scheme.tables.EnSaleItem;
 import br.com.wdc.petshop.persistence.scheme.tables.EnSalePayment;
@@ -275,11 +271,11 @@ public class SaleRepositoryImpl extends AmbientRepositoryImpl implements SaleRep
         }
         var inserted = NewColumns.of(dsl, EN_SALE, sale, projection)
                 .put(EN_SALE.ID, sale.id())
-                .set(Sale::unit, EN_SALE.UNIT_ID, Unit::id)
-                .set(Sale::cashRegister, EN_SALE.CASH_ID, CashRegister::id)
-                .set(Sale::seller, EN_SALE.SELLER_ID, User::id)
-                .set(Sale::customer, EN_SALE.CUSTOMER_ID, Customer::id)
-                .set(Sale::status, EN_SALE.STATUS, Enum::name)
+                .set(SaleRepositoryImpl::unitIdOf, EN_SALE.UNIT_ID)
+                .set(SaleRepositoryImpl::cashIdOf, EN_SALE.CASH_ID)
+                .set(SaleRepositoryImpl::sellerIdOf, EN_SALE.SELLER_ID)
+                .set(SaleRepositoryImpl::customerIdOf, EN_SALE.CUSTOMER_ID)
+                .set(Sale::status, EN_SALE.STATUS, v -> v == null ? null : v.name())
                 .set(Sale::total, EN_SALE.TOTAL)
                 .set(Sale::at, EN_SALE.HAPPENED_AT)
                 .execute() > 0;
