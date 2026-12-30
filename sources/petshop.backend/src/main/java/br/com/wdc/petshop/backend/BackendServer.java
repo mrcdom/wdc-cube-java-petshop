@@ -23,6 +23,7 @@ import br.com.wdc.framework.domain.config.AppConfig;
 import br.com.wdc.framework.domain.criteria.NormalizerDecomposer;
 import br.com.wdc.petshop.api.impl.PetshopApiImpls;
 import br.com.wdc.petshop.backend.supports.DataSourceSupport;
+import br.com.wdc.petshop.backend.supports.JtaSupport;
 import br.com.wdc.petshop.backend.supports.JwtSecretSupport;
 import br.com.wdc.petshop.backend.web.Frontends;
 import br.com.wdc.petshop.domain.PetshopConfig;
@@ -93,6 +94,8 @@ public final class BackendServer {
         ScheduledExecutor.BEAN.set(scheduler);
         this.cleanUp.push(() -> ScheduledExecutor.BEAN.compareAndSet(scheduler, null));
 
+        // the transactions' mode, before the pool, which enlists in JTA's when it is on (framework ADR 0009)
+        JtaSupport.init(config, PetshopConfig.getDataDir(), this.cleanUp);
         DataSource dataSource = DataSourceSupport.open(config, this.cleanUp);
         try (var connection = dataSource.getConnection()) {
             new DBCreate().withConnection(connection)

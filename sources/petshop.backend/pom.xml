@@ -59,6 +59,19 @@
             <groupId>io.agroal</groupId>
             <artifactId>agroal-pool</artifactId>
         </dependency>
+        <!-- JTA's transactions, when database.transaction is "jta": Narayana, and the pool enlisted in it (Apache-2.0) -->
+        <dependency>
+            <groupId>io.agroal</groupId>
+            <artifactId>agroal-narayana</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.jboss.narayana.jta</groupId>
+            <artifactId>narayana-jta</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.jboss.logging</groupId>
+            <artifactId>jboss-logging</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>

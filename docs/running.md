@@ -71,6 +71,14 @@ In `[server]` of the configuration:
   count per instance; behind several instances, limit `/api/session/init` at the proxy.
 - **`allowedOrigins`:** the other sites whose pages may open a socket. A page of the server's own origin always may.
 
+In `[database]`:
+
+- **`transaction = "jta"`:** the transactions are JTA's, coordinated by Narayana over PostgreSQL's XA driver, instead
+  of plain JDBC's (`"non-jta"`, the default). The server must allow prepared transactions
+  (`max_prepared_transactions` above 0; `compose.yaml` sets 64), and Narayana keeps its log in `work/data/tx-logs`.
+  Behind several instances, each names its own node: `jta.nodeId`.
+- **`pool.*`:** the connection pool's sizes and timeouts, commented in `work/config/application.toml`.
+
 The health checks are `/health/live` and `/health/ready` (the latter checks the database).
 
 ## The API
@@ -86,6 +94,7 @@ The pet shop is tested in its layers ([ADR 0005](adr/0005-the-application-is-tes
 | What | How | Where |
 |---|---|---|
 | The presentation: the presenters on the framework's test host, the actions, the repositories, the server's composition | `cd sources && mvn install` | `petshop.tests` |
+| The same, on JTA's transactions | `cd sources && mvn test -pl petshop.tests -Dpetshop.test.transaction=jta` | `petshop.tests` |
 | The views, each over states the test writes, with their accessibility (axe) and the design tokens' contrast | `cd sources/petshop.web && pnpm test` | `petshop.web/test` |
 
 Nothing else runs over the bridge: carrying a scope to its view and an event to its scope is the framework's, and the

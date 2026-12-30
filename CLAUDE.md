@@ -81,6 +81,11 @@ only what is the pet shop's own.
   `AmbientRepositoryImpl` and asks `QUERY.withAmbient(ambient())`. An action reaches every repository through the
   request's `Repos` (`api.impl`, D76): the implementation's `this.repos`, made in its constructor, `this.repos.pets()`
   bound to the ambient, and the `Aux` that help it take `repos`, never the ambient nor a `BEAN`.
+- **Transactions** (framework ADR 0009): a write action runs in the module's transaction by the framework's hand;
+  an implementation or a repository never demarcates. `PetshopTransactions` is JDBC's by default, JTA's (Narayana, the
+  pool over PostgreSQL's XA driver) with `database.transaction = "jta"` (`JtaSupport`, `DataSourceSupport`), the code the
+  same in both. `TransactionsTest` holds the rules; `-Dpetshop.test.transaction=jta` runs the suite on JTA, as the CI
+  does after the plain run.
 - **Reading many rows**: a set bounded by its nature (a customer's pets, the units, a week of a unit's visits) is one
   `fetch(criteria)`, the repositories' cap (`RowCap`, 1000) its guard: past it the fetch refuses, it never cuts. A set
   that is not bounded is not read whole: it is summed or picked in the database (a repository's totals, an

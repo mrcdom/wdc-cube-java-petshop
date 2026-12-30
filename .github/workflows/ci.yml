@@ -1,5 +1,6 @@
 # On every push and pull request to main: the framework built from its main (it is not published yet), the pet shop's
-# Maven build with its tests (on an embedded PostgreSQL), and the web client's typecheck, tests and build.
+# Maven build with its tests (on an embedded PostgreSQL), the tests again on JTA's transactions, and the web client's
+# typecheck, tests and build.
 name: CI
 
 on:
@@ -59,6 +60,11 @@ jobs:
       - name: The pet shop's build and tests
         working-directory: sources
         run: mvn install
+
+      # the same tests on JTA's transactions (Narayana over PostgreSQL's XA driver): the code is the same in both modes
+      - name: The pet shop's tests on JTA
+        working-directory: sources
+        run: mvn test -pl petshop.tests -Dpetshop.test.transaction=jta
 
       - name: The web client
         working-directory: sources/petshop.web

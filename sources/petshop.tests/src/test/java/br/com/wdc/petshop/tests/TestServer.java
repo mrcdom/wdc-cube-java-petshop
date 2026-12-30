@@ -17,6 +17,12 @@ import br.com.wdc.petshop.domain.PetshopConfig;
  */
 final class TestServer implements AutoCloseable {
 
+    /**
+     * The transactions' mode the suite runs on: {@code -Dpetshop.test.transaction=jta} runs it on JTA's (Narayana), as
+     * the CI does after the run on plain JDBC's.
+     */
+    static final String TRANSACTION = System.getProperty("petshop.test.transaction", "non-jta");
+
     final TestDatabase database;
 
     final Path workDir;
@@ -35,7 +41,8 @@ final class TestServer implements AutoCloseable {
                     url = "%s"
                     username = "%s"
                     password = "%s"
-                    """.formatted(this.database.url(), this.database.user, this.database.password));
+                    transaction = "%s"
+                    """.formatted(this.database.url(), this.database.user, this.database.password, TRANSACTION));
             PetshopConfig.Internals.load(dir);
             started = BackendServer.start(0);
         } catch (Exception | Error failed) {

@@ -64,7 +64,9 @@ final class TestPostgres {
             return new TestPostgres(url, env(USER_ENV, "postgres"), env(PASSWORD_ENV, "petshop"), null);
         }
         try {
+            // prepared transactions allowed: the suite may run on JTA's transactions (TestServer)
             var embedded = EmbeddedPostgres.builder()
+                    .setServerConfig("max_prepared_transactions", "64")
                     .start();
             return new TestPostgres("jdbc:postgresql://localhost:" + embedded.getPort() + "/", "postgres", "postgres",
                     embedded);

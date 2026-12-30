@@ -8,6 +8,13 @@ url = "jdbc:postgresql://127.0.0.1:5433/petshop"
 username = "postgres"
 password = "petshop"
 
+# The transactions (framework ADR 0009): "non-jta", plain JDBC's on the pool's connection (the default), or "jta",
+# Narayana's, the pool enlisted over PostgreSQL's XA driver. The code is the same in both. JTA needs the server to allow
+# prepared transactions (max_prepared_transactions above 0, as compose.yaml sets), and keeps its log in data/tx-logs;
+# each instance of a cluster names its own node.
+# transaction = "non-jta"
+# jta.nodeId = "petshop-1"
+
 # Connection pool (Agroal)
 # pool.maxSize = 20
 # pool.minIdle = 2

@@ -117,6 +117,47 @@ the server, next to the field.
   every pair of foreground and background is tested in both themes.
 - **Every view test ends with axe** over what it drew, against the WCAG 2.1 AA rules a view can be held to.
 
+## Transactions: declared once, JDBC or JTA
+
+**Every write is atomic, with no code of the application's.** The framework runs each write action (one over `POST`,
+`PUT`, `PATCH` or `DELETE`) inside a transaction of the module's `TransactionService`: on a normal return it commits,
+on any exception everything the action wrote is rolled back. Implementations and repositories never open, commit or
+roll back anything ([the framework's ADR 0009](https://github.com/mrcdom/wdc-cube-java/blob/main/docs/adr/0009-programmatic-transactions-per-module.md)).
+
+When a piece of code needs more, the service speaks EJB's language, with a lambda for the boundary:
+
+```java
+var transactions = PetshopTransactions.BEAN.get();
+transactions.required(tx -> {
+    insert(first);
+    transactions.requiresNew(inner -> audit(first));   // commits on its own, whatever the outer one does
+    transactions.afterCommit(() -> notify(first));     // runs after the commit, never after a rollback
+    if (mustUndo) {
+        tx.setRollbackOnly();                          // aborts without an exception
+    }
+});
+```
+
+`required`, `requiresNew`, `mandatory`, `supports`, `notSupported` and `never`, each with a `…Call` form that answers
+a value.
+
+**The same code runs on JDBC's or on JTA's transactions**, a line of configuration apart:
+
+```toml
+[database]
+transaction = "jta"        # "non-jta", the default: a JDBC transaction on the pool's connection
+```
+
+With `"jta"`, [Narayana](https://narayana.io) coordinates each transaction and the pool (Agroal) enlists its
+connections over PostgreSQL's XA driver; PostgreSQL must allow prepared transactions (`max_prepared_transactions`
+above 0), which the server checks as it starts. JTA is what a transaction over **more than one resource** needs: two
+databases, or a database and a message broker, committed together or not at all. Patas & Cia has one database, so it
+runs on JDBC's by default; it supports JTA's to show the mode and to keep it tested.
+
+**Guarded by** `TransactionsTest` (a write that fails halfway leaves nothing; `requiresNew` commits apart;
+`afterCommit` runs on the commit only; the mode in force is the configuration's), and by the CI, which runs the whole
+suite a second time on JTA's transactions.
+
 ## Tests in layers, none over the wire
 
 | Layer | How it is tested |
