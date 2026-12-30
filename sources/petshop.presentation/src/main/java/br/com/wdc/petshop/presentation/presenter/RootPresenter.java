@@ -64,11 +64,11 @@ public class RootPresenter extends AbstractCubePresenter<PetshopApplication, Roo
                     .run(new SessionQuery())
                     .user();
         } catch (ApiException refused) {
+            // an ended session: the runner of the actions has lost it already (framework ADR 0138)
             if (!refused.is(Api.Error.SESSION_EXPIRED)) {
                 LOG.warn("The signed-in user could not be checked: {}", refused.getMessage());
-                return;
             }
-            now = null;
+            return;
         } catch (RuntimeException unreachable) {
             LOG.warn("The signed-in user could not be checked: {}", unreachable.toString());
             return;

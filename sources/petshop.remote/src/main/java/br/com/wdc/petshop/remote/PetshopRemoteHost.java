@@ -10,6 +10,7 @@ import br.com.wdc.framework.commons.net.TrustedProxies;
 import br.com.wdc.framework.commons.util.Defer;
 import br.com.wdc.framework.cube.remote.RemoteAppSecurity;
 import br.com.wdc.framework.cube.remote.RemoteApplicationRegistry;
+import br.com.wdc.framework.cube.remote.RemoteHosting;
 import br.com.wdc.framework.cube.remote.RemoteSigningKey;
 import br.com.wdc.framework.cube.remote.javalin.RemoteHostModule;
 import br.com.wdc.framework.domain.security.AuthenticationService;
@@ -25,9 +26,13 @@ public final class PetshopRemoteHost {
     /** What the signing key of the session ids and addresses is derived for, from the JWT secret. */
     static final String SIGNING_KEY_LABEL = "petshop/remote-session-ids/v1";
 
+    private final RemoteHosting<PetshopRemoteApplication> hosting;
+
     private final RemoteHostModule<PetshopRemoteApplication> module;
 
-    private PetshopRemoteHost(RemoteHostModule<PetshopRemoteApplication> module) {
+    private PetshopRemoteHost(RemoteHosting<PetshopRemoteApplication> hosting,
+            RemoteHostModule<PetshopRemoteApplication> module) {
+        this.hosting = hosting;
         this.module = module;
     }
 
@@ -41,13 +46,13 @@ public final class PetshopRemoteHost {
     public static PetshopRemoteHost create(AppConfig config, String jwtSecret, Path frontendDir,
             TrustedProxies proxies) {
         var security = RemoteAppSecurity.withKey(RemoteSigningKey.from(jwtSecret, SIGNING_KEY_LABEL));
-        var hosting = PetshopRemoteApplication.initialize(security)
+        var hosting = PetshopRemoteApplication.newHosting(security)
                 .withLimits(config.getInt("server.maxSessions", -1), config.getInt("server.sessionTtlSeconds", -1))
                 .withAddressLimits(config.getInt("server.sessionsPerAddress", 50),
                         config.getInt("server.sessionInitsPerMinute", 60));
         var allowedOrigins = Set.copyOf(config.getList("server.allowedOrigins"));
         var contexts = RemoteHostModule.contextPathsUnder(frontendDir, "remote.");
-        return new PetshopRemoteHost(new RemoteHostModule<>(hosting.registry(), proxies, contexts)
+        return new PetshopRemoteHost(hosting, new RemoteHostModule<>(hosting.registry(), proxies, contexts)
                 .withAllowedOrigins(allowedOrigins::contains)
                 .withTlsRequired(config.getBoolean("server.requireTls", false)));
     }
@@ -65,8 +70,8 @@ public final class PetshopRemoteHost {
     public void start(ScheduledExecutor scheduler, Defer cleanUp) {
         this.module.start(scheduler, cleanUp);
         if (AuthenticationService.BEAN.get() instanceof AuthenticationServiceImpl auth) {
-            var ended = auth.onUserSessionsEnded(PetshopRemoteHost::signOutUser);
-            var missed = auth.onNoticesMissed(PetshopRemoteHost::signOutChangedUsers);
+            var ended = auth.onUserSessionsEnded(this::signOutUser);
+            var missed = auth.onNoticesMissed(this::signOutChangedUsers);
             cleanUp.push(ended::close);
             cleanUp.push(missed::close);
         }
@@ -77,17 +82,11 @@ public final class PetshopRemoteHost {
         return this.module.getRegistry();
     }
 
-    private static void signOutUser(long userId) {
-        var hosting = PetshopRemoteApplication.hosting();
-        if (hosting != null) {
-            hosting.forEachApplication(app -> app.signOutUser(userId));
-        }
+    private void signOutUser(long userId) {
+        this.hosting.forEachApplication(app -> app.signOutUser(userId));
     }
 
-    private static void signOutChangedUsers() {
-        var hosting = PetshopRemoteApplication.hosting();
-        if (hosting != null) {
-            hosting.forEachApplication(PetshopRemoteApplication::signOutUserIfChanged);
-        }
+    private void signOutChangedUsers() {
+        this.hosting.forEachApplication(PetshopRemoteApplication::signOutUserIfChanged);
     }
 }

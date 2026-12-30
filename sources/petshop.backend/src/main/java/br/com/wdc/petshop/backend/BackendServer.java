@@ -59,6 +59,8 @@ public final class BackendServer {
 
     private Javalin app;
 
+    private PetshopRemoteHost remoteHost;
+
     private BackendServer() {
     }
 
@@ -129,9 +131,15 @@ public final class BackendServer {
             frontends.configure(javalin);
         });
         remoteHost.start(scheduler, this.cleanUp);
+        this.remoteHost = remoteHost;
         this.cleanUp.push(this.app::stop);
         this.app.start(port);
         log.info("The pet shop server listens on port {}", this.app.port());
+    }
+
+    /** The remote host: the views' sessions. */
+    public PetshopRemoteHost remoteHost() {
+        return this.remoteHost;
     }
 
     /** The port the server listens on: the one asked for, or the one taken for 0. */

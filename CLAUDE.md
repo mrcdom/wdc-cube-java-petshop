@@ -53,11 +53,11 @@ only what is the pet shop's own.
   `OrderChanges.items`).
 - **An action's implementation** follows the framework's ADR 0120: what several of a subject's implementations share
   is in package-private support classes prefixed `Aux`, one role each; what every subject needs is in `api.impl`
-  itself (`Blocks`, `UserUnits`). It is made for each call (framework ADR 0137): an
+  itself (`Blocks`, `UserUnits`). Every one is made for each call (framework ADRs 0137, 0139): an
   `ApiCall`, registered by its factory (`register(Xxx.CONTRACT, XxxImpl::new)`), its `context` and `repos` final
   fields set in its constructor, which reads nothing (the call's transaction is not open yet), and its steps instance
-  methods that read them, with no parameter to hand them on. One with nothing per call stays an `ApiImpl`, one
-  instance (`PasswordRecoverImpl`). Its `run` reads as the action's steps (check, read, decide, write, answer): a part with
+  methods that read them, with no parameter to hand them on. One that needs nothing of the context is made by
+  `_ -> new XxxImpl()` (`PasswordRecoverImpl`). Its `run` reads as the action's steps (check, read, decide, write, answer): a part with
   a purpose of its own is a method named for what it gives (`todaysVisits`, `paidSales`, `draftOf`, `customerOf`), its
   comment become its Javadoc; what `run` reads from the database (a report's scope) goes to them as a parameter, never
   a field set after the constructor. The checks keep their order: the first failure is the answer.
@@ -86,6 +86,11 @@ only what is the pet shop's own.
   pool over PostgreSQL's XA driver) with `database.transaction = "jta"` (`JtaSupport`, `DataSourceSupport`), the code the
   same in both. `TransactionsTest` holds the rules; `-Dpetshop.test.transaction=jta` runs the suite on JTA, as the CI
   does after the plain run.
+- **Days and moments are written as the columns keep them** (framework ADRs 0142, 0145): the generated columns
+  bind a day and a wall-clock time with no zone (`Zoneless`), and the data guard cuts a moment at its column's
+  digits (the second, for the pet shop's `TIMESTAMP(0)`), so a write takes `LocalDateTime.now(this.context.clock())`
+  as it is; a cut to the minute is a choice of the screen (a visit's time). A day or a moment bound by hand, with no
+  column, is `Zoneless.value(...)`; an answer is read back from the database, never the value written.
 - **Reading many rows**: a set bounded by its nature (a customer's pets, the units, a week of a unit's visits) is one
   `fetch(criteria)`, the repositories' cap (`RowCap`, 1000) its guard: past it the fetch refuses, it never cuts. A set
   that is not bounded is not read whole: it is summed or picked in the database (a repository's totals, an

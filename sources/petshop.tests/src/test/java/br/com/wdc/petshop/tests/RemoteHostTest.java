@@ -23,7 +23,6 @@ import org.junit.Test;
 import br.com.wdc.framework.commons.security.ChannelCrypto;
 import br.com.wdc.framework.cube.remote.RemoteAppSecurity;
 import br.com.wdc.petshop.presentation.presenter.account.signin.SignInScope;
-import br.com.wdc.petshop.remote.PetshopRemoteApplication;
 
 /**
  * The server's composition, the one test over the WebSocket: a page reaches the presentation (the remote host is
@@ -71,7 +70,7 @@ public class RemoteHostTest {
             assertNotNull("the handshake is answered", tab.next(m -> m.contains("\"serverKey\"")));
 
             // an address the page had (the host signed it): a bookmark, a reload
-            var security = PetshopRemoteApplication.hosting()
+            var security = server.server.remoteHost()
                     .registry()
                     .getSecurity();
             var address = "pets?lj-unit=2&sign=" + security.signAddress("pets?lj-unit=2");

@@ -1,7 +1,6 @@
 package br.com.wdc.petshop.api.impl.cash;
 
 import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -81,8 +80,7 @@ public final class CashMovementCreateImpl implements ApiCall<CashMovementCreate,
         return new CashMovement()
                 .withKind(kind)
                 .withAmount(amount)
-                .withAt(LocalDateTime.now(this.context.clock())
-                        .truncatedTo(ChronoUnit.SECONDS))
+                .withAt(LocalDateTime.now(this.context.clock()))
                 .withNote(note);
     }
 }

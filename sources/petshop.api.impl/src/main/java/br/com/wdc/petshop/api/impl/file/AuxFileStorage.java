@@ -1,7 +1,6 @@
 package br.com.wdc.petshop.api.impl.file;
 
 import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -44,8 +43,7 @@ public final class AuxFileStorage {
         }
         var userId = context.requireUser()
                 .userId();
-        var now = LocalDateTime.now(context.clock())
-                .truncatedTo(ChronoUnit.SECONDS);
+        var now = LocalDateTime.now(context.clock());
         var records = Repos.of(context)
                 .files();
         var store = FileStore.BEAN.get();

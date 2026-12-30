@@ -51,7 +51,7 @@ public class RootKeys extends CubeKeys<PetshopApplication> {
 
     /** Shows {@code scope} in the slot the level above offered; fails, naming the place, when none did. */
     public void showInParent(Scope scope) {
-        intent().showScope(A.PARENT_SLOT, scope);
+        intent().showScope(A.PARENT_SLOT, scope, place());
     }
 
     /** Offers the level below where to show its scope. */

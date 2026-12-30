@@ -3,7 +3,6 @@ package br.com.wdc.petshop.api.impl.stock;
 import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
 
 import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -77,8 +76,7 @@ public final class AuxStockMovement {
      * caller read ({@code null} when it stocks none); the level's new quantity.
      */
     public int move(StockLevel level, long productId, long unitId, StockMovementKind kind, int delta) {
-        var now = LocalDateTime.now(this.context.clock())
-                .truncatedTo(ChronoUnit.SECONDS);
+        var now = LocalDateTime.now(this.context.clock());
         this.movements.insert(new StockMovement()
                 .withProduct(new Product().withId(productId))
                 .withUnit(new Unit().withId(unitId))

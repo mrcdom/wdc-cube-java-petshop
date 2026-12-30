@@ -4,7 +4,6 @@ import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
 
 import java.text.NumberFormat;
 import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Currency;
 import java.util.List;
@@ -99,8 +98,7 @@ public final class PaymentAuthorizeImpl implements ApiCall<PaymentAuthorize, Sal
                 .withStatus(SaleStatus.PAID)
                 .withPayments(List.copyOf(payments))
                 .withCashRegister(new CashRegister().withId(registerId))
-                .withAt(LocalDateTime.now(this.context.clock())
-                        .truncatedTo(ChronoUnit.SECONDS)),
+                .withAt(LocalDateTime.now(this.context.clock())),
                 sale, paymentProjection());
         return AuxSaleRows.detailOf(sales.fetchById(sale.id(), AuxSaleRows.detailProjection(sales)));
     }

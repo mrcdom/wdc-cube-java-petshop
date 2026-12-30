@@ -29,6 +29,7 @@ import br.com.wdc.framework.jooq.JsonChildQueryBuilder;
 import br.com.wdc.framework.jooq.JsonQuery;
 import br.com.wdc.framework.jooq.JsonQueryBuilder;
 import br.com.wdc.framework.jooq.QueryContext;
+import br.com.wdc.framework.jooq.Zoneless;
 import br.com.wdc.petshop.domain.PetshopAmbient;
 import br.com.wdc.petshop.domain.customer.Customer;
 import br.com.wdc.petshop.domain.customer.CustomerCriteria;
@@ -109,9 +110,9 @@ public class CustomerRepositoryImpl extends AmbientRepositoryImpl implements Cus
      * {@link CustomerSituation#INACTIVE_AFTER_DAYS} days old; else inactive.
      */
     static Field<String> situationOf(EnCustomer t, LocalDate day) {
-        var since = DSL.val(day.minusDays(CustomerSituation.INACTIVE_AFTER_DAYS), SQLDataType.LOCALDATE);
-        var next = DSL.val(day.plusDays(1)
-                .atStartOfDay(), SQLDataType.LOCALDATETIME);
+        var since = Zoneless.value(day.minusDays(CustomerSituation.INACTIVE_AFTER_DAYS));
+        var next = Zoneless.value(day.plusDays(1)
+                .atStartOfDay());
         var v = EN_VISIT.as("situation_v");
         var p = EN_PET.as("situation_p");
         var lastVisit = DSL.field(DSL.select(DSL.max(v.STARTS_AT))

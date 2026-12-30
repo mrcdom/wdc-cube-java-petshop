@@ -13,24 +13,17 @@ import br.com.wdc.petshop.presentation.PetshopApplication;
  */
 public class PetshopRemoteApplication extends PetshopApplication implements RemoteApplication {
 
-    // made once at the start and never changed: volatile publishes it to every connection's thread
-    @SuppressWarnings("java:S3077")
-    private static volatile RemoteHosting<PetshopRemoteApplication> hosting;
-
-    /** Makes the hosting of the remote views, signed and ciphered with {@code security}. Once, at the start. */
-    public static RemoteHosting<PetshopRemoteApplication> initialize(RemoteAppSecurity security) {
-        hosting = new RemoteHosting<>(security, PetshopRemoteApplication::new);
-        return hosting;
-    }
-
-    /** The hosting, once {@link #initialize} ran; {@code null} before. */
-    public static RemoteHosting<PetshopRemoteApplication> hosting() {
-        return hosting;
+    /**
+     * A new hosting of the remote views, signed and ciphered with {@code security}: each of its sessions is made with
+     * it, and runs the pet shop's actions in this process. Nothing is kept here (framework ADR 0146).
+     */
+    public static RemoteHosting<PetshopRemoteApplication> newHosting(RemoteAppSecurity security) {
+        return new RemoteHosting<>(security, (hosting, id) -> new PetshopRemoteApplication(id, hosting));
     }
 
     private final RemoteApplicationSupport support;
 
-    PetshopRemoteApplication(String id) {
+    PetshopRemoteApplication(String id, RemoteHosting<PetshopRemoteApplication> hosting) {
         super(PetshopApiImpls::actions);
         this.support = hosting.attach(this, id);
         this.useHost(this.support.clientHost());
@@ -50,7 +43,7 @@ public class PetshopRemoteApplication extends PetshopApplication implements Remo
     /** Once, whatever comes to it first: the presenters, the session with them, then the registry. */
     @Override
     public void release() {
-        hosting.release(this, super::release);
+        this.support.release(super::release);
     }
 
     /**

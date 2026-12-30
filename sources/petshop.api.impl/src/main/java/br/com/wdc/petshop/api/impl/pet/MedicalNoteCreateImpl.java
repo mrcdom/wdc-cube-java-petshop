@@ -3,7 +3,6 @@ package br.com.wdc.petshop.api.impl.pet;
 import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
 
 import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -71,8 +70,7 @@ public final class MedicalNoteCreateImpl implements ApiCall<MedicalNoteCreate, M
         var notes = this.repos.medicalNotes();
         var written = new MedicalNote()
                 .withPet(new Pet().withId(petId))
-                .withDate(LocalDateTime.now(this.context.clock())
-                        .truncatedTo(ChronoUnit.SECONDS))
+                .withDate(LocalDateTime.now(this.context.clock()))
                 .withVet(new User().withId(user.userId()))
                 .withHtml(html)
                 .withAttachments(attachments.stream()

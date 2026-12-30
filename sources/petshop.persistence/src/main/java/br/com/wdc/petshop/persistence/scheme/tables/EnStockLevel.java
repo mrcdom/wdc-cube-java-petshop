@@ -5,6 +5,7 @@
 package br.com.wdc.petshop.persistence.scheme.tables;
 
 
+import br.com.wdc.framework.jooq.Zoneless.DayBinding;
 import br.com.wdc.petshop.persistence.scheme.Public;
 
 import java.time.LocalDate;
@@ -53,7 +54,7 @@ public class EnStockLevel extends TableImpl<Record> {
 
     public final TableField<Record, String> BATCH = createField(DSL.name("batch"), SQLDataType.VARCHAR(20).nullable(false), this, "");
 
-    public final TableField<Record, LocalDate> EXPIRES = createField(DSL.name("expires"), SQLDataType.LOCALDATE, this, "");
+    public final TableField<Record, LocalDate> EXPIRES = createField(DSL.name("expires"), SQLDataType.LOCALDATE, this, "", new DayBinding());
 
     private EnStockLevel(Name alias, Table<Record> aliased) {
         this(alias, aliased, (Field<?>[]) null, null);

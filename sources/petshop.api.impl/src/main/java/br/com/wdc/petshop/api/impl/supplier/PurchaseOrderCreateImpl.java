@@ -1,7 +1,6 @@
 package br.com.wdc.petshop.api.impl.supplier;
 
 import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
 
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.api.server.ApiContext;
@@ -44,8 +43,7 @@ public final class PurchaseOrderCreateImpl implements ApiCall<PurchaseOrderCreat
                 .withUnit(new Unit().withId(unitId))
                 .withStatus(PurchaseOrderStatus.DRAFT)
                 .withItems(new AuxPurchaseOrderFieldsReader(this.repos).itemsOf(order.items(), supplierId))
-                .withCreatedAt(LocalDateTime.now(this.context.clock())
-                        .truncatedTo(ChronoUnit.SECONDS));
+                .withCreatedAt(LocalDateTime.now(this.context.clock()));
         orders.insert(made);
         return AuxPurchaseOrderRows.rowOf(orders.fetchById(made.id(), AuxPurchaseOrderRows.projection()));
     }

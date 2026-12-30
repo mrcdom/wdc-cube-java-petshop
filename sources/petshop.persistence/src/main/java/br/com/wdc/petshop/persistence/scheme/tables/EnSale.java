@@ -5,6 +5,7 @@
 package br.com.wdc.petshop.persistence.scheme.tables;
 
 
+import br.com.wdc.framework.jooq.Zoneless.WallClockBinding;
 import br.com.wdc.petshop.persistence.scheme.Public;
 
 import java.time.LocalDateTime;
@@ -57,7 +58,7 @@ public class EnSale extends TableImpl<Record> {
 
     public final TableField<Record, Integer> TOTAL = createField(DSL.name("total"), SQLDataType.INTEGER.nullable(false), this, "");
 
-    public final TableField<Record, LocalDateTime> HAPPENED_AT = createField(DSL.name("happened_at"), SQLDataType.LOCALDATETIME(0).nullable(false), this, "");
+    public final TableField<Record, LocalDateTime> HAPPENED_AT = createField(DSL.name("happened_at"), SQLDataType.LOCALDATETIME(0).nullable(false), this, "", new WallClockBinding());
 
     private EnSale(Name alias, Table<Record> aliased) {
         this(alias, aliased, (Field<?>[]) null, null);

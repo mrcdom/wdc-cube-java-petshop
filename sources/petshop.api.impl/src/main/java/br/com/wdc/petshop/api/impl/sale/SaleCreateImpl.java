@@ -1,7 +1,6 @@
 package br.com.wdc.petshop.api.impl.sale;
 
 import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 import br.com.wdc.framework.api.ApiException;
@@ -49,8 +48,7 @@ public final class SaleCreateImpl implements ApiCall<SaleCreate, SaleDetail> {
                 .withItems(List.of())
                 .withPayments(List.of())
                 .withTotal(0)
-                .withAt(LocalDateTime.now(this.context.clock())
-                        .truncatedTo(ChronoUnit.SECONDS));
+                .withAt(LocalDateTime.now(this.context.clock()));
         sales.insert(sale);
         return AuxSaleRows.detailOf(sales.fetchById(sale.id(), AuxSaleRows.detailProjection(sales)));
     }

@@ -10,6 +10,6 @@ public final class AccountApiImpls {
     }
 
     public static ApiRegistry register(ApiRegistry registry) {
-        return registry.register(PasswordRecover.CONTRACT, new PasswordRecoverImpl());
+        return registry.register(PasswordRecover.CONTRACT, _ -> new PasswordRecoverImpl());
     }
 }

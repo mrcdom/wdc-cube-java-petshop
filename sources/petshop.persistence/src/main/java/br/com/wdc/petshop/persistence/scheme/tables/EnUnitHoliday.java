@@ -5,6 +5,7 @@
 package br.com.wdc.petshop.persistence.scheme.tables;
 
 
+import br.com.wdc.framework.jooq.Zoneless.DayBinding;
 import br.com.wdc.petshop.persistence.scheme.Public;
 
 import java.time.LocalDate;
@@ -45,7 +46,7 @@ public class EnUnitHoliday extends TableImpl<Record> {
 
     public final TableField<Record, Long> UNIT_ID = createField(DSL.name("unit_id"), SQLDataType.BIGINT.nullable(false), this, "");
 
-    public final TableField<Record, LocalDate> DAY = createField(DSL.name("day"), SQLDataType.LOCALDATE.nullable(false), this, "");
+    public final TableField<Record, LocalDate> DAY = createField(DSL.name("day"), SQLDataType.LOCALDATE.nullable(false), this, "", new DayBinding());
 
     private EnUnitHoliday(Name alias, Table<Record> aliased) {
         this(alias, aliased, (Field<?>[]) null, null);

@@ -5,6 +5,7 @@
 package br.com.wdc.petshop.persistence.scheme.tables;
 
 
+import br.com.wdc.framework.jooq.Zoneless.DayBinding;
 import br.com.wdc.petshop.persistence.scheme.Public;
 
 import java.time.LocalDate;
@@ -53,11 +54,11 @@ public class EnVaccine extends TableImpl<Record> {
 
     public final TableField<Record, String> NAME_IT = createField(DSL.name("name_it"), SQLDataType.VARCHAR(100), this, "");
 
-    public final TableField<Record, LocalDate> APPLIED_ON = createField(DSL.name("applied_on"), SQLDataType.LOCALDATE.nullable(false), this, "");
+    public final TableField<Record, LocalDate> APPLIED_ON = createField(DSL.name("applied_on"), SQLDataType.LOCALDATE.nullable(false), this, "", new DayBinding());
 
     public final TableField<Record, String> BATCH = createField(DSL.name("batch"), SQLDataType.VARCHAR(40).nullable(false), this, "");
 
-    public final TableField<Record, LocalDate> NEXT_DOSE = createField(DSL.name("next_dose"), SQLDataType.LOCALDATE, this, "");
+    public final TableField<Record, LocalDate> NEXT_DOSE = createField(DSL.name("next_dose"), SQLDataType.LOCALDATE, this, "", new DayBinding());
 
     private EnVaccine(Name alias, Table<Record> aliased) {
         this(alias, aliased, (Field<?>[]) null, null);

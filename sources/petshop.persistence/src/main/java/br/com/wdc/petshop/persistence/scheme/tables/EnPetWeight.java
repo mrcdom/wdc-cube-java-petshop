@@ -5,6 +5,7 @@
 package br.com.wdc.petshop.persistence.scheme.tables;
 
 
+import br.com.wdc.framework.jooq.Zoneless.DayBinding;
 import br.com.wdc.petshop.persistence.scheme.Public;
 
 import java.time.LocalDate;
@@ -47,7 +48,7 @@ public class EnPetWeight extends TableImpl<Record> {
 
     public final TableField<Record, Integer> POSITION = createField(DSL.name("position"), SQLDataType.INTEGER.nullable(false), this, "");
 
-    public final TableField<Record, LocalDate> WEIGHED_ON = createField(DSL.name("weighed_on"), SQLDataType.LOCALDATE.nullable(false), this, "");
+    public final TableField<Record, LocalDate> WEIGHED_ON = createField(DSL.name("weighed_on"), SQLDataType.LOCALDATE.nullable(false), this, "", new DayBinding());
 
     public final TableField<Record, Integer> GRAMS = createField(DSL.name("grams"), SQLDataType.INTEGER.nullable(false), this, "");
 
