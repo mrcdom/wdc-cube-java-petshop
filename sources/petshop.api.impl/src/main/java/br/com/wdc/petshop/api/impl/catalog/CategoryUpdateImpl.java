@@ -42,13 +42,13 @@ public final class CategoryUpdateImpl implements ApiCall<CategoryUpdate, List<Ca
     private final Repos repos;
 
     CategoryUpdateImpl(ApiContext context) {
+        context.requireRole(CategoryUpdate.ROLES);
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public List<CategoryRow> run(CategoryUpdate action) {
-        this.context.requireRole(CategoryUpdate.ROLES);
         var model = action.model() == null || action.model()
                 .categories() == null ? List.<CategoryFields>of()
                         : action.model()

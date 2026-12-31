@@ -14,13 +14,13 @@ public final class CustomerGetImpl implements ApiCall<CustomerGet, CustomerRow> 
     private final Repos repos;
 
     CustomerGetImpl(ApiContext context) {
+        context.requireUser();
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public CustomerRow run(CustomerGet action) {
-        this.context.requireUser();
         return new AuxCustomerLookup(this.repos).row(action.customerId());
     }
 }

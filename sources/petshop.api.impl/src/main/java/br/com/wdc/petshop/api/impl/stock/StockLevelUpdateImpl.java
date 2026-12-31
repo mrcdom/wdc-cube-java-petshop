@@ -25,13 +25,13 @@ public final class StockLevelUpdateImpl implements ApiCall<StockLevelUpdate, Lev
     private final Repos repos;
 
     StockLevelUpdateImpl(ApiContext context) {
+        context.requireRole(StockLevelUpdate.ROLES);
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public LevelRow run(StockLevelUpdate action) {
-        this.context.requireRole(StockLevelUpdate.ROLES);
         var unitId = UserUnits.chosen(action.unitId(), this.context, StockStructs.Error.UNIT_NOT_YOURS);
         var levels = this.repos.stockLevels();
         var key = new StockLevelKey(action.productId(), unitId);

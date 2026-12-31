@@ -4,8 +4,9 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import br.com.wdc.framework.api.ApiException;
-import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiCall;
+import br.com.wdc.framework.api.server.ApiContext;
+import br.com.wdc.framework.domain.security.SecurityContext;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.impl.UserUnits;
 import br.com.wdc.petshop.api.sale.SaleCreate;
@@ -22,16 +23,19 @@ public final class SaleCreateImpl implements ApiCall<SaleCreate, SaleDetail> {
 
     private final ApiContext context;
 
+    /** Who calls: checked before the transaction opens. */
+    private final SecurityContext user;
+
     private final Repos repos;
 
     SaleCreateImpl(ApiContext context) {
+        this.user = context.requireRole(SaleCreate.ROLES);
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public SaleDetail run(SaleCreate action) {
-        var user = this.context.requireRole(SaleCreate.ROLES);
         var fields = action.sale();
         var unitId = fields == null ? null : fields.unitId();
         if (unitId == null || !UserUnits.of(this.context)
@@ -42,7 +46,7 @@ public final class SaleCreateImpl implements ApiCall<SaleCreate, SaleDetail> {
         var sales = this.repos.sales();
         var sale = new Sale()
                 .withUnit(new Unit().withId(unitId))
-                .withSeller(new User().withId(user.userId()))
+                .withSeller(new User().withId(this.user.userId()))
                 .withCustomer(customerId == null ? null : new Customer().withId(customerId))
                 .withStatus(SaleStatus.DRAFT)
                 .withItems(List.of())

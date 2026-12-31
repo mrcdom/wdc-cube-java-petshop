@@ -14,12 +14,12 @@ public final class FileCreateImpl implements ApiCall<FileCreate, List<FileSummar
     private final ApiContext context;
 
     FileCreateImpl(ApiContext context) {
+        context.requireUser();
         this.context = context;
     }
 
     @Override
     public List<FileSummary> run(FileCreate action) {
-        this.context.requireUser();
         return AuxFileStorage.store(action.files(), FileStructs.TYPES, this.context)
                 .stream()
                 .map(AuxFileStorage::summaryOf)

@@ -19,13 +19,13 @@ public final class OpeningHoursQueryImpl implements ApiCall<OpeningHoursQuery, L
     private final Repos repos;
 
     OpeningHoursQueryImpl(ApiContext context) {
+        context.requireUser();
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public List<OpeningDay> run(OpeningHoursQuery action) {
-        this.context.requireUser();
         var unitId = UserUnits.chosen(action.unitId(), this.context, VisitStructs.Error.UNIT_NOT_YOURS);
         var range = AuxVisitFieldsReader.range(action.from(), action.to(), VisitStructs.MAX_RANGE_DAYS, this.context);
         var unit = new AuxVisitLookup(this.repos).unit(unitId);

@@ -29,13 +29,13 @@ public final class VaccineReplaceImpl implements ApiCall<VaccineReplace, List<Va
     private final Repos repos;
 
     VaccineReplaceImpl(ApiContext context) {
+        context.requireRole(VaccineReplace.ROLES);
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public List<VaccineRow> run(VaccineReplace action) {
-        this.context.requireRole(VaccineReplace.ROLES);
         var petId = new AuxPetLookup(this.repos).require(action.petId());
         var vaccines = this.repos.vaccines();
         var current = new HashMap<Long, Vaccine>();

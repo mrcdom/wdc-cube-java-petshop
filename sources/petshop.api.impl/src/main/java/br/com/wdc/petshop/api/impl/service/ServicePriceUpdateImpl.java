@@ -32,13 +32,13 @@ public final class ServicePriceUpdateImpl implements ApiCall<ServicePriceUpdate,
     private final Repos repos;
 
     ServicePriceUpdateImpl(ApiContext context) {
+        context.requireRole(ServicePriceUpdate.ROLES);
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public List<ServiceRow> run(ServicePriceUpdate action) {
-        this.context.requireRole(ServicePriceUpdate.ROLES);
         var table = action.table() == null || action.table()
                 .services() == null ? List.<ServiceStructs.ServicePrices>of()
                         : action.table()

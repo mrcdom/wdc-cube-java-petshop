@@ -23,13 +23,13 @@ public final class PetImageGetImpl implements ApiCall<PetImageGet, byte[]> {
     private final Repos repos;
 
     PetImageGetImpl(ApiContext context) {
+        context.requireUser();
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public byte[] run(PetImageGet action) {
-        this.context.requireUser();
         var pet = action.petId() == null ? null
                 : this.repos.pets()
                         .fetchById(action.petId(), portraitProjection());

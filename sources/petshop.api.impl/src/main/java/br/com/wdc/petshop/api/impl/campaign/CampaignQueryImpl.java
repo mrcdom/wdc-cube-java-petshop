@@ -19,13 +19,13 @@ public final class CampaignQueryImpl implements ApiCall<CampaignQuery, CampaignP
     private final Repos repos;
 
     CampaignQueryImpl(ApiContext context) {
+        context.requireUser();
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public CampaignPage run(CampaignQuery action) {
-        this.context.requireUser();
         var criteria = new CampaignCriteria();
         criteria.withStatus(Codes.as(CampaignStatus.class, action.status()));
         var campaigns = this.repos.campaigns();

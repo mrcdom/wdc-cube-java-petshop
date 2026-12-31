@@ -14,13 +14,13 @@ public final class UserGetImpl implements ApiCall<UserGet, UserRow> {
     private final Repos repos;
 
     UserGetImpl(ApiContext context) {
+        context.requireUser();
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public UserRow run(UserGet action) {
-        this.context.requireUser();
         return AuxUserRows.rowOf(new AuxUserLookup(this.repos).find(action.userId()));
     }
 }

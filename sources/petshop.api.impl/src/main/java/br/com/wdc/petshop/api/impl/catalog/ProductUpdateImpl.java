@@ -15,13 +15,13 @@ public final class ProductUpdateImpl implements ApiCall<ProductUpdate, ProductRo
     private final Repos repos;
 
     ProductUpdateImpl(ApiContext context) {
+        context.requireRole(ProductUpdate.ROLES);
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public ProductRow run(ProductUpdate action) {
-        this.context.requireRole(ProductUpdate.ROLES);
         var categories = AuxCategoryTree.read(this.repos);
         var lookup = new AuxProductLookup(this.repos);
         var current = lookup.find(action.productId());

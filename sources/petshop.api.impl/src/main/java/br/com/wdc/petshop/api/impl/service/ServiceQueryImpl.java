@@ -23,13 +23,13 @@ public final class ServiceQueryImpl implements ApiCall<ServiceQuery, List<Servic
     private final Repos repos;
 
     ServiceQueryImpl(ApiContext context) {
+        context.requireUser();
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public List<ServiceRow> run(ServiceQuery action) {
-        this.context.requireUser();
         var services = this.repos.services();
         var criteria = new ServiceCriteria();
         criteria.withCategory(Codes.as(ServiceCategory.class, action.category()));

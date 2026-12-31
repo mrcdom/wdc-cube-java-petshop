@@ -19,12 +19,12 @@ public final class InventoryCreateImpl implements ApiCall<InventoryCreate, Adjus
     private final ApiContext context;
 
     InventoryCreateImpl(ApiContext context) {
+        context.requireRole(InventoryCreate.ROLES);
         this.context = context;
     }
 
     @Override
     public Adjusted run(InventoryCreate action) {
-        this.context.requireRole(InventoryCreate.ROLES);
         var inventory = action.inventory();
         var unitId = UserUnits.chosen(inventory == null ? null : inventory.unitId(), this.context,
                 StockStructs.Error.UNIT_NOT_YOURS);

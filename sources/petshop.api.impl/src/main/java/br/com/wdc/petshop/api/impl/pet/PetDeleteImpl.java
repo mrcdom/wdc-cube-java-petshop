@@ -16,13 +16,13 @@ public final class PetDeleteImpl implements ApiCall<PetDelete, Void> {
     private final Repos repos;
 
     PetDeleteImpl(ApiContext context) {
+        context.requireRole(PetDelete.ROLES);
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public Void run(PetDelete action) {
-        this.context.requireRole(PetDelete.ROLES);
         var petId = new AuxPetLookup(this.repos).require(action.petId());
         if (this.repos.visits()
                 .count(new VisitCriteria().withPetId(petId)) > 0) {

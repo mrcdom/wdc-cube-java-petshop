@@ -59,13 +59,13 @@ public final class PaymentAuthorizeImpl implements ApiCall<PaymentAuthorize, Sal
     private final Repos repos;
 
     PaymentAuthorizeImpl(ApiContext context) {
+        context.requireRole(PaymentAuthorize.ROLES);
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public SaleDetail run(PaymentAuthorize action) {
-        this.context.requireRole(PaymentAuthorize.ROLES);
         var sale = draftOf(action.saleId());
         var payments = paymentsOf(action);
         requireTotal(payments, sale);

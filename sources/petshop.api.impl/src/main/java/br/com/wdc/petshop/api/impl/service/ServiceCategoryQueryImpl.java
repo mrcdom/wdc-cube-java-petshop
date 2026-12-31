@@ -18,12 +18,12 @@ public final class ServiceCategoryQueryImpl implements ApiCall<ServiceCategoryQu
     private final ApiContext context;
 
     ServiceCategoryQueryImpl(ApiContext context) {
+        context.requireUser();
         this.context = context;
     }
 
     @Override
     public List<CategoryRow> run(ServiceCategoryQuery action) {
-        this.context.requireUser();
         return Arrays.stream(ServiceCategory.values())
                 .map(category -> new CategoryRow(Codes.as(ServiceStructs.ServiceCategory.class, category), category
                         .color(), Codes.as(UserStructs.Profile.class, category.handledBy())))

@@ -15,13 +15,13 @@ public final class SupplierUpdateImpl implements ApiCall<SupplierUpdate, Supplie
     private final Repos repos;
 
     SupplierUpdateImpl(ApiContext context) {
+        context.requireRole(SupplierUpdate.ROLES);
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public SupplierRow run(SupplierUpdate action) {
-        this.context.requireRole(SupplierUpdate.ROLES);
         var suppliers = this.repos.suppliers();
         var projection = AuxSupplierRows.projection();
         var current = suppliers

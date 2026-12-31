@@ -9,8 +9,9 @@ import java.util.Map;
 import java.util.Objects;
 
 import br.com.wdc.framework.api.ApiException;
-import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiCall;
+import br.com.wdc.framework.api.server.ApiContext;
+import br.com.wdc.framework.domain.security.SecurityContext;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.pet.MedicalNoteCreate;
 import br.com.wdc.petshop.api.pet.MedicalNoteQuery.MedicalNoteRow;
@@ -35,17 +36,20 @@ public final class MedicalNoteCreateImpl implements ApiCall<MedicalNoteCreate, M
 
     private final ApiContext context;
 
+    /** Who calls: checked before the transaction opens. */
+    private final SecurityContext user;
+
     private final Repos repos;
 
     MedicalNoteCreateImpl(ApiContext context) {
+        this.user = context.requireUser();
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public MedicalNoteRow run(MedicalNoteCreate action) {
-        var user = this.context.requireUser();
-        if (!Profile.holds(user.roles(), PetStructs.NOTE_WRITERS)) {
+        if (!Profile.holds(this.user.roles(), PetStructs.NOTE_WRITERS)) {
             throw new ApiException(PetStructs.Error.VET_ONLY);
         }
         var petId = new AuxPetLookup(this.repos).require(action.petId());
@@ -71,7 +75,7 @@ public final class MedicalNoteCreateImpl implements ApiCall<MedicalNoteCreate, M
         var written = new MedicalNote()
                 .withPet(new Pet().withId(petId))
                 .withDate(LocalDateTime.now(this.context.clock()))
-                .withVet(new User().withId(user.userId()))
+                .withVet(new User().withId(this.user.userId()))
                 .withHtml(html)
                 .withAttachments(attachments.stream()
                         .map(id -> new MedicalNoteAttachment().withFile(new FileRecord().withId(id)))

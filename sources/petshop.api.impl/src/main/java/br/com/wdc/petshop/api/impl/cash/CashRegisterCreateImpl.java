@@ -25,13 +25,13 @@ public final class CashRegisterCreateImpl implements ApiCall<CashRegisterCreate,
     private final Repos repos;
 
     CashRegisterCreateImpl(ApiContext context) {
+        context.requireRole(CashRegisterCreate.ROLES);
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public CashSummary run(CashRegisterCreate action) {
-        this.context.requireRole(CashRegisterCreate.ROLES);
         var fields = action.register();
         var unitId = fields == null ? null : fields.unitId();
         if (unitId == null || !UserUnits.of(this.context)

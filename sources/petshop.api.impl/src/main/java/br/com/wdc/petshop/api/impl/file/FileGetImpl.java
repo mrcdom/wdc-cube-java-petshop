@@ -13,12 +13,12 @@ public final class FileGetImpl implements ApiCall<FileGet, byte[]> {
     private final ApiContext context;
 
     FileGetImpl(ApiContext context) {
+        context.requireUser();
         this.context = context;
     }
 
     @Override
     public byte[] run(FileGet action) {
-        this.context.requireUser();
         var content = action.fileId() == null ? null
                 : FileStore.BEAN.get()
                         .get(action.fileId());

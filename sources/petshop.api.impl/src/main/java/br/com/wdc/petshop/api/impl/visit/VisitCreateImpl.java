@@ -7,9 +7,10 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 import br.com.wdc.framework.api.ApiException;
-import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiCall;
+import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
+import br.com.wdc.framework.domain.security.SecurityContext;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.impl.UserUnits;
 import br.com.wdc.petshop.api.visit.VisitCreate;
@@ -35,16 +36,19 @@ public final class VisitCreateImpl implements ApiCall<VisitCreate, VisitRow> {
 
     private final ApiContext context;
 
+    /** Who calls: checked before the transaction opens. */
+    private final SecurityContext user;
+
     private final Repos repos;
 
     VisitCreateImpl(ApiContext context) {
+        this.user = context.requireRole(VisitCreate.ROLES);
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public VisitRow run(VisitCreate action) {
-        var user = this.context.requireRole(VisitCreate.ROLES);
         var fields = action.visit();
         if (fields == null) {
             throw new InvalidRequestException("visit: the unit, the pet, the services, the professional and the start");
@@ -74,7 +78,7 @@ public final class VisitCreateImpl implements ApiCall<VisitCreate, VisitRow> {
                 .withEvents(List.of(new VisitEvent()
                         .withAt(now)
                         .withStatus(VisitStatus.SCHEDULED)
-                        .withUser(new User().withId(user.userId()))
+                        .withUser(new User().withId(this.user.userId()))
                         .withNote("")));
         this.repos.visits()
                 .insert(visit);

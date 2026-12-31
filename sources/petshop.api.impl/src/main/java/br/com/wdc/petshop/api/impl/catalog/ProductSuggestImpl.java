@@ -27,13 +27,13 @@ public final class ProductSuggestImpl implements ApiCall<ProductSuggest, List<Su
     private final Repos repos;
 
     ProductSuggestImpl(ApiContext context) {
+        context.requireUser();
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public List<Suggestion> run(ProductSuggest action) {
-        this.context.requireUser();
         var text = action.search() == null ? ""
                 : action.search()
                         .strip();

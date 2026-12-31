@@ -18,13 +18,13 @@ public final class CustomerCreateImpl implements ApiCall<CustomerCreate, Custome
     private final Repos repos;
 
     CustomerCreateImpl(ApiContext context) {
+        context.requireRole(CustomerCreate.ROLES);
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public CustomerRow run(CustomerCreate action) {
-        this.context.requireRole(CustomerCreate.ROLES);
         var customers = this.repos.customers();
         var customer = new AuxCustomerFieldsReader(this.context).read(action.fields(), new Customer(), null)
                 .withBalance(0)

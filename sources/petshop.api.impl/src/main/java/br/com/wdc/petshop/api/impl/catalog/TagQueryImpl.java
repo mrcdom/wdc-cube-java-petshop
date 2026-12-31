@@ -19,13 +19,13 @@ public final class TagQueryImpl implements ApiCall<TagQuery, List<TagCount>> {
     private final Repos repos;
 
     TagQueryImpl(ApiContext context) {
+        context.requireUser();
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public List<TagCount> run(TagQuery action) {
-        this.context.requireUser();
         return this.repos.products()
                 .distinctValues("tags", new ProductCriteria(), DistinctValues.Options.limit(DistinctValues.MAX_LIMIT)
                         .withBlank(false))

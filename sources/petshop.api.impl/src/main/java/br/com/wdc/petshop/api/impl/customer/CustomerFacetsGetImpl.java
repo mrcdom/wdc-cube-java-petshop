@@ -31,13 +31,13 @@ public final class CustomerFacetsGetImpl implements ApiCall<CustomerFacetsGet, C
     private final Repos repos;
 
     CustomerFacetsGetImpl(ApiContext context) {
+        context.requireUser();
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public CustomerFacets run(CustomerFacetsGet action) {
-        this.context.requireUser();
         var customers = this.repos.customers();
         var situation = AuxCustomerFilters.situationOf(action.situation());
         var collator = Collation.of(this.context.language());

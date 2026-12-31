@@ -20,13 +20,13 @@ public final class SupplierQueryImpl implements ApiCall<SupplierQuery, SupplierP
     private final Repos repos;
 
     SupplierQueryImpl(ApiContext context) {
+        context.requireUser();
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public SupplierPage run(SupplierQuery action) {
-        this.context.requireUser();
         var suppliers = this.repos.suppliers();
         var criteria = new SupplierCriteria()
                 .withSearch(action.search())

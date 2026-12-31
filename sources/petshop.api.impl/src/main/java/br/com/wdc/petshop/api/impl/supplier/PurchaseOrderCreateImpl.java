@@ -23,13 +23,13 @@ public final class PurchaseOrderCreateImpl implements ApiCall<PurchaseOrderCreat
     private final Repos repos;
 
     PurchaseOrderCreateImpl(ApiContext context) {
+        context.requireRole(PurchaseOrderCreate.ROLES);
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public OrderRow run(PurchaseOrderCreate action) {
-        this.context.requireRole(PurchaseOrderCreate.ROLES);
         var supplierId = new AuxSupplierLookup(this.repos).require(action.supplierId());
         var order = action.order();
         var unitId = order == null ? null : order.unitId();

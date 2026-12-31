@@ -29,13 +29,13 @@ public final class CustomerDeleteImpl implements ApiCall<CustomerDelete, Void> {
     private final Repos repos;
 
     CustomerDeleteImpl(ApiContext context) {
+        context.requireRole(CustomerDelete.ROLES);
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public Void run(CustomerDelete action) {
-        this.context.requireRole(CustomerDelete.ROLES);
         var customers = this.repos.customers();
         var customerId = action.customerId();
         if (customerId == null || customers.count(new CustomerCriteria().withCustomerId(customerId)) == 0) {

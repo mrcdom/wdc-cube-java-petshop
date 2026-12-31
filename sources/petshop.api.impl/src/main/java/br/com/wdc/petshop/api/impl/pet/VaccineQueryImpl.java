@@ -16,13 +16,13 @@ public final class VaccineQueryImpl implements ApiCall<VaccineQuery, List<Vaccin
     private final Repos repos;
 
     VaccineQueryImpl(ApiContext context) {
+        context.requireUser();
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public List<VaccineRow> run(VaccineQuery action) {
-        this.context.requireUser();
         var petId = new AuxPetLookup(this.repos).require(action.petId());
         return new AuxVaccineLookup(this.repos).rowsOf(petId);
     }

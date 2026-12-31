@@ -14,13 +14,13 @@ public final class PetGetImpl implements ApiCall<PetGet, PetRow> {
     private final Repos repos;
 
     PetGetImpl(ApiContext context) {
+        context.requireUser();
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public PetRow run(PetGet action) {
-        this.context.requireUser();
         return new AuxPetLookup(this.repos).row(action.petId());
     }
 }

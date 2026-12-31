@@ -28,13 +28,13 @@ public final class SaleReceiptGetImpl implements ApiCall<SaleReceiptGet, byte[]>
     private final Repos repos;
 
     SaleReceiptGetImpl(ApiContext context) {
+        context.requireUser();
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public byte[] run(SaleReceiptGet action) {
-        this.context.requireUser();
         var sales = this.repos.sales();
         var projection = AuxSaleRows.detailProjection(sales)
                 .withUnit(new Unit()

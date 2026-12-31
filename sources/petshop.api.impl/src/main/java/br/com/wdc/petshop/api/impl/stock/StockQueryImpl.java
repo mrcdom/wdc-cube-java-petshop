@@ -38,13 +38,13 @@ public final class StockQueryImpl implements ApiCall<StockQuery, StockPage> {
     private final Repos repos;
 
     StockQueryImpl(ApiContext context) {
+        context.requireUser();
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public StockPage run(StockQuery action) {
-        this.context.requireUser();
         var unitId = UserUnits.chosen(action.unitId(), this.context, StockStructs.Error.UNIT_NOT_YOURS);
         var levels = this.repos.stockLevels();
         Set<Long> inCategory = action.categoryId() == null ? null

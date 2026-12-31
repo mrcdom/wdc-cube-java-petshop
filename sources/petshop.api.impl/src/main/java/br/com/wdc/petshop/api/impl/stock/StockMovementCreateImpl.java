@@ -20,12 +20,12 @@ public final class StockMovementCreateImpl implements ApiCall<StockMovementCreat
     private final ApiContext context;
 
     StockMovementCreateImpl(ApiContext context) {
+        context.requireRole(StockMovementCreate.ROLES);
         this.context = context;
     }
 
     @Override
     public LevelRow run(StockMovementCreate action) {
-        this.context.requireRole(StockMovementCreate.ROLES);
         var fields = action.movement();
         if (fields == null) {
             throw new InvalidRequestException("movement: the unit, the product, the kind and the quantity");

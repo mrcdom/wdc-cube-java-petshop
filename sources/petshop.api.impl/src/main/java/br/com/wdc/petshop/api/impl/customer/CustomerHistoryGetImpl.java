@@ -54,13 +54,13 @@ public final class CustomerHistoryGetImpl implements ApiCall<CustomerHistoryGet,
     private final Repos repos;
 
     CustomerHistoryGetImpl(ApiContext context) {
+        context.requireUser();
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public CustomerHistory run(CustomerHistoryGet action) {
-        this.context.requireUser();
         var customerId = action.customerId();
         if (customerId == null) {
             throw new ApiException(CustomerStructs.Error.CUSTOMER_NOT_FOUND);

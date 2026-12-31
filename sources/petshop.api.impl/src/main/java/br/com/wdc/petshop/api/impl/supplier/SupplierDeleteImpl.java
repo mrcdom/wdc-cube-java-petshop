@@ -18,13 +18,13 @@ public final class SupplierDeleteImpl implements ApiCall<SupplierDelete, Void> {
     private final Repos repos;
 
     SupplierDeleteImpl(ApiContext context) {
+        context.requireRole(SupplierDelete.ROLES);
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public Void run(SupplierDelete action) {
-        this.context.requireRole(SupplierDelete.ROLES);
         var suppliers = this.repos.suppliers();
         var supplierId = new AuxSupplierLookup(this.repos).require(action.supplierId());
         var products = this.repos.products()

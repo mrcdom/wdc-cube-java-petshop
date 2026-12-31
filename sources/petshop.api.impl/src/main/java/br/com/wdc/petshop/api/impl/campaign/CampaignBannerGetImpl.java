@@ -16,13 +16,13 @@ public final class CampaignBannerGetImpl implements ApiCall<CampaignBannerGet, b
     private final Repos repos;
 
     CampaignBannerGetImpl(ApiContext context) {
+        context.requireUser();
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public byte[] run(CampaignBannerGet action) {
-        this.context.requireUser();
         var campaign = new AuxCampaignLookup(this.repos).find(action.campaignId(), new Campaign()
                 .withId(PV.i64)
                 .withTitle(PV.str));

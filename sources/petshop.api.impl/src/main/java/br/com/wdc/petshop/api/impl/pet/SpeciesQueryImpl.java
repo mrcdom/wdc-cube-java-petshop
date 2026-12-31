@@ -22,13 +22,13 @@ public final class SpeciesQueryImpl implements ApiCall<SpeciesQuery, List<Specie
     private final Repos repos;
 
     SpeciesQueryImpl(ApiContext context) {
+        context.requireUser();
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public List<SpeciesRow> run(SpeciesQuery action) {
-        this.context.requireUser();
         var collator = Collation.of(this.context.language());
         return this.repos.species()
                 // each species' breeds and pets counted in the same query

@@ -20,13 +20,13 @@ public final class SaleExportImpl implements ApiCall<SaleExport, SalesExport> {
     private final Repos repos;
 
     SaleExportImpl(ApiContext context) {
+        context.requireUser();
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public SalesExport run(SaleExport action) {
-        this.context.requireUser();
         var sales = this.repos.sales();
         var query = AuxSaleFilters.query(
                 new AuxSaleFilters.Filters(action.unitId(), action.period(), action.from(), action.to(),

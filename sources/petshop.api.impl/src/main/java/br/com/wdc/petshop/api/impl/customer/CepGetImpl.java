@@ -13,12 +13,12 @@ public final class CepGetImpl implements ApiCall<CepGet, CepGet.CepAddress> {
     private final ApiContext context;
 
     CepGetImpl(ApiContext context) {
+        context.requireUser();
         this.context = context;
     }
 
     @Override
     public CepGet.CepAddress run(CepGet action) {
-        this.context.requireUser();
         var found = CepDirectory.find(action.cep());
         if (found == null) {
             throw new ApiException(CustomerStructs.Error.CEP_NOT_FOUND);

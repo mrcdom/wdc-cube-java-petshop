@@ -16,13 +16,13 @@ public final class CampaignAudienceCountImpl implements ApiCall<CampaignAudience
     private final Repos repos;
 
     CampaignAudienceCountImpl(ApiContext context) {
+        context.requireUser();
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public AudiencePreview run(CampaignAudienceCount action) {
-        this.context.requireUser();
         var audience = new AuxAudienceReader(this.repos).read(action.audience());
         var customers = new AuxAudienceResolver(this.repos);
         var sample = customers.first(audience, AuxCustomerRows.projection(), CampaignStructs.SAMPLE)

@@ -26,13 +26,13 @@ public final class CashRegisterCloseImpl implements ApiCall<CashRegisterClose, C
     private final Repos repos;
 
     CashRegisterCloseImpl(ApiContext context) {
+        context.requireRole(CashRegisterClose.ROLES);
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public CashSummary run(CashRegisterClose action) {
-        this.context.requireRole(CashRegisterClose.ROLES);
         var registers = this.repos.cashRegisters();
         var register = new AuxCashLookup(this.context).find(action.registerId());
         if (register.closing() != null) {

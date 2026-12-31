@@ -35,13 +35,13 @@ public final class PedigreeGetImpl implements ApiCall<PedigreeGet, Pedigree> {
     private final Repos repos;
 
     PedigreeGetImpl(ApiContext context) {
+        context.requireUser();
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public Pedigree run(PedigreeGet action) {
-        this.context.requireUser();
         var pets = this.repos.pets();
         var petId = new AuxPetLookup(this.repos).require(action.petId());
         var pet = pets.fetchById(petId, ancestry(GENERATIONS));

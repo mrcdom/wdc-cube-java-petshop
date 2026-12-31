@@ -16,13 +16,13 @@ public final class SaleQueryImpl implements ApiCall<SaleQuery, SalesPage> {
     private final Repos repos;
 
     SaleQueryImpl(ApiContext context) {
+        context.requireUser();
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public SalesPage run(SaleQuery action) {
-        this.context.requireUser();
         var sales = this.repos.sales();
         var query = AuxSaleFilters.query(
                 new AuxSaleFilters.Filters(action.unitId(), action.period(), action.from(), action.to(),

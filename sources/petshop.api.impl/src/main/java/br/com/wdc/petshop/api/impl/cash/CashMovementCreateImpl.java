@@ -29,13 +29,13 @@ public final class CashMovementCreateImpl implements ApiCall<CashMovementCreate,
     private final Repos repos;
 
     CashMovementCreateImpl(ApiContext context) {
+        context.requireRole(CashMovementCreate.ROLES);
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public CashSummary run(CashMovementCreate action) {
-        this.context.requireRole(CashMovementCreate.ROLES);
         var register = new AuxCashLookup(this.context).find(action.registerId());
         if (register.closing() != null) {
             throw new ApiException(CashStructs.Error.ALREADY_CLOSED);

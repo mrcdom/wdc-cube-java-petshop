@@ -16,13 +16,13 @@ public final class PetUpdateImpl implements ApiCall<PetUpdate, PetRow> {
     private final Repos repos;
 
     PetUpdateImpl(ApiContext context) {
+        context.requireRole(PetUpdate.ROLES);
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public PetRow run(PetUpdate action) {
-        this.context.requireRole(PetUpdate.ROLES);
         var pets = this.repos.pets();
         var projection = AuxPetRows.projection();
         var current = pets.fetchById(new AuxPetLookup(this.repos).require(action.petId()), projection);

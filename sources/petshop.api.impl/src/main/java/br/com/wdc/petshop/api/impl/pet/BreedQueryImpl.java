@@ -27,13 +27,13 @@ public final class BreedQueryImpl implements ApiCall<BreedQuery, List<BreedRow>>
     private final Repos repos;
 
     BreedQueryImpl(ApiContext context) {
+        context.requireUser();
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public List<BreedRow> run(BreedQuery action) {
-        this.context.requireUser();
         var breeds = this.repos.breeds();
         var speciesId = action.speciesId() == null || action.speciesId()
                 .isEmpty() ? null : action.speciesId();

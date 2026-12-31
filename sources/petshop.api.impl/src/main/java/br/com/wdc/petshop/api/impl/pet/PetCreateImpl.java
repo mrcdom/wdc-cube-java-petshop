@@ -17,13 +17,13 @@ public final class PetCreateImpl implements ApiCall<PetCreate, PetRow> {
     private final Repos repos;
 
     PetCreateImpl(ApiContext context) {
+        context.requireRole(PetCreate.ROLES);
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public PetRow run(PetCreate action) {
-        this.context.requireRole(PetCreate.ROLES);
         var pets = this.repos.pets();
         var pet = new AuxPetFieldsReader(this.context).read(action.fields(), new Pet(), List.of());
         pets.insert(pet);

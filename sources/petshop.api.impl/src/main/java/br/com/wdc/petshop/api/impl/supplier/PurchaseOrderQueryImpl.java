@@ -17,13 +17,13 @@ public final class PurchaseOrderQueryImpl implements ApiCall<PurchaseOrderQuery,
     private final Repos repos;
 
     PurchaseOrderQueryImpl(ApiContext context) {
+        context.requireUser();
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public List<OrderRow> run(PurchaseOrderQuery action) {
-        this.context.requireUser();
         var supplierId = new AuxSupplierLookup(this.repos).require(action.supplierId());
         return this.repos.purchaseOrders()
                 .fetch(new PurchaseOrderCriteria()

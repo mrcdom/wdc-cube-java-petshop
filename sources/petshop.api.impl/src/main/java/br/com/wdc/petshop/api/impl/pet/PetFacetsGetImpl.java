@@ -31,13 +31,13 @@ public final class PetFacetsGetImpl implements ApiCall<PetFacetsGet, PetFacets> 
     private final Repos repos;
 
     PetFacetsGetImpl(ApiContext context) {
+        context.requireUser();
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public PetFacets run(PetFacetsGet action) {
-        this.context.requireUser();
         var pets = this.repos.pets();
         var size = AuxPetFilters.sizeOf(action.animalSize());
         var speciesId = action.speciesId();

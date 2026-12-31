@@ -17,13 +17,13 @@ public final class UserCreateImpl implements ApiCall<UserCreate, UserRow> {
     private final Repos repos;
 
     UserCreateImpl(ApiContext context) {
+        context.requireRole(UserCreate.ROLES);
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public UserRow run(UserCreate action) {
-        this.context.requireRole(UserCreate.ROLES);
         var fields = AuxUserFieldsReader.required(action.fields());
         var name = AuxUserFieldsReader.name(fields);
         var login = new AuxUserFieldsReader(this.repos).login(fields);

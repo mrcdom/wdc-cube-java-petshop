@@ -24,13 +24,13 @@ public final class ProductQueryImpl implements ApiCall<ProductQuery, ProductPage
     private final Repos repos;
 
     ProductQueryImpl(ApiContext context) {
+        context.requireUser();
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public ProductPage run(ProductQuery action) {
-        this.context.requireUser();
         var products = this.repos.withStockUnit(action.unitId()).products();
         var categories = AuxCategoryTree.read(this.repos);
         var criteria = AuxProductFilters.criteriaOf(filtersOf(action), categories)

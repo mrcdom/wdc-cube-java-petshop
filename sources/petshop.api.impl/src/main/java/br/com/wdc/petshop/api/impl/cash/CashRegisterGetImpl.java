@@ -11,12 +11,12 @@ public final class CashRegisterGetImpl implements ApiCall<CashRegisterGet, CashS
     private final ApiContext context;
 
     CashRegisterGetImpl(ApiContext context) {
+        context.requireUser();
         this.context = context;
     }
 
     @Override
     public CashSummary run(CashRegisterGet action) {
-        this.context.requireUser();
         return AuxCashRows.summaryOf(new AuxCashLookup(this.context).find(action.registerId()));
     }
 }

@@ -15,13 +15,13 @@ public final class ServiceUpdateImpl implements ApiCall<ServiceUpdate, ServiceRo
     private final Repos repos;
 
     ServiceUpdateImpl(ApiContext context) {
+        context.requireRole(ServiceUpdate.ROLES);
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public ServiceRow run(ServiceUpdate action) {
-        this.context.requireRole(ServiceUpdate.ROLES);
         var services = this.repos.services();
         var current = new AuxServiceLookup(this.repos).find(action.serviceId());
         var changed = AuxServiceFieldsReader.read(action.fields(), new Service().withId(current.id()));

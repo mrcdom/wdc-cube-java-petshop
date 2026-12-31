@@ -16,13 +16,13 @@ public final class PetQueryImpl implements ApiCall<PetQuery, PetPage> {
     private final Repos repos;
 
     PetQueryImpl(ApiContext context) {
+        context.requireUser();
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public PetPage run(PetQuery action) {
-        this.context.requireUser();
         var pets = this.repos.pets();
         var criteria = AuxPetFilters
                 .filters(action.search(), action.speciesId(), AuxPetFilters.sizeOf(action.animalSize()), action

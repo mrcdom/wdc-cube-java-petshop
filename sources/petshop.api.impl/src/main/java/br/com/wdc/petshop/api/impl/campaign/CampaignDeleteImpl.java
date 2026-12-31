@@ -17,13 +17,13 @@ public final class CampaignDeleteImpl implements ApiCall<CampaignDelete, Void> {
     private final Repos repos;
 
     CampaignDeleteImpl(ApiContext context) {
+        context.requireRole(CampaignDelete.ROLES);
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public Void run(CampaignDelete action) {
-        this.context.requireRole(CampaignDelete.ROLES);
         var stored = new AuxCampaignLookup(this.repos).find(action.campaignId(), AuxCampaignRows.projection(false));
         if (stored.status() == CampaignStatus.SENT) {
             throw new ApiException(CampaignStructs.Error.SENT_DELETE);

@@ -14,13 +14,13 @@ public final class UnitUpdateImpl implements ApiCall<UnitUpdate, UnitDetail> {
     private final Repos repos;
 
     UnitUpdateImpl(ApiContext context) {
+        context.requireRole(UnitUpdate.ROLES);
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public UnitDetail run(UnitUpdate action) {
-        this.context.requireRole(UnitUpdate.ROLES);
         var stored = new AuxUnitLookup(this.context).find(action.unitId());
         var changed = AuxUnitFieldsReader.read(action.fields(), stored.id());
         var units = this.repos.units();

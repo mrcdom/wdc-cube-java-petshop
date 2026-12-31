@@ -14,13 +14,13 @@ public final class CampaignGetImpl implements ApiCall<CampaignGet, CampaignRow> 
     private final Repos repos;
 
     CampaignGetImpl(ApiContext context) {
+        context.requireUser();
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public CampaignRow run(CampaignGet action) {
-        this.context.requireUser();
         return new AuxCampaignLookup(this.repos).row(action.campaignId());
     }
 }

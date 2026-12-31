@@ -14,13 +14,13 @@ public final class SaleGetImpl implements ApiCall<SaleGet, SaleDetail> {
     private final Repos repos;
 
     SaleGetImpl(ApiContext context) {
+        context.requireUser();
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public SaleDetail run(SaleGet action) {
-        this.context.requireUser();
         var sales = this.repos.sales();
         return AuxSaleRows
                 .detailOf(new AuxSaleLookup(this.context).find(action.saleId(), AuxSaleRows.detailProjection(sales)));

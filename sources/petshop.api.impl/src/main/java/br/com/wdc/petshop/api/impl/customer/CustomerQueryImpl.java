@@ -16,13 +16,13 @@ public final class CustomerQueryImpl implements ApiCall<CustomerQuery, CustomerP
     private final Repos repos;
 
     CustomerQueryImpl(ApiContext context) {
+        context.requireUser();
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public CustomerPage run(CustomerQuery action) {
-        this.context.requireUser();
         var customers = this.repos.customers();
         var criteria = AuxCustomerFilters
                 .filters(action.search(), AuxCustomerFilters.situationOf(action.situation()), action

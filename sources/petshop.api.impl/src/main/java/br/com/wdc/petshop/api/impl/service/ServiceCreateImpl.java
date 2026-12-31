@@ -15,13 +15,13 @@ public final class ServiceCreateImpl implements ApiCall<ServiceCreate, ServiceRo
     private final Repos repos;
 
     ServiceCreateImpl(ApiContext context) {
+        context.requireRole(ServiceCreate.ROLES);
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public ServiceRow run(ServiceCreate action) {
-        this.context.requireRole(ServiceCreate.ROLES);
         var services = this.repos.services();
         var service = AuxServiceFieldsReader.read(action.fields(), new Service());
         services.insert(service);

@@ -18,13 +18,13 @@ public final class CampaignUpdateImpl implements ApiCall<CampaignUpdate, Campaig
     private final Repos repos;
 
     CampaignUpdateImpl(ApiContext context) {
+        context.requireRole(CampaignUpdate.ROLES);
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public CampaignRow run(CampaignUpdate action) {
-        this.context.requireRole(CampaignUpdate.ROLES);
         var campaigns = this.repos.campaigns();
         var lookup = new AuxCampaignLookup(this.repos);
         var stored = lookup.find(action.campaignId(), AuxCampaignRows.recordProjection());

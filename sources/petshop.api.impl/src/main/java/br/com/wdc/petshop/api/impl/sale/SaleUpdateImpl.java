@@ -3,8 +3,8 @@ package br.com.wdc.petshop.api.impl.sale;
 import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
 
 import br.com.wdc.framework.api.ApiException;
-import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiCall;
+import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
 import br.com.wdc.framework.domain.security.SecurityContext;
 import br.com.wdc.petshop.api.impl.Repos;
@@ -32,16 +32,19 @@ public final class SaleUpdateImpl implements ApiCall<SaleUpdate, SaleDetail> {
 
     private final ApiContext context;
 
+    /** Who calls: checked before the transaction opens. */
+    private final SecurityContext user;
+
     private final Repos repos;
 
     SaleUpdateImpl(ApiContext context) {
+        this.user = context.requireRole(SaleUpdate.ROLES);
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public SaleDetail run(SaleUpdate action) {
-        var user = this.context.requireRole(SaleUpdate.ROLES);
         var sales = this.repos.sales();
         var sale = new AuxSaleLookup(this.context).find(action.saleId(), AuxSaleRows.detailProjection(sales));
         var changes = action.changes();
@@ -52,7 +55,7 @@ public final class SaleUpdateImpl implements ApiCall<SaleUpdate, SaleDetail> {
             if (changes.status() != SaleStructs.SaleStatus.CANCELLED) {
                 throw new InvalidRequestException("status: CANCELLED");
             }
-            return cancel(sale, user, sales);
+            return cancel(sale, sales);
         }
         if (sale.status() != SaleStatus.DRAFT) {
             throw new ApiException(SaleStructs.Error.DRAFT_ONLY);
@@ -95,12 +98,12 @@ public final class SaleUpdateImpl implements ApiCall<SaleUpdate, SaleDetail> {
     }
 
     /** Cancels: a draft discarded; a paid sale refunded, by a manager alone. */
-    private SaleDetail cancel(Sale sale, SecurityContext user, SaleRepository sales) {
+    private SaleDetail cancel(Sale sale, SaleRepository sales) {
         if (sale.status() == SaleStatus.CANCELLED) {
             throw new ApiException(SaleStructs.Error.ALREADY_CANCELLED);
         }
         if (sale.status() == SaleStatus.PAID) {
-            if (!Profile.holds(user.roles(), SaleStructs.REFUNDERS)) {
+            if (!Profile.holds(this.user.roles(), SaleStructs.REFUNDERS)) {
                 throw new ApiException(SaleStructs.Error.CANCEL_MANAGER_ONLY);
             }
             for (var item : sale.items()) {

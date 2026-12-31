@@ -21,13 +21,13 @@ public final class CustomerUpdateImpl implements ApiCall<CustomerUpdate, Custome
     private final Repos repos;
 
     CustomerUpdateImpl(ApiContext context) {
+        context.requireRole(CustomerUpdate.ROLES);
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public CustomerRow run(CustomerUpdate action) {
-        this.context.requireRole(CustomerUpdate.ROLES);
         var customers = this.repos.customers();
         var projection = registration();
         var current = customers.fetchById(action.customerId(), projection);

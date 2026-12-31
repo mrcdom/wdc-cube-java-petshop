@@ -3,8 +3,9 @@ package br.com.wdc.petshop.api.impl.user;
 import static br.com.wdc.framework.domain.projection.ProjectionValues.PV;
 
 import br.com.wdc.framework.api.ApiException;
-import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiCall;
+import br.com.wdc.framework.api.server.ApiContext;
+import br.com.wdc.framework.domain.security.SecurityContext;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.user.UserQuery.UserRow;
 import br.com.wdc.petshop.api.user.UserStructs;
@@ -19,20 +20,23 @@ public final class UserUpdateImpl implements ApiCall<UserUpdate, UserRow> {
 
     private final ApiContext context;
 
+    /** Who calls: checked before the transaction opens. */
+    private final SecurityContext caller;
+
     private final Repos repos;
 
     UserUpdateImpl(ApiContext context) {
+        this.caller = context.requireUser();
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public UserRow run(UserUpdate action) {
-        var caller = this.context.requireUser();
         var stored = new AuxUserLookup(this.repos).find(action.userId());
         var self = stored.id()
-                .equals(caller.userId());
-        var manager = UserStructs.Profile.holds(caller.roles(), UserStructs.WRITERS);
+                .equals(this.caller.userId());
+        var manager = UserStructs.Profile.holds(this.caller.roles(), UserStructs.WRITERS);
         if (!self && !manager) {
             throw new ApiException(UserStructs.Error.NOT_YOURSELF);
         }

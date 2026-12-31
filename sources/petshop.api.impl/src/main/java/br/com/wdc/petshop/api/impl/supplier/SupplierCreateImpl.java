@@ -15,13 +15,13 @@ public final class SupplierCreateImpl implements ApiCall<SupplierCreate, Supplie
     private final Repos repos;
 
     SupplierCreateImpl(ApiContext context) {
+        context.requireRole(SupplierCreate.ROLES);
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public SupplierRow run(SupplierCreate action) {
-        this.context.requireRole(SupplierCreate.ROLES);
         var suppliers = this.repos.suppliers();
         var supplier = new AuxSupplierFieldsReader(this.repos).read(action.fields(), new Supplier());
         suppliers.insert(supplier);

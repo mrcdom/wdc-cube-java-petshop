@@ -3,8 +3,9 @@ package br.com.wdc.petshop.api.impl.user;
 import java.time.LocalDateTime;
 
 import br.com.wdc.framework.api.ApiException;
-import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiCall;
+import br.com.wdc.framework.api.server.ApiContext;
+import br.com.wdc.framework.domain.security.SecurityContext;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.user.UserDelete;
 import br.com.wdc.petshop.api.user.UserStructs;
@@ -17,19 +18,22 @@ public final class UserDeleteImpl implements ApiCall<UserDelete, Void> {
 
     private final ApiContext context;
 
+    /** Who calls: checked before the transaction opens. */
+    private final SecurityContext caller;
+
     private final Repos repos;
 
     UserDeleteImpl(ApiContext context) {
+        this.caller = context.requireRole(UserDelete.ROLES);
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public Void run(UserDelete action) {
-        var caller = this.context.requireRole(UserDelete.ROLES);
         var stored = new AuxUserLookup(this.repos).find(action.userId());
         if (stored.id()
-                .equals(caller.userId())) {
+                .equals(this.caller.userId())) {
             throw new ApiException(UserStructs.Error.DELETE_SELF);
         }
         var now = LocalDateTime.now(this.context.clock());

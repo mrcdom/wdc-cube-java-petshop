@@ -6,8 +6,9 @@ import java.util.ArrayList;
 import java.util.Map;
 
 import br.com.wdc.framework.api.ApiException;
-import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiCall;
+import br.com.wdc.framework.api.server.ApiContext;
+import br.com.wdc.framework.domain.security.SecurityContext;
 import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.visit.VisitEventCreate;
@@ -22,16 +23,19 @@ public final class VisitEventCreateImpl implements ApiCall<VisitEventCreate, Vis
 
     private final ApiContext context;
 
+    /** Who calls: checked before the transaction opens. */
+    private final SecurityContext user;
+
     private final Repos repos;
 
     VisitEventCreateImpl(ApiContext context) {
+        this.user = context.requireUser();
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public VisitRow run(VisitEventCreate action) {
-        var user = this.context.requireUser();
         var stored = new AuxVisitLookup(this.repos).find(action.visitId());
         var fields = action.event();
         var asked = fields == null ? null : fields.status();
@@ -50,7 +54,7 @@ public final class VisitEventCreateImpl implements ApiCall<VisitEventCreate, Vis
                 .withAt(LocalDateTime.now(this.context.clock())
                         .truncatedTo(ChronoUnit.MINUTES))
                 .withStatus(status)
-                .withUser(new User().withId(user.userId()))
+                .withUser(new User().withId(this.user.userId()))
                 .withNote(note));
         var projection = AuxVisitRows.recordProjection();
         this.repos.visits()

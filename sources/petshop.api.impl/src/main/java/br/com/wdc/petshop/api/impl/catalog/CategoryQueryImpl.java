@@ -21,13 +21,13 @@ public final class CategoryQueryImpl implements ApiCall<CategoryQuery, List<Cate
     private final Repos repos;
 
     CategoryQueryImpl(ApiContext context) {
+        context.requireUser();
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public List<CategoryRow> run(CategoryQuery action) {
-        this.context.requireUser();
         var categories = AuxCategoryTree.read(this.repos);
         var counts = categories.productCounts();
         return categories.all()

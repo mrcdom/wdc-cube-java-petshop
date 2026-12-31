@@ -32,13 +32,13 @@ public final class PurchaseOrderUpdateImpl implements ApiCall<PurchaseOrderUpdat
     private final Repos repos;
 
     PurchaseOrderUpdateImpl(ApiContext context) {
+        context.requireRole(PurchaseOrderUpdate.ROLES);
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public OrderRow run(PurchaseOrderUpdate action) {
-        this.context.requireRole(PurchaseOrderUpdate.ROLES);
         var supplierId = new AuxSupplierLookup(this.repos).require(action.supplierId());
         var current = currentOf(action.orderId(), supplierId);
         var changes = action.changes();

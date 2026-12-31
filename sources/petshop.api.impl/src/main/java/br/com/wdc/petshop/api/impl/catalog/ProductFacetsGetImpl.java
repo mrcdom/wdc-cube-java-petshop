@@ -32,13 +32,13 @@ public final class ProductFacetsGetImpl implements ApiCall<ProductFacetsGet, Pro
     private final Repos repos;
 
     ProductFacetsGetImpl(ApiContext context) {
+        context.requireUser();
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public ProductFacets run(ProductFacetsGet action) {
-        this.context.requireUser();
         var products = this.repos.withStockUnit(action.unitId())
                 .products();
         var categories = AuxCategoryTree.read(this.repos);

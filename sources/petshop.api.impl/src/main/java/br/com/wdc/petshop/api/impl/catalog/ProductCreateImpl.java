@@ -15,13 +15,13 @@ public final class ProductCreateImpl implements ApiCall<ProductCreate, ProductRo
     private final Repos repos;
 
     ProductCreateImpl(ApiContext context) {
+        context.requireRole(ProductCreate.ROLES);
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public ProductRow run(ProductCreate action) {
-        this.context.requireRole(ProductCreate.ROLES);
         var categories = AuxCategoryTree.read(this.repos);
         var fields = action.fields() == null ? new Fields(null, null, null, null, null, null, null, null)
                 : Fields.of(action.fields());

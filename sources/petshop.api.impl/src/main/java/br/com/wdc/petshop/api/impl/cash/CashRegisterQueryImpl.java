@@ -23,13 +23,13 @@ public final class CashRegisterQueryImpl implements ApiCall<CashRegisterQuery, L
     private final Repos repos;
 
     CashRegisterQueryImpl(ApiContext context) {
+        context.requireUser();
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public List<CashSummary> run(CashRegisterQuery action) {
-        this.context.requireUser();
         var units = UserUnits.of(this.context);
         var unitId = action.unitId() != null || units.isEmpty() ? action.unitId() : units.get(0);
         if (unitId == null || !units.contains(unitId)) {

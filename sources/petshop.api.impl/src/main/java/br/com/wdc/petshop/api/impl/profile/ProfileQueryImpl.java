@@ -24,19 +24,22 @@ public final class ProfileQueryImpl implements ApiCall<ProfileQuery, ProfileQuer
 
     private final ApiContext context;
 
+    /** The session's user, whatever the action says: the call is theirs. */
+    private final long userId;
+
     private final Repos repos;
 
     ProfileQueryImpl(ApiContext context) {
+        this.userId = context.requireUser()
+                .userId();
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public ProfileQuery.Profile run(ProfileQuery action) {
-        var userId = this.context.requireUser()
-                .userId();
         var user = this.repos.users()
-                .fetchById(userId, new User()
+                .fetchById(this.userId, new User()
                         .withId(PV.i64)
                         .withLogin(PV.str)
                         .withName(PV.str)

@@ -37,13 +37,13 @@ public final class FreeSlotQueryImpl implements ApiCall<FreeSlotQuery, List<Free
     private final Repos repos;
 
     FreeSlotQueryImpl(ApiContext context) {
+        context.requireUser();
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public List<FreeSlot> run(FreeSlotQuery action) {
-        this.context.requireUser();
         var unitId = UserUnits.chosen(action.unitId(), this.context, VisitStructs.Error.UNIT_NOT_YOURS);
         var date = AuxVisitFieldsReader.day(action.date(), "date", this.context.today());
         var services = new AuxVisitFieldsReader(this.repos).services(action.serviceIds());

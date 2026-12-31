@@ -14,13 +14,13 @@ public final class VisitGetImpl implements ApiCall<VisitGet, VisitRow> {
     private final Repos repos;
 
     VisitGetImpl(ApiContext context) {
+        context.requireUser();
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public VisitRow run(VisitGet action) {
-        this.context.requireUser();
         return new AuxVisitLookup(this.repos).row(action.visitId());
     }
 }

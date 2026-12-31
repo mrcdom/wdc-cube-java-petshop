@@ -22,13 +22,13 @@ public final class StockMovementQueryImpl implements ApiCall<StockMovementQuery,
     private final Repos repos;
 
     StockMovementQueryImpl(ApiContext context) {
+        context.requireUser();
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public List<MovementRow> run(StockMovementQuery action) {
-        this.context.requireUser();
         var unitId = UserUnits.chosen(action.unitId(), this.context, StockStructs.Error.UNIT_NOT_YOURS);
         var movements = this.repos.stockMovements();
         return movements.fetch(new StockMovementCriteria()

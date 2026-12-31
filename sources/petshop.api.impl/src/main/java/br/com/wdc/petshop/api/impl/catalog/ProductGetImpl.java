@@ -32,13 +32,13 @@ public final class ProductGetImpl implements ApiCall<ProductGet, ProductDetail> 
     private final Repos repos;
 
     ProductGetImpl(ApiContext context) {
+        context.requireUser();
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public ProductDetail run(ProductGet action) {
-        this.context.requireUser();
         var product = action.productId() == null ? null
                 : this.repos.products()
                         .fetchById(action.productId(), detailProjection());

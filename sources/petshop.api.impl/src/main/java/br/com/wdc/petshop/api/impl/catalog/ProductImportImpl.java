@@ -52,13 +52,13 @@ public final class ProductImportImpl implements ApiCall<ProductImport, ImportRes
     private final Repos repos;
 
     ProductImportImpl(ApiContext context) {
+        context.requireRole(ProductImport.ROLES);
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public ImportResult run(ProductImport action) {
-        this.context.requireRole(ProductImport.ROLES);
         var records = recordsOf(action);
         var header = records.get(0)
                 .cells()

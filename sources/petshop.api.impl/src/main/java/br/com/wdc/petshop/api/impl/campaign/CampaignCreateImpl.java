@@ -15,13 +15,13 @@ public final class CampaignCreateImpl implements ApiCall<CampaignCreate, Campaig
     private final Repos repos;
 
     CampaignCreateImpl(ApiContext context) {
+        context.requireRole(CampaignCreate.ROLES);
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public CampaignRow run(CampaignCreate action) {
-        this.context.requireRole(CampaignCreate.ROLES);
         var reader = new AuxCampaignFieldsReader(this.repos);
         var campaign = reader.read(action.fields(), new Campaign(), null);
         this.repos.campaigns()

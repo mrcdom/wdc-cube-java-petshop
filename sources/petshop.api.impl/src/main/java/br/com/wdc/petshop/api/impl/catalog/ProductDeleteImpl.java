@@ -18,13 +18,13 @@ public final class ProductDeleteImpl implements ApiCall<ProductDelete, Deleted> 
     private final Repos repos;
 
     ProductDeleteImpl(ApiContext context) {
+        context.requireRole(ProductDelete.ROLES);
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public Deleted run(ProductDelete action) {
-        this.context.requireRole(ProductDelete.ROLES);
         var products = this.repos.products();
         var product = new AuxProductLookup(this.repos).find(action.productId());
         if (this.repos.sales()

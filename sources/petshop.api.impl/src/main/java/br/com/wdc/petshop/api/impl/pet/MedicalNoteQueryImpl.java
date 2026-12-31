@@ -20,13 +20,13 @@ public final class MedicalNoteQueryImpl implements ApiCall<MedicalNoteQuery, Lis
     private final Repos repos;
 
     MedicalNoteQueryImpl(ApiContext context) {
+        context.requireUser();
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public List<MedicalNoteRow> run(MedicalNoteQuery action) {
-        this.context.requireUser();
         var petId = new AuxPetLookup(this.repos).require(action.petId());
         return this.repos.medicalNotes()
                 .fetch(new MedicalNoteCriteria()

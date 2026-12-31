@@ -11,12 +11,12 @@ public final class UnitGetImpl implements ApiCall<UnitGet, UnitDetail> {
     private final ApiContext context;
 
     UnitGetImpl(ApiContext context) {
+        context.requireUser();
         this.context = context;
     }
 
     @Override
     public UnitDetail run(UnitGet action) {
-        this.context.requireUser();
         return AuxUnitRows.detailOf(new AuxUnitLookup(this.context).find(action.unitId()));
     }
 }

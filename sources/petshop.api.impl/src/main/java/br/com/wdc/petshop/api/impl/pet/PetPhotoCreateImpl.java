@@ -23,13 +23,13 @@ public final class PetPhotoCreateImpl implements ApiCall<PetPhotoCreate, PetRow>
     private final Repos repos;
 
     PetPhotoCreateImpl(ApiContext context) {
+        context.requireRole(PetPhotoCreate.ROLES);
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public PetRow run(PetPhotoCreate action) {
-        this.context.requireRole(PetPhotoCreate.ROLES);
         var pets = this.repos.pets();
         var petId = new AuxPetLookup(this.repos).require(action.petId());
         var projection = new Pet()

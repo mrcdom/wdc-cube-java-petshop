@@ -7,9 +7,10 @@ import java.util.List;
 import java.util.Objects;
 
 import br.com.wdc.framework.api.ApiException;
-import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiCall;
+import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.domain.exception.InvalidRequestException;
+import br.com.wdc.framework.domain.security.SecurityContext;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.visit.VisitStructs;
 import br.com.wdc.petshop.api.visit.VisitStructs.VisitChanges;
@@ -34,16 +35,19 @@ public final class VisitUpdateImpl implements ApiCall<VisitUpdate, VisitRow> {
 
     private final ApiContext context;
 
+    /** Who calls: checked before the transaction opens. */
+    private final SecurityContext user;
+
     private final Repos repos;
 
     VisitUpdateImpl(ApiContext context) {
+        this.user = context.requireUser();
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public VisitRow run(VisitUpdate action) {
-        var user = this.context.requireUser();
         var changes = action.changes();
         if (changes == null) {
             throw new InvalidRequestException("changes: the start, the professional, the services or the notes");
@@ -68,7 +72,7 @@ public final class VisitUpdateImpl implements ApiCall<VisitUpdate, VisitRow> {
                         .withEnd(slot.end())
                         .withStatus(stored.status())
                         .withNotes(notes)
-                        .withEvents(eventsOf(stored, slot.start(), user.userId())), stored,
+                        .withEvents(eventsOf(stored, slot.start(), this.user.userId())), stored,
                         AuxVisitRows
                                 .recordProjection());
         return new AuxVisitLookup(this.repos).row(stored.id());

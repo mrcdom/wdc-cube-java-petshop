@@ -2,8 +2,9 @@ package br.com.wdc.petshop.api.impl.visit;
 
 import java.util.List;
 
-import br.com.wdc.framework.api.server.ApiContext;
 import br.com.wdc.framework.api.server.ApiCall;
+import br.com.wdc.framework.api.server.ApiContext;
+import br.com.wdc.framework.domain.security.SecurityContext;
 import br.com.wdc.petshop.api.impl.Codes;
 import br.com.wdc.petshop.api.impl.Repos;
 import br.com.wdc.petshop.api.impl.UserUnits;
@@ -21,20 +22,23 @@ public final class VisitQueryImpl implements ApiCall<VisitQuery, List<VisitRow>>
 
     private final ApiContext context;
 
+    /** Who calls: checked before the transaction opens. */
+    private final SecurityContext user;
+
     private final Repos repos;
 
     VisitQueryImpl(ApiContext context) {
+        this.user = context.requireUser();
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public List<VisitRow> run(VisitQuery action) {
-        var user = this.context.requireUser();
         var unitId = UserUnits.chosen(action.unitId(), this.context, VisitStructs.Error.UNIT_NOT_YOURS);
         var range = AuxVisitFieldsReader.range(action.from(), action.to(), VisitStructs.MAX_VISIT_DAYS, this.context);
-        var professionalId = user.roles()
-                .contains("GROOMER") ? user.userId() : action.professionalId();
+        var professionalId = this.user.roles()
+                .contains("GROOMER") ? this.user.userId() : action.professionalId();
         var criteria = new VisitCriteria()
                 .withUnitId(unitId)
                 .withStart(start -> start.ge(range[0].atStartOfDay()))

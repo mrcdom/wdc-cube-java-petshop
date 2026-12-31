@@ -14,13 +14,13 @@ public final class SupplierGetImpl implements ApiCall<SupplierGet, SupplierRow> 
     private final Repos repos;
 
     SupplierGetImpl(ApiContext context) {
+        context.requireUser();
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public SupplierRow run(SupplierGet action) {
-        this.context.requireUser();
         return new AuxSupplierLookup(this.repos).row(action.supplierId());
     }
 }

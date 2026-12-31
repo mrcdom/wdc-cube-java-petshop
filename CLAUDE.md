@@ -55,8 +55,10 @@ only what is the pet shop's own.
   is in package-private support classes prefixed `Aux`, one role each; what every subject needs is in `api.impl`
   itself (`Blocks`, `UserUnits`). Every one is made for each call (framework ADRs 0137, 0139): an
   `ApiCall`, registered by its factory (`register(Xxx.CONTRACT, XxxImpl::new)`), its `context` and `repos` final
-  fields set in its constructor, which reads nothing (the call's transaction is not open yet), and its steps instance
-  methods that read them, with no parameter to hand them on. One that needs nothing of the context is made by
+  fields set in its constructor, which reads nothing from the database (the call's transaction is not open yet) and
+  decides who may first (framework ADR 0158): `context.requireRole(Xxx.ROLES)` or `context.requireUser()` on its first
+  line, the caller kept in a final field when `run` reads it (`user`, `caller`), so a refusal opens no transaction;
+  its steps instance methods that read them, with no parameter to hand them on. One that needs nothing of the context is made by
   `_ -> new XxxImpl()` (`PasswordRecoverImpl`). Its `run` reads as the action's steps (check, read, decide, write, answer): a part with
   a purpose of its own is a method named for what it gives (`todaysVisits`, `paidSales`, `draftOf`, `customerOf`), its
   comment become its Javadoc; what `run` reads from the database (a report's scope) goes to them as a parameter, never

@@ -23,13 +23,13 @@ public final class UserQueryImpl implements ApiCall<UserQuery, List<UserRow>> {
     private final Repos repos;
 
     UserQueryImpl(ApiContext context) {
+        context.requireUser();
         this.context = context;
         this.repos = Repos.of(context);
     }
 
     @Override
     public List<UserRow> run(UserQuery action) {
-        this.context.requireUser();
         var collator = Collation.of(this.context.language());
         return this.repos.users()
                 .fetch(new UserCriteria().withProjection(AuxUserRows.projection()), 0, MOST)
