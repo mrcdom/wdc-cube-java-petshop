@@ -12,16 +12,21 @@ import org.junit.Test;
 import br.com.wdc.framework.api.ActionRunner;
 import br.com.wdc.framework.api.Api;
 import br.com.wdc.framework.api.ApiException;
+import br.com.wdc.framework.api.server.ImplementationChecks;
+import br.com.wdc.framework.jooq.TransactionAwareConnectionProvider;
 import br.com.wdc.framework.persistence.transaction.TransactionServiceImpl;
 import br.com.wdc.petshop.api.campaign.CampaignCreate;
 import br.com.wdc.petshop.api.campaign.CampaignDelete;
 import br.com.wdc.petshop.api.campaign.CampaignStructs.CampaignFields;
+import br.com.wdc.petshop.api.impl.PetshopApiImpls;
 import br.com.wdc.petshop.domain.PetshopTransactions;
+import br.com.wdc.petshop.persistence.PetshopDSLContext;
 import br.com.wdc.petshop.presentation.presenter.account.signin.SignInScope;
 
 /**
- * Who may is decided in the implementation's constructor (framework ADRs 0158, 0163): a write refused for its role, or
- * for want of a user, begins no transaction; the same write by who may begins one, which shows the count counts.
+ * Who may is decided in the implementation's constructor (framework ADRs 0158, 0163, 0164): a write refused for its
+ * role, or for want of a user, begins no transaction; the same write by who may begins one, which shows the count
+ * counts; and no implementation of the registry, made with no user or with a user of no role, touches the database.
  */
 public class NoTransactionForARefusalTest {
 
@@ -66,6 +71,16 @@ public class NoTransactionForARefusalTest {
 
     private static CampaignCreate aCampaign() {
         return new CampaignCreate().withFields(new CampaignFields("Sem transação", "", null, null, null));
+    }
+
+    @Test
+    public void noImplementation_touchesTheDatabase_whenItIsMade() {
+        var transactions = (TransactionServiceImpl) PetshopTransactions.BEAN.get();
+        var connections = (TransactionAwareConnectionProvider) PetshopDSLContext.BEAN.get()
+                .configuration()
+                .connectionProvider();
+        ImplementationChecks.assertMadeWithoutTheDatabase(PetshopApiImpls.REGISTRY.get(),
+                () -> transactions.transactionsBegun() + connections.connectionsAcquired());
     }
 
     @Test
