@@ -220,7 +220,7 @@ public class AddressFormPresenter
 
     /** The checks of the CEP (at once), the street with a CEP and the number with a street (once submitted). */
     private FormChecks<Message> checksOf(AddressFormScope s) {
-        return new FormChecks<Message>(s).atOnce(s.cep, _ -> this.cepUnknown ? Messages.componentsAddressCepNotFound()
+        return this.<Message>formChecks().atOnce(s.cep, _ -> this.cepUnknown ? Messages.componentsAddressCepNotFound()
                 : null)
                 .atOnce(s.cep,
                         cep -> !cep.isEmpty() && !BrDocuments.validCep(cep) ? Messages.componentsAddressCepDigits()

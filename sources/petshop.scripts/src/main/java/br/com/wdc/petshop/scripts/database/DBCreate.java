@@ -79,7 +79,7 @@ public final class DBCreate {
         var dsl = DSL.using(this.connection, SQLDialect.POSTGRES);
         MigrationLog.DEFAULT.create(dsl);
         var migrations = migrations(dsl);
-        new MigrationRunner(this.connection, dsl).run(migrations);
+        new MigrationRunner(this.connection).run(migrations);
         LOG.info("The schema is up to date: {} migrations", migrations.size());
         if (this.seed && dsl.fetchCount(DSL.table(DSL.name("en_user"))) == 0) {
             // an empty database gets the demonstration's data, in one transaction

@@ -161,8 +161,8 @@ public class ServiceNewPresenter extends AbstractCubePresenter<PetshopApplicatio
     }
 
     /** The fields' checks: the duration at once, the name once a save was tried. */
-    private static FormChecks<Message> checksOf(ServiceNewScope s) {
-        return new FormChecks<Message>(s).onSubmit(s.name, name -> name.isBlank() ? Messages.servicesFormNameRequired()
+    private FormChecks<Message> checksOf(ServiceNewScope s) {
+        return this.<Message>formChecks().onSubmit(s.name, name -> name.isBlank() ? Messages.servicesFormNameRequired()
                 : null)
                 .atOnce(s.minutes, typed -> {
                     var minutes = minutesOf(typed);

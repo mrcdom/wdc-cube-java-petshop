@@ -245,7 +245,7 @@ public class CampaignsRepositoryTest {
         assertTrue(all.stream()
                 .allMatch(campaign -> campaign.banner() != null && campaign.banner()
                         .id() != null));
-        var newest = repo.fetch(withBanner.withOrderBy(CampaignCriteria.OrderBy.NEWEST_FIRST), 1);
+        var newest = repo.fetch(withBanner.withOrderBy(CampaignCriteria.OrderBy.NEWEST_FIRST), 0, 1);
         assertEquals("the one of the largest key", all.stream()
                 .mapToLong(Campaign::id)
                 .max()

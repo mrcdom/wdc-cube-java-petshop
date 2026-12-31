@@ -218,8 +218,8 @@ public class CustomerFormPresenter
     }
 
     /** The checks of each field: the name's, the CPF's, the phones', the e-mail's (the server checks them again). */
-    private static FormChecks<Message> checksOf(CustomerFormScope s) {
-        return new FormChecks<Message>(s).onSubmit(s.name, name -> name.isBlank() ? Messages.customersFormNameRequired()
+    private FormChecks<Message> checksOf(CustomerFormScope s) {
+        return this.<Message>formChecks().onSubmit(s.name, name -> name.isBlank() ? Messages.customersFormNameRequired()
                 : null)
                 .atOnce(s.name, CustomerFormPresenter::nameError)
                 .onSubmit(s.cpf, cpf -> cpf.isEmpty() ? Messages.customersFormCpfRequired() : null)

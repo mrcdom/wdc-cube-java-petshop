@@ -3,6 +3,7 @@ package br.com.wdc.petshop.tests;
 import org.junit.Test;
 
 import br.com.wdc.framework.codegen.GenerateDesignTokens;
+import br.com.wdc.framework.codegen.GenerateJooqSchema;
 import br.com.wdc.framework.codegen.GenerateMessages;
 import br.com.wdc.framework.codegen.GenerateOpenApi;
 import br.com.wdc.framework.codegen.GenerateViewContract;
@@ -36,6 +37,18 @@ public class GeneratedFilesTest {
     public void theApiDocumentIsFresh() {
         GenerateOpenApi.render(PetshopCodegen.openApi())
                 .assertFresh();
+    }
+
+    /**
+     * The jOOQ classes: generated again from the schema {@code DBCreate} makes in an empty database of the run's
+     * PostgreSQL, and compared with the committed ones (framework ADR 0157).
+     */
+    @Test
+    public void theJooqClassesAreFresh() throws Exception {
+        try (var database = TestDatabase.empty()) {
+            GenerateJooqSchema.assertFresh(PetshopCodegen.jooqSchema(database.url(), database.user,
+                    database.password));
+        }
     }
 
     /** The design tokens, the dark theme and the compact density included. */

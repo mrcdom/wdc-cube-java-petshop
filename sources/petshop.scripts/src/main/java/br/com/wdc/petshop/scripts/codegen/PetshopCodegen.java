@@ -142,8 +142,13 @@ public final class PetshopCodegen {
      * tables are the framework's, reached by name: they get none.
      */
     public static GenerateJooqSchema.Config jooqSchema(ScratchDatabase scratch) {
+        return jooqSchema(scratch.url(), scratch.user(), scratch.password());
+    }
+
+    /** {@link #jooqSchema(ScratchDatabase)}, in the empty database at {@code url}: a test's, to check them fresh. */
+    public static GenerateJooqSchema.Config jooqSchema(String url, String user, String password) {
         return new GenerateJooqSchema.Config(sources())
-                .withJdbc(scratch.url(), scratch.user(), scratch.password())
+                .withJdbc(url, user, password)
                 .withInputSchema("public")
                 .withExcludes("en_migration_log|sq_migration_log|en_user_session|en_auth_nonce|en_login_failure"
                         + "|en_persistent_login|sq_.*session.*|sq_auth.*|sq_login.*|sq_persistent.*")

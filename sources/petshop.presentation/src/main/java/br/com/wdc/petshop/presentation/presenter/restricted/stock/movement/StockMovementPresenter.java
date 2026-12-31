@@ -270,7 +270,7 @@ public class StockMovementPresenter extends AbstractCubePresenter<PetshopApplica
     }
 
     private FormChecks<Message> checksOf(StockMovementScope s) {
-        return new FormChecks<Message>(s).atOnce(s.quantity, typed -> typed.isBlank() ? null : quantityError())
+        return this.<Message>formChecks().atOnce(s.quantity, typed -> typed.isBlank() ? null : quantityError())
                 .onSubmit(s.quantity, _ -> quantityError());
     }
 

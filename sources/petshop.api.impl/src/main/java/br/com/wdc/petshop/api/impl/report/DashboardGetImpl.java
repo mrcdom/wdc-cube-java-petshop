@@ -322,7 +322,7 @@ public final class DashboardGetImpl implements ApiCall<DashboardGet, Dashboard> 
                         .withTitle(PV.str)
                         .withBanner(new FileRecord().withId(PV.i64)));
         var campaigns = this.repos.campaigns()
-                .fetch(onAir, BANNERS);
+                .fetch(onAir, 0, BANNERS);
         var files = AuxCampaignBanners.filesOf(this.repos, campaigns);
         return campaigns.stream()
                 .map(campaign -> new Banner(campaign.id(), campaign.title(), files.get(campaign.banner()

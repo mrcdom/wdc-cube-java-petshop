@@ -393,8 +393,8 @@ public class SupplierDetailPresenter extends AbstractCubePresenter<PetshopApplic
     }
 
     /** The checks of the name (once submitted), the CNPJ and the lead time (at once when whole, all once submitted). */
-    private static FormChecks<Message> checksOf(SupplierDetailScope s) {
-        return new FormChecks<Message>(s)
+    private FormChecks<Message> checksOf(SupplierDetailScope s) {
+        return this.<Message>formChecks()
                 .onSubmit(s.name, name -> name.isBlank() ? Messages.suppliersDetailNameRequired()
                         : null)
                 .atOnce(s.cnpj, cnpj -> cnpj.length() == BrDocuments.CNPJ_LENGTH ? cnpjError(cnpj) : null)

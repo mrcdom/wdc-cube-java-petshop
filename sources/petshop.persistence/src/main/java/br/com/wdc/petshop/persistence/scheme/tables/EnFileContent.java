@@ -5,6 +5,7 @@
 package br.com.wdc.petshop.persistence.scheme.tables;
 
 
+import br.com.wdc.framework.jooq.Binary.BytesBinding;
 import br.com.wdc.petshop.persistence.scheme.Public;
 
 import java.util.Collection;
@@ -46,7 +47,7 @@ public class EnFileContent extends TableImpl<Record> {
 
     public final TableField<Record, String> TYPE = createField(DSL.name("type"), SQLDataType.VARCHAR(100).nullable(false), this, "");
 
-    public final TableField<Record, byte[]> DATA = createField(DSL.name("data"), SQLDataType.BLOB.nullable(false), this, "");
+    public final TableField<Record, byte[]> DATA = createField(DSL.name("data"), SQLDataType.BLOB.nullable(false), this, "", new BytesBinding());
 
     private EnFileContent(Name alias, Table<Record> aliased) {
         this(alias, aliased, (Field<?>[]) null, null);

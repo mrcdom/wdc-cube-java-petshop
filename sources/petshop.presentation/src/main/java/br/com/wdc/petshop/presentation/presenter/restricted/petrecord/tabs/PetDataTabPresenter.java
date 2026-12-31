@@ -278,7 +278,7 @@ public class PetDataTabPresenter extends ChildPresenter<PetshopApplication, PetR
 
     /** The name's check (once submitted) and the birth's (at once: not in the future); the other fields tracked. */
     private FormChecks<Message> checksOf(PetDataTabScope s) {
-        return new FormChecks<Message>(s).onSubmit(s.name, name -> name.isBlank() ? Messages.petsDataNameRequired()
+        return this.<Message>formChecks().onSubmit(s.name, name -> name.isBlank() ? Messages.petsDataNameRequired()
                 : null)
                 .atOnce(s.birth,
                         birth -> birth != null && birth.isAfter(this.app.today()) ? Messages.petsDataBirthFuture()

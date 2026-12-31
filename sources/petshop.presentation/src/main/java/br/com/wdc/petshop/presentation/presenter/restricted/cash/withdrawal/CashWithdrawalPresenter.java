@@ -154,7 +154,7 @@ public class CashWithdrawalPresenter extends AbstractCubePresenter<PetshopApplic
 
     /** The amount's check, at once: a withdrawal no larger than the drawer. */
     private FormChecks<Message> checksOf(CashWithdrawalScope s) {
-        return new FormChecks<Message>(s).atOnce(s.amount, typed -> {
+        return this.<Message>formChecks().atOnce(s.amount, typed -> {
             var amount = TypedNumbers.cents(typed, this.app.language());
             var drawer = s.drawer.get();
             return s.kind.get() == CashMovementKind.WITHDRAWAL && amount != null && drawer != null && amount > drawer

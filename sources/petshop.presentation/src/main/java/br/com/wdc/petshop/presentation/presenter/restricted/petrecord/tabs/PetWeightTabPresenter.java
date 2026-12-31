@@ -130,7 +130,7 @@ public class PetWeightTabPresenter extends ChildPresenter<PetshopApplication, Pe
 
     /** The kilos' check (at once a wrong number, once submitted a missing one) and the day's (once submitted). */
     private FormChecks<Message> checksOf(PetWeightTabScope s) {
-        return new FormChecks<Message>(s).onSubmit(s.newKg, kg -> kg.isBlank() ? Messages.petsWeightKgRequired() : null)
+        return this.<Message>formChecks().onSubmit(s.newKg, kg -> kg.isBlank() ? Messages.petsWeightKgRequired() : null)
                 .atOnce(s.newKg, kg -> !kg.isBlank() && gramsOf(kg.strip()) == null ? Messages.petsWeightKgInvalid()
                         : null)
                 .onSubmit(s.newDate, date -> date == null ? Messages.petsWeightDateRequired() : null);

@@ -373,7 +373,7 @@ public class ProductDetailPresenter extends AbstractCubePresenter<PetshopApplica
      * The fields' checks: the EAN at once, a price or cost typed wrong at once, what is missing once a save was tried.
      */
     private FormChecks<Message> checksOf(ProductDetailScope s) {
-        return new FormChecks<Message>(s)
+        return this.<Message>formChecks()
                 .onSubmit(s.name, name -> name.isBlank() ? Messages.productsDetailNameRequired()
                         : null)
                 .atOnce(s.ean, ean -> !ean.isBlank() && !BrDocuments.validEan13(ean.strip()) ? Messages
