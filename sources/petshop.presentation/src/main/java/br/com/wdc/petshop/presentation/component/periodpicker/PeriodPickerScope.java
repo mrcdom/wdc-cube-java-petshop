@@ -17,13 +17,13 @@ public class PeriodPickerScope extends Scope {
     public static final String CLASS_ID = "c4e19a7b3d52";
 
     /** The period shown; {@code null} before the owner shows one. */
-    public final Prop<Period> period = prop();
+    public final Prop<Period> period = prop("period");
 
     /** The title above the box; {@code null}: none. */
-    public final Prop<Message> caption = prop();
+    public final Prop<Message> caption = prop("caption");
 
     /** The periods the owner accepts, in the picker's order. */
-    public final Prop<List<Period>> options = prop(List.of(Period.values()));
+    public final Prop<List<Period>> options = prop("options", List.of(Period.values()));
 
     /** The user picked a period. */
     public final EventOf<Period> onPick = eventOf(1, FormParam.asEnum("p.period", Period.class));

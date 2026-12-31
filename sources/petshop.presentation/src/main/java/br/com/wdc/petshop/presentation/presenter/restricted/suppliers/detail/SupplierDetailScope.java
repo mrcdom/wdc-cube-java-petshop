@@ -24,10 +24,10 @@ public class SupplierDetailScope extends Scope {
     public static final String CLASS_ID = "4bc3644a7972";
 
     /** The supplier; {@code null}: a new one. */
-    public final Prop<Long> supplier = prop();
+    public final Prop<Long> supplier = prop("supplier");
 
     /** The name the record is under: the one saved. */
-    public final Prop<String> title = prop("");
+    public final Prop<String> title = prop("title", "");
 
     public final MarkedField<String, Message> name = markedLiveField(1, FormParam.asString("name"), "");
 
@@ -37,37 +37,37 @@ public class SupplierDetailScope extends Scope {
     /** The lead time, in days, as typed. */
     public final MarkedField<String, Message> leadDays = markedLiveField(3, FormParam.asString("leadDays"), "");
 
-    public final Prop<List<ContactLine>> contacts = prop(List.of());
+    public final Prop<List<ContactLine>> contacts = prop("contacts", List.of());
 
     /** How many products it supplies. */
-    public final Prop<Integer> productCount = prop(0);
+    public final Prop<Integer> productCount = prop("productCount", 0);
 
     /** Its purchase orders, the most recent first. */
-    public final Prop<List<OrderLine>> orders = prop(List.of());
+    public final Prop<List<OrderLine>> orders = prop("orders", List.of());
 
-    public final Prop<Boolean> ordersLoading = prop(false);
+    public final Prop<Boolean> ordersLoading = prop("ordersLoading", false);
 
-    public final Prop<Boolean> loading = prop(false);
+    public final Prop<Boolean> loading = prop("loading", false);
 
-    public final Prop<Boolean> saving = prop(false);
+    public final Prop<Boolean> saving = prop("saving", false);
 
     /** Changed since it was shown or saved. */
-    public final Prop<Boolean> dirty = prop(false);
+    public final Prop<Boolean> dirty = prop("dirty", false);
 
     /** May be saved: changed, or new. */
-    public final Prop<Boolean> canSave = prop(false);
+    public final Prop<Boolean> canSave = prop("canSave", false);
 
     /** May be deleted: no products, no orders. */
-    public final Prop<Boolean> canDelete = prop(false);
+    public final Prop<Boolean> canDelete = prop("canDelete", false);
 
     /** What is wrong with the contacts (a field's mark goes beside it); {@code null}: nothing. */
-    public final Prop<Message> contactsError = prop();
+    public final Prop<Message> contactsError = prop("contactsError");
 
     /** The result of the last save or deletion, or why it was refused; kept by a failed navigation. */
-    public final Prop<Message> notice = keptProp(null);
+    public final Prop<Message> notice = keptProp("notice", null);
 
     /** Why the supplier did not come; the view offers to try again. */
-    public final ErrorProp<Message> error = errorProp();
+    public final ErrorProp<Message> error = errorProp("error");
 
     /**
      * A contact's field left: the contact's key, the field ({@code name}, {@code phone} or {@code email}), the text.

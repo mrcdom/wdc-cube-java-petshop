@@ -17,7 +17,7 @@ jars and its clone), see [development.md](development.md).
 ```bash
 docker compose up -d db                                  # PostgreSQL on 127.0.0.1:5433
 cd sources && mvn clean install                          # build and tests (on a PostgreSQL of their own)
-cd petshop.web && pnpm install && pnpm build && cd ../..  # the web client, into work/frontend/remote.web
+cd petshop.web && pnpm install && pnpm build && cd ../..  # the web client, into work/deployment/remote.web
 ./work/bin/start-server.sh                               # http://localhost:8080 (or ./work/bin/start-server.sh 8093)
 ```
 

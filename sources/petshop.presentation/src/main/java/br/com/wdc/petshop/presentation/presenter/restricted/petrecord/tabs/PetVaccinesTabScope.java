@@ -22,26 +22,26 @@ public class PetVaccinesTabScope extends Scope {
     public static final String CLASS_ID = "c9f2a6d14e85";
 
     /** The card, the most recent application first. */
-    public final Prop<List<VaccineLine>> rows = prop(List.of());
+    public final Prop<List<VaccineLine>> rows = prop("rows", List.of());
 
-    public final Prop<Boolean> loading = prop(false);
+    public final Prop<Boolean> loading = prop("loading", false);
 
     /** Shown, with no way to change it. */
-    public final Prop<Boolean> readOnly = prop(false);
+    public final Prop<Boolean> readOnly = prop("readOnly", false);
 
     /** Changed since it was loaded or saved. */
-    public final Prop<Boolean> dirty = prop(false);
+    public final Prop<Boolean> dirty = prop("dirty", false);
 
-    public final Prop<Boolean> saving = prop(false);
+    public final Prop<Boolean> saving = prop("saving", false);
 
     /** Why the card did not come. */
-    public final ErrorProp<Message> error = errorProp();
+    public final ErrorProp<Message> error = errorProp("error");
 
     /** Why the last save was refused. */
-    public final ErrorProp<Message> saveError = errorProp();
+    public final ErrorProp<Message> saveError = errorProp("saveError");
 
     /** The row being edited: its key, {@code new} for one being added; {@code null} when none. */
-    public final Prop<String> editing = prop();
+    public final Prop<String> editing = prop("editing");
 
     public final FieldProp<String> editName = field(FormParam.asString("editName"), "");
 
@@ -54,7 +54,7 @@ public class PetVaccinesTabScope extends Scope {
     public final FieldProp<LocalDate> editNext = field(FormParam.asDate("editNext"), null);
 
     /** What is wrong with the row being edited. */
-    public final Prop<Message> editError = prop();
+    public final Prop<Message> editError = prop("editError");
 
     /** Starts a new row. */
     public final Event onAdd = event(1);

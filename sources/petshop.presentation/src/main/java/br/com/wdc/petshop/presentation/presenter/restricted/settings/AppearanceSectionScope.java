@@ -19,32 +19,32 @@ public class AppearanceSectionScope extends Scope {
 
     public static final String CLASS_ID = "7ce0e8207078";
 
-    public final Prop<Boolean> loading = prop(false);
+    public final Prop<Boolean> loading = prop("loading", false);
 
-    public final Prop<Boolean> ready = prop(true);
+    public final Prop<Boolean> ready = prop("ready", true);
 
-    public final ErrorProp<Message> error = errorProp();
+    public final ErrorProp<Message> error = errorProp("error");
 
     public final Event onRetry = event(1);
 
     /** How the last change went. */
-    public final Prop<Message> message = keptProp(null);
+    public final Prop<Message> message = keptProp("message", null);
 
-    public final Prop<Boolean> messageIsError = keptProp(false);
+    public final Prop<Boolean> messageIsError = keptProp("messageIsError", false);
 
-    public final Prop<Boolean> saving = prop(false);
+    public final Prop<Boolean> saving = prop("saving", false);
 
-    public final Prop<Theme> theme = prop(Theme.LIGHT);
+    public final Prop<Theme> theme = prop("theme", Theme.LIGHT);
 
-    public final Prop<Density> density = prop(Density.COMFORTABLE);
+    public final Prop<Density> density = prop("density", Density.COMFORTABLE);
 
     /** In pixels; 0: the theme's. */
-    public final Prop<Integer> fontSize = prop(0);
+    public final Prop<Integer> fontSize = prop("fontSize", 0);
 
-    public final Prop<FontFamily> fontFamily = prop(FontFamily.THEME);
+    public final Prop<FontFamily> fontFamily = prop("fontFamily", FontFamily.THEME);
 
     /** pt-BR, en-US or it-IT: the one chosen, else the page's. */
-    public final Prop<String> language = prop("en-US");
+    public final Prop<String> language = prop("language", "en-US");
 
     public final EventOf<Theme> onTheme = eventOf(2, FormParam.asEnum("p.value", Theme.class));
 

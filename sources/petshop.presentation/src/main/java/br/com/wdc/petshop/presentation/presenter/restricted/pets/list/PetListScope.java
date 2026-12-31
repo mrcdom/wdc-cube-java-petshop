@@ -23,39 +23,39 @@ public class PetListScope extends Scope {
     public static final String CLASS_ID = "8b1e5f3a2c96";
 
     /** The search applied; empty for none. */
-    public final Prop<String> search = prop("");
+    public final Prop<String> search = prop("search", "");
 
     /** The species filter; {@code null} for every one. */
-    public final Prop<String> species = prop();
+    public final Prop<String> species = prop("species");
 
     /** The size filter (S, M, L, XL); {@code null} for every one. */
-    public final Prop<AnimalSize> size = prop();
+    public final Prop<AnimalSize> size = prop("size");
 
     /** The page, from 1. */
-    public final Prop<Integer> page = prop(1);
+    public final Prop<Integer> page = prop("page", 1);
 
-    public final Prop<Integer> pageSize = prop(PetListPresenter.PAGE_SIZE);
+    public final Prop<Integer> pageSize = prop("pageSize", PetListPresenter.PAGE_SIZE);
 
     /** How it shows them. */
-    public final Prop<PetLayout> view = prop(PetLayout.CARDS);
+    public final Prop<PetLayout> view = prop("view", PetLayout.CARDS);
 
-    public final Prop<List<PetCard>> pets = prop(List.of());
+    public final Prop<List<PetCard>> pets = prop("pets", List.of());
 
     /** The pets the filters select. */
-    public final Prop<Integer> total = prop(0);
+    public final Prop<Integer> total = prop("total", 0);
 
-    public final Prop<Boolean> loading = prop(false);
+    public final Prop<Boolean> loading = prop("loading", false);
 
-    public final ErrorProp<Message> error = errorProp();
+    public final ErrorProp<Message> error = errorProp("error");
 
     /** The profile registers pets. */
-    public final Prop<Boolean> canCreate = prop(false);
+    public final Prop<Boolean> canCreate = prop("canCreate", false);
 
     /** Each species' pets under the other filters, by name; empty while unknown. */
-    public final Prop<List<FacetCount>> speciesCounts = prop(List.of());
+    public final Prop<List<FacetCount>> speciesCounts = prop("speciesCounts", List.of());
 
     /** Each size's pets under the other filters, from the smallest; empty while unknown. */
-    public final Prop<List<FacetCount>> sizeCounts = prop(List.of());
+    public final Prop<List<FacetCount>> sizeCounts = prop("sizeCounts", List.of());
 
     /** Searches for what the user typed (the view waits for the typing to stop, or Enter). */
     public final EventOf<String> onSearch = eventOf(1, FormParam.asString("p.text"));

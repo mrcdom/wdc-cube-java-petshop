@@ -14,19 +14,19 @@ public class PetSummaryTabScope extends Scope {
     public static final String CLASS_ID = "61d8a4c3f2b7";
 
     /** The pet; {@code null} until it comes. */
-    public final Prop<Facts> pet = prop();
+    public final Prop<Facts> pet = prop("pet");
 
     /** How the vaccines stand. */
-    public final Prop<VaccineSummary> vaccines = prop(VaccineSummary.LOADING);
+    public final Prop<VaccineSummary> vaccines = prop("vaccines", VaccineSummary.LOADING);
 
     /** The next dose's vaccine, when {@link #vaccines} is {@code NEXT}. */
-    public final Prop<String> nextVaccine = prop();
+    public final Prop<String> nextVaccine = prop("nextVaccine");
 
     /** The next dose's day, {@code YYYY-MM-DD}. */
-    public final Prop<String> nextDate = prop();
+    public final Prop<String> nextDate = prop("nextDate");
 
     /** The next dose is past. */
-    public final Prop<Boolean> overdue = prop(false);
+    public final Prop<Boolean> overdue = prop("overdue", false);
 
     /** How a pet's vaccines stand, as the summary says it. */
     public enum VaccineSummary {

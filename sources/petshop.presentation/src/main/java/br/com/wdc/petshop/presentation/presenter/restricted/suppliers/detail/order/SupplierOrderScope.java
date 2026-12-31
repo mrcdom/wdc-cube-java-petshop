@@ -23,50 +23,50 @@ public class SupplierOrderScope extends Scope {
     public static final String CLASS_ID = "5ea8b858cd30";
 
     /** The order; {@code null}: a new one, not saved yet. */
-    public final Prop<Long> order = prop();
+    public final Prop<Long> order = prop("order");
 
-    public final Prop<String> supplierName = prop("");
+    public final Prop<String> supplierName = prop("supplierName", "");
 
     /** DRAFT, SENT or RECEIVED. */
-    public final Prop<PurchaseOrderStatus> status = prop(PurchaseOrderStatus.DRAFT);
+    public final Prop<PurchaseOrderStatus> status = prop("status", PurchaseOrderStatus.DRAFT);
 
     /** When it was made, {@code YYYY-MM-DDTHH:MM}; empty for a new one. */
-    public final Prop<String> createdAt = prop("");
+    public final Prop<String> createdAt = prop("createdAt", "");
 
     /** The unit it is for: the one being worked in. */
-    public final Prop<String> unitName = prop("");
+    public final Prop<String> unitName = prop("unitName", "");
 
-    public final Prop<List<ItemLine>> items = prop(List.of());
+    public final Prop<List<ItemLine>> items = prop("items", List.of());
 
     /** The quantity of the item to add, as typed. */
     public final FieldProp<String> quantity = liveField(1, FormParam.asString("quantity"), "1");
 
     /** The product chosen to add; {@code null}: none. */
-    public final Prop<Long> pickedId = prop();
+    public final Prop<Long> pickedId = prop("pickedId");
 
     /** The product picker (a component). */
-    public final Prop<Scope> picker = prop();
+    public final Prop<Scope> picker = prop("picker");
 
-    public final Prop<Boolean> loading = prop(false);
+    public final Prop<Boolean> loading = prop("loading", false);
 
-    public final Prop<Boolean> saving = prop(false);
+    public final Prop<Boolean> saving = prop("saving", false);
 
     /** Changed since it was shown or saved. */
-    public final Prop<Boolean> dirty = prop(false);
+    public final Prop<Boolean> dirty = prop("dirty", false);
 
     /** Its items change: a draft's, while nothing is on its way. */
-    public final Prop<Boolean> editable = prop(true);
+    public final Prop<Boolean> editable = prop("editable", true);
 
-    public final Prop<Boolean> canAdd = prop(false);
+    public final Prop<Boolean> canAdd = prop("canAdd", false);
 
-    public final Prop<Boolean> canSave = prop(false);
+    public final Prop<Boolean> canSave = prop("canSave", false);
 
-    public final Prop<Boolean> canSend = prop(false);
+    public final Prop<Boolean> canSend = prop("canSend", false);
 
-    public final Prop<Boolean> canReceive = prop(false);
+    public final Prop<Boolean> canReceive = prop("canReceive", false);
 
     /** The result of the last step, or why it was refused; kept by a failed navigation. */
-    public final Prop<Message> notice = keptProp(null);
+    public final Prop<Message> notice = keptProp("notice", null);
 
     /** Adds the product chosen, in the quantity typed (to its item, when the order has it). */
     public final Event onAddItem = event(2);

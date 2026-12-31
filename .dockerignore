@@ -2,5 +2,5 @@
 *
 !deploy/docker/config/
 !work/config/logback.xml
-!work/frontend/
+!work/deployment/
 !sources/petshop.backend/target/petshop.backend-1.0.0-server.jar

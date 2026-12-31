@@ -15,18 +15,18 @@ public class SettingsScope extends Scope {
     public static final String CLASS_ID = "49eb2f899ee3";
 
     /** The section on show (from the address). */
-    public final Prop<SettingsSection> section = prop(SettingsSection.UNIT);
+    public final Prop<SettingsSection> section = prop("section", SettingsSection.UNIT);
 
-    public final Prop<Scope> unit = prop();
+    public final Prop<Scope> unit = prop("unit");
 
-    public final Prop<Scope> hours = prop();
+    public final Prop<Scope> hours = prop("hours");
 
-    public final Prop<Scope> users = prop();
+    public final Prop<Scope> users = prop("users");
 
-    public final Prop<Scope> appearance = prop();
+    public final Prop<Scope> appearance = prop("appearance");
 
     /** The unit the sections of a unit work on. */
-    public final Prop<String> unitName = prop("");
+    public final Prop<String> unitName = prop("unitName", "");
 
     public final EventOf<SettingsSection> onSelectSection = eventOf(1,
             FormParam.asEnum("p.section", SettingsSection.class));

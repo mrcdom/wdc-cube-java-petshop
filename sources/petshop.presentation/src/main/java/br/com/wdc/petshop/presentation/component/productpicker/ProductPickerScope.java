@@ -19,25 +19,25 @@ public class ProductPickerScope extends Scope {
     public static final String CLASS_ID = "e90a6c25b7f4";
 
     /** The field's label. */
-    public final Prop<Message> caption = prop(Messages.componentsProductPickerCaption());
+    public final Prop<Message> caption = prop("caption", Messages.componentsProductPickerCaption());
 
     /** The text {@link #options} were found for. */
-    public final Prop<String> searched = prop("");
+    public final Prop<String> searched = prop("searched", "");
 
     /** The products found for {@link #searched}. */
-    public final Prop<List<ProductOption>> options = prop(List.of());
+    public final Prop<List<ProductOption>> options = prop("options", List.of());
 
     /** How many products the last search matched (more than it brought, at times). */
-    public final Prop<Integer> total = prop(0);
+    public final Prop<Integer> total = prop("total", 0);
 
     /** A search is on its way. */
-    public final Prop<Boolean> loading = prop(false);
+    public final Prop<Boolean> loading = prop("loading", false);
 
     /** The product chosen; {@code null}: none. */
-    public final Prop<ProductOption> selected = prop();
+    public final Prop<ProductOption> selected = prop("selected");
 
     /** The field takes a search. */
-    public final Prop<Boolean> enabled = prop(true);
+    public final Prop<Boolean> enabled = prop("enabled", true);
 
     /** Searches the products for what was typed. */
     public final EventOf<String> onSearch = eventOf(1, FormParam.asString("p.text"));

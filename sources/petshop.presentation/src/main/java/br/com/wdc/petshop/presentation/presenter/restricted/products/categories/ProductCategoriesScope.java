@@ -53,30 +53,30 @@ public class ProductCategoriesScope extends Scope {
 
     public static final String CLASS_ID = "6a6f2479b8c5";
 
-    public final Prop<Boolean> loading = prop(false);
+    public final Prop<Boolean> loading = prop("loading", false);
 
     /** Why the model did not come. */
-    public final ErrorProp<Message> error = errorProp();
+    public final ErrorProp<Message> error = errorProp("error");
 
     /** How the last change or save went (kept: a failed navigation does not take it back). */
-    public final Prop<Message> notice = keptProp(null);
+    public final Prop<Message> notice = keptProp("notice", null);
 
     /** Changes not saved. */
-    public final Prop<Boolean> dirty = prop(false);
+    public final Prop<Boolean> dirty = prop("dirty", false);
 
     /** The user changes the model (a manager). */
-    public final Prop<Boolean> canWrite = prop(false);
+    public final Prop<Boolean> canWrite = prop("canWrite", false);
 
     /** The working copy's categories, for the tree. */
-    public final Prop<List<Item>> items = prop(List.of());
+    public final Prop<List<Item>> items = prop("items", List.of());
 
     /** The category in focus; {@code null}: none. */
-    public final Prop<Long> focus = prop();
+    public final Prop<Long> focus = prop("focus");
 
     /** What the graph shows (the user's preference). */
-    public final Prop<GraphExtent> graphView = prop(GraphExtent.BRANCH);
+    public final Prop<GraphExtent> graphView = prop("graphView", GraphExtent.BRANCH);
 
-    public final Prop<Graph> graph = prop(new Graph(List.of(), List.of(), true));
+    public final Prop<Graph> graph = prop("graph", new Graph(List.of(), List.of(), true));
 
     /** The focus's name and attributes (one per line), as typed. */
     public final FieldProp<String> name = liveField(2, FormParam.asString("name"), "");
@@ -84,23 +84,23 @@ public class ProductCategoriesScope extends Scope {
     public final FieldProp<String> attributes = liveField(3, FormParam.asString("attributes"), "");
 
     /** The focus's parent; {@code null}: the top level. */
-    public final Prop<Long> parentId = prop();
+    public final Prop<Long> parentId = prop("parentId");
 
     /** Where the focus may go: the top level, and every category neither it nor one of its descendants. */
-    public final Prop<List<ParentOption>> parentOptions = prop(List.of());
+    public final Prop<List<ParentOption>> parentOptions = prop("parentOptions", List.of());
 
-    public final Prop<List<RelationItem>> relations = prop(List.of());
+    public final Prop<List<RelationItem>> relations = prop("relations", List.of());
 
     /** The focus's products, and whether it has subcategories. */
-    public final Prop<Integer> focusCount = prop(0);
+    public final Prop<Integer> focusCount = prop("focusCount", 0);
 
-    public final Prop<Boolean> focusHasChildren = prop(false);
+    public final Prop<Boolean> focusHasChildren = prop("focusHasChildren", false);
 
     /** Only a category with no products and no subcategories leaves the model. */
-    public final Prop<Boolean> canDelete = prop(false);
+    public final Prop<Boolean> canDelete = prop("canDelete", false);
 
     /** Why the focus cannot leave; {@code null}: it can, or there is no focus. */
-    public final Prop<Message> deleteHint = prop();
+    public final Prop<Message> deleteHint = prop("deleteHint");
 
     /** Focuses a category; none, or 0, for none. */
     public final EventOf<Long> onSelect = eventOf(1, FormParam.asLong("p.categoryId"));

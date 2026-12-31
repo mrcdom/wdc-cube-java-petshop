@@ -22,33 +22,33 @@ public class CustomerDetailScope extends Scope {
     public static final String CLASS_ID = "5e0b93d7a2f8";
 
     /** The customer of the address; {@code null} when it carries none. */
-    public final Prop<Long> customer = prop();
+    public final Prop<Long> customer = prop("customer");
 
     /** The header; {@code null} until the customer comes. */
-    public final Prop<Card> card = prop();
+    public final Prop<Card> card = prop("card");
 
-    public final Prop<Boolean> loading = prop(false);
+    public final Prop<Boolean> loading = prop("loading", false);
 
     /** The customer did not come, or does not exist; the view offers to try again. */
-    public final ErrorProp<Message> error = errorProp();
+    public final ErrorProp<Message> error = errorProp("error");
 
     /** The tab on show. */
-    public final Prop<CustomerDetailTab> tab = prop(CustomerDetailTab.DATA);
+    public final Prop<CustomerDetailTab> tab = prop("tab", CustomerDetailTab.DATA);
 
     /** The scope of the tab on show. */
-    public final Prop<Scope> tabBody = prop();
+    public final Prop<Scope> tabBody = prop("tabBody");
 
     /** The pet record, when open: drawn in place of the tabs. */
-    public final Prop<Scope> child = prop();
+    public final Prop<Scope> child = prop("child");
 
     /** The profile deletes customers. */
-    public final Prop<Boolean> canDelete = prop(false);
+    public final Prop<Boolean> canDelete = prop("canDelete", false);
 
     /** The live tabs, by name: control state, which does not go to the view; replaced, never changed in place. */
-    public final transient Prop<Map<CustomerDetailTab, CustomerTab>> tabs = prop(Map.of());
+    public final transient Prop<Map<CustomerDetailTab, CustomerTab>> tabs = prop("tabs", Map.of());
 
     /** The customer at hand, as the actions answered it. */
-    public final transient Prop<CustomerRow> row = prop();
+    public final transient Prop<CustomerRow> row = prop("row");
 
     /** Shows another tab: the same place, the same history entry. */
     public final EventOf<CustomerDetailTab> onSelectTab = eventOf(1,

@@ -20,10 +20,10 @@ public class ProductSearchBoxScope extends Scope {
     public static final String CLASS_ID = "041c57a69eab";
 
     /** The search in force, as the box shows it: the words, or the name or SKU chosen; empty: none. */
-    public final Prop<String> search = prop("");
+    public final Prop<String> search = prop("search", "");
 
     /** The suggestions for the text typed; empty: none shown. */
-    public final Prop<List<Suggestion>> suggestions = prop(List.of());
+    public final Prop<List<Suggestion>> suggestions = prop("suggestions", List.of());
 
     /** The suggestions for a text (the typing rested). */
     public final EventOf<String> onSuggest = eventOf(1, FormParam.asString("p.text"));

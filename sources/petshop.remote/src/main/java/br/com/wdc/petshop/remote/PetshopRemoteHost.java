@@ -18,7 +18,7 @@ import io.javalin.config.JavalinConfig;
 
 /**
  * The remote host on the server: the WebSocket dispatcher, the session's start ({@code /api/session/init}), the
- * downloads, under the root and under each web build in {@code frontend/} whose folder starts with {@code remote.}.
+ * downloads, under the root and under each web build in {@code deployment/} whose folder starts with {@code remote.}.
  * Configured before the API, whose routes answer every path under {@code /api}.
  */
 public final class PetshopRemoteHost {
@@ -41,9 +41,9 @@ public final class PetshopRemoteHost {
      * ({@code server.maxSessions}, {@code server.sessionTtlSeconds}; per client address
      * {@code server.sessionsPerAddress} and {@code server.sessionInitsPerMinute}, 0 turning one off), the guards of the
      * socket's upgrade ({@code server.requireTls}; {@code server.allowedOrigins}, the other sites whose pages may open
-     * one, a page of this host always may), the contexts from {@code frontendDir}.
+     * one, a page of this host always may), the contexts from {@code deploymentDir}.
      */
-    public static PetshopRemoteHost create(AppConfig config, String jwtSecret, Path frontendDir,
+    public static PetshopRemoteHost create(AppConfig config, String jwtSecret, Path deploymentDir,
             TrustedProxies proxies) {
         var security = RemoteAppSecurity.withKey(RemoteSigningKey.from(jwtSecret, SIGNING_KEY_LABEL));
         var hosting = PetshopRemoteApplication.newHosting(security)
@@ -51,7 +51,7 @@ public final class PetshopRemoteHost {
                 .withAddressLimits(config.getInt("server.sessionsPerAddress", 50),
                         config.getInt("server.sessionInitsPerMinute", 60));
         var allowedOrigins = Set.copyOf(config.getList("server.allowedOrigins"));
-        var contexts = RemoteHostModule.contextPathsUnder(frontendDir, "remote.");
+        var contexts = RemoteHostModule.contextPathsUnder(deploymentDir, "remote.");
         return new PetshopRemoteHost(hosting, new RemoteHostModule<>(hosting.registry(), proxies, contexts)
                 .withAllowedOrigins(allowedOrigins::contains)
                 .withTlsRequired(config.getBoolean("server.requireTls", false)));

@@ -23,46 +23,46 @@ public class RestrictedScope extends Scope {
         public static final String CLASS_ID = "2f6e9d14c0ab";
 
         /** The section's id: the icon's name. */
-        public final Prop<String> icon = prop("");
+        public final Prop<String> icon = prop("icon", "");
 
-        public final Prop<Message> label = prop();
+        public final Prop<Message> label = prop("label");
 
         /** The section on show. */
-        public final Prop<Boolean> current = prop(false);
+        public final Prop<Boolean> current = prop("current", false);
 
         public final Event onSelect = event(1);
     }
 
-    public final Prop<String> userName = prop("");
+    public final Prop<String> userName = prop("userName", "");
 
-    public final Prop<String> userInitials = prop("");
+    public final Prop<String> userInitials = prop("userInitials", "");
 
     /** The avatar's hue, 0 to 359. */
-    public final Prop<Integer> userHue = prop(0);
+    public final Prop<Integer> userHue = prop("userHue", 0);
 
     /** What the user does, by name ("Manager"). */
-    public final Prop<Message> profileLabel = prop();
+    public final Prop<Message> profileLabel = prop("profileLabel");
 
     /** The units the user works in, for the picker. */
-    public final Prop<List<UnitOption>> units = prop(List.of());
+    public final Prop<List<UnitOption>> units = prop("units", List.of());
 
     /** The unit being worked in. */
-    public final Prop<Long> unitId = prop();
+    public final Prop<Long> unitId = prop("unitId");
 
     /** The sections the profile enters, in the menu's order. */
-    public final ScopesProp<NavItemScope> menu = scopes();
+    public final ScopesProp<NavItemScope> menu = scopes("menu");
 
     /** The section's screen. */
-    public final Prop<Scope> content = prop();
+    public final Prop<Scope> content = prop("content");
 
     /** The menu open (icons and names) or collapsed (icons only): the user's preference, kept in the client. */
-    public final Prop<Boolean> menuExpanded = prop(true);
+    public final Prop<Boolean> menuExpanded = prop("menuExpanded", true);
 
     /**
      * The open tour: control state of the shell, in a prop so a failed navigation brings it back (framework ADR 0037);
      * {@code transient}, so it does not go to the view.
      */
-    public final transient Prop<TourPresenter> tour = prop();
+    public final transient Prop<TourPresenter> tour = prop("tour");
 
     /** Works in another of the user's units. */
     public final EventOf<Long> onSelectUnit = eventOf(1, FormParam.asLong("p.unitId"));

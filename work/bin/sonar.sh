@@ -4,7 +4,7 @@
 # Starts the local SonarQube (compose profile `quality`, 127.0.0.1:9010), makes its credentials once (work/config/
 # sonar.admin and sonar.token, never committed), rebuilds the profiles "Patas & Cia" from quality/sonar-rules.json
 # (the Sonar way, with the project's changes) and the quality gate "Patas & Cia" from the same file, analyses the Java
-# (Maven) and the web client (@sonar/scan), and writes what it found and the gate's verdict to work/temp/sonar/
+# (Maven) and the web client (@sonar/scan), and writes what it found and the gate's verdict to work/tmp/sonar/
 # (issues.json, issues.md). The analysis' exclusions go into the projects' settings on the server too, for the IDE's
 # connected mode. It reports; it fails no build, a gate that failed included.
 #
@@ -18,7 +18,7 @@ PORT="${PETSHOP_SONAR_PORT:-9010}"
 URL="http://127.0.0.1:$PORT"
 ADMIN_FILE="$WORK_DIR/config/sonar.admin"
 TOKEN_FILE="$WORK_DIR/config/sonar.token"
-OUT_DIR="$WORK_DIR/temp/sonar"
+OUT_DIR="$WORK_DIR/tmp/sonar"
 WHAT="${1:-all}"
 
 export JAVA_HOME="${JAVA25_HOME:-$JAVA_HOME}"

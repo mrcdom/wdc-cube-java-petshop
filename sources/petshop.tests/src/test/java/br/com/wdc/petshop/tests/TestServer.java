@@ -8,6 +8,7 @@ import java.util.Comparator;
 import br.com.wdc.framework.api.HttpActionRunner;
 import br.com.wdc.framework.api.JdkApiTransport;
 import br.com.wdc.framework.api.session.UserSession;
+import br.com.wdc.framework.domain.config.WorkDir;
 import br.com.wdc.petshop.backend.BackendServer;
 import br.com.wdc.petshop.domain.PetshopConfig;
 
@@ -43,7 +44,7 @@ final class TestServer implements AutoCloseable {
                     password = "%s"
                     transaction = "%s"
                     """.formatted(this.database.url(), this.database.user, this.database.password, TRANSACTION));
-            PetshopConfig.Internals.load(dir);
+            PetshopConfig.Internals.load(WorkDir.at(dir));
             started = BackendServer.start(0);
         } catch (Exception | Error failed) {
             delete(dir);

@@ -25,48 +25,48 @@ public class PosScope extends Scope {
     public static final String CLASS_ID = "01f063d69ff1";
 
     /** The draft; {@code null}: an empty cart, nothing on the server. */
-    public final Prop<Long> sale = prop();
+    public final Prop<Long> sale = prop("sale");
 
     /** The cart is on its way. */
-    public final Prop<Boolean> loading = prop(false);
+    public final Prop<Boolean> loading = prop("loading", false);
 
     /** Why the cart did not come; the view offers to try again. */
-    public final ErrorProp<Message> error = errorProp();
+    public final ErrorProp<Message> error = errorProp("error");
 
     /** A word to the cashier: a sale already closed, a change refused. */
-    public final Prop<Message> notice = prop();
+    public final Prop<Message> notice = prop("notice");
 
     /** A change of the cart is on its way. */
-    public final Prop<Boolean> busy = prop(false);
+    public final Prop<Boolean> busy = prop("busy", false);
 
     /** The customer picker (a component). */
-    public final Prop<Scope> customerPicker = prop();
+    public final Prop<Scope> customerPicker = prop("customerPicker");
 
     /** The customer's name; empty for none. */
-    public final Prop<String> customerName = prop("");
+    public final Prop<String> customerName = prop("customerName", "");
 
     /** The text the results answer; empty for none. */
-    public final Prop<String> searched = prop("");
+    public final Prop<String> searched = prop("searched", "");
 
-    public final Prop<Boolean> searching = prop(false);
+    public final Prop<Boolean> searching = prop("searching", false);
 
     /** What the search found: products (the exact barcode first), then counter services. */
-    public final Prop<List<Hit>> results = prop(List.of());
+    public final Prop<List<Hit>> results = prop("results", List.of());
 
     /** The size the services are priced at: S, M, L or XL. */
-    public final Prop<AnimalSize> size = prop(AnimalSize.M);
+    public final Prop<AnimalSize> size = prop("size", AnimalSize.M);
 
     /** The counter services' shortcuts, at the size's price. */
-    public final Prop<List<Shortcut>> shortcuts = prop(List.of());
+    public final Prop<List<Shortcut>> shortcuts = prop("shortcuts", List.of());
 
     /** The cart's items, in their order. */
-    public final Prop<List<Line>> lines = prop(List.of());
+    public final Prop<List<Line>> lines = prop("lines", List.of());
 
     /** The draft's total, as the server has it, in cents. */
-    public final Prop<Integer> total = prop(0);
+    public final Prop<Integer> total = prop("total", 0);
 
     /** The cart goes to the payment. */
-    public final Prop<Boolean> canCheckout = prop(false);
+    public final Prop<Boolean> canCheckout = prop("canCheckout", false);
 
     /** Searches for what the user typed (the view waits for the typing to stop). */
     public final EventOf<String> onSearch = eventOf(1, FormParam.asString("p.text"));

@@ -25,69 +25,69 @@ public class ScheduleNewScope extends Scope {
     public static final String CLASS_ID = "851b7f6fdd42";
 
     /** From 1 to 5, and the furthest step what is chosen reaches. */
-    public final Prop<Integer> step = prop(1);
+    public final Prop<Integer> step = prop("step", 1);
 
-    public final Prop<Integer> reachable = prop(1);
+    public final Prop<Integer> reachable = prop("reachable", 1);
 
     /** The customer's picker. */
-    public final Prop<Scope> customerPicker = prop();
+    public final Prop<Scope> customerPicker = prop("customerPicker");
 
-    public final Prop<Long> customer = prop();
+    public final Prop<Long> customer = prop("customer");
 
     /** The customer's name and first phone, once they come (the summary). */
-    public final Prop<String> customerName = prop("");
+    public final Prop<String> customerName = prop("customerName", "");
 
-    public final Prop<String> customerPhone = prop("");
+    public final Prop<String> customerPhone = prop("customerPhone", "");
 
-    public final Prop<List<PetCard>> pets = prop(List.of());
+    public final Prop<List<PetCard>> pets = prop("pets", List.of());
 
-    public final Prop<Boolean> loadingPets = prop(false);
+    public final Prop<Boolean> loadingPets = prop("loadingPets", false);
 
-    public final Prop<Long> pet = prop();
+    public final Prop<Long> pet = prop("pet");
 
-    public final Prop<List<ServiceChoice>> serviceChoices = prop(List.of());
+    public final Prop<List<ServiceChoice>> serviceChoices = prop("serviceChoices", List.of());
 
-    public final Prop<List<Long>> services = prop(List.of());
+    public final Prop<List<Long>> services = prop("services", List.of());
 
     /** The teams of the services chosen, when more than one: they do not fit one booking. */
-    public final Prop<List<Profile>> mixedTeams = prop(List.of());
+    public final Prop<List<Profile>> mixedTeams = prop("mixedTeams", List.of());
 
     /** The day of the times, and today (the earliest). */
-    public final Prop<LocalDate> date = prop();
+    public final Prop<LocalDate> date = prop("date");
 
-    public final Prop<LocalDate> today = prop();
+    public final Prop<LocalDate> today = prop("today");
 
-    public final Prop<List<ProfessionalChoice>> professionalChoices = prop(List.of());
+    public final Prop<List<ProfessionalChoice>> professionalChoices = prop("professionalChoices", List.of());
 
     /** The professional the times are filtered by; {@code null}: every one. */
-    public final Prop<Long> professionalFilter = prop();
+    public final Prop<Long> professionalFilter = prop("professionalFilter");
 
     /** From when, as typed: HH:MM, or empty. */
     public final FieldProp<String> fromTime = liveField(7, FormParam.asString("fromTime"), "");
 
-    public final Prop<List<SlotGroup>> slotGroups = prop(List.of());
+    public final Prop<List<SlotGroup>> slotGroups = prop("slotGroups", List.of());
 
-    public final Prop<Boolean> slotsLoading = prop(false);
+    public final Prop<Boolean> slotsLoading = prop("slotsLoading", false);
 
     /** Under the times: none free, none with the filters, a day past, or why they did not come. */
-    public final Prop<Message> slotsNote = prop();
+    public final Prop<Message> slotsNote = prop("slotsNote");
 
     /** The time chosen, its end (a free slot's, as the actions' contract writes them) and its professional. */
-    public final Prop<String> start = prop();
+    public final Prop<String> start = prop("start");
 
-    public final Prop<String> end = prop();
+    public final Prop<String> end = prop("end");
 
-    public final Prop<Long> professional = prop();
+    public final Prop<Long> professional = prop("professional");
 
-    public final Prop<String> professionalName = prop("");
+    public final Prop<String> professionalName = prop("professionalName", "");
 
     /** The notes, as typed (a draft). */
     public final FieldProp<String> notes = field(FormParam.asString("notes"), "");
 
-    public final Prop<Boolean> saving = prop(false);
+    public final Prop<Boolean> saving = prop("saving", false);
 
     /** Why it did not book (kept: a failed navigation keeps it). */
-    public final Prop<Message> error = keptProp(null);
+    public final Prop<Message> error = keptProp("error", null);
 
     public final Event onClose = event(1);
 

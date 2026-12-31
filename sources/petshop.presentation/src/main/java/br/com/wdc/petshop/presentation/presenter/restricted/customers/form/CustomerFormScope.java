@@ -41,25 +41,25 @@ public class CustomerFormScope extends Scope {
     public final FieldProp<Long> unitId = liveField(7, FormParam.asLong("unitId"), null);
 
     /** The units to choose from: the user's. */
-    public final Prop<List<UnitChoice>> units = prop(List.of());
+    public final Prop<List<UnitChoice>> units = prop("units", List.of());
 
     /** The address (a component). */
-    public final Prop<Scope> address = prop();
+    public final Prop<Scope> address = prop("address");
 
     /** Who referred them (a component). */
-    public final Prop<Scope> referrer = prop();
+    public final Prop<Scope> referrer = prop("referrer");
 
     /** Shown, with no way to change it (a profile that may not). */
-    public final Prop<Boolean> readOnly = prop(false);
+    public final Prop<Boolean> readOnly = prop("readOnly", false);
 
     /** A save is on its way. */
-    public final Prop<Boolean> saving = prop(false);
+    public final Prop<Boolean> saving = prop("saving", false);
 
     /** Changed since it was shown or saved. */
-    public final Prop<Boolean> dirty = prop(false);
+    public final Prop<Boolean> dirty = prop("dirty", false);
 
     /** Why the last save was refused. */
-    public final ErrorProp<Message> error = errorProp();
+    public final ErrorProp<Message> error = errorProp("error");
 
     /** Saves: the owner decides what comes next. */
     public final Event onSave = event(8);

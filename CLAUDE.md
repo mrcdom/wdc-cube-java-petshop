@@ -38,9 +38,9 @@ only what is the pet shop's own.
   | `petshop.presentation` | `PetshopApplication` (places, the page's scope, dialogs, the session), the presenters, keys and scopes under `presenter/` (`account`, `restricted` with one package per section), and the components several screens host under `component/` (child presenters: the period, customer and product pickers, the address form) |
   | `petshop.remote` | the remote host: `PetshopRemoteApplication` (one per page in the browser), `PetshopRemoteHost` (the WebSocket, `/api/session/init`, following the users' sessions) |
   | `petshop.scripts` | `PetshopCodegen` (the generators' configuration, jOOQ from a scratch PostgreSQL), `DBCreate` (the schema by recorded migrations: `Migration0001Baseline`, then the framework's `AuthTables`), `Seed` |
-  | `petshop.backend` | the server: Javalin, the connection pool, the sign-in, the remote host, the web builds of `work/frontend/<folder>` at `/<folder>/` (`/` goes to `remote.web`), the actions at `/api` and `/openapi.json`, the health checks (fat JAR) |
+  | `petshop.backend` | the server: Javalin, the connection pool, the sign-in, the remote host, the web builds of `work/deployment/<folder>` at `/<folder>/` (`/` goes to `remote.web`), the actions at `/api` and `/openapi.json`, the health checks (fat JAR) |
   | `petshop.tests` | the guards of the generated files, the presenters on the test host, the REST actions, the server's composition |
-  | `petshop.web/` | the web client: Solid 2 + Kobalte views of the remote presentation (`src/views`, the UI kit in `src/components/ui`, the styles' selectors in `global-sel.ts` and each module's `xxx-sel.ts`), the bridges from the vendor clone's sources (Vite aliases), the generated contract (`src/generated/contract`), texts and tokens; built into `work/frontend/remote.web` |
+  | `petshop.web/` | the web client: Solid 2 + Kobalte views of the remote presentation (`src/views`, the UI kit in `src/components/ui`, the styles' selectors in `global-sel.ts` and each module's `xxx-sel.ts`), the bridges from the vendor clone's sources (Vite aliases), the generated contract (`src/generated/contract`), texts and tokens; built into `work/deployment/remote.web` |
 
   The rule `no-server-code` (enforcer) keeps the server's code out of a module that sets
   `petshop.serverCodeAllowed` to `false` (`petshop.design`, `petshop.i18n`, the actions' contract `petshop.api` and
@@ -163,7 +163,7 @@ only what is the pet shop's own.
 - **Demonstration users:** the 24 of the TypeScript pet shop (`ana` manager of every unit, `bruno` front desk,
   `carla` veterinarian, `davi` groomer, `elisa` cashier, …), password `petshop`, seeded into an empty database.
 - `work/`: the runtime folder. It holds `config/` (`application.toml`, `logback.xml`; `application.local.toml` and
-  `jwt.secret` are never committed), `bin/start-server.sh`, and `data/`, `log/`, `temp/`, `frontend/`.
+  `jwt.secret` are never committed), `bin/start-server.sh`, and `data/`, `log/`, `tmp/`, `deployment/`.
 - `compose.yaml`: the development database, PostgreSQL 19 on `127.0.0.1:5433`.
 - `quality/sonar-rules.json`: the project's changes to the Sonar way (each with why), which `work/bin/sonar.sh` applies
   to the local SonarQube's profiles "Patas & Cia".
@@ -206,13 +206,13 @@ curl localhost:8080/health/ready
   (`test/tokens.test.ts`). No test runs a browser or the server.
 - **The demonstration's data again:** `./work/bin/restore-data.sh` (the server stopped; `--yes` skips the question), or
   the JAR's `--restore-data` (`DBRestore`). A server's operation, never a screen's (D54).
-- **The web client:** `cd sources/petshop.web && pnpm install && pnpm build` (into `work/frontend/remote.web`, served
+- **The web client:** `cd sources/petshop.web && pnpm install && pnpm build` (into `work/deployment/remote.web`, served
   at `/remote.web/`); `pnpm typecheck`; `pnpm dev` (port 5183, proxying `/api` and `/dispatcher` to
   `PETSHOP_SERVER`, `http://127.0.0.1:8080` by default). The bridges need the vendor clone's install:
   `pnpm install --frozen-lockfile --filter "wdc-cube-java-remote-bridge-solid..."` in its `fontes/`.
 - **The code's analysis** (D71): `./work/bin/sonar.sh [java|web]` starts the local SonarQube (compose profile
   `quality`, `127.0.0.1:9010`), rebuilds its profiles and the quality gate "Patas & Cia" from `quality/sonar-rules.json`,
-  analyses the Java and the web client, and writes what it found and the gate's verdict to `work/temp/sonar/issues.md`.
+  analyses the Java and the web client, and writes what it found and the gate's verdict to `work/tmp/sonar/issues.md`.
   It reports, it fails no build. The gate fails on any issue, a security hotspot not reviewed, or more than 3%
   duplicated lines, over the whole code: the project is at zero, so the analysis stays there. A rule the project
   disagrees with is changed in `quality/sonar-rules.json`, with why; one place where a rule does not hold gets an

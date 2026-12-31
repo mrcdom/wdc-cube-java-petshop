@@ -22,26 +22,26 @@ public class PetNotesTabScope extends Scope {
 
     public static final String CLASS_ID = "7a4f0c2d9b61";
 
-    public final Prop<List<NoteItem>> notes = prop(List.of());
+    public final Prop<List<NoteItem>> notes = prop("notes", List.of());
 
-    public final Prop<Boolean> loading = prop(false);
+    public final Prop<Boolean> loading = prop("loading", false);
 
-    public final ErrorProp<Message> error = errorProp();
+    public final ErrorProp<Message> error = errorProp("error");
 
     /** The profile writes in the medical notes. */
-    public final Prop<Boolean> canWrite = prop(false);
+    public final Prop<Boolean> canWrite = prop("canWrite", false);
 
     /** The note being written: the editor's HTML. */
     public final FieldProp<String> draft = field(FormParam.asString("draft"), "");
 
     /** The attachments already stored for the note being written. */
-    public final Prop<List<FileItem>> draftAttachments = prop(List.of());
+    public final Prop<List<FileItem>> draftAttachments = prop("draftAttachments", List.of());
 
     /** Attachments are on their way. */
-    public final Prop<Boolean> uploading = prop(false);
+    public final Prop<Boolean> uploading = prop("uploading", false);
 
     /** Why the last save, or attachment, was refused. */
-    public final ErrorProp<Message> saveError = errorProp();
+    public final ErrorProp<Message> saveError = errorProp("saveError");
 
     /** Attaches the files the user chose (a PDF, an image...). */
     public final EventOf<List<ChosenFile>> onAttach = eventOf(2, FormParam.files("p.files"));

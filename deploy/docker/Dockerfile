@@ -7,13 +7,13 @@ FROM eclipse-temurin:25-jre
 
 RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/* \
     && useradd --system --home-dir /petshop petshop \
-    && mkdir -p /petshop/config /petshop/data /petshop/log /petshop/temp /petshop/frontend \
+    && mkdir -p /petshop/config /petshop/data /petshop/log /petshop/tmp /petshop/deployment \
     && chown -R petshop /petshop
 WORKDIR /petshop
 
 COPY --chown=petshop deploy/docker/config/ config/
 COPY --chown=petshop work/config/logback.xml config/logback.xml
-COPY --chown=petshop work/frontend/ frontend/
+COPY --chown=petshop work/deployment/ deployment/
 COPY --chown=petshop sources/petshop.backend/target/petshop.backend-1.0.0-server.jar petshop.jar
 
 USER petshop

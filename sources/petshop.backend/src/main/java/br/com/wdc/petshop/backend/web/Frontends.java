@@ -10,7 +10,7 @@ import io.javalin.config.JavalinConfig;
 import io.javalin.http.staticfiles.Location;
 
 /**
- * The web builds under the work directory's {@code frontend/}: each folder at its own path ({@code /<folder>/}). The
+ * The web builds under the work directory's {@code deployment/}: each folder at its own path ({@code /<folder>/}). The
  * page's addresses live in the fragment ({@code #pets?lj-unit=2}), so a build needs no fallback of its own. The root
  * goes to {@link #DEFAULT}, when it is there.
  */
@@ -27,7 +27,7 @@ public final class Frontends {
         this.dir = dir;
     }
 
-    /** The folders found, in name order; none when {@code frontend/} is missing. */
+    /** The folders found, in name order; none when {@code deployment/} is missing. */
     public List<String> names() {
         if (this.dir == null || !Files.isDirectory(this.dir)) {
             return List.of();
@@ -39,7 +39,7 @@ public final class Frontends {
                     .sorted()
                     .toList();
         } catch (IOException failed) {
-            LOG.warn("The frontend folder could not be read: {}", this.dir, failed);
+            LOG.warn("The deployment folder could not be read: {}", this.dir, failed);
             return List.of();
         }
     }

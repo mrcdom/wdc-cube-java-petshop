@@ -73,18 +73,20 @@ public Dashboard run(DashboardGet action) {
 }
 ```
 
-Each action declares who may run it (`ROLES`) and checks it first (`this.context.requireRole(...)`), wherever its
-caller runs. The checks keep their order, because the first failure is the answer.
+Each action declares who may run it (`ROLES`) and checks it in its implementation's constructor
+(`context.requireRole(...)`), wherever its caller runs: a refusal comes before the call's transaction opens, which
+`NoTransactionForARefusalTest` holds. The checks keep their order, because the first failure is the answer.
 
 ## A form field is one declaration
 
-A field is declared once in the scope, with its type and its mark (what is wrong with it); the checks of a form are
-one object; the view binds the field directly, with no state of its own:
+A field is declared once in the scope, with its type and its mark (what is wrong with it), and every other prop with
+its name (`prop("search", "")`, which the generator checks against the field); the checks of a form are one object,
+made by its presenter; the view binds the field directly, with no state of its own:
 
 ```java
 public final MarkedField<String, Message> cnpj = markedLiveField(2, FormParam.asString("cnpj"), "");
 
-new FormChecks<Message>(s)
+this.<Message>formChecks()
         .onSubmit(s.name, name -> name.isBlank() ? Messages.suppliersDetailNameRequired() : null)
         .atOnce(s.cnpj, cnpj -> cnpj.length() == BrDocuments.CNPJ_LENGTH ? cnpjError(cnpj) : null)
         .onSubmit(s.cnpj, SupplierDetailPresenter::cnpjError);

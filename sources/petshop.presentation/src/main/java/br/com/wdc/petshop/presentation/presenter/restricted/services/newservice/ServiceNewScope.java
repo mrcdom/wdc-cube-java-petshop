@@ -26,28 +26,28 @@ public class ServiceNewScope extends Scope {
     public final MarkedField<String, Message> name = markedLiveField(1, FormParam.asString("name"), "");
 
     /** The category's code; {@code null}: none chosen. */
-    public final Prop<ServiceCategory> category = prop();
+    public final Prop<ServiceCategory> category = prop("category");
 
     /** The duration, in minutes, as typed. */
     public final MarkedField<String, Message> minutes = markedLiveField(3, FormParam.asString("minutes"), "60");
 
     /** The sizes, from the smallest. */
-    public final Prop<List<AnimalSize>> sizes = prop(ServicesPresenter.SIZES);
+    public final Prop<List<AnimalSize>> sizes = prop("sizes", ServicesPresenter.SIZES);
 
     /** The price for each size, in reais, as typed. */
-    public final Prop<List<String>> prices = prop(List.of("", "", "", ""));
+    public final Prop<List<String>> prices = prop("prices", List.of("", "", "", ""));
 
     /** The categories, in their order. */
-    public final Prop<List<CategoryChoice>> categories = prop(List.of());
+    public final Prop<List<CategoryChoice>> categories = prop("categories", List.of());
 
     /** What is wrong with the category, which is chosen, not typed (a field's mark goes beside it). */
-    public final Prop<Message> categoryError = prop();
+    public final Prop<Message> categoryError = prop("categoryError");
 
     /** The sizes whose price is missing or wrong. */
-    public final Prop<List<AnimalSize>> priceErrors = prop(List.of());
+    public final Prop<List<AnimalSize>> priceErrors = prop("priceErrors", List.of());
 
     /** Why the save was refused (kept: a failed navigation does not take it back). */
-    public final Prop<Message> failure = keptProp(null);
+    public final Prop<Message> failure = keptProp("failure", null);
 
     public final EventOf<ServiceCategory> onCategory = eventOf(2,
             FormParam.asEnum("p.category", ServiceCategory.class));

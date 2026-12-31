@@ -24,41 +24,41 @@ public class CustomerListScope extends Scope {
     public static final String CLASS_ID = "c4e81a2f6b07";
 
     /** The search applied; empty for none. */
-    public final Prop<String> search = prop("");
+    public final Prop<String> search = prop("search", "");
 
     /** ACTIVE, INACTIVE or DEBTOR; {@code null} for every one. */
-    public final Prop<CustomerSituation> situation = prop();
+    public final Prop<CustomerSituation> situation = prop("situation");
 
     /** The unit filter; {@code null} for every unit. */
-    public final Prop<Long> unit = prop();
+    public final Prop<Long> unit = prop("unit");
 
     /** The page, from 1. */
-    public final Prop<Integer> page = prop(1);
+    public final Prop<Integer> page = prop("page", 1);
 
     /** Rows per page. */
-    public final Prop<Integer> pageSize = prop(CustomerListPresenter.PAGE_SIZE);
+    public final Prop<Integer> pageSize = prop("pageSize", CustomerListPresenter.PAGE_SIZE);
 
     /** The order: {@code field:asc} or {@code field:desc} terms; empty: by name. */
-    public final Prop<List<SortTerm<CustomerSort>>> sort = prop(List.of());
+    public final Prop<List<SortTerm<CustomerSort>>> sort = prop("sort", List.of());
 
-    public final Prop<List<Row>> rows = prop(List.of());
+    public final Prop<List<Row>> rows = prop("rows", List.of());
 
     /** The customers the filters select. */
-    public final Prop<Integer> total = prop(0);
+    public final Prop<Integer> total = prop("total", 0);
 
-    public final Prop<Boolean> loading = prop(false);
+    public final Prop<Boolean> loading = prop("loading", false);
 
     /** Why the page did not come; the view offers to try again. */
-    public final ErrorProp<Message> error = errorProp();
+    public final ErrorProp<Message> error = errorProp("error");
 
     /** The profile registers customers. */
-    public final Prop<Boolean> canCreate = prop(false);
+    public final Prop<Boolean> canCreate = prop("canCreate", false);
 
     /** Each situation's customers under the other filters, in the filter's order; empty while unknown. */
-    public final Prop<List<SituationCount>> situationCounts = prop(List.of());
+    public final Prop<List<SituationCount>> situationCounts = prop("situationCounts", List.of());
 
     /** The units the filter offers, by name, with their customers under the other filters ({@code null}: unknown). */
-    public final Prop<List<UnitChoice>> units = prop(List.of());
+    public final Prop<List<UnitChoice>> units = prop("units", List.of());
 
     /** Searches for what the user typed (the view waits for the typing to stop, or Enter). */
     public final EventOf<String> onSearch = eventOf(1, FormParam.asString("p.text"));

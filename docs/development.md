@@ -87,7 +87,7 @@ quality down -v` drops the server's data; the next run makes it again.
 The quality gate "Patas & Cia" is the server's default, rebuilt on each run from `quality/sonar-rules.json`'s `gate`
 (each condition with why): it fails on any issue, a security hotspot not reviewed, or more than 3% duplicated lines,
 over the whole code. There is no coverage condition: no coverage report is sent. The script prints each project's
-verdict, with the conditions that failed, and puts it at the top of `work/temp/sonar/issues.md`; a gate that failed
+verdict, with the conditions that failed, and puts it at the top of `work/tmp/sonar/issues.md`; a gate that failed
 fails nothing else.
 
 ### In the IDE

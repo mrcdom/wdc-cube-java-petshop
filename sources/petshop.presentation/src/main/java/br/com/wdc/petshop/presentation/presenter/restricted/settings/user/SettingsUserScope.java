@@ -19,12 +19,12 @@ public class SettingsUserScope extends Scope {
     public static final String CLASS_ID = "7e119f6093c9";
 
     /** The user (from the address); {@code null}: a new one. */
-    public final Prop<Long> userId = prop();
+    public final Prop<Long> userId = prop("userId");
 
     /** The signed-in user themselves: they change neither their profile nor delete themselves. */
-    public final Prop<Boolean> isSelf = prop(false);
+    public final Prop<Boolean> isSelf = prop("isSelf", false);
 
-    public final Prop<Boolean> loading = prop(false);
+    public final Prop<Boolean> loading = prop("loading", false);
 
     /** As typed. */
     public final FieldProp<String> name = field(FormParam.asString("name"), "");
@@ -33,23 +33,23 @@ public class SettingsUserScope extends Scope {
     public final FieldProp<String> login = field(FormParam.asString("login"), "");
 
     /** MANAGER, RECEPTIONIST, VETERINARIAN, GROOMER or CASHIER. */
-    public final Prop<Profile> profile = prop(Profile.RECEPTIONIST);
+    public final Prop<Profile> profile = prop("profile", Profile.RECEPTIONIST);
 
     /** The stores to check. */
-    public final Prop<List<UnitCheck>> units = prop(List.of());
+    public final Prop<List<UnitCheck>> units = prop("units", List.of());
 
     /**
      * Counts the times the view is to clear the password it holds: a save that went through, another user. The password
      * is never the scope's, which goes back to the client whole (framework ADR 0126): it goes with the save.
      */
-    public final Prop<Integer> passwordResets = prop(0);
+    public final Prop<Integer> passwordResets = prop("passwordResets", 0);
 
-    public final Prop<Boolean> saving = prop(false);
+    public final Prop<Boolean> saving = prop("saving", false);
 
     /** How the last save went, and whether it failed (kept: a failed navigation keeps it). */
-    public final Prop<Message> message = keptProp(null);
+    public final Prop<Message> message = keptProp("message", null);
 
-    public final Prop<Boolean> messageIsError = keptProp(false);
+    public final Prop<Boolean> messageIsError = keptProp("messageIsError", false);
 
     public final Event onClose = event(1);
 

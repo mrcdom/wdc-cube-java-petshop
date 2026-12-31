@@ -15,22 +15,22 @@ public class ServicesReportScope extends Scope {
 
     public static final String CLASS_ID = "304a4e26b3b2";
 
-    public final Prop<Boolean> loading = prop(true);
+    public final Prop<Boolean> loading = prop("loading", true);
 
     /** The first load came: the next ones do not take the charts away. */
-    public final Prop<Boolean> ready = prop(false);
+    public final Prop<Boolean> ready = prop("ready", false);
 
     /** Why the last load failed. */
-    public final ErrorProp<Message> error = errorProp();
+    public final ErrorProp<Message> error = errorProp("error");
 
     public final Event onRetry = event(1);
 
-    public final Prop<ChartNode> revenue = prop();
+    public final Prop<ChartNode> revenue = prop("revenue");
 
     /** The services' categories, in their order. */
-    public final Prop<List<ServiceCategory>> categories = prop(List.of());
+    public final Prop<List<ServiceCategory>> categories = prop("categories", List.of());
 
-    public final Prop<List<WeekRow>> weeks = prop(List.of());
+    public final Prop<List<WeekRow>> weeks = prop("weeks", List.of());
 
     /** A week's visits per category */
     public static final class WeekRow {

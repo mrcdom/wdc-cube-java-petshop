@@ -19,25 +19,25 @@ public class RootScope extends Scope {
     public static final String CLASS_ID = "7a1c90e4b2d3";
 
     /** The scope of the level below: the account's door or the store's shell. */
-    public final Prop<Scope> content = prop();
+    public final Prop<Scope> content = prop("content");
 
     /** The dialog place on screen, drawn over the content; {@code null} while there is none. */
-    public final Prop<Scope> modal = prop();
+    public final Prop<Scope> modal = prop("modal");
 
     /**
      * The confirmation or alert on screen (framework {@code Dialogs}), over the rest; {@code null} while there is none.
      * Kept: a failed navigation does not bring a dialog back.
      */
-    public final Prop<Scope> dialog = keptProp(null);
+    public final Prop<Scope> dialog = keptProp("dialog", null);
 
     /** What the last unexpected error says. Kept: a failed navigation does not take back what the user was told. */
-    public final Prop<Message> errorMessage = keptProp(null);
+    public final Prop<Message> errorMessage = keptProp("errorMessage", null);
 
     /** Counts the unexpected errors: the view shows a notice each time it changes. Kept, as the message is. */
-    public final Prop<Integer> errorSeq = keptProp(0);
+    public final Prop<Integer> errorSeq = keptProp("errorSeq", 0);
 
     /** The reader's appearance, which the page applies; kept in their browser ({@code Appearances}). */
-    public final Prop<Appearance> appearance = prop();
+    public final Prop<Appearance> appearance = prop("appearance");
 
     /** The reader's appearance: what the page applies */
     public static final class Appearance {

@@ -1,6 +1,5 @@
 package br.com.wdc.petshop.backend;
 
-import java.nio.file.Path;
 import java.sql.SQLException;
 import java.time.Duration;
 import java.util.Arrays;
@@ -12,6 +11,7 @@ import br.com.wdc.framework.api.security.JceCryptoProvider;
 import br.com.wdc.framework.api.server.ApiDispatcher;
 import br.com.wdc.framework.api.server.ApiTasks;
 import br.com.wdc.framework.api.server.javalin.JavalinApiRoutes;
+import br.com.wdc.framework.auth.JwtSecretFile;
 import br.com.wdc.framework.commons.concurrent.ScheduledExecutor;
 import br.com.wdc.framework.commons.concurrent.ThreadScheduledExecutor;
 import br.com.wdc.framework.commons.lang.Words;
@@ -20,11 +20,11 @@ import br.com.wdc.framework.commons.log.Slf4jLogFactory;
 import br.com.wdc.framework.commons.net.TrustedProxies;
 import br.com.wdc.framework.commons.util.Defer;
 import br.com.wdc.framework.domain.config.AppConfig;
+import br.com.wdc.framework.domain.config.WorkDir;
 import br.com.wdc.framework.domain.criteria.NormalizerDecomposer;
 import br.com.wdc.petshop.api.impl.PetshopApiImpls;
 import br.com.wdc.petshop.backend.supports.DataSourceSupport;
 import br.com.wdc.petshop.backend.supports.JtaSupport;
-import br.com.wdc.petshop.backend.supports.JwtSecretSupport;
 import br.com.wdc.petshop.backend.web.Frontends;
 import br.com.wdc.petshop.domain.PetshopConfig;
 import br.com.wdc.petshop.persistence.PetshopRepositoryBootstrap;
@@ -44,8 +44,8 @@ import io.javalin.Javalin;
  * At the start it reads the configuration, makes sure of the JWT secret (the configured one, or the work directory's
  * own, {@code config/jwt.secret}), opens the connection pool, brings the schema up to date ({@link DBCreate}), binds
  * the repositories and the sign-in, hosts the remote views (the WebSocket and {@code /api/session/init}), and serves
- * the web builds of {@code frontend/}, the actions at {@code /api} (described at {@code /openapi.json}) and the health
- * checks ({@link Health}). A database out of reach at the start stops it: an orchestrator starts it again.
+ * the web builds of {@code deployment/}, the actions at {@code /api} (described at {@code /openapi.json}) and the
+ * health checks ({@link Health}). A database out of reach at the start stops it: an orchestrator starts it again.
  * </p>
  */
 public final class BackendServer {
@@ -87,7 +87,7 @@ public final class BackendServer {
         var config = PetshopConfig.getConfig();
         // SCRAM and the tokens run on the platform's cryptography
         CryptoProvider.BEAN.compareAndSet(null, new JceCryptoProvider());
-        PetshopConfig.Internals.setJwtSecret(JwtSecretSupport.ensure(config));
+        PetshopConfig.Internals.setJwtSecret(JwtSecretFile.ensure(config));
 
         // the background work: the sign-in's eviction, the remote sessions' flush and expiry (framework ADR 0110); the
         // bean only for the presenters' timers
@@ -115,9 +115,10 @@ public final class BackendServer {
         var dispatcher = new ApiDispatcher(registry, tasks);
         var openApi = PetshopCodegen.openApiJson();
         var proxies = new TrustedProxies(config.getList("server.trustedProxies"));
-        var remoteHost = PetshopRemoteHost.create(config, PetshopConfig.getJwtSecret(), PetshopConfig.getFrontendDir(),
+        var remoteHost = PetshopRemoteHost.create(config, PetshopConfig.getJwtSecret(),
+                PetshopConfig.getDeploymentDir(),
                 proxies);
-        var frontends = new Frontends(PetshopConfig.getFrontendDir());
+        var frontends = new Frontends(PetshopConfig.getDeploymentDir());
 
         var health = new Health(dataSource);
         this.app = Javalin.create(javalin -> {
@@ -156,16 +157,16 @@ public final class BackendServer {
     // threads it opened would keep it alive)
     @SuppressWarnings("java:S1181")
     public static void main(String[] args) {
-        Path workDir;
+        WorkDir workDir;
         try {
-            workDir = PetshopConfig.resolveWorkDir(args, System.getenv());
+            workDir = WorkDir.of(args, System.getenv(), PetshopConfig.WORKDIR_ENV);
         } catch (IllegalStateException e) {
             // no work folder, so no log yet: the command line's error output says why
             System.err.println(e.getMessage()); // NOSONAR java:S106
             System.exit(2);
             return;
         }
-        LogBootstrap.initialize(workDir);
+        LogBootstrap.initialize(workDir.dir());
         Log.setFactory(new Slf4jLogFactory());
         // the presentations fold text by the JDK's Normalizer, as the actions do (framework ADR 0129)
         Words.useDecomposer(NormalizerDecomposer.INSTANCE);
@@ -179,7 +180,7 @@ public final class BackendServer {
             return;
         }
         var port = config.getInt("server.port", DEFAULT_PORT);
-        var rest = PetshopConfig.withoutWorkDir(args);
+        var rest = WorkDir.withoutArg(args);
         if (rest.length > 0) {
             port = parsePort(rest[0], port);
         }

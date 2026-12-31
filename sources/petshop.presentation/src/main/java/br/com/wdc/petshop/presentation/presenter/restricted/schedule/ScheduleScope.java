@@ -27,60 +27,60 @@ public class ScheduleScope extends Scope {
 
     public static final String CLASS_ID = "c750c4f89dc3";
 
-    public final Prop<Boolean> loading = prop(false);
+    public final Prop<Boolean> loading = prop("loading", false);
 
     /** Why the schedule did not come. */
-    public final ErrorProp<Message> error = errorProp();
+    public final ErrorProp<Message> error = errorProp("error");
 
     /** What did not go as asked (a rescheduling, a status refused), and why (kept: a failed navigation keeps it). */
-    public final Prop<Message> noticeTitle = keptProp(null);
+    public final Prop<Message> noticeTitle = keptProp("noticeTitle", null);
 
-    public final Prop<Message> notice = keptProp(null);
+    public final Prop<Message> notice = keptProp("notice", null);
 
     /** Today. */
-    public final Prop<LocalDate> today = prop();
+    public final Prop<LocalDate> today = prop("today");
 
     /** The day shown; {@code null}: today. */
-    public final Prop<LocalDate> date = prop();
+    public final Prop<LocalDate> date = prop("date");
 
     /** The days it shows. */
-    public final Prop<ScheduleSpan> view = prop(ScheduleSpan.DAY);
+    public final Prop<ScheduleSpan> view = prop("view", ScheduleSpan.DAY);
 
     /** The professional filtered by; {@code null}: every one. */
-    public final Prop<Long> professional = prop();
+    public final Prop<Long> professional = prop("professional");
 
     /** The kind filtered by; {@code null}: every one. */
-    public final Prop<ServiceCategory> kind = prop();
+    public final Prop<ServiceCategory> kind = prop("kind");
 
     /** The grid's first and last minute: the earliest opening and the latest closing of the days shown. */
-    public final Prop<Integer> dayStart = prop(8 * 60);
+    public final Prop<Integer> dayStart = prop("dayStart", 8 * 60);
 
-    public final Prop<Integer> dayEnd = prop(18 * 60);
+    public final Prop<Integer> dayEnd = prop("dayEnd", 18 * 60);
 
-    public final Prop<List<Column>> columns = prop(List.of());
+    public final Prop<List<Column>> columns = prop("columns", List.of());
 
     /** The day's boarding, by start (the day view): the whole day, apart from the grid. */
-    public final Prop<List<Card>> lodging = prop(List.of());
+    public final Prop<List<Card>> lodging = prop("lodging", List.of());
 
     /** The visits of today and tomorrow still to confirm, by start. */
-    public final Prop<List<Card>> reminders = prop(List.of());
+    public final Prop<List<Card>> reminders = prop("reminders", List.of());
 
-    public final Prop<Boolean> remindersOpen = prop(false);
+    public final Prop<Boolean> remindersOpen = prop("remindersOpen", false);
 
-    public final Prop<List<ProfessionalOption>> professionals = prop(List.of());
+    public final Prop<List<ProfessionalOption>> professionals = prop("professionals", List.of());
 
-    public final Prop<List<KindOption>> kinds = prop(List.of());
+    public final Prop<List<KindOption>> kinds = prop("kinds", List.of());
 
     /** The user filters by professional (a groomer sees their own schedule). */
-    public final Prop<Boolean> canFilterProfessional = prop(true);
+    public final Prop<Boolean> canFilterProfessional = prop("canFilterProfessional", true);
 
     /** The user books. */
-    public final Prop<Boolean> canCreate = prop(false);
+    public final Prop<Boolean> canCreate = prop("canCreate", false);
 
     /** The visits shown, and the cancelled ones left out. */
-    public final Prop<Integer> total = prop(0);
+    public final Prop<Integer> total = prop("total", 0);
 
-    public final Prop<Integer> cancelled = prop(0);
+    public final Prop<Integer> cancelled = prop("cancelled", 0);
 
     /** A day; none for a text that is no day. */
     public final EventOf<LocalDate> onPickDate = eventOf(1, FormParam.asDate("p.date"));

@@ -24,41 +24,41 @@ public class PetRecordScope extends Scope {
     public static final String CLASS_ID = "4f9c2e7b1a05";
 
     /** Where the user came from ("Pets", "Owner record"). */
-    public final Prop<Message> origin = prop();
+    public final Prop<Message> origin = prop("origin");
 
     /** The pet of the address; {@code null}: a new registration. */
-    public final Prop<Long> petId = prop();
+    public final Prop<Long> petId = prop("petId");
 
     /** The header; {@code null} until the pet comes, or on a new registration. */
-    public final Prop<Header> header = prop();
+    public final Prop<Header> header = prop("header");
 
     /** The customer's record can be opened from here (the pets section's mount). */
-    public final Prop<Boolean> canOpenCustomer = prop(false);
+    public final Prop<Boolean> canOpenCustomer = prop("canOpenCustomer", false);
 
-    public final Prop<Boolean> loading = prop(false);
+    public final Prop<Boolean> loading = prop("loading", false);
 
-    public final ErrorProp<Message> error = errorProp();
+    public final ErrorProp<Message> error = errorProp("error");
 
     /** The tab on show. */
-    public final Prop<PetTab> recordTab = prop(PetTab.SUMMARY);
+    public final Prop<PetTab> recordTab = prop("recordTab", PetTab.SUMMARY);
 
     /** The scope of the tab on show. */
-    public final Prop<Scope> tabBody = prop();
+    public final Prop<Scope> tabBody = prop("tabBody");
 
     /** The live tabs, by name: control state, which does not go to the view; replaced, never changed in place. */
-    public final transient Prop<Map<PetTab, PetRecordTab>> tabs = prop(Map.of());
+    public final transient Prop<Map<PetTab, PetRecordTab>> tabs = prop("tabs", Map.of());
 
     /** The pet at hand, as the actions answered it. */
-    public final transient Prop<PetRow> row = prop();
+    public final transient Prop<PetRow> row = prop("row");
 
     /** Which pet the record is of ({@code 0}: a new registration); {@code null} before the first trip. */
-    public final transient Prop<Long> shownFor = prop();
+    public final transient Prop<Long> shownFor = prop("shownFor");
 
     /** The customer a new pet is registered for, fixed by the mount (the customer record); {@code null}: chosen. */
-    public final transient Prop<Long> fixedCustomer = prop();
+    public final transient Prop<Long> fixedCustomer = prop("fixedCustomer");
 
     /** Who wants to know when a pet is saved. */
-    public final transient Prop<PetRecordHost> host = prop();
+    public final transient Prop<PetRecordHost> host = prop("host");
 
     /** Shows another tab: the same place, the same history entry. */
     public final EventOf<PetTab> onSelectTab = eventOf(1, FormParam.asEnum("p.tab", PetTab.class));

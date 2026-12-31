@@ -20,52 +20,52 @@ public class CashClosingScope extends Scope {
     public static final String CLASS_ID = "b700ec8c4d7f";
 
     /** The step, 1 to {@link CashClosingKeys#STEPS}. */
-    public final Prop<Integer> step = prop(1);
+    public final Prop<Integer> step = prop("step", 1);
 
-    public final Prop<Boolean> loading = prop(false);
+    public final Prop<Boolean> loading = prop("loading", false);
 
     /** Why it cannot close: the load, no register open today, the server's refusal. */
-    public final Prop<Message> error = prop();
+    public final Prop<Message> error = prop("error");
 
     /** In cents. */
-    public final Prop<Integer> opening = prop(0);
+    public final Prop<Integer> opening = prop("opening", 0);
 
-    public final Prop<Integer> cashSales = prop(0);
+    public final Prop<Integer> cashSales = prop("cashSales", 0);
 
-    public final Prop<Integer> topUps = prop(0);
+    public final Prop<Integer> topUps = prop("topUps", 0);
 
-    public final Prop<Integer> withdrawals = prop(0);
+    public final Prop<Integer> withdrawals = prop("withdrawals", 0);
 
-    public final Prop<Integer> expected = prop(0);
+    public final Prop<Integer> expected = prop("expected", 0);
 
     /** What the other methods brought in. */
-    public final Prop<List<MethodLine>> methods = prop(List.of());
+    public final Prop<List<MethodLine>> methods = prop("methods", List.of());
 
     /** The bills and coins counted, in cents, the largest first. */
-    public final Prop<List<Integer>> denominations = prop(CashClosingPresenter.DENOMINATIONS);
+    public final Prop<List<Integer>> denominations = prop("denominations", CashClosingPresenter.DENOMINATIONS);
 
     /** How many of each, in {@link #denominations}' order. */
-    public final Prop<List<Integer>> counts = prop(CashClosingPresenter.noCounts());
+    public final Prop<List<Integer>> counts = prop("counts", CashClosingPresenter.noCounts());
 
     /** The cash counted, in cents. */
-    public final Prop<Integer> counted = prop(0);
+    public final Prop<Integer> counted = prop("counted", 0);
 
     /** Counted less expected, in cents. */
-    public final Prop<Integer> difference = prop(0);
+    public final Prop<Integer> difference = prop("difference", 0);
 
     /** The discrepancy is acknowledged: needed to go on when there is one. */
-    public final Prop<Boolean> acknowledged = prop(false);
+    public final Prop<Boolean> acknowledged = prop("acknowledged", false);
 
     /** Closes even with draft sales on the day (asked once the server warns). */
-    public final Prop<Boolean> force = prop(false);
+    public final Prop<Boolean> force = prop("force", false);
 
     /** The server's word on the day's draft sales; {@code null}: none. */
-    public final Prop<Message> draftsWarning = prop();
+    public final Prop<Message> draftsWarning = prop("draftsWarning");
 
     /** What a step is missing to go on; {@code null}: nothing. */
-    public final Prop<Message> stepError = prop();
+    public final Prop<Message> stepError = prop("stepError");
 
-    public final Prop<Boolean> canConfirm = prop(false);
+    public final Prop<Boolean> canConfirm = prop("canConfirm", false);
 
     /** Goes to a step, 1 to {@link CashClosingKeys#STEPS}; past the discrepancy, once it is acknowledged. */
     public final EventOf<Integer> onGoStep = eventOf(1, FormParam.asInt("p.step"));

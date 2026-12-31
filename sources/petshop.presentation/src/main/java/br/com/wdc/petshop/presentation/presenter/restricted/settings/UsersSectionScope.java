@@ -17,22 +17,22 @@ public class UsersSectionScope extends Scope {
 
     public static final String CLASS_ID = "68bdce27c9d9";
 
-    public final Prop<Boolean> loading = prop(true);
+    public final Prop<Boolean> loading = prop("loading", true);
 
-    public final Prop<Boolean> ready = prop(false);
+    public final Prop<Boolean> ready = prop("ready", false);
 
-    public final ErrorProp<Message> error = errorProp();
+    public final ErrorProp<Message> error = errorProp("error");
 
     public final Event onRetry = event(1);
 
     /** How the last change went (kept: a failed navigation keeps it). */
-    public final Prop<Message> message = keptProp(null);
+    public final Prop<Message> message = keptProp("message", null);
 
-    public final Prop<Boolean> messageIsError = keptProp(false);
+    public final Prop<Boolean> messageIsError = keptProp("messageIsError", false);
 
-    public final Prop<Boolean> saving = prop(false);
+    public final Prop<Boolean> saving = prop("saving", false);
 
-    public final Prop<List<UserItem>> rows = prop(List.of());
+    public final Prop<List<UserItem>> rows = prop("rows", List.of());
 
     public final EventOf<Long> onOpenUser = eventOf(2, FormParam.asLong("p.userId"));
 

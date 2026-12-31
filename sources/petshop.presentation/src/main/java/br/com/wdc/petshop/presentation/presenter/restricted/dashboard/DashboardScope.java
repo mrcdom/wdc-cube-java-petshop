@@ -18,23 +18,23 @@ public class DashboardScope extends Scope {
     public static final String CLASS_ID = "5b3da181eb01";
 
     /** Today, once the figures came. */
-    public final Prop<LocalDate> date = prop();
+    public final Prop<LocalDate> date = prop("date");
 
-    public final Prop<Scope> periodPicker = prop();
+    public final Prop<Scope> periodPicker = prop("periodPicker");
 
     /** The cards, in the address's order. */
-    public final ScopesProp<Scope> cards = scopes();
+    public final ScopesProp<Scope> cards = scopes("cards");
 
     /** The cards out of the stack, in the menu's order. */
-    public final Prop<List<DashboardCardKind>> hidden = prop(List.of());
+    public final Prop<List<DashboardCardKind>> hidden = prop("hidden", List.of());
 
     /** The stack is the default one. */
-    public final Prop<Boolean> isDefault = prop(true);
+    public final Prop<Boolean> isDefault = prop("isDefault", true);
 
-    public final Prop<Boolean> loading = prop(false);
+    public final Prop<Boolean> loading = prop("loading", false);
 
     /** Why the figures did not come. */
-    public final ErrorProp<Message> error = errorProp();
+    public final ErrorProp<Message> error = errorProp("error");
 
     /** A card to the end of the stack. */
     public final EventOf<DashboardCardKind> onAddCard = eventOf(1, FormParam.asEnum("p.card", DashboardCardKind.class));

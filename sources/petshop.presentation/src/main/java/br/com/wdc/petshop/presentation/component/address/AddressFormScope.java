@@ -32,17 +32,17 @@ public class AddressFormScope extends Scope {
     public final FieldProp<String> district = liveField(5, FormParam.asString("district"), "");
 
     /** The city and the state the CEP gives (read only). */
-    public final Prop<String> city = prop("");
+    public final Prop<String> city = prop("city", "");
 
-    public final Prop<String> state = prop("");
+    public final Prop<String> state = prop("state", "");
 
     /** The CEP is being looked up. */
-    public final Prop<Boolean> looking = prop(false);
+    public final Prop<Boolean> looking = prop("looking", false);
 
-    public final Prop<Integer> complementMax = prop(COMPLEMENT_MAX);
+    public final Prop<Integer> complementMax = prop("complementMax", COMPLEMENT_MAX);
 
     /** Shown, with no way to change it. */
-    public final Prop<Boolean> readOnly = prop(false);
+    public final Prop<Boolean> readOnly = prop("readOnly", false);
 
     /** Looks the CEP's address up again (the user asked). */
     public final Event onLookup = event(6);

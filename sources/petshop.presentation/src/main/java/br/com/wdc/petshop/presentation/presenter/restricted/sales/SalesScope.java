@@ -27,52 +27,52 @@ public class SalesScope extends Scope {
     public static final String CLASS_ID = "741dd0496487";
 
     /** The period picker (a component). */
-    public final Prop<Scope> periodPicker = prop();
+    public final Prop<Scope> periodPicker = prop("periodPicker");
 
-    public final Prop<Period> period = prop(SalesKeys.DEFAULT_PERIOD);
+    public final Prop<Period> period = prop("period", SalesKeys.DEFAULT_PERIOD);
 
     /** The seller filter; {@code null}: every one. */
-    public final Prop<Long> seller = prop();
+    public final Prop<Long> seller = prop("seller");
 
     /** The method filter (CASH, PIX, DEBIT, CREDIT, ON_ACCOUNT); {@code null}: every one. */
-    public final Prop<PaymentMethod> method = prop();
+    public final Prop<PaymentMethod> method = prop("method");
 
     /** The methods the filter offers, in their order. */
-    public final Prop<List<PaymentMethod>> methods = prop(List.of());
+    public final Prop<List<PaymentMethod>> methods = prop("methods", List.of());
 
     /** The page, from 1. */
-    public final Prop<Integer> page = prop(1);
+    public final Prop<Integer> page = prop("page", 1);
 
     /** Rows per page. */
-    public final Prop<Integer> pageSize = prop(SalesPresenter.PAGE_SIZE);
+    public final Prop<Integer> pageSize = prop("pageSize", SalesPresenter.PAGE_SIZE);
 
     /** The order in force: {@code field:asc} or {@code field:desc} terms. */
-    public final Prop<List<SortTerm<SaleSort>>> sort = prop(SalesKeys.DEFAULT_SORT);
+    public final Prop<List<SortTerm<SaleSort>>> sort = prop("sort", SalesKeys.DEFAULT_SORT);
 
     /** The unit's sellers, by name. */
-    public final Prop<List<SellerOption>> sellers = prop(List.of());
+    public final Prop<List<SellerOption>> sellers = prop("sellers", List.of());
 
-    public final Prop<List<Row>> rows = prop(List.of());
+    public final Prop<List<Row>> rows = prop("rows", List.of());
 
     /** How many sales the query has. */
-    public final Prop<Integer> total = prop(0);
+    public final Prop<Integer> total = prop("total", 0);
 
     /** The paid ones' total, in cents. */
-    public final Prop<Integer> sum = prop(0);
+    public final Prop<Integer> sum = prop("sum", 0);
 
-    public final Prop<Boolean> loading = prop(false);
+    public final Prop<Boolean> loading = prop("loading", false);
 
     /** Why the page did not come; the view offers to try again. */
-    public final ErrorProp<Message> error = errorProp();
+    public final ErrorProp<Message> error = errorProp("error");
 
     /** An export is on its way. */
-    public final Prop<Boolean> exporting = prop(false);
+    public final Prop<Boolean> exporting = prop("exporting", false);
 
     /** How the last export went. */
-    public final Prop<Message> exportNote = prop();
+    public final Prop<Message> exportNote = prop("exportNote");
 
     /** The CSV to save, once. */
-    public final DownloadProp export = downloadProp();
+    public final DownloadProp export = downloadProp("export");
 
     /** Filters by a seller; none, or 0, for every one. */
     public final EventOf<Long> onSeller = eventOf(1, FormParam.asLong("p.sellerId"));

@@ -16,14 +16,14 @@ public class CustomerPetsTabScope extends Scope {
 
     public static final String CLASS_ID = "2d8f6b1a9e53";
 
-    public final Prop<List<PetCard>> pets = prop(List.of());
+    public final Prop<List<PetCard>> pets = prop("pets", List.of());
 
-    public final Prop<Boolean> loading = prop(false);
+    public final Prop<Boolean> loading = prop("loading", false);
 
-    public final ErrorProp<Message> error = errorProp();
+    public final ErrorProp<Message> error = errorProp("error");
 
     /** The profile registers pets. */
-    public final Prop<Boolean> canCreate = prop(false);
+    public final Prop<Boolean> canCreate = prop("canCreate", false);
 
     public final Event onRetry = event(1);
 

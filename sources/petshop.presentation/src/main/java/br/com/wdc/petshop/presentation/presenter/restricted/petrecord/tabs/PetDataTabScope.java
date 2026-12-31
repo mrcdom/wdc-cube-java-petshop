@@ -25,10 +25,10 @@ public class PetDataTabScope extends Scope {
     public static final String CLASS_ID = "a2c7e9f41b38";
 
     /** A new pet's registration. */
-    public final Prop<Boolean> isNew = prop(false);
+    public final Prop<Boolean> isNew = prop("isNew", false);
 
     /** Shown, with no way to change it (a profile that may not). */
-    public final Prop<Boolean> readOnly = prop(false);
+    public final Prop<Boolean> readOnly = prop("readOnly", false);
 
     public final MarkedField<String, Message> name = markedLiveField(1, FormParam.asString("name"), "");
 
@@ -36,15 +36,15 @@ public class PetDataTabScope extends Scope {
     public final FieldProp<String> speciesId = liveField(2, FormParam.asString("speciesId"), null);
 
     /** The species the pet shop has. */
-    public final Prop<List<SpeciesOption>> speciesOptions = prop(List.of());
+    public final Prop<List<SpeciesOption>> speciesOptions = prop("speciesOptions", List.of());
 
     /** The breed, one of {@link #breeds}; {@code null}: mixed breed. */
     public final FieldProp<Long> breedId = liveField(3, FormParam.asLong("breedId"), null);
 
     /** The species' breeds, by name. */
-    public final Prop<List<BreedChoice>> breeds = prop(List.of());
+    public final Prop<List<BreedChoice>> breeds = prop("breeds", List.of());
 
-    public final Prop<Boolean> loadingBreeds = prop(false);
+    public final Prop<Boolean> loadingBreeds = prop("loadingBreeds", false);
 
     /** S, M, L or XL. */
     public final FieldProp<AnimalSize> size = liveField(4, FormParam.asEnum("size", AnimalSize.class), AnimalSize.M);
@@ -63,20 +63,20 @@ public class PetDataTabScope extends Scope {
     public final FieldProp<String> allergies = liveField(9, FormParam.asString("allergies"), "");
 
     /** The customer, when fixed (the customer record, or a pet that exists); empty while it is chosen. */
-    public final Prop<String> customerName = prop("");
+    public final Prop<String> customerName = prop("customerName", "");
 
     /** Chooses the customer of a new pet, when the mount fixes none (a component). */
-    public final Prop<Scope> customerPicker = prop();
+    public final Prop<Scope> customerPicker = prop("customerPicker");
 
-    public final Prop<Boolean> saving = prop(false);
+    public final Prop<Boolean> saving = prop("saving", false);
 
     /** Changed since it was shown or saved. */
-    public final Prop<Boolean> dirty = prop(false);
+    public final Prop<Boolean> dirty = prop("dirty", false);
 
-    public final Prop<Message> customerError = prop();
+    public final Prop<Message> customerError = prop("customerError");
 
     /** Why the last save was refused. */
-    public final ErrorProp<Message> error = errorProp();
+    public final ErrorProp<Message> error = errorProp("error");
 
     public final Event onSave = event(10);
 

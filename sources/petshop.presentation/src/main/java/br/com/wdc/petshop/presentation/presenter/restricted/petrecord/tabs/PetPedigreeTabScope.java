@@ -19,16 +19,16 @@ public class PetPedigreeTabScope extends Scope {
     public static final String CLASS_ID = "b5e1c7a39d02";
 
     /** The tree, the pet at its root; {@code null} until it comes. */
-    public final Prop<PedigreeItem> tree = prop();
+    public final Prop<PedigreeItem> tree = prop("tree");
 
-    public final Prop<List<Relative>> offspring = prop(List.of());
+    public final Prop<List<Relative>> offspring = prop("offspring", List.of());
 
     /** The known ancestors, the pet aside. */
-    public final Prop<Integer> knownCount = prop(0);
+    public final Prop<Integer> knownCount = prop("knownCount", 0);
 
-    public final Prop<Boolean> loading = prop(false);
+    public final Prop<Boolean> loading = prop("loading", false);
 
-    public final ErrorProp<Message> error = errorProp();
+    public final ErrorProp<Message> error = errorProp("error");
 
     /** Opens a relative's record, in the same place. */
     public final EventOf<Long> onOpenPet = eventOf(1, FormParam.asLong("p.petId"));

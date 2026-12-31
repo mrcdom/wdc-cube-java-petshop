@@ -18,26 +18,26 @@ public class HoursSectionScope extends Scope {
 
     public static final String CLASS_ID = "f47d3e3614dd";
 
-    public final Prop<Boolean> loading = prop(true);
+    public final Prop<Boolean> loading = prop("loading", true);
 
-    public final Prop<Boolean> ready = prop(false);
+    public final Prop<Boolean> ready = prop("ready", false);
 
-    public final ErrorProp<Message> error = errorProp();
+    public final ErrorProp<Message> error = errorProp("error");
 
     public final Event onRetry = event(1);
 
     /** How the last save went, and whether it failed (kept: a failed navigation keeps it). */
-    public final Prop<Message> message = keptProp(null);
+    public final Prop<Message> message = keptProp("message", null);
 
-    public final Prop<Boolean> messageIsError = keptProp(false);
+    public final Prop<Boolean> messageIsError = keptProp("messageIsError", false);
 
-    public final Prop<Boolean> saving = prop(false);
+    public final Prop<Boolean> saving = prop("saving", false);
 
     /** The weekdays, from Sunday. */
-    public final Prop<List<DayRow>> days = prop(List.of());
+    public final Prop<List<DayRow>> days = prop("days", List.of());
 
     /** The holidays, YYYY-MM-DD, in order. */
-    public final Prop<List<String>> holidays = prop(List.of());
+    public final Prop<List<String>> holidays = prop("holidays", List.of());
 
     /** A weekday open (1) or closed (0). */
     public final EventOf2<Integer, Integer> onSyncOpen = eventOf2(2, FormParam.asInt("p.weekday"), FormParam.asInt(

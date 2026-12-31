@@ -1,8 +1,8 @@
 # Runtime data and build outputs
 data/
 log/
-temp/
-frontend/
+tmp/
+deployment/
 
 # Local overrides with secrets, and the secret the server makes for itself: never committed
 config/application.local.toml

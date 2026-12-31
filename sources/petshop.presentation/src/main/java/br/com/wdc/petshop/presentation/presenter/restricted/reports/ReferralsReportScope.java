@@ -17,27 +17,27 @@ public class ReferralsReportScope extends Scope {
 
     public static final String CLASS_ID = "79354f62119d";
 
-    public final Prop<Boolean> loading = prop(true);
+    public final Prop<Boolean> loading = prop("loading", true);
 
     /** The first load came: the next ones do not take the charts away. */
-    public final Prop<Boolean> ready = prop(false);
+    public final Prop<Boolean> ready = prop("ready", false);
 
     /** Why the last load failed. */
-    public final ErrorProp<Message> error = errorProp();
+    public final ErrorProp<Message> error = errorProp("error");
 
     public final Event onRetry = event(1);
 
-    public final Prop<List<ReferralNode>> nodes = prop(List.of());
+    public final Prop<List<ReferralNode>> nodes = prop("nodes", List.of());
 
     /** The 5 who referred the most. */
-    public final Prop<List<TopReferrer>> top = prop(List.of());
+    public final Prop<List<TopReferrer>> top = prop("top", List.of());
 
     /** The referrals, the customers in them, and those the graph shows. */
-    public final Prop<Integer> links = prop(0);
+    public final Prop<Integer> links = prop("links", 0);
 
-    public final Prop<Integer> people = prop(0);
+    public final Prop<Integer> people = prop("people", 0);
 
-    public final Prop<Integer> shown = prop(0);
+    public final Prop<Integer> shown = prop("shown", 0);
 
     /** A customer of the networks shown */
     public static final class ReferralNode {

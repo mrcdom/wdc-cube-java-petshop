@@ -21,28 +21,28 @@ public class CustomerPickerScope extends Scope {
     public static final String CLASS_ID = "7b2d40e9c1a6";
 
     /** The field's label. */
-    public final Prop<Message> caption = prop(Messages.componentsCustomerPickerCaption());
+    public final Prop<Message> caption = prop("caption", Messages.componentsCustomerPickerCaption());
 
     /** What the empty field says. */
-    public final Prop<Message> placeholder = prop(Messages.componentsCustomerPickerEmpty());
+    public final Prop<Message> placeholder = prop("placeholder", Messages.componentsCustomerPickerEmpty());
 
     /** The text {@link #options} were found for; the view shows them while it is still what was typed. */
-    public final Prop<String> searched = prop("");
+    public final Prop<String> searched = prop("searched", "");
 
     /** The customers found for {@link #searched}. */
-    public final Prop<List<CustomerOption>> options = prop(List.of());
+    public final Prop<List<CustomerOption>> options = prop("options", List.of());
 
     /** A search is on its way. */
-    public final Prop<Boolean> loading = prop(false);
+    public final Prop<Boolean> loading = prop("loading", false);
 
     /** The customer chosen; {@code null}: none. */
-    public final Prop<CustomerOption> selected = prop();
+    public final Prop<CustomerOption> selected = prop("selected");
 
     /** Shown, with no way to change it (a profile that may not). */
-    public final Prop<Boolean> readOnly = prop(false);
+    public final Prop<Boolean> readOnly = prop("readOnly", false);
 
     /** What is wrong with the choice, under the field (a required one missing); {@code null}: nothing. */
-    public final Prop<Message> errorMessage = prop();
+    public final Prop<Message> errorMessage = prop("errorMessage");
 
     /** Searches the customers for what was typed: two letters at least. */
     public final EventOf<String> onSearch = eventOf(1, FormParam.asString("p.text"));

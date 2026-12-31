@@ -9,7 +9,7 @@ import br.com.wdc.framework.cube.Scope;
  */
 public class SuppliersScope extends Scope {
 
-    public final Prop<String> search = prop();
+    public final Prop<String> search = prop("search");
 
-    public final Prop<Integer> page = prop(1);
+    public final Prop<Integer> page = prop("page", 1);
 }

@@ -37,55 +37,55 @@ public class CashScope extends Scope {
     public static final String CLASS_ID = "7095c21b3c6c";
 
     /** The day shown. */
-    public final Prop<LocalDate> day = prop();
+    public final Prop<LocalDate> day = prop("day");
 
     /** Today. */
-    public final Prop<LocalDate> today = prop();
+    public final Prop<LocalDate> today = prop("today");
 
-    public final Prop<Boolean> loading = prop(false);
+    public final Prop<Boolean> loading = prop("loading", false);
 
     /** Why the register did not come; the view offers to try again. */
-    public final ErrorProp<Message> error = errorProp();
+    public final ErrorProp<Message> error = errorProp("error");
 
     /** NO_REGISTER, OPEN or CLOSED. */
-    public final Prop<RegisterStatus> status = prop(RegisterStatus.NO_REGISTER);
+    public final Prop<RegisterStatus> status = prop("status", RegisterStatus.NO_REGISTER);
 
     /** In cents, the day's register's. */
-    public final Prop<Integer> opening = prop(0);
+    public final Prop<Integer> opening = prop("opening", 0);
 
-    public final Prop<Integer> cashSales = prop(0);
+    public final Prop<Integer> cashSales = prop("cashSales", 0);
 
-    public final Prop<Integer> topUps = prop(0);
+    public final Prop<Integer> topUps = prop("topUps", 0);
 
-    public final Prop<Integer> withdrawals = prop(0);
+    public final Prop<Integer> withdrawals = prop("withdrawals", 0);
 
-    public final Prop<Integer> expected = prop(0);
-
-    /** {@code null} while open. */
-    public final Prop<Integer> closing = prop();
+    public final Prop<Integer> expected = prop("expected", 0);
 
     /** {@code null} while open. */
-    public final Prop<Integer> difference = prop();
+    public final Prop<Integer> closing = prop("closing");
 
-    public final Prop<Integer> saleCount = prop(0);
+    /** {@code null} while open. */
+    public final Prop<Integer> difference = prop("difference");
+
+    public final Prop<Integer> saleCount = prop("saleCount", 0);
 
     /** What each method brought in, in the methods' order. */
-    public final Prop<List<MethodLine>> methods = prop(List.of());
+    public final Prop<List<MethodLine>> methods = prop("methods", List.of());
 
     /** The withdrawals and top-ups, the newest first. */
-    public final Prop<List<MovementLine>> movements = prop(List.of());
+    public final Prop<List<MovementLine>> movements = prop("movements", List.of());
 
     /** The registers of the last 30 days, the most recent first. */
-    public final Prop<List<HistoryLine>> history = prop(List.of());
+    public final Prop<List<HistoryLine>> history = prop("history", List.of());
 
     /** The profile opens, moves and closes the register. */
-    public final Prop<Boolean> canOperate = prop(false);
+    public final Prop<Boolean> canOperate = prop("canOperate", false);
 
     /** The opening amount, as typed. */
     public final FieldProp<String> openingText = field(FormParam.asString("openingText"), "200.00");
 
     /** Why the register did not open. */
-    public final Prop<Message> openError = prop();
+    public final Prop<Message> openError = prop("openError");
 
     /** Shows another day's register; today's, for today. */
     public final EventOf<LocalDate> onSelectDate = eventOf(1, FormParam.asDate("p.date"));

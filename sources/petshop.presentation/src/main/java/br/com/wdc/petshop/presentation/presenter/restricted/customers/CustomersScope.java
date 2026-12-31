@@ -14,13 +14,13 @@ import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerSort;
  */
 public class CustomersScope extends Scope {
 
-    public final Prop<String> search = prop();
+    public final Prop<String> search = prop("search");
 
-    public final Prop<CustomerSituation> situation = prop();
+    public final Prop<CustomerSituation> situation = prop("situation");
 
-    public final Prop<Long> unit = prop();
+    public final Prop<Long> unit = prop("unit");
 
-    public final Prop<Integer> page = prop(1);
+    public final Prop<Integer> page = prop("page", 1);
 
-    public final Prop<List<SortTerm<CustomerSort>>> sort = prop(List.of());
+    public final Prop<List<SortTerm<CustomerSort>>> sort = prop("sort", List.of());
 }

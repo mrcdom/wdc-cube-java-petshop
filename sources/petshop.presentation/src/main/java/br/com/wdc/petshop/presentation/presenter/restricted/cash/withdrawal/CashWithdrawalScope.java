@@ -18,7 +18,7 @@ public class CashWithdrawalScope extends Scope {
     public static final String CLASS_ID = "6d8bddd2c849";
 
     /** WITHDRAWAL or TOP_UP. */
-    public final Prop<CashMovementKind> kind = prop(CashMovementKind.WITHDRAWAL);
+    public final Prop<CashMovementKind> kind = prop("kind", CashMovementKind.WITHDRAWAL);
 
     /** The amount, as typed. */
     public final MarkedField<String, Message> amount = markedLiveField(2, FormParam.asString("amount"), "");
@@ -27,15 +27,15 @@ public class CashWithdrawalScope extends Scope {
     public final FieldProp<String> note = liveField(3, FormParam.asString("note"), "");
 
     /** The cash the drawer holds now (a withdrawal's ceiling), in cents; {@code null}: no register open today. */
-    public final Prop<Integer> drawer = prop();
+    public final Prop<Integer> drawer = prop("drawer");
 
     /** What the drawer holds after it, in cents; {@code null}: no amount, or below zero. */
-    public final Prop<Integer> after = prop();
+    public final Prop<Integer> after = prop("after");
 
-    public final Prop<Boolean> canSave = prop(false);
+    public final Prop<Boolean> canSave = prop("canSave", false);
 
     /** Why it was refused, or why it cannot be. */
-    public final Prop<Message> error = prop();
+    public final Prop<Message> error = prop("error");
 
     public final EventOf<CashMovementKind> onKind = eventOf(1, FormParam.asEnum("p.kind", CashMovementKind.class));
 

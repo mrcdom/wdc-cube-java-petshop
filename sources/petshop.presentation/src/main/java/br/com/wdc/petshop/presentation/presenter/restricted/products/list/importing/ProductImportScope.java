@@ -37,30 +37,30 @@ public class ProductImportScope extends Scope {
     public static final String CLASS_ID = "256d54a00329";
 
     /** CHOOSING, IMPORTING, DONE or FAILED. */
-    public final Prop<ImportPhase> phase = prop(ImportPhase.CHOOSING);
+    public final Prop<ImportPhase> phase = prop("phase", ImportPhase.CHOOSING);
 
-    public final Prop<String> fileName = prop("");
+    public final Prop<String> fileName = prop("fileName", "");
 
     /** How far it got, 0 to 100. */
-    public final Prop<Integer> progress = prop(0);
+    public final Prop<Integer> progress = prop("progress", 0);
 
     /** The lines done, and the lines there are. */
-    public final Prop<Integer> rows = prop(0);
+    public final Prop<Integer> rows = prop("rows", 0);
 
-    public final Prop<Integer> total = prop(0);
+    public final Prop<Integer> total = prop("total", 0);
 
-    public final Prop<Integer> created = prop(0);
+    public final Prop<Integer> created = prop("created", 0);
 
-    public final Prop<Integer> updated = prop(0);
+    public final Prop<Integer> updated = prop("updated", 0);
 
     /** The lines it did not take, the first 200. */
-    public final Prop<List<ErrorRow>> errors = prop(List.of());
+    public final Prop<List<ErrorRow>> errors = prop("errors", List.of());
 
     /** Why it failed, or that it was stopped (kept: a failed navigation does not take it back). */
-    public final Prop<Message> failure = keptProp(null);
+    public final Prop<Message> failure = keptProp("failure", null);
 
     /** The template, to save once. */
-    public final DownloadProp template = downloadProp();
+    public final DownloadProp template = downloadProp("template");
 
     /** The spreadsheet chosen. */
     public final EventOf<ChosenFile> onFile = eventOf(1, FormParam.file("p.file"));

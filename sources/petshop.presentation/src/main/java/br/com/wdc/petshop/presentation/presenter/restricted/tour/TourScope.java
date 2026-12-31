@@ -18,9 +18,9 @@ public class TourScope extends Scope {
     public static final int PAGE_COUNT = 6;
 
     /** The page on show, from 1. */
-    public final Prop<Integer> page = prop(1);
+    public final Prop<Integer> page = prop("page", 1);
 
-    public final Prop<Integer> pageCount = prop(PAGE_COUNT);
+    public final Prop<Integer> pageCount = prop("pageCount", PAGE_COUNT);
 
     /** Goes to a page, from 1. */
     public final EventOf<Integer> onPage = eventOf(1, FormParam.asInt("p.page"));

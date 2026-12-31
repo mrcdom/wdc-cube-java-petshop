@@ -18,22 +18,22 @@ public class PetPhotosTabScope extends Scope {
     public static final String CLASS_ID = "3d6b8f1e0c47";
 
     /** The photos, in their order. */
-    public final Prop<List<FileItem>> photos = prop(List.of());
+    public final Prop<List<FileItem>> photos = prop("photos", List.of());
 
     /** The main photo; {@code null}: the drawn portrait stands in. */
-    public final Prop<Long> mainPhotoId = prop();
+    public final Prop<Long> mainPhotoId = prop("mainPhotoId");
 
     /** The drawn portrait, shown while no photo was sent. */
-    public final Prop<Download> portrait = prop();
+    public final Prop<Download> portrait = prop("portrait");
 
     /** The profile sends photos and chooses the main one. */
-    public final Prop<Boolean> canUpload = prop(false);
+    public final Prop<Boolean> canUpload = prop("canUpload", false);
 
     /** Photos are on their way. */
-    public final Prop<Boolean> uploading = prop(false);
+    public final Prop<Boolean> uploading = prop("uploading", false);
 
     /** Why the last change was refused. */
-    public final ErrorProp<Message> error = errorProp();
+    public final ErrorProp<Message> error = errorProp("error");
 
     /** Sends the photos the user chose. */
     public final EventOf<List<ChosenFile>> onUpload = eventOf(1, FormParam.files("p.files"));

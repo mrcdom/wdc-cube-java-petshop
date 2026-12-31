@@ -17,20 +17,20 @@ public class CustomerHistoryTabScope extends Scope {
 
     public static final String CLASS_ID = "b7c3e05f1d94";
 
-    public final Prop<List<HistoryEvent>> events = prop(List.of());
+    public final Prop<List<HistoryEvent>> events = prop("events", List.of());
 
-    public final Prop<Boolean> loading = prop(false);
+    public final Prop<Boolean> loading = prop("loading", false);
 
-    public final ErrorProp<Message> error = errorProp();
+    public final ErrorProp<Message> error = errorProp("error");
 
     /** The paid purchases' sum, in cents. */
-    public final Prop<Integer> spent = prop(0);
+    public final Prop<Integer> spent = prop("spent", 0);
 
     /** The visits that already took place (not cancelled). */
-    public final Prop<Integer> visitCount = prop(0);
+    public final Prop<Integer> visitCount = prop("visitCount", 0);
 
     /** When the last of them started, {@code YYYY-MM-DDTHH:MM}; {@code null} when none. */
-    public final Prop<String> lastVisit = prop();
+    public final Prop<String> lastVisit = prop("lastVisit");
 
     public final Event onRetry = event(1);
 

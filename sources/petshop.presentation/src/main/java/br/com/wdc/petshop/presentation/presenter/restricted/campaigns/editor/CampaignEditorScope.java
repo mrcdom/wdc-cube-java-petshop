@@ -25,12 +25,12 @@ public class CampaignEditorScope extends Scope {
     public static final String CLASS_ID = "ddc6ff551d3c";
 
     /** The campaign; {@code null}: a new one. */
-    public final Prop<Long> campaignId = prop();
+    public final Prop<Long> campaignId = prop("campaignId");
 
     /** The tab on show. */
-    public final Prop<CampaignEditorTab> tab = prop(CampaignEditorTab.CONTENT);
+    public final Prop<CampaignEditorTab> tab = prop("tab", CampaignEditorTab.CONTENT);
 
-    public final Prop<Boolean> loading = prop(false);
+    public final Prop<Boolean> loading = prop("loading", false);
 
     /** The title and the e-mail, as typed. */
     public final FieldProp<String> subject = field(FormParam.asString("subject"), "");
@@ -38,40 +38,40 @@ public class CampaignEditorScope extends Scope {
     public final FieldProp<String> html = field(FormParam.asString("html"), "");
 
     /** DRAFT, SCHEDULED or SENT: a sent one is read only. */
-    public final Prop<CampaignStatus> status = prop(CampaignStatus.DRAFT);
+    public final Prop<CampaignStatus> status = prop("status", CampaignStatus.DRAFT);
 
-    public final Prop<Download> banner = prop();
+    public final Prop<Download> banner = prop("banner");
 
     /** The audience: a species, a unit, a situation ({@code null}: any), and only who takes e-mail. */
-    public final Prop<String> species = prop();
+    public final Prop<String> species = prop("species");
 
     /** The species the pet shop has, for the audience's. */
-    public final Prop<List<SpeciesOption>> speciesOptions = prop(List.of());
+    public final Prop<List<SpeciesOption>> speciesOptions = prop("speciesOptions", List.of());
 
-    public final Prop<Long> unitId = prop();
+    public final Prop<Long> unitId = prop("unitId");
 
-    public final Prop<CustomerSituation> situation = prop();
+    public final Prop<CustomerSituation> situation = prop("situation");
 
-    public final Prop<Boolean> marketing = prop(true);
+    public final Prop<Boolean> marketing = prop("marketing", true);
 
-    public final Prop<List<UnitName>> units = prop(List.of());
+    public final Prop<List<UnitName>> units = prop("units", List.of());
 
     /** The audience counted; {@code null}: not yet. */
-    public final Prop<Integer> audienceTotal = prop();
+    public final Prop<Integer> audienceTotal = prop("audienceTotal");
 
-    public final Prop<List<Recipient>> recipients = prop(List.of());
+    public final Prop<List<Recipient>> recipients = prop("recipients", List.of());
 
-    public final Prop<Boolean> audienceLoading = prop(false);
+    public final Prop<Boolean> audienceLoading = prop("audienceLoading", false);
 
     /** Who gets the test. */
-    public final Prop<List<Long>> testIds = prop(List.of());
+    public final Prop<List<Long>> testIds = prop("testIds", List.of());
 
-    public final Prop<Boolean> saving = prop(false);
+    public final Prop<Boolean> saving = prop("saving", false);
 
     /** How the last save went, and whether it failed (kept: a failed navigation keeps it). */
-    public final Prop<Message> message = keptProp(null);
+    public final Prop<Message> message = keptProp("message", null);
 
-    public final Prop<Boolean> messageIsError = keptProp(false);
+    public final Prop<Boolean> messageIsError = keptProp("messageIsError", false);
 
     public final Event onClose = event(1);
 

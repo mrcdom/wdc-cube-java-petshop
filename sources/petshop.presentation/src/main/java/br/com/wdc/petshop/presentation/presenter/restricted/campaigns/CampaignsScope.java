@@ -19,26 +19,26 @@ public class CampaignsScope extends Scope {
 
     public static final String CLASS_ID = "d10356bcb748";
 
-    public final Prop<Boolean> loading = prop(false);
+    public final Prop<Boolean> loading = prop("loading", false);
 
-    public final ErrorProp<Message> error = errorProp();
+    public final ErrorProp<Message> error = errorProp("error");
 
     /** The status shown (from the address); {@code null}: every one. */
-    public final Prop<CampaignStatus> status = prop();
+    public final Prop<CampaignStatus> status = prop("status");
 
     /** The page, from 1 (from the address). */
-    public final Prop<Integer> page = prop(1);
+    public final Prop<Integer> page = prop("page", 1);
 
     /** Cards per page. */
-    public final Prop<Integer> pageSize = prop(CampaignsPresenter.PAGE_SIZE);
+    public final Prop<Integer> pageSize = prop("pageSize", CampaignsPresenter.PAGE_SIZE);
 
-    public final Prop<List<Row>> rows = prop(List.of());
+    public final Prop<List<Row>> rows = prop("rows", List.of());
 
     /** How many campaigns the status has. */
-    public final Prop<Integer> total = prop(0);
+    public final Prop<Integer> total = prop("total", 0);
 
     /** The user's units, for the audiences' words. */
-    public final Prop<List<UnitName>> units = prop(List.of());
+    public final Prop<List<UnitName>> units = prop("units", List.of());
 
     /** A status; none (or empty): every one. */
     public final EventOf<CampaignStatus> onFilter = eventOf(1, FormParam.asEnum("p.status", CampaignStatus.class));

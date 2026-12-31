@@ -16,31 +16,31 @@ public class SalesReportScope extends Scope {
 
     public static final String CLASS_ID = "2e3645e08ba9";
 
-    public final Prop<Boolean> loading = prop(true);
+    public final Prop<Boolean> loading = prop("loading", true);
 
     /** The first load came: the next ones do not take the charts away. */
-    public final Prop<Boolean> ready = prop(false);
+    public final Prop<Boolean> ready = prop("ready", false);
 
     /** Why the last load failed. */
-    public final ErrorProp<Message> error = errorProp();
+    public final ErrorProp<Message> error = errorProp("error");
 
     public final Event onRetry = event(1);
 
-    public final Prop<List<UnitSeries>> units = prop(List.of());
+    public final Prop<List<UnitSeries>> units = prop("units", List.of());
 
-    public final Prop<List<SalesDay>> days = prop(List.of());
+    public final Prop<List<SalesDay>> days = prop("days", List.of());
 
     /** The methods with revenue. */
-    public final Prop<List<Slice>> methods = prop(List.of());
+    public final Prop<List<Slice>> methods = prop("methods", List.of());
 
     /** The first 10 sellers by the metric. */
-    public final Prop<List<Slice>> sellers = prop(List.of());
+    public final Prop<List<Slice>> sellers = prop("sellers", List.of());
 
     /** What the sellers' chart measures (from the address). */
-    public final Prop<SalesMetric> metric = prop(SalesMetric.REVENUE);
+    public final Prop<SalesMetric> metric = prop("metric", SalesMetric.REVENUE);
 
     /** The period's revenue, in cents. */
-    public final Prop<Long> total = prop(0L);
+    public final Prop<Long> total = prop("total", 0L);
 
     public final EventOf<SalesMetric> onMetric = eventOf(2, FormParam.asEnum("p.metric", SalesMetric.class));
 

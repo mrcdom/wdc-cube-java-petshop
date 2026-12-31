@@ -11,19 +11,19 @@ public class TreeReportScope extends Scope {
 
     public static final String CLASS_ID = "d08c17927d53";
 
-    public final Prop<Boolean> loading = prop(true);
+    public final Prop<Boolean> loading = prop("loading", true);
 
     /** The first load came: the next ones do not take the charts away. */
-    public final Prop<Boolean> ready = prop(false);
+    public final Prop<Boolean> ready = prop("ready", false);
 
     /** Why the last load failed. */
-    public final ErrorProp<Message> error = errorProp();
+    public final ErrorProp<Message> error = errorProp("error");
 
     public final Event onRetry = event(1);
 
     /** The tab: which tree, and which chart the view draws. */
-    public final Prop<ReportTab> kind = prop(ReportTab.CATALOG);
+    public final Prop<ReportTab> kind = prop("kind", ReportTab.CATALOG);
 
-    public final Prop<ChartNode> tree = prop();
+    public final Prop<ChartNode> tree = prop("tree");
 
 }

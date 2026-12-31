@@ -20,23 +20,23 @@ public class SupplierListScope extends Scope {
     public static final String CLASS_ID = "c5c6ac4a58e2";
 
     /** The search applied; empty for none. */
-    public final Prop<String> search = prop("");
+    public final Prop<String> search = prop("search", "");
 
     /** The page, from 1. */
-    public final Prop<Integer> page = prop(1);
+    public final Prop<Integer> page = prop("page", 1);
 
     /** Rows per page. */
-    public final Prop<Integer> pageSize = prop(SupplierListPresenter.PAGE_SIZE);
+    public final Prop<Integer> pageSize = prop("pageSize", SupplierListPresenter.PAGE_SIZE);
 
-    public final Prop<List<Row>> rows = prop(List.of());
+    public final Prop<List<Row>> rows = prop("rows", List.of());
 
     /** The suppliers the search finds. */
-    public final Prop<Integer> total = prop(0);
+    public final Prop<Integer> total = prop("total", 0);
 
-    public final Prop<Boolean> loading = prop(false);
+    public final Prop<Boolean> loading = prop("loading", false);
 
     /** Why the page did not come; the view offers to try again. */
-    public final ErrorProp<Message> error = errorProp();
+    public final ErrorProp<Message> error = errorProp("error");
 
     /** Searches for what the user typed (Enter). */
     public final EventOf<String> onSearch = eventOf(1, FormParam.asString("p.text"));

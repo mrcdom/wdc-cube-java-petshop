@@ -19,9 +19,9 @@ public class PetWeightTabScope extends Scope {
     public static final String CLASS_ID = "e6b3d1a8f027";
 
     /** The weighings, the oldest first. */
-    public final Prop<List<WeightPoint>> points = prop(List.of());
+    public final Prop<List<WeightPoint>> points = prop("points", List.of());
 
-    public final Prop<Boolean> readOnly = prop(false);
+    public final Prop<Boolean> readOnly = prop("readOnly", false);
 
     /** The new weighing's day; none for a text that is no day. */
     public final MarkedField<LocalDate, Message> newDate = markedLiveField(1, FormParam.asDate("newDate"), null);
@@ -29,10 +29,10 @@ public class PetWeightTabScope extends Scope {
     /** The new weighing's kilos, as typed ("12,5"). */
     public final MarkedField<String, Message> newKg = markedLiveField(2, FormParam.asString("newKg"), "");
 
-    public final Prop<Boolean> saving = prop(false);
+    public final Prop<Boolean> saving = prop("saving", false);
 
     /** Why the last save was refused. */
-    public final ErrorProp<Message> error = errorProp();
+    public final ErrorProp<Message> error = errorProp("error");
 
     /** Records the new weighing (one per day: the day's is replaced). */
     public final Event onAdd = event(3);

@@ -20,41 +20,41 @@ public class StockCountScope extends Scope {
 
     public static final String CLASS_ID = "8a853a9f1be4";
 
-    public final Prop<String> unitName = prop("");
+    public final Prop<String> unitName = prop("unitName", "");
 
     /** The categories with products, in the tree's order. */
-    public final Prop<List<CategoryChoice>> categories = prop(List.of());
+    public final Prop<List<CategoryChoice>> categories = prop("categories", List.of());
 
     /** The category counted; {@code null}: none chosen. */
-    public final Prop<Long> category = prop();
+    public final Prop<Long> category = prop("category");
 
     /** The page's products, by name. */
-    public final Prop<List<CountRow>> rows = prop(List.of());
+    public final Prop<List<CountRow>> rows = prop("rows", List.of());
 
     /** The page, from 1. */
-    public final Prop<Integer> page = prop(1);
+    public final Prop<Integer> page = prop("page", 1);
 
     /** Rows per page. */
-    public final Prop<Integer> pageSize = prop(StockCountPresenter.PAGE_SIZE);
+    public final Prop<Integer> pageSize = prop("pageSize", StockCountPresenter.PAGE_SIZE);
 
     /** The category's products, on every page. */
-    public final Prop<Integer> total = prop(0);
+    public final Prop<Integer> total = prop("total", 0);
 
     /** The products counted, on every page. */
-    public final Prop<Integer> countedCount = prop(0);
+    public final Prop<Integer> countedCount = prop("countedCount", 0);
 
     /** The products counted whose stock differs. */
-    public final Prop<Integer> divergentCount = prop(0);
+    public final Prop<Integer> divergentCount = prop("divergentCount", 0);
 
     /** The discrepancies' sum, in units. */
-    public final Prop<Integer> balance = prop(0);
+    public final Prop<Integer> balance = prop("balance", 0);
 
-    public final Prop<Boolean> loading = prop(false);
+    public final Prop<Boolean> loading = prop("loading", false);
 
-    public final Prop<Boolean> canApply = prop(false);
+    public final Prop<Boolean> canApply = prop("canApply", false);
 
     /** How the adjustments went, or why the stock could not come (kept: a failed navigation keeps it). */
-    public final Prop<Message> notice = keptProp(null);
+    public final Prop<Message> notice = keptProp("notice", null);
 
     /** Counts another category; none, or 0, for none. */
     public final EventOf<Long> onCategory = eventOf(1, FormParam.asLong("p.categoryId"));

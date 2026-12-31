@@ -27,56 +27,56 @@ public class StockScope extends Scope {
     public static final String CLASS_ID = "bbf622c9aac9";
 
     /** The unit's name. */
-    public final Prop<String> unitName = prop("");
+    public final Prop<String> unitName = prop("unitName", "");
 
     /** The unit's products. */
-    public final Prop<Integer> productCount = prop(0);
+    public final Prop<Integer> productCount = prop("productCount", 0);
 
     /** The value of the unit's stock, in cents. */
-    public final Prop<Long> totalValue = prop(0L);
+    public final Prop<Long> totalValue = prop("totalValue", 0L);
 
     /** The unit's products out of stock or under their minimum. */
-    public final Prop<Integer> alertCount = prop(0);
+    public final Prop<Integer> alertCount = prop("alertCount", 0);
 
     /** The unit's products out of stock. */
-    public final Prop<Integer> zeroCount = prop(0);
+    public final Prop<Integer> zeroCount = prop("zeroCount", 0);
 
     /** How the rows are grouped; {@code null}: a flat list. */
-    public final Prop<StockGrouping> group = prop();
+    public final Prop<StockGrouping> group = prop("group");
 
-    public final Prop<Boolean> alerts = prop(false);
+    public final Prop<Boolean> alerts = prop("alerts", false);
 
     /** The search, as asked. */
-    public final Prop<String> search = prop("");
+    public final Prop<String> search = prop("search", "");
 
     /** The page, from 1. */
-    public final Prop<Integer> page = prop(1);
+    public final Prop<Integer> page = prop("page", 1);
 
     /** Rows per page. */
-    public final Prop<Integer> pageSize = prop(StockPresenter.PAGE_SIZE);
+    public final Prop<Integer> pageSize = prop("pageSize", StockPresenter.PAGE_SIZE);
 
     /** The order in force: {@code field:asc} or {@code field:desc} terms (a grouping orders by its group first). */
-    public final Prop<List<SortTerm<StockSort>>> sort = prop(StockKeys.DEFAULT_SORT);
+    public final Prop<List<SortTerm<StockSort>>> sort = prop("sort", StockKeys.DEFAULT_SORT);
 
-    public final Prop<List<Row>> rows = prop(List.of());
+    public final Prop<List<Row>> rows = prop("rows", List.of());
 
     /** The groups the page shows, in its order. */
-    public final Prop<List<Group>> groups = prop(List.of());
+    public final Prop<List<Group>> groups = prop("groups", List.of());
 
     /** How many products the list holds. */
-    public final Prop<Integer> total = prop(0);
+    public final Prop<Integer> total = prop("total", 0);
 
     /** The list's sums: the quantity, the shortage and the value (cents). */
-    public final Prop<Integer> sumQuantity = prop(0);
+    public final Prop<Integer> sumQuantity = prop("sumQuantity", 0);
 
-    public final Prop<Integer> sumShortage = prop(0);
+    public final Prop<Integer> sumShortage = prop("sumShortage", 0);
 
-    public final Prop<Long> sumValue = prop(0L);
+    public final Prop<Long> sumValue = prop("sumValue", 0L);
 
-    public final Prop<Boolean> loading = prop(false);
+    public final Prop<Boolean> loading = prop("loading", false);
 
     /** Why the stock did not come; the view offers to try again. */
-    public final ErrorProp<Message> error = errorProp();
+    public final ErrorProp<Message> error = errorProp("error");
 
     /** Groups by {@code category} or {@code supplier}; empty for none. */
     public final EventOf<StockGrouping> onGroup = eventOf(1, FormParam.asEnum("p.group", StockGrouping.class));

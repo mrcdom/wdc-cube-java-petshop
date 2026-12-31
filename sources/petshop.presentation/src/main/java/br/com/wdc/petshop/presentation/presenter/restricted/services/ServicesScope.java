@@ -25,33 +25,33 @@ public class ServicesScope extends Scope {
     public static final String CLASS_ID = "de9d7b481331";
 
     /** The tabs: every category first, then each one, in their order. */
-    public final Prop<List<Tab>> tabs = prop(List.of());
+    public final Prop<List<Tab>> tabs = prop("tabs", List.of());
 
     /** The tab on show; {@code null}: every category. */
-    public final Prop<ServiceCategory> category = prop();
+    public final Prop<ServiceCategory> category = prop("category");
 
     /** The sizes of the prices' columns, from the smallest. */
-    public final Prop<List<AnimalSize>> sizes = prop(ServicesPresenter.SIZES);
+    public final Prop<List<AnimalSize>> sizes = prop("sizes", ServicesPresenter.SIZES);
 
     /** The tab's services, by category and name. */
-    public final Prop<List<Row>> rows = prop(List.of());
+    public final Prop<List<Row>> rows = prop("rows", List.of());
 
     /** The cells changed and not saved, in every tab. */
-    public final Prop<Integer> pendingCount = prop(0);
+    public final Prop<Integer> pendingCount = prop("pendingCount", 0);
 
     /** The services with a change not saved, in every tab. */
-    public final Prop<Integer> pendingServices = prop(0);
+    public final Prop<Integer> pendingServices = prop("pendingServices", 0);
 
     /** The percentage of the adjustment, as typed. */
     public final FieldProp<String> adjust = field(FormParam.asString("adjust"), "5");
 
     /** How the last edit, adjustment or save went (kept: a failed navigation does not take it back). */
-    public final Prop<Message> notice = keptProp(null);
+    public final Prop<Message> notice = keptProp("notice", null);
 
-    public final Prop<Boolean> loading = prop(false);
+    public final Prop<Boolean> loading = prop("loading", false);
 
     /** Why the table did not come; the view offers to try again. */
-    public final ErrorProp<Message> error = errorProp();
+    public final ErrorProp<Message> error = errorProp("error");
 
     /** Shows a category's tab; empty for every one. */
     public final EventOf<ServiceCategory> onCategory = eventOf(1,

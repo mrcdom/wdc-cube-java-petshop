@@ -10,13 +10,13 @@ import br.com.wdc.petshop.api.pet.PetStructs.AnimalSize;
  */
 public class PetsScope extends Scope {
 
-    public final Prop<String> search = prop();
+    public final Prop<String> search = prop("search");
 
-    public final Prop<String> species = prop();
+    public final Prop<String> species = prop("species");
 
-    public final Prop<AnimalSize> size = prop();
+    public final Prop<AnimalSize> size = prop("size");
 
-    public final Prop<Integer> page = prop(1);
+    public final Prop<Integer> page = prop("page", 1);
 
-    public final Prop<PetLayout> view = prop(PetLayout.CARDS);
+    public final Prop<PetLayout> view = prop("view", PetLayout.CARDS);
 }

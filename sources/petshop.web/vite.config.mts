@@ -32,7 +32,7 @@ export default defineConfig({
     },
   },
   build: {
-    outDir: path.resolve(here, "../../work/frontend/remote.web"),
+    outDir: path.resolve(here, "../../work/deployment/remote.web"),
     emptyOutDir: true,
     sourcemap: true,
     chunkSizeWarningLimit: 1024,

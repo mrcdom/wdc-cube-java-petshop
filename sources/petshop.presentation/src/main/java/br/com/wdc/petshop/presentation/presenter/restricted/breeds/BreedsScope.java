@@ -19,40 +19,40 @@ public class BreedsScope extends Scope {
 
     public static final String CLASS_ID = "f6ef5b29753a";
 
-    public final Prop<Boolean> loading = prop(true);
+    public final Prop<Boolean> loading = prop("loading", true);
 
     /** Why the taxonomy did not come. */
-    public final ErrorProp<Message> error = errorProp();
+    public final ErrorProp<Message> error = errorProp("error");
 
     /** The taxonomy, once it comes. */
-    public final Prop<TaxonNode> tree = prop();
+    public final Prop<TaxonNode> tree = prop("tree");
 
     /** How many species, breeds and pets there are. */
-    public final Prop<Integer> speciesCount = prop(0);
+    public final Prop<Integer> speciesCount = prop("speciesCount", 0);
 
-    public final Prop<Integer> breedCount = prop(0);
+    public final Prop<Integer> breedCount = prop("breedCount", 0);
 
-    public final Prop<Integer> petCount = prop(0);
+    public final Prop<Integer> petCount = prop("petCount", 0);
 
     /** The breed in focus (from the address). */
-    public final Prop<Long> breedId = prop();
+    public final Prop<Long> breedId = prop("breedId");
 
     /** The node the chart centers on: the breed in focus, or a species or group picked. */
-    public final Prop<String> centerId = prop("root");
+    public final Prop<String> centerId = prop("centerId", "root");
 
     /** The breed in focus: its name, species, group, pets, its share of its species', and its group's pets. */
-    public final Prop<String> focusName = prop("");
+    public final Prop<String> focusName = prop("focusName", "");
 
-    public final Prop<String> focusSpecies = prop("");
+    public final Prop<String> focusSpecies = prop("focusSpecies", "");
 
-    public final Prop<String> focusGroup = prop("");
+    public final Prop<String> focusGroup = prop("focusGroup", "");
 
-    public final Prop<Integer> focusPets = prop(0);
+    public final Prop<Integer> focusPets = prop("focusPets", 0);
 
     /** In percent, one decimal. */
-    public final Prop<Double> focusShare = prop(0.0);
+    public final Prop<Double> focusShare = prop("focusShare", 0.0);
 
-    public final Prop<Integer> focusGroupPets = prop(0);
+    public final Prop<Integer> focusGroupPets = prop("focusGroupPets", 0);
 
     /** A breed, by its id. */
     public final EventOf<Long> onFocusBreed = eventOf(1, FormParam.asLong("p.breedId"));

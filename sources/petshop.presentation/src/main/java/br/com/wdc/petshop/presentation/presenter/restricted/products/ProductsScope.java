@@ -9,5 +9,5 @@ import br.com.wdc.framework.cube.Scope;
  */
 public class ProductsScope extends Scope {
 
-    public final Prop<ProductsWhere> where = prop(ProductsWhere.NONE);
+    public final Prop<ProductsWhere> where = prop("where", ProductsWhere.NONE);
 }

@@ -21,19 +21,19 @@ public class SignInScope extends Scope {
     public static final String CLASS_ID = "3e8b51c07f92";
 
     /** The login of the last try: the field starts with it. */
-    public final Prop<String> login = prop("");
+    public final Prop<String> login = prop("login", "");
 
     /** A try is on its way: the fields and the button wait. */
-    public final Prop<Boolean> busy = prop(false);
+    public final Prop<Boolean> busy = prop("busy", false);
 
     /** Why the last try failed, or why the user is back here. */
-    public final ErrorProp<Message> error = errorProp();
+    public final ErrorProp<Message> error = errorProp("error");
 
     /** The demonstration's password, everyone's. */
-    public final Prop<String> demoPassword = prop("");
+    public final Prop<String> demoPassword = prop("demoPassword", "");
 
     /** One user of each profile, for the hint. */
-    public final Prop<List<DemoUser>> demoUsers = prop(List.of());
+    public final Prop<List<DemoUser>> demoUsers = prop("demoUsers", List.of());
 
     /** Signs in: the login, and the password, ciphered over the connection. */
     public final EventOf2<String, String> onSignIn = eventOf2(1, FormParam.asString("p.login"),

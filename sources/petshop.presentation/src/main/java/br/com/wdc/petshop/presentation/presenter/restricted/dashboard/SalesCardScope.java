@@ -14,12 +14,12 @@ public class SalesCardScope extends Scope {
     public static final String CLASS_ID = "be1a9427da3c";
 
     /** First and last in the stack: the one does not move up, the other down. */
-    public final Prop<Boolean> first = prop(false);
+    public final Prop<Boolean> first = prop("first", false);
 
-    public final Prop<Boolean> last = prop(false);
+    public final Prop<Boolean> last = prop("last", false);
 
     /** Waiting for the dashboard's figures. */
-    public final Prop<Boolean> loading = prop(true);
+    public final Prop<Boolean> loading = prop("loading", true);
 
     public final Event onMoveUp = event(1);
 
@@ -28,15 +28,15 @@ public class SalesCardScope extends Scope {
     public final Event onRemove = event(3);
 
     /** Today's, in cents, the average sale, and how many. */
-    public final Prop<Long> revenue = prop(0L);
+    public final Prop<Long> revenue = prop("revenue", 0L);
 
-    public final Prop<Long> ticket = prop(0L);
+    public final Prop<Long> ticket = prop("ticket", 0L);
 
-    public final Prop<Long> count = prop(0L);
+    public final Prop<Long> count = prop("count", 0L);
 
-    public final Prop<Period> period = prop(Period.DAYS30);
+    public final Prop<Period> period = prop("period", Period.DAYS30);
 
-    public final Prop<List<Day>> daily = prop(List.of());
+    public final Prop<List<Day>> daily = prop("daily", List.of());
 
     public final Event onOpenSales = event(4);
 

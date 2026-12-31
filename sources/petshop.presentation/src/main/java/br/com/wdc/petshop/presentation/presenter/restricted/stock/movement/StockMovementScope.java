@@ -21,43 +21,43 @@ public class StockMovementScope extends Scope {
     public static final String CLASS_ID = "0b666ed81d6d";
 
     /** The product picker, while no product is chosen. */
-    public final Prop<Scope> picker = prop();
+    public final Prop<Scope> picker = prop("picker");
 
     /** The product; {@code null}: none chosen. */
-    public final Prop<Long> product = prop();
+    public final Prop<Long> product = prop("product");
 
-    public final Prop<String> productName = prop("");
+    public final Prop<String> productName = prop("productName", "");
 
-    public final Prop<String> sku = prop("");
+    public final Prop<String> sku = prop("sku", "");
 
-    public final Prop<String> unitName = prop("");
+    public final Prop<String> unitName = prop("unitName", "");
 
     /** The product's stock at the unit, before the movement. */
-    public final Prop<Integer> current = prop(0);
+    public final Prop<Integer> current = prop("current", 0);
 
-    public final Prop<Integer> minimum = prop(0);
+    public final Prop<Integer> minimum = prop("minimum", 0);
 
     /** The kinds, in their order. */
-    public final Prop<List<StockMovementKind>> kinds = prop(List.of(StockMovementKind.values()));
+    public final Prop<List<StockMovementKind>> kinds = prop("kinds", List.of(StockMovementKind.values()));
 
     /** IN, OUT or ADJUSTMENT. */
-    public final Prop<StockMovementKind> kind = prop(StockMovementKind.IN);
+    public final Prop<StockMovementKind> kind = prop("kind", StockMovementKind.IN);
 
     /** The quantity (an adjustment's difference), as typed. */
     public final MarkedField<String, Message> quantity = markedLiveField(2, FormParam.asString("quantity"), "");
 
     /** What the stock becomes; {@code null}: no quantity yet. */
-    public final Prop<Integer> after = prop();
+    public final Prop<Integer> after = prop("after");
 
     /** The product's last movements at the unit, the most recent first. */
-    public final Prop<List<Recent>> recent = prop(List.of());
+    public final Prop<List<Recent>> recent = prop("recent", List.of());
 
-    public final Prop<Boolean> loading = prop(false);
+    public final Prop<Boolean> loading = prop("loading", false);
 
-    public final Prop<Boolean> canSave = prop(false);
+    public final Prop<Boolean> canSave = prop("canSave", false);
 
     /** Why the save was refused, or the product could not come (kept: a failed navigation does not take it back). */
-    public final Prop<Message> failure = keptProp(null);
+    public final Prop<Message> failure = keptProp("failure", null);
 
     public final EventOf<StockMovementKind> onKind = eventOf(1, FormParam.asEnum("p.kind", StockMovementKind.class));
 

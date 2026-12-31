@@ -16,12 +16,12 @@ public class CampaignsCardScope extends Scope {
     public static final String CLASS_ID = "26f87d22caba";
 
     /** First and last in the stack: the one does not move up, the other down. */
-    public final Prop<Boolean> first = prop(false);
+    public final Prop<Boolean> first = prop("first", false);
 
-    public final Prop<Boolean> last = prop(false);
+    public final Prop<Boolean> last = prop("last", false);
 
     /** Waiting for the dashboard's figures. */
-    public final Prop<Boolean> loading = prop(true);
+    public final Prop<Boolean> loading = prop("loading", true);
 
     public final Event onMoveUp = event(1);
 
@@ -29,7 +29,7 @@ public class CampaignsCardScope extends Scope {
 
     public final Event onRemove = event(3);
 
-    public final Prop<List<BannerItem>> banners = prop(List.of());
+    public final Prop<List<BannerItem>> banners = prop("banners", List.of());
 
     /** A campaign, in its editor. */
     public final EventOf<Long> onOpenCampaign = eventOf(4, FormParam.asLong("p.campaignId"));

@@ -16,12 +16,12 @@ public class ScheduleCardScope extends Scope {
     public static final String CLASS_ID = "e08866c01890";
 
     /** First and last in the stack: the one does not move up, the other down. */
-    public final Prop<Boolean> first = prop(false);
+    public final Prop<Boolean> first = prop("first", false);
 
-    public final Prop<Boolean> last = prop(false);
+    public final Prop<Boolean> last = prop("last", false);
 
     /** Waiting for the dashboard's figures. */
-    public final Prop<Boolean> loading = prop(true);
+    public final Prop<Boolean> loading = prop("loading", true);
 
     public final Event onMoveUp = event(1);
 
@@ -29,22 +29,22 @@ public class ScheduleCardScope extends Scope {
 
     public final Event onRemove = event(3);
 
-    public final Prop<LocalDate> today = prop();
+    public final Prop<LocalDate> today = prop("today");
 
-    public final Prop<Long> total = prop(0L);
+    public final Prop<Long> total = prop("total", 0L);
 
-    public final Prop<Long> done = prop(0L);
+    public final Prop<Long> done = prop("done", 0L);
 
-    public final Prop<Long> inProgress = prop(0L);
+    public final Prop<Long> inProgress = prop("inProgress", 0L);
 
-    public final Prop<Long> upcoming = prop(0L);
+    public final Prop<Long> upcoming = prop("upcoming", 0L);
 
-    public final Prop<Long> cancelled = prop(0L);
+    public final Prop<Long> cancelled = prop("cancelled", 0L);
 
     /** 0 to 1. */
-    public final Prop<Double> occupancy = prop(0.0);
+    public final Prop<Double> occupancy = prop("occupancy", 0.0);
 
-    public final Prop<List<NextVisit>> next = prop(List.of());
+    public final Prop<List<NextVisit>> next = prop("next", List.of());
 
     public final Event onOpenSchedule = event(4);
 

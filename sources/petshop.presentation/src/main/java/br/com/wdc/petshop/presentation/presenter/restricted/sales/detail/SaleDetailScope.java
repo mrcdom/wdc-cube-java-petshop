@@ -21,43 +21,43 @@ public class SaleDetailScope extends Scope {
     public static final String CLASS_ID = "cad1a6345271";
 
     /** The sale; {@code null} when the address carries none. */
-    public final Prop<Long> sale = prop();
+    public final Prop<Long> sale = prop("sale");
 
-    public final Prop<Boolean> loading = prop(false);
+    public final Prop<Boolean> loading = prop("loading", false);
 
     /** Why the sale did not come, or was not cancelled. */
-    public final ErrorProp<Message> error = errorProp();
+    public final ErrorProp<Message> error = errorProp("error");
 
     /** When it was made, {@code YYYY-MM-DDTHH:MM}; empty until it comes. */
-    public final Prop<String> at = prop("");
+    public final Prop<String> at = prop("at", "");
 
-    public final Prop<String> unitName = prop("");
+    public final Prop<String> unitName = prop("unitName", "");
 
-    public final Prop<String> sellerName = prop("");
+    public final Prop<String> sellerName = prop("sellerName", "");
 
     /** Empty for none. */
-    public final Prop<String> customerName = prop("");
+    public final Prop<String> customerName = prop("customerName", "");
 
     /** DRAFT, PAID or CANCELLED; {@code null} until it comes. */
-    public final Prop<SaleStatus> status = prop();
+    public final Prop<SaleStatus> status = prop("status");
 
     /** In cents. */
-    public final Prop<Integer> total = prop(0);
+    public final Prop<Integer> total = prop("total", 0);
 
-    public final Prop<List<ItemLine>> items = prop(List.of());
+    public final Prop<List<ItemLine>> items = prop("items", List.of());
 
-    public final Prop<List<PaymentLine>> payments = prop(List.of());
+    public final Prop<List<PaymentLine>> payments = prop("payments", List.of());
 
     /** The user may cancel it: a manager, a paid sale. */
-    public final Prop<Boolean> canCancel = prop(false);
+    public final Prop<Boolean> canCancel = prop("canCancel", false);
 
-    public final Prop<Boolean> cancelling = prop(false);
+    public final Prop<Boolean> cancelling = prop("cancelling", false);
 
     /** The receipt, a whole HTML document, while it shows; {@code null}: the items show. */
-    public final Prop<String> receiptHtml = prop();
+    public final Prop<String> receiptHtml = prop("receiptHtml");
 
     /** The receipt is on its way. */
-    public final Prop<Boolean> loadingReceipt = prop(false);
+    public final Prop<Boolean> loadingReceipt = prop("loadingReceipt", false);
 
     /** Back to the list, as it was. */
     public final Event onClose = event(1);

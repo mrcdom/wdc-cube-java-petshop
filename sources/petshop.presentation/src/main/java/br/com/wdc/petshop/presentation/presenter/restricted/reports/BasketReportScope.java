@@ -16,19 +16,19 @@ public class BasketReportScope extends Scope {
 
     public static final String CLASS_ID = "27b7c907c53e";
 
-    public final Prop<Boolean> loading = prop(true);
+    public final Prop<Boolean> loading = prop("loading", true);
 
     /** The first load came: the next ones do not take the charts away. */
-    public final Prop<Boolean> ready = prop(false);
+    public final Prop<Boolean> ready = prop("ready", false);
 
     /** Why the last load failed. */
-    public final ErrorProp<Message> error = errorProp();
+    public final ErrorProp<Message> error = errorProp("error");
 
     public final Event onRetry = event(1);
 
-    public final Prop<List<BasketNode>> nodes = prop(List.of());
+    public final Prop<List<BasketNode>> nodes = prop("nodes", List.of());
 
-    public final Prop<String> centerName = prop("");
+    public final Prop<String> centerName = prop("centerName", "");
 
     /** Another product to the center, by its key. */
     public final EventOf<Long> onCenter = eventOf(2, FormParam.asLong("p.productId"));

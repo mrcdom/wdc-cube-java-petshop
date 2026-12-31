@@ -10,7 +10,7 @@ public class CustomerNewScope extends Scope {
     public static final String CLASS_ID = "9a5d2c7e04b1";
 
     /** The customer form. */
-    public final Prop<Scope> form = prop();
+    public final Prop<Scope> form = prop("form");
 
     /** Closes the dialog: back to the list, as it was. */
     public final Event onClose = event(1);
