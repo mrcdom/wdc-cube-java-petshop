@@ -4,6 +4,8 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
+import java.util.EnumSet;
+
 import org.junit.After;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
@@ -19,6 +21,7 @@ import br.com.wdc.petshop.api.campaign.CampaignCreate;
 import br.com.wdc.petshop.api.campaign.CampaignDelete;
 import br.com.wdc.petshop.api.campaign.CampaignStructs.CampaignFields;
 import br.com.wdc.petshop.api.impl.PetshopApiImpls;
+import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import br.com.wdc.petshop.domain.PetshopTransactions;
 import br.com.wdc.petshop.persistence.PetshopDSLContext;
 import br.com.wdc.petshop.presentation.presenter.account.signin.SignInScope;
@@ -26,7 +29,8 @@ import br.com.wdc.petshop.presentation.presenter.account.signin.SignInScope;
 /**
  * Who may is decided in the implementation's constructor (framework ADRs 0158, 0163, 0164): a write refused for its
  * role, or for want of a user, begins no transaction; the same write by who may begins one, which shows the count
- * counts; and no implementation of the registry, made with no user or with a user of no role, touches the database.
+ * counts; and no implementation of the registry, made with no user, with a user of no role or with one of every role,
+ * touches the database.
  */
 public class NoTransactionForARefusalTest {
 
@@ -80,6 +84,7 @@ public class NoTransactionForARefusalTest {
                 .configuration()
                 .connectionProvider();
         ImplementationChecks.assertMadeWithoutTheDatabase(PetshopApiImpls.REGISTRY.get(),
+                Profile.roles(EnumSet.allOf(Profile.class)),
                 () -> transactions.transactionsBegun() + connections.connectionsAcquired());
     }
 
