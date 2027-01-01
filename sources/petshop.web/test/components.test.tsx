@@ -122,6 +122,21 @@ describe("the customer picker", () => {
     expect(sent.at(-1)).toEqual({ event: "onPick", args: [9] })
   })
 
+  test("a press on a suggestion leaves the focus in the field, so a dialog does not take it and close the list", () => {
+    const { send } = recorder<CustomerPickerEvents>()
+    const [scope, setScope] = createStore<CustomerPickerState>({ ...EMPTY })
+    const host = draw(() => <CustomerPickerScreen scope={scope} send={send} />)
+    type(input(host), "silva")
+    setScope((s) => {
+      s.searched = "silva"
+      s.options = [{ id: 7, name: "Ana Silva", cpf: "" }]
+    })
+    flush()
+    const press = new MouseEvent("mousedown", { bubbles: true, cancelable: true })
+    document.querySelector("[role=option]")!.dispatchEvent(press)
+    expect(press.defaultPrevented).toBe(true)
+  })
+
   test("hides an answer for an earlier text", () => {
     const { send } = recorder<CustomerPickerEvents>()
     const scope: CustomerPickerState = { ...EMPTY, searched: "sil", options: [{ id: 7, name: "Ana Silva", cpf: "" }] }

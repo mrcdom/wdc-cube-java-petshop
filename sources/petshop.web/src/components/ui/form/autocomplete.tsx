@@ -156,7 +156,9 @@ export function Autocomplete(props: AutocompleteProps): Element {
           </Show>
         </Combobox.Control>
         <Combobox.Portal mount={dialogOf(control)}>
-          <Combobox.Content class={Sel.popover}>
+          {/* the focus stays in the input: inside a dialog the press would take it to the dialog, and the list, left,
+              would close before the click picked anything */}
+          <Combobox.Content class={Sel.popover} onMouseDown={(event: MouseEvent) => event.preventDefault()}>
             <Combobox.Listbox class={Sel.selectListbox} aria-label={props.label ? undefined : props.placeholder} />
             <Show when={options().length === 0}>
               <output class={Sel.autocompleteNone}>{t("components.ui.notFound")}</output>
