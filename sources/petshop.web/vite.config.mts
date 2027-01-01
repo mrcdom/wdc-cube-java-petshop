@@ -3,11 +3,11 @@ import solid from "@solidjs/vite-plugin"
 import { defineConfig } from "vite"
 
 const here = import.meta.dirname
-// The bridges come from their sources, in the read-only clone of the framework (.opencode/vendor). Their own
+// The bridges come from their sources, in the read-only clone of the framework (.claude/vendor). Their own
 // dependencies (the protocol's @noble/*) resolve from their folders; Solid from this one, one copy in the bundle.
 const bridges = path.resolve(
   here,
-  "../../.opencode/vendor/wdc-cube-java/fontes/br.com.wdc.framework/br.com.wdc.framework.cube.remote",
+  "../../.claude/vendor/wdc-cube-java/fontes/br.com.wdc.framework/br.com.wdc.framework.cube.remote",
 )
 
 export default defineConfig({

@@ -156,7 +156,7 @@ only what is the pet shop's own.
   A read and a criterion take the ambient's language, falling back to the default. A write goes to the language's
   column, and a new record also fills the default.
 - **The seed** is a faithful port of the TypeScript pet shop's (D12), loaded into an empty database. Its data tables
-  (the vocabulary it draws from) are written once by `.opencode/tools/port-seed-data.mjs` into
+  (the vocabulary it draws from) are written once by `.claude/tools/port-seed-data.mjs` into
   `petshop.scripts/src/main/resources/.../seed/*.json`; the script also records the golden file `SeedGoldenTest`
   compares with (`port-seed-data.mjs golden`). The generation is ported by hand, and loads in batches through
   jOOQ (`SeedTaxonomy`, ...).
@@ -169,12 +169,14 @@ only what is the pet shop's own.
   to the local SonarQube's profiles "Patas & Cia".
 - `docs/`: the pet shop's architecture notes and ADRs; `docs/development.md`, what the build expects besides the
   repository (the framework's jars and its clone).
-- `.opencode/`: the working environment of the AI sessions, **not versioned** (`.gitignore`); the project depends
+- `.claude/`: the working environment of the AI sessions, **not versioned** (`.gitignore`); the project depends
   on nothing in it except the framework's clone in `vendor/`, which the build reads (`docs/development.md`):
   - `plan/`: the plan, in Portuguese;
   - `requests/`: the requests made to the framework, and its reports;
   - `tools/`: scripts used once, such as the ports of the catalog and of the seed's data;
   - `vendor/`: a read-only clone of the framework, from which the web build takes the bridges' TypeScript sources.
+- `.mcp.json`: the MCP servers of the AI sessions in this workspace (Playwright, for the browser checks; its files go to
+  `.playwright-mcp/`, not versioned).
 
 ## Build & run
 
@@ -226,7 +228,7 @@ curl localhost:8080/health/ready
 - **The framework.** The jars come from `~/.m2`, installed by the framework's own sessions. The vendor clone is
   made and updated as `docs/development.md` says (a `clean` install after each pull). The framework stays at
   2.0.0 while it is not published. This repository never edits the framework's: a need becomes a request in
-  `.opencode/requests/`.
+  `.claude/requests/`.
 
 ## Conventions of the pet shop
 

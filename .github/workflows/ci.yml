@@ -33,7 +33,7 @@ jobs:
         with:
           repository: mrcdom/wdc-cube-java
           ref: main
-          path: .opencode/vendor/wdc-cube-java
+          path: .claude/vendor/wdc-cube-java
 
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
@@ -50,11 +50,11 @@ jobs:
           node-version: "24"
 
       - name: The framework's jars
-        working-directory: .opencode/vendor/wdc-cube-java/fontes/br.com.wdc.framework
+        working-directory: .claude/vendor/wdc-cube-java/fontes/br.com.wdc.framework
         run: mvn install -DskipTests
 
       - name: The bridges' dependencies
-        working-directory: .opencode/vendor/wdc-cube-java/fontes
+        working-directory: .claude/vendor/wdc-cube-java/fontes
         run: pnpm install --frozen-lockfile --filter "wdc-cube-java-remote-bridge-solid..."
 
       - name: The pet shop's build and tests

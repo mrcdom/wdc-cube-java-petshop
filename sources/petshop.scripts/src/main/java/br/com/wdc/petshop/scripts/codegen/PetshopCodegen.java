@@ -47,7 +47,7 @@ public final class PetshopCodegen {
     private static final String WEB = "petshop.web/";
 
     /** The framework's sources, in the read-only clone the web build takes the bridges from. */
-    private static final String FRAMEWORK = "../.opencode/vendor/wdc-cube-java/fontes/br.com.wdc.framework/";
+    private static final String FRAMEWORK = "../.claude/vendor/wdc-cube-java/fontes/br.com.wdc.framework/";
 
     private PetshopCodegen() {
     }

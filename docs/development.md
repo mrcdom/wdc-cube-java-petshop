@@ -21,7 +21,7 @@ of the framework, on `main`**, through Vite aliases and `tsconfig.json` paths. `
 sources there too. The build expects it at:
 
 ```
-.opencode/vendor/wdc-cube-java
+.claude/vendor/wdc-cube-java
 ```
 
 The folder is the working environment's, and is not versioned (`.gitignore`).
@@ -36,8 +36,8 @@ The folder is the working environment's, and is not versioned (`.gitignore`).
 ### Making it
 
 ```bash
-git clone <wdc-cube-java> .opencode/vendor/wdc-cube-java
-cd .opencode/vendor/wdc-cube-java/fontes
+git clone <wdc-cube-java> .claude/vendor/wdc-cube-java
+cd .claude/vendor/wdc-cube-java/fontes
 pnpm install --frozen-lockfile --filter "wdc-cube-java-remote-bridge-solid..."
 ```
 
@@ -46,7 +46,7 @@ pnpm install --frozen-lockfile --filter "wdc-cube-java-remote-bridge-solid..."
 After a merge on the framework's `main`:
 
 ```bash
-cd .opencode/vendor/wdc-cube-java
+cd .claude/vendor/wdc-cube-java
 git pull --ff-only
 cd fontes
 pnpm install --frozen-lockfile --filter "wdc-cube-java-remote-bridge-solid..."

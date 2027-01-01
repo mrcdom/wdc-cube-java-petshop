@@ -17,10 +17,10 @@
     "paths": {
       "@root/*": ["./src/*"],
       "wdc-cube-java-remote-bridge": [
-        "../../.opencode/vendor/wdc-cube-java/fontes/br.com.wdc.framework/br.com.wdc.framework.cube.remote/remote.bridge.typescript/src/index.ts"
+        "../../.claude/vendor/wdc-cube-java/fontes/br.com.wdc.framework/br.com.wdc.framework.cube.remote/remote.bridge.typescript/src/index.ts"
       ],
       "wdc-cube-java-remote-bridge-solid": [
-        "../../.opencode/vendor/wdc-cube-java/fontes/br.com.wdc.framework/br.com.wdc.framework.cube.remote/remote.bridge.solid/src/index.ts"
+        "../../.claude/vendor/wdc-cube-java/fontes/br.com.wdc.framework/br.com.wdc.framework.cube.remote/remote.bridge.solid/src/index.ts"
       ],
       "solid-js": ["./node_modules/solid-js"]
     }

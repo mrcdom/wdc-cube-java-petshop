@@ -17,7 +17,7 @@ dist/
 .DS_Store
 
 # The working environment of the AI sessions: plan, framework requests, tools, the framework's clone
-.opencode/
+.claude/
 
 # The browser checks of the AI sessions (screenshots)
 .playwright-mcp/

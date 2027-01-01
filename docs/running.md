@@ -9,7 +9,7 @@ jars and its clone), see [development.md](development.md).
 - Node.js 24 and pnpm 12, for the web client.
 - Docker (or Colima), for the development database, PostgreSQL 19 (the tests bring their own).
 - The framework `io.github.mrcdom.wdc.java:framework-*:2.0.0` in the local Maven repository. Its read-only clone must
-  also be in `.opencode/vendor/wdc-cube-java`, for the web build. Until the framework is published, make both as
+  also be in `.claude/vendor/wdc-cube-java`, for the web build. Until the framework is published, make both as
   [development.md](development.md) says.
 
 ## Run

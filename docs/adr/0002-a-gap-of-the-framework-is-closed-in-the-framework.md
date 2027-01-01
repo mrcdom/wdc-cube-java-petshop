@@ -15,7 +15,7 @@ application would hide the gap it works around, and teach the wrong way to whoev
   an ADR, tests and, when the wire changes, conformance fixtures. This repository never edits the framework's.
 - The framework stays at **2.0.0** until it is published: each change is installed again in `~/.m2`.
 - The web build takes the bridges' TypeScript sources from a read-only clone of the framework fixed on `main`
-  (`.opencode/vendor/wdc-cube-java`, unversioned; see `docs/development.md`), not from the framework's own checkout,
+  (`.claude/vendor/wdc-cube-java`, unversioned; see `docs/development.md`), not from the framework's own checkout,
   which changes branch while its sessions work.
 
 ## Consequences
