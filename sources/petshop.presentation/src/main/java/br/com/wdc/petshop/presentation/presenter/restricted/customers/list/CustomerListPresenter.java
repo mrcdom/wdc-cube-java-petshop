@@ -8,6 +8,7 @@ import br.com.wdc.framework.commons.util.PageCount;
 import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
+import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.petshop.api.customer.CustomerFacetsGet;
 import br.com.wdc.petshop.api.customer.CustomerFacetsGet.CustomerFacets;
 import br.com.wdc.petshop.api.customer.CustomerQuery;
@@ -43,10 +44,10 @@ public class CustomerListPresenter extends AbstractCubePresenter<PetshopApplicat
     private CustomersPresenter concept;
 
     /** Where the page at hand (or on its way) is; {@code null} before the first, or after a failure. */
-    private CustomersWhere loadedFor;
+    private final Prop<CustomersWhere> loadedFor = state("loadedFor");
 
     /** The filters whose counts are at hand (or on their way). */
-    private CustomersWhere facetsFor;
+    private final Prop<CustomersWhere> facetsFor = state("facetsFor");
 
     /** The rows of the page at hand, which the record opens with before its customer comes. */
     private List<CustomerRow> rawRows = List.of();
@@ -83,7 +84,7 @@ public class CustomerListPresenter extends AbstractCubePresenter<PetshopApplicat
         show(where);
         keys.showInParent(this.scope);
         // the same list as the one at hand: the dialog over it opened or closed
-        if (!where.equals(this.loadedFor)) {
+        if (!where.equals(this.loadedFor.get())) {
             reload(where);
         }
         return true;
@@ -139,7 +140,7 @@ public class CustomerListPresenter extends AbstractCubePresenter<PetshopApplicat
     }
 
     private void onRetry() {
-        this.facetsFor = null;
+        this.facetsFor.set(null);
         reload(where());
     }
 
@@ -193,7 +194,7 @@ public class CustomerListPresenter extends AbstractCubePresenter<PetshopApplicat
 
     private void reload(CustomersWhere where) {
         reloadFacets(where);
-        this.loadedFor = where;
+        this.loadedFor.set(where);
         this.scope.loading.set(true);
         this.load.start(() -> new Loaded(where, this.app.actions()
                 .run(new CustomerQuery()
@@ -209,10 +210,10 @@ public class CustomerListPresenter extends AbstractCubePresenter<PetshopApplicat
     /** Asks for the filters' counts, unless those are at hand or on their way. */
     private void reloadFacets(CustomersWhere where) {
         var filters = new CustomersWhere(where.search(), where.situation(), where.unit(), 1, List.of());
-        if (filters.equals(this.facetsFor)) {
+        if (filters.equals(this.facetsFor.get())) {
             return;
         }
-        this.facetsFor = filters;
+        this.facetsFor.set(filters);
         this.facets.start(() -> this.app.actions()
                 .run(new CustomerFacetsGet()
                         .withSearch(where.search())
@@ -234,7 +235,7 @@ public class CustomerListPresenter extends AbstractCubePresenter<PetshopApplicat
             var where = loaded.where()
                     .onPage(served);
             s.page.set(served);
-            this.loadedFor = where;
+            this.loadedFor.set(where);
             this.concept.moveTo(where);
             this.app.replaceHistoryEntry();
         }
@@ -246,7 +247,7 @@ public class CustomerListPresenter extends AbstractCubePresenter<PetshopApplicat
     }
 
     private void loadFailed(Exception caught) {
-        this.loadedFor = null;
+        this.loadedFor.set(null);
         this.scope.loading.set(false);
         this.scope.error.set(1, Messages.customersListLoadFailed(ApiErrorMessages.reasonOf(caught)));
     }
@@ -264,7 +265,7 @@ public class CustomerListPresenter extends AbstractCubePresenter<PetshopApplicat
 
     /** The counts are dropped; the units offered stay, without theirs. */
     private void facetsFailed(Exception caught) {
-        this.facetsFor = null;
+        this.facetsFor.set(null);
         this.scope.situationCounts.set(List.of());
         this.scope.units.set(this.scope.units.get()
                 .stream()

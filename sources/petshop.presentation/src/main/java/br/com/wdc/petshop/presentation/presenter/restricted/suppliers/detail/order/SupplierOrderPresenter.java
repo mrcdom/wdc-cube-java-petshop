@@ -8,6 +8,7 @@ import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
+import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.ScopeSlot;
 import br.com.wdc.petshop.api.profile.ProfileQuery.UnitSummary;
 import br.com.wdc.petshop.api.supplier.PurchaseOrderCreate;
@@ -48,12 +49,12 @@ public class SupplierOrderPresenter extends AbstractCubePresenter<PetshopApplica
 
     private SupplierDetailPresenter detail;
 
-    private Long supplierId;
+    private final Prop<Long> supplierId = state("supplierId");
 
-    private Long unitId;
+    private final Prop<Long> unitId = state("unitId");
 
     /** The order at hand (or on its way): {@code supplier:order}, or {@code supplier:new}. */
-    private String loadedFor;
+    private final Prop<String> loadedFor = state("loadedFor");
 
     private final Delivery<Loaded> load = this.<Loaded>delivery(this::loaded, this::loadFailed);
 
@@ -63,7 +64,7 @@ public class SupplierOrderPresenter extends AbstractCubePresenter<PetshopApplica
     public SupplierOrderPresenter(PetshopApplication app) {
         super(app, new SupplierOrderScope());
         this.picker = new ProductPickerPresenter(this, this::onPick, () -> new ProductPickerPresenter.Filter(
-                this.supplierId, this.unitId, false));
+                this.supplierId.get(), this.unitId.get(), false));
         this.picker.scope.caption.set(Messages.suppliersOrderPickerCaption());
         var s = this.scope;
         s.picker.set(this.picker.scope);
@@ -80,27 +81,27 @@ public class SupplierOrderPresenter extends AbstractCubePresenter<PetshopApplica
     @Override
     public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
         var keys = new SupplierOrderKeys(this.app, intent);
-        this.supplierId = keys.supplier();
-        if (this.supplierId == null) {
+        this.supplierId.set(keys.supplier());
+        if (this.supplierId.get() == null) {
             // an order without a supplier is none: the list, with the intent in transit
             this.app.flip(SupplierListKeys.PLACE, intent);
             return false;
         }
         this.detail = keys.detail();
         var shell = keys.shell();
-        this.unitId = shell.unitId();
+        this.unitId.set(shell.unitId());
         var profile = this.app.getProfile();
         this.scope.unitName.set(profile == null ? ""
                 : profile.units()
                         .stream()
-                        .filter(unit -> Objects.equals(unit.id(), this.unitId))
+                        .filter(unit -> Objects.equals(unit.id(), this.unitId.get()))
                         .map(UnitSummary::name)
                         .findFirst()
                         .orElse(""));
         var orderId = keys.order();
         this.scope.order.set(orderId);
-        if (!Objects.equals(markOf(this.supplierId, orderId), this.loadedFor)) {
-            open(this.supplierId, orderId);
+        if (!Objects.equals(markOf(this.supplierId.get(), orderId), this.loadedFor.get())) {
+            open(this.supplierId.get(), orderId);
         }
         this.modalSlot = keys.modalSlot();
         this.modalSlot.setScope(this.scope);
@@ -224,7 +225,7 @@ public class SupplierOrderPresenter extends AbstractCubePresenter<PetshopApplica
     /** Saves the draft (made, or its items replaced); whether it went. A refusal shows in the dialog. */
     private boolean save() {
         var s = this.scope;
-        if (this.supplierId == null || this.unitId == null || s.items.get()
+        if (this.supplierId.get() == null || this.unitId.get() == null || s.items.get()
                 .isEmpty() || !Boolean.TRUE.equals(s.editable.get())) {
             return false;
         }
@@ -242,17 +243,17 @@ public class SupplierOrderPresenter extends AbstractCubePresenter<PetshopApplica
             if (orderId == null) {
                 saved = this.app.actions()
                         .run(new PurchaseOrderCreate()
-                                .withSupplierId(this.supplierId)
-                                .withOrder(new NewOrder(this.unitId, items)))
+                                .withSupplierId(this.supplierId.get())
+                                .withOrder(new NewOrder(this.unitId.get(), items)))
                         .order();
                 // the order now has a number: written over the entry, so Back skips the empty order
                 this.app.replaceHistoryEntry();
                 s.order.set(saved.id());
-                this.loadedFor = markOf(this.supplierId, saved.id());
+                this.loadedFor.set(markOf(this.supplierId.get(), saved.id()));
             } else {
                 saved = this.app.actions()
                         .run(new PurchaseOrderUpdate()
-                                .withSupplierId(this.supplierId)
+                                .withSupplierId(this.supplierId.get())
                                 .withOrderId(orderId)
                                 .withChanges(new OrderChanges(null, items)))
                         .order();
@@ -278,7 +279,7 @@ public class SupplierOrderPresenter extends AbstractCubePresenter<PetshopApplica
         try {
             moved = this.app.actions()
                     .run(new PurchaseOrderUpdate()
-                            .withSupplierId(this.supplierId)
+                            .withSupplierId(this.supplierId.get())
                             .withOrderId(orderId)
                             .withChanges(new OrderChanges(status, null)))
                     .order();
@@ -305,7 +306,7 @@ public class SupplierOrderPresenter extends AbstractCubePresenter<PetshopApplica
 
     private void open(long supplierId, Long orderId) {
         var s = this.scope;
-        this.loadedFor = markOf(supplierId, orderId);
+        this.loadedFor.set(markOf(supplierId, orderId));
         s.loading.set(true);
         s.notice.set(null);
         s.items.set(List.of());
@@ -331,7 +332,7 @@ public class SupplierOrderPresenter extends AbstractCubePresenter<PetshopApplica
 
     private void loaded(Loaded loaded) {
         var s = this.scope;
-        if (!Objects.equals(markOf(loaded.supplierId(), loaded.orderId()), this.loadedFor)) {
+        if (!Objects.equals(markOf(loaded.supplierId(), loaded.orderId()), this.loadedFor.get())) {
             return;
         }
         s.loading.set(false);
@@ -342,7 +343,7 @@ public class SupplierOrderPresenter extends AbstractCubePresenter<PetshopApplica
             s.notice.set(Messages.suppliersOrderNotOfSupplier(loaded.orderId()));
             this.app.replaceHistoryEntry();
             s.order.set(null);
-            this.loadedFor = markOf(loaded.supplierId(), null);
+            this.loadedFor.set(markOf(loaded.supplierId(), null));
         }
         if (loaded.order() != null) {
             showOrder(loaded.order());
@@ -356,7 +357,7 @@ public class SupplierOrderPresenter extends AbstractCubePresenter<PetshopApplica
     }
 
     private void loadFailed(Exception caught) {
-        this.loadedFor = null;
+        this.loadedFor.set(null);
         this.scope.loading.set(false);
         this.scope.notice.set(Messages.suppliersOrderOpenFailed());
     }

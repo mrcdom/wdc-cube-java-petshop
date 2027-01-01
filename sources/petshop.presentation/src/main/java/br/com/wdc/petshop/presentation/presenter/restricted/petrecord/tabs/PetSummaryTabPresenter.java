@@ -8,6 +8,7 @@ import java.util.Objects;
 
 import br.com.wdc.framework.cube.ChildPresenter;
 import br.com.wdc.framework.cube.Delivery;
+import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.petshop.api.pet.PetStructs.PetRow;
 import br.com.wdc.petshop.api.pet.PetStructs.VaccineRow;
 import br.com.wdc.petshop.api.pet.VaccineQuery;
@@ -21,7 +22,7 @@ import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.tabs.PetSu
 public class PetSummaryTabPresenter extends ChildPresenter<PetshopApplication, PetRecordPresenter, PetSummaryTabScope>
         implements PetRecordTab {
 
-    private Long loadedFor;
+    private final Prop<Long> loadedFor = state("loadedFor");
 
     private final Delivery<Loaded> load = this.<Loaded>delivery(this::loaded, this::loadFailed)
             .complementary();
@@ -36,10 +37,10 @@ public class PetSummaryTabPresenter extends ChildPresenter<PetshopApplication, P
     @Override
     public void enter(boolean created) {
         var petId = this.owner.petId();
-        if (petId == null || petId.equals(this.loadedFor)) {
+        if (petId == null || petId.equals(this.loadedFor.get())) {
             return;
         }
-        this.loadedFor = petId;
+        this.loadedFor.set(petId);
         this.scope.vaccines.set(VaccineSummary.LOADING);
         this.load.start(() -> new Loaded(petId, this.app.actions()
                 .run(new VaccineQuery().withPetId(petId))
@@ -78,7 +79,7 @@ public class PetSummaryTabPresenter extends ChildPresenter<PetshopApplication, P
 
     /** The vaccines were saved on their tab: the next dose follows, with no load of its own. */
     public void vaccinesChanged(long petId, List<VaccineRow> vaccines) {
-        this.loadedFor = petId;
+        this.loadedFor.set(petId);
         this.load.cancel();
         show(vaccines);
     }
@@ -91,7 +92,7 @@ public class PetSummaryTabPresenter extends ChildPresenter<PetshopApplication, P
 
     /** The failure is no "no vaccines": coming back to the tab tries again. */
     private void loadFailed(Exception caught) {
-        this.loadedFor = null;
+        this.loadedFor.set(null);
         this.scope.vaccines.set(VaccineSummary.FAILED);
         this.scope.overdue.set(false);
     }

@@ -10,6 +10,7 @@ import br.com.wdc.framework.commons.lang.Spaces;
 import br.com.wdc.framework.commons.log.Log;
 import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
+import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.petshop.api.user.UserStructs;
 import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import br.com.wdc.petshop.i18n.Messages;
@@ -39,7 +40,7 @@ public class SignInPresenter extends AbstractCubePresenter<PetshopApplication, S
      * Where to go once signed in: read from the address on every navigation (a reused presenter never keeps an earlier
      * attempt's), and published back, so a reload keeps it.
      */
-    private String next;
+    private final Prop<String> next = state("next");
 
     public SignInPresenter(PetshopApplication app) {
         super(app, new SignInScope());
@@ -52,7 +53,7 @@ public class SignInPresenter extends AbstractCubePresenter<PetshopApplication, S
     @Override
     public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
         var keys = new SignInKeys(this.app, intent);
-        this.next = keys.next();
+        this.next.set(keys.next());
         keys.showInParent(this.scope);
         if (keys.sessionExpired()) {
             this.scope.error.set(9, Messages.errorSigninSessionEnded());
@@ -62,7 +63,7 @@ public class SignInPresenter extends AbstractCubePresenter<PetshopApplication, S
 
     @Override
     public void publishParameters(CubeIntent intent) {
-        new SignInKeys(this.app, intent).withNext(this.next);
+        new SignInKeys(this.app, intent).withNext(this.next.get());
     }
 
     private void onSignIn(String login, String password) {
@@ -118,7 +119,7 @@ public class SignInPresenter extends AbstractCubePresenter<PetshopApplication, S
         try {
             // the fields wait (busy) until the first screen opened, or the sign-in was undone; the sign-in leaves no
             // entry in the history: Back from the store does not come back to it
-            var opened = this.next;
+            var opened = this.next.get();
             if (opened != null) {
                 this.app.replaceHistoryEntry();
             }

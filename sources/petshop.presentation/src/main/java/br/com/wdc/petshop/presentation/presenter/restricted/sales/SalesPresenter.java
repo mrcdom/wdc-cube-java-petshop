@@ -12,6 +12,7 @@ import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
 import br.com.wdc.framework.cube.Download;
+import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.petshop.api.sale.SaleExport;
 import br.com.wdc.petshop.api.sale.SaleQuery;
 import br.com.wdc.petshop.api.sale.SaleQuery.SalesPage;
@@ -51,7 +52,7 @@ public class SalesPresenter extends AbstractCubePresenter<PetshopApplication, Sa
     private RestrictedPresenter shell;
 
     /** What the page at hand (or on its way) is for: the unit, the list's place and the day. */
-    private Signature loadedFor;
+    private final Prop<Signature> loadedFor = state("loadedFor");
 
     /** The staff, once they come; the sellers are the unit's. */
     private List<UserRow> users;
@@ -108,7 +109,7 @@ public class SalesPresenter extends AbstractCubePresenter<PetshopApplication, Sa
         }
         // the same list (back from a sale): nothing to fetch
         var signature = signature();
-        if (!signature.equals(this.loadedFor)) {
+        if (!signature.equals(this.loadedFor.get())) {
             reload(signature);
         }
         if (initialization) {
@@ -253,7 +254,7 @@ public class SalesPresenter extends AbstractCubePresenter<PetshopApplication, Sa
     // :: Loading
 
     private void reload(Signature signature) {
-        this.loadedFor = signature;
+        this.loadedFor.set(signature);
         this.scope.loading.set(true);
         var where = signature.where();
         this.load.start(() -> new Loaded(signature, this.app.actions()
@@ -282,7 +283,7 @@ public class SalesPresenter extends AbstractCubePresenter<PetshopApplication, Sa
                 .page() && page.totalItems() > 0) {
             this.app.replaceHistoryEntry();
             s.page.set(served);
-            this.loadedFor = signature();
+            this.loadedFor.set(signature());
         }
         s.rows.set(page.items()
                 .stream()
@@ -291,7 +292,7 @@ public class SalesPresenter extends AbstractCubePresenter<PetshopApplication, Sa
     }
 
     private void loadFailed(Exception caught) {
-        this.loadedFor = null;
+        this.loadedFor.set(null);
         this.scope.loading.set(false);
         if (caught instanceof ApiException refused && ApiErrorMessages.isTheRequests(refused)) {
             this.scope.error.set(1, ApiErrorMessages.of(refused));

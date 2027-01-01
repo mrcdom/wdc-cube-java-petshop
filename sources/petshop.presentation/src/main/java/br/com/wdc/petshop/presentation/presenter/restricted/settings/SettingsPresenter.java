@@ -1,6 +1,6 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.settings;
 
-import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 
@@ -20,9 +20,10 @@ import br.com.wdc.petshop.presentation.presenter.restricted.stock.StockPresenter
  */
 public class SettingsPresenter extends AbstractCubePresenter<PetshopApplication, SettingsScope> {
 
-    private final Map<SettingsSection, SettingsSectionPresenter<?, ?>> alive = new EnumMap<>(SettingsSection.class);
+    /** The live sections, by name; replaced, never changed in place. */
+    private final Prop<Map<SettingsSection, SettingsSectionPresenter<?, ?>>> alive = state("alive", Map.of());
 
-    private Long unitId;
+    private final Prop<Long> unitId = state("unitId");
 
     /** The unit as last read or saved: a section's save keeps what another section shows. */
     private UnitDetail unit;
@@ -34,12 +35,12 @@ public class SettingsPresenter extends AbstractCubePresenter<PetshopApplication,
 
     /** The unit the sections of a unit work on: the shell's. */
     Long unitId() {
-        return this.unitId;
+        return this.unitId.get();
     }
 
     /** The unit as last read or saved, when it is the one at hand. */
     UnitDetail unit() {
-        return this.unit != null && Objects.equals(this.unit.id(), this.unitId) ? this.unit : null;
+        return this.unit != null && Objects.equals(this.unit.id(), this.unitId.get()) ? this.unit : null;
     }
 
     void unitRead(UnitDetail unit) {
@@ -54,8 +55,8 @@ public class SettingsPresenter extends AbstractCubePresenter<PetshopApplication,
             return false;
         }
         keys.withOwner(this);
-        this.unitId = shell.unitId();
-        this.scope.unitName.set(StockPresenter.unitNameOf(this.app, this.unitId));
+        this.unitId.set(shell.unitId());
+        this.scope.unitName.set(StockPresenter.unitNameOf(this.app, this.unitId.get()));
         activate(keys.section());
         keys.showInParent(this.scope);
         return true;
@@ -68,7 +69,8 @@ public class SettingsPresenter extends AbstractCubePresenter<PetshopApplication,
 
     /** A user's dialog saved or deleted one: the list reads them again. */
     public void refreshUsers() {
-        var users = this.alive.get(SettingsSection.USERS);
+        var users = this.alive.get()
+                .get(SettingsSection.USERS);
         if (users != null && !users.isReleased()) {
             users.reload();
         }
@@ -92,7 +94,8 @@ public class SettingsPresenter extends AbstractCubePresenter<PetshopApplication,
 
     /** Makes the section on its first visit (all of them stay alive), and shows it. */
     private void activate(SettingsSection name) {
-        var section = this.alive.get(name);
+        var section = this.alive.get()
+                .get(name);
         if (section == null || section.isReleased()) {
             section = switch (name) {
             case UNIT -> new UnitSectionPresenter(this);
@@ -100,7 +103,9 @@ public class SettingsPresenter extends AbstractCubePresenter<PetshopApplication,
             case USERS -> new UsersSectionPresenter(this);
             case APPEARANCE -> new AppearanceSectionPresenter(this);
             };
-            this.alive.put(name, section);
+            var live = new LinkedHashMap<>(this.alive.get());
+            live.put(name, section);
+            this.alive.set(live);
             slotOf(name).set(section.scope());
         }
         this.scope.section.set(name);

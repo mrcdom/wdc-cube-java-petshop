@@ -24,7 +24,8 @@ class ReferralsTabPresenter extends ReportTabPresenter<ReferralsReportScope, Ref
     /** The network does not depend on the period. */
     @Override
     protected String signature() {
-        return String.valueOf(this.context.unitId());
+        return String.valueOf(this.context.get()
+                .unitId());
     }
 
     @Override

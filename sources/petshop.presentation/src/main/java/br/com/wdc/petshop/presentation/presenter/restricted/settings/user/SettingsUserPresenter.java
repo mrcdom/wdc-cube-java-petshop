@@ -7,6 +7,7 @@ import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
+import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.ScopeSlot;
 import br.com.wdc.petshop.api.user.UserCreate;
 import br.com.wdc.petshop.api.user.UserDelete;
@@ -37,7 +38,7 @@ public class SettingsUserPresenter extends AbstractCubePresenter<PetshopApplicat
     private SettingsPresenter owner;
 
     /** The user at hand (or on its way); "new" for a new one. */
-    private String loadedFor;
+    private final Prop<String> loadedFor = state("loadedFor");
 
     private final Delivery<UserRow> load = this.<UserRow>delivery(this::show, this::failed);
 
@@ -75,8 +76,8 @@ public class SettingsUserPresenter extends AbstractCubePresenter<PetshopApplicat
         var s = this.scope;
         s.userId.set(keys.user());
         var signature = keys.user() == null ? "new" : String.valueOf(keys.user());
-        if (!signature.equals(this.loadedFor)) {
-            this.loadedFor = signature;
+        if (!signature.equals(this.loadedFor.get())) {
+            this.loadedFor.set(signature);
             s.message.set(null);
             resetPassword();
             if (keys.user() == null) {
@@ -129,7 +130,7 @@ public class SettingsUserPresenter extends AbstractCubePresenter<PetshopApplicat
     }
 
     private void failed(Exception caught) {
-        this.loadedFor = null;
+        this.loadedFor.set(null);
         this.scope.loading.set(false);
         say(caught instanceof ApiException refused ? ApiErrorMessages.of(refused) : Messages.settingsLoadFailed(),
                 true);
@@ -202,7 +203,7 @@ public class SettingsUserPresenter extends AbstractCubePresenter<PetshopApplicat
     /** The user saved, shown: one's own profile read again; the settings' list told. */
     private void shown(UserRow saved, boolean isNew) {
         var s = this.scope;
-        this.loadedFor = String.valueOf(saved.id());
+        this.loadedFor.set(String.valueOf(saved.id()));
         s.userId.set(saved.id());
         resetPassword();
         say(Messages.settingsUserSaved(), false);

@@ -10,6 +10,7 @@ import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
+import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.petshop.api.pet.BreedQuery;
 import br.com.wdc.petshop.api.pet.BreedQuery.BreedRow;
 import br.com.wdc.petshop.api.pet.SpeciesQuery;
@@ -35,7 +36,7 @@ public class BreedsPresenter extends AbstractCubePresenter<PetshopApplication, B
     /** The taxonomy, once it comes. */
     private Taxonomy taxonomy;
 
-    private boolean requested;
+    private final Prop<Boolean> requested = state("requested", false);
 
     private final Delivery<Taxonomy> load = this.<Taxonomy>delivery(this::loaded, this::loadFailed);
 
@@ -58,7 +59,7 @@ public class BreedsPresenter extends AbstractCubePresenter<PetshopApplication, B
         showFocus();
         keys.showInParent(this.scope);
         // the taxonomy does not change with the address: read once
-        if (!this.requested) {
+        if (!Boolean.TRUE.equals(this.requested.get())) {
             reload();
         }
         return true;
@@ -105,7 +106,7 @@ public class BreedsPresenter extends AbstractCubePresenter<PetshopApplication, B
     // :: Loading
 
     private void reload() {
-        this.requested = true;
+        this.requested.set(true);
         this.scope.loading.set(true);
         this.load.start(() -> {
             var actions = this.app.actions();
@@ -134,7 +135,7 @@ public class BreedsPresenter extends AbstractCubePresenter<PetshopApplication, B
     }
 
     private void loadFailed(Exception caught) {
-        this.requested = false;
+        this.requested.set(false);
         this.scope.loading.set(false);
         this.scope.error.set(1, caught instanceof ApiException refused ? ApiErrorMessages.of(refused)
                 : Messages.breedsLoadFailed());

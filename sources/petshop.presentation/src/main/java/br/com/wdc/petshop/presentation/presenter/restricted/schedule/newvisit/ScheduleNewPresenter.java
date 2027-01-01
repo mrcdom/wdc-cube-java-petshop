@@ -12,6 +12,7 @@ import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
+import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.ScopeSlot;
 import br.com.wdc.petshop.api.customer.CustomerGet;
 import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerRow;
@@ -67,15 +68,15 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
 
     private Map<ServiceCategory, Profile> teams = Map.of();
 
-    private boolean catalogAsked;
+    private final Prop<Boolean> catalogAsked = state("catalogAsked", false);
 
     /** The customer whose pets are at hand (or on their way). */
-    private Long petsFor;
+    private final Prop<Long> petsFor = state("petsFor");
 
     /** The free times at hand, and what they are for: unit|day|services. */
     private List<FreeSlot> slots = List.of();
 
-    private String slotsFor;
+    private final Prop<String> slotsFor = state("slotsFor");
 
     private record Catalog(List<ServiceRow> services, List<CategoryRow> categories) {
     }
@@ -221,7 +222,7 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
         s.customerPhone.set("");
         s.pets.set(List.of());
         s.pet.set(null);
-        this.petsFor = null;
+        this.petsFor.set(null);
         noSlot();
         writeReach(1);
     }
@@ -321,7 +322,7 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
             if (refused.error()
                     .status() == 409) {
                 noSlot();
-                this.slotsFor = null;
+                this.slotsFor.set(null);
                 writeReach(4);
                 ensureLoaded();
             }
@@ -472,8 +473,8 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
     /** What the step reached needs and is not at hand: the services, the customer's pets, the free times. */
     private void ensureLoaded() {
         var s = this.scope;
-        if (this.services == null && !this.catalogAsked) {
-            this.catalogAsked = true;
+        if (this.services == null && !Boolean.TRUE.equals(this.catalogAsked.get())) {
+            this.catalogAsked.set(true);
             this.catalogLoad.start(() -> {
                 var actions = this.app.actions();
                 return new Catalog(actions.run(new ServiceQuery())
@@ -483,16 +484,16 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
             });
         }
         var customer = s.customer.get();
-        if (customer != null && !customer.equals(this.petsFor)) {
-            this.petsFor = customer;
+        if (customer != null && !customer.equals(this.petsFor.get())) {
+            this.petsFor.set(customer);
             s.loadingPets.set(true);
             this.petsLoad.start(() -> petsOf(customer));
         }
         var unitId = this.owner == null ? null : this.owner.unitId();
         if (s.reachable.get() >= 4 && unitId != null) {
             var signature = unitId + "|" + s.date.get() + "|" + s.services.get();
-            if (!signature.equals(this.slotsFor)) {
-                this.slotsFor = signature;
+            if (!signature.equals(this.slotsFor.get())) {
+                this.slotsFor.set(signature);
                 s.slotsLoading.set(true);
                 s.slotsNote.set(null);
                 var date = s.date.get();
@@ -539,7 +540,7 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
     }
 
     private void catalogFailed(Exception caught) {
-        this.catalogAsked = false;
+        this.catalogAsked.set(false);
         this.scope.error.set(caught instanceof ApiException refused ? ApiErrorMessages.of(refused)
                 : Messages.scheduleLoadFailed());
     }
@@ -558,7 +559,7 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
             s.customer.set(null);
             s.pet.set(null);
             s.pets.set(List.of());
-            this.petsFor = null;
+            this.petsFor.set(null);
             this.customerPicker.show(null);
         } else {
             var phone = info.phones() == null || info.phones()
@@ -591,7 +592,7 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
     }
 
     private void petsFailed(Exception caught) {
-        this.petsFor = null;
+        this.petsFor.set(null);
         this.scope.loadingPets.set(false);
         this.scope.error.set(caught instanceof ApiException refused ? ApiErrorMessages.of(refused)
                 : Messages.scheduleLoadFailed());
@@ -601,7 +602,7 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
     private void slotsLoaded(Slots loaded) {
         var s = this.scope;
         if (!loaded.signature()
-                .equals(this.slotsFor)) {
+                .equals(this.slotsFor.get())) {
             return;
         }
         this.slots = loaded.slots();
@@ -623,7 +624,7 @@ public class ScheduleNewPresenter extends AbstractCubePresenter<PetshopApplicati
     }
 
     private void slotsFailed(Exception caught) {
-        this.slotsFor = null;
+        this.slotsFor.set(null);
         this.scope.slotsLoading.set(false);
         this.scope.slotsNote.set(caught instanceof ApiException refused ? ApiErrorMessages.of(refused)
                 : Messages.scheduleNewSlotsFailed());

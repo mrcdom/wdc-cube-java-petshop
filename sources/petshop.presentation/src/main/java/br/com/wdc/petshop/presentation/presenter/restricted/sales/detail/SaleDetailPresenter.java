@@ -7,6 +7,7 @@ import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
+import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.ScopeSlot;
 import br.com.wdc.petshop.api.sale.SaleGet;
 import br.com.wdc.petshop.api.sale.SaleReceiptGet;
@@ -36,7 +37,7 @@ public class SaleDetailPresenter extends AbstractCubePresenter<PetshopApplicatio
     private SalesPresenter owner;
 
     /** The sale at hand, or on its way; {@code null} after a failure. */
-    private Long loadedFor;
+    private final Prop<Long> loadedFor = state("loadedFor");
 
     private final Delivery<SaleDetail> load = this.<SaleDetail>delivery(this::loaded, this::loadFailed);
 
@@ -63,9 +64,9 @@ public class SaleDetailPresenter extends AbstractCubePresenter<PetshopApplicatio
         var saleId = keys.sale();
         this.scope.sale.set(saleId);
         if (saleId == null) {
-            this.loadedFor = null;
+            this.loadedFor.set(null);
             this.scope.error.set(1, Messages.salesDetailNoSale());
-        } else if (!saleId.equals(this.loadedFor)) {
+        } else if (!saleId.equals(this.loadedFor.get())) {
             open(saleId);
         }
         this.modalSlot = keys.modalSlot();
@@ -164,7 +165,7 @@ public class SaleDetailPresenter extends AbstractCubePresenter<PetshopApplicatio
     // :: Loading
 
     private void open(long saleId) {
-        this.loadedFor = saleId;
+        this.loadedFor.set(saleId);
         var s = this.scope;
         s.loading.set(true);
         s.error.clear();
@@ -185,7 +186,7 @@ public class SaleDetailPresenter extends AbstractCubePresenter<PetshopApplicatio
     }
 
     private void loadFailed(Exception caught) {
-        this.loadedFor = null;
+        this.loadedFor.set(null);
         this.scope.loading.set(false);
         if (caught instanceof ApiException refused && ApiErrorMessages.isTheRequests(refused)) {
             this.scope.error.set(3, ApiErrorMessages.of(refused));

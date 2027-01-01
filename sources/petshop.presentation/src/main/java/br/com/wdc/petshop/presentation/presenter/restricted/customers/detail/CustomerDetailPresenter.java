@@ -43,7 +43,7 @@ public class CustomerDetailPresenter extends AbstractCubePresenter<PetshopApplic
     private final Prop<CustomerRow> row = state("row");
 
     /** The customer whose header is at hand, or on its way. */
-    private Long loadedFor;
+    private final Prop<Long> loadedFor = state("loadedFor");
 
     private final Delivery<CustomerRow> load = this.<CustomerRow>delivery(this::loaded, this::loadFailed)
             .complementary();
@@ -67,12 +67,12 @@ public class CustomerDetailPresenter extends AbstractCubePresenter<PetshopApplic
         var customerId = keys.customer();
         s.customer.set(customerId);
         if (customerId == null) {
-            this.loadedFor = null;
+            this.loadedFor.set(null);
             this.row.set(null);
             s.card.set(null);
             dropTabs();
             s.error.set(1, Messages.customersDetailMissing());
-        } else if (!customerId.equals(this.loadedFor)) {
+        } else if (!customerId.equals(this.loadedFor.get())) {
             // another customer: the header from the row clicked, if any, the rest on its way; the earlier one's tabs
             // go once the trip is accepted, and the new one's are made empty
             var clicked = keys.row() != null && customerId.equals(keys.row()
@@ -219,7 +219,7 @@ public class CustomerDetailPresenter extends AbstractCubePresenter<PetshopApplic
     // :: Loading
 
     private void load(long customerId) {
-        this.loadedFor = customerId;
+        this.loadedFor.set(customerId);
         this.scope.loading.set(true);
         this.load.start(() -> this.app.actions()
                 .run(new CustomerGet().withCustomerId(customerId))
@@ -236,7 +236,7 @@ public class CustomerDetailPresenter extends AbstractCubePresenter<PetshopApplic
     }
 
     private void loadFailed(Exception caught) {
-        this.loadedFor = null;
+        this.loadedFor.set(null);
         this.scope.loading.set(false);
         if (caught instanceof ApiException failure && (failure.is(CustomerStructs.Error.CUSTOMER_NOT_FOUND) || failure
                 .is(Api.Error.NOT_FOUND))) {

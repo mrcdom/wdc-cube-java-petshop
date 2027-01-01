@@ -37,10 +37,10 @@ abstract class ReportTabPresenter<S extends Scope, D>
 
     private final TabState state;
 
-    protected TabContext context;
+    protected final Prop<TabContext> context = state("context");
 
     /** What the data at hand (or on its way) is for. */
-    private String loadedFor;
+    private final Prop<String> loadedFor = state("loadedFor");
 
     private final Delivery<D> load = this.<D>delivery(this::loaded, this::failed);
 
@@ -57,9 +57,9 @@ abstract class ReportTabPresenter<S extends Scope, D>
 
     /** The tab from the address; it loads when what it shows changed. */
     void applyParameters(ReportsKeys keys, TabContext context) {
-        this.context = context;
+        this.context.set(context);
         readParameters(keys);
-        if (!signature().equals(this.loadedFor)) {
+        if (!signature().equals(this.loadedFor.get())) {
             reload();
         }
     }
@@ -73,8 +73,9 @@ abstract class ReportTabPresenter<S extends Scope, D>
 
     /** What identifies the data: the unit, the period and the day by default. */
     protected String signature() {
-        return this.context.unitId() + "|" + this.context.period()
-                .code() + "|" + this.context.day();
+        var asked = this.context.get();
+        return asked.unitId() + "|" + asked.period()
+                .code() + "|" + asked.day();
     }
 
     /** Reads the report, off the turn. */
@@ -84,10 +85,10 @@ abstract class ReportTabPresenter<S extends Scope, D>
     protected abstract void fill(D data);
 
     protected void reload() {
-        this.loadedFor = signature();
+        this.loadedFor.set(signature());
         this.state.loading()
                 .set(true);
-        this.load.start(fetch(this.context));
+        this.load.start(fetch(this.context.get()));
     }
 
     private void loaded(D data) {
@@ -101,7 +102,7 @@ abstract class ReportTabPresenter<S extends Scope, D>
     }
 
     private void failed(Exception caught) {
-        this.loadedFor = null;
+        this.loadedFor.set(null);
         this.state.loading()
                 .set(false);
         this.state.error()

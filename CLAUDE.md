@@ -141,6 +141,11 @@ only what is the pet shop's own.
   navigation must take back (the live tabs, the record as the action answered it, who it tells of a change) is a field of
   the presenter, `private final Prop<CustomerRow> row = state("row")`, never a prop of the scope, whose props all go to
   the browser. The test host writes each scope on show as the remote host does, and fails naming the prop.
+  So is whatever `applyParameters`, or what it calls, changes and a later trip reads (what is loaded, `loadedFor`; the
+  unit, the period): a plain field keeps the failed trip's value, and the next trip takes the record for loaded. A map
+  or a list is replaced, never changed in place. Plain fields are what is given once (the owner, the modal slot), a
+  counter that only goes up, and what only an answer or an event changes. `FailedNavigationTest` undoes a trip on every
+  screen: a new one gets its line there.
 - **A field's mark goes beside it** (framework ADR 0132): a field that shows what is wrong with it is a
   `MarkedField<…, Message>` (`markedField`/`markedLiveField`), the view reading `s.cpfError`; a form's checks are one
   `FormChecks<Message>` (`atOnce` for a wrong value, `onSubmit` for a required one, `tracks` the other fields,

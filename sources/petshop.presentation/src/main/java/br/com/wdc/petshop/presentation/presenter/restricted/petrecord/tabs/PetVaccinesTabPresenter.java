@@ -9,6 +9,7 @@ import java.util.Objects;
 import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.cube.ChildPresenter;
 import br.com.wdc.framework.cube.Delivery;
+import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.petshop.api.pet.PetStructs;
 import br.com.wdc.petshop.api.pet.PetStructs.PetRow;
 import br.com.wdc.petshop.api.pet.PetStructs.VaccineFields;
@@ -38,7 +39,7 @@ public class PetVaccinesTabPresenter
     /** The key of a row being added. */
     static final String NEW_ROW = "new";
 
-    private Long loadedFor;
+    private final Prop<Long> loadedFor = state("loadedFor");
 
     /** The card as saved, for undoing. */
     private List<VaccineLine> saved = List.of();
@@ -69,7 +70,7 @@ public class PetVaccinesTabPresenter
     @Override
     public void enter(boolean created) {
         var petId = this.owner.petId();
-        if (petId != null && !petId.equals(this.loadedFor)) {
+        if (petId != null && !petId.equals(this.loadedFor.get())) {
             reload(petId);
         }
     }
@@ -163,7 +164,7 @@ public class PetVaccinesTabPresenter
 
     private void onSave() {
         var s = this.scope;
-        var petId = this.loadedFor;
+        var petId = this.loadedFor.get();
         if (petId == null || Boolean.TRUE.equals(s.readOnly.get()) || !Boolean.TRUE.equals(s.dirty.get())) {
             return;
         }
@@ -202,7 +203,7 @@ public class PetVaccinesTabPresenter
     // :: Loading
 
     private void reload(long petId) {
-        this.loadedFor = petId;
+        this.loadedFor.set(petId);
         this.scope.loading.set(true);
         this.load.start(() -> new Loaded(petId, this.app.actions()
                 .run(new VaccineQuery().withPetId(petId))
@@ -210,7 +211,7 @@ public class PetVaccinesTabPresenter
     }
 
     private void loaded(Loaded loaded) {
-        if (!Objects.equals(loaded.petId(), this.loadedFor)) {
+        if (!Objects.equals(loaded.petId(), this.loadedFor.get())) {
             return;
         }
         this.scope.loading.set(false);
@@ -219,7 +220,7 @@ public class PetVaccinesTabPresenter
     }
 
     private void loadFailed(Exception caught) {
-        this.loadedFor = null;
+        this.loadedFor.set(null);
         this.scope.loading.set(false);
         this.scope.error.set(1, Messages.petsVaccinesLoadFailed(ApiErrorMessages.reasonOf(caught)));
     }

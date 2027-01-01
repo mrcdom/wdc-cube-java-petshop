@@ -10,6 +10,7 @@ import br.com.wdc.framework.commons.lang.Words;
 import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
+import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductRow;
 import br.com.wdc.petshop.api.catalog.ProductQuery;
 import br.com.wdc.petshop.api.pet.PetStructs.AnimalSize;
@@ -68,7 +69,7 @@ public class PosPresenter extends AbstractCubePresenter<PetshopApplication, PosS
     private RestrictedPresenter shell;
 
     /** The draft whose cart is at hand (or on its way); {@code null}: the empty cart. */
-    private Long loadedSale;
+    private final Prop<Long> loadedSale = state("loadedSale");
 
     /** The catalog of services, once it comes. */
     private List<ServiceRow> services = List.of();
@@ -120,11 +121,11 @@ public class PosPresenter extends AbstractCubePresenter<PetshopApplication, PosS
         var saleId = keys.sale();
         this.scope.sale.set(saleId);
         if (saleId == null) {
-            if (this.loadedSale != null) {
+            if (this.loadedSale.get() != null) {
                 this.cart.cancel();
                 showEmpty(false);
             }
-        } else if (!saleId.equals(this.loadedSale)) {
+        } else if (!saleId.equals(this.loadedSale.get())) {
             loadCart(saleId);
         }
         keys.showInParent(this.scope);
@@ -433,7 +434,7 @@ public class PosPresenter extends AbstractCubePresenter<PetshopApplication, PosS
                 // the cart now has a number: a reload comes back to it, Back skips the empty cart
                 this.app.replaceHistoryEntry();
                 this.scope.sale.set(saleId);
-                this.loadedSale = saleId;
+                this.loadedSale.set(saleId);
             }
             return this.app.actions()
                     .run(new SaleUpdate()
@@ -464,7 +465,7 @@ public class PosPresenter extends AbstractCubePresenter<PetshopApplication, PosS
     // :: Loading
 
     private void loadCart(long saleId) {
-        this.loadedSale = saleId;
+        this.loadedSale.set(saleId);
         this.scope.loading.set(true);
         this.scope.error.clear();
         this.cart.start(() -> this.app.actions()
@@ -482,7 +483,7 @@ public class PosPresenter extends AbstractCubePresenter<PetshopApplication, PosS
     }
 
     private void cartFailed(Exception caught) {
-        this.loadedSale = null;
+        this.loadedSale.set(null);
         this.scope.loading.set(false);
         this.scope.error.set(1, caught instanceof ApiException refused ? ApiErrorMessages.of(refused)
                 : PetshopApplication.unexpectedError(caught));
@@ -514,7 +515,7 @@ public class PosPresenter extends AbstractCubePresenter<PetshopApplication, PosS
         s.customerName.set(sale.customerName());
         this.customerPicker.show(sale.customerId() == null ? null
                 : new CustomerOption(sale.customerId(), sale.customerName(), "", ""));
-        this.loadedSale = sale.id();
+        this.loadedSale.set(sale.id());
     }
 
     /** The empty cart, with no customer; the notice stays when asked. */
@@ -529,7 +530,7 @@ public class PosPresenter extends AbstractCubePresenter<PetshopApplication, PosS
             s.notice.set(null);
         }
         this.customerPicker.show(null);
-        this.loadedSale = null;
+        this.loadedSale.set(null);
         enable();
     }
 

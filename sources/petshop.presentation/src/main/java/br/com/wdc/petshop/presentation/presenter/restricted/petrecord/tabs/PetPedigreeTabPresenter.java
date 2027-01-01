@@ -6,6 +6,7 @@ import java.util.Objects;
 
 import br.com.wdc.framework.cube.ChildPresenter;
 import br.com.wdc.framework.cube.Delivery;
+import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.petshop.api.pet.PedigreeGet;
 import br.com.wdc.petshop.api.pet.PedigreeGet.Pedigree;
 import br.com.wdc.petshop.api.pet.PedigreeGet.PedigreeNode;
@@ -30,7 +31,7 @@ public class PetPedigreeTabPresenter
     /** The generations shown above the pet. */
     static final int GENERATIONS = 3;
 
-    private Long loadedFor;
+    private final Prop<Long> loadedFor = state("loadedFor");
 
     private final Delivery<Pedigree> load = this.<Pedigree>delivery(this::loaded, this::loadFailed)
             .complementary();
@@ -44,7 +45,7 @@ public class PetPedigreeTabPresenter
     @Override
     public void enter(boolean created) {
         var petId = this.owner.petId();
-        if (petId != null && !petId.equals(this.loadedFor)) {
+        if (petId != null && !petId.equals(this.loadedFor.get())) {
             reload(petId);
         }
     }
@@ -83,7 +84,7 @@ public class PetPedigreeTabPresenter
     }
 
     private void reload(long petId) {
-        this.loadedFor = petId;
+        this.loadedFor.set(petId);
         this.scope.loading.set(true);
         this.load.start(() -> this.app.actions()
                 .run(new PedigreeGet().withPetId(petId))
@@ -92,7 +93,7 @@ public class PetPedigreeTabPresenter
 
     private void loaded(Pedigree pedigree) {
         if (pedigree.pet() == null || !Objects.equals(pedigree.pet()
-                .id(), this.loadedFor)) {
+                .id(), this.loadedFor.get())) {
             return;
         }
         var s = this.scope;
@@ -118,7 +119,7 @@ public class PetPedigreeTabPresenter
     }
 
     private void loadFailed(Exception caught) {
-        this.loadedFor = null;
+        this.loadedFor.set(null);
         this.scope.loading.set(false);
         this.scope.error.set(1, Messages.petsPedigreeLoadFailed(ApiErrorMessages.reasonOf(caught)));
     }

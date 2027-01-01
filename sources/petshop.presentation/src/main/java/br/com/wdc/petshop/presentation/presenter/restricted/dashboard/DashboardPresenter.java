@@ -10,6 +10,7 @@ import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
 import br.com.wdc.framework.cube.PresenterBase;
+import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
 import br.com.wdc.petshop.api.report.DashboardGet;
 import br.com.wdc.petshop.api.report.DashboardGet.Dashboard;
@@ -31,14 +32,14 @@ public class DashboardPresenter extends AbstractCubePresenter<PetshopApplication
     private final PeriodPickerPresenter picker;
 
     /** The live cards, in order. */
-    private List<DashboardCard<?>> stack = List.of();
+    private final Prop<List<DashboardCard<?>>> stack = state("stack", List.of());
 
-    private Period period = DashboardKeys.DEFAULT_PERIOD;
+    private final Prop<Period> period = state("period", DashboardKeys.DEFAULT_PERIOD);
 
-    private Long unitId;
+    private final Prop<Long> unitId = state("unitId");
 
     /** What the figures at hand (or on their way) are for: the unit, the period and the day. */
-    private String loadedFor;
+    private final Prop<String> loadedFor = state("loadedFor");
 
     private Dashboard data;
 
@@ -64,13 +65,13 @@ public class DashboardPresenter extends AbstractCubePresenter<PetshopApplication
         if (!shell.allowEntry(Section.DASHBOARD, intent)) {
             return false;
         }
-        this.unitId = shell.unitId();
-        this.period = keys.period();
-        this.picker.show(this.period);
+        this.unitId.set(shell.unitId());
+        this.period.set(keys.period());
+        this.picker.show(this.period.get());
         arrange(keys.cards());
         keys.showInParent(this.scope);
         // passing through is not loading again: only another unit, period or day
-        if (!signature().equals(this.loadedFor)) {
+        if (!signature().equals(this.loadedFor.get())) {
             reload();
         }
         return true;
@@ -78,7 +79,7 @@ public class DashboardPresenter extends AbstractCubePresenter<PetshopApplication
 
     @Override
     public void publishParameters(CubeIntent intent) {
-        new DashboardKeys(this.app, intent).withPeriod(this.period)
+        new DashboardKeys(this.app, intent).withPeriod(this.period.get())
                 .withCards(ids());
     }
 
@@ -93,7 +94,7 @@ public class DashboardPresenter extends AbstractCubePresenter<PetshopApplication
     }
 
     private void onPeriod(Period period) {
-        this.period = period;
+        this.period.set(period);
         this.picker.show(period);
         reload();
     }
@@ -128,7 +129,8 @@ public class DashboardPresenter extends AbstractCubePresenter<PetshopApplication
     // :: The stack
 
     private List<DashboardCardKind> ids() {
-        return this.stack.stream()
+        return this.stack.get()
+                .stream()
                 .map(card -> card.id)
                 .toList();
     }
@@ -137,24 +139,25 @@ public class DashboardPresenter extends AbstractCubePresenter<PetshopApplication
     private void arrange(List<DashboardCardKind> wanted) {
         var next = new ArrayList<DashboardCard<?>>();
         for (var id : wanted) {
-            var card = this.stack.stream()
+            var card = this.stack.get()
+                    .stream()
                     .filter(each -> each.id == id && !each.isReleased())
                     .findFirst()
                     .orElse(null);
             if (card == null) {
                 card = DashboardCard.of(id, this);
-                if (this.data != null && signature().equals(this.loadedFor)) {
-                    card.show(this.data, this.period);
+                if (this.data != null && signature().equals(this.loadedFor.get())) {
+                    card.show(this.data, this.period.get());
                 }
             }
             next.add(card);
         }
-        for (var card : this.stack) {
+        for (var card : this.stack.get()) {
             if (!next.contains(card)) {
                 releaseChild(card);
             }
         }
-        this.stack = List.copyOf(next);
+        this.stack.set(List.copyOf(next));
         for (var i = 0; i < next.size(); i++) {
             next.get(i).frame.first()
                     .set(i == 0);
@@ -174,15 +177,16 @@ public class DashboardPresenter extends AbstractCubePresenter<PetshopApplication
     // :: Loading
 
     private String signature() {
-        return this.unitId + "|" + this.period.code() + "|" + this.app.today();
+        return this.unitId.get() + "|" + this.period.get()
+                .code() + "|" + this.app.today();
     }
 
     private void reload() {
         var signature = signature();
-        this.loadedFor = signature;
+        this.loadedFor.set(signature);
         this.scope.loading.set(true);
-        var askedUnit = this.unitId;
-        var askedPeriod = this.period;
+        var askedUnit = this.unitId.get();
+        var askedPeriod = this.period.get();
         this.load.start(() -> new Loaded(signature, this.app.actions()
                 .run(new DashboardGet()
                         .withUnitId(askedUnit)
@@ -191,7 +195,7 @@ public class DashboardPresenter extends AbstractCubePresenter<PetshopApplication
     }
 
     private void loaded(Loaded loaded) {
-        if (!Objects.equals(loaded.signature(), this.loadedFor)) {
+        if (!Objects.equals(loaded.signature(), this.loadedFor.get())) {
             return;
         }
         this.data = loaded.data();
@@ -200,11 +204,12 @@ public class DashboardPresenter extends AbstractCubePresenter<PetshopApplication
         s.error.clear();
         s.date.set(IsoTimes.day(loaded.data()
                 .date()));
-        this.stack.forEach(card -> card.show(loaded.data(), this.period));
+        this.stack.get()
+                .forEach(card -> card.show(loaded.data(), this.period.get()));
     }
 
     private void failed(Exception caught) {
-        this.loadedFor = null;
+        this.loadedFor.set(null);
         this.scope.loading.set(false);
         this.scope.error.set(1, caught instanceof ApiException refused ? ApiErrorMessages.of(refused)
                 : Messages.dashboardLoadFailed());

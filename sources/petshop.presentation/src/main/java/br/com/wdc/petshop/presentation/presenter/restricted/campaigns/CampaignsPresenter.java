@@ -7,6 +7,7 @@ import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
 import br.com.wdc.framework.commons.util.PageCount;
+import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.petshop.api.campaign.CampaignQuery;
 import br.com.wdc.petshop.api.campaign.CampaignQuery.CampaignPage;
 import br.com.wdc.petshop.api.campaign.CampaignStructs.Audience;
@@ -38,7 +39,7 @@ public class CampaignsPresenter extends AbstractCubePresenter<PetshopApplication
     }
 
     /** What the page at hand (or on its way) is for; {@code null} before the first, or after one failed. */
-    private Signature loadedFor;
+    private final Prop<Signature> loadedFor = state("loadedFor");
 
     private final Delivery<Loaded> load = this.<Loaded>delivery(this::loaded, this::failed);
 
@@ -81,7 +82,7 @@ public class CampaignsPresenter extends AbstractCubePresenter<PetshopApplication
         if (!deepest) {
             keys.withOwner(this);
         }
-        if (!signature().equals(this.loadedFor)) {
+        if (!signature().equals(this.loadedFor.get())) {
             reload();
         }
         return true;
@@ -127,7 +128,7 @@ public class CampaignsPresenter extends AbstractCubePresenter<PetshopApplication
 
     private void reload() {
         var signature = signature();
-        this.loadedFor = signature;
+        this.loadedFor.set(signature);
         this.scope.loading.set(true);
         this.load.start(() -> new Loaded(signature, this.app.actions()
                 .run(new CampaignQuery()
@@ -150,7 +151,7 @@ public class CampaignsPresenter extends AbstractCubePresenter<PetshopApplication
                 .page() && page.totalItems() > 0) {
             this.app.replaceHistoryEntry();
             s.page.set(served);
-            this.loadedFor = signature();
+            this.loadedFor.set(signature());
         }
         s.rows.set(page.items()
                 .stream()
@@ -172,7 +173,7 @@ public class CampaignsPresenter extends AbstractCubePresenter<PetshopApplication
     }
 
     private void failed(Exception caught) {
-        this.loadedFor = null;
+        this.loadedFor.set(null);
         this.scope.loading.set(false);
         this.scope.error.set(1, caught instanceof ApiException refused ? ApiErrorMessages.of(refused)
                 : Messages.campaignsListLoadFailed());

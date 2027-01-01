@@ -7,6 +7,7 @@ import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
+import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.ScopeSlot;
 import br.com.wdc.petshop.api.customer.CustomerDelete;
 import br.com.wdc.petshop.api.customer.CustomerGet;
@@ -25,7 +26,7 @@ import br.com.wdc.petshop.presentation.presenter.restricted.customers.list.Custo
  */
 public class CustomerDeletePresenter extends AbstractCubePresenter<PetshopApplication, CustomerDeleteScope> {
 
-    private Long customerId;
+    private final Prop<Long> customerId = state("customerId");
 
     /** The modal layer, from the level above on each trip: the release takes the dialog away. */
     private ScopeSlot modalSlot;
@@ -46,8 +47,8 @@ public class CustomerDeletePresenter extends AbstractCubePresenter<PetshopApplic
             this.scope.allowed.set(profile != null && CustomerStructs.DELETERS.contains(profile.profile()));
         }
         var id = keys.customer();
-        if (!Objects.equals(id, this.customerId)) {
-            this.customerId = id;
+        if (!Objects.equals(id, this.customerId.get())) {
+            this.customerId.set(id);
             this.scope.error.clear();
             var known = keys.detail() == null ? null
                     : keys.detail()
@@ -76,7 +77,7 @@ public class CustomerDeletePresenter extends AbstractCubePresenter<PetshopApplic
     }
 
     private void ask(CustomerRow row) {
-        if (Objects.equals(row.id(), this.customerId)) {
+        if (Objects.equals(row.id(), this.customerId.get())) {
             this.scope.question.set(Messages.customersDeleteQuestion(row.name(), row.petCount()));
         }
     }
@@ -91,7 +92,7 @@ public class CustomerDeletePresenter extends AbstractCubePresenter<PetshopApplic
      * does not return to it; loaded again (the list's own presenter is new).
      */
     private void onConfirm() {
-        var id = this.customerId;
+        var id = this.customerId.get();
         if (id == null || !Boolean.TRUE.equals(this.scope.allowed.get())) {
             return;
         }

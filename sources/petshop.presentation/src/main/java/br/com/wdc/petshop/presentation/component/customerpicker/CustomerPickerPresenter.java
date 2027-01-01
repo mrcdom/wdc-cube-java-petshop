@@ -11,6 +11,7 @@ import br.com.wdc.framework.commons.function.ThrowingRunnable;
 import br.com.wdc.framework.cube.AbstractPresenter;
 import br.com.wdc.framework.cube.ChildPresenter;
 import br.com.wdc.framework.cube.Delivery;
+import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.petshop.api.customer.CustomerQuery;
 import br.com.wdc.petshop.api.customer.CustomerQuery.CustomerPage;
 import br.com.wdc.petshop.i18n.Message;
@@ -55,7 +56,7 @@ public class CustomerPickerPresenter
     private final Handlers handlers;
 
     /** The customers offered so far, by key: a pick takes its option from here. */
-    private final Map<Long, CustomerOption> offered = new HashMap<>();
+    private final Prop<Map<Long, CustomerOption>> offered = state("offered", Map.of());
 
     private final Delivery<Found> search = this.<Found>delivery(this::found, this::searchFailed)
             .complementary();
@@ -72,7 +73,7 @@ public class CustomerPickerPresenter
     public void show(CustomerOption selected) {
         this.scope.selected.set(selected);
         if (selected != null && selected.id != null) {
-            this.offered.put(selected.id, selected);
+            offer(List.of(selected));
         }
     }
 
@@ -90,6 +91,13 @@ public class CustomerPickerPresenter
     /** What is wrong with the choice, under the field; {@code null}: nothing. */
     public void setError(Message message) {
         this.scope.errorMessage.set(message);
+    }
+
+    /** {@code options} can be picked from now on, beside those offered before. */
+    private void offer(List<CustomerOption> options) {
+        var all = new HashMap<>(this.offered.get());
+        options.forEach(option -> all.put(option.id, option));
+        this.offered.set(all);
     }
 
     private void onSearch(String typed) {
@@ -122,7 +130,7 @@ public class CustomerPickerPresenter
                                 : row.phones()
                                         .getFirst()))
                 .toList();
-        options.forEach(option -> this.offered.put(option.id, option));
+        offer(options);
         this.scope.options.set(options);
         this.scope.searched.set(found.text());
         this.scope.loading.set(false);
@@ -135,7 +143,8 @@ public class CustomerPickerPresenter
     }
 
     private void onPick(Long customerId) throws Exception {
-        var option = customerId == null ? null : this.offered.get(customerId);
+        var option = customerId == null ? null : this.offered.get()
+                .get(customerId);
         if (option == null || Objects.equals(option.id, selectedId())) {
             return;
         }

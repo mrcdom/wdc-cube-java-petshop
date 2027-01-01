@@ -3,6 +3,7 @@ package br.com.wdc.petshop.presentation.presenter.restricted.reports;
 import java.util.Objects;
 
 import br.com.wdc.framework.commons.function.ThrowingSupplier;
+import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.petshop.api.report.BasketGet;
 import br.com.wdc.petshop.api.report.BasketGet.BasketGraph;
 import br.com.wdc.petshop.api.report.BasketGet.BasketLink;
@@ -12,7 +13,7 @@ import br.com.wdc.petshop.presentation.presenter.restricted.reports.BasketReport
 class BasketTabPresenter extends ReportTabPresenter<BasketReportScope, BasketGraph> {
 
     /** The center product asked; {@code null}: the best seller. */
-    private Long product;
+    private final Prop<Long> product = state("product");
 
     BasketTabPresenter(ReportsPresenter owner) {
         this(owner, new BasketReportScope());
@@ -25,29 +26,29 @@ class BasketTabPresenter extends ReportTabPresenter<BasketReportScope, BasketGra
 
     @Override
     protected void readParameters(ReportsKeys keys) {
-        this.product = keys.product();
+        this.product.set(keys.product());
     }
 
     @Override
     void publishParameters(ReportsKeys keys) {
-        keys.withProduct(this.product);
+        keys.withProduct(this.product.get());
     }
 
     @Override
     protected String signature() {
-        return super.signature() + "|" + this.product;
+        return super.signature() + "|" + this.product.get();
     }
 
     private void onCenter(Long productId) {
-        if (productId != null && productId > 0 && !Objects.equals(productId, this.product)) {
-            this.product = productId;
+        if (productId != null && productId > 0 && !Objects.equals(productId, this.product.get())) {
+            this.product.set(productId);
             reload();
         }
     }
 
     @Override
     protected ThrowingSupplier<BasketGraph> fetch(TabContext context) {
-        var askedProduct = this.product;
+        var askedProduct = this.product.get();
         return () -> this.app.actions()
                 .run(new BasketGet()
                         .withUnitId(context.unitId())

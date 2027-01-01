@@ -7,6 +7,7 @@ import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
+import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.ScopeSlot;
 import br.com.wdc.petshop.api.campaign.CampaignAudienceCount;
 import br.com.wdc.petshop.api.campaign.CampaignCreate;
@@ -41,10 +42,10 @@ public class CampaignEditorPresenter extends AbstractCubePresenter<PetshopApplic
     private CampaignsPresenter owner;
 
     /** The campaign at hand (or on its way); "new" for a new one. */
-    private String loadedFor;
+    private final Prop<String> loadedFor = state("loadedFor");
 
     /** The banner of the campaign at hand: a save keeps it (the editor does not change it). */
-    private Long bannerId;
+    private final Prop<Long> bannerId = state("bannerId");
 
     private final Delivery<CampaignRow> load = this.<CampaignRow>delivery(this::show, this::failed);
 
@@ -85,8 +86,8 @@ public class CampaignEditorPresenter extends AbstractCubePresenter<PetshopApplic
         s.tab.set(keys.tab());
         s.campaignId.set(keys.campaign());
         var signature = keys.campaign() == null ? "new" : String.valueOf(keys.campaign());
-        if (!signature.equals(this.loadedFor)) {
-            this.loadedFor = signature;
+        if (!signature.equals(this.loadedFor.get())) {
+            this.loadedFor.set(signature);
             s.message.set(null);
             if (keys.campaign() == null) {
                 showNew();
@@ -131,7 +132,7 @@ public class CampaignEditorPresenter extends AbstractCubePresenter<PetshopApplic
                 .in(this.app.language()));
         s.status.set(CampaignStatus.DRAFT);
         s.banner.set(null);
-        this.bannerId = null;
+        this.bannerId.set(null);
         // a new campaign goes, at first, to every customer who takes the e-mails
         showAudience(new Audience(null, null, true, null));
         s.loading.set(false);
@@ -144,14 +145,14 @@ public class CampaignEditorPresenter extends AbstractCubePresenter<PetshopApplic
         s.html.set(campaign.html());
         s.status.set(campaign.status());
         // the key, even when it names no file: a save keeps the demonstration's drawn banner
-        this.bannerId = campaign.bannerId();
+        this.bannerId.set(campaign.bannerId());
         s.banner.set(this.app.pictures()
                 .campaignBanner(campaign.id(), campaign.bannerId(), campaign.banner()));
         showAudience(campaign.audience());
     }
 
     private void failed(Exception caught) {
-        this.loadedFor = null;
+        this.loadedFor.set(null);
         this.scope.loading.set(false);
         say(caught instanceof ApiException refused ? ApiErrorMessages.of(refused)
                 : Messages.campaignsListLoadFailed(), true);
@@ -272,7 +273,7 @@ public class CampaignEditorPresenter extends AbstractCubePresenter<PetshopApplic
             s.tab.set(CampaignEditorTab.CONTENT);
             return;
         }
-        var fields = new CampaignFields(subject, s.html.get(), audience(), status, this.bannerId);
+        var fields = new CampaignFields(subject, s.html.get(), audience(), status, this.bannerId.get());
         var id = s.campaignId.get();
         CampaignRow saved;
         try {
@@ -291,7 +292,7 @@ public class CampaignEditorPresenter extends AbstractCubePresenter<PetshopApplic
             say(ApiErrorMessages.of(refused), true);
             return;
         }
-        this.loadedFor = String.valueOf(saved.id());
+        this.loadedFor.set(String.valueOf(saved.id()));
         s.campaignId.set(saved.id());
         show(saved);
         say(status == CampaignStatus.SCHEDULED ? Messages.campaignsEditorScheduled(saved.recipientCount())

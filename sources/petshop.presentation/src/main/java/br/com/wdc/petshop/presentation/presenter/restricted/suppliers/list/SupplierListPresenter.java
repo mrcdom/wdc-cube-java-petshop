@@ -6,6 +6,7 @@ import br.com.wdc.framework.commons.util.PageCount;
 import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
+import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.petshop.api.supplier.SupplierQuery;
 import br.com.wdc.petshop.api.supplier.SupplierQuery.SupplierPage;
 import br.com.wdc.petshop.api.supplier.SupplierStructs.SupplierRow;
@@ -29,7 +30,7 @@ public class SupplierListPresenter extends AbstractCubePresenter<PetshopApplicat
     private SuppliersPresenter concept;
 
     /** Where the page at hand (or on its way) is; {@code null} before the first, or after a failure. */
-    private SuppliersWhere loadedFor;
+    private final Prop<SuppliersWhere> loadedFor = state("loadedFor");
 
     private final Delivery<Loaded> load = this.<Loaded>delivery(this::loaded, this::loadFailed);
 
@@ -51,7 +52,7 @@ public class SupplierListPresenter extends AbstractCubePresenter<PetshopApplicat
         var where = this.concept.where();
         show(where);
         keys.showInParent(this.scope);
-        if (!where.equals(this.loadedFor)) {
+        if (!where.equals(this.loadedFor.get())) {
             reload(where);
         }
         return true;
@@ -121,7 +122,7 @@ public class SupplierListPresenter extends AbstractCubePresenter<PetshopApplicat
     }
 
     private void reload(SuppliersWhere where) {
-        this.loadedFor = where;
+        this.loadedFor.set(where);
         this.scope.loading.set(true);
         this.load.start(() -> new Loaded(where, this.app.actions()
                 .run(new SupplierQuery()
@@ -144,7 +145,7 @@ public class SupplierListPresenter extends AbstractCubePresenter<PetshopApplicat
             var where = new SuppliersWhere(loaded.where()
                     .search(), served);
             s.page.set(served);
-            this.loadedFor = where;
+            this.loadedFor.set(where);
             this.concept.moveTo(where);
             this.app.replaceHistoryEntry();
         }
@@ -155,7 +156,7 @@ public class SupplierListPresenter extends AbstractCubePresenter<PetshopApplicat
     }
 
     private void loadFailed(Exception caught) {
-        this.loadedFor = null;
+        this.loadedFor.set(null);
         this.scope.loading.set(false);
         this.scope.error.set(1, Messages.suppliersListLoadFailed());
     }

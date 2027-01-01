@@ -9,6 +9,7 @@ import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
+import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.petshop.api.cash.CashRegisterCreate;
 import br.com.wdc.petshop.api.cash.CashRegisterCreate.NewRegister;
 import br.com.wdc.petshop.api.cash.CashRegisterQuery;
@@ -39,7 +40,7 @@ public class CashPresenter extends AbstractCubePresenter<PetshopApplication, Cas
     private RestrictedPresenter shell;
 
     /** The unit and the day of the register at hand (or on its way); {@code null} after a failure. */
-    private String loadedFor;
+    private final Prop<String> loadedFor = state("loadedFor");
 
     private record Loaded(String signature, CashSummary day, List<CashSummary> history) {
     }
@@ -78,7 +79,7 @@ public class CashPresenter extends AbstractCubePresenter<PetshopApplication, Cas
             keys.withOwner(this);
         }
         // the same day (back from a dialog): nothing to fetch
-        if (!signature().equals(this.loadedFor)) {
+        if (!signature().equals(this.loadedFor.get())) {
             reload();
         }
         return true;
@@ -181,7 +182,7 @@ public class CashPresenter extends AbstractCubePresenter<PetshopApplication, Cas
         var unitId = unitId();
         var day = this.scope.day.get();
         var today = this.app.today();
-        this.loadedFor = signature;
+        this.loadedFor.set(signature);
         this.scope.loading.set(true);
         this.scope.error.clear();
         this.load.start(() -> {
@@ -230,7 +231,7 @@ public class CashPresenter extends AbstractCubePresenter<PetshopApplication, Cas
     }
 
     private void loadFailed(Exception caught) {
-        this.loadedFor = null;
+        this.loadedFor.set(null);
         this.scope.loading.set(false);
         this.scope.error.set(1, caught instanceof ApiException refused ? ApiErrorMessages.of(refused)
                 : PetshopApplication.unexpectedError(caught));

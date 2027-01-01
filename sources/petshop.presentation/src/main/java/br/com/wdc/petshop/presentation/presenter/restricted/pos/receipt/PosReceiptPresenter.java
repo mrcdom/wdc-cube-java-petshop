@@ -7,6 +7,7 @@ import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
+import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.ScopeSlot;
 import br.com.wdc.petshop.api.sale.SaleReceiptGet;
 import br.com.wdc.petshop.i18n.Messages;
@@ -24,7 +25,7 @@ public class PosReceiptPresenter extends AbstractCubePresenter<PetshopApplicatio
     private ScopeSlot modalSlot;
 
     /** The receipt at hand (or on its way); {@code null} after a failure. */
-    private Long loadedFor;
+    private final Prop<Long> loadedFor = state("loadedFor");
 
     private record Receipt(long saleId, String html) {
     }
@@ -43,9 +44,9 @@ public class PosReceiptPresenter extends AbstractCubePresenter<PetshopApplicatio
         var saleId = new PosReceiptKeys(this.app, intent).receiptSale();
         this.scope.receiptSale.set(saleId);
         if (saleId == null) {
-            this.loadedFor = null;
+            this.loadedFor.set(null);
             this.scope.error.set(Messages.posReceiptNoSale());
-        } else if (!saleId.equals(this.loadedFor)) {
+        } else if (!saleId.equals(this.loadedFor.get())) {
             open(saleId);
         }
         this.modalSlot = keys.modalSlot();
@@ -80,7 +81,7 @@ public class PosReceiptPresenter extends AbstractCubePresenter<PetshopApplicatio
     }
 
     private void open(long saleId) {
-        this.loadedFor = saleId;
+        this.loadedFor.set(saleId);
         this.scope.loading.set(true);
         this.scope.error.set(null);
         this.load.start(() -> new Receipt(saleId, new String(this.app.actions()
@@ -96,7 +97,7 @@ public class PosReceiptPresenter extends AbstractCubePresenter<PetshopApplicatio
     }
 
     private void loadFailed(Exception caught) {
-        this.loadedFor = null;
+        this.loadedFor.set(null);
         this.scope.loading.set(false);
         this.scope.error.set(caught instanceof ApiException refused ? ApiErrorMessages.of(refused)
                 : PetshopApplication.unexpectedError(caught));

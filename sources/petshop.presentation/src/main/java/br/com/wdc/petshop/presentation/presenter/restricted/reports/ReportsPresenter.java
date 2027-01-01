@@ -2,6 +2,7 @@ package br.com.wdc.petshop.presentation.presenter.restricted.reports;
 
 import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
+import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.petshop.presentation.PetshopApplication;
 import br.com.wdc.petshop.presentation.component.periodpicker.Period;
 import br.com.wdc.petshop.presentation.component.periodpicker.PeriodPickerPresenter;
@@ -17,11 +18,11 @@ public class ReportsPresenter extends AbstractCubePresenter<PetshopApplication, 
 
     private final PeriodPickerPresenter picker;
 
-    private ReportTabPresenter<?, ?> tab;
+    private final Prop<ReportTabPresenter<?, ?>> tab = state("tab");
 
-    private Period period = ReportsKeys.DEFAULT_PERIOD;
+    private final Prop<Period> period = state("period", ReportsKeys.DEFAULT_PERIOD);
 
-    private Long unitId;
+    private final Prop<Long> unitId = state("unitId");
 
     public ReportsPresenter(PetshopApplication app) {
         super(app, new ReportsScope());
@@ -37,10 +38,10 @@ public class ReportsPresenter extends AbstractCubePresenter<PetshopApplication, 
         if (!shell.allowEntry(Section.REPORTS, intent)) {
             return false;
         }
-        this.unitId = shell.unitId();
-        this.scope.unitName.set(StockPresenter.unitNameOf(this.app, this.unitId));
-        this.period = keys.period();
-        this.picker.show(this.period);
+        this.unitId.set(shell.unitId());
+        this.scope.unitName.set(StockPresenter.unitNameOf(this.app, this.unitId.get()));
+        this.period.set(keys.period());
+        this.picker.show(this.period.get());
         activate(keys.tab(), keys);
         keys.showInParent(this.scope);
         return true;
@@ -49,9 +50,10 @@ public class ReportsPresenter extends AbstractCubePresenter<PetshopApplication, 
     @Override
     public void publishParameters(CubeIntent intent) {
         var keys = new ReportsKeys(this.app, intent).withTab(this.scope.tab.get())
-                .withPeriod(this.period);
-        if (this.tab != null) {
-            this.tab.publishParameters(keys);
+                .withPeriod(this.period.get());
+        if (this.tab.get() != null) {
+            this.tab.get()
+                    .publishParameters(keys);
         }
     }
 
@@ -63,7 +65,7 @@ public class ReportsPresenter extends AbstractCubePresenter<PetshopApplication, 
     }
 
     private void onPeriod(Period period) {
-        this.period = period;
+        this.period.set(period);
         this.picker.show(period);
         activate(this.scope.tab.get(), keysOfTheTab());
     }
@@ -71,8 +73,9 @@ public class ReportsPresenter extends AbstractCubePresenter<PetshopApplication, 
     /** The keys as the tab on show has them: its own parameters kept. */
     private ReportsKeys keysOfTheTab() {
         var keys = new ReportsKeys(this.app);
-        if (this.tab != null) {
-            this.tab.publishParameters(keys);
+        if (this.tab.get() != null) {
+            this.tab.get()
+                    .publishParameters(keys);
         }
         return keys;
     }
@@ -80,11 +83,12 @@ public class ReportsPresenter extends AbstractCubePresenter<PetshopApplication, 
     /** The tab asked: the one alive when it is the same, a new one otherwise (the one leaving released). */
     private void activate(ReportTab name, ReportsKeys keys) {
         var s = this.scope;
-        if (this.tab == null || this.tab.isReleased() || name != s.tab.get()) {
-            if (this.tab != null) {
-                releaseChild(this.tab);
+        var live = this.tab.get();
+        if (live == null || live.isReleased() || name != s.tab.get()) {
+            if (live != null) {
+                releaseChild(live);
             }
-            this.tab = switch (name) {
+            live = switch (name) {
             case SALES -> new SalesTabPresenter(this);
             case UNITS -> new UnitsTabPresenter(this);
             case SERVICES -> new ServicesTabPresenter(this);
@@ -92,9 +96,11 @@ public class ReportsPresenter extends AbstractCubePresenter<PetshopApplication, 
             case REFERRALS -> new ReferralsTabPresenter(this);
             case BASKET -> new BasketTabPresenter(this);
             };
+            this.tab.set(live);
         }
         s.tab.set(name);
-        this.tab.applyParameters(keys, new ReportTabPresenter.TabContext(this.unitId, this.period, this.app.today()));
-        s.body.set(this.tab.scope());
+        live.applyParameters(keys, new ReportTabPresenter.TabContext(this.unitId.get(), this.period.get(), this.app
+                .today()));
+        s.body.set(live.scope());
     }
 }

@@ -14,6 +14,7 @@ import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
 import br.com.wdc.framework.cube.FormChecks;
+import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.petshop.api.BrDocuments;
 import br.com.wdc.petshop.api.catalog.CatalogStructs;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.CategoryRow;
@@ -57,7 +58,7 @@ public class ProductDetailPresenter extends AbstractCubePresenter<PetshopApplica
     private ProductsPresenter concept;
 
     /** The product of the form at hand (or on its way): its id, or 0 for a new one. */
-    private Long loadedFor;
+    private final Prop<Long> loadedFor = state("loadedFor");
 
     private Form loaded;
 
@@ -98,7 +99,7 @@ public class ProductDetailPresenter extends AbstractCubePresenter<PetshopApplica
         this.scope.product.set(productId);
         this.scope.tab.set(keys.tab());
         var wanted = productId == null ? 0L : productId;
-        if (!Objects.equals(wanted, this.loadedFor)) {
+        if (!Objects.equals(wanted, this.loadedFor.get())) {
             var row = keys.row();
             if (row != null && row.id()
                     .equals(productId)) {
@@ -204,7 +205,7 @@ public class ProductDetailPresenter extends AbstractCubePresenter<PetshopApplica
                 .run(new ProductGet().withProductId(saved.id()))
                 .product();
         s.product.set(saved.id());
-        this.loadedFor = saved.id();
+        this.loadedFor.set(saved.id());
         showProduct(product);
         this.form.reset();
         check();
@@ -276,7 +277,7 @@ public class ProductDetailPresenter extends AbstractCubePresenter<PetshopApplica
     // :: Loading
 
     private void open(Long productId) {
-        this.loadedFor = productId == null ? 0L : productId;
+        this.loadedFor.set(productId == null ? 0L : productId);
         var s = this.scope;
         s.loading.set(true);
         s.error.clear();
@@ -314,7 +315,7 @@ public class ProductDetailPresenter extends AbstractCubePresenter<PetshopApplica
     }
 
     private void loadFailed(Exception caught) {
-        this.loadedFor = null;
+        this.loadedFor.set(null);
         this.scope.loading.set(false);
         if (caught instanceof ApiException refused && refused.is(CatalogStructs.Error.PRODUCT_NOT_FOUND)) {
             this.scope.error.set(1, Messages.productsDetailNotFound(String.valueOf(this.scope.product.get())));

@@ -8,6 +8,7 @@ import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
 import br.com.wdc.framework.cube.FormChecks;
+import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.ScopeSlot;
 import br.com.wdc.petshop.api.catalog.CatalogStructs;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductDetail;
@@ -49,13 +50,13 @@ public class StockMovementPresenter extends AbstractCubePresenter<PetshopApplica
 
     private StockPresenter owner;
 
-    private Long unitId;
+    private final Prop<Long> unitId = state("unitId");
 
     /** The product and the unit of what the dialog shows (or has on its way). */
     private record Mark(Long productId, Long unitId) {
     }
 
-    private Mark loadedFor;
+    private final Prop<Mark> loadedFor = state("loadedFor");
 
     private record Loaded(Mark mark, ProductDetail product, List<MovementRow> movements) {
     }
@@ -69,7 +70,7 @@ public class StockMovementPresenter extends AbstractCubePresenter<PetshopApplica
         super(app, new StockMovementScope());
         this.form = checksOf(this.scope);
         this.picker = new ProductPickerPresenter(this, this::onPick, () -> new ProductPickerPresenter.Filter(null,
-                this.unitId, true));
+                this.unitId.get(), true));
         var s = this.scope;
         s.picker.set(this.picker.scope);
         s.onKind.bind(this::onKind);
@@ -83,15 +84,15 @@ public class StockMovementPresenter extends AbstractCubePresenter<PetshopApplica
     public boolean applyParameters(CubeIntent intent, boolean initialization, boolean deepest) {
         var keys = new StockMovementKeys(this.app, intent);
         this.owner = keys.owner();
-        this.unitId = keys.shell()
-                .unitId();
-        this.scope.unitName.set(StockPresenter.unitNameOf(this.app, this.unitId));
+        this.unitId.set(keys.shell()
+                .unitId());
+        this.scope.unitName.set(StockPresenter.unitNameOf(this.app, this.unitId.get()));
         this.scope.kind.set(keys.kind());
         var product = keys.product();
         this.scope.product.set(product);
         // another product, or the shell switched the unit: the stock and the movements are the unit's
-        var mark = new Mark(product, this.unitId);
-        if (!mark.equals(this.loadedFor)) {
+        var mark = new Mark(product, this.unitId.get());
+        if (!mark.equals(this.loadedFor.get())) {
             open(mark);
         }
         enable();
@@ -121,7 +122,7 @@ public class StockMovementPresenter extends AbstractCubePresenter<PetshopApplica
         if (!Objects.equals(productId, this.scope.product.get())) {
             this.scope.product.set(productId);
             this.picker.show(this.picker.optionOf(productId));
-            open(new Mark(productId, this.unitId));
+            open(new Mark(productId, this.unitId.get()));
             enable();
         }
     }
@@ -140,7 +141,7 @@ public class StockMovementPresenter extends AbstractCubePresenter<PetshopApplica
     private void onChangeProduct() {
         this.scope.product.set(null);
         this.picker.show(null);
-        open(new Mark(null, this.unitId));
+        open(new Mark(null, this.unitId.get()));
         enable();
     }
 
@@ -157,8 +158,8 @@ public class StockMovementPresenter extends AbstractCubePresenter<PetshopApplica
         var kind = s.kind.get();
         try {
             this.app.actions()
-                    .run(new StockMovementCreate().withMovement(new NewMovement(this.unitId, s.product.get(), kind,
-                            kind == StockMovementKind.ADJUSTMENT ? delta : Math.abs(delta))));
+                    .run(new StockMovementCreate().withMovement(new NewMovement(this.unitId.get(), s.product.get(),
+                            kind, kind == StockMovementKind.ADJUSTMENT ? delta : Math.abs(delta))));
         } catch (ApiException refused) {
             if (!ApiErrorMessages.isTheRequests(refused)) {
                 throw refused;
@@ -180,7 +181,7 @@ public class StockMovementPresenter extends AbstractCubePresenter<PetshopApplica
     // :: Loading
 
     private void open(Mark mark) {
-        this.loadedFor = mark;
+        this.loadedFor.set(mark);
         var s = this.scope;
         s.recent.set(List.of());
         s.current.set(0);
@@ -236,13 +237,13 @@ public class StockMovementPresenter extends AbstractCubePresenter<PetshopApplica
             // a product that does not exist leaves the address, in place
             s.failure.set(Messages.stockMovementNotFound(String.valueOf(s.product.get())));
             s.product.set(null);
-            this.loadedFor = new Mark(null, this.unitId);
+            this.loadedFor.set(new Mark(null, this.unitId.get()));
             this.picker.show(null);
             enable();
             this.app.replaceHistoryEntry();
             return;
         }
-        this.loadedFor = null;
+        this.loadedFor.set(null);
         s.failure.set(caught instanceof ApiException refused ? ApiErrorMessages.of(refused)
                 : Messages.stockMovementLoadFailed());
     }

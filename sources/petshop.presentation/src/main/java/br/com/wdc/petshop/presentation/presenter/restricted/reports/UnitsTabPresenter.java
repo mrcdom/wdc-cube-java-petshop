@@ -37,8 +37,9 @@ class UnitsTabPresenter extends ReportTabPresenter<UnitsReportScope, List<StateR
     /** The map is the chain's: the unit does not change it. */
     @Override
     protected String signature() {
-        return this.context.period()
-                .code() + "|" + this.context.day();
+        var asked = this.context.get();
+        return asked.period()
+                .code() + "|" + asked.day();
     }
 
     @Override

@@ -12,6 +12,7 @@ import br.com.wdc.framework.commons.util.PageCount;
 import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
+import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.petshop.api.catalog.CatalogStructs;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductRow;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductSort;
@@ -55,10 +56,10 @@ public class ProductListPresenter extends AbstractCubePresenter<PetshopApplicati
     private RestrictedPresenter shell;
 
     /** What the page at hand (or on its way) is for. */
-    private Signature loadedFor;
+    private final Prop<Signature> loadedFor = state("loadedFor");
 
     /** What the facets at hand (or on their way) are for. */
-    private Signature facetsFor;
+    private final Prop<Signature> facetsFor = state("facetsFor");
 
     /** The catalog's tables, once they came. */
     private Lookups lookups;
@@ -128,7 +129,7 @@ public class ProductListPresenter extends AbstractCubePresenter<PetshopApplicati
         }
         // the same list as the one at hand: the import over it opened or closed
         var signature = signature();
-        if (!signature.equals(this.loadedFor)) {
+        if (!signature.equals(this.loadedFor.get())) {
             reload(signature);
         }
         return true;
@@ -137,7 +138,7 @@ public class ProductListPresenter extends AbstractCubePresenter<PetshopApplicati
     /** The catalog changed (an import): the page, the facets and the tables are read again. */
     public void refresh() {
         this.concept.forget();
-        this.facetsFor = null;
+        this.facetsFor.set(null);
         this.lookupsLoad.start(() -> this.concept.lookups());
         reload(signature());
     }
@@ -353,7 +354,7 @@ public class ProductListPresenter extends AbstractCubePresenter<PetshopApplicati
 
     private void reload(Signature signature) {
         reloadFacets(signature);
-        this.loadedFor = signature;
+        this.loadedFor.set(signature);
         this.scope.loading.set(true);
         var where = signature.where();
         this.load.start(() -> new Loaded(signature, this.app.actions()
@@ -377,10 +378,10 @@ public class ProductListPresenter extends AbstractCubePresenter<PetshopApplicati
     private void reloadFacets(Signature signature) {
         var filters = new Signature(signature.where()
                 .filters(), signature.unitId());
-        if (filters.equals(this.facetsFor)) {
+        if (filters.equals(this.facetsFor.get())) {
             return;
         }
-        this.facetsFor = filters;
+        this.facetsFor.set(filters);
         var where = signature.where();
         this.facets.start(() -> new Faceted(filters, this.app.actions()
                 .run(new ProductFacetsGet()
@@ -412,7 +413,7 @@ public class ProductListPresenter extends AbstractCubePresenter<PetshopApplicati
                     .onPage(served);
             s.page.set(served);
             this.concept.moveTo(where);
-            this.loadedFor = signature();
+            this.loadedFor.set(signature());
             this.app.replaceHistoryEntry();
         }
         this.rawRows = page.items();
@@ -427,7 +428,7 @@ public class ProductListPresenter extends AbstractCubePresenter<PetshopApplicati
     }
 
     private void loadFailed(Exception caught) {
-        this.loadedFor = null;
+        this.loadedFor.set(null);
         this.scope.loading.set(false);
         this.scope.error.set(1, Messages.productsListLoadFailed());
     }
@@ -439,7 +440,7 @@ public class ProductListPresenter extends AbstractCubePresenter<PetshopApplicati
 
     private void facetsFailed(Exception caught) {
         // the panel shows the catalog's counts; the page goes on
-        this.facetsFor = null;
+        this.facetsFor.set(null);
         this.facetsHeld = null;
         showPanel();
     }

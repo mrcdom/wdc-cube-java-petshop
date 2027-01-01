@@ -12,6 +12,7 @@ import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.cube.ChildPresenter;
 import br.com.wdc.framework.cube.ChosenFile;
 import br.com.wdc.framework.cube.Delivery;
+import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.petshop.api.file.FileCreate;
 import br.com.wdc.petshop.api.file.FileStructs.FileSummary;
 import br.com.wdc.petshop.api.pet.MedicalNoteCreate;
@@ -43,7 +44,7 @@ public class PetNotesTabPresenter extends ChildPresenter<PetshopApplication, Pet
     /** The longest note the editor keeps. */
     static final int MAX_DRAFT = 50_000;
 
-    private Long loadedFor;
+    private final Prop<Long> loadedFor = state("loadedFor");
 
     private final Delivery<Loaded> load = this.<Loaded>delivery(this::loaded, this::loadFailed)
             .complementary();
@@ -68,7 +69,7 @@ public class PetNotesTabPresenter extends ChildPresenter<PetshopApplication, Pet
     @Override
     public void enter(boolean created) {
         var petId = this.owner.petId();
-        if (petId != null && !petId.equals(this.loadedFor)) {
+        if (petId != null && !petId.equals(this.loadedFor.get())) {
             reload(petId);
         }
     }
@@ -119,7 +120,7 @@ public class PetNotesTabPresenter extends ChildPresenter<PetshopApplication, Pet
 
     private void onSave() {
         var s = this.scope;
-        var petId = this.loadedFor;
+        var petId = this.loadedFor.get();
         if (petId == null || !Boolean.TRUE.equals(s.canWrite.get()) || !hasText(draft())) {
             return;
         }
@@ -157,7 +158,7 @@ public class PetNotesTabPresenter extends ChildPresenter<PetshopApplication, Pet
     }
 
     private void reload(long petId) {
-        this.loadedFor = petId;
+        this.loadedFor.set(petId);
         this.scope.loading.set(true);
         this.load.start(() -> new Loaded(petId, this.app.actions()
                 .run(new MedicalNoteQuery().withPetId(petId))
@@ -165,7 +166,7 @@ public class PetNotesTabPresenter extends ChildPresenter<PetshopApplication, Pet
     }
 
     private void loaded(Loaded loaded) {
-        if (!Objects.equals(loaded.petId(), this.loadedFor)) {
+        if (!Objects.equals(loaded.petId(), this.loadedFor.get())) {
             return;
         }
         this.scope.loading.set(false);
@@ -189,7 +190,7 @@ public class PetNotesTabPresenter extends ChildPresenter<PetshopApplication, Pet
     }
 
     private void loadFailed(Exception caught) {
-        this.loadedFor = null;
+        this.loadedFor.set(null);
         this.scope.loading.set(false);
         this.scope.error.set(1, Messages.petsNotesLoadFailed(ApiErrorMessages.reasonOf(caught)));
     }

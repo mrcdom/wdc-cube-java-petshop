@@ -10,6 +10,7 @@ import br.com.wdc.framework.commons.util.PageCount;
 import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
+import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.petshop.api.profile.ProfileQuery.UnitSummary;
 import br.com.wdc.petshop.api.stock.StockQuery;
 import br.com.wdc.petshop.api.stock.StockQuery.StockPage;
@@ -41,7 +42,7 @@ public class StockPresenter extends AbstractCubePresenter<PetshopApplication, St
     private RestrictedPresenter shell;
 
     /** What the page at hand (or on its way) is of: the unit and the list's address. */
-    private String loadedFor;
+    private final Prop<String> loadedFor = state("loadedFor");
 
     private record Loaded(String signature, StockPage page) {
     }
@@ -76,7 +77,7 @@ public class StockPresenter extends AbstractCubePresenter<PetshopApplication, St
         if (!deepest) {
             keys.withOwner(this);
         }
-        if (!Objects.equals(signature(), this.loadedFor)) {
+        if (!Objects.equals(signature(), this.loadedFor.get())) {
             reload();
         }
         return true;
@@ -206,7 +207,7 @@ public class StockPresenter extends AbstractCubePresenter<PetshopApplication, St
         var unitId = this.shell == null ? null : this.shell.unitId();
         var where = where();
         var signature = signature();
-        this.loadedFor = signature;
+        this.loadedFor.set(signature);
         this.scope.loading.set(true);
         this.load.start(() -> new Loaded(signature, this.app.actions()
                 .run(new StockQuery()
@@ -266,13 +267,13 @@ public class StockPresenter extends AbstractCubePresenter<PetshopApplication, St
         var shown = page.page() + 1;
         if (!Objects.equals(shown, s.page.get())) {
             s.page.set(shown);
-            this.loadedFor = signature();
+            this.loadedFor.set(signature());
             this.app.replaceHistoryEntry();
         }
     }
 
     private void loadFailed(Exception caught) {
-        this.loadedFor = null;
+        this.loadedFor.set(null);
         this.scope.loading.set(false);
         if (caught instanceof ApiException refused && ApiErrorMessages.isTheRequests(refused)) {
             this.scope.error.set(1, ApiErrorMessages.of(refused));

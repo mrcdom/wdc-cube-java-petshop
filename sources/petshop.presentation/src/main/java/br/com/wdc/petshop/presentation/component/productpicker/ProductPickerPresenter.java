@@ -1,6 +1,7 @@
 package br.com.wdc.petshop.presentation.component.productpicker;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
@@ -8,6 +9,7 @@ import br.com.wdc.framework.commons.function.ThrowingConsumer;
 import br.com.wdc.framework.cube.AbstractPresenter;
 import br.com.wdc.framework.cube.ChildPresenter;
 import br.com.wdc.framework.cube.Delivery;
+import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.petshop.api.catalog.CatalogStructs.ProductRow;
 import br.com.wdc.petshop.api.catalog.ProductQuery;
 import br.com.wdc.petshop.api.catalog.ProductQuery.ProductPage;
@@ -51,7 +53,7 @@ public class ProductPickerPresenter
     private final Supplier<Filter> filter;
 
     /** The products offered so far, by key. */
-    private final Map<Long, ProductOption> offered = new HashMap<>();
+    private final Prop<Map<Long, ProductOption>> offered = state("offered", Map.of());
 
     /** The rows the searches brought, by key: what an owner reads beyond the option (the cost). */
     private final Map<Long, ProductRow> rows = new HashMap<>();
@@ -80,13 +82,14 @@ public class ProductPickerPresenter
     public void show(ProductOption selected) {
         this.scope.selected.set(selected);
         if (selected != null && selected.id != null) {
-            this.offered.put(selected.id, selected);
+            offer(List.of(selected));
         }
     }
 
     /** A product a search found (its price, its stock); {@code null} when none did. */
     public ProductOption optionOf(Long productId) {
-        return productId == null ? null : this.offered.get(productId);
+        return productId == null ? null : this.offered.get()
+                .get(productId);
     }
 
     /** The row a search brought for the product; {@code null} when none did. */
@@ -97,6 +100,13 @@ public class ProductPickerPresenter
     /** Turns the field on or off. */
     public void setEnabled(boolean enabled) {
         this.scope.enabled.set(enabled);
+    }
+
+    /** {@code options} can be picked from now on, beside those offered before. */
+    private void offer(List<ProductOption> options) {
+        var all = new HashMap<>(this.offered.get());
+        options.forEach(option -> all.put(option.id, option));
+        this.offered.set(all);
     }
 
     private void onSearch(String typed) {
@@ -120,7 +130,7 @@ public class ProductPickerPresenter
                 .stream()
                 .map(row -> new ProductOption(row.id(), row.sku(), row.name(), row.price(), row.stock()))
                 .toList();
-        options.forEach(option -> this.offered.put(option.id, option));
+        offer(options);
         found.page()
                 .items()
                 .forEach(row -> this.rows.put(row.id(), row));
@@ -138,7 +148,8 @@ public class ProductPickerPresenter
     }
 
     private void onPick(Long productId) throws Exception {
-        if (productId == null || !this.offered.containsKey(productId)
+        if (productId == null || !this.offered.get()
+                .containsKey(productId)
                 || !Boolean.TRUE.equals(this.scope.enabled.get())) {
             return;
         }

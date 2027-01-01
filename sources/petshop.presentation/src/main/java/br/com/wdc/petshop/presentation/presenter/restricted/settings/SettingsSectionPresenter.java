@@ -31,7 +31,7 @@ abstract class SettingsSectionPresenter<S extends Scope, D>
     private final SectionState state;
 
     /** What the data at hand (or on its way) is for. */
-    private String loadedFor;
+    private final Prop<String> loadedFor = state("loadedFor");
 
     private final Delivery<D> load = this.<D>delivery(this::loaded, this::failed);
 
@@ -48,7 +48,7 @@ abstract class SettingsSectionPresenter<S extends Scope, D>
 
     /** The section came on show: it loads what it lacks. */
     void activate() {
-        if (!signature().equals(this.loadedFor)) {
+        if (!signature().equals(this.loadedFor.get())) {
             reload();
         }
     }
@@ -65,7 +65,7 @@ abstract class SettingsSectionPresenter<S extends Scope, D>
     protected abstract void fill(D data);
 
     void reload() {
-        this.loadedFor = signature();
+        this.loadedFor.set(signature());
         this.state.loading()
                 .set(true);
         this.load.start(fetch());
@@ -102,7 +102,7 @@ abstract class SettingsSectionPresenter<S extends Scope, D>
     }
 
     private void failed(Exception caught) {
-        this.loadedFor = null;
+        this.loadedFor.set(null);
         this.state.loading()
                 .set(false);
         this.state.error()

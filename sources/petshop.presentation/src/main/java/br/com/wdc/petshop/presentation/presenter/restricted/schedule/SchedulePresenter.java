@@ -10,6 +10,7 @@ import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
+import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.petshop.api.service.ServiceCategoryQuery;
 import br.com.wdc.petshop.api.service.ServiceStructs.CategoryRow;
 import br.com.wdc.petshop.api.service.ServiceStructs.ServiceCategory;
@@ -57,7 +58,7 @@ public class SchedulePresenter extends AbstractCubePresenter<PetshopApplication,
     private Loaded data;
 
     /** What the last load asked (rule 17: passing through is not reloading). */
-    private Query requested;
+    private final Prop<Query> requested = state("requested");
 
     private record Fetched(Query query, List<UserRow> users, List<CategoryRow> categories, List<VisitRow> visits,
             List<VisitRow> reminders, List<OpeningDay> hours) {
@@ -317,7 +318,7 @@ public class SchedulePresenter extends AbstractCubePresenter<PetshopApplication,
     /** Loads what is shown, unless it is what the last load asked. */
     private void ensureLoaded() {
         var query = queryOf();
-        if (!query.equals(this.requested)) {
+        if (!query.equals(this.requested.get())) {
             start(query);
         }
     }
@@ -326,7 +327,7 @@ public class SchedulePresenter extends AbstractCubePresenter<PetshopApplication,
         if (query.unitId() == 0) {
             return;
         }
-        this.requested = query;
+        this.requested.set(query);
         this.scope.loading.set(true);
         var knownUsers = this.users;
         var knownCategories = this.categories;
@@ -423,7 +424,7 @@ public class SchedulePresenter extends AbstractCubePresenter<PetshopApplication,
     }
 
     private void loadFailed(Exception caught) {
-        this.requested = this.data == null ? null : this.data.query();
+        this.requested.set(this.data == null ? null : this.data.query());
         this.scope.loading.set(false);
         this.scope.error.set(1, caught instanceof ApiException refused ? ApiErrorMessages.of(refused)
                 : Messages.scheduleLoadFailed());

@@ -10,6 +10,7 @@ import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
 import br.com.wdc.framework.cube.FormChecks;
+import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.petshop.api.BrDocuments;
 import br.com.wdc.petshop.api.supplier.PurchaseOrderQuery;
 import br.com.wdc.petshop.api.supplier.SupplierCreate;
@@ -44,10 +45,10 @@ public class SupplierDetailPresenter extends AbstractCubePresenter<PetshopApplic
     static final String DEFAULT_LEAD_DAYS = "7";
 
     /** The record at hand (or on its way): {@code new}, or the supplier's id; {@code null} after a failure. */
-    private String loadedFor;
+    private final Prop<String> loadedFor = state("loadedFor");
 
     /** The registration as shown or saved: what the record compares with, and gives back on Discard. */
-    private Form loaded;
+    private final Prop<Form> loaded = state("loaded");
 
     /** The fields' checks: a wrong value marked at once, a required one once the user tried to save. */
     private final FormChecks<Message> form;
@@ -101,7 +102,7 @@ public class SupplierDetailPresenter extends AbstractCubePresenter<PetshopApplic
         var supplierId = keys.supplier();
         this.scope.supplier.set(supplierId);
         // opening and closing an order passes through here: the registration at hand stays
-        if (!Objects.equals(markOf(supplierId), this.loadedFor)) {
+        if (!Objects.equals(markOf(supplierId), this.loadedFor.get())) {
             open(supplierId);
         }
         keys.showInParent(this.scope);
@@ -217,7 +218,7 @@ public class SupplierDetailPresenter extends AbstractCubePresenter<PetshopApplic
             // the record now has an id: written over the entry, so Back skips the empty form
             this.app.replaceHistoryEntry();
             s.supplier.set(saved.id());
-            this.loadedFor = markOf(saved.id());
+            this.loadedFor.set(markOf(saved.id()));
             loadOrders(saved.id());
         }
         showSupplier(saved);
@@ -225,8 +226,8 @@ public class SupplierDetailPresenter extends AbstractCubePresenter<PetshopApplic
     }
 
     private void onDiscard() {
-        if (this.loaded != null) {
-            showForm(this.loaded);
+        if (this.loaded.get() != null) {
+            showForm(this.loaded.get());
         }
         this.form.reset();
         this.scope.notice.set(null);
@@ -278,7 +279,7 @@ public class SupplierDetailPresenter extends AbstractCubePresenter<PetshopApplic
 
     private void open(Long supplierId) {
         var s = this.scope;
-        this.loadedFor = markOf(supplierId);
+        this.loadedFor.set(markOf(supplierId));
         this.form.reset();
         s.error.clear();
         s.notice.set(null);
@@ -287,8 +288,8 @@ public class SupplierDetailPresenter extends AbstractCubePresenter<PetshopApplic
             s.title.set("");
             s.productCount.set(0);
             s.orders.set(List.of());
-            this.loaded = new Form("", "", DEFAULT_LEAD_DAYS, List.of());
-            showForm(this.loaded);
+            this.loaded.set(new Form("", "", DEFAULT_LEAD_DAYS, List.of()));
+            showForm(this.loaded.get());
             return;
         }
         s.loading.set(true);
@@ -307,7 +308,7 @@ public class SupplierDetailPresenter extends AbstractCubePresenter<PetshopApplic
     }
 
     private void loadFailed(Exception caught) {
-        this.loadedFor = null;
+        this.loadedFor.set(null);
         this.scope.loading.set(false);
         if (caught instanceof ApiException failure && (failure.is(SupplierStructs.Error.SUPPLIER_NOT_FOUND) || failure
                 .is(Api.Error.NOT_FOUND))) {
@@ -344,12 +345,12 @@ public class SupplierDetailPresenter extends AbstractCubePresenter<PetshopApplic
     private void showSupplier(SupplierRow row) {
         this.scope.title.set(row.name());
         this.scope.productCount.set(row.productCount());
-        this.loaded = new Form(row.name(), row.cnpj(), String.valueOf(row.leadDays()), row.contacts()
+        this.loaded.set(new Form(row.name(), row.cnpj(), String.valueOf(row.leadDays()), row.contacts()
                 .stream()
                 .map(contact -> new ContactLine("c" + this.nextKey++, contact.name(), contact.phone(), contact
                         .email()))
-                .toList());
-        showForm(this.loaded);
+                .toList()));
+        showForm(this.loaded.get());
     }
 
     private void showForm(Form form) {
@@ -379,7 +380,7 @@ public class SupplierDetailPresenter extends AbstractCubePresenter<PetshopApplic
 
     /** Changed against what came (typing it back is no change); the contacts marked; the save enabled. */
     private void changed() {
-        this.scope.dirty.set(!form().sameAs(this.loaded));
+        this.scope.dirty.set(!form().sameAs(this.loaded.get()));
         this.scope.contactsError.set(contactsError());
         enable();
     }

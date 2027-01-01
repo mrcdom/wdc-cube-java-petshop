@@ -9,6 +9,7 @@ import br.com.wdc.framework.api.ApiException;
 import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
+import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.ScopeSlot;
 import br.com.wdc.petshop.api.user.UserStructs.Profile;
 import br.com.wdc.petshop.api.visit.VisitEventCreate;
@@ -44,7 +45,7 @@ public class ScheduleVisitPresenter extends AbstractCubePresenter<PetshopApplica
     private SchedulePresenter owner;
 
     /** The visit read last, or on its way (rule 17). */
-    private Long requested;
+    private final Prop<Long> requested = state("requested");
 
     private final Delivery<VisitRow> load = this.<VisitRow>delivery(this::loaded, this::loadFailed);
 
@@ -93,7 +94,7 @@ public class ScheduleVisitPresenter extends AbstractCubePresenter<PetshopApplica
         }
         this.modalSlot = keys.modalSlot();
         this.modalSlot.setScope(s);
-        if (!id.equals(this.requested)) {
+        if (!id.equals(this.requested.get())) {
             read(id);
         }
         return true;
@@ -197,7 +198,7 @@ public class ScheduleVisitPresenter extends AbstractCubePresenter<PetshopApplica
     // :: Loading
 
     private void read(Long id) {
-        this.requested = id;
+        this.requested.set(id);
         this.scope.loading.set(true);
         this.load.start(() -> this.app.actions()
                 .run(new VisitGet().withVisitId(id))
@@ -212,8 +213,8 @@ public class ScheduleVisitPresenter extends AbstractCubePresenter<PetshopApplica
     }
 
     private void loadFailed(Exception caught) {
-        var id = this.requested;
-        this.requested = null;
+        var id = this.requested.get();
+        this.requested.set(null);
         this.scope.loading.set(false);
         this.scope.failure.set(caught instanceof ApiException refused && refused.code()
                 .equals(VisitStructs.Error.VISIT_NOT_FOUND.code()) ? Messages.scheduleVisitNotFound(id)
