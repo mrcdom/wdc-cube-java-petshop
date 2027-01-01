@@ -18,7 +18,7 @@
   "apiError.campaign.sentReadOnly": "A sent campaign cannot be changed.",
   "apiError.cash.alreadyClosed": "The cash register has already been closed.",
   "apiError.cash.alreadyOpen": "Today's cash register has already been opened at this store.",
-  "apiError.cash.draftSales": "There {count, plural, one {is # draft sale} other {are # draft sales}}; finish them or send \"force\": true.",
+  "apiError.cash.draftSales": "There {count, plural, one {is # draft sale} other {are # draft sales}}. Finish {count, plural, one {it} other {them}}, or close the cash register anyway.",
   "apiError.cash.invalidAmount": "Invalid amount.",
   "apiError.cash.registerNotFound": "Cash register does not exist.",
   "apiError.cash.unitNotYours": "The store is not one of yours.",

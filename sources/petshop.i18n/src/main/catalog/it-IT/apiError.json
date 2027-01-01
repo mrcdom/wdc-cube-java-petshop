@@ -18,7 +18,7 @@
   "apiError.campaign.sentReadOnly": "Una campagna inviata non si può modificare.",
   "apiError.cash.alreadyClosed": "La cassa è già stata chiusa.",
   "apiError.cash.alreadyOpen": "La cassa di oggi è già stata aperta in questo negozio.",
-  "apiError.cash.draftSales": "{count, plural, one {C’è # vendita in bozza; finalizzala} other {Ci sono # vendite in bozza; finalizzale}} o invia \"force\": true.",
+  "apiError.cash.draftSales": "{count, plural, one {C’è # vendita in bozza. Finalizzala} other {Ci sono # vendite in bozza. Finalizzale}} o chiudi comunque la cassa.",
   "apiError.cash.invalidAmount": "Importo non valido.",
   "apiError.cash.registerNotFound": "Cassa inesistente.",
   "apiError.cash.unitNotYours": "Il negozio non è uno dei tuoi.",

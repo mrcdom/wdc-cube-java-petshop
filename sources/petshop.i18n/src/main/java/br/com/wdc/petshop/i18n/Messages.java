@@ -168,7 +168,7 @@ public final class Messages {
         return Message.of(PetshopMessages.API_ERROR_CASH_ALREADY_OPEN);
     }
 
-    /** There &#123;count, plural, one &#123;is # draft sale&#125; other &#123;are # draft sales&#125;&#125;; finish them or send "force": true. */
+    /** There &#123;count, plural, one &#123;is # draft sale&#125; other &#123;are # draft sales&#125;&#125;. Finish &#123;count, plural, one &#123;it&#125; other &#123;them&#125;&#125;, or close the cash register anyway. */
     public static Message apiErrorCashDraftSales(Number count) {
         return Message.of(PetshopMessages.API_ERROR_CASH_DRAFT_SALES, "count", Message.number(count));
     }

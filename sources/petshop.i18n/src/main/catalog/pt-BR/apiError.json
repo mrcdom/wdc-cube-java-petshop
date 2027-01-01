@@ -18,7 +18,7 @@
   "apiError.campaign.sentReadOnly": "Uma campanha enviada não pode ser alterada.",
   "apiError.cash.alreadyClosed": "O caixa já foi fechado.",
   "apiError.cash.alreadyOpen": "O caixa de hoje já foi aberto nesta unidade.",
-  "apiError.cash.draftSales": "{count, plural, =1 {Há # venda em rascunho; finalize-a} other {Há # vendas em rascunho; finalize-as}} ou envie \"force\": true.",
+  "apiError.cash.draftSales": "Há {count, plural, =1 {# venda em rascunho. Finalize-a} other {# vendas em rascunho. Finalize-as}} ou feche o caixa mesmo assim.",
   "apiError.cash.invalidAmount": "Valor inválido.",
   "apiError.cash.registerNotFound": "Caixa inexistente.",
   "apiError.cash.unitNotYours": "A unidade não é uma das suas.",

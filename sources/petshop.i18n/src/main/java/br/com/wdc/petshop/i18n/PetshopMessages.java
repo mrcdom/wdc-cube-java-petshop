@@ -4801,7 +4801,7 @@ public final class PetshopMessages {
             case "apiError.campaign.sentReadOnly":
                 return "A sent campaign cannot be changed.";
             case "apiError.cash.draftSales":
-                return "There {count, plural, one {is # draft sale} other {are # draft sales}}; finish them or send \"force\": true.";
+                return "There {count, plural, one {is # draft sale} other {are # draft sales}}. Finish {count, plural, one {it} other {them}}, or close the cash register anyway.";
             case "apiError.cash.registerNotFound":
                 return "Cash register does not exist.";
             case "apiError.catalog.categoryIdsRepeated":
@@ -8265,7 +8265,7 @@ public final class PetshopMessages {
             case "apiError.campaign.sentReadOnly":
                 return "Una campagna inviata non si pu\u00f2 modificare.";
             case "apiError.cash.draftSales":
-                return "{count, plural, one {C\u2019\u00e8 # vendita in bozza; finalizzala} other {Ci sono # vendite in bozza; finalizzale}} o invia \"force\": true.";
+                return "{count, plural, one {C\u2019\u00e8 # vendita in bozza. Finalizzala} other {Ci sono # vendite in bozza. Finalizzale}} o chiudi comunque la cassa.";
             case "apiError.cash.registerNotFound":
                 return "Cassa inesistente.";
             case "apiError.catalog.categoryIdsRepeated":
@@ -11729,7 +11729,7 @@ public final class PetshopMessages {
             case "apiError.campaign.sentReadOnly":
                 return "Uma campanha enviada n\u00e3o pode ser alterada.";
             case "apiError.cash.draftSales":
-                return "{count, plural, =1 {H\u00e1 # venda em rascunho; finalize-a} other {H\u00e1 # vendas em rascunho; finalize-as}} ou envie \"force\": true.";
+                return "H\u00e1 {count, plural, =1 {# venda em rascunho. Finalize-a} other {# vendas em rascunho. Finalize-as}} ou feche o caixa mesmo assim.";
             case "apiError.cash.registerNotFound":
                 return "Caixa inexistente.";
             case "apiError.catalog.categoryIdsRepeated":
