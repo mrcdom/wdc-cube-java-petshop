@@ -1,8 +1,8 @@
 package br.com.wdc.petshop.remote;
 
 import java.nio.file.Path;
-import java.util.Set;
 
+import br.com.wdc.framework.api.server.javalin.Cors;
 import br.com.wdc.framework.auth.AuthenticationServiceImpl;
 import br.com.wdc.framework.domain.config.AppConfig;
 import br.com.wdc.framework.commons.concurrent.ScheduledExecutor;
@@ -41,7 +41,8 @@ public final class PetshopRemoteHost {
      * ({@code server.maxSessions}, {@code server.sessionTtlSeconds}; per client address
      * {@code server.sessionsPerAddress} and {@code server.sessionInitsPerMinute}, 0 turning one off), the guards of the
      * socket's upgrade ({@code server.requireTls}; {@code server.allowedOrigins}, the other sites whose pages may open
-     * one, a page of this host always may), the contexts from {@code deploymentDir}.
+     * one, compared by their parts (framework ADR 0166), a page of this host always may), the contexts from
+     * {@code deploymentDir}.
      */
     public static PetshopRemoteHost create(AppConfig config, String jwtSecret, Path deploymentDir,
             TrustedProxies proxies) {
@@ -50,10 +51,10 @@ public final class PetshopRemoteHost {
                 .withLimits(config.getInt("server.maxSessions", -1), config.getInt("server.sessionTtlSeconds", -1))
                 .withAddressLimits(config.getInt("server.sessionsPerAddress", 50),
                         config.getInt("server.sessionInitsPerMinute", 60));
-        var allowedOrigins = Set.copyOf(config.getList("server.allowedOrigins"));
+        var allowedOrigins = config.getList("server.allowedOrigins");
         var contexts = RemoteHostModule.contextPathsUnder(deploymentDir, "remote.");
         return new PetshopRemoteHost(hosting, new RemoteHostModule<>(hosting.registry(), proxies, contexts)
-                .withAllowedOrigins(allowedOrigins::contains)
+                .withAllowedOrigins(origin -> Cors.allows(origin, allowedOrigins))
                 .withTlsRequired(config.getBoolean("server.requireTls", false)));
     }
 

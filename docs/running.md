@@ -69,7 +69,8 @@ In `[server]` of the configuration:
   `trustedProxies`, and its `X-Forwarded-Proto` is believed.
 - **`sessionsPerAddress` and `sessionInitsPerMinute`:** the limits per client address, 50 and 60 by default. They
   count per instance; behind several instances, limit `/api/session/init` at the proxy.
-- **`allowedOrigins`:** the other sites whose pages may open a socket. A page of the server's own origin always may.
+- **`allowedOrigins`:** the other sites whose pages may open a socket, as `scheme://host[:port]` (a host alone
+  is https; `*.example.org` stands for its subdomains). A page of the server's own origin always may.
 
 In `[database]`:
 
