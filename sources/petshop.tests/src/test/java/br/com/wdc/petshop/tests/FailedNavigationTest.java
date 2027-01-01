@@ -1,16 +1,17 @@
 package br.com.wdc.petshop.tests;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertTrue;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import br.com.wdc.framework.cube.CubeIntent;
-import br.com.wdc.framework.cube.UndoProbe;
 import br.com.wdc.petshop.presentation.presenter.account.signin.SignInScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.RestrictedScope;
 import br.com.wdc.petshop.presentation.presenter.restricted.customers.detail.CustomerDetailScope;
+import br.com.wdc.petshop.presentation.presenter.restricted.customers.list.CustomerListScope;
 import org.junit.After;
 import org.junit.AfterClass;
 import org.junit.Before;
@@ -87,20 +88,16 @@ public class FailedNavigationTest {
 
     @Test
     public void everyScreen_atAnotherAddress_comesBackAsItWas() {
-        var left = new ArrayList<String>();
         for (var trip : TRIPS) {
             this.app.flip(trip.get(0));
             var place = this.app.lastPlace();
             assertEquals(placeIn(trip.get(0)), place.getName());
-            var probe = UndoProbe.install(this.app);
             for (var address : trip.subList(1, trip.size())) {
                 this.app.flip(address);
                 assertEquals("the same screen", place, this.app.lastPlace());
             }
-            probe.uninstall();
-            left.addAll(ownDifferences(probe));
         }
-        assertEquals("what the undo did not bring back", "", String.join("\n", left));
+        this.app.probe.assertUndoable();
     }
 
     /** The record that did not open is read the next time, not taken for the one at hand. */
@@ -118,6 +115,25 @@ public class FailedNavigationTest {
         assertNotEquals("the second customer's header, not the first's", first, customer().card.get().name);
     }
 
+    /** A page on its way when another trip fails still comes (framework ADR 0168): the list does not stay loading. */
+    @Test
+    public void aPageOnItsWay_whenATripFails_stillComes() throws Exception {
+        this.app.flip("customers-list?cl-page=2");
+        var secondPage = firstCustomer();
+        this.app.flip("customers-list");
+        assertNotEquals(secondPage, firstCustomer());
+
+        this.app.host.hold();
+        this.app.flip("customers-list?cl-page=2");
+        assertTrue(list().loading.get());
+        failsToOpen("customers-list?cl-page=3");
+        this.app.host.runAllHeld();
+
+        assertEquals(Integer.valueOf(2), list().page.get());
+        assertFalse(list().loading.get());
+        assertEquals("the second page's rows, not the first's", secondPage, firstCustomer());
+    }
+
     // :: Helpers
 
     private static String placeIn(String address) {
@@ -128,25 +144,21 @@ public class FailedNavigationTest {
     private void failsToOpen(String address) {
         var intent = CubeIntent.parse(address);
         intent.setPlace(this.app.placeOf(placeIn(address)));
-        var probe = UndoProbe.install(this.app);
-        probe.beforeNavigation(this.app, intent.getPlace(), intent);
-        probe.uninstall();
-    }
-
-    /**
-     * What the undo did not bring back, without the framework's own (FR-52): the token of a delivery's last start, which
-     * only goes up, and the list of a presenter's children, made with the first one.
-     */
-    private static List<String> ownDifferences(UndoProbe probe) {
-        return probe.differences()
-                .stream()
-                .filter(difference -> !difference.contains(".lastStart: ") && !difference.contains(
-                        ".children: null -> "))
-                .toList();
+        this.app.probe.beforeNavigation(this.app, intent.getPlace(), intent);
     }
 
     private CustomerDetailScope customer() {
         var shell = (RestrictedScope) this.app.content();
         return (CustomerDetailScope) shell.content.get();
+    }
+
+    private CustomerListScope list() {
+        var shell = (RestrictedScope) this.app.content();
+        return (CustomerListScope) shell.content.get();
+    }
+
+    private Long firstCustomer() {
+        return list().rows.get()
+                .get(0).id;
     }
 }

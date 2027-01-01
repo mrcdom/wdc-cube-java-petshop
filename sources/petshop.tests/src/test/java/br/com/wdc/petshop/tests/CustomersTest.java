@@ -10,7 +10,6 @@ import static org.junit.Assert.assertTrue;
 import java.util.List;
 
 import br.com.wdc.framework.commons.lang.SortTerm;
-import br.com.wdc.framework.cube.UndoProbe;
 import br.com.wdc.petshop.api.customer.CustomerQuery;
 import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerSituation;
 import br.com.wdc.petshop.api.customer.CustomerStructs.CustomerSort;
@@ -336,7 +335,6 @@ public class CustomersTest {
 
     @Test
     public void theTrips_areUndoable() {
-        var probe = UndoProbe.install(this.app);
         signIn("ana");
         this.app.flip("customers-list?cl-situation=debtor");
         list().onOpen.run(list().rows.get()
@@ -347,7 +345,7 @@ public class CustomersTest {
         detail().onBack.run();
         list().onNew.run();
         ((CustomerNewScope) this.app.getRootScope().modal.get()).onClose.run();
-        probe.assertUndoable();
+        this.app.probe.assertUndoable();
     }
 
     // :: Helpers

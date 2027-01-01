@@ -144,8 +144,9 @@ only what is the pet shop's own.
   So is whatever `applyParameters`, or what it calls, changes and a later trip reads (what is loaded, `loadedFor`; the
   unit, the period): a plain field keeps the failed trip's value, and the next trip takes the record for loaded. A map
   or a list is replaced, never changed in place. Plain fields are what is given once (the owner, the modal slot), a
-  counter that only goes up, and what only an answer or an event changes. `FailedNavigationTest` undoes a trip on every
-  screen: a new one gets its line there.
+  counter that only goes up, and what only an answer or an event changes. The presenters' tests try and undo
+  each navigation (`PetshopTestApplication.probe`, framework ADR 0168), and its `release()` fails naming what did not
+  come back; `FailedNavigationTest` takes such a trip on every screen: a new one gets its line there.
 - **A field's mark goes beside it** (framework ADR 0132): a field that shows what is wrong with it is a
   `MarkedField<…, Message>` (`markedField`/`markedLiveField`), the view reading `s.cpfError`; a form's checks are one
   `FormChecks<Message>` (`atOnce` for a wrong value, `onSubmit` for a required one, `tracks` the other fields,

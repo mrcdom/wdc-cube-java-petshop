@@ -11,7 +11,6 @@ import static org.junit.Assert.assertTrue;
 import java.time.LocalDate;
 import java.util.List;
 
-import br.com.wdc.framework.cube.UndoProbe;
 import br.com.wdc.petshop.api.pet.PetDelete;
 import br.com.wdc.petshop.api.pet.PetGet;
 import br.com.wdc.petshop.api.pet.PetQuery;
@@ -425,7 +424,6 @@ public class PetsTest {
 
     @Test
     public void theTrips_areUndoable() {
-        var probe = UndoProbe.install(this.app);
         signIn("ana");
         this.app.flip("pets-list?pe-species=cat");
         list().onOpen.run(list().pets.get()
@@ -437,7 +435,7 @@ public class PetsTest {
         petsTab.onOpen.run(petsTab.pets.get()
                 .get(0).id);
         ((PetRecordScope) detail().child.get()).onBack.run();
-        probe.assertUndoable();
+        this.app.probe.assertUndoable();
     }
 
     // :: Helpers
