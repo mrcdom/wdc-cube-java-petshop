@@ -31,18 +31,14 @@ public class RestrictedPresenter extends AbstractCubePresenter<PetshopApplicatio
 
     private final ScopeSlot contentSlot = this.scope.content::set;
 
-    /**
-     * The open tour: control state, in a prop so a failed navigation brings it back (framework ADR 0037). Not the
-     * scope's: the view never sees it.
-     */
-    private final Prop<TourPresenter> tour;
+    /** The open tour: the shell's own state, which a failed navigation brings back (framework ADR 0167). */
+    private final Prop<TourPresenter> tour = state("tour");
 
     /** The modal layer, from the level above on each trip: a field, since the tour opens outside a navigation too. */
     private ScopeSlot modalSlot;
 
     public RestrictedPresenter(PetshopApplication app) {
         super(app, new RestrictedScope());
-        this.tour = this.scope.tour;
         this.scope.onSelectUnit.bind(this::onSelectUnit);
         this.scope.onSignOut.bind(this::onSignOut);
         this.scope.onOpenTour.bind(this::onOpenTour);

@@ -11,6 +11,7 @@ import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.ChildPresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
+import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.petshop.api.pet.PetGet;
 import br.com.wdc.petshop.api.pet.PetStructs;
 import br.com.wdc.petshop.api.pet.PetStructs.PetRow;
@@ -37,8 +38,23 @@ import br.com.wdc.petshop.presentation.presenter.restricted.petrecord.tabs.PetWe
  */
 public abstract class PetRecordPresenter extends AbstractCubePresenter<PetshopApplication, PetRecordScope> {
 
-    /** A new registration, in {@link PetRecordScope#shownFor}. */
+    /** A new registration, in {@link #shownFor}. */
     private static final Long NEW = 0L;
+
+    /** The live tabs, by name; replaced, never changed in place. */
+    private final Prop<Map<PetTab, PetRecordTab>> tabs = state("tabs", Map.of());
+
+    /** The pet at hand, as the actions answered it. */
+    private final Prop<PetRow> row = state("row");
+
+    /** Which pet the record is of ({@code 0}: a new registration); {@code null} before the first trip. */
+    private final Prop<Long> shownFor = state("shownFor");
+
+    /** The customer a new pet is registered for, fixed by the mount (the customer record); {@code null}: chosen. */
+    private final Prop<Long> fixedCustomer = state("fixedCustomer");
+
+    /** Who wants to know when a pet is saved. */
+    private final Prop<PetRecordHost> host = state("host");
 
     private final Delivery<PetRow> load = this.<PetRow>delivery(this::loaded, this::loadFailed)
             .complementary();
@@ -95,17 +111,17 @@ public abstract class PetRecordPresenter extends AbstractCubePresenter<PetshopAp
             s.origin.set(origin());
             s.canOpenCustomer.set(opensCustomer());
         }
-        s.fixedCustomer.set(fixedCustomerOf(intent));
-        s.host.set(hostOf(intent));
+        this.fixedCustomer.set(fixedCustomerOf(intent));
+        this.host.set(hostOf(intent));
         var petId = keys.petId();
-        if (!Objects.equals(petId == null ? NEW : petId, s.shownFor.get())) {
+        if (!Objects.equals(petId == null ? NEW : petId, this.shownFor.get())) {
             dropTabs();
-            s.shownFor.set(petId == null ? NEW : petId);
+            this.shownFor.set(petId == null ? NEW : petId);
             s.petId.set(petId);
-            var row = petId != null && keys.pet() != null && petId.equals(keys.pet()
+            var clicked = petId != null && keys.pet() != null && petId.equals(keys.pet()
                     .id()) ? keys.pet() : null;
-            s.row.set(row);
-            s.header.set(row == null ? null : headerOf(row));
+            this.row.set(clicked);
+            s.header.set(clicked == null ? null : headerOf(clicked));
             s.error.clear();
             if (petId != null) {
                 load(petId);
@@ -132,12 +148,12 @@ public abstract class PetRecordPresenter extends AbstractCubePresenter<PetshopAp
 
     /** The pet at hand; {@code null} until it comes. */
     public PetRow row() {
-        return this.scope.row.get();
+        return this.row.get();
     }
 
     /** The customer a new pet is registered for, when the mount fixes one. */
     public Long fixedCustomer() {
-        return this.scope.fixedCustomer.get();
+        return this.fixedCustomer.get();
     }
 
     /** The profile at hand, as the record's tabs decide what to offer. */
@@ -149,13 +165,10 @@ public abstract class PetRecordPresenter extends AbstractCubePresenter<PetshopAp
     /** A new pet was registered: the record becomes its record, on the Photos tab (the next step), in place. */
     public void petCreated(PetRow row) {
         var s = this.scope;
-        s.shownFor.set(row.id());
+        this.shownFor.set(row.id());
         s.petId.set(row.id());
         showPet(row);
-        var host = s.host.get();
-        if (host != null) {
-            host.petSaved(row);
-        }
+        tellHost(row);
         // the pet entered the address: written over the entry, Back skips the empty form
         this.app.replaceHistoryEntry();
         activate(PetTab.PHOTOS);
@@ -164,15 +177,20 @@ public abstract class PetRecordPresenter extends AbstractCubePresenter<PetshopAp
     /** The pet changed (its data, weighings, photos): the header and the tabs follow, and the host is told. */
     public void petChanged(PetRow row) {
         showPet(row);
-        var host = this.scope.host.get();
-        if (host != null) {
-            host.petSaved(row);
+        tellHost(row);
+    }
+
+    /** Tells who wants to know, if anyone, that the pet was saved. */
+    private void tellHost(PetRow row) {
+        var told = this.host.get();
+        if (told != null) {
+            told.petSaved(row);
         }
     }
 
     /** The vaccines were saved: the summary's next dose follows. */
     public void vaccinesSaved(long petId, List<VaccineRow> vaccines) {
-        if (this.scope.tabs.get()
+        if (this.tabs.get()
                 .get(PetTab.SUMMARY) instanceof PetSummaryTabPresenter summary) {
             summary.vaccinesChanged(petId, vaccines);
         }
@@ -185,9 +203,9 @@ public abstract class PetRecordPresenter extends AbstractCubePresenter<PetshopAp
             return;
         }
         dropTabs();
-        s.shownFor.set(petId);
+        this.shownFor.set(petId);
         s.petId.set(petId);
-        s.row.set(null);
+        this.row.set(null);
         s.header.set(null);
         s.error.clear();
         load(petId);
@@ -232,7 +250,7 @@ public abstract class PetRecordPresenter extends AbstractCubePresenter<PetshopAp
 
     private void activate(PetTab name) {
         var s = this.scope;
-        var tab = s.tabs.get()
+        var tab = this.tabs.get()
                 .get(name);
         var created = tab == null || ((ChildPresenter<?, ?, ?>) tab).isReleased();
         if (created) {
@@ -245,12 +263,12 @@ public abstract class PetRecordPresenter extends AbstractCubePresenter<PetshopAp
             case PEDIGREE -> new PetPedigreeTabPresenter(this);
             case PHOTOS -> new PetPhotosTabPresenter(this);
             };
-            var tabs = new LinkedHashMap<>(s.tabs.get());
-            tabs.put(name, tab);
-            s.tabs.set(Map.copyOf(tabs));
-            var row = s.row.get();
-            if (row != null) {
-                tab.showPet(row);
+            var live = new LinkedHashMap<>(this.tabs.get());
+            live.put(name, tab);
+            this.tabs.set(Map.copyOf(live));
+            var atHand = this.row.get();
+            if (atHand != null) {
+                tab.showPet(atHand);
             }
         }
         s.recordTab.set(name);
@@ -260,12 +278,12 @@ public abstract class PetRecordPresenter extends AbstractCubePresenter<PetshopAp
 
     /** The tabs at hand go, once the trip is accepted. */
     private void dropTabs() {
-        var tabs = this.scope.tabs.get();
-        if (tabs.isEmpty()) {
+        var dropped = this.tabs.get();
+        if (dropped.isEmpty()) {
             return;
         }
-        this.scope.tabs.set(Map.of());
-        for (var tab : tabs.values()) {
+        this.tabs.set(Map.of());
+        for (var tab : dropped.values()) {
             releaseChild((ChildPresenter<?, ?, ?>) tab);
         }
     }
@@ -300,9 +318,9 @@ public abstract class PetRecordPresenter extends AbstractCubePresenter<PetshopAp
     }
 
     private void showPet(PetRow row) {
-        this.scope.row.set(row);
+        this.row.set(row);
         this.scope.header.set(headerOf(row));
-        for (var tab : this.scope.tabs.get()
+        for (var tab : this.tabs.get()
                 .values()) {
             tab.showPet(row);
         }

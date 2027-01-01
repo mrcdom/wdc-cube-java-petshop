@@ -1,6 +1,5 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.petrecord;
 
-import java.util.Map;
 import java.util.Objects;
 
 import br.com.wdc.framework.cube.Download;
@@ -11,7 +10,6 @@ import br.com.wdc.framework.cube.FormParam;
 import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.Scope;
 import br.com.wdc.petshop.api.pet.PetStructs.AnimalSize;
-import br.com.wdc.petshop.api.pet.PetStructs.PetRow;
 import br.com.wdc.petshop.api.pet.PetStructs.Sex;
 import br.com.wdc.petshop.i18n.Message;
 
@@ -44,21 +42,6 @@ public class PetRecordScope extends Scope {
 
     /** The scope of the tab on show. */
     public final Prop<Scope> tabBody = prop("tabBody");
-
-    /** The live tabs, by name: control state, which does not go to the view; replaced, never changed in place. */
-    public final transient Prop<Map<PetTab, PetRecordTab>> tabs = prop("tabs", Map.of());
-
-    /** The pet at hand, as the actions answered it. */
-    public final transient Prop<PetRow> row = prop("row");
-
-    /** Which pet the record is of ({@code 0}: a new registration); {@code null} before the first trip. */
-    public final transient Prop<Long> shownFor = prop("shownFor");
-
-    /** The customer a new pet is registered for, fixed by the mount (the customer record); {@code null}: chosen. */
-    public final transient Prop<Long> fixedCustomer = prop("fixedCustomer");
-
-    /** Who wants to know when a pet is saved. */
-    public final transient Prop<PetRecordHost> host = prop("host");
 
     /** Shows another tab: the same place, the same history entry. */
     public final EventOf<PetTab> onSelectTab = eventOf(1, FormParam.asEnum("p.tab", PetTab.class));

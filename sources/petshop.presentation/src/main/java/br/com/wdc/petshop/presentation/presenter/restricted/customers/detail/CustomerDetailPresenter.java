@@ -10,6 +10,7 @@ import br.com.wdc.framework.cube.AbstractCubePresenter;
 import br.com.wdc.framework.cube.ChildPresenter;
 import br.com.wdc.framework.cube.CubeIntent;
 import br.com.wdc.framework.cube.Delivery;
+import br.com.wdc.framework.cube.Prop;
 import br.com.wdc.framework.cube.ScopeSlot;
 import br.com.wdc.petshop.api.customer.CustomerGet;
 import br.com.wdc.petshop.api.customer.CustomerStructs;
@@ -34,6 +35,12 @@ public class CustomerDetailPresenter extends AbstractCubePresenter<PetshopApplic
 
     /** Where the pet record shows itself: in place of the tabs. */
     private final ScopeSlot childSlot = this.scope.child::set;
+
+    /** The live tabs, by name; replaced, never changed in place. */
+    private final Prop<Map<CustomerDetailTab, CustomerTab>> tabs = state("tabs", Map.of());
+
+    /** The customer at hand, as the actions answered it. */
+    private final Prop<CustomerRow> row = state("row");
 
     /** The customer whose header is at hand, or on its way. */
     private Long loadedFor;
@@ -61,17 +68,17 @@ public class CustomerDetailPresenter extends AbstractCubePresenter<PetshopApplic
         s.customer.set(customerId);
         if (customerId == null) {
             this.loadedFor = null;
-            s.row.set(null);
+            this.row.set(null);
             s.card.set(null);
             dropTabs();
             s.error.set(1, Messages.customersDetailMissing());
         } else if (!customerId.equals(this.loadedFor)) {
             // another customer: the header from the row clicked, if any, the rest on its way; the earlier one's tabs
             // go once the trip is accepted, and the new one's are made empty
-            var row = keys.row() != null && customerId.equals(keys.row()
+            var clicked = keys.row() != null && customerId.equals(keys.row()
                     .id()) ? keys.row() : null;
-            s.row.set(row);
-            s.card.set(row == null ? null : new Card(row));
+            this.row.set(clicked);
+            s.card.set(clicked == null ? null : new Card(clicked));
             s.error.clear();
             dropTabs();
             load(customerId);
@@ -111,14 +118,14 @@ public class CustomerDetailPresenter extends AbstractCubePresenter<PetshopApplic
 
     /** The customer at hand; {@code null} until it comes. */
     public CustomerRow row() {
-        return this.scope.row.get();
+        return this.row.get();
     }
 
     /** The customer changed (saved on the Data tab): the header and the tabs follow. */
     public void showCustomer(CustomerRow row) {
-        this.scope.row.set(row);
+        this.row.set(row);
         this.scope.card.set(new Card(row));
-        for (var tab : this.scope.tabs.get()
+        for (var tab : this.tabs.get()
                 .values()) {
             tab.showCustomer(row);
         }
@@ -127,7 +134,7 @@ public class CustomerDetailPresenter extends AbstractCubePresenter<PetshopApplic
     /** A pet of the customer was saved by the pet record: the Pets tab and the header's count follow. */
     @Override
     public void petSaved(PetRow pet) {
-        if (this.scope.tabs.get()
+        if (this.tabs.get()
                 .get(CustomerDetailTab.PETS) instanceof CustomerPetsTabPresenter pets) {
             pets.refresh();
         }
@@ -175,7 +182,7 @@ public class CustomerDetailPresenter extends AbstractCubePresenter<PetshopApplic
     // :: Tabs
 
     private void activate(CustomerDetailTab name) {
-        var tab = this.scope.tabs.get()
+        var tab = this.tabs.get()
                 .get(name);
         var created = tab == null || ((ChildPresenter<?, ?, ?>) tab).isReleased();
         if (created) {
@@ -184,12 +191,12 @@ public class CustomerDetailPresenter extends AbstractCubePresenter<PetshopApplic
             case PETS -> new CustomerPetsTabPresenter(this);
             case HISTORY -> new CustomerHistoryTabPresenter(this);
             };
-            var tabs = new LinkedHashMap<>(this.scope.tabs.get());
-            tabs.put(name, tab);
-            this.scope.tabs.set(Map.copyOf(tabs));
-            var row = this.scope.row.get();
-            if (row != null) {
-                tab.showCustomer(row);
+            var live = new LinkedHashMap<>(this.tabs.get());
+            live.put(name, tab);
+            this.tabs.set(Map.copyOf(live));
+            var atHand = this.row.get();
+            if (atHand != null) {
+                tab.showCustomer(atHand);
             }
         }
         this.scope.tab.set(name);
@@ -199,12 +206,12 @@ public class CustomerDetailPresenter extends AbstractCubePresenter<PetshopApplic
 
     /** The tabs at hand go, once the trip is accepted. */
     private void dropTabs() {
-        var tabs = this.scope.tabs.get();
-        if (tabs.isEmpty()) {
+        var dropped = this.tabs.get();
+        if (dropped.isEmpty()) {
             return;
         }
-        this.scope.tabs.set(Map.of());
-        for (var tab : tabs.values()) {
+        this.tabs.set(Map.of());
+        for (var tab : dropped.values()) {
             releaseChild((ChildPresenter<?, ?, ?>) tab);
         }
     }

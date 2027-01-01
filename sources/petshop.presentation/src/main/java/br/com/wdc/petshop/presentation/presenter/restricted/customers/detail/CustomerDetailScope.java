@@ -1,6 +1,5 @@
 package br.com.wdc.petshop.presentation.presenter.restricted.customers.detail;
 
-import java.util.Map;
 import java.util.Objects;
 
 import br.com.wdc.framework.cube.ErrorProp;
@@ -43,12 +42,6 @@ public class CustomerDetailScope extends Scope {
 
     /** The profile deletes customers. */
     public final Prop<Boolean> canDelete = prop("canDelete", false);
-
-    /** The live tabs, by name: control state, which does not go to the view; replaced, never changed in place. */
-    public final transient Prop<Map<CustomerDetailTab, CustomerTab>> tabs = prop("tabs", Map.of());
-
-    /** The customer at hand, as the actions answered it. */
-    public final transient Prop<CustomerRow> row = prop("row");
 
     /** Shows another tab: the same place, the same history entry. */
     public final EventOf<CustomerDetailTab> onSelectTab = eventOf(1,

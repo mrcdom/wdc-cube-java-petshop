@@ -10,7 +10,6 @@ import br.com.wdc.framework.cube.Scope;
 import br.com.wdc.framework.cube.ScopesProp;
 import br.com.wdc.petshop.i18n.Message;
 import br.com.wdc.petshop.presentation.presenter.restricted.structs.UnitOption;
-import br.com.wdc.petshop.presentation.presenter.restricted.tour.TourPresenter;
 
 /** What the store's shell draws ({@link RestrictedPresenter}): the header (who, the unit), the menu and the body. */
 public class RestrictedScope extends Scope {
@@ -57,12 +56,6 @@ public class RestrictedScope extends Scope {
 
     /** The menu open (icons and names) or collapsed (icons only): the user's preference, kept in the client. */
     public final Prop<Boolean> menuExpanded = prop("menuExpanded", true);
-
-    /**
-     * The open tour: control state of the shell, in a prop so a failed navigation brings it back (framework ADR 0037);
-     * {@code transient}, so it does not go to the view.
-     */
-    public final transient Prop<TourPresenter> tour = prop("tour");
 
     /** Works in another of the user's units. */
     public final EventOf<Long> onSelectUnit = eventOf(1, FormParam.asLong("p.unitId"));
