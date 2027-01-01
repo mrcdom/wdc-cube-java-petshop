@@ -18,13 +18,10 @@ import br.com.wdc.petshop.domain.species.Species;
  */
 public final class PetImageGetImpl implements ApiCall<PetImageGet, byte[]> {
 
-    private final ApiContext context;
-
     private final Repos repos;
 
     PetImageGetImpl(ApiContext context) {
         context.requireUser();
-        this.context = context;
         this.repos = Repos.of(context);
     }
 

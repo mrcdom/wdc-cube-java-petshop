@@ -10,13 +10,10 @@ import br.com.wdc.petshop.domain.service.Service;
 /** Registers a service; with no color, its category's. */
 public final class ServiceCreateImpl implements ApiCall<ServiceCreate, ServiceRow> {
 
-    private final ApiContext context;
-
     private final Repos repos;
 
     ServiceCreateImpl(ApiContext context) {
         context.requireRole(ServiceCreate.ROLES);
-        this.context = context;
         this.repos = Repos.of(context);
     }
 

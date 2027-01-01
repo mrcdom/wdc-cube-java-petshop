@@ -11,13 +11,10 @@ import br.com.wdc.petshop.domain.visit.VisitCriteria;
 /** Deletes a pet with no visit on record, with its vaccines and medical notes. */
 public final class PetDeleteImpl implements ApiCall<PetDelete, Void> {
 
-    private final ApiContext context;
-
     private final Repos repos;
 
     PetDeleteImpl(ApiContext context) {
         context.requireRole(PetDelete.ROLES);
-        this.context = context;
         this.repos = Repos.of(context);
     }
 

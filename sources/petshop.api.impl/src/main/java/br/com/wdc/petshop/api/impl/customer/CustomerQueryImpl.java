@@ -11,13 +11,10 @@ import br.com.wdc.petshop.api.impl.Repos;
 /** A page of customers, for any member of the staff: every unit's customers are the chain's. */
 public final class CustomerQueryImpl implements ApiCall<CustomerQuery, CustomerPage> {
 
-    private final ApiContext context;
-
     private final Repos repos;
 
     CustomerQueryImpl(ApiContext context) {
         context.requireUser();
-        this.context = context;
         this.repos = Repos.of(context);
     }
 

@@ -10,13 +10,10 @@ import br.com.wdc.petshop.domain.supplier.Supplier;
 /** Changes a supplier's registration: every field. */
 public final class SupplierUpdateImpl implements ApiCall<SupplierUpdate, SupplierRow> {
 
-    private final ApiContext context;
-
     private final Repos repos;
 
     SupplierUpdateImpl(ApiContext context) {
         context.requireRole(SupplierUpdate.ROLES);
-        this.context = context;
         this.repos = Repos.of(context);
     }
 

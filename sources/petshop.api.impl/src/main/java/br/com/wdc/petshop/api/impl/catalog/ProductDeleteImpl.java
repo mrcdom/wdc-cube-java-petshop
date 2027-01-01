@@ -13,13 +13,10 @@ import br.com.wdc.petshop.domain.stocklevel.StockLevelCriteria;
 /** Deletes a product with no sales, its stock along; one with sales stays, deactivated. */
 public final class ProductDeleteImpl implements ApiCall<ProductDelete, Deleted> {
 
-    private final ApiContext context;
-
     private final Repos repos;
 
     ProductDeleteImpl(ApiContext context) {
         context.requireRole(ProductDelete.ROLES);
-        this.context = context;
         this.repos = Repos.of(context);
     }
 

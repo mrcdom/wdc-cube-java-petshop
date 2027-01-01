@@ -9,13 +9,10 @@ import br.com.wdc.petshop.api.supplier.SupplierStructs.SupplierRow;
 /** A supplier, for any member of the staff. */
 public final class SupplierGetImpl implements ApiCall<SupplierGet, SupplierRow> {
 
-    private final ApiContext context;
-
     private final Repos repos;
 
     SupplierGetImpl(ApiContext context) {
         context.requireUser();
-        this.context = context;
         this.repos = Repos.of(context);
     }
 

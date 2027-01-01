@@ -10,13 +10,10 @@ import br.com.wdc.petshop.domain.supplier.Supplier;
 /** Registers a supplier. */
 public final class SupplierCreateImpl implements ApiCall<SupplierCreate, SupplierRow> {
 
-    private final ApiContext context;
-
     private final Repos repos;
 
     SupplierCreateImpl(ApiContext context) {
         context.requireRole(SupplierCreate.ROLES);
-        this.context = context;
         this.repos = Repos.of(context);
     }
 

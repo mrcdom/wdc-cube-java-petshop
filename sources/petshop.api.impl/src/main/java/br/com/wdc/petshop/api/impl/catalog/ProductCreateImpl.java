@@ -10,13 +10,10 @@ import br.com.wdc.petshop.api.impl.catalog.AuxProductFieldsReader.Fields;
 /** Registers a product: its fields checked, a new SKU, no stock at every unit. */
 public final class ProductCreateImpl implements ApiCall<ProductCreate, ProductRow> {
 
-    private final ApiContext context;
-
     private final Repos repos;
 
     ProductCreateImpl(ApiContext context) {
         context.requireRole(ProductCreate.ROLES);
-        this.context = context;
         this.repos = Repos.of(context);
     }
 

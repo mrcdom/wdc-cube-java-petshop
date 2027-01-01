@@ -15,11 +15,8 @@ import br.com.wdc.petshop.domain.service.ServiceCategory;
 /** The categories of services, in their order (the view words their names). */
 public final class ServiceCategoryQueryImpl implements ApiCall<ServiceCategoryQuery, List<CategoryRow>> {
 
-    private final ApiContext context;
-
     ServiceCategoryQueryImpl(ApiContext context) {
         context.requireUser();
-        this.context = context;
     }
 
     @Override

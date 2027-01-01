@@ -27,13 +27,10 @@ import br.com.wdc.petshop.domain.product.ProductRepository;
  */
 public final class ProductFacetsGetImpl implements ApiCall<ProductFacetsGet, ProductFacets> {
 
-    private final ApiContext context;
-
     private final Repos repos;
 
     ProductFacetsGetImpl(ApiContext context) {
         context.requireUser();
-        this.context = context;
         this.repos = Repos.of(context);
     }
 

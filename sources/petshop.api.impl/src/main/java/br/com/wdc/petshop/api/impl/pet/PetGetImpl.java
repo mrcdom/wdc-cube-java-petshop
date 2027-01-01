@@ -9,13 +9,10 @@ import br.com.wdc.petshop.api.pet.PetStructs.PetRow;
 /** A pet's row, for any member of the staff. */
 public final class PetGetImpl implements ApiCall<PetGet, PetRow> {
 
-    private final ApiContext context;
-
     private final Repos repos;
 
     PetGetImpl(ApiContext context) {
         context.requireUser();
-        this.context = context;
         this.repos = Repos.of(context);
     }
 

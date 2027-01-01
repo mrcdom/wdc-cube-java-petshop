@@ -10,13 +10,10 @@ import br.com.wdc.petshop.domain.campaign.Campaign;
 /** Registers a campaign: a draft, or scheduled with its recipients fixed. */
 public final class CampaignCreateImpl implements ApiCall<CampaignCreate, CampaignRow> {
 
-    private final ApiContext context;
-
     private final Repos repos;
 
     CampaignCreateImpl(ApiContext context) {
         context.requireRole(CampaignCreate.ROLES);
-        this.context = context;
         this.repos = Repos.of(context);
     }
 

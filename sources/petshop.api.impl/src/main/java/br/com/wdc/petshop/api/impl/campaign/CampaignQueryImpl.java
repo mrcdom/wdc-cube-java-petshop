@@ -14,13 +14,10 @@ import br.com.wdc.petshop.domain.campaign.CampaignStatus;
 /** A page of the campaigns, by key, with their recipients' count and banner; of a status, when asked. */
 public final class CampaignQueryImpl implements ApiCall<CampaignQuery, CampaignPage> {
 
-    private final ApiContext context;
-
     private final Repos repos;
 
     CampaignQueryImpl(ApiContext context) {
         context.requireUser();
-        this.context = context;
         this.repos = Repos.of(context);
     }
 

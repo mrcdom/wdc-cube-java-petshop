@@ -11,13 +11,10 @@ import br.com.wdc.petshop.api.pet.PetQuery.PetPage;
 /** A page of pets, for any member of the staff: every unit's pets are the chain's. */
 public final class PetQueryImpl implements ApiCall<PetQuery, PetPage> {
 
-    private final ApiContext context;
-
     private final Repos repos;
 
     PetQueryImpl(ApiContext context) {
         context.requireUser();
-        this.context = context;
         this.repos = Repos.of(context);
     }
 

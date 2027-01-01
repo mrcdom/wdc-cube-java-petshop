@@ -9,13 +9,10 @@ import br.com.wdc.petshop.api.impl.Repos;
 /** A campaign, with its content. */
 public final class CampaignGetImpl implements ApiCall<CampaignGet, CampaignRow> {
 
-    private final ApiContext context;
-
     private final Repos repos;
 
     CampaignGetImpl(ApiContext context) {
         context.requireUser();
-        this.context = context;
         this.repos = Repos.of(context);
     }
 

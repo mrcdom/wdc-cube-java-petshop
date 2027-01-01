@@ -11,13 +11,10 @@ import br.com.wdc.petshop.api.pet.VaccineQuery;
 /** A pet's vaccines, the most recent first, for any member of the staff. */
 public final class VaccineQueryImpl implements ApiCall<VaccineQuery, List<VaccineRow>> {
 
-    private final ApiContext context;
-
     private final Repos repos;
 
     VaccineQueryImpl(ApiContext context) {
         context.requireUser();
-        this.context = context;
         this.repos = Repos.of(context);
     }
 

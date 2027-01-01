@@ -10,13 +10,10 @@ import br.com.wdc.petshop.api.impl.catalog.AuxProductFieldsReader.Fields;
 /** Changes a product's registration: every field checked, the name in the request's language. */
 public final class ProductUpdateImpl implements ApiCall<ProductUpdate, ProductRow> {
 
-    private final ApiContext context;
-
     private final Repos repos;
 
     ProductUpdateImpl(ApiContext context) {
         context.requireRole(ProductUpdate.ROLES);
-        this.context = context;
         this.repos = Repos.of(context);
     }
 

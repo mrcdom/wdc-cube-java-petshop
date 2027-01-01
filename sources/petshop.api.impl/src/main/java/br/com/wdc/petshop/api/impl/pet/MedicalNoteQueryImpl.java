@@ -15,13 +15,10 @@ public final class MedicalNoteQueryImpl implements ApiCall<MedicalNoteQuery, Lis
     /** The most notes a record brings. */
     private static final int MOST = 500;
 
-    private final ApiContext context;
-
     private final Repos repos;
 
     MedicalNoteQueryImpl(ApiContext context) {
         context.requireUser();
-        this.context = context;
         this.repos = Repos.of(context);
     }
 

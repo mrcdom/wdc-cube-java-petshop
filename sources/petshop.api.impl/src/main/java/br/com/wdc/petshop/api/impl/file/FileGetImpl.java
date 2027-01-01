@@ -10,11 +10,8 @@ import br.com.wdc.petshop.domain.filerecord.FileStore;
 /** A stored file's content, for any member of the staff: the photos and attachments are the chain's. */
 public final class FileGetImpl implements ApiCall<FileGet, byte[]> {
 
-    private final ApiContext context;
-
     FileGetImpl(ApiContext context) {
         context.requireUser();
-        this.context = context;
     }
 
     @Override

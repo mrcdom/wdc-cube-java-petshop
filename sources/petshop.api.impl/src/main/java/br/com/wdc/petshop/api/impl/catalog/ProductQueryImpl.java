@@ -19,13 +19,10 @@ import br.com.wdc.petshop.domain.product.ProductCriteria;
  */
 public final class ProductQueryImpl implements ApiCall<ProductQuery, ProductPage> {
 
-    private final ApiContext context;
-
     private final Repos repos;
 
     ProductQueryImpl(ApiContext context) {
         context.requireUser();
-        this.context = context;
         this.repos = Repos.of(context);
     }
 

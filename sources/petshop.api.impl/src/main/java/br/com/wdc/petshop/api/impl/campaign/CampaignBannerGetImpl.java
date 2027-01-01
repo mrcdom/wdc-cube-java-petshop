@@ -11,13 +11,10 @@ import br.com.wdc.petshop.domain.campaign.Campaign;
 /** A campaign's drawn banner, for any member of the staff: by its key and its title in the request's language. */
 public final class CampaignBannerGetImpl implements ApiCall<CampaignBannerGet, byte[]> {
 
-    private final ApiContext context;
-
     private final Repos repos;
 
     CampaignBannerGetImpl(ApiContext context) {
         context.requireUser();
-        this.context = context;
         this.repos = Repos.of(context);
     }
 

@@ -13,13 +13,10 @@ import br.com.wdc.petshop.domain.supplier.SupplierCriteria;
 /** Deletes a supplier with no products and no purchase orders. */
 public final class SupplierDeleteImpl implements ApiCall<SupplierDelete, Void> {
 
-    private final ApiContext context;
-
     private final Repos repos;
 
     SupplierDeleteImpl(ApiContext context) {
         context.requireRole(SupplierDelete.ROLES);
-        this.context = context;
         this.repos = Repos.of(context);
     }
 

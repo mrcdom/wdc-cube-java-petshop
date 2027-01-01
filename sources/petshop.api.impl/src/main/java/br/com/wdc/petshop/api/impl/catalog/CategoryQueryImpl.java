@@ -16,13 +16,10 @@ import br.com.wdc.petshop.domain.category.CategoryAttribute;
 /** The categories of products, for any member of the staff, each with its products and its descendants'. */
 public final class CategoryQueryImpl implements ApiCall<CategoryQuery, List<CategoryRow>> {
 
-    private final ApiContext context;
-
     private final Repos repos;
 
     CategoryQueryImpl(ApiContext context) {
         context.requireUser();
-        this.context = context;
         this.repos = Repos.of(context);
     }
 

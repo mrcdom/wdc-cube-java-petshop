@@ -10,13 +10,10 @@ import br.com.wdc.petshop.domain.service.Service;
 /** Changes a service's registration: every field; the name in the request's language. */
 public final class ServiceUpdateImpl implements ApiCall<ServiceUpdate, ServiceRow> {
 
-    private final ApiContext context;
-
     private final Repos repos;
 
     ServiceUpdateImpl(ApiContext context) {
         context.requireRole(ServiceUpdate.ROLES);
-        this.context = context;
         this.repos = Repos.of(context);
     }
 

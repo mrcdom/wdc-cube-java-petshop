@@ -10,11 +10,8 @@ import br.com.wdc.petshop.domain.customer.CepDirectory;
 /** The address of a CEP, from the chain's directory; a CEP outside its ranges is not found. */
 public final class CepGetImpl implements ApiCall<CepGet, CepGet.CepAddress> {
 
-    private final ApiContext context;
-
     CepGetImpl(ApiContext context) {
         context.requireUser();
-        this.context = context;
     }
 
     @Override

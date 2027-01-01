@@ -15,13 +15,10 @@ import br.com.wdc.petshop.domain.supplier.SupplierCriteria;
 /** A page of suppliers, for any member of the staff. */
 public final class SupplierQueryImpl implements ApiCall<SupplierQuery, SupplierPage> {
 
-    private final ApiContext context;
-
     private final Repos repos;
 
     SupplierQueryImpl(ApiContext context) {
         context.requireUser();
-        this.context = context;
         this.repos = Repos.of(context);
     }
 

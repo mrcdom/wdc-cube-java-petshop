@@ -49,13 +49,10 @@ public final class CustomerHistoryGetImpl implements ApiCall<CustomerHistoryGet,
     /** The most visits a customer's pets are read with. */
     private static final int MOST_VISITS = 1000;
 
-    private final ApiContext context;
-
     private final Repos repos;
 
     CustomerHistoryGetImpl(ApiContext context) {
         context.requireUser();
-        this.context = context;
         this.repos = Repos.of(context);
     }
 

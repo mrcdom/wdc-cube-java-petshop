@@ -13,13 +13,10 @@ import br.com.wdc.petshop.domain.campaign.CampaignStatus;
 /** Saves a campaign not sent: every field, its recipients fixed again when scheduled (and none for a draft). */
 public final class CampaignUpdateImpl implements ApiCall<CampaignUpdate, CampaignRow> {
 
-    private final ApiContext context;
-
     private final Repos repos;
 
     CampaignUpdateImpl(ApiContext context) {
         context.requireRole(CampaignUpdate.ROLES);
-        this.context = context;
         this.repos = Repos.of(context);
     }
 

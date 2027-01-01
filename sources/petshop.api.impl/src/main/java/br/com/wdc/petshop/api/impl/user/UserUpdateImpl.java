@@ -18,8 +18,6 @@ import br.com.wdc.petshop.domain.user.User;
  */
 public final class UserUpdateImpl implements ApiCall<UserUpdate, UserRow> {
 
-    private final ApiContext context;
-
     /** Who calls: checked before the transaction opens. */
     private final SecurityContext caller;
 
@@ -27,7 +25,6 @@ public final class UserUpdateImpl implements ApiCall<UserUpdate, UserRow> {
 
     UserUpdateImpl(ApiContext context) {
         this.caller = context.requireUser();
-        this.context = context;
         this.repos = Repos.of(context);
     }
 

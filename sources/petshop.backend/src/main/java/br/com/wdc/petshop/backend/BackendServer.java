@@ -115,7 +115,7 @@ public final class BackendServer {
         var dispatcher = new ApiDispatcher(registry, tasks);
         var openApi = PetshopCodegen.openApiJson();
         var proxies = new TrustedProxies(config.getList("server.trustedProxies"));
-        var remoteHost = PetshopRemoteHost.create(config, PetshopConfig.getJwtSecret(),
+        var host = PetshopRemoteHost.create(config, PetshopConfig.getJwtSecret(),
                 PetshopConfig.getDeploymentDir(),
                 proxies);
         var frontends = new Frontends(PetshopConfig.getDeploymentDir());
@@ -126,13 +126,13 @@ public final class BackendServer {
             javalin.startup.showJavalinBanner = false;
             health.configure(javalin);
             // before the API: its session's start is under /api, and the API answers every path there
-            remoteHost.configure(javalin);
+            host.configure(javalin);
             JavalinApiRoutes.configure(javalin, "", registry, dispatcher);
             JavalinApiRoutes.document(javalin, "/openapi.json", openApi);
             frontends.configure(javalin);
         });
-        remoteHost.start(scheduler, this.cleanUp);
-        this.remoteHost = remoteHost;
+        host.start(scheduler, this.cleanUp);
+        this.remoteHost = host;
         this.cleanUp.push(this.app::stop);
         this.app.start(port);
         log.info("The pet shop server listens on port {}", this.app.port());

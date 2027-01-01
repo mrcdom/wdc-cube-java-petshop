@@ -27,13 +27,10 @@ import br.com.wdc.petshop.domain.service.ServiceRepository;
  */
 public final class ServicePriceUpdateImpl implements ApiCall<ServicePriceUpdate, List<ServiceRow>> {
 
-    private final ApiContext context;
-
     private final Repos repos;
 
     ServicePriceUpdateImpl(ApiContext context) {
         context.requireRole(ServicePriceUpdate.ROLES);
-        this.context = context;
         this.repos = Repos.of(context);
     }
 

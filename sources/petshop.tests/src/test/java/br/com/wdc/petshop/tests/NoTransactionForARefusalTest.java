@@ -91,8 +91,9 @@ public class NoTransactionForARefusalTest {
     @Test
     public void aWriteRefusedForItsRole_beginsNoTransaction() {
         var frontDesk = as("bruno");
+        var campaign = aCampaign();
         var before = begun();
-        var refused = assertThrows(ApiException.class, () -> frontDesk.run(aCampaign()));
+        var refused = assertThrows(ApiException.class, () -> frontDesk.run(campaign));
         assertEquals(Api.Error.FORBIDDEN.code(), refused.code());
         assertEquals("a refusal for the role opens none", before, begun());
     }
@@ -100,8 +101,9 @@ public class NoTransactionForARefusalTest {
     @Test
     public void aWriteWithNoUser_beginsNoTransaction() {
         var nobody = as(null);
+        var campaign = aCampaign();
         var before = begun();
-        assertThrows(ApiException.class, () -> nobody.run(aCampaign()));
+        assertThrows(ApiException.class, () -> nobody.run(campaign));
         assertEquals("a refusal for want of a user opens none", before, begun());
     }
 

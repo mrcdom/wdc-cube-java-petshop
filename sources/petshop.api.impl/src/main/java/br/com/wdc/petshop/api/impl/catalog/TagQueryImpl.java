@@ -14,13 +14,10 @@ import br.com.wdc.petshop.domain.product.ProductCriteria;
 /** The tags in use, for any member of the staff, each with its products, the most used first (the view words them). */
 public final class TagQueryImpl implements ApiCall<TagQuery, List<TagCount>> {
 
-    private final ApiContext context;
-
     private final Repos repos;
 
     TagQueryImpl(ApiContext context) {
         context.requireUser();
-        this.context = context;
         this.repos = Repos.of(context);
     }
 

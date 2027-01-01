@@ -12,13 +12,10 @@ import br.com.wdc.petshop.domain.user.User;
 /** Registers a user: a login no one has; without a password, the demonstration's. */
 public final class UserCreateImpl implements ApiCall<UserCreate, UserRow> {
 
-    private final ApiContext context;
-
     private final Repos repos;
 
     UserCreateImpl(ApiContext context) {
         context.requireRole(UserCreate.ROLES);
-        this.context = context;
         this.repos = Repos.of(context);
     }
 

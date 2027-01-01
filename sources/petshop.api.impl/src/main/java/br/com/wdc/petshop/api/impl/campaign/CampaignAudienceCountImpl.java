@@ -11,13 +11,10 @@ import br.com.wdc.petshop.api.impl.customer.AuxCustomerRows;
 /** The customers an audience reaches: how many, and the first of them. */
 public final class CampaignAudienceCountImpl implements ApiCall<CampaignAudienceCount, AudiencePreview> {
 
-    private final ApiContext context;
-
     private final Repos repos;
 
     CampaignAudienceCountImpl(ApiContext context) {
         context.requireUser();
-        this.context = context;
         this.repos = Repos.of(context);
     }
 

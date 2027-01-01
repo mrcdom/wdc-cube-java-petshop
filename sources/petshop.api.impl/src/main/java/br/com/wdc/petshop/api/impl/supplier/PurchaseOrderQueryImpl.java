@@ -12,13 +12,10 @@ import br.com.wdc.petshop.domain.purchaseorder.PurchaseOrderCriteria;
 /** A supplier's purchase orders, the most recent first, for any member of the staff. */
 public final class PurchaseOrderQueryImpl implements ApiCall<PurchaseOrderQuery, List<OrderRow>> {
 
-    private final ApiContext context;
-
     private final Repos repos;
 
     PurchaseOrderQueryImpl(ApiContext context) {
         context.requireUser();
-        this.context = context;
         this.repos = Repos.of(context);
     }
 

@@ -22,8 +22,6 @@ import br.com.wdc.petshop.domain.user.UserAvatar;
 /** Who is signed in: always the session's user, whatever else the request says. */
 public final class ProfileQueryImpl implements ApiCall<ProfileQuery, ProfileQuery.Profile> {
 
-    private final ApiContext context;
-
     /** The session's user, whatever the action says: the call is theirs. */
     private final long userId;
 
@@ -32,7 +30,6 @@ public final class ProfileQueryImpl implements ApiCall<ProfileQuery, ProfileQuer
     ProfileQueryImpl(ApiContext context) {
         this.userId = context.requireUser()
                 .userId();
-        this.context = context;
         this.repos = Repos.of(context);
     }
 

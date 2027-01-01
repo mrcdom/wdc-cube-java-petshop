@@ -22,13 +22,10 @@ import br.com.wdc.petshop.api.impl.catalog.AuxProductFilters.Filters;
  */
 public final class ProductSuggestImpl implements ApiCall<ProductSuggest, List<Suggestion>> {
 
-    private final ApiContext context;
-
     private final Repos repos;
 
     ProductSuggestImpl(ApiContext context) {
         context.requireUser();
-        this.context = context;
         this.repos = Repos.of(context);
     }
 

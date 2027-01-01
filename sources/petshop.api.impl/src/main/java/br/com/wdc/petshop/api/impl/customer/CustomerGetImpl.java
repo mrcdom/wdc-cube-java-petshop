@@ -9,13 +9,10 @@ import br.com.wdc.petshop.api.impl.Repos;
 /** A customer's row, for any member of the staff; not found when there is no such customer. */
 public final class CustomerGetImpl implements ApiCall<CustomerGet, CustomerRow> {
 
-    private final ApiContext context;
-
     private final Repos repos;
 
     CustomerGetImpl(ApiContext context) {
         context.requireUser();
-        this.context = context;
         this.repos = Repos.of(context);
     }
 

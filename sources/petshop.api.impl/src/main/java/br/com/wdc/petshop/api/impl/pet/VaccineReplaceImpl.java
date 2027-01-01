@@ -24,13 +24,10 @@ import br.com.wdc.petshop.domain.vaccine.VaccineCriteria;
  */
 public final class VaccineReplaceImpl implements ApiCall<VaccineReplace, List<VaccineRow>> {
 
-    private final ApiContext context;
-
     private final Repos repos;
 
     VaccineReplaceImpl(ApiContext context) {
         context.requireRole(VaccineReplace.ROLES);
-        this.context = context;
         this.repos = Repos.of(context);
     }
 

@@ -24,13 +24,10 @@ import br.com.wdc.petshop.domain.visit.VisitCriteria;
  */
 public final class CustomerDeleteImpl implements ApiCall<CustomerDelete, Void> {
 
-    private final ApiContext context;
-
     private final Repos repos;
 
     CustomerDeleteImpl(ApiContext context) {
         context.requireRole(CustomerDelete.ROLES);
-        this.context = context;
         this.repos = Repos.of(context);
     }
 

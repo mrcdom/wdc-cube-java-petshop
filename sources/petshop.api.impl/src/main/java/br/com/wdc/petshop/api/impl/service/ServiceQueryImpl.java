@@ -18,13 +18,10 @@ public final class ServiceQueryImpl implements ApiCall<ServiceQuery, List<Servic
     /** The most services the catalog has. */
     static final int MOST = 1000;
 
-    private final ApiContext context;
-
     private final Repos repos;
 
     ServiceQueryImpl(ApiContext context) {
         context.requireUser();
-        this.context = context;
         this.repos = Repos.of(context);
     }
 

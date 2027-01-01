@@ -12,13 +12,10 @@ import br.com.wdc.petshop.domain.campaign.CampaignStatus;
 /** Deletes a campaign not sent, with its recipients. */
 public final class CampaignDeleteImpl implements ApiCall<CampaignDelete, Void> {
 
-    private final ApiContext context;
-
     private final Repos repos;
 
     CampaignDeleteImpl(ApiContext context) {
         context.requireRole(CampaignDelete.ROLES);
-        this.context = context;
         this.repos = Repos.of(context);
     }
 

@@ -9,13 +9,10 @@ import br.com.wdc.petshop.api.visit.VisitStructs.VisitRow;
 /** A visit, with its timeline. */
 public final class VisitGetImpl implements ApiCall<VisitGet, VisitRow> {
 
-    private final ApiContext context;
-
     private final Repos repos;
 
     VisitGetImpl(ApiContext context) {
         context.requireUser();
-        this.context = context;
         this.repos = Repos.of(context);
     }
 
