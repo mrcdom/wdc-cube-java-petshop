@@ -27,7 +27,8 @@
   }
 
   &__banner {
-    height: 120px;
+    // the drawn banner's proportion (800 x 240): a fixed height would crop the title at its right
+    aspect-ratio: 10 / 3;
     background: linear-gradient(135deg, var(--brand-700), var(--brand-600) 55%, #e0a33a);
   }
 

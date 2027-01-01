@@ -120,7 +120,7 @@ export function PosScreen(props: { scope: PosState; send: PosEvents; draw: Draw 
       id: "discount",
       header: t("pos.col.discount"),
       align: "right",
-      width: "100px",
+      width: "126px",
       cell: (l) => (
         <CellNumber
           value={(l.discount ?? 0) / 100}
