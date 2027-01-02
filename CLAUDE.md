@@ -203,10 +203,11 @@ curl localhost:8080/health/ready
   is tested on a section's presenter as its owner, `ComponentsTest`), each view over scopes its
   test writes (`cd sources/petshop.web && pnpm test`), one test of the server's composition over the WebSocket
   (`RemoteHostTest`). Nothing else runs over the transport, which the framework tests.
-- **A view's layout** (ADR 0011): `pnpm test:layout` draws the same screens, over literal states and with their real
+- **A view's layout** (ADR 0011): `pnpm test:layout` draws every screen, over literal states and with their real
   styles, in Chromium (`test/layout/`; once, `pnpm exec playwright install chromium`), with no server. It holds what only
-  a browser computes: each grid's column titles whole at 1440 px, in the three languages. A new grid gets its screen in
-  `grids.test.tsx`, which fails without it.
+  a browser computes, at 1440 px, in the three languages: the grids' column titles, the buttons, the tabs and the labels
+  whole, and each grid within the page. A new screen gets its state in `test/layout/screens/` (`with-grids.tsx` or
+  `without-grids.tsx`), which the test fails without.
 - **A view** (ADR 0006): the pure component `XxxScreen` (props `scope: XxxState`, `send: XxxEvents`, a `Pick` of the
   generated emitter; `draw` when it draws child views), the one-line binding `XxxView`
   (`<XxxScreen {...bridge.bindView(props, XxxEmitter)} />`), a row in its module's `registry.ts`, its name in the module's

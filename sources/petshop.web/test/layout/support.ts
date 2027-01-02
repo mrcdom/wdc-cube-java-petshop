@@ -34,6 +34,9 @@ function inner(element: Element): DOMRect {
   return new DOMRect(box.left + element.clientLeft * scale, box.top + element.clientTop * scale, element.clientWidth * scale, element.clientHeight * scale)
 }
 
+/** Whether a text is there for a screen reader alone: a class, or a style of its own, that clips it all. */
+const onlyHeard = (element: Element) => !!element.closest(".visually-hidden") || getComputedStyle(element).clipPath === "inset(50%)"
+
 /**
  * What is cut of the texts in `element`, worded (`"Discount (R$)": 6 px`); nothing when they are whole. Each text is
  * measured itself (a text aligned to the right overflows to the left, which `scrollWidth` does not count), against:
@@ -49,7 +52,7 @@ export function cropped(element: Element): string | undefined {
   let which = ""
   for (let node = texts.nextNode(); node; node = texts.nextNode()) {
     const parent = node.parentElement
-    if (!node.textContent?.trim() || !parent?.checkVisibility() || parent.closest(".visually-hidden")) continue
+    if (!node.textContent?.trim() || !parent?.checkVisibility() || onlyHeard(parent)) continue
     const range = document.createRange()
     range.selectNodeContents(node)
     const text = range.getBoundingClientRect()

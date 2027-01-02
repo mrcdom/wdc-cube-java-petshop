@@ -17,12 +17,18 @@ and a database, and test the presenters' rules a second time.
 - **What only a browser computes of a view is tested in the view's layer, in Chromium**, by Vitest's browser mode
   (`test/layout/`, `vitest.layout.config.mts`, `pnpm test:layout`). It is the same pure component over the same kind of
   literal state (ADR 0006), with its real styles. There is no server and no database.
-- **The first subject is the grids' columns**: each title whole, at 1440 px, in the three languages, each screen drawn in
-  the store's shell or in its dialog. A grid written in the views and not drawn there fails the test.
-- **The text itself is measured**, against the box that shows it. `scrollWidth` does not count a text aligned to the
-  right, which overflows to the left.
+- **Every screen of the views is drawn there**, at 1440 px, in the three languages, in the store's shell or in its
+  dialog, a dialog of several steps at each (`test/layout/screens/`). Its state shows what it can: the actions allowed,
+  a change to save. A screen or a grid written in the views and not drawn there fails the test.
+- **The subjects**: the grids' columns (`grids.test.tsx`), each title whole and the grid within the page, but for one
+  declared `wide` (the stock's, of thirteen columns); the buttons, the links, the tabs and the labels
+  (`controls.test.tsx`), each text whole, a button's and a tab's on one line. The data's own texts are not a subject: a
+  long name is meant to end in an ellipsis.
+- **The text itself is measured**, against its control, each box around it that hides what overflows, and the page.
+  `scrollWidth` does not count a text aligned to the right, which overflows to the left.
 - **The font is Inter, loaded by the test** (`@fontsource-variable/inter`, a development dependency): the first of the
-  design tokens' fonts. With each system's own, the widths would differ between a Mac and the CI.
+  design tokens' fonts. With each system's own, the widths would differ between a Mac and the CI. Its symbols are a file
+  apart, loaded too: without it "↕" was narrower on a Mac, which hid two titles cut that the CI found.
 - **Everything else stays where it was**: a rule or an event is a presenter's test; what a view draws and sends, a click
   of the mouse included, is a view's test in happy-dom (`pnpm test`).
 
@@ -31,7 +37,7 @@ and a database, and test the presenters' rules a second time.
 - The cart's column put back at its old width fails the test, in English and in Portuguese. On its first run it found
   two more titles cropped in Italian: the stock's "Mancano" and the vaccines' "Somministrazione".
 - `pnpm test` still needs no browser. `pnpm test:layout` needs Playwright's Chromium, once:
-  `pnpm exec playwright install chromium`. It takes about two seconds.
+  `pnpm exec playwright install chromium`. It takes about five seconds.
 - The application does not ship Inter: a reader without it gets the system's font, whose widths are close, not equal.
 
 ## Alternatives considered
