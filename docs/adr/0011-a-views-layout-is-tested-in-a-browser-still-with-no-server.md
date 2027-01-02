@@ -20,8 +20,8 @@ and a database, and test the presenters' rules a second time.
 - **Every screen of the views is drawn there**, at 1440 px, in the three languages, in the store's shell or in its
   dialog, a dialog of several steps at each (`test/layout/screens/`). Its state shows what it can: the actions allowed,
   a change to save. A screen or a grid written in the views and not drawn there fails the test.
-- **The subjects**: the grids' columns (`grids.test.tsx`), each title whole and the grid within the page, but for one
-  declared `wide` (the stock's, of thirteen columns); the buttons, the links, the tabs and the labels
+- **The subjects**: the grids' columns (`grids.test.tsx`), each title whole and the grid within the page (one
+  with more to show puts two fields in a column, as the stock's: `GridLines`); the buttons, the links, the tabs and the labels
   (`controls.test.tsx`), each text whole, a button's and a tab's on one line. The data's own texts are not a subject: a
   long name is meant to end in an ellipsis.
 - **The text itself is measured**, against its control, each box around it that hides what overflows, and the page.

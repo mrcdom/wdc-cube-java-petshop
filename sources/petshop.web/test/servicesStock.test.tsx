@@ -168,6 +168,18 @@ describe("the stock", () => {
     ])
   })
 
+  test("a column of two lines orders by either", () => {
+    const { send, sent } = recorder<StockEvents>()
+    const host = draw(() => <StockScreen scope={{ ...STOCK, sort: [{ field: StockSort.SKU, descending: false }] }} send={send} />)
+    expect(host.querySelector("[role=columnheader]")!.getAttribute("aria-sort")).toBe("ascending")
+    click(button(host, `${t("stock.col.sku")}↑`))
+    click(button(host, `${t("stock.col.product")}↕`))
+    expect(sent).toEqual([
+      { event: "onSort", args: [[{ field: StockSort.SKU, descending: true }]] },
+      { event: "onSort", args: [[{ field: StockSort.PRODUCT_NAME, descending: false }]] },
+    ])
+  })
+
   test("the movement's dialog draws the picker without a product", () => {
     const { draw: stand, drawn } = childViews()
     const { send } = recorder<StockMovementEvents>()

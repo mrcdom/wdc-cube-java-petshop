@@ -31,6 +31,8 @@ export type GridColumn<T, F extends string = string> = {
   cell: (row: T) => Element;
   /** The field the column orders by; none: it does not. */
   sortBy?: F;
+  /** The title of the cells' second line (`GridLines`), and the field it orders by. */
+  second?: { header: string; sortBy?: F };
   align?: 'left' | 'right' | 'center';
   /** CSS width (`120px`, `2fr`, `minmax(160px, 1fr)`). Default: `1fr`. */
   width?: string;
@@ -79,8 +81,22 @@ export function DataGrid<T extends RowData, F extends string = string>(props: Da
   const template = () => props.columns.map((c) => c.width ?? 'minmax(80px, 1fr)').join(' ');
   const byId = createMemo(() => new Map(props.columns.map((column) => [column.id, column])));
   const sortOf = (id: string) => {
-    const field = byId().get(id)?.sortBy;
-    return field === undefined ? undefined : props.sort?.find((t) => t.field === field);
+    const column = byId().get(id);
+    return props.sort?.find((t) => t.field === column?.sortBy || t.field === column?.second?.sortBy);
+  };
+  // a title: a button when its field orders the list
+  const Title = (title: { text: Element; field?: F }) => {
+    const term = () => props.sort?.find((each) => each.field === title.field);
+    return (
+      <Show when={title.field !== undefined && props.onSort} fallback={title.text}>
+        <button type="button" class={Sel.gridSort} onClick={() => props.onSort!(nextSort(props.sort ?? [], title.field!))}>
+          {title.text}
+          <span class={[Sel.gridSortMark, term() && Sel.gridSortOn]} aria-hidden="true">
+            {arrowOf(term())}
+          </span>
+        </button>
+      </Show>
+    );
   };
   const table = createMemo(() => {
     const columns: ColumnDef<typeof features, T>[] = props.columns.map((column) => ({
@@ -118,20 +134,15 @@ export function DataGrid<T extends RowData, F extends string = string>(props: Da
               <For each={group.headers} keyed={(header: { id: string }) => header.id}>
                 {(header) => {
                   const column = () => byId().get(header().id);
-                  const term = () => sortOf(header().id);
+                  const title = () => <Title text={render(header().column.columnDef.header, header().getContext())} field={column()?.sortBy} />;
                   return (
                     <div
                       class={[Sel.gridCell, ALIGNS[column()?.align ?? 'left']]}
                       role="columnheader"
-                      aria-sort={ariaSortOf(term())}
+                      aria-sort={ariaSortOf(sortOf(header().id))}
                     >
-                      <Show when={header().column.getCanSort() && props.onSort} fallback={render(header().column.columnDef.header, header().getContext())}>
-                        <button type="button" class={Sel.gridSort} onClick={() => props.onSort!(nextSort(props.sort ?? [], column()!.sortBy!))}>
-                          {render(header().column.columnDef.header, header().getContext())}
-                          <span class={[Sel.gridSortMark, term() && Sel.gridSortOn]} aria-hidden="true">
-                            {arrowOf(term())}
-                          </span>
-                        </button>
+                      <Show when={column()?.second} fallback={title()}>
+                        {(second) => <GridLines first={title()} second={<Title text={second().header} field={second().sortBy} />} />}
                       </Show>
                     </div>
                   );
@@ -187,6 +198,16 @@ export function DataGrid<T extends RowData, F extends string = string>(props: Da
         <div class={Sel.gridFooter}>{props.footer}</div>
       </Show>
     </div>
+  );
+}
+
+/** A cell of two lines: what it is about, and under it, softer, what goes with it. */
+export function GridLines(props: { first: Element; second: Element }): Element {
+  return (
+    <span class={Sel.gridLines}>
+      <span class={Sel.gridLine}>{props.first}</span>
+      <span class={[Sel.gridLine, Sel.gridLineSecond]}>{props.second}</span>
+    </span>
   );
 }
 

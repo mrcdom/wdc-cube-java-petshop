@@ -223,12 +223,11 @@ export const WITH_GRIDS: Record<string, Screen> = {
   },
   "the stock": {
     grids: 1,
-    wide: true,
     view: inShell(() => (
       <StockScreen
         scope={{
           unitName: "Paulista", productCount: 5000, totalValue: 123456, alertCount: 40, zeroCount: 7, group: StockGrouping.CATEGORY, page: 2, pageSize: 50, total: 150,
-          rows: [{ productId: 1, sku: "A-1", productName: "Osso", categoryName: "Brinquedos", supplierName: "Pet", quantity: 3, minimum: 5, shortage: 2, status: "LOW", cost: 500, value: 1500, batch: "", group: "Brinquedos" }],
+          rows: [{ productId: 1, sku: "A-1", productName: "Osso", categoryName: "Brinquedos", supplierName: "Pet", quantity: 3, minimum: 5, shortage: 2, status: "LOW", cost: 500, value: 1500, batch: "L1", expires: "2027-03-01", group: "Brinquedos" }],
           groups: [{ name: "Brinquedos", count: 12, quantity: 80, shortage: 2, value: 40000 }],
         }}
         send={send}

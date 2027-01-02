@@ -8,13 +8,13 @@ import { WITH_GRIDS } from "./screens/with-grids"
 describe("the grids' columns", () => {
   beforeAll(ready)
 
-  test.each(Object.entries(WITH_GRIDS))("%s: each title is whole, and no column out of sight", (_name, { grids, view, wide }) => {
+  test.each(Object.entries(WITH_GRIDS))("%s: each title is whole, and no column out of sight", (_name, { grids, view }) => {
     draw(view)
     expect(document.querySelectorAll("[role=table]"), "the grids drawn").toHaveLength(grids ?? 0)
     const titles = [...document.querySelectorAll("[role=columnheader]")]
     expect(titles.map(cropped).filter(Boolean), "the titles cut, and by how much").toEqual([])
     const scrolled = [...document.querySelectorAll(`.${GlobalSel.gridScroll}`)].filter((grid) => grid.scrollWidth > grid.clientWidth)
-    expect(scrolled, "the grids that scroll sideways").toHaveLength(wide ? 1 : 0)
+    expect(scrolled, "the grids that scroll sideways").toHaveLength(0)
   })
 
   test("every grid of the views is drawn here", () => {

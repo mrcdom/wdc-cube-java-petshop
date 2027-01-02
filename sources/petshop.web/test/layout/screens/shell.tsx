@@ -13,8 +13,6 @@ import { recorder } from "../../support"
 export type Screen = {
   /** How many grids it draws. */
   grids?: number
-  /** Its grid has more columns than the page has width for, and scrolls sideways. */
-  wide?: boolean
   view: () => Element
 }
 

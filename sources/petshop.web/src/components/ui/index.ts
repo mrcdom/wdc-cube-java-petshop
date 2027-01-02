@@ -9,7 +9,7 @@ export { TextField, type TextFieldProps } from './form/text-field';
 export { Icon, type IconProps } from './icon/icon';
 export { DialogFrame, type DialogFrameProps } from './layout/dialog-frame';
 export { Checkbox, type CheckboxProps } from './form/checkbox';
-export { DataGrid, type DataGridProps, type GridColumn, type GridSort } from './grid/data-grid';
+export { DataGrid, GridLines, type DataGridProps, type GridColumn, type GridSort } from './grid/data-grid';
 export { Pagination, type PaginationProps } from './grid/pagination';
 export { Badge, type Tone } from './layout/badge';
 export { Card } from './layout/card';

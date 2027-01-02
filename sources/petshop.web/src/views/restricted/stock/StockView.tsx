@@ -6,7 +6,7 @@ import bridge, { type ViewProps } from "@root/bridge"
 import { StockEmitter, type StockState } from "@root/generated/contract/presenter/restricted/stock/StockScope"
 import type { Row } from "@root/generated/contract/presenter/restricted/stock/Row"
 import type { Group } from "@root/generated/contract/presenter/restricted/stock/Group"
-import { Button, Checkbox, DataGrid, MenuButton, PageHeader, Pagination, Select, TextField, type GridColumn } from "@root/components/ui"
+import { Button, Checkbox, DataGrid, GridLines, MenuButton, PageHeader, Pagination, Select, TextField, type GridColumn } from "@root/components/ui"
 import { formatDate, formatMoney } from "@root/format"
 import { t, tm } from "@root/i18n"
 import { groupingLabel, kindLabel, quantity, statusClass, statusLabel } from "./labels"
@@ -82,16 +82,20 @@ export function StockScreen(props: { scope: StockState; send: StockEvents }): El
       return entry.totals ? sum(entry.totals) : ""
     }
   const columns = (): GridColumn<Entry, StockSort>[] => [
-    { id: "sku", sortBy: StockSort.SKU, header: t("stock.col.sku"), width: "110px", cell: cell((r) => r.sku) },
     {
-      id: "productName",
-      sortBy: StockSort.PRODUCT_NAME,
+      id: "productName", sortBy: StockSort.PRODUCT_NAME,
       header: t("stock.col.product"),
-      width: "minmax(220px, 3fr)",
-      cell: (entry) => <span>{entryName(entry)}</span>,
+      second: { header: t("stock.col.sku"), sortBy: StockSort.SKU },
+      width: "minmax(200px, 3fr)",
+      cell: (entry) => (entry.row ? <GridLines first={entryName(entry)} second={entry.row.sku} /> : <span>{entryName(entry)}</span>),
     },
-    { id: "categoryName", sortBy: StockSort.CATEGORY_NAME, header: t("stock.col.category"), width: "minmax(140px, 1.4fr)", cell: cell((r) => <span>{r.categoryName}</span>) },
-    { id: "supplierName", sortBy: StockSort.SUPPLIER_NAME, header: t("stock.col.supplier"), width: "minmax(140px, 1.4fr)", cell: cell((r) => <span>{r.supplierName}</span>) },
+    {
+      id: "categoryName", sortBy: StockSort.CATEGORY_NAME,
+      header: t("stock.col.category"),
+      second: { header: t("stock.col.supplier"), sortBy: StockSort.SUPPLIER_NAME },
+      width: "minmax(130px, 1.6fr)",
+      cell: cell((r) => <GridLines first={r.categoryName} second={r.supplierName} />),
+    },
     {
       id: "quantity", sortBy: StockSort.QUANTITY,
       header: t("stock.col.quantity"),
@@ -119,19 +123,24 @@ export function StockScreen(props: { scope: StockState; send: StockEvents }): El
       width: "110px",
       cell: cell((r) => <strong class={statusClass(r.status)}>{statusLabel(r.status)}</strong>),
     },
-    { id: "cost", sortBy: StockSort.COST, header: t("stock.col.cost"), align: "right", width: "110px", cell: cell((r) => formatMoney(r.cost)) },
     {
       id: "value", sortBy: StockSort.VALUE,
       header: t("stock.col.value"),
+      second: { header: t("stock.col.cost"), sortBy: StockSort.COST },
       align: "right",
       width: "130px",
       cell: cell(
-        (r) => formatMoney(r.value),
+        (r) => <GridLines first={formatMoney(r.value)} second={formatMoney(r.cost)} />,
         (sums) => formatMoney(sums.value),
       ),
     },
-    { id: "batch", sortBy: StockSort.BATCH, header: t("stock.col.batch"), width: "100px", cell: cell((r) => <span>{r.batch}</span>) },
-    { id: "expires", sortBy: StockSort.EXPIRES, header: t("stock.col.expires"), width: "110px", cell: cell((r) => (r.expires ? formatDate(r.expires) : "")) },
+    {
+      id: "expires", sortBy: StockSort.EXPIRES,
+      header: t("stock.col.expires"),
+      second: { header: t("stock.col.batch"), sortBy: StockSort.BATCH },
+      width: "110px",
+      cell: cell((r) => <GridLines first={r.expires ? formatDate(r.expires) : ""} second={r.batch} />),
+    },
     {
       id: "actions",
       header: "",
