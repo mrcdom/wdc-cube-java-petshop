@@ -56,6 +56,10 @@ cd br.com.wdc.framework && mvn -o clean install -DskipTests
 Run a `clean` build after a pull. A pull keeps the files' dates, so an incremental build can leave a module's classes
 behind its sources.
 
+Then write the clone's commit (`git rev-parse HEAD`) in `.github/workflows/ci.yml`, the `ref` of the framework's
+checkout, in the same commit as what the pet shop changes to adopt it. The CI builds that commit, never the tip of the
+framework's `main`: a change there does not break the pet shop until it is adopted here.
+
 To check the bridges: `pnpm run typecheck && pnpm test` in
 `fontes/br.com.wdc.framework/br.com.wdc.framework.cube.remote/remote.bridge.solid`.
 

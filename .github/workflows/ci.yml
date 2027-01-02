@@ -1,6 +1,6 @@
-# On every push and pull request to main: the framework built from its main (it is not published yet), the pet shop's
-# Maven build with its tests (on an embedded PostgreSQL), the tests again on JTA's transactions, and the web client's
-# typecheck, tests and build.
+# On every push and pull request to main: the framework built from one commit of its main (it is not published yet), the
+# pet shop's Maven build with its tests (on an embedded PostgreSQL), the tests again on JTA's transactions, and the web
+# client's typecheck, tests and build.
 name: CI
 
 on:
@@ -28,11 +28,12 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # the framework: its jars into ~/.m2 and its clone where the web build reads the bridges (docs/development.md)
+      # the framework: its jars into ~/.m2 and its clone where the web build reads the bridges (docs/development.md).
+      # One commit of its main, so that a change there reaches the pet shop by a commit here: adopting it writes it anew.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: mrcdom/wdc-cube-java
-          ref: main
+          ref: 4dfaa0c2b409b015838574991d656336e6c728e2
           path: .claude/vendor/wdc-cube-java
 
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0

@@ -241,7 +241,8 @@ curl localhost:8080/health/ready
   `"tokens"`, `"openapi"`, `"contract"`). The jOOQ classes, after a schema change: `-Dexec.args="jooq"` (a scratch database on the
   development server, `PETSHOP_PG_URL` to point elsewhere).
 - **The framework.** The jars come from `~/.m2`, installed by the framework's own sessions. The vendor clone is
-  made and updated as `docs/development.md` says (a `clean` install after each pull). The framework stays at
+  made and updated as `docs/development.md` says (a `clean` install after each pull). The CI builds the framework at the
+  commit `.github/workflows/ci.yml` names, which adopting a newer one writes anew. The framework stays at
   2.0.0 while it is not published. This repository never edits the framework's: a need becomes a request in
   `.claude/requests/`.
 
