@@ -107,7 +107,7 @@ export function StockScreen(props: { scope: StockState; send: StockEvents }): El
       id: "shortage", sortBy: StockSort.SHORTAGE,
       header: t("stock.col.shortage"),
       align: "right",
-      width: "80px",
+      width: "100px",
       cell: cell(
         (r) => quantity(r.shortage),
         (sums) => quantity(sums.shortage),

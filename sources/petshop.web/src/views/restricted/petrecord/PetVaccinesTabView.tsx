@@ -46,7 +46,7 @@ export function PetVaccinesTabScreen(props: { scope: PetVaccinesTabState; send: 
   }
   const columns = (): GridColumn<VaccineLine>[] => [
     { id: "name", header: t("pets.vaccines.columns.name"), width: "minmax(140px, 2fr)", cell: (r) => <strong>{r.name}</strong> },
-    { id: "date", header: t("pets.vaccines.columns.date"), width: "120px", cell: (r) => formatDate(r.date) },
+    { id: "date", header: t("pets.vaccines.columns.date"), width: "150px", cell: (r) => formatDate(r.date) },
     { id: "batch", header: t("pets.vaccines.columns.batch"), width: "120px", cell: (r) => r.batch || "—" },
     {
       id: "status",
