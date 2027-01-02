@@ -474,13 +474,16 @@ export type MessageKey =
   | "components.ui.tooBig"
   | "components.ui.total"
   | "connection.insecurePage"
+  | "connection.loadingScreen"
   | "connection.notConnected"
   | "connection.outdatedPage"
   | "connection.reconnectingInMinutes"
   | "connection.reconnectingInSeconds"
   | "connection.reconnectingNow"
+  | "connection.reloadPage"
   | "connection.replacedPage"
   | "connection.retryNow"
+  | "connection.screenNotLoaded"
   | "connection.starting"
   | "customers.columns.balance"
   | "customers.columns.cpf"
@@ -2183,13 +2186,16 @@ const TEXTS: Partial<Record<Language, Record<string, string>>> = {
     "components.ui.tooBig": "Too large: {files}.",
     "components.ui.total": "Total ({count})",
     "connection.insecurePage": "This page needs a secure connection (HTTPS) to work.",
+    "connection.loadingScreen": "Opening the screen…",
     "connection.notConnected": "Not connected.",
     "connection.outdatedPage": "This page is out of date. Reload it to continue.",
     "connection.reconnectingInMinutes": "Reconnecting in {minutes,number} min {seconds,number} s…",
     "connection.reconnectingInSeconds": "Reconnecting in {seconds,number} s…",
     "connection.reconnectingNow": "Reconnecting now…",
+    "connection.reloadPage": "Reload the page",
     "connection.replacedPage": "This page was opened in another tab or window. Reload it to continue here.",
     "connection.retryNow": "Retry now",
+    "connection.screenNotLoaded": "This screen could not be loaded. Reload the page to try again.",
     "connection.starting": "Opening the store…",
     "customers.columns.balance": "Balance",
     "customers.columns.cpf": "CPF",

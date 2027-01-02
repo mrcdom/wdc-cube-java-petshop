@@ -1,231 +1,69 @@
 // Every view of the shell, under the emitter of the scope it draws: what main.tsx registers, and what a test checks
-// against the generated contract (each scope of the presentation has its view).
+// against the generated contract (each scope of the presentation has its view). The page's frame comes with the page;
+// each module lists its own views, which come the first time one is drawn (ADR 0010).
 import type { Component } from "solid-js"
 import { BrowserEmitter, type ViewProps } from "@root/bridge"
 import { RootEmitter } from "@root/generated/contract/presenter/RootScope"
-import { SignInEmitter } from "@root/generated/contract/presenter/account/signin/SignInScope"
-import { ForgotPasswordEmitter } from "@root/generated/contract/presenter/account/forgot/ForgotPasswordScope"
-import { NavItemEmitter, RestrictedEmitter } from "@root/generated/contract/presenter/restricted/RestrictedScope"
+import { RestrictedEmitter, NavItemEmitter } from "@root/generated/contract/presenter/restricted/RestrictedScope"
 import { SectionEmitter } from "@root/generated/contract/presenter/restricted/SectionScope"
-import { TourEmitter } from "@root/generated/contract/presenter/restricted/tour/TourScope"
-import { AddressFormEmitter } from "@root/generated/contract/component/address/AddressFormScope"
-import { CustomerPickerEmitter } from "@root/generated/contract/component/customerpicker/CustomerPickerScope"
-import { PeriodPickerEmitter } from "@root/generated/contract/component/periodpicker/PeriodPickerScope"
-import { ProductPickerEmitter } from "@root/generated/contract/component/productpicker/ProductPickerScope"
-import { CustomerListEmitter } from "@root/generated/contract/presenter/restricted/customers/list/CustomerListScope"
-import { CustomerNewEmitter } from "@root/generated/contract/presenter/restricted/customers/list/newcustomer/CustomerNewScope"
-import { CustomerFormEmitter } from "@root/generated/contract/presenter/restricted/customers/form/CustomerFormScope"
-import { CustomerDetailEmitter } from "@root/generated/contract/presenter/restricted/customers/detail/CustomerDetailScope"
-import { CustomerPetsTabEmitter } from "@root/generated/contract/presenter/restricted/customers/detail/CustomerPetsTabScope"
-import { CustomerHistoryTabEmitter } from "@root/generated/contract/presenter/restricted/customers/detail/CustomerHistoryTabScope"
-import { CustomerDeleteEmitter } from "@root/generated/contract/presenter/restricted/customers/detail/delete/CustomerDeleteScope"
-import { PetListEmitter } from "@root/generated/contract/presenter/restricted/pets/list/PetListScope"
-import { PetRecordEmitter } from "@root/generated/contract/presenter/restricted/petrecord/PetRecordScope"
-import { PetSummaryTabEmitter } from "@root/generated/contract/presenter/restricted/petrecord/tabs/PetSummaryTabScope"
-import { PetDataTabEmitter } from "@root/generated/contract/presenter/restricted/petrecord/tabs/PetDataTabScope"
-import { PetVaccinesTabEmitter } from "@root/generated/contract/presenter/restricted/petrecord/tabs/PetVaccinesTabScope"
-import { PetNotesTabEmitter } from "@root/generated/contract/presenter/restricted/petrecord/tabs/PetNotesTabScope"
-import { PetWeightTabEmitter } from "@root/generated/contract/presenter/restricted/petrecord/tabs/PetWeightTabScope"
-import { PetPedigreeTabEmitter } from "@root/generated/contract/presenter/restricted/petrecord/tabs/PetPedigreeTabScope"
-import { PetPhotosTabEmitter } from "@root/generated/contract/presenter/restricted/petrecord/tabs/PetPhotosTabScope"
-import { SupplierListEmitter } from "@root/generated/contract/presenter/restricted/suppliers/list/SupplierListScope"
-import { SupplierDetailEmitter } from "@root/generated/contract/presenter/restricted/suppliers/detail/SupplierDetailScope"
-import { SupplierOrderEmitter } from "@root/generated/contract/presenter/restricted/suppliers/detail/order/SupplierOrderScope"
-import { SalesEmitter } from "@root/generated/contract/presenter/restricted/sales/SalesScope"
-import { SaleDetailEmitter } from "@root/generated/contract/presenter/restricted/sales/detail/SaleDetailScope"
-import { PosEmitter } from "@root/generated/contract/presenter/restricted/pos/PosScope"
-import { PosPaymentEmitter } from "@root/generated/contract/presenter/restricted/pos/payment/PosPaymentScope"
-import { PosReceiptEmitter } from "@root/generated/contract/presenter/restricted/pos/receipt/PosReceiptScope"
-import { CashEmitter } from "@root/generated/contract/presenter/restricted/cash/CashScope"
-import { CashWithdrawalEmitter } from "@root/generated/contract/presenter/restricted/cash/withdrawal/CashWithdrawalScope"
-import { CashClosingEmitter } from "@root/generated/contract/presenter/restricted/cash/closing/CashClosingScope"
-import { AlertEmitter } from "@root/generated/contract/br/com/wdc/framework/cube/AlertScope"
 import { ConfirmEmitter } from "@root/generated/contract/br/com/wdc/framework/cube/ConfirmScope"
+import { AlertEmitter } from "@root/generated/contract/br/com/wdc/framework/cube/AlertScope"
+import type { Registration } from "./on-demand"
 import { BrowserView } from "./browser/BrowserView"
 import { RootView } from "./root/RootView"
-import { AlertView, ConfirmView } from "./dialog/DialogViews"
-import { SignInView } from "./account/SignInView"
-import { ForgotPasswordView } from "./account/ForgotPasswordView"
-import { NavItemView, RestrictedView } from "./restricted/RestrictedView"
+import { RestrictedView, NavItemView } from "./restricted/RestrictedView"
 import { SectionView } from "./restricted/SectionView"
-import { TourView } from "./tour/TourView"
-import { AddressFormView } from "./component/AddressFormView"
-import { CustomerPickerView } from "./component/CustomerPickerView"
-import { PeriodPickerView } from "./component/PeriodPickerView"
-import { ProductPickerView } from "./component/ProductPickerView"
-import { PetListView } from "./restricted/pets/PetListView"
-import { PetRecordView } from "./restricted/petrecord/PetRecordView"
-import { PetSummaryTabView } from "./restricted/petrecord/PetSummaryTabView"
-import { PetDataTabView } from "./restricted/petrecord/PetDataTabView"
-import { PetVaccinesTabView } from "./restricted/petrecord/PetVaccinesTabView"
-import { PetNotesTabView } from "./restricted/petrecord/PetNotesTabView"
-import { PetWeightTabView } from "./restricted/petrecord/PetWeightTabView"
-import { PetPedigreeTabView } from "./restricted/petrecord/PetPedigreeTabView"
-import { PetPhotosTabView } from "./restricted/petrecord/PetPhotosTabView"
-import { CustomerListView } from "./restricted/customers/CustomerListView"
-import { CustomerNewView } from "./restricted/customers/CustomerNewView"
-import { CustomerFormView } from "./restricted/customers/CustomerFormView"
-import { CustomerDetailView } from "./restricted/customers/CustomerDetailView"
-import { CustomerPetsTabView } from "./restricted/customers/CustomerPetsTabView"
-import { CustomerHistoryTabView } from "./restricted/customers/CustomerHistoryTabView"
-import { CustomerDeleteView } from "./restricted/customers/CustomerDeleteView"
-import { SupplierListView } from "./restricted/suppliers/SupplierListView"
-import { SupplierDetailView } from "./restricted/suppliers/SupplierDetailView"
-import { SupplierOrderView } from "./restricted/suppliers/SupplierOrderView"
-import { SalesView } from "./restricted/sales/SalesView"
-import { SaleDetailView } from "./restricted/sales/SaleDetailView"
-import { PosView } from "./restricted/pos/PosView"
-import { PosPaymentView } from "./restricted/pos/PosPaymentView"
-import { PosReceiptView } from "./restricted/pos/PosReceiptView"
-import { CashView } from "./restricted/cash/CashView"
-import { CashWithdrawalView } from "./restricted/cash/CashWithdrawalView"
-import { ServicesEmitter } from "@root/generated/contract/presenter/restricted/services/ServicesScope"
-import { ServiceNewEmitter } from "@root/generated/contract/presenter/restricted/services/newservice/ServiceNewScope"
-import { StockEmitter } from "@root/generated/contract/presenter/restricted/stock/StockScope"
-import { StockMovementEmitter } from "@root/generated/contract/presenter/restricted/stock/movement/StockMovementScope"
-import { StockCountEmitter } from "@root/generated/contract/presenter/restricted/stock/count/StockCountScope"
-import { ServicesView } from "./restricted/services/ServicesView"
-import { ServiceNewView } from "./restricted/services/ServiceNewView"
-import { StockView } from "./restricted/stock/StockView"
-import { StockMovementView } from "./restricted/stock/StockMovementView"
-import { StockCountView } from "./restricted/stock/StockCountView"
-import { ProductListEmitter } from "@root/generated/contract/presenter/restricted/products/list/ProductListScope"
-import { ProductSearchBoxEmitter } from "@root/generated/contract/presenter/restricted/products/list/search/ProductSearchBoxScope"
-import { ProductImportEmitter } from "@root/generated/contract/presenter/restricted/products/list/importing/ProductImportScope"
-import { ProductDetailEmitter } from "@root/generated/contract/presenter/restricted/products/detail/ProductDetailScope"
-import { ProductListView } from "./restricted/products/ProductListView"
-import { ProductSearchBoxView } from "./restricted/products/ProductSearchBoxView"
-import { ProductImportView } from "./restricted/products/ProductImportView"
-import { ProductDetailView } from "./restricted/products/ProductDetailView"
-import { ProductCategoriesEmitter } from "@root/generated/contract/presenter/restricted/products/categories/ProductCategoriesScope"
-import { ProductCategoriesView } from "./restricted/products/ProductCategoriesView"
-import { ScheduleEmitter } from "@root/generated/contract/presenter/restricted/schedule/ScheduleScope"
-import { ScheduleNewEmitter } from "@root/generated/contract/presenter/restricted/schedule/newvisit/ScheduleNewScope"
-import { ScheduleVisitEmitter } from "@root/generated/contract/presenter/restricted/schedule/visit/ScheduleVisitScope"
-import { ScheduleView } from "./restricted/schedule/ScheduleView"
-import { ScheduleNewView } from "./restricted/schedule/ScheduleNewView"
-import { ScheduleVisitView } from "./restricted/schedule/ScheduleVisitView"
-import { BreedsEmitter } from "@root/generated/contract/presenter/restricted/breeds/BreedsScope"
-import { BreedsView } from "./restricted/breeds/BreedsView"
-import { CampaignsEmitter } from "@root/generated/contract/presenter/restricted/campaigns/CampaignsScope"
-import { CampaignEditorEmitter } from "@root/generated/contract/presenter/restricted/campaigns/editor/CampaignEditorScope"
-import { CampaignsView } from "./restricted/campaigns/CampaignsView"
-import { CampaignEditorView } from "./restricted/campaigns/CampaignEditorView"
-import { SettingsEmitter } from "@root/generated/contract/presenter/restricted/settings/SettingsScope"
-import { UnitSectionEmitter } from "@root/generated/contract/presenter/restricted/settings/UnitSectionScope"
-import { HoursSectionEmitter } from "@root/generated/contract/presenter/restricted/settings/HoursSectionScope"
-import { UsersSectionEmitter } from "@root/generated/contract/presenter/restricted/settings/UsersSectionScope"
-import { AppearanceSectionEmitter } from "@root/generated/contract/presenter/restricted/settings/AppearanceSectionScope"
-import { SettingsUserEmitter } from "@root/generated/contract/presenter/restricted/settings/user/SettingsUserScope"
-import { SettingsView } from "./restricted/settings/SettingsView"
-import { UnitSectionView } from "./restricted/settings/UnitSectionView"
-import { HoursSectionView } from "./restricted/settings/HoursSectionView"
-import { UsersSectionView } from "./restricted/settings/UsersSectionView"
-import { AppearanceSectionView } from "./restricted/settings/AppearanceSectionView"
-import { SettingsUserView } from "./restricted/settings/SettingsUserView"
-import { DashboardEmitter } from "@root/generated/contract/presenter/restricted/dashboard/DashboardScope"
-import { DashboardView } from "./restricted/dashboard/DashboardView"
-import { ScheduleCardEmitter } from "@root/generated/contract/presenter/restricted/dashboard/ScheduleCardScope"
-import { SalesCardEmitter } from "@root/generated/contract/presenter/restricted/dashboard/SalesCardScope"
-import { GoalCardEmitter } from "@root/generated/contract/presenter/restricted/dashboard/GoalCardScope"
-import { CampaignsCardEmitter } from "@root/generated/contract/presenter/restricted/dashboard/CampaignsCardScope"
-import { ProductsCardEmitter } from "@root/generated/contract/presenter/restricted/dashboard/ProductsCardScope"
-import { AlertsCardEmitter } from "@root/generated/contract/presenter/restricted/dashboard/AlertsCardScope"
-import { ScheduleCardView, SalesCardView, GoalCardView, CampaignsCardView, ProductsCardView, AlertsCardView } from "./restricted/dashboard/cards"
-import { ReportsEmitter } from "@root/generated/contract/presenter/restricted/reports/ReportsScope"
-import { ReportsView } from "./restricted/reports/ReportsView"
-import { SalesReportEmitter } from "@root/generated/contract/presenter/restricted/reports/SalesReportScope"
-import { SalesReportView } from "./restricted/reports/SalesReportView"
-import { UnitsReportEmitter } from "@root/generated/contract/presenter/restricted/reports/UnitsReportScope"
-import { UnitsReportView } from "./restricted/reports/UnitsReportView"
-import { TreeReportEmitter } from "@root/generated/contract/presenter/restricted/reports/TreeReportScope"
-import { TreeReportView } from "./restricted/reports/TreeReportView"
-import { ServicesReportEmitter } from "@root/generated/contract/presenter/restricted/reports/ServicesReportScope"
-import { ServicesReportView } from "./restricted/reports/ServicesReportView"
-import { ReferralsReportEmitter } from "@root/generated/contract/presenter/restricted/reports/ReferralsReportScope"
-import { ReferralsReportView } from "./restricted/reports/ReferralsReportView"
-import { BasketReportEmitter } from "@root/generated/contract/presenter/restricted/reports/BasketReportScope"
-import { BasketReportView } from "./restricted/reports/BasketReportView"
-import { CashClosingView } from "./restricted/cash/CashClosingView"
+import { ConfirmView, AlertView } from "./dialog/DialogViews"
+import { ACCOUNT } from "./account/registry"
+import { TOUR } from "./tour/registry"
+import { COMPONENTS } from "./component/registry"
+import { CUSTOMERS } from "./restricted/customers/registry"
+import { SUPPLIERS } from "./restricted/suppliers/registry"
+import { SALES } from "./restricted/sales/registry"
+import { POS } from "./restricted/pos/registry"
+import { CASH } from "./restricted/cash/registry"
+import { SERVICES } from "./restricted/services/registry"
+import { STOCK } from "./restricted/stock/registry"
+import { PRODUCTS } from "./restricted/products/registry"
+import { SCHEDULE } from "./restricted/schedule/registry"
+import { BREEDS } from "./restricted/breeds/registry"
+import { CAMPAIGNS } from "./restricted/campaigns/registry"
+import { SETTINGS } from "./restricted/settings/registry"
+import { DASHBOARD } from "./restricted/dashboard/registry"
+import { REPORTS } from "./restricted/reports/registry"
+import { PETS } from "./restricted/pets/registry"
+import { PET_RECORD } from "./restricted/petrecord/registry"
 
-export type Registration = { emitter: { readonly CLASS_ID: string }; view: Component<ViewProps> }
-
-export const VIEWS: Registration[] = [
+/** The page's frame: what is on screen whatever the section is. */
+const FRAME: Registration[] = [
   { emitter: BrowserEmitter as unknown as { CLASS_ID: string }, view: BrowserView },
   { emitter: RootEmitter, view: RootView },
-  { emitter: SignInEmitter, view: SignInView },
-  { emitter: ForgotPasswordEmitter, view: ForgotPasswordView },
   { emitter: RestrictedEmitter, view: RestrictedView },
   { emitter: NavItemEmitter, view: NavItemView as Component<ViewProps> },
   { emitter: SectionEmitter, view: SectionView },
-  { emitter: TourEmitter, view: TourView },
-  { emitter: PeriodPickerEmitter, view: PeriodPickerView },
-  { emitter: CustomerPickerEmitter, view: CustomerPickerView },
-  { emitter: ProductPickerEmitter, view: ProductPickerView },
-  { emitter: AddressFormEmitter, view: AddressFormView },
-  { emitter: CustomerListEmitter, view: CustomerListView },
-  { emitter: CustomerNewEmitter, view: CustomerNewView },
-  { emitter: CustomerFormEmitter, view: CustomerFormView },
-  { emitter: CustomerDetailEmitter, view: CustomerDetailView },
-  { emitter: SupplierListEmitter, view: SupplierListView },
-  { emitter: SupplierDetailEmitter, view: SupplierDetailView },
-  { emitter: SupplierOrderEmitter, view: SupplierOrderView },
-  { emitter: SalesEmitter, view: SalesView },
-  { emitter: SaleDetailEmitter, view: SaleDetailView },
-  { emitter: PosEmitter, view: PosView },
-  { emitter: PosPaymentEmitter, view: PosPaymentView },
-  { emitter: PosReceiptEmitter, view: PosReceiptView },
-  { emitter: CashEmitter, view: CashView },
-  { emitter: CashWithdrawalEmitter, view: CashWithdrawalView },
-  { emitter: CashClosingEmitter, view: CashClosingView },
-  { emitter: ServicesEmitter, view: ServicesView },
-  { emitter: ServiceNewEmitter, view: ServiceNewView },
-  { emitter: StockEmitter, view: StockView },
-  { emitter: StockMovementEmitter, view: StockMovementView },
-  { emitter: StockCountEmitter, view: StockCountView },
-  { emitter: ProductListEmitter, view: ProductListView },
-  { emitter: ProductSearchBoxEmitter, view: ProductSearchBoxView },
-  { emitter: ProductImportEmitter, view: ProductImportView },
-  { emitter: ProductDetailEmitter, view: ProductDetailView },
-  { emitter: ProductCategoriesEmitter, view: ProductCategoriesView },
-  { emitter: ScheduleEmitter, view: ScheduleView },
-  { emitter: ScheduleNewEmitter, view: ScheduleNewView },
-  { emitter: ScheduleVisitEmitter, view: ScheduleVisitView },
-  { emitter: BreedsEmitter, view: BreedsView },
-  { emitter: CampaignsEmitter, view: CampaignsView },
-  { emitter: CampaignEditorEmitter, view: CampaignEditorView },
-  { emitter: SettingsEmitter, view: SettingsView },
-  { emitter: UnitSectionEmitter, view: UnitSectionView },
-  { emitter: HoursSectionEmitter, view: HoursSectionView },
-  { emitter: UsersSectionEmitter, view: UsersSectionView },
-  { emitter: AppearanceSectionEmitter, view: AppearanceSectionView },
-  { emitter: SettingsUserEmitter, view: SettingsUserView },
-  { emitter: DashboardEmitter, view: DashboardView },
-  { emitter: ScheduleCardEmitter, view: ScheduleCardView },
-  { emitter: SalesCardEmitter, view: SalesCardView },
-  { emitter: GoalCardEmitter, view: GoalCardView },
-  { emitter: CampaignsCardEmitter, view: CampaignsCardView },
-  { emitter: ProductsCardEmitter, view: ProductsCardView },
-  { emitter: AlertsCardEmitter, view: AlertsCardView },
-  { emitter: ReportsEmitter, view: ReportsView },
-  { emitter: SalesReportEmitter, view: SalesReportView },
-  { emitter: UnitsReportEmitter, view: UnitsReportView },
-  { emitter: TreeReportEmitter, view: TreeReportView },
-  { emitter: ServicesReportEmitter, view: ServicesReportView },
-  { emitter: ReferralsReportEmitter, view: ReferralsReportView },
-  { emitter: BasketReportEmitter, view: BasketReportView },
-  { emitter: CustomerPetsTabEmitter, view: CustomerPetsTabView },
-  { emitter: CustomerHistoryTabEmitter, view: CustomerHistoryTabView },
-  { emitter: CustomerDeleteEmitter, view: CustomerDeleteView },
-  { emitter: PetListEmitter, view: PetListView },
-  { emitter: PetRecordEmitter, view: PetRecordView },
-  { emitter: PetSummaryTabEmitter, view: PetSummaryTabView },
-  { emitter: PetDataTabEmitter, view: PetDataTabView },
-  { emitter: PetVaccinesTabEmitter, view: PetVaccinesTabView },
-  { emitter: PetNotesTabEmitter, view: PetNotesTabView },
-  { emitter: PetWeightTabEmitter, view: PetWeightTabView },
-  { emitter: PetPedigreeTabEmitter, view: PetPedigreeTabView },
-  { emitter: PetPhotosTabEmitter, view: PetPhotosTabView },
   { emitter: ConfirmEmitter, view: ConfirmView },
   { emitter: AlertEmitter, view: AlertView },
+]
+
+export const VIEWS: Registration[] = [
+  ...FRAME,
+  ...ACCOUNT,
+  ...TOUR,
+  ...COMPONENTS,
+  ...CUSTOMERS,
+  ...SUPPLIERS,
+  ...SALES,
+  ...POS,
+  ...CASH,
+  ...SERVICES,
+  ...STOCK,
+  ...PRODUCTS,
+  ...SCHEDULE,
+  ...BREEDS,
+  ...CAMPAIGNS,
+  ...SETTINGS,
+  ...DASHBOARD,
+  ...REPORTS,
+  ...PETS,
+  ...PET_RECORD,
 ]

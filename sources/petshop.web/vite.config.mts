@@ -36,5 +36,21 @@ export default defineConfig({
     emptyOutDir: true,
     sourcemap: true,
     chunkSizeWarningLimit: 1024,
+    rolldownOptions: {
+      output: {
+        // a module's views (ADR 0010) under the module's name: assets/customers-<hash>.js
+        chunkFileNames: (chunk) => {
+          const module = /\/([^/]+)\/views\.ts$/.exec(chunk.facadeModuleId ?? "")
+          return `assets/${module ? module[1] : "[name]"}-[hash].js`
+        },
+        codeSplitting: {
+          groups: [
+            { name: "bridge", test: /\/remote\.bridge\.|\/@noble\//, priority: 1 },
+            // the scopes' emitters, which the registries name: one script, not one for each that a module shares
+            { name: "contract", test: /\/src\/generated\/contract\// },
+          ],
+        },
+      },
+    },
   },
 })

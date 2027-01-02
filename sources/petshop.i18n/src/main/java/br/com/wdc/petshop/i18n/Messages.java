@@ -2303,6 +2303,11 @@ public final class Messages {
         return Message.of(PetshopMessages.CONNECTION_INSECURE_PAGE);
     }
 
+    /** Opening the screen… */
+    public static Message connectionLoadingScreen() {
+        return Message.of(PetshopMessages.CONNECTION_LOADING_SCREEN);
+    }
+
     /** Not connected. */
     public static Message connectionNotConnected() {
         return Message.of(PetshopMessages.CONNECTION_NOT_CONNECTED);
@@ -2328,6 +2333,11 @@ public final class Messages {
         return Message.of(PetshopMessages.CONNECTION_RECONNECTING_NOW);
     }
 
+    /** Reload the page */
+    public static Message connectionReloadPage() {
+        return Message.of(PetshopMessages.CONNECTION_RELOAD_PAGE);
+    }
+
     /** This page was opened in another tab or window. Reload it to continue here. */
     public static Message connectionReplacedPage() {
         return Message.of(PetshopMessages.CONNECTION_REPLACED_PAGE);
@@ -2336,6 +2346,11 @@ public final class Messages {
     /** Retry now */
     public static Message connectionRetryNow() {
         return Message.of(PetshopMessages.CONNECTION_RETRY_NOW);
+    }
+
+    /** This screen could not be loaded. Reload the page to try again. */
+    public static Message connectionScreenNotLoaded() {
+        return Message.of(PetshopMessages.CONNECTION_SCREEN_NOT_LOADED);
     }
 
     /** Opening the store… */

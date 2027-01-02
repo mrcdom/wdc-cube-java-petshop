@@ -1,7 +1,7 @@
 # 0006. A view is a pure component, bound in one line
 
 - **Date:** 2026-12-27
-- **Status:** Accepted
+- **Status:** Accepted; amended by [0010](0010-a-modules-views-come-the-first-time-one-is-drawn.md)
 
 ## Context
 

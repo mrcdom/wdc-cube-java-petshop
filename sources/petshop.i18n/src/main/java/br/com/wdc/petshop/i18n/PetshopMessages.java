@@ -516,13 +516,16 @@ public final class PetshopMessages {
     public static final String COMPONENTS_UI_TOO_BIG = "components.ui.tooBig";
     public static final String COMPONENTS_UI_TOTAL = "components.ui.total";
     public static final String CONNECTION_INSECURE_PAGE = "connection.insecurePage";
+    public static final String CONNECTION_LOADING_SCREEN = "connection.loadingScreen";
     public static final String CONNECTION_NOT_CONNECTED = "connection.notConnected";
     public static final String CONNECTION_OUTDATED_PAGE = "connection.outdatedPage";
     public static final String CONNECTION_RECONNECTING_IN_MINUTES = "connection.reconnectingInMinutes";
     public static final String CONNECTION_RECONNECTING_IN_SECONDS = "connection.reconnectingInSeconds";
     public static final String CONNECTION_RECONNECTING_NOW = "connection.reconnectingNow";
+    public static final String CONNECTION_RELOAD_PAGE = "connection.reloadPage";
     public static final String CONNECTION_REPLACED_PAGE = "connection.replacedPage";
     public static final String CONNECTION_RETRY_NOW = "connection.retryNow";
+    public static final String CONNECTION_SCREEN_NOT_LOADED = "connection.screenNotLoaded";
     public static final String CONNECTION_STARTING = "connection.starting";
     public static final String CUSTOMERS_COLUMNS_BALANCE = "customers.columns.balance";
     public static final String CUSTOMERS_COLUMNS_CPF = "customers.columns.cpf";
@@ -2490,8 +2493,12 @@ public final class PetshopMessages {
                 return "The pet shop moved to another tab";
             case "components.ui.lastPage":
                 return "Last page";
+            case "connection.loadingScreen":
+                return "Opening the screen\u2026";
             case "connection.outdatedPage":
                 return "This page is out of date. Reload it to continue.";
+            case "connection.reloadPage":
+                return "Reload the page";
             case "customers.columns.email":
                 return "Email";
             case "customers.delete.notAllowed":
@@ -3950,6 +3957,8 @@ public final class PetshopMessages {
                 return "Previous page";
             case "components.ui.total":
                 return "Total ({count})";
+            case "connection.screenNotLoaded":
+                return "This screen could not be loaded. Reload the page to try again.";
             case "connection.starting":
                 return "Opening the store\u2026";
             case "customers.columns.cpf":
@@ -5954,8 +5963,12 @@ public final class PetshopMessages {
                 return "Il pet shop \u00e8 passato a un'altra scheda";
             case "components.ui.lastPage":
                 return "Ultima pagina";
+            case "connection.loadingScreen":
+                return "Apertura della schermata\u2026";
             case "connection.outdatedPage":
                 return "Questa pagina non \u00e8 aggiornata. Ricaricala per continuare.";
+            case "connection.reloadPage":
+                return "Ricarica la pagina";
             case "customers.columns.email":
                 return "E-mail";
             case "customers.delete.notAllowed":
@@ -7414,6 +7427,8 @@ public final class PetshopMessages {
                 return "Pagina precedente";
             case "components.ui.total":
                 return "Totale ({count})";
+            case "connection.screenNotLoaded":
+                return "Impossibile caricare questa schermata. Ricarica la pagina per riprovare.";
             case "connection.starting":
                 return "Apertura del negozio\u2026";
             case "customers.columns.cpf":
@@ -9418,8 +9433,12 @@ public final class PetshopMessages {
                 return "O pet shop passou para outra aba";
             case "components.ui.lastPage":
                 return "\u00daltima p\u00e1gina";
+            case "connection.loadingScreen":
+                return "Abrindo a tela\u2026";
             case "connection.outdatedPage":
                 return "Esta p\u00e1gina est\u00e1 desatualizada. Recarregue-a para continuar.";
+            case "connection.reloadPage":
+                return "Recarregar a p\u00e1gina";
             case "customers.columns.email":
                 return "E-mail";
             case "customers.delete.notAllowed":
@@ -10878,6 +10897,8 @@ public final class PetshopMessages {
                 return "P\u00e1gina anterior";
             case "components.ui.total":
                 return "Total ({count})";
+            case "connection.screenNotLoaded":
+                return "N\u00e3o foi poss\u00edvel carregar esta tela. Recarregue a p\u00e1gina para tentar de novo.";
             case "connection.starting":
                 return "Abrindo a loja\u2026";
             case "customers.columns.cpf":
