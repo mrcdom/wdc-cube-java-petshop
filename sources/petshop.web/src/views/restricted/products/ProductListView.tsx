@@ -71,20 +71,20 @@ function categoryPathOf(s: ProductListState): string {
 
 export const columns = (): GridColumn<Row, ProductSort>[] => [
   { id: "sku", sortBy: ProductSort.SKU, header: t("products.col.sku"), width: "100px", cell: (r) => r.sku },
-  { id: "name", sortBy: ProductSort.NAME, header: t("products.col.product"), width: "minmax(220px, 3fr)", cell: (r) => <span>{r.name}</span> },
+  { id: "name", sortBy: ProductSort.NAME, header: t("products.col.product"), width: "minmax(190px, 3fr)", cell: (r) => <span>{r.name}</span> },
   {
     id: "categoryName", sortBy: ProductSort.CATEGORY_NAME,
     header: t("products.col.category"),
-    width: "minmax(140px, 1.5fr)",
+    width: "minmax(130px, 1.5fr)",
     cell: (r) => <span title={(r.categoryPath ?? []).join(" › ")}>{r.categoryName}</span>,
   },
-  { id: "supplierName", sortBy: ProductSort.SUPPLIER_NAME, header: t("products.col.supplier"), width: "minmax(140px, 1.3fr)", cell: (r) => <span>{r.supplierName}</span> },
+  { id: "supplierName", sortBy: ProductSort.SUPPLIER_NAME, header: t("products.col.supplier"), width: "minmax(130px, 1.3fr)", cell: (r) => <span>{r.supplierName}</span> },
   { id: "price", sortBy: ProductSort.PRICE, header: t("products.col.price"), align: "right", width: "110px", cell: (r) => formatMoney(r.price) },
   {
     id: "stock", sortBy: ProductSort.STOCK,
     header: t("products.col.stock"),
     align: "right",
-    width: "100px",
+    width: "110px",
     cell: (r) => (
       <strong class={statusClass(r.stockStatus)} title={stockStatusLabel(r.stockStatus)}>
         {formatNumber(r.stock)}

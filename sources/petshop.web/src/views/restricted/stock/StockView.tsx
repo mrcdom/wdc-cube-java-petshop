@@ -102,7 +102,7 @@ export function StockScreen(props: { scope: StockState; send: StockEvents }): El
         (sums) => quantity(sums.quantity),
       ),
     },
-    { id: "minimum", sortBy: StockSort.MINIMUM, header: t("stock.col.minimum"), align: "right", width: "90px", cell: cell((r) => quantity(r.minimum)) },
+    { id: "minimum", sortBy: StockSort.MINIMUM, header: t("stock.col.minimum"), align: "right", width: "100px", cell: cell((r) => quantity(r.minimum)) },
     {
       id: "shortage", sortBy: StockSort.SHORTAGE,
       header: t("stock.col.shortage"),
