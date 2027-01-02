@@ -14,6 +14,8 @@ export default mergeConfig(
     test: {
       environment: "happy-dom",
       include: ["test/**/*.test.tsx", "test/**/*.test.ts"],
+      // the layout's run in a browser (vitest.layout.config.mts)
+      exclude: ["test/layout/**", "node_modules/**"],
       server: { deps: { inline: [/solid-js/, /@solidjs/, /@kobalte/] } },
       // the design tokens' stylesheet is read as text by their contrast's test; no other CSS is processed
       css: { include: [/generated\/tokens\.css/] },

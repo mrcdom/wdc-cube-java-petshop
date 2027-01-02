@@ -1,7 +1,7 @@
 # 0005. The application is tested in its layers, not over the transport
 
 - **Date:** 2026-12-27
-- **Status:** Accepted
+- **Status:** Accepted; complemented by [0011](0011-a-views-layout-is-tested-in-a-browser-still-with-no-server.md)
 
 ## Context
 

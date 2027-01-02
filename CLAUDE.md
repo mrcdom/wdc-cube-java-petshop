@@ -203,6 +203,10 @@ curl localhost:8080/health/ready
   is tested on a section's presenter as its owner, `ComponentsTest`), each view over scopes its
   test writes (`cd sources/petshop.web && pnpm test`), one test of the server's composition over the WebSocket
   (`RemoteHostTest`). Nothing else runs over the transport, which the framework tests.
+- **A view's layout** (ADR 0011): `pnpm test:layout` draws the same screens, over literal states and with their real
+  styles, in Chromium (`test/layout/`; once, `pnpm exec playwright install chromium`), with no server. It holds what only
+  a browser computes: each grid's column titles whole at 1440 px, in the three languages. A new grid gets its screen in
+  `grids.test.tsx`, which fails without it.
 - **A view** (ADR 0006): the pure component `XxxScreen` (props `scope: XxxState`, `send: XxxEvents`, a `Pick` of the
   generated emitter; `draw` when it draws child views), the one-line binding `XxxView`
   (`<XxxScreen {...bridge.bindView(props, XxxEmitter)} />`), a row in its module's `registry.ts`, its name in the module's
@@ -220,7 +224,7 @@ curl localhost:8080/health/ready
   instead (to look into a test's data).
 - **Accessibility** (ADR 0005): every view test ends with axe over what it drew (`test/support.tsx`, the WCAG 2.1 AA
   rules a view can be held to); the contrast is the design tokens', checked pair by pair in both themes
-  (`test/tokens.test.ts`). No test runs a browser or the server.
+  (`test/tokens.test.ts`). No test runs the server with a browser.
 - **The demonstration's data again:** `./work/bin/restore-data.sh` (the server stopped; `--yes` skips the question), or
   the JAR's `--restore-data` (`DBRestore`). A server's operation, never a screen's (D54).
 - **The web client:** `cd sources/petshop.web && pnpm install && pnpm build` (into `work/deployment/remote.web`, served
