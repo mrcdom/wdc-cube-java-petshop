@@ -27,6 +27,8 @@
   "sales.csvFile": "vendite-{period}.csv",
   "sales.detail.backToSale": "Torna alla vendita",
   "sales.detail.cancelSale": "Annulla vendita",
+  "sales.detail.cancelText": "I prodotti tornano in magazzino. Una vendita annullata non si può riaprire.",
+  "sales.detail.cancelTitle": "Annullare la vendita n. {id}?",
   "sales.detail.cancelling": "Annullamento…",
   "sales.detail.customer": "Cliente: {name}",
   "sales.detail.items": "Articoli",

@@ -11,6 +11,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 import br.com.wdc.framework.commons.lang.SortTerm;
+import br.com.wdc.framework.cube.ConfirmScope;
 import br.com.wdc.petshop.api.sale.SaleStructs.PaymentMethod;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleSort;
 import br.com.wdc.petshop.api.sale.SaleStructs.SaleStatus;
@@ -316,7 +317,13 @@ public class SuppliersSalesTest {
         sales().onOpen.run(paid.id);
         dialog = sale();
         assertTrue(dialog.canCancel.get());
+        // cancelling asks first: no, or closing the question, leaves the sale as it is
         dialog.onCancel.run();
+        question().onNo.run();
+        assertEquals(SaleStatus.PAID, dialog.status.get());
+        assertTrue(dialog.canCancel.get());
+        dialog.onCancel.run();
+        question().onYes.run();
         assertEquals(SaleStatus.CANCELLED, dialog.status.get());
         assertFalse(dialog.canCancel.get());
         assertEquals("the list was told", SaleStatus.CANCELLED, sales().rows.get()
@@ -327,6 +334,12 @@ public class SuppliersSalesTest {
     }
 
     // :: Helpers
+
+    private ConfirmScope<?> question() {
+        var question = (ConfirmScope<?>) this.app.getRootScope().dialog.get();
+        assertNotNull("a question is asked", question);
+        return question;
+    }
 
     private void signIn(String login) {
         this.app.host.startAt("");

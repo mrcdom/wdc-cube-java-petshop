@@ -27,6 +27,8 @@
   "sales.csvFile": "sales-{period}.csv",
   "sales.detail.backToSale": "Back to the sale",
   "sales.detail.cancelSale": "Cancel sale",
+  "sales.detail.cancelText": "The products go back to stock. A canceled sale cannot be reopened.",
+  "sales.detail.cancelTitle": "Cancel sale #{id}?",
   "sales.detail.cancelling": "Canceling…",
   "sales.detail.customer": "Customer: {name}",
   "sales.detail.items": "Items",

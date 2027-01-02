@@ -95,12 +95,23 @@ public class SaleDetailPresenter extends AbstractCubePresenter<PetshopApplicatio
         new SalesKeys(this.app).flipReplacing();
     }
 
-    /** Cancels, or refunds a paid sale; the list is told. */
+    /** Asks first: a cancelled sale is not reopened. */
     private void onCancel() {
         var saleId = this.scope.sale.get();
         if (saleId == null || !Boolean.TRUE.equals(this.scope.canCancel.get())) {
             return;
         }
+        this.app.getDialogs()
+                .confirm(this, Messages.salesDetailCancelText(), Messages.salesDetailCancelTitle(saleId), yes -> {
+                    // the sale asked about, still the one on show
+                    if (Boolean.TRUE.equals(yes) && saleId.equals(this.scope.sale.get())) {
+                        cancel(saleId);
+                    }
+                });
+    }
+
+    /** Refunds the paid sale; the list is told. */
+    private void cancel(long saleId) {
         this.scope.error.clear();
         SaleDetail changed;
         try {

@@ -189,8 +189,9 @@ describe("the application's dialogs", () => {
     const { send, sent } = recorder<ConfirmEvents>()
     draw(() => <ConfirmScreen scope={{ message: { key: "shell.unitChanged", args: { unit: "Campinas" } } }} send={send} />)
     expect(document.body.textContent).toContain(t("shell.unitChanged", { unit: "Campinas" }))
-    click(button(document, t("components.ui.ok")))
-    click(button(document, t("common.cancel")))
+    // its answers are yes and no: "Cancel" would be read as the answer to "Cancel the sale?"
+    click(button(document, t("components.ui.yes")))
+    click(button(document, t("components.ui.no")))
     expect(sent.map((one) => one.event)).toEqual(["onYes", "onNo"])
   })
 

@@ -20,9 +20,9 @@ export function ConfirmScreen(props: { scope: ConfirmState; send: ConfirmEvents 
       onClose={() => props.send.onNo()}
       footer={
         <>
-          <Button onClick={() => props.send.onNo()}>{t("common.cancel")}</Button>
+          <Button onClick={() => props.send.onNo()}>{t("components.ui.no")}</Button>
           <Button variant="primary" onClick={() => props.send.onYes()}>
-            {t("components.ui.ok")}
+            {t("components.ui.yes")}
           </Button>
         </>
       }

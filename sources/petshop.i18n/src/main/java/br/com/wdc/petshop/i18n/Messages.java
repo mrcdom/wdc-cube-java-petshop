@@ -2228,6 +2228,11 @@ public final class Messages {
         return Message.of(PetshopMessages.COMPONENTS_UI_NEXT_PAGE);
     }
 
+    /** No */
+    public static Message componentsUiNo() {
+        return Message.of(PetshopMessages.COMPONENTS_UI_NO);
+    }
+
     /** No rows match the filters. */
     public static Message componentsUiNoRowsPassFilters() {
         return Message.of(PetshopMessages.COMPONENTS_UI_NO_ROWS_PASS_FILTERS);
@@ -2296,6 +2301,11 @@ public final class Messages {
     /** Total (&#123;count&#125;) */
     public static Message componentsUiTotal(Object count) {
         return Message.of(PetshopMessages.COMPONENTS_UI_TOTAL, "count", count);
+    }
+
+    /** Yes */
+    public static Message componentsUiYes() {
+        return Message.of(PetshopMessages.COMPONENTS_UI_YES);
     }
 
     /** This page needs a secure connection (HTTPS) to work. */
@@ -6011,6 +6021,16 @@ public final class Messages {
     /** Cancel sale */
     public static Message salesDetailCancelSale() {
         return Message.of(PetshopMessages.SALES_DETAIL_CANCEL_SALE);
+    }
+
+    /** The products go back to stock. A canceled sale cannot be reopened. */
+    public static Message salesDetailCancelText() {
+        return Message.of(PetshopMessages.SALES_DETAIL_CANCEL_TEXT);
+    }
+
+    /** Cancel sale #&#123;id&#125;? */
+    public static Message salesDetailCancelTitle(Object id) {
+        return Message.of(PetshopMessages.SALES_DETAIL_CANCEL_TITLE, "id", id);
     }
 
     /** Canceling… */

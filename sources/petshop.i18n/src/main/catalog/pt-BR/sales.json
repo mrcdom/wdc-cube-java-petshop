@@ -27,6 +27,8 @@
   "sales.csvFile": "vendas-{period}.csv",
   "sales.detail.backToSale": "Voltar à venda",
   "sales.detail.cancelSale": "Cancelar venda",
+  "sales.detail.cancelText": "Os produtos voltam ao estoque. Uma venda cancelada não pode ser reaberta.",
+  "sales.detail.cancelTitle": "Cancelar a venda nº {id}?",
   "sales.detail.cancelling": "Cancelando…",
   "sales.detail.customer": "Cliente: {name}",
   "sales.detail.items": "Itens",

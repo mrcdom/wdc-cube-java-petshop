@@ -66,6 +66,7 @@
   "components.ui.minimum": "Minimo",
   "components.ui.nextMonth": "Mese successivo",
   "components.ui.nextPage": "Pagina successiva",
+  "components.ui.no": "No",
   "components.ui.noRowsPassFilters": "Nessuna riga corrisponde ai filtri.",
   "components.ui.noValue": "(senza valore)",
   "components.ui.noView": "Non aperto:",
@@ -79,5 +80,6 @@
   "components.ui.previousPage": "Pagina precedente",
   "components.ui.retry": "Riprova",
   "components.ui.tooBig": "Troppo grande: {files}.",
-  "components.ui.total": "Totale ({count})"
+  "components.ui.total": "Totale ({count})",
+  "components.ui.yes": "Sì"
 }

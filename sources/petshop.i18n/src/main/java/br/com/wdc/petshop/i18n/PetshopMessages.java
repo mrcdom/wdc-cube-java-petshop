@@ -501,6 +501,7 @@ public final class PetshopMessages {
     public static final String COMPONENTS_UI_MINIMUM = "components.ui.minimum";
     public static final String COMPONENTS_UI_NEXT_MONTH = "components.ui.nextMonth";
     public static final String COMPONENTS_UI_NEXT_PAGE = "components.ui.nextPage";
+    public static final String COMPONENTS_UI_NO = "components.ui.no";
     public static final String COMPONENTS_UI_NO_ROWS_PASS_FILTERS = "components.ui.noRowsPassFilters";
     public static final String COMPONENTS_UI_NO_VALUE = "components.ui.noValue";
     public static final String COMPONENTS_UI_NO_VIEW = "components.ui.noView";
@@ -515,6 +516,7 @@ public final class PetshopMessages {
     public static final String COMPONENTS_UI_RETRY = "components.ui.retry";
     public static final String COMPONENTS_UI_TOO_BIG = "components.ui.tooBig";
     public static final String COMPONENTS_UI_TOTAL = "components.ui.total";
+    public static final String COMPONENTS_UI_YES = "components.ui.yes";
     public static final String CONNECTION_INSECURE_PAGE = "connection.insecurePage";
     public static final String CONNECTION_LOADING_SCREEN = "connection.loadingScreen";
     public static final String CONNECTION_NOT_CONNECTED = "connection.notConnected";
@@ -1258,6 +1260,8 @@ public final class PetshopMessages {
     public static final String SALES_CSV_FILE = "sales.csvFile";
     public static final String SALES_DETAIL_BACK_TO_SALE = "sales.detail.backToSale";
     public static final String SALES_DETAIL_CANCEL_SALE = "sales.detail.cancelSale";
+    public static final String SALES_DETAIL_CANCEL_TEXT = "sales.detail.cancelText";
+    public static final String SALES_DETAIL_CANCEL_TITLE = "sales.detail.cancelTitle";
     public static final String SALES_DETAIL_CANCELLING = "sales.detail.cancelling";
     public static final String SALES_DETAIL_CUSTOMER = "sales.detail.customer";
     public static final String SALES_DETAIL_ITEMS = "sales.detail.items";
@@ -2205,6 +2209,8 @@ public final class PetshopMessages {
                 return "Qty";
             case "sales.csv.status":
                 return "Status";
+            case "sales.detail.cancelTitle":
+                return "Cancel sale #{id}?";
             case "sales.detail.customer":
                 return "Customer: {name}";
             case "sales.detail.noCustomer":
@@ -3489,6 +3495,8 @@ public final class PetshopMessages {
                 return "Filter {column}";
             case "components.ui.nextPage":
                 return "Next page";
+            case "components.ui.no":
+                return "No";
             case "components.ui.noViewFor":
                 return "no view registered for {name}.";
             case "connection.reconnectingInMinutes":
@@ -4443,6 +4451,8 @@ public final class PetshopMessages {
                 return "(no value)";
             case "components.ui.notFound":
                 return "Nothing found.";
+            case "components.ui.yes":
+                return "Yes";
             case "connection.reconnectingNow":
                 return "Reconnecting now\u2026";
             case "customers.columns.pets":
@@ -5205,6 +5215,8 @@ public final class PetshopMessages {
                 return "Date";
             case "sales.detail.backToSale":
                 return "Back to the sale";
+            case "sales.detail.cancelText":
+                return "The products go back to stock. A canceled sale cannot be reopened.";
             case "sales.empty":
                 return "No sales in this period.";
             case "sales.exportFailed":
@@ -5675,6 +5687,8 @@ public final class PetshopMessages {
                 return "Q.t\u00e0";
             case "sales.csv.status":
                 return "Stato";
+            case "sales.detail.cancelTitle":
+                return "Annullare la vendita n. {id}?";
             case "sales.detail.customer":
                 return "Cliente: {name}";
             case "sales.detail.noCustomer":
@@ -6959,6 +6973,8 @@ public final class PetshopMessages {
                 return "Filtra {column}";
             case "components.ui.nextPage":
                 return "Pagina successiva";
+            case "components.ui.no":
+                return "No";
             case "components.ui.noViewFor":
                 return "nessuna view registrata per {name}.";
             case "connection.reconnectingInMinutes":
@@ -7913,6 +7929,8 @@ public final class PetshopMessages {
                 return "(senza valore)";
             case "components.ui.notFound":
                 return "Nessun risultato.";
+            case "components.ui.yes":
+                return "S\u00ec";
             case "connection.reconnectingNow":
                 return "Riconnessione in corso\u2026";
             case "customers.columns.pets":
@@ -8675,6 +8693,8 @@ public final class PetshopMessages {
                 return "Data";
             case "sales.detail.backToSale":
                 return "Torna alla vendita";
+            case "sales.detail.cancelText":
+                return "I prodotti tornano in magazzino. Una vendita annullata non si pu\u00f2 riaprire.";
             case "sales.empty":
                 return "Nessuna vendita in questo periodo.";
             case "sales.exportFailed":
@@ -9145,6 +9165,8 @@ public final class PetshopMessages {
                 return "Qtd.";
             case "sales.csv.status":
                 return "Situa\u00e7\u00e3o";
+            case "sales.detail.cancelTitle":
+                return "Cancelar a venda n\u00ba {id}?";
             case "sales.detail.customer":
                 return "Cliente: {name}";
             case "sales.detail.noCustomer":
@@ -10429,6 +10451,8 @@ public final class PetshopMessages {
                 return "Filtrar {column}";
             case "components.ui.nextPage":
                 return "Pr\u00f3xima p\u00e1gina";
+            case "components.ui.no":
+                return "N\u00e3o";
             case "components.ui.noViewFor":
                 return "nenhuma view registrada para {name}.";
             case "connection.reconnectingInMinutes":
@@ -11383,6 +11407,8 @@ public final class PetshopMessages {
                 return "(sem valor)";
             case "components.ui.notFound":
                 return "Nada encontrado.";
+            case "components.ui.yes":
+                return "Sim";
             case "connection.reconnectingNow":
                 return "Reconectando agora\u2026";
             case "customers.columns.pets":
@@ -12145,6 +12171,8 @@ public final class PetshopMessages {
                 return "Data";
             case "sales.detail.backToSale":
                 return "Voltar \u00e0 venda";
+            case "sales.detail.cancelText":
+                return "Os produtos voltam ao estoque. Uma venda cancelada n\u00e3o pode ser reaberta.";
             case "sales.empty":
                 return "Nenhuma venda nesse per\u00edodo.";
             case "sales.exportFailed":

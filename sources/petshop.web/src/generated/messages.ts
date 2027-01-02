@@ -459,6 +459,7 @@ export type MessageKey =
   | "components.ui.minimum"
   | "components.ui.nextMonth"
   | "components.ui.nextPage"
+  | "components.ui.no"
   | "components.ui.noRowsPassFilters"
   | "components.ui.noValue"
   | "components.ui.noView"
@@ -473,6 +474,7 @@ export type MessageKey =
   | "components.ui.retry"
   | "components.ui.tooBig"
   | "components.ui.total"
+  | "components.ui.yes"
   | "connection.insecurePage"
   | "connection.loadingScreen"
   | "connection.notConnected"
@@ -1216,6 +1218,8 @@ export type MessageKey =
   | "sales.csvFile"
   | "sales.detail.backToSale"
   | "sales.detail.cancelSale"
+  | "sales.detail.cancelText"
+  | "sales.detail.cancelTitle"
   | "sales.detail.cancelling"
   | "sales.detail.customer"
   | "sales.detail.items"
@@ -2171,6 +2175,7 @@ const TEXTS: Partial<Record<Language, Record<string, string>>> = {
     "components.ui.minimum": "Minimum",
     "components.ui.nextMonth": "Next month",
     "components.ui.nextPage": "Next page",
+    "components.ui.no": "No",
     "components.ui.noRowsPassFilters": "No rows match the filters.",
     "components.ui.noValue": "(no value)",
     "components.ui.noView": "Could not open:",
@@ -2185,6 +2190,7 @@ const TEXTS: Partial<Record<Language, Record<string, string>>> = {
     "components.ui.retry": "Try again",
     "components.ui.tooBig": "Too large: {files}.",
     "components.ui.total": "Total ({count})",
+    "components.ui.yes": "Yes",
     "connection.insecurePage": "This page needs a secure connection (HTTPS) to work.",
     "connection.loadingScreen": "Opening the screen…",
     "connection.notConnected": "Not connected.",
@@ -2928,6 +2934,8 @@ const TEXTS: Partial<Record<Language, Record<string, string>>> = {
     "sales.csvFile": "sales-{period}.csv",
     "sales.detail.backToSale": "Back to the sale",
     "sales.detail.cancelSale": "Cancel sale",
+    "sales.detail.cancelText": "The products go back to stock. A canceled sale cannot be reopened.",
+    "sales.detail.cancelTitle": "Cancel sale #{id}?",
     "sales.detail.cancelling": "Canceling…",
     "sales.detail.customer": "Customer: {name}",
     "sales.detail.items": "Items",
