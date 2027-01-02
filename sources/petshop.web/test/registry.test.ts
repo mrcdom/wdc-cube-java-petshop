@@ -18,7 +18,7 @@ function contractClassIds(): string[] {
 
 describe("the views' registry", () => {
   test("has a view for every scope of the contract, and one only", () => {
-    const registered = VIEWS.map((registration) => registration.emitter.CLASS_ID)
+    const registered = VIEWS.map((registration) => registration.id)
     expect(new Set(registered).size).toBe(registered.length)
     for (const id of contractClassIds()) {
       expect(registered, `no view for the scope ${id}`).toContain(id)

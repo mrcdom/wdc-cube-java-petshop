@@ -1,21 +1,21 @@
 // The views of the customers: what each scope is drawn by. The views themselves (views.ts) come the first time one is drawn.
 import { onDemand, type Registration } from "../../on-demand"
-import { CustomerListEmitter } from "@root/generated/contract/presenter/restricted/customers/list/CustomerListScope"
-import { CustomerNewEmitter } from "@root/generated/contract/presenter/restricted/customers/list/newcustomer/CustomerNewScope"
-import { CustomerFormEmitter } from "@root/generated/contract/presenter/restricted/customers/form/CustomerFormScope"
-import { CustomerDetailEmitter } from "@root/generated/contract/presenter/restricted/customers/detail/CustomerDetailScope"
-import { CustomerPetsTabEmitter } from "@root/generated/contract/presenter/restricted/customers/detail/CustomerPetsTabScope"
-import { CustomerHistoryTabEmitter } from "@root/generated/contract/presenter/restricted/customers/detail/CustomerHistoryTabScope"
-import { CustomerDeleteEmitter } from "@root/generated/contract/presenter/restricted/customers/detail/delete/CustomerDeleteScope"
+import { CustomerListId } from "@root/generated/contract/presenter/restricted/customers/list/CustomerListScope.id"
+import { CustomerNewId } from "@root/generated/contract/presenter/restricted/customers/list/newcustomer/CustomerNewScope.id"
+import { CustomerFormId } from "@root/generated/contract/presenter/restricted/customers/form/CustomerFormScope.id"
+import { CustomerDetailId } from "@root/generated/contract/presenter/restricted/customers/detail/CustomerDetailScope.id"
+import { CustomerPetsTabId } from "@root/generated/contract/presenter/restricted/customers/detail/CustomerPetsTabScope.id"
+import { CustomerHistoryTabId } from "@root/generated/contract/presenter/restricted/customers/detail/CustomerHistoryTabScope.id"
+import { CustomerDeleteId } from "@root/generated/contract/presenter/restricted/customers/detail/delete/CustomerDeleteScope.id"
 
 const view = onDemand(() => import("./views"))
 
 export const CUSTOMERS: Registration[] = [
-  { emitter: CustomerListEmitter, view: view("CustomerListView") },
-  { emitter: CustomerNewEmitter, view: view("CustomerNewView") },
-  { emitter: CustomerFormEmitter, view: view("CustomerFormView") },
-  { emitter: CustomerDetailEmitter, view: view("CustomerDetailView") },
-  { emitter: CustomerPetsTabEmitter, view: view("CustomerPetsTabView") },
-  { emitter: CustomerHistoryTabEmitter, view: view("CustomerHistoryTabView") },
-  { emitter: CustomerDeleteEmitter, view: view("CustomerDeleteView") },
+  { id: CustomerListId, view: view("CustomerListView") },
+  { id: CustomerNewId, view: view("CustomerNewView") },
+  { id: CustomerFormId, view: view("CustomerFormView") },
+  { id: CustomerDetailId, view: view("CustomerDetailView") },
+  { id: CustomerPetsTabId, view: view("CustomerPetsTabView") },
+  { id: CustomerHistoryTabId, view: view("CustomerHistoryTabView") },
+  { id: CustomerDeleteId, view: view("CustomerDeleteView") },
 ]

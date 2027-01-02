@@ -69,7 +69,7 @@ describe("the page's first script", () => {
     })
   }
 
-  test("brings every module's registry, and none of their views", () => {
+  test("brings every module's registry, and none of their views nor their scopes' emitters", () => {
     const first = new Set(["../src/main.tsx"])
     for (const file of first) for (const brought of broughtBy(file)) first.add(brought)
 
@@ -81,5 +81,14 @@ describe("the page's first script", () => {
         expect(first.has(file), `${file} comes with the page`).toBe(false)
       }
     }
+    // the frame's own, and no other: a registry names its scopes by their ids (framework ADR 0171)
+    const emitters = [...first].filter((file) => file.includes("/generated/contract/") && /^export class \w+Emitter/m.test(sources[file]!))
+    expect(emitters.map((file) => file.split("/").pop()!).sort()).toEqual([
+      "AlertScope.ts",
+      "ConfirmScope.ts",
+      "RestrictedScope.ts",
+      "RootScope.ts",
+      "SectionScope.ts",
+    ])
   })
 })

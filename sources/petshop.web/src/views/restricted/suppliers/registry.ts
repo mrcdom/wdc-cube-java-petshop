@@ -1,13 +1,13 @@
 // The views of the suppliers: what each scope is drawn by. The views themselves (views.ts) come the first time one is drawn.
 import { onDemand, type Registration } from "../../on-demand"
-import { SupplierListEmitter } from "@root/generated/contract/presenter/restricted/suppliers/list/SupplierListScope"
-import { SupplierDetailEmitter } from "@root/generated/contract/presenter/restricted/suppliers/detail/SupplierDetailScope"
-import { SupplierOrderEmitter } from "@root/generated/contract/presenter/restricted/suppliers/detail/order/SupplierOrderScope"
+import { SupplierListId } from "@root/generated/contract/presenter/restricted/suppliers/list/SupplierListScope.id"
+import { SupplierDetailId } from "@root/generated/contract/presenter/restricted/suppliers/detail/SupplierDetailScope.id"
+import { SupplierOrderId } from "@root/generated/contract/presenter/restricted/suppliers/detail/order/SupplierOrderScope.id"
 
 const view = onDemand(() => import("./views"))
 
 export const SUPPLIERS: Registration[] = [
-  { emitter: SupplierListEmitter, view: view("SupplierListView") },
-  { emitter: SupplierDetailEmitter, view: view("SupplierDetailView") },
-  { emitter: SupplierOrderEmitter, view: view("SupplierOrderView") },
+  { id: SupplierListId, view: view("SupplierListView") },
+  { id: SupplierDetailId, view: view("SupplierDetailView") },
+  { id: SupplierOrderId, view: view("SupplierOrderView") },
 ]

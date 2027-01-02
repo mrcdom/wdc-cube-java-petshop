@@ -6,8 +6,8 @@ import { t } from "@root/i18n"
 import { Button, DialogFrame } from "@root/components/ui"
 import Sel from "@root/global-sel"
 
-/** A scope's emitter, which names it, and the view that draws it. */
-export type Registration = { emitter: { readonly CLASS_ID: string }; view: Component<ViewProps> }
+/** A scope's id, apart from its emitter (framework ADR 0171), and the view that draws it. */
+export type Registration = { id: string; view: Component<ViewProps> }
 
 /** The names a module gives to views. */
 type ViewName<M> = { [K in keyof M]: M[K] extends Component<ViewProps> ? K : never }[keyof M] & string

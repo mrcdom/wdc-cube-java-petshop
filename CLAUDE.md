@@ -208,9 +208,10 @@ curl localhost:8080/health/ready
   (`<XxxScreen {...bridge.bindView(props, XxxEmitter)} />`), a row in its module's `registry.ts`, its name in the module's
   `views.ts`, and its test over a literal state with a recording `send` (`test/support.tsx`).
 - **A module's views come on demand** (ADR 0010): `views.ts` is a script of its own, fetched the first time one of its
-  views is drawn, and only the module's `registry.ts` names it, in `onDemand(() => import("./views"))`. The page's frame
+  views is drawn, and only the module's `registry.ts` names it, in `onDemand(() => import("./views"))`. The
+  registry names a scope by its id (`PetListId`, of `PetListScope.id.ts`; framework ADR 0171), never by its emitter. The page's frame
   (`FRAME` in `views/registry.ts`) is what comes with the page. A new module adds its two files and its line in
-  `views/registry.ts`; `test/onDemand.test.tsx` fails when a module's view is back in the first script.
+  `views/registry.ts`; `test/onDemand.test.tsx` fails when a module's view or emitter is back in the first script.
 - **Tests and the database** (`TestPostgres`, `TestDatabase`): the run's PostgreSQL is embedded
   (`io.zonky.test:embedded-postgres`, binaries of the compose's version), started once on a free port and stopped at
   the end; no Docker. The schema and the demonstration's data are made once, in the run's template, and each test's

@@ -1,21 +1,21 @@
 // The views of the reports: what each scope is drawn by. The views themselves (views.ts) come the first time one is drawn.
 import { onDemand, type Registration } from "../../on-demand"
-import { ReportsEmitter } from "@root/generated/contract/presenter/restricted/reports/ReportsScope"
-import { SalesReportEmitter } from "@root/generated/contract/presenter/restricted/reports/SalesReportScope"
-import { UnitsReportEmitter } from "@root/generated/contract/presenter/restricted/reports/UnitsReportScope"
-import { TreeReportEmitter } from "@root/generated/contract/presenter/restricted/reports/TreeReportScope"
-import { ServicesReportEmitter } from "@root/generated/contract/presenter/restricted/reports/ServicesReportScope"
-import { ReferralsReportEmitter } from "@root/generated/contract/presenter/restricted/reports/ReferralsReportScope"
-import { BasketReportEmitter } from "@root/generated/contract/presenter/restricted/reports/BasketReportScope"
+import { ReportsId } from "@root/generated/contract/presenter/restricted/reports/ReportsScope.id"
+import { SalesReportId } from "@root/generated/contract/presenter/restricted/reports/SalesReportScope.id"
+import { UnitsReportId } from "@root/generated/contract/presenter/restricted/reports/UnitsReportScope.id"
+import { TreeReportId } from "@root/generated/contract/presenter/restricted/reports/TreeReportScope.id"
+import { ServicesReportId } from "@root/generated/contract/presenter/restricted/reports/ServicesReportScope.id"
+import { ReferralsReportId } from "@root/generated/contract/presenter/restricted/reports/ReferralsReportScope.id"
+import { BasketReportId } from "@root/generated/contract/presenter/restricted/reports/BasketReportScope.id"
 
 const view = onDemand(() => import("./views"))
 
 export const REPORTS: Registration[] = [
-  { emitter: ReportsEmitter, view: view("ReportsView") },
-  { emitter: SalesReportEmitter, view: view("SalesReportView") },
-  { emitter: UnitsReportEmitter, view: view("UnitsReportView") },
-  { emitter: TreeReportEmitter, view: view("TreeReportView") },
-  { emitter: ServicesReportEmitter, view: view("ServicesReportView") },
-  { emitter: ReferralsReportEmitter, view: view("ReferralsReportView") },
-  { emitter: BasketReportEmitter, view: view("BasketReportView") },
+  { id: ReportsId, view: view("ReportsView") },
+  { id: SalesReportId, view: view("SalesReportView") },
+  { id: UnitsReportId, view: view("UnitsReportView") },
+  { id: TreeReportId, view: view("TreeReportView") },
+  { id: ServicesReportId, view: view("ServicesReportView") },
+  { id: ReferralsReportId, view: view("ReferralsReportView") },
+  { id: BasketReportId, view: view("BasketReportView") },
 ]

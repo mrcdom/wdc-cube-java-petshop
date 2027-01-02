@@ -1,13 +1,13 @@
-// Every view of the shell, under the emitter of the scope it draws: what main.tsx registers, and what a test checks
+// Every view of the shell, under the id of the scope it draws: what main.tsx registers, and what a test checks
 // against the generated contract (each scope of the presentation has its view). The page's frame comes with the page;
 // each module lists its own views, which come the first time one is drawn (ADR 0010).
 import type { Component } from "solid-js"
 import { BrowserEmitter, type ViewProps } from "@root/bridge"
-import { RootEmitter } from "@root/generated/contract/presenter/RootScope"
-import { RestrictedEmitter, NavItemEmitter } from "@root/generated/contract/presenter/restricted/RestrictedScope"
-import { SectionEmitter } from "@root/generated/contract/presenter/restricted/SectionScope"
-import { ConfirmEmitter } from "@root/generated/contract/br/com/wdc/framework/cube/ConfirmScope"
-import { AlertEmitter } from "@root/generated/contract/br/com/wdc/framework/cube/AlertScope"
+import { RootId } from "@root/generated/contract/presenter/RootScope.id"
+import { RestrictedId, NavItemId } from "@root/generated/contract/presenter/restricted/RestrictedScope.id"
+import { SectionId } from "@root/generated/contract/presenter/restricted/SectionScope.id"
+import { ConfirmId } from "@root/generated/contract/br/com/wdc/framework/cube/ConfirmScope.id"
+import { AlertId } from "@root/generated/contract/br/com/wdc/framework/cube/AlertScope.id"
 import type { Registration } from "./on-demand"
 import { BrowserView } from "./browser/BrowserView"
 import { RootView } from "./root/RootView"
@@ -36,13 +36,13 @@ import { PET_RECORD } from "./restricted/petrecord/registry"
 
 /** The page's frame: what is on screen whatever the section is. */
 const FRAME: Registration[] = [
-  { emitter: BrowserEmitter as unknown as { CLASS_ID: string }, view: BrowserView },
-  { emitter: RootEmitter, view: RootView },
-  { emitter: RestrictedEmitter, view: RestrictedView },
-  { emitter: NavItemEmitter, view: NavItemView as Component<ViewProps> },
-  { emitter: SectionEmitter, view: SectionView },
-  { emitter: ConfirmEmitter, view: ConfirmView },
-  { emitter: AlertEmitter, view: AlertView },
+  { id: BrowserEmitter.CLASS_ID, view: BrowserView },
+  { id: RootId, view: RootView },
+  { id: RestrictedId, view: RestrictedView },
+  { id: NavItemId, view: NavItemView as Component<ViewProps> },
+  { id: SectionId, view: SectionView },
+  { id: ConfirmId, view: ConfirmView },
+  { id: AlertId, view: AlertView },
 ]
 
 export const VIEWS: Registration[] = [

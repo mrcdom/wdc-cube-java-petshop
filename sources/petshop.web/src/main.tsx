@@ -1,5 +1,5 @@
 // Patas & Cia in the browser: the views of the presentation that runs on the server (the remote bridge). Each scope
-// class of the presentation is drawn by the view registered under its emitter (views/registry.ts).
+// class of the presentation is drawn by the view registered under its id (views/registry.ts).
 import { render } from "@solidjs/web"
 import "@root/global-sel"
 import bridge from "@root/bridge"
@@ -22,8 +22,8 @@ function start(): void {
     locale: () => ({ language: LANGUAGE, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || undefined }),
   })
 
-  for (const { emitter, view } of VIEWS) {
-    bridge.register(emitter as never, view)
+  for (const { id, view } of VIEWS) {
+    bridge.register(id, view)
   }
 
   render(() => bridge.createBrowserView(), document.getElementById("root")!)

@@ -43,13 +43,7 @@ export default defineConfig({
           const module = /\/([^/]+)\/views\.ts$/.exec(chunk.facadeModuleId ?? "")
           return `assets/${module ? module[1] : "[name]"}-[hash].js`
         },
-        codeSplitting: {
-          groups: [
-            { name: "bridge", test: /\/remote\.bridge\.|\/@noble\//, priority: 1 },
-            // the scopes' emitters, which the registries name: one script, not one for each that a module shares
-            { name: "contract", test: /\/src\/generated\/contract\// },
-          ],
-        },
+        codeSplitting: { groups: [{ name: "bridge", test: /\/remote\.bridge\.|\/@noble\// }] },
       },
     },
   },

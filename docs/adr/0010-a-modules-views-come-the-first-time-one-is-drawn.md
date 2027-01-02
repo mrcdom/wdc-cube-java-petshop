@@ -13,8 +13,9 @@ reference, and should show that an application with many screens fetches only th
 ## Decision
 
 - **Each module of the views has two files of its own:**
-  - `registry.ts`, light, comes with the page: the module's emitters and, for each, its view by name,
-    `{ emitter: PetListEmitter, view: view("PetListView") }`;
+  - `registry.ts`, light, comes with the page: the ids of the module's scopes and, for each, its view by name,
+    `{ id: PetListId, view: view("PetListView") }`. The id comes from the contract's `PetListScope.id.ts`, which imports
+    nothing (framework ADR 0171), so the scope's emitter comes with the view;
   - `views.ts` re-exports the module's views. Only `registry.ts` names it, in `onDemand(() => import("./views"))`, so
     Vite makes it a script (and a stylesheet) of its own, under the module's name (`assets/pets-<hash>.js`).
 - **`onDemand`** (`views/on-demand.tsx`) gives the bridge a component like any other. It fetches the module the first
@@ -27,11 +28,12 @@ reference, and should show that an application with many screens fetches only th
 
 ## Consequences
 
-- The page's first scripts and styles went from 980 kB to 651 kB (280 to 200 kB compressed). What is left is the
-  framework's bridge, Solid, the UI kit, the texts and the contract. A module adds 3 to 58 kB when it is opened.
-- A screen still costs the page its emitter, about 0.5 kB, as the registry reads the scope's id from it.
+- The page's first scripts and styles went from 980 kB to 616 kB (280 to 195 kB compressed). What is left is the
+  framework's bridge, Solid, the UI kit, the texts and the frame. A module adds 3 to 61 kB when it is opened.
+- A screen costs the page its line in the registry: its id and its view's name, less than 0.1 kB. With the emitters in
+  the registries, as they were before the framework's ADR 0171, the page had 651 kB, about 0.5 kB a screen.
 - The first visit to a module takes one more trip to the server.
-- A static import of a module's view from the frame or from a registry would bring it back to the first script without
+- A static import of a module's view or emitter from the frame or from a registry would bring it back to the first script without
   a sign. `test/onDemand.test.tsx` follows the first script's imports and fails.
 
 ## Alternatives considered
